@@ -50,6 +50,8 @@ function project(trace, greyBox, development) {
   let mounted = false;
   let renderLanes, commitLanes, rootState, publication, hookClasses, hookRootLanes;
   let renderedHook = false;
+  let deferredSubmitted = false;
+  let observedCalculations = 0;
   const callLabels = [];
   const seenCall = (id) => {
     if (!Number.isInteger(id) || id < 1 || id > callLabels.length) throw new Error(`Unknown queue call: ${id}`);
@@ -82,7 +84,9 @@ function project(trace, greyBox, development) {
     switch (event) {
       case 'host:queue-request':
         steps.push({ op: 'request', id: register(data), classes: requests.has(data.id) ? [requests.get(data.id)] :
-          data.priority === 'sync' ? ['sync'] : ['deferred-1', 'deferred-2'], kind: data.kind });
+          data.priority === 'sync' ? ['sync'] :
+            greyBox || deferredSubmitted ? ['deferred-1', 'deferred-2'] : ['deferred-1'], kind: data.kind });
+        if (data.priority !== 'sync') deferredSubmitted = true;
         break;
       case 'react:queue-render': {
         observations.renders++;
@@ -91,10 +95,12 @@ function project(trace, greyBox, development) {
         hookRootLanes = renderLanes;
         const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
           [seenCall(id), laneClass(lane), eager, eager ? valueOf(state) : []]);
+        if (queued.length) observedCalculations++;
         steps.push({ op: 'render', classes: hookClasses, value: valueOf(data.base), queued });
         break;
       }
       case 'host:queue-adjustment':
+        observedCalculations++;
         steps.push({ op: 'adjustment', id: register(data) });
         break;
       case 'host:queue-run':
@@ -130,7 +136,7 @@ function project(trace, greyBox, development) {
       (development && observations.profilerCommits !== observations.commits))) {
     throw new Error('Missing queue, DevTools or profiler observations');
   }
-  return { steps, observations, callLabels };
+  return { steps, observations, callLabels, observedCalculations };
 }
 
 function tla(value) {
@@ -144,7 +150,7 @@ function tla(value) {
 function matches(trace, steps, greyBox, callLabels) {
   const scratch = mkdtempSync(join(tmpdir(), 'react-tla-observation-'));
   try {
-    for (const file of ['UpdateQueue.tla', 'TraceUpdateQueue.tla']) {
+    for (const file of ['UpdateQueue.tla', 'UpdateQueueContract.tla', 'UpdateQueueRefinement.tla', 'TraceUpdateQueue.tla']) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
     cpSync(types, join(scratch, 'TraceTypes.tla'));
@@ -188,7 +194,7 @@ export function checkQueue(trace, variant) {
   return { ...matches(trace, steps, greyBox, callLabels), publications, ...(greyBox ? { observations } : {}) };
 }
 
-function normalize(steps, callLabels) {
+function normalize(steps, callLabels, greyBox) {
   const names = new Map();
   const labels = callLabels.map((label) => {
     if (!names.has(label)) names.set(label, names.size + 1);
@@ -197,6 +203,10 @@ function normalize(steps, callLabels) {
   const relabel = (value) => value.map((label) => names.get(label) ?? 0);
   const normalized = [];
   for (const step of steps) {
+    if (!greyBox && step.op === 'run' && normalized.at(-1)?.op === 'yield') {
+      normalized.pop();
+      continue;
+    }
     normalized.push({
       ...step,
       ...(step.value ? { value: relabel(step.value) } : {}),
@@ -226,8 +236,10 @@ function checkSchema(trace, fields) {
 export function makeTraceChecker({
   model = readFileSync(new URL('UpdateQueue.tla', assets), 'utf8'),
   source = readFileSync(new URL('TraceUpdateQueue.tla', assets), 'utf8'),
+  contract = readFileSync(new URL('UpdateQueueContract.tla', assets), 'utf8'),
   seed = 0,
 } = {}) {
+  const refinement = readFileSync(new URL('UpdateQueueRefinement.tla', assets), 'utf8');
   const config = readFileSync(new URL('TraceUpdateQueue.trace.cfg', assets), 'utf8');
   const schema = readFileSync(types, 'utf8');
   const fields = JSON.parse(readFileSync(new URL('TraceTypes.json', types), 'utf8'));
@@ -238,9 +250,9 @@ export function makeTraceChecker({
     try {
       checkSchema(trace, fields);
       const projected = project(trace, greyBox, variant.mode === 'development');
-      const { steps, callLabels } = normalize(projected.steps, projected.callLabels);
+      const { steps, callLabels } = normalize(projected.steps, projected.callLabels, greyBox);
       const signature = JSON.stringify([greyBox, steps, callLabels]);
-      if (cache.has(signature)) return { accepted: cache.get(signature), publications };
+      if (cache.has(signature)) return { accepted: cache.get(signature), publications, observedCalculations: projected.observedCalculations };
       const observation = [
         '---- MODULE QueueObservation ----',
         `Steps == ${tla(steps)}`,
@@ -252,14 +264,15 @@ export function makeTraceChecker({
       ].join('\n');
       const result = await check({
         source, config, seed: BigInt(seed), workers: 1,
-        loadModule: (name) => ({ UpdateQueue: model, TraceTypes: schema, QueueObservation: observation })[name],
+        loadModule: (name) => ({ UpdateQueue: model, UpdateQueueContract: contract, UpdateQueueRefinement: refinement,
+          TraceTypes: schema, QueueObservation: observation })[name],
       });
       const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
       if (!accepted && result.status !== 'success') {
         throw new Error(`Trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
       }
       cache.set(signature, accepted);
-      return { accepted, publications };
+      return { accepted, publications, observedCalculations: projected.observedCalculations };
     } catch (error) {
       return { accepted: false, publications, finding: error.message };
     }

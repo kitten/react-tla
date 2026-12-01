@@ -4,7 +4,7 @@ Every open question from `../plan.md` (Q1-Q27, plus the follow-ups Q1a,
 Q2a-Q2d raised while answering them) was decided by Phil Pluckthun in a
 grilling session on 2026-12-01. Wording follows Phil's answers; the "Effect"
 column says where the decision is applied in `../plan.md` and `brief.md`.
-Q28, Q29 and Q30 were decided on 2026-12-01; new ones are numbered from Q31.
+Q28, Q29, Q30 and Q31 were decided on 2026-12-01; new ones are numbered from Q32.
 
 ## Target and observation
 
@@ -77,3 +77,9 @@ Q28, Q29 and Q30 were decided on 2026-12-01; new ones are numbered from Q31.
 | # | Decision | Effect |
 |---|---|---|
 | Q30 | Driver call, 2026-12-01. The generator must not let hidden React state decide a word's result. React's transition-lane counter cycles through 10 lanes and continues across cases in one adapter process, so 212 of 11,111 words publish different values at different counter positions. Option A: the kit enumerates the counter position together with each word, for every word that can allocate a deferred lane, and records the position in each counterexample. N stays 4 (Q29). Options B (fresh React per case) and C (record batch order only) are rejected: B hides the wrap-around behaviours, C leaves results order-dependent. | Plan 2 kit and strict gate, LLP 0010 B5. At the pin, `ReactFiberLane.js:720-728` defines the cycle. On main and 19.3.1, `flush adjust yield transition-a` publishes empty, `2`, `24` at nine positions and empty, `24`, `24` at wrap-around. |
+
+## Calculation evidence
+
+| # | Decision | Effect |
+|---|---|---|
+| Q31 | Phil, 2026-12-01, verbatim: "Q31: add the calculation action and contract variable to UpdateQueueContract". Option B of review 3 of Plan 2. The contract gains a calculation action and a contract variable so a library model cannot under-supply `prepared`. Update LLP 0010, the conformance and refinement checks, the generator and the strict gate in the same change. Option A (leave the record with the library model and only document the obligations) is rejected. | Plan 2 public contract and strict replay. |

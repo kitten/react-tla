@@ -25,6 +25,7 @@ let wipVisibleBelow = 1;
 let screen: number[] = [];
 let lastRenderedState: number[] = [];
 let preparedAdjustments: number[] = [];
+let calculations = new Set<number[]>();
 let history: Request[] = [];
 let shown = new Set<number>();
 let publication: Request[] = [];
@@ -57,7 +58,7 @@ export const enqueue = (lane: Lane, kind: Kind, eager: boolean, callLimit: Model
   if (nextId > callLimit) return;
   if (eager && (markedSkipped.size > 0 ||
       curBaseQueue.concat(pending).some((u) => !u.eager || u.kind !== "identity"))) return;
-  const request: Request = { id: nextId, lane, kind, adjustments: eager ? preparedAdjustments : [] };
+  const request: Request = { id: nextId, lane, kind, adjustments: eager ? preparedAdjustments.filter((id) => !shown.has(id)) : [] };
   pending = pending.concat([{ ...request, eager, eagerState: eager ? apply(lastRenderedState, nextId, kind) : [] }]);
   history = history.concat([request]);
   nextId = nextId + 1;
@@ -73,6 +74,7 @@ export const beginRender = (lanes: Set<Lane>) => {
   if (queue.length > 0) {
     lastRenderedState = pass.state;
     preparedAdjustments = pass.state.filter((id) => !history.some((request) => request.id === id));
+    calculations = calculations.union(new Set<number[]>([preparedAdjustments].filter((ids) => ids.length > 0)));
   }
   wipBaseState = pass.baseQueue.length === 0 ? pass.state : pass.baseState;
   wipBaseQueue = pass.baseQueue;
@@ -90,6 +92,7 @@ export const renderPhase = (callLimit: ModelCallLimit) => {
   wipState = wipState.concat([nextId]);
   lastRenderedState = wipState;
   preparedAdjustments = wipState.filter((id) => !history.some((request) => request.id === id));
+  calculations = calculations.union(new Set<number[]>([preparedAdjustments].filter((ids) => ids.length > 0)));
   if (wipBaseQueue.length === 0) wipBaseState = wipState;
   nextId = nextId + 1;
 };
@@ -112,6 +115,10 @@ export const commit = () => {
   shown = shown.union(wipApplied);
   if (wipBaseQueue.length === 0) {
     shown = shown.union(new Set<number>(wipPhase.map((u) => u.id)));
+    calculations = new Set<number[]>([...calculations]
+      .map((ids) => ids.filter((id) => !wipPhase.some((request) => request.id === id)))
+      .filter((ids) => ids.length > 0));
+    preparedAdjustments = preparedAdjustments.filter((id) => !wipPhase.some((request) => request.id === id));
     history = history.filter((u) => u.id < wipVisibleBelow).concat(wipPhase)
       .concat(history.filter((u) => u.id >= wipVisibleBelow));
   }

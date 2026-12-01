@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tlaPackage } from '../scripts/specs.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
+import contractMutants from '../tree/l0/update-queue/updateQueueContract.mutants.mjs';
 import modelMutants from '../tree/l0/update-queue/updateQueue.mutants.mjs';
 import { bound, positionsFor, replay, sequences } from './explore.mjs';
 import { makeMutants } from '../mutants/react/make.mjs';
@@ -141,3 +142,17 @@ for (const { ruling, word, model, source, project, failure, assertOpen } of trac
   if (result.accepted || result.finding !== failure) throw new Error(`Trace mutant ${ruling}: ${JSON.stringify(result)}`);
   console.log(`PASS generated trace mutant ${ruling}: ${word.join(' → ')}`);
 }
+
+
+const contractFile = new URL('../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
+const { name, find, replace } = contractMutants[0];
+const contract = revised(readFileSync(contractFile, 'utf8'), find, replace);
+const calculationWord = ['adjust', 'yield', 'urgent'];
+if (!generated.has(calculationWord.join('/'))) throw new Error('Calculation witness is not generated');
+const [calculationRun] = await Array.fromAsync(replay(variant, [positionsFor(calculationWord).next().value]));
+const control = await check(calculationRun.events, variant);
+const omitted = await makeTraceChecker({ contract })(calculationRun.events, variant);
+if (!control.accepted || !control.observedCalculations || omitted.accepted || omitted.finding) {
+  throw new Error(`Generated calculation mutant was not rejected: ${JSON.stringify({ control, omitted })}`);
+}
+console.log(`PASS generated contract mutant ${name}: ${calculationWord.join(' → ')}`);

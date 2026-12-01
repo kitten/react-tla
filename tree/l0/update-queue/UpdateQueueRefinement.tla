@@ -12,15 +12,27 @@ ApplyRequest(value, request) ==
   IF request.kind = "value" THEN <<request.id>>
   ELSE IF request.kind = "identity" THEN value ELSE Append(value, request.id)
 
+PublicCalculations == {Adjustments(ids) : ids \in calculations}
+
 Public == INSTANCE UpdateQueueContract WITH
   InitialValue <- <<>>, Apply <- ApplyRequest,
-  requests <- Project(history), acknowledged <- shown, value <- screen
+  requests <- Project(history), acknowledged <- shown, value <- screen,
+  calculations <- PublicCalculations
+
+PublicSubmission(kind, requestClass) ==
+  Public!Submit([id |-> nextId, kind |-> kind], requestClass, PublicCalculations)
+
+PublicCalculation == Public!Calculate(Adjustments(preparedAdjustments'))
+
+PublicPublication ==
+  Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
 
 PublicStep ==
   \/ \E kind \in {"append", "identity", "value"}, requestClass \in {"sync", "deferred-1"} :
-       Public!Submit([id |-> nextId, kind |-> kind], requestClass, {Adjustments(preparedAdjustments)})
-  \/ Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
+       PublicSubmission(kind, requestClass)
+  \/ PublicCalculation
+  \/ PublicPublication
 
-\* @ref LLP 0010#b3 @source COMMENTED
+\* @ref LLP 0010#b3 @ref LLP 0010#b6 @source COMMENTED
 RefinesPublicContract == Public!Behavior(PublicStep)
 ====

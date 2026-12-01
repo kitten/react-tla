@@ -2,7 +2,7 @@
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379–1457, 1566, 1631, 3724.
 EXTENDS Naturals, Sequences
 CONSTANT InitialValue, Apply(_, _)
-VARIABLES requests, acknowledged, value
+VARIABLES requests, acknowledged, value, calculations
 
 Ids(items) == {items[i].id : i \in DOMAIN items}
 Through(items, boundary) == SelectSeq(items, LAMBDA item: item.id < boundary)
@@ -26,16 +26,28 @@ Entry(call, adjustments, classes) ==
   [id |-> call.id, call |-> call, adjustments |-> adjustments, classes |-> classes]
 Entries(calls) == [i \in DOMAIN calls |-> Entry(calls[i], <<>>, {})]
 
+Without(calls, ids) == SelectSeq(calls, LAMBDA call: call.id \notin ids)
+
+Outstanding(preparations, ids) == {Without(calls, ids) : calls \in preparations} \ {<<>>}
+
 Init == /\ requests = <<>>
         /\ acknowledged = {}
         /\ value = InitialValue
+        /\ calculations = {}
+
+(* @ref LLP 0010#b6 @source DERIVED *)
+Calculate(adjustments) ==
+  /\ Ordered(adjustments)
+  /\ calculations' = calculations \cup ({Without(adjustments, acknowledged)} \ {<<>>})
+  /\ UNCHANGED <<requests, acknowledged, value>>
 
 Submit(request, requestClass, prepared) ==
+  /\ prepared = calculations
   /\ Ordered(Append(requests, request))
   /\ \E adjustments \in prepared \cup {<<>>} :
       /\ Ordered(Append(adjustments, request))
       /\ requests' = Append(requests, Entry(request, adjustments, {requestClass}))
-  /\ UNCHANGED <<acknowledged, value>>
+  /\ UNCHANGED <<acknowledged, value, calculations>>
 
 \* @ref LLP 0010#b3 @source COMMENTED
 Publish(includedClasses, boundary, adjustments) ==
@@ -51,8 +63,10 @@ Publish(includedClasses, boundary, adjustments) ==
      /\ IF chosen = Ids(available)
            THEN /\ requests' = available \o Entries(adjustments) \o later
                 /\ acknowledged' = chosen \cup Ids(adjustments)
+                /\ calculations' = Outstanding(calculations, Ids(adjustments))
            ELSE /\ requests' = requests
                 /\ acknowledged' = chosen
+                /\ UNCHANGED calculations
 
-Behavior(step) == Init /\ [][step]_<<requests, acknowledged, value>>
+Behavior(step) == Init /\ [][step]_<<requests, acknowledged, value, calculations>>
 ====

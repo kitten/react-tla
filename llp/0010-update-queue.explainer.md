@@ -133,7 +133,9 @@ and the position independence of urgent-only words.
 
 The TLA trace matcher compares all publications, including intermediate
 ones. Repeated equivalent projections share a model-check result after
-schema validation. Fixture labels are normalized by equality, including
+schema validation. Black-box matching names the first deferred request's
+class canonically and can join consecutive scheduler windows when no
+observation separates them. Fixture labels are normalized by equality, including
 repeated labels. For each word and position, the release must publish the
 same sequence as pinned main in the same build mode and host mode, or
 the difference must have a ruling. The gate minimizes failures by
@@ -155,6 +157,40 @@ with zero mismatches. Run the full fifteen-symbol N=5 sweep on the
 scheduled run with `pnpm check:gate --scheduled`. The committed reports
 describe the N=4 per-change gate.
 
+
+<a id="b6"></a>
+### B6: Record calculations before submission
+
+Q31 gives the contract ownership of `calculations`, the set of recorded
+sequences of adjustments with effects still outstanding. Call
+`Calculate(adjustments)` when a value is calculated, including one that
+never publishes and one calculated using adjustments inherited from an
+earlier result. An empty sequence contributes no candidate. A later
+calculation or discard preserves earlier candidates. When publication
+acknowledges adjustments as durable, remove them from the recorded
+sequences and drop empty sequences.
+
+`Submit(request, requestClass, prepared)` requires `prepared` to equal
+`calculations`. A request can use one recorded sequence or proceed
+without an adjustment. Supplying only a subset of the recorded candidates
+is disabled even when the library wants to reason about the branch that
+uses none. The standalone library check records two candidates, enables
+submission with both, and rejects either singleton and the empty set.
+
+The leaf and trace refinement both use `Calculate` for calculated values.
+The trace checks hook calculations and adjustments at their corresponding
+steps. The generator replays those steps and reports how many calculations
+were directly observed. Black-box replay can also make unobserved
+calculations as part of an admissible explanation.
+
+Erasing the calculation record produces the earlier contract behavior.
+Calculation steps stutter on the earlier variables, submission uses one
+of the choices previously allowed for its `prepared` input, and
+publication has the earlier effect on requests, acknowledgements and
+value.
+
+TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
+TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
 
 ## Sources
 
@@ -181,6 +217,12 @@ describe the N=4 per-change gate.
   `Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`
   defines the ten-position cycle. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2232@f732f2ad70f3`
   gives the effective entangled selection seen in R-010.
+
+- B6, DERIVED (Q31 in `docs/decisions.md` and R-003).
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:1631@f732f2ad70f3`
+  records a calculated value before publication, and
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3724@f732f2ad70f3`
+  reads the prior calculation on submission.
 
 ## Invariants
 
@@ -214,12 +256,11 @@ model-side check.
 request)` operator. Library models supply requests with increasing integer
 IDs, call `Submit(request, requestClass, prepared)` for a state setter, and
 compose `Publish(includedClasses, boundary, adjustments)` with their
-observation of a new value. Supply as `prepared`
-the sequences of same-component adjustments that may have contributed to
-a previously calculated value available to that setter, including
-calculations that were never published. Represent each setter invocation
-with the same ID wherever it contributes. Submission allows inheriting one
-such sequence or proceeding without it. The publication boundary identifies
+observation of a new value. Record calculations with `Calculate`,
+including ones that never publish. Pass the contract's current
+`calculations` to `Submit` as `prepared`. Represent each setter
+invocation with the same ID wherever it contributes.
+The publication boundary identifies
 the available prefix by request ID and must include every previously
 acknowledged request. The caller supplies any conditional same-component
 adjustments made during the attempt. `Behavior(step)`
@@ -231,9 +272,9 @@ that includes deferred requests replays the acknowledged requests in
 submission order. Erasing the class labels leaves a publication allowed
 by the earlier priority-free rule. The included-class set and prior
 acknowledgements determine the selected IDs. Library models must keep
-class labels as fine as React's classes (R-008), and supply all unpublished
-calculations that can contribute to the setter in `prepared`. Those are
-caller obligations outside what the contract can check.
+class labels as fine as React's classes (R-008) and record relevant
+calculations at the point they occur. The contract checks the completeness
+of `prepared` against that record at submission.
 
 Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. Plan 4
 composes the queue with lanes and the render phase, including the policy
@@ -257,6 +298,10 @@ during an unchanged attempt.
 [R-007 through R-009](../docs/support/rulings.md#r-007) record the model
 corrections for eager evaluation after an earlier identity was read,
 distinct deferred classes and a yield after a silent commit.
+
+The standalone library check rejects both forgetting a calculation and
+accepting an incomplete inventory. Generated words also reject a contract
+that drops a calculation.
 
 Generated self-tests cover silent commits (R-004), call-label identity
 (R-005), eager eligibility with an observed open attempt (R-006),

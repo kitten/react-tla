@@ -133,8 +133,10 @@ export async function explore(variant, checker = makeTraceChecker({ seed }), lim
   const publications = [];
   const outcomes = new Map();
   let different = 0;
+  let observedCalculations = 0;
   for await (const { sequence, position, events } of replay(variant, inputs())) {
     const result = await checker(events, variant);
+    observedCalculations += result.observedCalculations ?? 0;
     const observed = JSON.stringify(result.publications);
     if (!baseline) {
       if (!outcomes.has(observed)) outcomes.set(observed, observed);
@@ -161,7 +163,7 @@ export async function explore(variant, checker = makeTraceChecker({ seed }), lim
     publications,
     evidence: {
       bound: limit, seed, words, runs, matched: runs - failures.size,
-      mismatches: failures.size, wallMs: Math.round(performance.now() - started),
+      observedCalculations, mismatches: failures.size, wallMs: Math.round(performance.now() - started),
       ...(baseline ? { differential: { compared: runs, different } } : {}),
       counterexamples: [...minimized.values()],
     },
