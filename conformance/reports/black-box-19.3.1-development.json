@@ -347,6 +347,34 @@
       "status": "PASS"
     },
     {
+      "id": "update-queue/entangled-transition-a-b/release/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/entangled-transition-b-a/release/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
       "id": "update-queue/generated/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -355,10 +383,14 @@
       "hostMode": "mutation",
       "bound": 4,
       "seed": 0,
-      "sequences": 11111,
-      "matched": 11111,
+      "words": 54241,
+      "runs": 475981,
+      "matched": 475981,
       "mismatches": 0,
-      "wallMs": 128798,
+      "differential": {
+        "compared": 475981,
+        "different": 0
+      },
       "counterexamples": [],
       "status": "PASS"
     },
@@ -698,6 +730,34 @@
       "status": "PASS"
     },
     {
+      "id": "update-queue/entangled-transition-a-b/release/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/entangled-transition-b-a/release/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
       "id": "update-queue/generated/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -706,10 +766,14 @@
       "hostMode": "persistence",
       "bound": 4,
       "seed": 0,
-      "sequences": 11111,
-      "matched": 11111,
+      "words": 54241,
+      "runs": 475981,
+      "matched": 475981,
       "mismatches": 0,
-      "wallMs": 7107,
+      "differential": {
+        "compared": 475981,
+        "different": 0
+      },
       "counterexamples": [],
       "status": "PASS"
     }
