@@ -67,3 +67,31 @@ The scheduler package's real timeouts are -1, 250, 5000, 10000, and 2^30-1. Thre
 | C | Keep the real milliseconds and check only the fixture scripts | No exhaustive timeout order |
 
 Recommendation: A. That is the bound this leaf checks. The fixture replay still uses the published mock's real timeouts.
+
+## Q37
+
+Does an expired deferred render ignore the yield flag?
+
+`shouldTimeSlice` is false for a sync lane and for an expired lane (`ReactFiberWorkLoop.js:1117`), so those renders use the sync loop and do not consult the host yield. This leaf only ignores the flag for the sync class.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Leave expiration out. A deferred class honors the yield flag | The caller passes the flag. An expired lane that must not yield waits for Plan 5 |
+| B | Add an expired input. An expired deferred class uses the sync loop | The flag is ignored for that class |
+| C | Treat the flag as already clear when the class is expired, with no extra input | The leaf invents an expiration rule |
+
+Recommendation: A. The class and the flag are inputs, and INV-STARVE is Plan 5. The leaf follows A.
+
+## Q38
+
+Can a yield sit between one child's complete and the next sibling?
+
+A chain completes every parent in one complete step. A root with two children can finish one child, yield, and then begin the other. Both shapes use at most three nodes.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Keep a chain. Complete bubbles from the leaf to the root in one step | A yield happens after begin, while a later node is still unbegun |
+| B | Use a root and two children | One complete can be followed by a yield before the other child |
+| C | Raise the bound above three nodes | Both shapes fit in one model |
+
+Recommendation: A. The fixtures fit on a chain. Sibling order belongs with child reconciliation. The leaf follows A.

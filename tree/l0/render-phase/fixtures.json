@@ -1,0 +1,71 @@
+[
+  {
+    "id": "happy-path",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "start", "className": "d1", "size": 3},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "complete"},
+      {"op": "expect", "phase": "finished", "begun": 3, "done": 3, "recorded": 1, "renderClass": "d1", "attempt": 1}
+    ]
+  },
+  {
+    "id": "yield-then-resume",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "set-yield", "flag": true},
+      {"op": "start", "className": "d1", "size": 3},
+      {"op": "begin"},
+      {"op": "yield"},
+      {"op": "expect", "phase": "paused", "begun": 1, "done": 0, "recorded": 0, "renderClass": "d1", "attempt": 1},
+      {"op": "resume"},
+      {"op": "expect", "phase": "open", "begun": 1, "done": 0, "recorded": 0, "renderClass": "d1", "attempt": 1},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "complete"},
+      {"op": "expect", "phase": "finished", "begun": 3, "done": 3, "recorded": 1, "renderClass": "d1", "attempt": 1}
+    ]
+  },
+  {
+    "id": "yield-then-restart",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "set-yield", "flag": true},
+      {"op": "start", "className": "d1", "size": 3},
+      {"op": "begin"},
+      {"op": "yield"},
+      {"op": "restart", "className": "d2", "size": 3},
+      {"op": "expect", "phase": "open", "begun": 0, "done": 0, "recorded": 0, "renderClass": "d2", "attempt": 2},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "complete"},
+      {"op": "expect", "phase": "finished", "begun": 3, "done": 3, "recorded": 2, "renderClass": "d2", "attempt": 2}
+    ]
+  },
+  {
+    "id": "unwind-before-complete",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "start", "className": "d2", "size": 2},
+      {"op": "begin"},
+      {"op": "unwind"},
+      {"op": "expect", "phase": "unwound", "begun": 0, "done": 0, "recorded": 0, "renderClass": "d2", "attempt": 1}
+    ]
+  },
+  {
+    "id": "sync-completes-under-yield",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "set-yield", "flag": true},
+      {"op": "start", "className": "sync", "size": 3},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "begin"},
+      {"op": "complete"},
+      {"op": "expect", "phase": "finished", "begun": 3, "done": 3, "recorded": 1, "renderClass": "sync", "attempt": 1}
+    ]
+  }
+]

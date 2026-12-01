@@ -1,0 +1,19 @@
+---- MODULE RenderPhaseRefinement ----
+\* The bounded walk implements the public contract.
+\* Lane selection and the task heap stay outside this module.
+EXTENDS RenderPhase
+
+C == INSTANCE RenderPhaseContract WITH
+  span <- span,
+  renderClass <- renderClass,
+  yieldFlag <- yieldFlag,
+  phase <- phase,
+  begun <- begun,
+  done <- done,
+  attempt <- attempt,
+  recorded <- recorded
+
+(* @ref LLP 0014#b7 @source DERIVED *)
+RefinesRenderContract ==
+  C!Init /\ [][C!Next]_vars
+====
