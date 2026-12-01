@@ -14,6 +14,7 @@ starts the update-queue model.
 
 Use Node 22 or newer, pnpm and the default isolated linker. Each package
 declares its imports. Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`.
+The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
 
 Keep work local. Make small local commits. Never push, open or update a pull

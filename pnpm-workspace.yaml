@@ -3,3 +3,5 @@ packages:
   - kit
 allowBuilds:
   esbuild: true
+storeDir: .react/pnpm-store
+cacheDir: .react/pnpm-cache
