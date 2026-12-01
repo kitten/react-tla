@@ -1,4 +1,4 @@
-/* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1566, 1631, 3724. */
+/* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379-1457, 1566, 1631, 3724. */
 
 type Lane = "sync" | "transition";
 type QueueLane = Lane | "none";
@@ -6,7 +6,7 @@ type Kind = "append" | "identity";
 type Plan = "sync" | "transition" | "both";
 type Request = { id: number; lane: QueueLane; kind: Kind; adjustments: number[] };
 type Update = { id: number; lane: QueueLane; kind: Kind; adjustments: number[]; eager: boolean; eagerState: number[] };
-type Pass = { state: number[]; baseState: number[]; baseQueue: Update[] };
+type Pass = { state: number[]; baseState: number[]; baseQueue: Update[]; applied: Set<number> };
 
 const MAX_UPDATES = 4;
 
@@ -19,7 +19,8 @@ let wipBaseState: number[] = [];
 let wipBaseQueue: Update[] = [];
 let wipState: number[] = [];
 let wipPhase: Request[] = [];
-let wipLanes = new Set<Lane>();
+let wipApplied = new Set<number>();
+let wipIncludedClasses = new Set<Lane>();
 let wipVisibleBelow = 1;
 let screen: number[] = [];
 let lastRenderedState: number[] = [];
@@ -46,10 +47,12 @@ const replay = (queue: Update[], index: number, lanes: Set<Lane>, pass: Pass): P
             state: pass.state,
             baseState: pass.baseQueue.length === 0 ? pass.state : pass.baseState,
             baseQueue: pass.baseQueue.concat([queue[index]]),
+            applied: pass.applied,
           }
         : {
             state: queue[index].eager ? queue[index].eagerState : apply(pass.state, queue[index].id, queue[index].kind),
             baseState: pass.baseState,
+            applied: pass.applied.union(new Set<number>([queue[index].id])),
             baseQueue: pass.baseQueue.length === 0 ? pass.baseQueue :
               pass.baseQueue.concat([{ ...queue[index], lane: "none" }]),
           });
@@ -68,7 +71,7 @@ export const beginRender = (plan: Plan) => {
   if (rendering) return;
   const lanes = lanesOf(plan);
   const queue = curBaseQueue.concat(pending);
-  const pass = replay(queue, 0, lanes, { state: curBaseState, baseState: curBaseState, baseQueue: [] });
+  const pass = replay(queue, 0, lanes, { state: curBaseState, baseState: curBaseState, baseQueue: [], applied: new Set<number>() });
   curBaseQueue = queue;
   pending = [];
   wipState = pass.state;
@@ -79,7 +82,8 @@ export const beginRender = (plan: Plan) => {
   wipBaseState = pass.baseQueue.length === 0 ? pass.state : pass.baseState;
   wipBaseQueue = pass.baseQueue;
   wipPhase = [];
-  wipLanes = lanes;
+  wipApplied = pass.applied;
+  wipIncludedClasses = lanes;
   wipVisibleBelow = nextId;
   rendering = true;
 };
@@ -105,11 +109,11 @@ const appendIds = (requests: Request[], index: number, result: number[]): number
 
 export const commit = () => {
   if (!rendering) return;
-  const selected = history.filter((u) => visible(u, wipVisibleBelow, shown, wipLanes));
+  const selected = history.filter((u) => visible(u, wipVisibleBelow, shown, wipIncludedClasses));
   publication = selected.concat(wipPhase);
-  shown = new Set<number>(selected.map((u) => u.id));
-  if (history.every((u) => u.id >= wipVisibleBelow || visible(u, wipVisibleBelow, shown, wipLanes))) {
-    shown = new Set<number>(publication.map((u) => u.id));
+  shown = shown.union(wipApplied);
+  if (wipBaseQueue.length === 0) {
+    shown = shown.union(new Set<number>(wipPhase.map((u) => u.id)));
     history = history.filter((u) => u.id < wipVisibleBelow).concat(wipPhase)
       .concat(history.filter((u) => u.id >= wipVisibleBelow));
   }

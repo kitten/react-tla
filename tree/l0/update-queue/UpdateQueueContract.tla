@@ -1,5 +1,5 @@
 ---- MODULE UpdateQueueContract ----
-\* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1566, 1631, 3724.
+\* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379–1457, 1566, 1631, 3724.
 EXTENDS Naturals, Sequences
 CONSTANT InitialValue, Apply(_, _)
 VARIABLES requests, acknowledged, value
@@ -22,24 +22,27 @@ Result(calls) ==
   IF Len(calls) = 0 THEN InitialValue
   ELSE Apply(Result(SubSeq(calls, 1, Len(calls) - 1)), calls[Len(calls)])
 
-Entry(call, adjustments) == [id |-> call.id, call |-> call, adjustments |-> adjustments]
-Entries(calls) == [i \in DOMAIN calls |-> Entry(calls[i], <<>>)]
+Entry(call, adjustments, classes) ==
+  [id |-> call.id, call |-> call, adjustments |-> adjustments, classes |-> classes]
+Entries(calls) == [i \in DOMAIN calls |-> Entry(calls[i], <<>>, {})]
 
 Init == /\ requests = <<>>
         /\ acknowledged = {}
         /\ value = InitialValue
 
-Submit(request, prepared) ==
+Submit(request, requestClass, prepared) ==
   /\ Ordered(Append(requests, request))
   /\ \E adjustments \in prepared \cup {<<>>} :
       /\ Ordered(Append(adjustments, request))
-      /\ requests' = Append(requests, Entry(request, adjustments))
+      /\ requests' = Append(requests, Entry(request, adjustments, {requestClass}))
   /\ UNCHANGED <<acknowledged, value>>
 
 \* @ref LLP 0010#b3 @source COMMENTED
-Publish(chosen, boundary, adjustments) ==
+Publish(includedClasses, boundary, adjustments) ==
   LET available == Through(requests, boundary)
       later == SelectSeq(requests, LAMBDA item: item.id >= boundary)
+      chosen == Ids(SelectSeq(available, LAMBDA item:
+        item.id \in acknowledged \/ item.classes \cap includedClasses # {}))
       result == Effects(Choose(available, chosen)) \o adjustments
   IN /\ acknowledged \subseteq chosen
      /\ chosen \subseteq Ids(available)

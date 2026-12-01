@@ -36,6 +36,13 @@ export default [
     property: 'convergesToInsertionOrder',
   },
   {
+    name: 'include deferred requests in a sync-only publication',
+    module: 'UpdateQueueRefinement.tla',
+    find: '!included(queue[index].lane, lanes)',
+    replace: '!included(queue[index].lane, lanes) && queue[index].lane !== "transition"',
+    property: 'RefinesPublicContract',
+  },
+  {
     name: 'duplicate an update in the visible result',
     module: 'UpdateQueueRefinement.tla',
     find: '  screen = wipState;',

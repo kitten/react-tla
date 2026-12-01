@@ -57,13 +57,16 @@ TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
 <a id="b3"></a>
 ### B3: Publish the ordered result of included requests
 
-A publication folds the included requests in submission order. A setter can
+A publication includes exactly the available requests in the supplied
+included classes and the available requests acknowledged by earlier
+publications. Other requests remain available for later publications.
+The publication folds these requests in submission order. A setter can
 carry earlier adjustments from a previously calculated value, including a
 value that never appeared on the host. Apply those adjustments before the
 request, omitting any adjustment already included in the result. Apply any
-new same-component adjustments from the current attempt last. A publication
-includes all previously acknowledged requests. Adjustments made during its
-own attempt are acknowledged when it includes all available requests.
+new same-component adjustments from the current attempt last. Adjustments
+made during that attempt are acknowledged when it includes all available
+requests.
 
 TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
 
@@ -99,7 +102,8 @@ TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
 - B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002–R-003.
 - B3, DOCUMENTED (ordered updaters and same-component setters). `Docs useState#updating-state-based-on-the-previous-state`,
   `Docs useState#caveats`, and `Docs useState#storing-information-from-previous-renders`.
-- B3, COMMENTED (retention and previously calculated values). `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
+- B3, COMMENTED (skip and replay, retention and previously calculated values).
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:1380@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
 - B4, OBSERVED. The pinned mask uses `Source packages/react-reconciler/src/ReactFiberLane.js:43@f732f2ad70f3`.
 
 ## Invariants
@@ -119,8 +123,9 @@ transition system against per-run observations.
 
 `UpdateQueueContract.tla` takes an initial value and pure `Apply(value,
 request)` operator. Library models supply requests with increasing integer
-IDs, call `Submit(request, prepared)` for a state setter, and compose
-`Publish` with their observation of a new value. Supply as `prepared`
+IDs, call `Submit(request, requestClass, prepared)` for a state setter, and
+compose `Publish(includedClasses, boundary, adjustments)` with their
+observation of a new value. Supply as `prepared`
 the sequences of same-component adjustments that may have contributed to
 a previously calculated value available to that setter, including
 calculations that were never published. Represent each setter invocation
@@ -129,11 +134,19 @@ such sequence or proceeding without it. The publication boundary identifies the
 available prefix by request ID. The caller supplies any conditional
 same-component adjustments made during the attempt. `Behavior(step)`
 accepts the library's disjunction of these actions and permits stuttering.
-The contract leaves the choice of when to publish and which new requests
-to include to the surrounding model. The leaf contract has no priority
-classes. Urgent-before-deferred ordering belongs to the later concurrent
-updates composition. The refinement check instantiates it
-with append and identity updaters over the bounded hook model.
+The surrounding model chooses when to publish and supplies the abstract
+included-class set. For example, an urgent-only publication includes new
+urgent requests and previously acknowledged requests. A later publication
+that includes deferred requests replays the acknowledged requests in
+submission order. Erasing the class labels leaves a publication allowed
+by the earlier priority-free rule. The included-class set and prior
+acknowledgements determine the selected IDs.
+
+Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. Plan 4
+composes the queue with lanes and the render phase, including the policy
+for selecting classes. The refinement check passes the bounded hook
+attempt's chosen classes to the contract and checks the IDs actually
+applied alongside the published value.
 
 ## Rulings
 

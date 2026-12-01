@@ -29,7 +29,7 @@ Observe(step) ==
        [] step.op = "root-commit" ->
            /\ working
            /\ IF step.renderedHook
-                 THEN /\ wipLanes = lanesOf(step.plan)
+                 THEN /\ wipIncludedClasses = lanesOf(step.plan)
                       /\ wipState = (IF step.published THEN step.value ELSE screen)
                       /\ commit
                  ELSE /\ ~rendering
