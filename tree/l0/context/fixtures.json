@@ -1,0 +1,78 @@
+[
+  {
+    "id": "happy-path",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 0, "r0": "provider", "r1": "consumer", "r2": "plain", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 1, "read2": 0, "rev0": false, "rev1": true, "rev2": false},
+      {"op": "offer", "fiber": 0, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 2, "read2": 0, "rev0": false, "rev1": true, "rev2": false}
+    ]
+  },
+  {
+    "id": "nested-providers",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 2, "r0": "provider", "r1": "provider", "r2": "consumer", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "offer", "fiber": 1, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 2, "rev0": false, "rev1": false, "rev2": true}
+    ]
+  },
+  {
+    "id": "consumer-outside-provider",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 0, "r0": "provider", "r1": "consumer", "r2": "plain", "c0": "b", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 0, "rev0": false, "rev1": false, "rev2": false}
+    ]
+  },
+  {
+    "id": "inner-only",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 2, "r0": "provider", "r1": "provider", "r2": "consumer", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "offer", "fiber": 1, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": true},
+      {"op": "offer", "fiber": 0, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": false},
+      {"op": "offer", "fiber": 1, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 2, "rev0": false, "rev1": false, "rev2": true}
+    ]
+  },
+  {
+    "id": "two-contexts",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 2, "r0": "provider", "r1": "provider", "r2": "consumer", "c0": "a", "c1": "b", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "offer", "fiber": 1, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": true},
+      {"op": "offer", "fiber": 1, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": false}
+    ]
+  },
+  {
+    "id": "unchanged-value",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 0, "r0": "provider", "r1": "consumer", "r2": "plain", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 1, "read2": 0, "rev0": false, "rev1": true, "rev2": false},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 1, "read2": 0, "rev0": false, "rev1": false, "rev2": false}
+    ]
+  },
+  {
+    "id": "same-provider-consumers",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 1, "r0": "provider", "r1": "consumer", "r2": "consumer", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 2, "read2": 2, "rev0": false, "rev1": true, "rev2": true}
+    ]
+  }
+]

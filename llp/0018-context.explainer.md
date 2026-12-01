@@ -1,0 +1,171 @@
+# Context
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React reconciler, context
+**Date:** 2026-12-01
+
+## Intent and status
+
+Model what a consumer reads from a provider tree of at most three nodes.
+Keep that rule as a public contract a library can assume, in consumer and
+provider vocabulary. The contract does not name fiber fields.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Read the nearest provider, or the default
+
+A consumer reads the value of the nearest provider of its context above
+it. A provider closer to the consumer hides an outer provider of the same
+context. A consumer with no provider of its context above it reads the
+default value. In this leaf the default is 0.
+
+Pushing a provider stores the previous current value and installs the
+provider's value. Popping restores the previous value. A read returns the
+installed value. Updating a provider pushes its new value. An early bailout
+of a provider still pushes the value it already has, so a nested provider
+that does not itself change still hides the outer value.
+
+TLA tree/l0/context/Context.tla#readsNearest
+TLA tree/l0/context/ContextContract.tla#ReadsNearest
+
+<a id="b2"></a>
+### B2: A changed value reaches the consumers it covers
+
+Publishing a new value makes every consumer whose nearest provider is that
+one read the new value. The consumer is revised for that commit. Publishing
+the same value again does not revise those consumers, and the value they
+read stays that value. Equality is Object.is. This leaf's values are 0, 1,
+and 2, where equality agrees with Object.is.
+
+The revised bit records that the value read in this commit differs from the
+provider's previous committed value. It does not claim that React skipped
+calling the consumer. That split is Q35, option A. The propagation walk
+that can schedule a consumer under a nested provider is not in this leaf.
+
+TLA tree/l0/context/Context.tla#changedValueReachesConsumers
+TLA tree/l0/context/Context.tla#unchangedKeepsReading
+TLA tree/l0/context/ContextContract.tla#ChangedValueReachesConsumers
+TLA tree/l0/context/ContextContract.tla#UnchangedKeepsReading
+
+<a id="b3"></a>
+### B3: Contexts do not interfere
+
+A consumer of one context does not read a provider of another context.
+Changing the other context does not change the value it reads and does not
+revise it. A provider matches a dependency only when the dependency is that
+same context.
+
+TLA tree/l0/context/Context.tla#contextsDoNotInterfere
+TLA tree/l0/context/ContextContract.tla#ContextsDoNotInterfere
+
+<a id="b4"></a>
+### B4: One commit shows one value per provider
+
+In one commit, every consumer that shares a nearest provider reads that
+provider's one published value. Consumers with no provider of their context
+all read the default. This is the leaf reading of context consistency for a
+single provider. It does not model stores, and it does not state INV-STARVE
+or the R-003 qualification of INV-ATOMIC.
+
+TLA tree/l0/context/Context.tla#oneCommitOneValue
+TLA tree/l0/context/ContextContract.tla#OneCommitOneValue
+
+<a id="b5"></a>
+### B5: Fixture traces are behaviours of the model
+
+An arrange, offer, and commit trace is well typed. A behaviour that consumes
+the whole trace is witnessed by a counterexample to `NeverAccepted`. The
+committed observation is the happy path. The other fixtures are checked by
+the leaf's trace checker. Replaying those fixtures on a React build is not
+part of this leaf.
+
+TLA tree/l0/context/TraceContext.tla#WellTyped
+TLA tree/l0/context/TraceContext.tla#NeverAccepted
+
+## Sources
+
+- B1, COMMENTED. `Source packages/react-reconciler/src/ReactFiberNewContext.js:82@f732f2ad70f3`
+  pushes the previous value, and
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:91@f732f2ad70f3`
+  installs the provider value.
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:129@f732f2ad70f3`
+  and
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:137@f732f2ad70f3`
+  restore it.
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:553@f732f2ad70f3`
+  reads during render, and
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:585@f732f2ad70f3`
+  returns the installed value.
+  `Source packages/react-reconciler/src/ReactFiberBeginWork.js:3552@f732f2ad70f3`
+  pushes on update, and
+  `Source packages/react-reconciler/src/ReactFiberBeginWork.js:3793@f732f2ad70f3`
+  pushes the same value on an early bailout.
+- B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberNewContext.js:35@f732f2ad70f3`
+  is Object.is, and
+  `Source packages/react-reconciler/src/ReactFiberNewContext.js:446@f732f2ad70f3`
+  ignores a provider whose value is unchanged.
+- B3, COMMENTED. `Source packages/react-reconciler/src/ReactFiberNewContext.js:242@f732f2ad70f3`
+  matches a dependency to one context.
+- B4, DERIVED. @ref LLP 0003#invariant-catalogue. The single installed value
+  is `Source packages/react-reconciler/src/ReactFiberNewContext.js:91@f732f2ad70f3`.
+- B5, DERIVED. React's own tests state the same reads. Their titles are
+  not in the test index, so they are not cited here: "simple mount and
+  update", "nested providers", "should provide the correct (default) values
+  to consumers outside of a provider", "consumers bail out if context value
+  is the same", "compares context values with Object.is semantics",
+  "multiple consumers in different branches", and "can read other contexts
+  inside consumer render prop" in ReactNewContext-test.js, and "context
+  consumer bails out if context hasn't changed" in
+  ReactContextPropagation-test.js.
+
+## Invariants
+
+- INV-TEAR — TLA tree/l0/context/Context.tla#oneCommitOneValue
+- INV-TEAR — TLA tree/l0/context/ContextContract.tla#OneCommitOneValue
+
+## Model
+
+The algorithm model is a tree of three fibers. A parent link points at a
+lower index, or at no parent. Each fiber is a provider, a consumer, or
+plain, and names context `a` or `b`. `offer` sets a provider's pending
+value to 1 or 2. `commit` publishes every provider, then each consumer
+reads the nearest provider of its own context, walking parents. The walk
+is the push and pop stack, unrolled for three fibers. A consumer with no
+such provider reads 0.
+
+`revised` is true for a consumer when that nearest provider's published
+value differs from its previous committed value. Propagation that schedules
+a consumer under an unchanged nested provider is not part of this model.
+Suspense, dehydrated fragments, host transitions, and lanes are not either.
+
+`ContextContract` is the assumption a library imports. `Place` builds a
+tree of at most three nodes and records the ancestors above each one.
+`Publish(n1, n2, n3)` replaces every provider value in one step and sets
+each consumer's reading from the nearest provider of its context. There is
+no refinement seam between the fiber model and the contract. Both are
+checked against these rules. INV-TEAR for stores, INV-STARVE, and
+INV-ATOMIC's R-003 qualification are other plans.
+
+The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
+`nested-providers`, `consumer-outside-provider`, `inner-only`,
+`two-contexts`, `unchanged-value`, and `same-provider-consumers`.
+`inner-only` is a chain of an outer provider, an inner provider, and a
+consumer under the inner one. An outer value change does not change that
+consumer. An inner value change does. Putting an outer consumer and an
+inner consumer of the same context in one tree takes four fibers. That
+bound is Q34, option A.
+
+## Rulings
+
+No backwards failure is recorded for this leaf.
+
+## Verification and completion
+
+Run TLC on `Context.cfg`, `ContextContract.cfg`, and `TraceContext.trace.cfg`
+from `tree/l0/context`. The trace configuration is accepted when
+`NeverAccepted` is violated and `WellTyped` holds. Run the fixture checker
+in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
+Conformance against a React build is not run. The kit is not wired to this
+leaf. `pnpm check` is not the leaf's gate.
