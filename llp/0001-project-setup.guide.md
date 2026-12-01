@@ -1,0 +1,57 @@
+# Project setup
+
+**Type:** Guide
+**Status:** Active
+**Systems:** react-tla workspace
+**Date:** 2026-12-01
+
+## Intent and status
+
+Plan 1 establishes the checker, build and adapter entry points. Plan 2
+starts the update-queue model.
+
+## Workspace
+
+Use Node 22 or newer, pnpm and the default isolated linker. Each package
+declares its imports. Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`.
+Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
+
+Keep work local. Make small local commits. Never push, open or update a pull
+request, merge, publish, tag, deploy, bump versions, file upstream, or handle
+secrets. Keep credentials and machine-local paths out of tracked files. Keep
+side effects in this workspace, the React checkout or temporary directories.
+
+## Build React
+
+Run `pnpm build:react` with Corepack and Java available. The script fetches
+the commit in [react.sha](../react.sha) under `.react/source`, applies the
+[profiling flag patch](../patches/0001-enable-scheduling-profiler.patch),
+and builds the targeted Node bundles for React, the reconciler and
+constants, and the scheduler and its mock. It prints the Rollup time.
+Corepack runs React's own Yarn 1 only inside that checkout.
+
+React's Closure plugin treats any Java stderr as a failure. On macOS the
+script filters the preference-plist sandbox diagnostics emitted by the JVM
+launcher and preserves Java's exit code and other stderr.
+
+The harness resolves the exact release pins from
+[its manifest](../harness/package.json).
+
+## Verify
+
+Run from a fresh local clone:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build:react
+pnpm generate:trace-types
+pnpm check:llp-refs
+pnpm check:pairing
+pnpm check
+pnpm check:gate --mode both --host both
+pnpm test
+pnpm conformance --mode both --host both
+```
+
+Read the gate report for failures even when its exit status is zero. The
+conformance command fails if a handshake, mount or required observation fails.
