@@ -12,7 +12,8 @@
     "check:gate": "node kit/gate.mjs",
     "conformance": "node kit/cli.mjs",
     "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:self-test": "node kit/self-test.mjs"
   },
   "devDependencies": {
     "tla-ts": "0.0.10",

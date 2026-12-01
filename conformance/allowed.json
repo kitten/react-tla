@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "id": "update-queue/retain-render-adjustments",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  }
+]

@@ -51,7 +51,8 @@ pnpm check:pairing
 pnpm check
 pnpm check:gate --mode both --host both
 pnpm test
-pnpm conformance --mode both --host both
+pnpm conformance --strict --mode both --host both
+pnpm check:self-test
 ```
 
 Read the gate report for failures even when its exit status is zero. The

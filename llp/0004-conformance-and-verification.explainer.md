@@ -35,13 +35,12 @@ and StrictMode checks apply to development builds only. Derive instrumented
 bundles, raw traces and per-case modules per run. Generate trace record
 definitions from the 2g event schema.
 
-### B3: the gate reports before it can enforce
+### B3: the gate enforces the strict report
 
-Prose-only. The gate is lenient through the update-queue proof of concept.
-It reads the allow-list and reports unexpected failures without failing
-the command. When Plan 2 completes, use strict grading and accept only
-failures explicitly listed with a reason and ruling or decision.
-The separate conformance command checks that the kit actually passed.
+Prose-only. The gate runs the kit with `--strict` and reads the resulting report.
+Every failing check needs an allow-list entry with its ID, a reason, and a
+citation to a recorded ruling or decided question. The report retains
+allowed failures for review.
 
 ## Sources
 
@@ -65,7 +64,7 @@ Run `pnpm check` on configured modules. Use `TLA_CHECKER`, for example
 Each model property stated from an LLP rule needs a plausible named mutant
 that the property catches on its own. The backwards invariant catalogue
 is exempt. Mutate checked model copies in a temporary directory. Generate
-mutated React builds from the pin on demand for the kit's later self-test.
+mutated React builds from the pin on demand for the kit's self-test.
 
 ## Rulings
 

@@ -1,6 +1,12 @@
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
+import { release } from '../harness/load-react.mjs';
+import { fixtures } from '../tree/l0/update-queue/drive.mjs';
+import { checkQueue } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
+
+const root = new URL('../', import.meta.url);
+export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
 export async function report(args) {
   const { values } = parseArgs({
@@ -9,36 +15,88 @@ export async function report(args) {
       source: { type: 'string', default: 'both' },
       mode: { type: 'string', default: 'development' },
       host: { type: 'string', default: 'mutation' },
+      strict: { type: 'boolean' },
+      'write-reports': { type: 'boolean' },
     },
   });
   const sources = values.source === 'both' ? ['main', 'release'] : [values.source];
   const modes = values.mode === 'both' ? ['development', 'production'] : [values.mode];
-  const hostModes = values.host === 'both' ? ['mutation', 'persistence'] : [values.host];
+  const hosts = values.host === 'both' ? ['mutation', 'persistence'] : [values.host];
   if (sources.some((source) => !['main', 'release'].includes(source)) ||
       modes.some((mode) => !['development', 'production'].includes(mode)) ||
-      hostModes.some((host) => !['mutation', 'persistence'].includes(host))) {
+      hosts.some((host) => !['mutation', 'persistence'].includes(host))) {
     throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
   }
-  const pin = (await readFile(new URL('../react.sha', import.meta.url), 'utf8')).trim();
-  const checks = [];
+  await import('../harness/generate-trace-types.mjs');
+  const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
+  const reports = [];
   for (const source of sources) {
     for (const mode of modes) {
-      for (const hostMode of hostModes) {
+      const checks = [];
+      const build = source === 'main' ? {
+        source, mode, observation: 'grey-box', sha: pin,
+        patches: ['0001-enable-scheduling-profiler.patch'],
+      } : { source, mode, observation: 'black-box', release };
+      for (const hostMode of hosts) {
         const variant = { source, mode, hostMode };
         const check = {
           id: `empty-root/${source}/${mode}/${hostMode}`,
           sourceTag: 'DERIVED',
           level: 'MUST',
           ...variant,
-          ...(source === 'main' ? { sha: pin, patches: ['0001-enable-scheduling-profiler.patch'] } : {}),
         };
         try {
-          checks.push({ ...check, status: 'PASS', ...await run(variant) });
+          const { version } = await run(variant);
+          checks.push({ ...check, version, status: 'PASS' });
         } catch (error) {
           checks.push({ ...check, status: 'FAIL', finding: error.message });
         }
+        for (const fixture of fixtures) {
+          checks.push(...await gradeFixture(variant, fixture, values.strict));
+        }
       }
+      reports.push({ build, grading: values.strict ? 'strict' : 'standard', checks });
     }
   }
-  return { checks };
+  return { reports, checks: reports.flatMap(({ checks }) => checks), writeReports: values['write-reports'] };
+}
+
+export async function gradeFixture(variant, fixture, strict = true) {
+  const { source, mode, hostMode } = variant;
+  const check = {
+    id: `update-queue/${fixture.id}/${source}/${mode}/${hostMode}`,
+    sourceTag: fixture.sourceTag,
+    level: fixture.sourceTag === 'OBSERVED' || (fixture.sourceTag === 'COMMENTED' && !strict) ? 'INFO' : 'MUST',
+    source, mode, hostMode,
+  };
+  try {
+    const { version, trace } = await run({ ...variant, fixture });
+    if (source === 'release' && version !== release.react) throw new Error(`Unexpected React release ${version}`);
+    const { accepted, ...evidence } = checkQueue(trace, variant);
+    const divergence = fixture.expected.findIndex((value, index) => value !== evidence.publications[index]);
+    const matched = divergence === -1 && evidence.publications.length === fixture.expected.length;
+    if (!accepted || !matched) {
+      const end = divergence < 0 ? fixture.expected.length + 1 : divergence + 1;
+      return [{ ...check, ...evidence, version, status: check.level === 'INFO' ? 'INFO' : 'FAIL',
+        finding: !accepted ? 'No matching update-queue behavior' : 'Unexpected host publication',
+        ...(!matched ? { expectedPrefix: fixture.expected.slice(0, end),
+          observedPrefix: evidence.publications.slice(0, end) } : {}) }];
+    }
+    const result = [{ ...check, ...evidence, version, status: 'PASS' }];
+    if (fixture.id === 'adjustment-with-deferred-request') {
+      const adjustment = String(fixture.steps.find(({ op }) => op === 'adjust').id);
+      const first = evidence.publications.findIndex((value) => value.includes(adjustment));
+      const retained = first !== -1 && evidence.publications.slice(first)
+        .every((value) => value.includes(adjustment));
+      result.push({
+        id: adjustmentCheck, sourceTag: 'DERIVED', level: 'MUST', source, mode, hostMode,
+        status: retained ? 'PASS' : 'FAIL', publications: evidence.publications,
+        ...(!retained ? { ruling: 'R-002',
+          finding: 'A render adjustment published as 2 disappears when the deferred request publishes as 1' } : {}),
+      });
+    }
+    return result;
+  } catch (error) {
+    return [{ ...check, status: 'FAIL', finding: error.message }];
+  }
 }
