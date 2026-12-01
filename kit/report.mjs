@@ -2,8 +2,9 @@ import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { release } from '../harness/load-react.mjs';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
-import { checkQueue } from '../tree/l0/update-queue/checks.mjs';
+import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
+import { explore, replay } from './explore.mjs';
 
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
@@ -30,6 +31,7 @@ export async function report(args) {
   await import('../harness/generate-trace-types.mjs');
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
   const reports = [];
+  const generatedChecker = values.strict ? makeTraceChecker() : undefined;
   for (const source of sources) {
     for (const mode of modes) {
       const checks = [];
@@ -54,11 +56,23 @@ export async function report(args) {
         for (const fixture of fixtures) {
           checks.push(...await gradeFixture(variant, fixture, values.strict));
         }
+        if (generatedChecker) {
+          const evidence = await explore(variant, generatedChecker);
+          checks.push({
+            id: `update-queue/generated/${source}/${mode}/${hostMode}`,
+            sourceTag: 'DERIVED', level: 'MUST', ...variant, ...evidence,
+            status: evidence.mismatches === 0 ? 'PASS' : 'FAIL',
+          });
+        }
       }
       reports.push({ build, grading: values.strict ? 'strict' : 'standard', checks });
     }
   }
-  return { reports, checks: reports.flatMap(({ checks }) => checks), writeReports: values['write-reports'] };
+  const checks = reports.flatMap(({ checks }) => checks);
+  const generatedFailures = checks.filter((check) => check.id.startsWith('update-queue/generated/') &&
+    check.status === 'FAIL');
+  if (generatedFailures.length) await replayFailures(generatedFailures, generatedChecker);
+  return { reports, checks, writeReports: values['write-reports'] };
 }
 
 export async function gradeFixture(variant, fixture, strict = true) {
@@ -102,4 +116,30 @@ function gradeRetention({ source, mode, hostMode }, fixture, { publications }) {
     ...(first === -1 ? { finding: 'The fixture did not publish the adjustment' } : {}),
     ...(lost ? { ruling: 'R-002', finding: 'A published adjustment disappears in a later publication' } : {}),
   };
+}
+
+
+async function replayFailures(failures, checker) {
+  const bySequence = new Map();
+  for (const { counterexamples } of failures) {
+    for (const counterexample of counterexamples) {
+      const key = counterexample.sequence.join('/');
+      if (!bySequence.has(key)) bySequence.set(key, []);
+      bySequence.get(key).push(counterexample);
+    }
+  }
+  const inputs = [...bySequence.values()].map(([first]) => first.sequence);
+  for (const source of ['main', 'release']) {
+    for (const mode of ['development', 'production']) {
+      for (const hostMode of ['mutation', 'persistence']) {
+        const variant = { source, mode, hostMode };
+        for await (const { sequence, events } of replay(variant, inputs)) {
+          const result = await checker(events, variant);
+          for (const record of bySequence.get(sequence.join('/'))) {
+            (record.replays ??= []).push({ ...variant, ...result });
+          }
+        }
+      }
+    }
+  }
 }

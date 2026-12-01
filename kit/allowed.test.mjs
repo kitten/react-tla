@@ -12,3 +12,12 @@ test('the known adjustment finding is the only allowed failure', async () => {
   ]);
   expect(unexpected).toEqual([id, id, 'update-queue/rebase/main/production/mutation']);
 });
+
+test('generated failures require a class allow-list entry', async () => {
+  const id = 'update-queue/generated/main/production/mutation';
+  const { unexpected } = await evaluateGate([
+    { id, status: 'FAIL', counterexamples: [{ sequence: ['urgent'] }] },
+    { id, status: 'FAIL', counterexamples: [{ ruling: 'R-002' }] },
+  ]);
+  expect(unexpected).toEqual([id, id]);
+});

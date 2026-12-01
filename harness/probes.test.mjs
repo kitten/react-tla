@@ -10,6 +10,7 @@ const source = [
 
 test('instruments the required function entries with their named parameters', () => {
   expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("render-start", {lanes, forceSync});');
+  expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("queue-render", {hook, current, renderLanes});');
   expect(instrument(source)).not.toContain('root-updated');
 });
 

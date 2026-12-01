@@ -83,8 +83,11 @@ A commit without a host publication must preserve the host value. It can
 still consume requests when the component rendered. A yield marker records
 the end of a scheduler window, which can follow a silent commit.
 
-Main assigns each observed deferred class its own abstract label and uses
-the observed set of classes for each attempt and commit. A later deferred
+Main assigns each observed deferred class its own abstract label. It
+uses the effective classes read by the hook, which can contain additional
+entangled classes beyond the root entry mask. A matching attempt must
+preserve the prepared adjustment identities found in the calculated state
+after reading queued requests. A later deferred
 request can stay excluded when an earlier deferred class publishes.
 DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. On the release the matcher searches
@@ -98,6 +101,34 @@ witnessed by a counterexample to `NeverAccepted`.
 
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#WellTyped
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
+
+<a id="b5"></a>
+### B5: Exhaustively replay bounded sequences
+
+Prose-only for model-property pairing. In strict mode the kit runs Q29's
+finite alphabet against each requested build and host mode. It enumerates
+every word of lengths zero through four in deterministic breadth-first
+order. The alphabet is urgent functional append, two transition functional
+append groups, urgent identity, urgent value replacement, deferred
+render adjustment, yield, restart, commit, and flush. Switching transition
+groups advances the host microtask boundary. Restart submits a sync prop
+refresh, which can interrupt deferred work. Commit runs until the next
+paint, and flush drains all work. Yield and commit can be idle. Each case
+gets a fresh root and a final drain.
+
+The TLA trace matcher compares all publications, including intermediate
+ones. Repeated equivalent projections can share a model-check result.
+The gate treats an unclassified mismatch as a failure, minimizes failing
+words by deletion, and replays the minimized witnesses on all four builds
+and both hosts. Any exception is keyed by its recorded ruling ID. Generated
+traces are temporary. Reports store the bound, deterministic checker seed,
+sequence and result counts, and measured wall time.
+
+With ten symbols, the bound runs 11,111 sequences per configuration and
+88,888 across the full matrix. A pinned production mutation-host trial
+took about 51 seconds. The generated self-test uses the same alphabet and
+bound to find counterexamples for every model mutant and the mutated React
+bundles.
 
 ## Sources
 
@@ -115,7 +146,7 @@ TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
 - B3, COMMENTED (skip and replay, retention and previously calculated values).
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1380@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
 - B4, DERIVED (schema and complete-match checks).
-- B4, OBSERVED (probe projection). The pinned mask uses
+- B4, OBSERVED (probe projection and R-010). The pinned mask uses
   `Source packages/react-reconciler/src/ReactFiberLane.js:43@f732f2ad70f3`.
   `Source packages/react-reconciler/src/ReactFiberLane.js:199@f732f2ad70f3`
   describes selection of a single deferred class.
@@ -130,7 +161,8 @@ TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
 
 The exhaustive model uses one hook, two symbolic priorities and at most four
 setter calls per execution. Append updaters give each request a distinct
-observable effect. Identity updaters exercise eager equality. Yields leave
+observable effect. Value setters replace the accumulated result. Identity
+updaters exercise eager equality. Yields leave
 the attempt available for a later commit or discard. Progress depends on
 the environment draining updates. The trace model checks the same
 transition system against per-run observations.

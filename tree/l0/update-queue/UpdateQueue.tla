@@ -3,9 +3,9 @@
 EXTENDS Integers, Sequences, FiniteSets, TLC
 VARIABLES nextId, pending, curBaseState, curBaseQueue, rendering, wipBaseState, wipBaseQueue, wipState, wipPhase, markedSkipped, wipApplied, wipIncludedClasses, wipVisibleBelow, screen, lastRenderedState, preparedAdjustments, history, shown, publication
 vars == <<nextId, pending, curBaseState, curBaseQueue, rendering, wipBaseState, wipBaseQueue, wipState, wipPhase, markedSkipped, wipApplied, wipIncludedClasses, wipVisibleBelow, screen, lastRenderedState, preparedAdjustments, history, shown, publication>>
-RECURSIVE replay(_, _, _, _), appendIds(_, _, _)
+RECURSIVE replay(_, _, _, _), foldRequests(_, _, _, _)
 apply(state, id, kind_1) ==
-  IF kind_1 = "identity" THEN state ELSE state \o <<id>>
+  IF kind_1 = "value" THEN <<id>> ELSE IF kind_1 = "identity" THEN state ELSE state \o <<id>>
 included(lane_1, lanes_2) ==
   (lane_1 = "none") \/ (lane_1 \in lanes_2)
 replay(queue_1, index_2, lanes_1, pass) ==
@@ -14,8 +14,8 @@ visible(request_1, bound, previouslyShown, lanes_3) ==
   (request_1.id < bound) /\ ((request_1.id \in previouslyShown) \/ included(request_1.lane, lanes_3))
 equal(a, b) ==
   (Len(a) = Len(b)) /\ (\A index_11 \in DOMAIN a : a[index_11] = b[(index_11 - 1) + 1])
-appendIds(requests, index_12, result) ==
-  IF index_12 >= Len(requests) THEN result ELSE appendIds(requests, index_12 + 1, (result \o SelectSeq(requests[index_12 + 1].adjustments, LAMBDA id_3 : ~(\E index_13 \in DOMAIN result : result[index_13] = id_3))) \o (IF requests[index_12 + 1].kind = "append" THEN <<requests[index_12 + 1].id>> ELSE <<>>))
+foldRequests(requests, index_12, result, applied) ==
+  IF index_12 >= Len(requests) THEN result ELSE foldRequests(requests, index_12 + 1, apply(result \o SelectSeq(requests[index_12 + 1].adjustments, LAMBDA id_3 : ~(id_3 \in applied)), requests[index_12 + 1].id, requests[index_12 + 1].kind), applied \cup (LET sequence_7 == requests[index_12 + 1].adjustments \o <<requests[index_12 + 1].id>> IN {sequence_7[index_13] : index_13 \in DOMAIN sequence_7}))
 Init ==
   /\ nextId = 1
   /\ pending = <<>>
@@ -117,7 +117,7 @@ discard ==
   /\ rendering' = FALSE
   /\ UNCHANGED <<nextId, pending, curBaseState, curBaseQueue, wipBaseState, wipBaseQueue, wipState, wipPhase, markedSkipped, wipApplied, wipIncludedClasses, wipVisibleBelow, screen, lastRenderedState, preparedAdjustments, history, shown, publication>>
 Next ==
-  \/ \E lane \in {"sync", "deferred-1"}, kind \in {"append", "identity"}, eager \in BOOLEAN, callLimit \in {4} : enqueue(lane, kind, eager, callLimit)
+  \/ \E lane \in {"sync", "deferred-1"}, kind \in {"append", "identity", "value"}, eager \in BOOLEAN, callLimit \in {4} : enqueue(lane, kind, eager, callLimit)
   \/ \E lanes \in SUBSET {"sync", "deferred-1"} : beginRender(lanes)
   \/ \E callLimit_1 \in {4} : renderPhase(callLimit_1)
   \/ commit
@@ -126,9 +126,9 @@ Spec ==
   /\ Init
   /\ [][Next]_vars
 screenMatchesReference ==
-  equal(screen, appendIds(publication, 0, <<>>))
+  equal(screen, foldRequests(publication, 0, <<>>, {}))
 convergesToInsertionOrder ==
-  ((rendering \/ (Len(pending) > 0)) \/ (Len(curBaseQueue) > 0)) \/ equal(screen, appendIds(history, 0, <<>>))
+  ((rendering \/ (Len(pending) > 0)) \/ (Len(curBaseQueue) > 0)) \/ equal(screen, foldRequests(history, 0, <<>>, {}))
 requestsRemainAvailable ==
   LET queued == curBaseQueue \o pending
   IN  (\A index_14 \in DOMAIN queued : ((index_14 - 1) = 0) \/ (queued[((index_14 - 1) - 1) + 1].id < queued[index_14].id)) /\ (\A index_15 \in DOMAIN history : (history[index_15].id \in shown) \/ (\E index_16 \in DOMAIN queued : queued[index_16].id = history[index_15].id))

@@ -21,9 +21,13 @@ export async function evaluateGate(checks) {
     }
     exceptions.set(id, citation);
   }
-  const unexpected = checks.filter(({ id, status, ruling }) =>
-    status === 'FAIL' && (!exceptions.has(id) ||
-      (exceptions.get(id).startsWith('R-') && exceptions.get(id) !== ruling)),
-  ).map(({ id }) => id);
+  const unexpected = checks.filter(({ id, status, ruling, counterexamples }) => {
+    if (status !== 'FAIL') return false;
+    if (id.startsWith('update-queue/generated/')) {
+      return !counterexamples?.length || counterexamples.some(({ ruling: classification }) =>
+        !/^R-\d+$/.test(classification ?? '') || exceptions.get(classification) !== classification);
+    }
+    return !exceptions.has(id) || (exceptions.get(id).startsWith('R-') && exceptions.get(id) !== ruling);
+  }).map(({ id }) => id);
   return { unexpected };
 }

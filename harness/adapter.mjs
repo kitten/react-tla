@@ -32,10 +32,8 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     case 'mount': {
       if (!build || mounted || (request.fixture !== 'empty' &&
           !fixtures.some(({ id }) => id === request.fixture))) throw new Error('Invalid mount');
-      const { react, reconciler, constants } = build;
-      const root = reconciler.createContainer(
-        host.container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
-      );
+      const { react, reconciler } = build;
+      const root = createRoot();
       if (request.fixture === 'empty') {
         reconciler.updateContainer(react.createElement(react.Fragment), root, null, null);
       } else {
@@ -43,6 +41,20 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       }
       mounted = true;
       reply({ op: 'mounted' });
+      break;
+    }
+    case 'explore': {
+      if (!build || mounted) throw new Error('Explore on a fresh adapter');
+      for (const [index, steps] of request.cases.entries()) {
+        emit('queue-case', { index });
+        host.container.children = [];
+        const fixture = makeQueueFixture(build, host, createRoot(), emit);
+        fixture.step({ op: 'drain' });
+        for (const step of steps) fixture.step(step);
+        fixture.step({ op: 'drain' });
+      }
+      await flushEventLogger();
+      reply({ op: 'explored' });
       break;
     }
     case 'flush': {
@@ -67,4 +79,12 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     default:
       throw new Error(`Unknown adapter operation: ${request.op}`);
   }
+}
+
+
+function createRoot() {
+  const { reconciler, constants } = build;
+  return reconciler.createContainer(
+    host.container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
+  );
 }

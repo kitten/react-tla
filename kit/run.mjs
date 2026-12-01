@@ -7,7 +7,7 @@ import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 
-export async function run({ source, mode, hostMode, fixture, mutatedBundle }) {
+export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle }) {
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
@@ -38,7 +38,9 @@ export async function run({ source, mode, hostMode, fixture, mutatedBundle }) {
       throw new Error('Adapter handshake did not identify the requested build');
     }
     let idle;
-    if (fixture) {
+    if (cases) {
+      await exchange({ op: 'explore', cases }, 'explored');
+    } else if (fixture) {
       await drive(exchange, fixture);
     } else {
       await exchange({ op: 'mount', fixture: 'empty' }, 'mounted');
@@ -50,7 +52,7 @@ export async function run({ source, mode, hostMode, fixture, mutatedBundle }) {
 
     const trace = events.map(({ _e, _t, _d, _l, _w, ...fields }) => ({ event: _e, ...fields }));
     if (!trace.every(({ seq }, index) => seq === index)) throw new Error('Invalid trace sequence');
-    if (fixture) return { version: ready.version, trace };
+    if (fixture || cases) return { version: ready.version, trace };
     const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
     const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
     if (idle.childCount !== 0 || hostTrace.length !== 2 ||

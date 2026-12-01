@@ -23,6 +23,9 @@ Observe(step) ==
            /\ working /\ Labels(curBaseState) = step.value
            /\ QueueView(curBaseQueue \o pending) = step.queued
            /\ beginRender(AsSet(step.classes))
+           /\ IF Len(step.queued) = 0 THEN TRUE
+                 ELSE preparedAdjustments' = SelectSeq(lastRenderedState',
+                   LAMBDA call: \A i \in DOMAIN history : history[i].id # call)
        [] step.op = "adjustment" -> working /\ nextId = step.id /\ renderPhase(CallLimit)
        [] step.op = "run" -> UNCHANGED vars
        [] step.op = "yield" -> UNCHANGED vars

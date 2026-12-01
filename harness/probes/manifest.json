@@ -3,5 +3,5 @@
   { "fn": "performWorkOnRoot", "event": "render-start", "args": ["lanes", "forceSync"] },
   { "fn": "commitRoot", "event": "commit", "args": ["lanes", "updatedLanes"] },
   { "fn": "markRootUpdated", "event": "root-updated", "args": ["updateLane"], "optional": true },
-  { "fn": "updateReducerImpl", "event": "queue-render", "args": ["hook", "current"] }
+  { "fn": "updateReducerImpl", "event": "queue-render", "args": ["hook", "current"], "scope": ["renderLanes"] }
 ]

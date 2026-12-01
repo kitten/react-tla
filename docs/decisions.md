@@ -4,8 +4,8 @@ Every open question from `../plan.md` (Q1-Q27, plus the follow-ups Q1a,
 Q2a-Q2d raised while answering them) was decided by Phil Pluckthun in a
 grilling session on 2026-12-01. Wording follows Phil's answers; the "Effect"
 column says where the decision is applied in `../plan.md` and `brief.md`.
-Q28 was decided separately and is recorded below. There are no open
-questions; new ones are numbered from Q29.
+Q28 and Q29 were decided separately and are recorded below. There are no
+open questions; new ones are numbered from Q30.
 
 ## Target and observation
 
@@ -71,3 +71,4 @@ questions; new ones are numbered from Q29.
 | # | Decision | Effect |
 |---|---|---|
 | Q28 | Phil, 2026-12-01, verbatim: "Depends on if there's observable logic we should capture now. It can also be added on later, but I suspect, we'll have to also model the scheduler package then. Just check when it's best to do this." Driver call: add an abstract included-class or skip-set parameter to UpdateQueueContract in the next Plan 2 round, after the in-flight fix-up settles, not mid-run. The hook update queue already exhibits skip-and-rebase. The scheduler is not required for that parameter; it only maps task priorities to lanes in root-schedule. | Plan 2 contract and LLP 0010; numeric lanes, expiration and the scheduler stay Plan 3 leaves; Plan 4 still composes the queue with lanes and the render phase. No decided Q is reopened. |
+| Q29 | Phil, 2026-12-01, verbatim: "Q29: yes, add bounded sequence generation to the kit in Plan 2". Driver call: add it in the current Plan 2 thread, as a strict-gate check. The kit enumerates sequences up to a bound N over the update-queue alphabet, drives them through real React and the model, shrinks and fixes or rules every mismatch, and allow-lists generated mismatch classes by ruling id. Deterministic seeds; no committed traces; reports record N and counts. Mutants and the mutated build must still be rejected, and the generator should catch existing mutants on its own. The rule lives in an LLP (the kit/conformance LLP, or 0010). | Plan 2 kit and gate; LLP 0010 or the kit/conformance LLP. |

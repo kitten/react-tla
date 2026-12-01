@@ -7,12 +7,13 @@ export function observe(source) {
   const react = events('react');
   const emit = (log, name, fields = {}) => log(name, { ...fields, seq: sequence++ });
 
+  const valueCalls = new Map();
   if (source === 'main') {
     globalThis.__rtlaProbe = (name, fields) => {
       if (name === 'queue-render') {
-        const { hook, current } = fields;
-        const queued = [...queueEntries(current.baseQueue), ...queueEntries(hook.queue.pending)];
-        emit(react, name, { base: hook.baseState, queued: JSON.stringify(queued) });
+        const { hook, current, renderLanes } = fields;
+        const queued = [...queueEntries(current.baseQueue, valueCalls), ...queueEntries(hook.queue.pending, valueCalls)];
+        emit(react, name, { classes: renderLanes, base: hook.baseState, queued: JSON.stringify(queued) });
       } else {
         emit(react, name, fields);
       }
@@ -49,16 +50,20 @@ export function observe(source) {
     emit(react, 'profile', { marker, lanes });
   }
 
-  return (name, fields) => emit(host, name, fields);
+  return (name, fields) => {
+    if (name === 'queue-case') valueCalls.clear();
+    if (name === 'queue-request' && fields.kind === 'value') valueCalls.set(String(fields.label), fields.id);
+    emit(host, name, fields);
+  };
 }
 
-function queueEntries(tail) {
+function queueEntries(tail, valueCalls) {
   if (tail === null) return [];
   const entries = [];
   let entry = tail;
   do {
     entry = entry.next;
-    entries.push([entry.action.rtlaId, entry.lane, entry.hasEagerState, entry.eagerState]);
+    entries.push([typeof entry.action === 'function' ? entry.action.rtlaId : valueCalls.get(entry.action), entry.lane, entry.hasEagerState, entry.eagerState]);
   } while (entry !== tail);
   return entries;
 }

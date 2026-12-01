@@ -9,14 +9,15 @@ Project(items) ==
                           IN [id |-> u.id, call |-> Call(u), adjustments |-> Adjustments(u.adjustments),
                               classes |-> IF u.lane = "none" THEN {} ELSE {u.lane}]]
 ApplyRequest(value, request) ==
-  IF request.kind = "identity" THEN value ELSE Append(value, request.id)
+  IF request.kind = "value" THEN <<request.id>>
+  ELSE IF request.kind = "identity" THEN value ELSE Append(value, request.id)
 
 Public == INSTANCE UpdateQueueContract WITH
   InitialValue <- <<>>, Apply <- ApplyRequest,
   requests <- Project(history), acknowledged <- shown, value <- screen
 
 PublicStep ==
-  \/ \E kind \in {"append", "identity"}, requestClass \in {"sync", "deferred-1"} :
+  \/ \E kind \in {"append", "identity", "value"}, requestClass \in {"sync", "deferred-1"} :
        Public!Submit([id |-> nextId, kind |-> kind], requestClass, {Adjustments(preparedAdjustments)})
   \/ Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
 

@@ -11,10 +11,11 @@ export async function drive(exchange, fixture) {
 export function makeQueueFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;
   let callCount = 0;
+  let transitionGroup;
   const dispatch = (set, label, kind, event, fields) => {
     const id = ++callCount;
     emit(event, { id, label, ...fields });
-    set(Object.assign(
+    set(kind === 'value' ? String(label) : Object.assign(
       (previous) => kind === 'identity' ? previous : previous + label, { rtlaId: id },
     ));
   };
@@ -50,12 +51,28 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
   render();
 
   return {
-    step({ op, id, priority, kind = 'append', unless }) {
+    step({ op, id, priority, kind = 'append', unless, group, optional }) {
       switch (op) {
+        case 'commit': {
+          emit('queue-run');
+          host.drainMicrotasks();
+          scheduler.unstable_clearLog();
+          scheduler.unstable_flushUntilNextPaint();
+          emit('queue-yield');
+          break;
+        }
         case 'update': {
           const update = () => dispatch(setValue, id, kind, 'queue-request', { priority, kind });
           if (priority === 'sync') sync(update);
-          else react.startTransition(update);
+          else {
+            if (group && transitionGroup && group !== transitionGroup) {
+              emit('queue-run');
+              host.drainMicrotasks();
+              emit('queue-yield');
+            }
+            transitionGroup = group;
+            react.startTransition(update);
+          }
           break;
         }
         case 'adjust': {
@@ -72,7 +89,7 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
           host.drainMicrotasks();
           scheduler.unstable_clearLog();
           scheduler.unstable_flushNumberOfYields(1);
-          if (scheduler.unstable_clearLog().length !== 1) {
+          if (scheduler.unstable_clearLog().length !== 1 && !optional) {
             throw new Error('Expected the queue to render before yielding');
           }
           emit('queue-yield');

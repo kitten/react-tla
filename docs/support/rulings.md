@@ -176,3 +176,23 @@ yield removes the rejected marker. The driver verifies a render occurred
 in the window. The matcher now closes that window whether or not the
 attempt is still open, as recorded in LLP 0010 B4 and checked by the
 `NeverAccepted` trace witness.
+
+## R-010
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+Q29 generated a deferred append in one transition group followed by a
+deferred append in the other group. Either order is a minimal failure of
+the previous grey-box matcher. Removing either setter leaves only one
+transition class. Both orders publish empty then `12` on all four builds
+in both host modes.
+
+On pinned main, the first order assigns the requests lanes 256 and 512
+in a fresh replay. The root enters and commits with 256, but the hook
+reads both classes (768). The root mask was sufficient for earlier
+fixtures that kept deferred classes independent. The queue can also
+entangle transition updates, and the render uses the resulting set.
+The matcher now probes the hook's effective class set, while preserving
+the root observation separately. The existing Q28 contract already
+admits the supplied set. LLP 0010 B4 and `NeverAccepted` cover the
+corrected match. No exception was added.

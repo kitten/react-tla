@@ -9,4 +9,5 @@ try {
 } catch (error) {
   console.error(JSON.stringify({ mode: 'strict', error: error.message }));
   process.exitCode = 1;
+  process.exitCode = 1;
 }

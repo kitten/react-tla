@@ -4,13 +4,14 @@ declare module '2g' {
   interface EventRegistry {
     'host:commit-start': { seq: number };
     'host:commit-end': { seq: number; childCount: number };
+    'host:queue-case': { seq: number; index: number };
     'host:queue-request': { seq: number; id: number; label: number; priority: string; kind: string };
     'host:queue-adjustment': { seq: number; id: number; label: number };
     'host:queue-run': { seq: number };
     'host:queue-yield': { seq: number };
     'host:queue-drain': { seq: number; value: string };
     'host:queue-publication': { seq: number; value: string };
-    'react:queue-render': { seq: number; base: string; queued: string };
+    'react:queue-render': { seq: number; classes: number; base: string; queued: string };
     'react:update-scheduled': { seq: number; lane: number };
     'react:render-start': { seq: number; lanes: number; forceSync: boolean };
     'react:commit': { seq: number; lanes: number; updatedLanes: number };

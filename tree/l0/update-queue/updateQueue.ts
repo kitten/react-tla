@@ -2,7 +2,7 @@
 
 type Lane = "sync" | "deferred-1";
 type QueueLane = Lane | "none";
-type Kind = "append" | "identity";
+type Kind = "append" | "identity" | "value";
 type Request = { id: number; lane: QueueLane; kind: Kind; adjustments: number[] };
 type Update = { id: number; lane: QueueLane; kind: Kind; adjustments: number[]; eager: boolean; eagerState: number[] };
 type Pass = { state: number[]; baseState: number[]; baseQueue: Update[]; applied: Set<number> };
@@ -33,7 +33,7 @@ const included = (lane: QueueLane, lanes: Set<Lane>) =>
   lane === "none" || lanes.has(lane);
 
 const apply = (state: number[], id: number, kind: Kind) =>
-  kind === "identity" ? state : state.concat([id]);
+  kind === "value" ? [id] : kind === "identity" ? state : state.concat([id]);
 
 const replay = (queue: Update[], index: number, lanes: Set<Lane>, pass: Pass): Pass =>
   index >= queue.length
@@ -97,11 +97,12 @@ export const renderPhase = (callLimit: ModelCallLimit) => {
 const visible = (request: Request, bound: number, previouslyShown: Set<number>, lanes: Set<Lane>) =>
   request.id < bound && (previouslyShown.has(request.id) || included(request.lane, lanes));
 
-const appendIds = (requests: Request[], index: number, result: number[]): number[] =>
+const foldRequests = (requests: Request[], index: number, result: number[], applied: Set<number>): number[] =>
   index >= requests.length ? result :
-    appendIds(requests, index + 1, result
-      .concat(requests[index].adjustments.filter((id) => !result.some((seen) => seen === id)))
-      .concat(requests[index].kind === "append" ? [requests[index].id] : []));
+    foldRequests(requests, index + 1,
+      apply(result.concat(requests[index].adjustments.filter((id) => !applied.has(id))),
+        requests[index].id, requests[index].kind),
+      applied.union(new Set<number>(requests[index].adjustments.concat([requests[index].id]))));
 
 export const commit = () => {
   if (!rendering) return;
@@ -128,11 +129,11 @@ export const discard = () => {
 const equal = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /* @ref LLP 0010#b1 @ref LLP 0010#b2 @invariant INV-UPDATES @source COMMENTED */
-export const screenMatchesReference = () => equal(screen, appendIds(publication, 0, []));
+export const screenMatchesReference = () => equal(screen, foldRequests(publication, 0, [], new Set<number>()));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const convergesToInsertionOrder = () =>
-  rendering || pending.length > 0 || curBaseQueue.length > 0 || equal(screen, appendIds(history, 0, []));
+  rendering || pending.length > 0 || curBaseQueue.length > 0 || equal(screen, foldRequests(history, 0, [], new Set<number>()));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const requestsRemainAvailable = () => {

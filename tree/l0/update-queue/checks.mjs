@@ -1,4 +1,5 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { check } from 'tla-ts';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
@@ -47,7 +48,7 @@ function project(trace, greyBox, development) {
   const { laneClass, includedClasses, requests } = observedClasses(trace);
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
   let mounted = false;
-  let renderLanes, commitLanes, rootState, publication;
+  let renderLanes, commitLanes, rootState, publication, hookClasses, hookRootLanes;
   let renderedHook = false;
   const callLabels = [];
   const seenCall = (id) => {
@@ -86,9 +87,11 @@ function project(trace, greyBox, development) {
       case 'react:queue-render': {
         observations.renders++;
         renderedHook = true;
+        hookClasses = includedClasses(data.classes);
+        hookRootLanes = renderLanes;
         const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
           [seenCall(id), laneClass(lane), eager, eager ? valueOf(state) : []]);
-        steps.push({ op: 'render', classes: includedClasses(renderLanes), value: valueOf(data.base), queued });
+        steps.push({ op: 'render', classes: hookClasses, value: valueOf(data.base), queued });
         break;
       }
       case 'host:queue-adjustment':
@@ -109,7 +112,8 @@ function project(trace, greyBox, development) {
         }
         break;
       case 'react:root':
-        steps.push({ op: 'root-commit', classes: includedClasses(commitLanes), renderedHook,
+        if (renderedHook && hookRootLanes !== commitLanes) throw new Error('Hook attempt does not match the committing root classes');
+        steps.push({ op: 'root-commit', classes: renderedHook ? hookClasses : includedClasses(commitLanes), renderedHook,
           published: publication !== undefined, value: publication ?? [] });
         commitLanes = undefined;
         publication = undefined;
@@ -182,4 +186,43 @@ export function checkQueue(trace, variant) {
   const { steps, observations, callLabels } = project(trace, greyBox, variant.mode === 'development');
   const publications = trace.filter(({ event }) => event === 'host:queue-publication').map(({ value }) => value);
   return { ...matches(trace, steps, greyBox, callLabels), publications, ...(greyBox ? { observations } : {}) };
+}
+
+export function makeTraceChecker({ model = readFileSync(new URL('UpdateQueue.tla', assets), 'utf8') } = {}) {
+  const source = readFileSync(new URL('TraceUpdateQueue.tla', assets), 'utf8');
+  const config = readFileSync(new URL('TraceUpdateQueue.trace.cfg', assets), 'utf8');
+  const schema = readFileSync(types, 'utf8');
+  const cache = new Map();
+  return async (trace, variant) => {
+    const greyBox = variant.source === 'main';
+    const publications = trace.filter(({ event }) => event === 'host:queue-publication').map(({ value }) => value);
+    try {
+      const { steps, callLabels } = project(trace, greyBox, variant.mode === 'development');
+      const raw = trace.map(({ seq, ...event }, index) => ({ ...event, seq: index }));
+      const signature = JSON.stringify([greyBox, steps, callLabels, raw.map((event) =>
+        Object.entries(event).map(([name, value]) => [name, name === 'event' ? value : typeof value === 'number' ? Number.isSafeInteger(value) : typeof value]))]);
+      if (cache.has(signature)) return { accepted: cache.get(signature), publications };
+      const observation = [
+        '---- MODULE QueueObservation ----',
+        `Steps == ${tla(steps)}`,
+        `RawEvents == ${tla(raw)}`,
+        `GreyBox == ${tla(greyBox)}`,
+        `Goal == ${steps.length}`,
+        `CallLabels == ${tla(callLabels)}`,
+        '====',
+      ].join('\n');
+      const result = await check({
+        source, config, seed: 0n, workers: 1,
+        loadModule: (name) => ({ UpdateQueue: model, TraceTypes: schema, QueueObservation: observation })[name],
+      });
+      const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
+      if (!accepted && result.status !== 'success') {
+        throw new Error(`Trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
+      }
+      cache.set(signature, accepted);
+      return { accepted, publications };
+    } catch (error) {
+      return { accepted: false, publications, finding: error.message };
+    }
+  };
 }
