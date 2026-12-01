@@ -347,6 +347,22 @@
       "status": "PASS"
     },
     {
+      "id": "update-queue/generated/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "bound": 4,
+      "seed": 0,
+      "sequences": 11111,
+      "matched": 11111,
+      "mismatches": 0,
+      "wallMs": 128798,
+      "counterexamples": [],
+      "status": "PASS"
+    },
+    {
       "id": "empty-root/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -679,6 +695,22 @@
         "12345"
       ],
       "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/generated/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "bound": 4,
+      "seed": 0,
+      "sequences": 11111,
+      "matched": 11111,
+      "mismatches": 0,
+      "wallMs": 7107,
+      "counterexamples": [],
       "status": "PASS"
     }
   ]
