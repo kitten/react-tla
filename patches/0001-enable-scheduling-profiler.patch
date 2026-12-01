@@ -1,0 +1,13 @@
+diff --git a/packages/shared/ReactFeatureFlags.js b/packages/shared/ReactFeatureFlags.js
+index 17a6e76..abf6772 100644
+--- a/packages/shared/ReactFeatureFlags.js
++++ b/packages/shared/ReactFeatureFlags.js
+@@ -239,7 +239,7 @@ export const enableProfilerTimer = __PROFILE__;
+ // Component rendering tracks to show up in the Performance tab.
+ // This flag will be used for both Server Component and Client Component tracks.
+ // All calls should also be gated on enableProfilerTimer.
+-export const enableComponentPerformanceTrack: boolean = true;
++export const enableComponentPerformanceTrack: boolean = false;
+
+ // Enables annotating of React performance track events with `performanceIssue`
+ // metadata, to more prominently highlight performance issues to users
