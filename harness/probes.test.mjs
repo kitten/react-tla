@@ -1,0 +1,19 @@
+import { expect, test } from 'vitest';
+import { instrument } from './probes/transform.mjs';
+
+const source = [
+  'function markUpdateLaneFromFiberToRoot(fiber, update, lane) {}',
+  'function performWorkOnRoot(root, lanes, forceSync) {}',
+  'function commitRoot(root, lanes, updatedLanes) {}',
+].join('\n');
+
+test('instruments the required function entries with their named parameters', () => {
+  expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("render-start", {lanes, forceSync});');
+  expect(instrument(source)).not.toContain('root-updated');
+});
+
+test('fails for missing or ambiguous functions and drifted parameters', () => {
+  expect(() => instrument('')).toThrow('expected one function, found 0');
+  expect(() => instrument(source + '\n' + source)).toThrow('expected one function, found 2');
+  expect(() => instrument(source.replace('forceSync', 'force'))).toThrow('missing parameters forceSync');
+});

@@ -1,0 +1,8 @@
+{
+  "name": "react-tla-kit",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "2g": "1.0.1"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "react-tla",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "build:react": "sh scripts/build-react.sh",
+    "check": "node scripts/check.mjs",
+    "check:llp-refs": "node scripts/check-llp-refs.mjs",
+    "check:pairing": "node scripts/check-pairing.mjs",
+    "check:gate": "node kit/gate.mjs",
+    "conformance": "node kit/cli.mjs",
+    "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "tla-ts": "0.0.10",
+    "vitest": "4.0.18"
+  }
+}

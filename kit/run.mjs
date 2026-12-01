@@ -1,0 +1,73 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { captureEvents } from '2g/api';
+
+const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
+
+export async function run({ source, mode, hostMode }) {
+  const capture = captureEvents({ filter: ['react:*', 'host:*'] });
+  const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
+    env: { ...process.env, NODE_ENV: mode },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }));
+  const exit = once(child, 'close');
+  const output = createInterface({ input: child.stdout });
+  const lines = output[Symbol.asyncIterator]();
+  const captured = capture.attach(child).collect();
+  const timeout = setTimeout(() => child.kill('SIGKILL'), 15000);
+  let stderr = '';
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
+  child.stdin.on('error', () => {});
+
+  async function exchange(request, expected) {
+    child.stdin.write(JSON.stringify(request) + '\n');
+    const response = await lines.next();
+    if (response.done) throw new Error(`Adapter closed before ${expected}`);
+    const message = JSON.parse(response.value);
+    if (message.op !== expected) throw new Error(`Expected ${expected}, received ${response.value}`);
+    return message;
+  }
+
+  try {
+    const ready = await exchange({ op: 'hello', protocol: 1 }, 'ready');
+    if (ready.protocol !== 1 || ready.source !== source ||
+        ready.mode !== mode || ready.hostMode !== hostMode || !ready.version) {
+      throw new Error('Adapter handshake did not identify the requested build');
+    }
+    await exchange({ op: 'mount', fixture: 'empty' }, 'mounted');
+    const idle = await exchange({ op: 'flush' }, 'idle');
+    child.stdin.end();
+    const [[code], events] = await Promise.all([exit, captured]);
+    if (code !== 0) throw new Error(`Adapter exited with status ${code}`);
+
+    const trace = events.map(({ _e, _t, _d, _l, _w, ...fields }) => ({ event: _e, ...fields }));
+    if (!trace.every(({ seq }, index) => seq === index)) throw new Error('Invalid trace sequence');
+    const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
+    const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
+    if (idle.childCount !== 0 || hostTrace.length !== 2 ||
+        hostTrace[0].event !== 'host:commit-start' ||
+        hostTrace[1].event !== 'host:commit-end' || hostTrace[1].childCount !== 0) {
+      throw new Error('Expected one empty host commit');
+    }
+    if (source === 'main') {
+      for (const event of ['react:render-start', 'react:commit', 'react:root']) {
+        if (!reactTrace.some((entry) => entry.event === event)) throw new Error(`Missing ${event}`);
+      }
+      if (mode === 'development' && !reactTrace.some(
+        ({ event, marker }) => event === 'react:profile' && marker === 'commit-started',
+      )) throw new Error('Missing scheduling profiler commit marker');
+    } else if (reactTrace.length) {
+      throw new Error('Unexpected internal events in release trace');
+    }
+    return { version: ready.version, trace };
+  } catch (error) {
+    child.kill();
+    await Promise.allSettled([exit, captured]);
+    throw new Error([error.message, stderr.trim()].filter(Boolean).join('\n'), { cause: error });
+  } finally {
+    clearTimeout(timeout);
+    output.close();
+  }
+}

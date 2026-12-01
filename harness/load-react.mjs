@@ -1,0 +1,46 @@
+import Module, { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { instrument } from './probes/transform.mjs';
+
+const root = new URL('../', import.meta.url);
+const requireRelease = createRequire(import.meta.url);
+
+export function loadReact(source, mode, hostConfig) {
+  const build = new URL('.react/source/build/node_modules/', root);
+  const main = source === 'main';
+  if (main) {
+    const pin = readFileSync(new URL('react.sha', root), 'utf8');
+    if (readFileSync(new URL('.react/built.sha', root), 'utf8') !== pin) {
+      throw new Error('Run pnpm build:react for the current pin');
+    }
+  }
+  const require = main ? createRequire(new URL('react/package.json', build)) : requireRelease;
+  const resolve = (id) => main ? fileURLToPath(new URL(id, build)) : require.resolve(id);
+  const react = require(main ? resolve('react/index.js') : 'react');
+  const mock = resolve(main ? 'scheduler/unstable_mock.js' : 'scheduler/unstable_mock');
+  const scheduler = require(mock);
+  const constants = require(main ? resolve('react-reconciler/constants.js') : 'react-reconciler/constants');
+  const originalResolve = Module._resolveFilename;
+  Module._resolveFilename = function (id, ...args) {
+    if (id === 'scheduler') return mock;
+    return originalResolve.call(this, id, ...args);
+  };
+  try {
+    let factory;
+    if (main) {
+      const filename = resolve(`react-reconciler/cjs/react-reconciler.${mode}.js`);
+      const bundle = new Module(filename);
+      bundle.filename = filename;
+      bundle.paths = Module._nodeModulePaths(dirname(filename));
+      bundle._compile(instrument(readFileSync(filename, 'utf8')), filename);
+      factory = bundle.exports;
+    } else {
+      factory = require('react-reconciler');
+    }
+    return { react, scheduler, constants, reconciler: factory(hostConfig(react, constants)) };
+  } finally {
+    Module._resolveFilename = originalResolve;
+  }
+}
