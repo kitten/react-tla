@@ -1,0 +1,179 @@
+# Commit phase
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React reconciler, commit phase
+**Date:** 2026-12-01
+
+## Intent and status
+
+Model one commit as an ordered machine a library can assume. The public
+contract talks about phases, a completed tree, and a passive flush. It does
+not mention a host fiber. This leaf does not own the work loop or the
+effect-list algebra. It does not claim that a discarded render has no host
+effects. That claim belongs with render and commit together.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Finish only after layout
+
+A commit moves from idle into before-mutation, then into mutation, then
+layout returns it to idle. Those are the only phase changes. Layout is the
+step that finishes the commit. Finished is true only when the machine is
+idle and every commit that started has taken layout. A commit observed in
+before-mutation or in mutation is not finished.
+
+TLA tree/l0/commit-phase/CommitPhaseContract.tla#PhaseOrder
+TLA tree/l0/commit-phase/CommitPhaseContract.tla#FinishedOnlyAfterLayout
+
+<a id="b2"></a>
+### B2: Schedule passive work and keep it out of mutation
+
+When the completed tree carries passive work, the commit schedules that
+flush as it enters before-mutation. The flush does not run during mutation.
+The ran bit stays false through mutation, and the owed flush is still
+outstanding while the commit is in before-mutation or mutation.
+
+TLA tree/l0/commit-phase/CommitPhase.tla#PassiveNotDuringMutation
+
+<a id="b3"></a>
+### B3: Hold the next commit until layout
+
+A second commit starts only from idle, after the previous commit's layout.
+The machine holds at most one commit that has started and not yet laid out.
+
+TLA tree/l0/commit-phase/CommitPhase.tla#NextCommitAfterLayout
+
+<a id="b4"></a>
+### B4: Flush passive work before the next mutation
+
+The owed flush runs only after layout, as its own step. The next commit
+does not enter before-mutation while that flush is still owed, so the next
+mutation follows the earlier flush.
+
+TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
+
+<a id="b5"></a>
+### B5: Keep the input list through the commit
+
+The phases of one commit keep the list they were given. The list is a count
+and three node slots. Its length is at most 3. Node names are `n1`, `n2`,
+and `n3`, and a list does not repeat a name. Unused slots are `none`.
+
+TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
+
+<a id="b6"></a>
+### B6: Publish the phase machine
+
+`CommitPhaseContract` is the machine a library imports. `Begin`, `Mutate`,
+`Layout`, and `Flush` are its steps. `Behavior(step)` is the assumption.
+The algorithm refines that contract. Two commits is a checking bound. At
+the bound the model pauses, which leaves the contract variables unchanged.
+
+TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
+
+<a id="b7"></a>
+### B7: Accept the commit fixtures
+
+Four fixtures each start from a fresh machine. One commit finishes at
+layout. A passive flush is scheduled and has not run at mutation. Two
+commits run the first flush before the second mutation. A commit that stops
+in mutation is not finished. The trace is well typed, and each fixture
+reaches its observation.
+
+TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
+TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
+
+## Sources
+
+- B1, COMMENTED. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3798@f732f2ad70f3`
+  splits the commit into passes.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3821@f732f2ad70f3`
+  is before-mutation,
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3980@f732f2ad70f3`
+  is mutation, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4069@f732f2ad70f3`
+  is layout.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
+  can hand those passes to a view transition as separate callbacks, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
+  otherwise runs them in one call. Observing the gap is Q39.
+  `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
+  leaves view transitions enabled.
+- B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3721@f732f2ad70f3`
+  schedules passive work at the start of the commit, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3756@f732f2ad70f3`
+  queues that callback.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4158@f732f2ad70f3`
+  marks the passive phase after the earlier passes.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4637@f732f2ad70f3`
+  runs the flush only in that phase, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4695@f732f2ad70f3`
+  refuses it while a commit or a render is in progress.
+- B3, B4, COMMENTED. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3480@f732f2ad70f3`
+  flushes pending effects before the next commit, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1094@f732f2ad70f3`
+  does not re-enter a commit in progress.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4274@f732f2ad70f3`
+  flushes a sync lane's passive effects at the end of that commit, after layout.
+- B5, DERIVED. One commit keeps the input list. The effect-list walk is a
+  different leaf.
+- B6, DERIVED. The public contract is the phase machine.
+- B7, DERIVED. The fixture trace is the acceptance check.
+
+## Boundary contract
+
+The table follows @ref LLP 0005#b1.
+
+| Field group | Owner | Reader | Writer or clearer | Window | Invariant |
+|---|---|---|---|---|---|
+| Completed tree | The commit input. Render supplies the list | Before-mutation, mutation, and layout | This leaf does not rebuild the list | One commit | The phases of that commit see the same list |
+| Passive flush | Commit schedules it. A later flush runs it | The next commit, which waits for it | Begin records it. Flush clears it after layout | After layout, before the next before-mutation | Mutation does not run it |
+| Finished | Commit | A library observing the commit | Layout sets it. Stopping earlier leaves it false | After layout | Finished only when the machine is idle and layout has caught up |
+
+## Invariants
+
+INV-ATOMIC is Plan 4 and is prose-only here.
+INV-STARVE is Plan 5 and is prose-only here.
+INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and children before parents stay with the effect list.
+
+- TLA tree/l0/commit-phase/CommitPhaseContract.tla#PhaseOrder
+- TLA tree/l0/commit-phase/CommitPhaseContract.tla#FinishedOnlyAfterLayout
+- TLA tree/l0/commit-phase/CommitPhase.tla#PassiveNotDuringMutation
+- TLA tree/l0/commit-phase/CommitPhase.tla#NextCommitAfterLayout
+- TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
+- TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
+- TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
+- TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
+- TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
+
+## Model
+
+At most two commits and three nodes. The node names are `n1`, `n2`, and
+`n3`. `begin` stores the list and, when the tree carries passive work, owes
+one flush. `mutate` enters mutation and does not run that flush. `layout`
+returns to idle and finishes the commit. `flush` clears the owed flush only
+from that idle state. `pause` is the stutter at two finished commits.
+
+A commit may be observed after mutation and before layout. That state is
+not finished, and the next commit does not start. The view-transition split
+that can defer layout is Q39, option A. This leaf does not model the
+animation.
+
+The step bound is a checking limit. The contract's `Pause` is that same
+bound. Past two commits the model does not start another.
+
+## Rulings
+
+No commit ruling is recorded. @ref LLP 0003#rulings is the process.
+Q39 is an open reading, not a ruling.
+
+## Verification and completion
+
+Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
+`CommitPhaseContract`, `CommitPhaseRefinement`, and `TraceCommitPhase`
+with TLC. Run `pnpm check:pairing` and `pnpm check:llp-refs`. The
+exhaustive check is bounded to two commits and three nodes so it finishes
+in seconds. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
+and those TLC configs. Host conformance is not run.

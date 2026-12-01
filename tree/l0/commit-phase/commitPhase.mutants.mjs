@@ -1,0 +1,61 @@
+export default [
+  {
+    name: 'finish a commit at its first phase',
+    file: 'CommitPhaseContract.tla',
+    find: '  /\\ finished\' = FALSE\n',
+    replace: '  /\\ finished\' = TRUE\n',
+    property: 'FinishedOnlyAfterLayout',
+  },
+  {
+    name: 'lay out a commit that is still before mutation',
+    file: 'CommitPhaseContract.tla',
+    find: 'Layout ==\n  /\\ phase = "mutation"\n',
+    replace: 'Layout ==\n  /\\ phase \\in {"before-mutation", "mutation"}\n',
+    property: 'PhaseOrder',
+  },
+  {
+    name: 'run the passive flush during mutation',
+    find: '  phase = "mutation";\n  ran = false;\n',
+    replace: '  phase = "mutation";\n  ran = true;\n',
+    property: 'PassiveNotDuringMutation',
+  },
+  {
+    name: 'start a commit during mutation',
+    find: '  if (phase !== "idle") return;\n  if (commits !== layouts) return;\n',
+    replace: '',
+    property: 'NextCommitAfterLayout',
+  },
+  {
+    name: 'start the next commit while a passive flush is owed',
+    find: '  if (owed !== 0) return;\n',
+    replace: '',
+    property: 'PassiveFlushBeforeNextMutation',
+  },
+  {
+    name: 'record a different node than the input list',
+    find: '  snap0 = a;\n',
+    replace: '  snap0 = "n2";\n',
+    property: 'SameTree',
+  },
+  {
+    name: 'finish layout before mutation',
+    find: 'export const layout = () => {\n  if (phase !== "mutation") return;\n',
+    replace: 'export const layout = () => {\n  if (phase === "idle") return;\n',
+    module: 'CommitPhaseRefinement.tla',
+    property: 'RefinesCommitContract',
+  },
+  {
+    name: 'drop flush from the trace alphabet',
+    file: 'TraceCommitPhase.tla',
+    find: '{"begin", "mutate", "layout", "flush", "reset", "expect"}',
+    replace: '{"begin", "mutate", "layout", "reset", "expect"}',
+    property: 'WellTyped',
+  },
+  {
+    name: 'treat a finished layout as unfinished',
+    file: 'TraceCommitPhase.tla',
+    find: 'kind = "happy-layout" ->\n              finished /\\ phase = "idle"',
+    replace: 'kind = "happy-layout" ->\n              ~finished /\\ phase = "idle"',
+    property: 'CommitTraceAccepted',
+  },
+];

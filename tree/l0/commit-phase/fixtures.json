@@ -1,0 +1,71 @@
+[
+  {
+    "id": "happy-layout",
+    "steps": [
+      {"op": "begin", "size": 1, "a": "n1", "b": "none", "c": "none", "passive": false},
+      {"op": "mutate"},
+      {"op": "layout"}
+    ],
+    "expect": {
+      "finished": true,
+      "phase": "idle",
+      "commits": 1,
+      "layouts": 1,
+      "owed": 0,
+      "ran": false,
+      "count": 1,
+      "n0": "n1"
+    }
+  },
+  {
+    "id": "passive-scheduled-not-run",
+    "steps": [
+      {"op": "begin", "size": 1, "a": "n2", "b": "none", "c": "none", "passive": true},
+      {"op": "mutate"}
+    ],
+    "expect": {
+      "finished": false,
+      "phase": "mutation",
+      "passive": true,
+      "owed": 1,
+      "ran": false
+    }
+  },
+  {
+    "id": "passive-flush-before-second-mutation",
+    "steps": [
+      {"op": "begin", "size": 2, "a": "n1", "b": "n2", "c": "none", "passive": true},
+      {"op": "mutate"},
+      {"op": "layout"},
+      {"op": "flush"},
+      {"op": "begin", "size": 1, "a": "n3", "b": "none", "c": "none", "passive": false},
+      {"op": "mutate"}
+    ],
+    "expect": {
+      "finished": false,
+      "phase": "mutation",
+      "commits": 2,
+      "layouts": 1,
+      "flushes": 1,
+      "owed": 0,
+      "n0": "n3"
+    }
+  },
+  {
+    "id": "stop-before-layout",
+    "steps": [
+      {"op": "begin", "size": 3, "a": "n1", "b": "n2", "c": "n3", "passive": false},
+      {"op": "mutate"}
+    ],
+    "expect": {
+      "finished": false,
+      "phase": "mutation",
+      "commits": 1,
+      "layouts": 0,
+      "count": 3,
+      "n0": "n1",
+      "n1": "n2",
+      "n2": "n3"
+    }
+  }
+]

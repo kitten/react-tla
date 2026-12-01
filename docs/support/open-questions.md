@@ -95,3 +95,15 @@ A chain completes every parent in one complete step. A root with two children ca
 | C | Raise the bound above three nodes | Both shapes fit in one model |
 
 Recommendation: A. The fixtures fit on a chain. Sibling order belongs with child reconciliation. The leaf follows A.
+
+## Q39
+
+`enableViewTransition` is true at this pin. `commitRoot` sets the status to the mutation phase and, when a view transition starts, hands mutation and layout to `startViewTransition` as separate callbacks (`ReactFiberWorkLoop.js:3849`). Otherwise it runs mutation, then layout, in one call (`ReactFiberWorkLoop.js:3866`). Can this leaf observe a commit after mutation and before layout?
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | The phase machine may stop before layout. That state is not finished. The animation stays out of this leaf | The stop fixture and the phase order |
+| B | Mutation and layout are one action. A view transition is a separate leaf | No stop-before-layout state |
+| C | Model `startViewTransition` and the deferred layout callback here | The animation joins this leaf |
+
+Recommendation: A. A commit that has not reached layout is not finished, and the next commit waits for that layout. The leaf follows A.
