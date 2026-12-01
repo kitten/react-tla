@@ -4,6 +4,7 @@
     "mode": "production",
     "observation": "grey-box",
     "sha": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+    "releaseChannel": "experimental",
     "patches": [
       "0001-enable-scheduling-profiler.patch"
     ]
@@ -64,7 +65,7 @@
     },
     {
       "id": "update-queue/discard-render-adjustment/main/production/mutation",
-      "sourceTag": "TESTED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -146,20 +147,207 @@
       "status": "PASS"
     },
     {
-      "id": "update-queue/retain-render-adjustments",
+      "id": "update-queue/eager-after-yield/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-after-discard/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-identity-after-yield/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-before-first-render/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2",
+        "21"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/silent-sync-commit/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/silent-transition-commit/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-after-unchanged-yield/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1",
+        "12",
+        "12"
+      ],
+      "observations": {
+        "renders": 4,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/isolated-adjustment-retention/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1",
+        "13",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/retain-render-adjustments/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
       "hostMode": "mutation",
-      "status": "FAIL",
       "publications": [
         "",
-        "2",
-        "1"
+        "1",
+        "13",
+        "12"
       ],
+      "status": "FAIL",
       "ruling": "R-002",
-      "finding": "A render adjustment published as 2 disappears when the deferred request publishes as 1"
+      "finding": "A published adjustment disappears in a later publication"
+    },
+    {
+      "id": "update-queue/eager-without-yield/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
     },
     {
       "id": "empty-root/main/production/persistence",
@@ -215,7 +403,7 @@
     },
     {
       "id": "update-queue/discard-render-adjustment/main/production/persistence",
-      "sourceTag": "TESTED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -297,20 +485,207 @@
       "status": "PASS"
     },
     {
-      "id": "update-queue/retain-render-adjustments",
+      "id": "update-queue/eager-after-yield/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-after-discard/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-identity-after-yield/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-before-first-render/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2",
+        "21"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/silent-sync-commit/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/silent-transition-commit/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-after-unchanged-yield/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1",
+        "12",
+        "12"
+      ],
+      "observations": {
+        "renders": 4,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/isolated-adjustment-retention/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1",
+        "13",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/retain-render-adjustments/main/production/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
       "hostMode": "persistence",
-      "status": "FAIL",
       "publications": [
         "",
-        "2",
-        "1"
+        "1",
+        "13",
+        "12"
       ],
+      "status": "FAIL",
       "ruling": "R-002",
-      "finding": "A render adjustment published as 2 disappears when the deferred request publishes as 1"
+      "finding": "A published adjustment disappears in a later publication"
+    },
+    {
+      "id": "update-queue/eager-without-yield/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
     }
   ]
 }
