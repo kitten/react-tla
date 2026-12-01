@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { evaluateGate } from './allowed.mjs';
 
 test('the known adjustment finding is the only allowed failure', async () => {
-  const id = 'update-queue/retain-render-adjustments';
+  const id = 'update-queue/retain-render-adjustments/main/production/mutation';
   const { unexpected } = await evaluateGate([
     { id, status: 'FAIL', ruling: 'R-002' },
     { id, status: 'FAIL', ruling: 'R-001' },

@@ -1,6 +1,41 @@
 [
   {
-    "id": "update-queue/retain-render-adjustments",
+    "id": "update-queue/retain-render-adjustments/main/development/mutation",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/main/development/persistence",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/main/production/mutation",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/main/production/persistence",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/release/development/mutation",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/release/development/persistence",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/release/production/mutation",
+    "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
+    "citation": "R-002"
+  },
+  {
+    "id": "update-queue/retain-render-adjustments/release/production/persistence",
     "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
     "citation": "R-002"
   }

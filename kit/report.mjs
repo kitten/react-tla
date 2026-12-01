@@ -34,7 +34,7 @@ export async function report(args) {
     for (const mode of modes) {
       const checks = [];
       const build = source === 'main' ? {
-        source, mode, observation: 'grey-box', sha: pin,
+        source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
         patches: ['0001-enable-scheduling-profiler.patch'],
       } : { source, mode, observation: 'black-box', release };
       for (const hostMode of hosts) {
@@ -73,6 +73,7 @@ export async function gradeFixture(variant, fixture, strict = true) {
     const { version, trace } = await run({ ...variant, fixture });
     if (source === 'release' && version !== release.react) throw new Error(`Unexpected React release ${version}`);
     const { accepted, ...evidence } = checkQueue(trace, variant);
+    const retention = fixture.id === 'isolated-adjustment-retention' ? [gradeRetention(check, fixture, evidence)] : [];
     const divergence = fixture.expected.findIndex((value, index) => value !== evidence.publications[index]);
     const matched = divergence === -1 && evidence.publications.length === fixture.expected.length;
     if (!accepted || !matched) {
@@ -80,23 +81,25 @@ export async function gradeFixture(variant, fixture, strict = true) {
       return [{ ...check, ...evidence, version, status: check.level === 'INFO' ? 'INFO' : 'FAIL',
         finding: !accepted ? 'No matching update-queue behavior' : 'Unexpected host publication',
         ...(!matched ? { expectedPrefix: fixture.expected.slice(0, end),
-          observedPrefix: evidence.publications.slice(0, end) } : {}) }];
+          observedPrefix: evidence.publications.slice(0, end) } : {}) }, ...retention];
     }
-    const result = [{ ...check, ...evidence, version, status: 'PASS' }];
-    if (fixture.id === 'adjustment-with-deferred-request') {
-      const adjustment = String(fixture.steps.find(({ op }) => op === 'adjust').id);
-      const first = evidence.publications.findIndex((value) => value.includes(adjustment));
-      const retained = first !== -1 && evidence.publications.slice(first)
-        .every((value) => value.includes(adjustment));
-      result.push({
-        id: adjustmentCheck, sourceTag: 'DERIVED', level: 'MUST', source, mode, hostMode,
-        status: retained ? 'PASS' : 'FAIL', publications: evidence.publications,
-        ...(!retained ? { ruling: 'R-002',
-          finding: 'A render adjustment published as 2 disappears when the deferred request publishes as 1' } : {}),
-      });
-    }
-    return result;
+    return [{ ...check, ...evidence, version, status: 'PASS' }, ...retention];
   } catch (error) {
     return [{ ...check, status: 'FAIL', finding: error.message }];
   }
+}
+
+
+function gradeRetention({ source, mode, hostMode }, fixture, { publications }) {
+  const adjustment = String(fixture.steps.find(({ op }) => op === 'adjust').id);
+  const first = publications.findIndex((value) => value.includes(adjustment));
+  const lost = first !== -1 && publications.slice(first + 1).some((value) => !value.includes(adjustment));
+  const retained = first !== -1 && !lost;
+  return {
+    id: `${adjustmentCheck}/${source}/${mode}/${hostMode}`,
+    sourceTag: 'DERIVED', level: 'MUST', source, mode, hostMode, publications,
+    status: retained ? 'PASS' : 'FAIL',
+    ...(first === -1 ? { finding: 'The fixture did not publish the adjustment' } : {}),
+    ...(lost ? { ruling: 'R-002', finding: 'A published adjustment disappears in a later publication' } : {}),
+  };
 }
