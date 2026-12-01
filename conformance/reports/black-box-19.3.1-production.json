@@ -386,6 +386,7 @@
       "words": 54241,
       "runs": 475981,
       "matched": 475981,
+      "observedCalculations": 468135,
       "mismatches": 0,
       "differential": {
         "compared": 475981,
@@ -769,6 +770,7 @@
       "words": 54241,
       "runs": 475981,
       "matched": 475981,
+      "observedCalculations": 468135,
       "mismatches": 0,
       "differential": {
         "compared": 475981,

@@ -524,6 +524,7 @@
       "words": 54241,
       "runs": 475981,
       "matched": 475981,
+      "observedCalculations": 1260180,
       "mismatches": 0,
       "counterexamples": [],
       "status": "PASS"
@@ -1041,6 +1042,7 @@
       "words": 54241,
       "runs": 475981,
       "matched": 475981,
+      "observedCalculations": 1260180,
       "mismatches": 0,
       "counterexamples": [],
       "status": "PASS"
