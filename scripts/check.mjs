@@ -76,8 +76,10 @@ try {
       const config = join(dirname(moduleFile), 'Mutant.cfg');
       writeFileSync(config, [...checked.rest, `${section} ${property}`, ''].join('\n'));
       const result = checkModule(basename(moduleFile), basename(config), dirname(moduleFile));
-      const violation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated|Error: Temporal properties were violated`);
-      if (result.status === 0 || !violation.test(result.output)) {
+      const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
+      const unnamedViolation = section === 'PROPERTY' &&
+        /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
+      if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
         throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
       }
       covered.get(checked.tla).add(property);
