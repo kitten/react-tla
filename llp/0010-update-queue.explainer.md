@@ -276,7 +276,7 @@ class labels as fine as React's classes (R-008) and record relevant
 calculations at the point they occur. The contract checks the completeness
 of `prepared` against that record at submission.
 
-Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. Plan 4
+Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. Plan 4
 composes the queue with lanes and the render phase, including the policy
 for selecting classes. The refinement check passes the bounded hook
 attempt's chosen classes to the contract and checks the IDs actually
