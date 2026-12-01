@@ -1,11 +1,11 @@
-/* Source packages/react-reconciler/src/ReactFiberHooks.js:1304@f732f2ad70f3 */
+/* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1566, 1631, 3724. */
 
 type Lane = "sync" | "transition";
 type QueueLane = Lane | "none";
 type Kind = "append" | "identity";
 type Plan = "sync" | "transition" | "both";
-type Request = { id: number; lane: QueueLane; kind: Kind };
-type Update = { id: number; lane: QueueLane; kind: Kind; eager: boolean; eagerState: number[] };
+type Request = { id: number; lane: QueueLane; kind: Kind; adjustments: number[] };
+type Update = { id: number; lane: QueueLane; kind: Kind; adjustments: number[]; eager: boolean; eagerState: number[] };
 type Pass = { state: number[]; baseState: number[]; baseQueue: Update[] };
 
 const MAX_UPDATES = 4;
@@ -22,6 +22,8 @@ let wipPhase: Request[] = [];
 let wipLanes = new Set<Lane>();
 let wipVisibleBelow = 1;
 let screen: number[] = [];
+let lastRenderedState: number[] = [];
+let preparedAdjustments: number[] = [];
 let history: Request[] = [];
 let shown = new Set<number>();
 let publication: Request[] = [];
@@ -54,10 +56,10 @@ const replay = (queue: Update[], index: number, lanes: Set<Lane>, pass: Pass): P
 
 export const enqueue = (lane: Lane, kind: Kind, eager: boolean) => {
   if (nextId > MAX_UPDATES) return;
-  if (eager && (rendering || curBaseQueue.length > 0 ||
+  if (eager && (curBaseQueue.length > 0 ||
       pending.some((u) => !u.eager || u.kind !== "identity"))) return;
-  const request: Request = { id: nextId, lane, kind };
-  pending = pending.concat([{ ...request, eager, eagerState: eager ? apply(screen, nextId, kind) : [] }]);
+  const request: Request = { id: nextId, lane, kind, adjustments: eager ? preparedAdjustments : [] };
+  pending = pending.concat([{ ...request, eager, eagerState: eager ? apply(lastRenderedState, nextId, kind) : [] }]);
   history = history.concat([request]);
   nextId = nextId + 1;
 };
@@ -70,6 +72,10 @@ export const beginRender = (plan: Plan) => {
   curBaseQueue = queue;
   pending = [];
   wipState = pass.state;
+  if (queue.length > 0) {
+    lastRenderedState = pass.state;
+    preparedAdjustments = [];
+  }
   wipBaseState = pass.baseQueue.length === 0 ? pass.state : pass.baseState;
   wipBaseQueue = pass.baseQueue;
   wipPhase = [];
@@ -80,8 +86,10 @@ export const beginRender = (plan: Plan) => {
 
 export const renderPhase = () => {
   if (!rendering || nextId > MAX_UPDATES || nextId !== wipVisibleBelow + wipPhase.length) return;
-  wipPhase = wipPhase.concat([{ id: nextId, kind: "append", lane: "none" }]);
+  wipPhase = wipPhase.concat([{ id: nextId, kind: "append", lane: "none", adjustments: [] }]);
   wipState = wipState.concat([nextId]);
+  lastRenderedState = wipState;
+  preparedAdjustments = wipPhase.map((u) => u.id);
   if (wipBaseQueue.length === 0) wipBaseState = wipState;
   nextId = nextId + 1;
 };
@@ -89,7 +97,11 @@ export const renderPhase = () => {
 const visible = (request: Request, bound: number, previouslyShown: Set<number>, lanes: Set<Lane>) =>
   request.id < bound && (previouslyShown.has(request.id) || included(request.lane, lanes));
 
-const appendIds = (requests: Request[]) => requests.filter((u) => u.kind === "append").map((u) => u.id);
+const appendIds = (requests: Request[], index: number, result: number[]): number[] =>
+  index >= requests.length ? result :
+    appendIds(requests, index + 1, result
+      .concat(requests[index].adjustments.filter((id) => !result.some((seen) => seen === id)))
+      .concat(requests[index].kind === "append" ? [requests[index].id] : []));
 
 export const commit = () => {
   if (!rendering) return;
@@ -115,11 +127,11 @@ export const discard = () => {
 const equal = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /* @ref LLP 0010#b1 @ref LLP 0010#b2 @invariant INV-UPDATES @source COMMENTED */
-export const screenMatchesReference = () => equal(screen, appendIds(publication));
+export const screenMatchesReference = () => equal(screen, appendIds(publication, 0, []));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const convergesToInsertionOrder = () =>
-  rendering || pending.length > 0 || curBaseQueue.length > 0 || equal(screen, appendIds(history));
+  rendering || pending.length > 0 || curBaseQueue.length > 0 || equal(screen, appendIds(history, 0, []));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const requestsRemainAvailable = () => {

@@ -47,7 +47,7 @@ checking its own instances of these invariants.
 | ID | Claim |
 |---|---|
 | INV-RESUME | Interrupting and resuming or restarting yields the same commit as an uninterrupted render of the same updates at the same priority. |
-| INV-UPDATES | No lost or duplicated updates across yields, discards, restarts or commits, with final state in insertion order. |
+| INV-UPDATES | No lost or duplicated submitted requests across yields, discards, restarts or commits, with final results in submission order and render adjustments governed by R-002 and R-003. |
 | INV-ATOMIC | No partially committed host tree or discarded render side effects. |
 | INV-EFFECTS | Mutation before layout, layout before paint, cleanup before setup, passive effects in commit order, and children before parents within a phase. |
 | INV-STARVE | Expiring lanes eventually commit under weak task fairness and finitely many further updates. Treat non-expiring lanes conditionally. |
@@ -78,6 +78,10 @@ numbering at Q28.
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
 [docs gaps](../docs/support/docs-gaps.md).
+
+R-002 and R-003 are UNDOCUMENTED. A render adjustment can disappear after
+publication when an earlier request was deferred, and a later request can
+carry an adjustment from a value that never published. See @ref LLP 0010#b2.
 
 ## Verification and completion
 

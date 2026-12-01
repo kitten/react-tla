@@ -18,9 +18,9 @@ export default [
     property: 'screenMatchesReference',
   },
   {
-    name: 'use the pre-request state as the eager result',
-    find: 'eager ? apply(screen, nextId, kind) : []',
-    replace: 'eager ? screen : []',
+    name: 'compute eager state from the published value',
+    find: 'eager ? apply(lastRenderedState, nextId, kind) : []',
+    replace: 'eager ? apply(screen, nextId, kind) : []',
     property: 'screenMatchesReference',
   },
   {

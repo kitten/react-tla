@@ -1,4 +1,5 @@
 ---- MODULE TraceUpdateQueue ----
+\* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js, ReactFiberWorkLoop.js, ReactFiberDevToolsHook.js.
 EXTENDS UpdateQueue, TraceTypes, QueueObservation
 VARIABLES cursor, working
 
@@ -24,8 +25,16 @@ Observe(step) ==
        [] step.op = "yield" -> rendering /\ UNCHANGED vars
        [] step.op = "publication" ->
            /\ working /\ wipState = step.value
-           /\ IF GreyBox THEN wipLanes = lanesOf(step.plan) ELSE TRUE
            /\ commit
+       [] step.op = "root-commit" ->
+           /\ working
+           /\ IF step.renderedHook
+                 THEN /\ wipLanes = lanesOf(step.plan)
+                      /\ wipState = (IF step.published THEN step.value ELSE screen)
+                      /\ commit
+                 ELSE /\ ~rendering
+                      /\ IF step.published THEN step.value = screen ELSE TRUE
+                      /\ UNCHANGED vars
        [] step.op = "drain" ->
            /\ screen = step.value /\ ~rendering /\ Len(curBaseQueue) = 0
            /\ \A i \in DOMAIN pending : pending[i].eager /\ pending[i].kind = "identity"

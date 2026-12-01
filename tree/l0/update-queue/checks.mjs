@@ -8,13 +8,6 @@ const SYNC_LANE = 2;
 const TRANSITION_LANES = 0x3fff00;
 const types = new URL('../../../harness/generated/TraceTypes.tla', import.meta.url);
 
-const digits = (value) => {
-  if (typeof value !== 'string' || !/^[1-4]*$/.test(value)) {
-    throw new Error(`Invalid queue state: ${value}`);
-  }
-  return Array.from(value, Number);
-};
-
 function laneOf(mask) {
   if (mask === 0) return 'none';
   if (mask === SYNC_LANE) return 'sync';
@@ -35,7 +28,20 @@ function project(trace, greyBox, development) {
   const steps = [];
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
   let mounted = false;
-  let renderLanes, commitLanes, rootState;
+  let renderLanes, commitLanes, rootState, publication;
+  let renderedHook = false;
+  const callOrder = new Map();
+  const register = (label) => {
+    if (callOrder.has(label)) throw new Error(`Repeated queue call label: ${label}`);
+    const id = callOrder.size + 1;
+    callOrder.set(label, id);
+    return id;
+  };
+  const idOf = (label) => {
+    if (!callOrder.has(label)) throw new Error(`Unknown queue call label: ${label}`);
+    return callOrder.get(label);
+  };
+  const valueOf = (value) => Array.from(value, (label) => idOf(Number(label)));
   for (const { event, ...data } of trace) {
     if (!greyBox && event.startsWith('react:')) throw new Error('Unexpected release instrumentation');
     if (event === 'react:root') {
@@ -55,17 +61,18 @@ function project(trace, greyBox, development) {
     }
     switch (event) {
       case 'host:queue-request':
-        steps.push({ op: 'request', id: data.id, priority: data.priority, kind: data.kind });
+        steps.push({ op: 'request', id: register(data.id), priority: data.priority, kind: data.kind });
         break;
       case 'react:queue-render': {
         observations.renders++;
+        renderedHook = true;
         const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
-          [id, laneOf(lane), eager, eager ? digits(state) : []]);
-        steps.push({ op: 'render', plan: planOf(renderLanes), value: digits(data.base), queued });
+          [idOf(id), laneOf(lane), eager, eager ? valueOf(state) : []]);
+        steps.push({ op: 'render', plan: planOf(renderLanes), value: valueOf(data.base), queued });
         break;
       }
       case 'host:queue-adjustment':
-        steps.push({ op: 'adjustment', id: data.id });
+        steps.push({ op: 'adjustment', id: register(data.id) });
         break;
       case 'host:queue-run':
         steps.push({ op: 'run' });
@@ -74,12 +81,22 @@ function project(trace, greyBox, development) {
         steps.push({ op: 'yield' });
         break;
       case 'host:queue-publication':
-        steps.push({ op: 'publication', value: digits(data.value),
-          plan: greyBox ? planOf(commitLanes) : 'hidden' });
+        if (greyBox) {
+          if (commitLanes === undefined || publication !== undefined) throw new Error('Unexpected host publication');
+          publication = valueOf(data.value);
+        } else {
+          steps.push({ op: 'publication', value: valueOf(data.value) });
+        }
+        break;
+      case 'react:root':
+        steps.push({ op: 'root-commit', plan: planOf(commitLanes), renderedHook,
+          published: publication !== undefined, value: publication ?? [] });
         commitLanes = undefined;
+        publication = undefined;
+        renderedHook = false;
         break;
       case 'host:queue-drain':
-        steps.push({ op: 'drain', value: digits(data.value) });
+        steps.push({ op: 'drain', value: valueOf(data.value) });
         break;
     }
   }
@@ -107,8 +124,7 @@ function matches(trace, steps, greyBox) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
     cpSync(types, join(scratch, 'TraceTypes.tla'));
-    writeFileSync(join(scratch, 'Trace.cfg'),
-      'INIT TraceInit\nNEXT TraceNext\nCHECK_DEADLOCK FALSE\nINVARIANTS WellTyped NeverAccepted\n');
+    cpSync(new URL('TraceUpdateQueue.trace.cfg', assets), join(scratch, 'Trace.cfg'));
 
     function accepts(goal) {
       writeFileSync(join(scratch, 'QueueObservation.tla'), [

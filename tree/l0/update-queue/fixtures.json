@@ -24,7 +24,7 @@
   },
   {
     "id": "discard-render-adjustment",
-    "sourceTag": "TESTED",
+    "sourceTag": "COMMENTED",
     "steps": [
       {"op": "update", "id": 1, "priority": "transition"},
       {"op": "adjust", "id": 2, "priority": "transition"},
@@ -65,5 +65,105 @@
       {"op": "drain"}
     ],
     "expected": ["", "2", "1"]
+  },
+  {
+    "id": "eager-after-yield",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12", "12"]
+  },
+  {
+    "id": "eager-after-discard",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "clear-adjustment"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12"]
+  },
+  {
+    "id": "eager-identity-after-yield",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "identity"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1"]
+  },
+  {
+    "id": "eager-before-first-render",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2", "21"]
+  },
+  {
+    "id": "silent-sync-commit",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition", "kind": "append"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "identity"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1"]
+  },
+  {
+    "id": "silent-transition-commit",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition", "kind": "identity"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2"]
+  },
+  {
+    "id": "eager-after-unchanged-yield",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "sync"},
+      {"op": "drain"},
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1", "12", "12"]
+  },
+  {
+    "id": "isolated-adjustment-retention",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync", "kind": "append"},
+      {"op": "drain"},
+      {"op": "update", "id": 2, "priority": "transition", "kind": "append"},
+      {"op": "adjust", "id": 3, "priority": "sync", "unless": "2"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1", "13", "12"]
+  },
+  {
+    "id": "eager-without-yield",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "clear-adjustment"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2"]
   }
 ]

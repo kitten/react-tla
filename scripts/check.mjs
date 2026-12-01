@@ -7,7 +7,7 @@ import { annotation, configuredSpecs, filesUnder, read, tlaPackage } from './spe
 
 const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
 const tree = fileURLToPath(new URL('../tree/', import.meta.url));
-const specs = configuredSpecs(tree);
+const specs = configuredSpecs(tree).filter(({ trace }) => !trace);
 const configured = new Map(specs.map((spec) => [spec.tla, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));

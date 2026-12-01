@@ -23,15 +23,18 @@ updates with their priority, and retains subsequent applied updates as
 always eligible. The next render starts from that base state and visits
 the retained updates in submission order.
 
-An idle state setter may cache the result of its updater. An eager identity
-update can remain pending without scheduling a render. Later requests may
-still be evaluated eagerly while the only pending requests are eager
-identities. An included update with a cached result uses that value.
+A state setter may cache an updater result when there is no scheduled
+work on the component or its alternate. A prop-driven attempt can be open
+during this calculation. The setter uses the most recently calculated hook
+state, which can contain an adjustment from that attempt. An eager identity
+update can remain pending without scheduling its own render. An included
+update with a cached result uses that value.
 
-A conditional same-component render adjustment applies to the state of that
-attempt. Discarding the attempt discards its adjustment. Committing the
-attempt makes the adjustment part of the base state only when the attempt
-skipped no requests.
+A conditional same-component adjustment applies during its attempt. It
+becomes part of the base state when the attempt commits with every earlier
+request included. An adjustment from an abandoned attempt can still reach
+the host if a later setter uses the state calculated by that attempt.
+See [R-003](../docs/support/rulings.md#r-003).
 
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 
@@ -39,12 +42,13 @@ TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 ### B2: Preserve accepted requests
 
 Every submitted event or transition update stays available until included
-and contributes at most once to any published result. When the queue has
-drained, the published state is the result of applying these updaters in
-submission order, including adjustments that became part of the retained
-state. Render adjustments in attempts that are discarded, or that publish
-while an earlier request is deferred, have the lifetime described in B1.
-See [R-002](../docs/support/rulings.md#r-002).
+and contributes at most once to any published result. After draining, the
+value includes those requests in submission order. It includes adjustments
+retained by publication or carried in by a later request as described in
+B1. An adjustment published while an earlier request is deferred can
+disappear when that request is processed. See
+[R-002](../docs/support/rulings.md#r-002) and
+[R-003](../docs/support/rulings.md#r-003).
 
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
@@ -53,38 +57,49 @@ TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
 <a id="b3"></a>
 ### B3: Publish the ordered result of included requests
 
-A publication folds the included requests in submission order, then
-applies any same-component adjustments made during that attempt. Every
-publication includes requests acknowledged by earlier publications. An
-adjustment becomes acknowledged when the publication includes all requests
-available to it. Otherwise that adjustment contributes only to that
-publication.
+A publication folds the included requests in submission order. A setter can
+carry earlier adjustments from a previously calculated value, including a
+value that never appeared on the host. Apply those adjustments before the
+request, omitting any adjustment already included in the result. Apply any
+new same-component adjustments from the current attempt last. A publication
+includes all previously acknowledged requests. Adjustments made during its
+own attempt are acknowledged when it includes all available requests.
 
 TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
 
 <a id="b4"></a>
 ### B4: Match real build traces
 
-Prose-only. The kit owns the input sequence and checks the host publications
+The kit owns the input sequence and checks the host publications
 and drain observations. Main also constrains the model with the observed
 queue contents, eager values, base state, and render and commit priorities.
+A commit without a host publication must preserve the host value. It can
+still consume requests when the component rendered.
 DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. On the release the matcher searches
 over hidden attempts and priorities within the scheduler windows opened by
-the driver, using the host publications and the fixture's inputs. A trace passes when one behavior consumes it in full.
+the driver, using the host publications and the fixture's inputs. Call IDs
+follow setter invocation order. Fixture labels identify the effects on the
+host. The trace schema must hold and a trace passes when one behavior
+consumes it in full, witnessed by a counterexample to `NeverAccepted`.
+
+TLA tree/l0/update-queue/TraceUpdateQueue.tla#WellTyped
+TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
 
 ## Sources
 
 - B1, COMMENTED. `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:45@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1304@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3708@f732f2ad70f3`,
-  and `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`,
+  and `Source packages/react-reconciler/src/ReactFiberHooks.js:3724@f732f2ad70f3`.
+- B1, TESTED. `Test ReactIncrementalUpdates-test.js "when rebasing, does not exclude updates that were already committed, regardless of priority"`.
 - B1 and B4, TESTED. `Test ReactHooksWithNoopRenderer-test.js "resumes after an interruption"`
   and `Test ReactHooksWithNoopRenderer-test.js "discards render phase updates if something suspends, but not other updates in the same component"`.
-- B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002.
-- B3 and B4, DOCUMENTED. `Docs useState#updating-state-based-on-the-previous-state`,
+- B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002–R-003.
+- B3, DOCUMENTED (ordered updaters and same-component setters). `Docs useState#updating-state-based-on-the-previous-state`,
   `Docs useState#caveats`, and `Docs useState#storing-information-from-previous-renders`.
-- B3, COMMENTED. `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
+- B3, COMMENTED (retention and previously calculated values). `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
 - B4, OBSERVED. The pinned mask uses `Source packages/react-reconciler/src/ReactFiberLane.js:43@f732f2ad70f3`.
 
 ## Invariants
@@ -104,19 +119,31 @@ transition system against per-run observations.
 
 `UpdateQueueContract.tla` takes an initial value and pure `Apply(value,
 request)` operator. Library models supply requests with increasing integer
-IDs, call `Submit(request)` for a state setter, and compose `Publish` with
-their observation of a new value. The publication boundary identifies the
+IDs, call `Submit(request, prepared)` for a state setter, and compose
+`Publish` with their observation of a new value. Supply as `prepared`
+the sequences of same-component adjustments that may have contributed to
+a previously calculated value available to that setter, including
+calculations that were never published. Represent each setter invocation
+with the same ID wherever it contributes. Submission allows inheriting one
+such sequence or proceeding without it. The publication boundary identifies the
 available prefix by request ID. The caller supplies any conditional
 same-component adjustments made during the attempt. `Behavior(step)`
 accepts the library's disjunction of these actions and permits stuttering.
 The contract leaves the choice of when to publish and which new requests
-to include to the surrounding model. The refinement check instantiates it
+to include to the surrounding model. The leaf contract has no priority
+classes. Urgent-before-deferred ordering belongs to the later concurrent
+updates composition. The refinement check instantiates it
 with append and identity updaters over the bounded hook model.
 
 ## Rulings
 
 [R-002](../docs/support/rulings.md#r-002) records the result of a
 render adjustment published while an earlier request was deferred.
+[R-003](../docs/support/rulings.md#r-003) records inheritance from an
+unpublished value.
+[R-004 through R-006](../docs/support/rulings.md#r-004) record the model
+corrections for silent commits, setter invocation order and eligibility
+during an unchanged attempt.
 
 ## Verification and completion
 

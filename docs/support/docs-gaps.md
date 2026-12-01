@@ -13,3 +13,9 @@ lanes when the snapshot or the hook functions change. The
 The `useState` discussion of updates during rendering does not describe
 what remains after a later commit when the render skipped an earlier state
 request. The minimized replay is [R-002](rulings.md#r-002).
+
+## R-003
+
+The `useState` discussion of same-component setters and equality
+bailouts does not describe the contribution of adjustments from a
+calculated value that never published. See [R-003](rulings.md#r-003).
