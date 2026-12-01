@@ -90,6 +90,7 @@ in the first case and on the transition path in the second. Both release
 modes produce the same host publications. The old matcher omitted these
 grey-box commits. `TraceUpdateQueue` now records each observed root
 commit, with the host value unchanged when there is no publication.
+The `NeverAccepted` witness checks the complete match.
 
 ## R-005
 
@@ -102,7 +103,8 @@ The original matcher expected fixture label `2` to be the second setter
 call even though it is the first. `eager-before-first-render` omits the
 cancellation. All four builds publish empty, `2`, `21`; the adjustment
 labeled `1` is invoked after the setter labeled `2`. The matcher now
-assigns model IDs in observed setter-call order.
+assigns model IDs in observed setter-call order. The `NeverAccepted`
+witness checks the complete match.
 
 ## R-006
 
@@ -116,4 +118,61 @@ publication distinguishes this case from R-003. The later attempt needs
 no new adjustment. Without the sync append there is no eager result to
 inspect. The old model prohibited eager evaluation solely because an
 attempt was open. The revised guard and B1 allow it when no earlier
-scheduled request prevents it.
+scheduled request prevents it. The `screenMatchesReference` property
+and the `NeverAccepted` witness cover the result.
+
+## R-007
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`eager-with-base-identity` submits a deferred identity, requests a
+same-class adjustment, yields, submits a sync append, and drains. All
+four builds in both host modes publish empty, `23`, `23`. The pinned
+sync probe still has the earlier eager identity and caches `23` for the
+sync request. Removing the identity reduces the case to R-003. Removing
+the yield leaves the identity pending, and removing the append leaves
+no later eager result to inspect.
+
+The model had equated nonempty base storage with scheduled work. The
+eager equality bailout can leave an update available without scheduling
+it. Reading it during the yielded attempt does not by itself schedule it.
+A skipped request, by contrast, marks work. The revised model distinguishes
+those cases and carries adjustment provenance through earlier eager
+results read by an attempt. A guard-only trial failed
+`screenMatchesReference` because it dropped that provenance.
+LLP 0010 B1, `screenMatchesReference`, `RefinesPublicContract` and the
+trace fixture check the correction. The public contract already allows
+a request to carry adjustments from a previously calculated value.
+
+## R-008
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`separate-deferred-classes` requests a deferred adjustment, yields,
+submits a sync append and a later deferred append, then drains. All
+four builds and both host modes publish empty, `12`, `12`, `123`.
+Pinned dev and prod show that the middle deferred publication uses lane
+256 alone, while the later request is in lane 512. Removing the yield
+groups the deferred work, removing the later request leaves no second
+class, and omitting the sync interruption lets the earlier attempt
+finish using its already observed inputs without another queue read.
+
+The matcher previously collapsed both classes. It now passes distinct
+abstract labels to the queue and passes each observed included set
+unchanged to that attempt. The existing Q28 contract requires no change
+to selection semantics. LLP 0010 B4 and the `NeverAccepted` trace
+witness check the correction.
+
+## R-009
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`yield-after-silent-commit` submits a sync append and a deferred identity,
+runs the single-yield window, and drains. All four builds in both host
+modes publish empty then `1`. Both pinned modes also show a silent
+deferred commit before the yield marker. Dropping either setter prevents
+the fixture from observing a render in the yield window. Dropping the
+yield removes the rejected marker. The driver verifies a render occurred
+in the window. The matcher now closes that window whether or not the
+attempt is still open, as recorded in LLP 0010 B4 and checked by the
+`NeverAccepted` trace witness.

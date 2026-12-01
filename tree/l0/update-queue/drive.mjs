@@ -10,9 +10,14 @@ export async function drive(exchange, fixture) {
 
 export function makeQueueFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;
-  const updater = (id, kind) => Object.assign(
-    (previous) => kind === 'identity' ? previous : previous + id, { rtlaId: id },
-  );
+  let callCount = 0;
+  const dispatch = (set, label, kind, event, fields) => {
+    const id = ++callCount;
+    emit(event, { id, label, ...fields });
+    set(Object.assign(
+      (previous) => kind === 'identity' ? previous : previous + label, { rtlaId: id },
+    ));
+  };
 
   function Tail() {
     return null;
@@ -23,8 +28,7 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
     setValue = set;
     if (adjustment && !value.includes(String(adjustment.id)) &&
         (!adjustment.unless || !value.includes(adjustment.unless))) {
-      emit('queue-adjustment', { id: adjustment.id });
-      set(updater(adjustment.id, 'append'));
+      dispatch(set, adjustment.id, 'append', 'queue-adjustment');
     } else {
       scheduler.log(value);
     }
@@ -49,10 +53,9 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
     step({ op, id, priority, kind = 'append', unless }) {
       switch (op) {
         case 'update': {
-          emit('queue-request', { id, priority, kind });
-          const dispatch = () => setValue(updater(id, kind));
-          if (priority === 'sync') sync(dispatch);
-          else react.startTransition(dispatch);
+          const update = () => dispatch(setValue, id, kind, 'queue-request', { priority, kind });
+          if (priority === 'sync') sync(update);
+          else react.startTransition(update);
           break;
         }
         case 'adjust': {

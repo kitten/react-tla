@@ -16,7 +16,7 @@ Public == INSTANCE UpdateQueueContract WITH
   requests <- Project(history), acknowledged <- shown, value <- screen
 
 PublicStep ==
-  \/ \E kind \in {"append", "identity"}, requestClass \in {"sync", "transition"} :
+  \/ \E kind \in {"append", "identity"}, requestClass \in {"sync", "deferred-1"} :
        Public!Submit([id |-> nextId, kind |-> kind], requestClass, {Adjustments(preparedAdjustments)})
   \/ Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
 

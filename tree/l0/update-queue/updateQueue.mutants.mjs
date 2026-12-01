@@ -24,6 +24,12 @@ export default [
     property: 'screenMatchesReference',
   },
   {
+    name: 'forget an adjustment carried by an earlier eager result',
+    find: 'preparedAdjustments = pass.state.filter((id) => !history.some((request) => request.id === id));',
+    replace: 'preparedAdjustments = [];',
+    property: 'screenMatchesReference',
+  },
+  {
     name: 'persist a render adjustment over deferred work',
     find: 'if (wipBaseQueue.length === 0) wipBaseState = wipState;',
     replace: 'wipBaseState = wipState;',
@@ -39,7 +45,7 @@ export default [
     name: 'include deferred requests in a sync-only publication',
     module: 'UpdateQueueRefinement.tla',
     find: '!included(queue[index].lane, lanes)',
-    replace: '!included(queue[index].lane, lanes) && queue[index].lane !== "transition"',
+    replace: '!included(queue[index].lane, lanes) && queue[index].lane !== "deferred-1"',
     property: 'RefinesPublicContract',
   },
   {

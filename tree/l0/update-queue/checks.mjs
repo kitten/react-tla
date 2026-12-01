@@ -8,40 +8,59 @@ const SYNC_LANE = 2;
 const TRANSITION_LANES = 0x3fff00;
 const types = new URL('../../../harness/generated/TraceTypes.tla', import.meta.url);
 
-function laneOf(mask) {
-  if (mask === 0) return 'none';
-  if (mask === SYNC_LANE) return 'sync';
-  if ((mask & ~TRANSITION_LANES) === 0 && (mask & (mask - 1)) === 0) return 'transition';
-  throw new Error(`Unexpected queue update lane: ${mask}`);
-}
-
-function planOf(mask) {
-  const sync = (mask & SYNC_LANE) !== 0;
-  const transition = (mask & TRANSITION_LANES) !== 0;
-  if ((mask & ~(TRANSITION_LANES | SYNC_LANE)) !== 0 || (!sync && !transition)) {
-    throw new Error(`Unexpected queue render lanes: ${mask}`);
+function observedClasses(trace) {
+  const labels = new Map([[SYNC_LANE, 'sync']]);
+  const laneClass = (lane) => {
+    if (lane === 0) return 'none';
+    if (!labels.has(lane)) {
+      if ((lane & ~TRANSITION_LANES) !== 0 || (lane & (lane - 1)) !== 0) {
+        throw new Error(`Unexpected queue update lane: ${lane}`);
+      }
+      labels.set(lane, `deferred-${labels.size}`);
+    }
+    return labels.get(lane);
+  };
+  const includedClasses = (mask) => {
+    if (!Number.isInteger(mask) || mask === 0 || (mask & ~(SYNC_LANE | TRANSITION_LANES)) !== 0) {
+      throw new Error(`Unexpected queue render lanes: ${mask}`);
+    }
+    const classes = [];
+    while (mask) {
+      const lane = mask & -mask;
+      classes.push(laneClass(lane));
+      mask ^= lane;
+    }
+    return classes;
+  };
+  const requests = new Map();
+  for (const { event, queued } of trace) {
+    if (event !== 'react:queue-render') continue;
+    for (const [id, lane] of JSON.parse(queued)) {
+      if (lane !== 0 && !requests.has(id)) requests.set(id, laneClass(lane));
+    }
   }
-  return sync && transition ? 'both' : sync ? 'sync' : 'transition';
+  return { laneClass, includedClasses, requests };
 }
 
 function project(trace, greyBox, development) {
   const steps = [];
+  const { laneClass, includedClasses, requests } = observedClasses(trace);
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
   let mounted = false;
   let renderLanes, commitLanes, rootState, publication;
   let renderedHook = false;
-  const callOrder = new Map();
-  const register = (label) => {
-    if (callOrder.has(label)) throw new Error(`Repeated queue call label: ${label}`);
-    const id = callOrder.size + 1;
-    callOrder.set(label, id);
+  const callLabels = [];
+  const seenCall = (id) => {
+    if (!Number.isInteger(id) || id < 1 || id > callLabels.length) throw new Error(`Unknown queue call: ${id}`);
     return id;
   };
-  const idOf = (label) => {
-    if (!callOrder.has(label)) throw new Error(`Unknown queue call label: ${label}`);
-    return callOrder.get(label);
+  const register = ({ id, label }) => {
+    if (id !== callLabels.length + 1) throw new Error(`Out-of-order queue call: ${id}`);
+    if (!Number.isInteger(label) || label < 0 || label > 9) throw new Error(`Invalid fixture label: ${label}`);
+    callLabels.push(label);
+    return id;
   };
-  const valueOf = (value) => Array.from(value, (label) => idOf(Number(label)));
+  const valueOf = (value) => Array.from(value, Number);
   for (const { event, ...data } of trace) {
     if (!greyBox && event.startsWith('react:')) throw new Error('Unexpected release instrumentation');
     if (event === 'react:root') {
@@ -61,18 +80,19 @@ function project(trace, greyBox, development) {
     }
     switch (event) {
       case 'host:queue-request':
-        steps.push({ op: 'request', id: register(data.id), priority: data.priority, kind: data.kind });
+        steps.push({ op: 'request', id: register(data), classes: requests.has(data.id) ? [requests.get(data.id)] :
+          data.priority === 'sync' ? ['sync'] : ['deferred-1', 'deferred-2'], kind: data.kind });
         break;
       case 'react:queue-render': {
         observations.renders++;
         renderedHook = true;
         const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
-          [idOf(id), laneOf(lane), eager, eager ? valueOf(state) : []]);
-        steps.push({ op: 'render', plan: planOf(renderLanes), value: valueOf(data.base), queued });
+          [seenCall(id), laneClass(lane), eager, eager ? valueOf(state) : []]);
+        steps.push({ op: 'render', classes: includedClasses(renderLanes), value: valueOf(data.base), queued });
         break;
       }
       case 'host:queue-adjustment':
-        steps.push({ op: 'adjustment', id: register(data.id) });
+        steps.push({ op: 'adjustment', id: register(data) });
         break;
       case 'host:queue-run':
         steps.push({ op: 'run' });
@@ -89,7 +109,7 @@ function project(trace, greyBox, development) {
         }
         break;
       case 'react:root':
-        steps.push({ op: 'root-commit', plan: planOf(commitLanes), renderedHook,
+        steps.push({ op: 'root-commit', classes: includedClasses(commitLanes), renderedHook,
           published: publication !== undefined, value: publication ?? [] });
         commitLanes = undefined;
         publication = undefined;
@@ -101,12 +121,12 @@ function project(trace, greyBox, development) {
     }
   }
   if (!mounted || steps.at(-1)?.op !== 'drain') throw new Error('Missing required queue drains');
-  if (greyBox && (!observations.renders || observations.roots < 2 || observations.roots !== observations.commits ||
+  if (greyBox && (observations.roots < 1 || observations.roots !== observations.commits ||
       rootState.pendingLanes !== 0 || rootState.suspendedLanes !== 0 || rootState.pingedLanes !== 0 ||
       (development && observations.profilerCommits !== observations.commits))) {
     throw new Error('Missing queue, DevTools or profiler observations');
   }
-  return { steps, observations };
+  return { steps, observations, callLabels };
 }
 
 function tla(value) {
@@ -117,7 +137,7 @@ function tla(value) {
   return `[${Object.entries(value).map(([name, entry]) => `${name} |-> ${tla(entry)}`).join(', ')}]`;
 }
 
-function matches(trace, steps, greyBox) {
+function matches(trace, steps, greyBox, callLabels) {
   const scratch = mkdtempSync(join(tmpdir(), 'react-tla-observation-'));
   try {
     for (const file of ['UpdateQueue.tla', 'TraceUpdateQueue.tla']) {
@@ -133,6 +153,7 @@ function matches(trace, steps, greyBox) {
         `RawEvents == ${tla(trace)}`,
         `GreyBox == ${tla(greyBox)}`,
         `Goal == ${goal}`,
+        `CallLabels == ${tla(callLabels)}`,
         '====',
         '',
       ].join('\n'));
@@ -158,7 +179,7 @@ function matches(trace, steps, greyBox) {
 
 export function checkQueue(trace, variant) {
   const greyBox = variant.source === 'main';
-  const { steps, observations } = project(trace, greyBox, variant.mode === 'development');
+  const { steps, observations, callLabels } = project(trace, greyBox, variant.mode === 'development');
   const publications = trace.filter(({ event }) => event === 'host:queue-publication').map(({ value }) => value);
-  return { ...matches(trace, steps, greyBox), publications, ...(greyBox ? { observations } : {}) };
+  return { ...matches(trace, steps, greyBox, callLabels), publications, ...(greyBox ? { observations } : {}) };
 }

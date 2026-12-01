@@ -4,10 +4,13 @@ EXTENDS UpdateQueue, TraceTypes, QueueObservation
 VARIABLES cursor, working
 
 TraceInit == Init /\ cursor = 0 /\ working = FALSE
-Plans == {"sync", "transition", "both"}
+Classes == {"sync", "deferred-1", "deferred-2"}
+AsSet(items) == {items[i] : i \in DOMAIN items}
+CallLimit == Len(CallLabels)
+Labels(calls) == [i \in DOMAIN calls |-> CallLabels[calls[i]]]
 QueueView(queue) ==
   [i \in DOMAIN queue |-> LET u == queue[i]
-                           IN <<u.id, u.lane, u.eager, u.eagerState>>]
+                           IN <<u.id, u.lane, u.eager, Labels(u.eagerState)>>]
 
 Observe(step) ==
   /\ CASE step.op = "run" -> ~working /\ working' = TRUE
@@ -15,28 +18,28 @@ Observe(step) ==
        [] OTHER -> UNCHANGED working
   /\ CASE step.op = "request" ->
            /\ ~working /\ nextId = step.id
-           /\ \E eager \in BOOLEAN : enqueue(step.priority, step.kind, eager)
+           /\ \E eager \in BOOLEAN, requestClass \in AsSet(step.classes) : enqueue(requestClass, step.kind, eager, CallLimit)
        [] step.op = "render" ->
-           /\ working /\ curBaseState = step.value
+           /\ working /\ Labels(curBaseState) = step.value
            /\ QueueView(curBaseQueue \o pending) = step.queued
-           /\ beginRender(step.plan)
-       [] step.op = "adjustment" -> working /\ nextId = step.id /\ renderPhase
+           /\ beginRender(AsSet(step.classes))
+       [] step.op = "adjustment" -> working /\ nextId = step.id /\ renderPhase(CallLimit)
        [] step.op = "run" -> UNCHANGED vars
-       [] step.op = "yield" -> rendering /\ UNCHANGED vars
+       [] step.op = "yield" -> UNCHANGED vars
        [] step.op = "publication" ->
-           /\ working /\ wipState = step.value
+           /\ working /\ Labels(wipState) = step.value
            /\ commit
        [] step.op = "root-commit" ->
            /\ working
            /\ IF step.renderedHook
-                 THEN /\ wipIncludedClasses = lanesOf(step.plan)
-                      /\ wipState = (IF step.published THEN step.value ELSE screen)
+                 THEN /\ wipIncludedClasses = AsSet(step.classes)
+                      /\ Labels(wipState) = (IF step.published THEN step.value ELSE Labels(screen))
                       /\ commit
                  ELSE /\ ~rendering
-                      /\ IF step.published THEN step.value = screen ELSE TRUE
+                      /\ IF step.published THEN step.value = Labels(screen) ELSE TRUE
                       /\ UNCHANGED vars
        [] step.op = "drain" ->
-           /\ screen = step.value /\ ~rendering /\ Len(curBaseQueue) = 0
+           /\ Labels(screen) = step.value /\ ~rendering /\ Len(curBaseQueue) = 0
            /\ \A i \in DOMAIN pending : pending[i].eager /\ pending[i].kind = "identity"
            /\ UNCHANGED vars
 
@@ -44,9 +47,9 @@ Hidden ==
   /\ working
   /\ \/ discard
      \/ /\ ~GreyBox
-        /\ \E plan \in Plans : beginRender(plan)
+        /\ \E includedClasses \in SUBSET Classes : beginRender(includedClasses)
      \/ /\ ~GreyBox
-        /\ wipState = screen
+        /\ Labels(wipState) = Labels(screen)
         /\ commit
 
 TraceNext ==

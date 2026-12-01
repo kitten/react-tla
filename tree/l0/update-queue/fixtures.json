@@ -165,5 +165,72 @@
       {"op": "drain"}
     ],
     "expected": ["", "2"]
+  },
+  {
+    "id": "eager-with-base-identity",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition", "kind": "identity"},
+      {"op": "adjust", "id": 2, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 3, "priority": "sync", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "23", "23"]
+  },
+  {
+    "id": "separate-deferred-classes",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync", "kind": "append"},
+      {"op": "update", "id": 3, "priority": "transition", "kind": "append"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12", "12", "123"]
+  },
+  {
+    "id": "yield-after-silent-commit",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync", "kind": "append"},
+      {"op": "update", "id": 2, "priority": "transition", "kind": "identity"},
+      {"op": "yield"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1"]
+  },
+  {
+    "id": "identity-bailout",
+    "sourceTag": "DOCUMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync", "kind": "identity"},
+      {"op": "drain"}
+    ],
+    "expected": [""]
+  },
+  {
+    "id": "repeated-adjustment-label",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1},
+      {"op": "update", "id": 2, "priority": "transition"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1", "21"]
+  },
+  {
+    "id": "five-append-requests",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync"},
+      {"op": "update", "id": 2, "priority": "sync"},
+      {"op": "update", "id": 3, "priority": "sync"},
+      {"op": "update", "id": 4, "priority": "sync"},
+      {"op": "update", "id": 5, "priority": "sync"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12345"]
   }
 ]

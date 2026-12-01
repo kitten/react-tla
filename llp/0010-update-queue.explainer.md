@@ -26,15 +26,18 @@ the retained updates in submission order.
 A state setter may cache an updater result when there is no scheduled
 work on the component or its alternate. A prop-driven attempt can be open
 during this calculation. The setter uses the most recently calculated hook
-state, which can contain an adjustment from that attempt. An eager identity
-update can remain pending without scheduling its own render. An included
-update with a cached result uses that value.
+state, which can contain an adjustment from that attempt or from an earlier
+eager result already read by that attempt. Earlier eager identities can
+move into the base queue without preventing another eager evaluation.
+Skipping an earlier request marks it as work awaiting completion. An eager
+identity update can remain pending without scheduling its own render. An
+included update with a cached result uses that value.
 
 A conditional same-component adjustment applies during its attempt. It
 becomes part of the base state when the attempt commits with every earlier
 request included. An adjustment from an abandoned attempt can still reach
 the host if a later setter uses the state calculated by that attempt.
-See [R-003](../docs/support/rulings.md#r-003).
+See [R-003](../docs/support/rulings.md#r-003) and [R-007](../docs/support/rulings.md#r-007).
 
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 
@@ -77,14 +80,21 @@ The kit owns the input sequence and checks the host publications
 and drain observations. Main also constrains the model with the observed
 queue contents, eager values, base state, and render and commit priorities.
 A commit without a host publication must preserve the host value. It can
-still consume requests when the component rendered.
+still consume requests when the component rendered. A yield marker records
+the end of a scheduler window, which can follow a silent commit.
+
+Main assigns each observed deferred class its own abstract label and uses
+the observed set of classes for each attempt and commit. A later deferred
+request can stay excluded when an earlier deferred class publishes.
 DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. On the release the matcher searches
 over hidden attempts and priorities within the scheduler windows opened by
 the driver, using the host publications and the fixture's inputs. Call IDs
-follow setter invocation order. Fixture labels identify the effects on the
-host. The trace schema must hold and a trace passes when one behavior
-consumes it in full, witnessed by a counterexample to `NeverAccepted`.
+follow setter invocation order, even when a fixture label appears in
+multiple calls. Fixture labels identify the displayed effects on the host.
+The replay bound is the number of setter calls in the captured trace. The
+trace schema must hold and one behavior must consume the trace in full,
+witnessed by a counterexample to `NeverAccepted`.
 
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#WellTyped
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
@@ -104,7 +114,11 @@ TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
   `Docs useState#caveats`, and `Docs useState#storing-information-from-previous-renders`.
 - B3, COMMENTED (skip and replay, retention and previously calculated values).
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1380@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`.
-- B4, OBSERVED. The pinned mask uses `Source packages/react-reconciler/src/ReactFiberLane.js:43@f732f2ad70f3`.
+- B4, DERIVED (schema and complete-match checks).
+- B4, OBSERVED (probe projection). The pinned mask uses
+  `Source packages/react-reconciler/src/ReactFiberLane.js:43@f732f2ad70f3`.
+  `Source packages/react-reconciler/src/ReactFiberLane.js:199@f732f2ad70f3`
+  describes selection of a single deferred class.
 
 ## Invariants
 
@@ -130,9 +144,10 @@ the sequences of same-component adjustments that may have contributed to
 a previously calculated value available to that setter, including
 calculations that were never published. Represent each setter invocation
 with the same ID wherever it contributes. Submission allows inheriting one
-such sequence or proceeding without it. The publication boundary identifies the
-available prefix by request ID. The caller supplies any conditional
-same-component adjustments made during the attempt. `Behavior(step)`
+such sequence or proceeding without it. The publication boundary identifies
+the available prefix by request ID and must include every previously
+acknowledged request. The caller supplies any conditional same-component
+adjustments made during the attempt. `Behavior(step)`
 accepts the library's disjunction of these actions and permits stuttering.
 The surrounding model chooses when to publish and supplies the abstract
 included-class set. For example, an urgent-only publication includes new
@@ -157,6 +172,9 @@ unpublished value.
 [R-004 through R-006](../docs/support/rulings.md#r-004) record the model
 corrections for silent commits, setter invocation order and eligibility
 during an unchanged attempt.
+[R-007 through R-009](../docs/support/rulings.md#r-007) record the model
+corrections for eager evaluation after an earlier identity was read,
+distinct deferred classes and a yield after a silent commit.
 
 ## Verification and completion
 

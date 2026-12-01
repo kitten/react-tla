@@ -45,7 +45,6 @@ Publish(includedClasses, boundary, adjustments) ==
         item.id \in acknowledged \/ item.classes \cap includedClasses # {}))
       result == Effects(Choose(available, chosen)) \o adjustments
   IN /\ acknowledged \subseteq chosen
-     /\ chosen \subseteq Ids(available)
      /\ \A i \in DOMAIN adjustments : adjustments[i].id >= boundary
      /\ Ordered(available \o Entries(adjustments) \o later)
      /\ value' = Result(result)
