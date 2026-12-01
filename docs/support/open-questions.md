@@ -107,3 +107,27 @@ Recommendation: A. The fixtures fit on a chain. Sibling order belongs with child
 | C | Model `startViewTransition` and the deferred layout callback here | The animation joins this leaf |
 
 Recommendation: A. A commit that has not reached layout is not finished, and the next commit waits for that layout. The leaf follows A.
+
+## Q40
+
+Does a callback ref that returns no cleanup belong in this leaf? On detach, React calls that function with null when no cleanup function was stored (`ReactFiberCommitEffects.js:885`).
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | This leaf's callback returns a cleanup. Calling the ref with null is the same clear, and it is not a second state | One cleanup count |
+| B | Model both detach paths | A flag for whether a cleanup function exists |
+| C | Only object refs | Drops the cleanup fixture |
+
+Recommendation: A. That is what the model checks.
+
+## Q41
+
+Does this leaf include StrictMode's extra attach cycle or a hidden Activity subtree?
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | One attach on mount and one detach on unmount. The dev double-invoke belongs with effects. A hidden subtree belongs with the tree order in Plan 4 | This leaf |
+| B | Mount runs attach, cleanup, then attach again | A dev-only cycle |
+| C | Skip detach and attach while the subtree is hidden | An offscreen flag |
+
+Recommendation: A. That is what the model checks.

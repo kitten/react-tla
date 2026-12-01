@@ -1,0 +1,63 @@
+export default [
+  {
+    name: 'attach an object ref to nothing',
+    file: 'RefsContract.tla',
+    find: 'IF next = "object" \\/ next = "callback" THEN "instance"',
+    replace: 'IF next = "object" \\/ next = "callback" THEN "clear"',
+    property: 'AttachesWhileMounted',
+  },
+  {
+    name: 'leave the ref mode set after detach',
+    file: 'RefsContract.tla',
+    find: '/\\ mode\' = "none"',
+    replace: '/\\ mode\' = "object"',
+    property: 'UnmountDetaches',
+  },
+  {
+    name: 'owe a cleanup for a ref that has none',
+    file: 'RefsContract.tla',
+    find: '/\\ owed\' = IF next = "callback" THEN 1 ELSE 0',
+    replace: '/\\ owed\' = IF next = "callback" THEN 1 ELSE 1',
+    property: 'UpdateReplacesRef',
+  },
+  {
+    name: 'stack a second callback cleanup',
+    file: 'RefsContract.tla',
+    find: '/\\ owed\' = IF next = "callback" THEN 1 ELSE 0',
+    replace: '/\\ owed\' = IF next = "callback" THEN owed + 1 ELSE 0',
+    property: 'CleanupBeforeAttach',
+  },
+  {
+    name: 'write a handle while the instance is detached',
+    file: 'RefsContract.tla',
+    find: `ReplaceHandle(next) ==
+  /\\ attached
+  /\\ mode = "imperative"
+  /\\ held \\in Handles
+  /\\ next # held
+  /\\ held' = next
+  /\\ owed' = 1
+  /\\ UNCHANGED <<attached, mode>>`,
+    replace: `ReplaceHandle(next) ==
+  /\\ next \\in Handles
+  /\\ held' = next
+  /\\ attached' = FALSE
+  /\\ mode' = "none"
+  /\\ owed' = 0`,
+    property: 'HandleOnlyWhileAttached',
+  },
+  {
+    name: 'point the ref at the instance after detach',
+    file: 'RefsContract.tla',
+    find: '/\\ held\' = "clear"',
+    replace: '/\\ held\' = "instance"',
+    property: 'DetachedNotCurrent',
+  },
+  {
+    name: 'leave a cleanup owed after detach',
+    file: 'RefsContract.tla',
+    find: '/\\ owed\' = 0',
+    replace: '/\\ owed\' = 1',
+    property: 'Paired',
+  },
+];
