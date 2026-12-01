@@ -1,0 +1,162 @@
+# Effects
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React reconciler, effects
+**Date:** 2026-12-01
+
+## Intent and status
+
+Model one component's effect list, at most three effects. Keep the rule as
+a public contract a library can assume, in setup, cleanup, dependency,
+layout, and passive vocabulary. The contract does not name fiber fields.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Mount runs setup
+
+Mount runs setup for every effect on the list. It does not run cleanup.
+A layout effect's setup is on the layout list. A passive effect's setup is
+on the passive list. Effects run in list order. This leaf's list has at
+most three effects, and an empty slot is not an effect.
+
+TLA tree/l0/effects/Effects.tla#mountRunsSetup
+TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
+
+<a id="b2"></a>
+### B2: Equal deps skip cleanup and setup
+
+An update whose dependency is identical does not run cleanup or setup for
+that effect. The cleanup installed by the earlier setup stays installed.
+Deps in this leaf are 0, 1, and 2. Equality is identity, which agrees with
+Object.is for these values. An omitted dependency list, which never
+compares equal, is Q43, option A, and is not in this leaf.
+
+TLA tree/l0/effects/Effects.tla#equalDepsSkip
+TLA tree/l0/effects/EffectsContract.tla#EqualDepsSkip
+
+<a id="b3"></a>
+### B3: Changed deps run cleanup, then setup
+
+An update whose dependency differs runs that effect's cleanup, then its
+setup. On one list, every cleanup of the commit comes before every setup,
+and both are in list order. The layout list holds the layout effects. The
+passive list holds the passive effects, and this leaf runs it only after
+the layout list of the same commit.
+
+This is the one-component reading of cleanup before setup. Children before
+parents, and the full phase order across a tree, are Plan 4 (INV-EFFECTS).
+That split, including deletion order, is Q42, option A.
+
+TLA tree/l0/effects/Effects.tla#cleanupThenSetup
+TLA tree/l0/effects/EffectsContract.tla#CleanupThenSetup
+
+<a id="b4"></a>
+### B4: Unmount runs cleanup
+
+Unmount runs cleanup for every effect whose setup has run. It does not run
+setup. Layout cleanups are on the layout list. Passive cleanups are on the
+passive list. An effect that was skipped by equal deps is still cleaned up,
+because its earlier cleanup is still installed.
+
+TLA tree/l0/effects/Effects.tla#unmountRunsCleanup
+TLA tree/l0/effects/EffectsContract.tla#UnmountRunsCleanup
+
+<a id="b5"></a>
+### B5: A passive effect is not on the layout list
+
+The layout list contains only layout effects. The passive list contains
+only passive effects. A passive effect does not run while the layout list
+runs. Insertion effects are a third kind. This leaf does not model them.
+That split is Q44, option A.
+
+TLA tree/l0/effects/Effects.tla#passiveNotInLayout
+TLA tree/l0/effects/EffectsContract.tla#PassiveNotInLayout
+
+<a id="b6"></a>
+### B6: Fixture traces are behaviours of the model
+
+An arrange, mount, update, unmount, and passive trace is well typed. A
+behaviour that consumes the whole trace is witnessed by a counterexample to
+`NeverAccepted`. The committed observation is the happy path. The other
+fixtures are checked by the leaf's trace checker. Replaying those fixtures
+on a React build is not part of this leaf.
+
+List codes are 1, 2, and 3 for cleanup of the three effects, and 4, 5, and
+6 for setup. 0 is an empty slot at the end of the list.
+
+TLA tree/l0/effects/TraceEffects.tla#WellTyped
+TLA tree/l0/effects/TraceEffects.tla#NeverAccepted
+
+## Sources
+
+- B1, B2, B4, B5, COMMENTED. `Source packages/react-reconciler/src/ReactFiberHooks.js:2638@f732f2ad70f3`
+  records a mount effect to run.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:2663@f732f2ad70f3`
+  skips an update when the deps compare equal, and
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:491@f732f2ad70f3`
+  uses Object.is for each dependency.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:2677@f732f2ad70f3`
+  runs the effect when they differ.
+  `Source packages/react-reconciler/src/ReactHookEffectTags.js:19@f732f2ad70f3`
+  and
+  `Source packages/react-reconciler/src/ReactHookEffectTags.js:20@f732f2ad70f3`
+  are the layout and passive kinds. A missing deps list is Q43.
+  Insertion is
+  `Source packages/react-reconciler/src/ReactHookEffectTags.js:18@f732f2ad70f3`
+  and is Q44.
+- B3, DERIVED. @ref LLP 0003#invariant-catalogue. One component's lists
+  run cleanup before setup.
+  `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:118@f732f2ad70f3`
+  states that destroys run before creates, and
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4734@f732f2ad70f3`
+  runs passive cleanups before passive setups. The rest of the catalogue
+  entry, including deletion order, is Plan 4 and Q42.
+- B6, DERIVED. The fixture checker accepts a trace when the model can
+  follow it and the list codes match.
+
+## Invariants
+
+- INV-EFFECTS — TLA tree/l0/effects/Effects.tla#cleanupThenSetup
+- INV-EFFECTS — TLA tree/l0/effects/EffectsContract.tla#CleanupThenSetup
+
+## Model
+
+The algorithm model is one component and three slots. A slot is absent,
+layout, or passive. `arrange` fixes the slots. `mount` stores each
+dependency and runs setup. `update` compares dependencies by identity.
+`unmount` runs cleanup. Each of those three writes the layout list and
+clears the passive list. `passive` then writes the passive list. The next
+mount, update, or unmount waits until that passive list has run. Leaving
+the passive list pending is Q45, option A.
+
+`installed` means setup has run and cleanup has not. Equal deps leave it
+set. Changed deps clear it and set it again. Unmount clears it. After the
+passive list of an unmount, the component is gone, so deadlock checking is
+off for that end.
+
+`EffectsContract` is the assumption a library imports. It uses the same
+bound and the same lists. There is no refinement seam between the model
+and the contract. Both are checked against these rules. Children before
+parents, mutation before layout, layout before paint, and passive effects
+of commit N before commit N+1 are Plan 4 (INV-EFFECTS). This leaf does not
+implement INV-STARVE or the R-003 qualification of INV-ATOMIC.
+
+Strict double-invoking is the strict-mode leaf, not this one. The trace
+alphabet is arrange, mount, update, unmount, and passive. Fixtures:
+`happy-path`, `same-deps`, `changed-deps`, `unmount-cleanup`,
+`passive-not-in-layout`, and `layout-order`.
+
+## Rulings
+
+No backwards failure is recorded for this leaf.
+
+## Verification and completion
+
+Run TLC on `Effects.cfg`, `EffectsContract.cfg`, and
+`TraceEffects.trace.cfg` from `tree/l0/effects`. The trace configuration is
+accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
+fixture checker in that directory. Run `pnpm check:pairing` and
+`pnpm check:llp-refs`. Conformance against a React build is not run. The
+kit is not wired to this leaf. `pnpm check` is not the leaf's gate.

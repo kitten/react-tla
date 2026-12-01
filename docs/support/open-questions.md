@@ -131,3 +131,51 @@ Does this leaf include StrictMode's extra attach cycle or a hidden Activity subt
 | C | Skip detach and attach while the subtree is hidden | An offscreen flag |
 
 Recommendation: A. That is what the model checks.
+
+## Q42
+
+For a live update, layout setup and layout cleanup walk children before the parent. Deletion runs the parent's layout cleanup before its children. The passive deletion comment says parent then child. The catalogue's INV-EFFECTS says children before parents within a phase.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | This leaf orders one component's own list. Tree order is Plan 4 | What this leaf does |
+| B | Record parent-before-child for deletion, and children-before-parents for a live update | The leaf would grow a tree |
+| C | Model children before parents for every phase, including deletion | Contradicts the deletion comment |
+
+Recommendation: A. One component has no parent or child. Plan 4 has to reconcile the catalogue with the deletion comment. No ruling, because this leaf has no replayed counterexample.
+
+## Q43
+
+`updateEffectImpl` skips the comparison when the deps array is null, so a missing list runs every time (`ReactFiberHooks.js:2659`). `areHookInputsEqual` compares elements with `Object.is` (`ReactFiberHooks.js:491`).
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | One dependency in {0, 1, 2}, equality by identity | What this leaf does |
+| B | Add a value that never compares equal, for a missing deps array | A fourth dependency |
+| C | Model a two-element deps array | A larger comparison |
+
+Recommendation: A. The null-deps path is a different input shape.
+
+## Q44
+
+Insertion is a third hook kind (`ReactHookEffectTags.js:18`, `mountInsertionEffect` at `ReactFiberHooks.js:2770`). It runs in the mutation phase, before layout.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Kinds stay layout and passive | What this leaf does |
+| B | Add insertion as a list that runs before layout, still one component | A third list |
+| C | Fold insertion into the layout list | Hides the mutation phase |
+
+Recommendation: A. Insertion belongs with mutation-before-layout in Plan 4.
+
+## Q45
+
+This leaf runs the passive list before the next update or unmount. A deletion before that flush can find no stored destroy, so the cleanup call is skipped (`ReactFiberCommitEffects.js:264`).
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | A commit is closed: layout list, then passive list, before the next update or unmount | What this leaf does |
+| B | Allow unmount between the lists, and clean up only effects whose setup has run | An open flush in this leaf |
+| C | Model delete-before-flush as a skipped passive setup and a skipped cleanup | Commit-phase scheduling in this leaf |
+
+Recommendation: A. An open passive flush is commit-phase scheduling for Plan 4.
