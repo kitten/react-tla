@@ -1,8 +1,14 @@
 import { readFile } from 'node:fs/promises';
+import { alphabet, wordKey } from './explore.mjs';
+import { transitionPositions } from '../harness/transition-counter.mjs';
 
 const root = new URL('../', import.meta.url);
+const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
+const rulingId = /^R-\d+$/;
+const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
+const fixtureVariant = /(?:^|\/)(main|release)\/(development|production)\/(mutation|persistence)$/;
 
-export async function evaluateGate(checks) {
+export async function evaluateGate(checks, options) {
   const [allowed, rulings, decisions] = await Promise.all([
     readFile(new URL('conformance/allowed.json', root), 'utf8').then(JSON.parse),
     readFile(new URL('docs/support/rulings.md', root), 'utf8'),
@@ -12,22 +18,86 @@ export async function evaluateGate(checks) {
     ...[...rulings.matchAll(/^## (R-\d+)\b/gm)].map(([, id]) => id),
     ...[...decisions.matchAll(/^\| (Q\d+[a-z]?|NS|Driver) \|/gm)].map(([, id]) => id),
   ]);
+  return evaluateAllowList(checks, allowed, citations, options);
+}
+
+function witnessKey(witness) {
+  const { position, sequence } = witness ?? {};
+  const validPosition = position === null || (Number.isInteger(position) && position >= 0 && position < transitionPositions);
+  if (!validPosition ||
+      !Array.isArray(sequence) || !sequence.every((operation) => alphabet.includes(operation))) {
+    throw new Error('Invalid minimized generated witness');
+  }
+  return wordKey(witness);
+}
+
+export function evaluateAllowList(checks, allowed, citations, { variants } = {}) {
   const exceptions = new Map();
+  const used = new Set();
+  const active = variants && new Set(variants.map(variantKey));
   if (!Array.isArray(allowed)) throw new Error('Expected an allow-list array');
-  for (const { id, reason, citation } of allowed) {
+  for (const { id, reason, citation, scope } of allowed) {
     if (typeof id !== 'string' || !id.trim() || exceptions.has(id) ||
         typeof reason !== 'string' || !reason.trim() || !citations.has(citation)) {
       throw new Error(`Invalid allow-list entry for ${id}`);
     }
-    exceptions.set(id, citation);
-  }
-  const unexpected = checks.filter(({ id, status, ruling, counterexamples }) => {
-    if (status !== 'FAIL') return false;
-    if (id.startsWith('update-queue/generated/')) {
-      return !counterexamples?.length || counterexamples.some(({ ruling: classification }) =>
-        !/^R-\d+$/.test(classification ?? '') || exceptions.get(classification) !== classification);
+    const scopes = new Map();
+    if (rulingId.test(id)) {
+      if (id !== citation || !Array.isArray(scope) || !scope.length) {
+        throw new Error(`Generated class ${id} requires a scoped list of minimized witnesses`);
+      }
+      for (const profile of scope) {
+        const variant = variantKey(profile);
+        if (!validVariant.test(variant) || scopes.has(variant) ||
+            !Array.isArray(profile.witnesses) || !profile.witnesses.length) {
+          throw new Error(`Invalid generated scope for ${id}: ${variant}`);
+        }
+        const witnesses = new Set(profile.witnesses.map(witnessKey));
+        if (witnesses.size !== profile.witnesses.length) throw new Error(`Duplicate generated witness for ${id}`);
+        scopes.set(variant, witnesses);
+      }
     }
-    return !exceptions.has(id) || (exceptions.get(id).startsWith('R-') && exceptions.get(id) !== ruling);
-  }).map(({ id }) => id);
+    exceptions.set(id, { citation, scopes });
+  }
+
+  const unexpected = [];
+  for (const check of checks) {
+    const { id, status, ruling, counterexamples } = check;
+    if (status !== 'FAIL') continue;
+    if (id.startsWith('update-queue/generated/')) {
+      const variant = variantKey(check);
+      const unmatched = (counterexamples ?? []).filter((witness) => {
+        const entry = exceptions.get(witness.ruling);
+        const key = witnessKey(witness);
+        if (!entry?.scopes.get(variant)?.has(key)) return true;
+        used.add(`${witness.ruling}:${variant}:${key}`);
+        return false;
+      });
+      if (!counterexamples?.length || unmatched.length) unexpected.push(id);
+    } else {
+      const entry = exceptions.get(id);
+      if (!entry || (rulingId.test(entry.citation) && entry.citation !== ruling)) unexpected.push(id);
+      else used.add(id);
+    }
+  }
+
+  if (active) {
+    for (const [id, {scopes}] of exceptions) {
+      if (scopes.size) {
+        for (const [variant, witnesses] of scopes) {
+          if (!active.has(variant)) continue;
+          for (const key of witnesses) {
+            const scoped = `${id}:${variant}:${key}`;
+            if (!used.has(scoped)) unexpected.push(`unused-allow-list/${scoped}`);
+          }
+        }
+      } else {
+        const [, source, mode, hostMode] = fixtureVariant.exec(id) ?? [];
+        if ((!source || active.has(variantKey({ source, mode, hostMode }))) && !used.has(id)) {
+          unexpected.push(`unused-allow-list/${id}`);
+        }
+      }
+    }
+  }
   return { unexpected };
 }

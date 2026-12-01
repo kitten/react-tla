@@ -56,6 +56,7 @@ disappear when that request is processed. See
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
 TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
+TLA tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates
 
 <a id="b3"></a>
 ### B3: Publish the ordered result of included requests
@@ -105,30 +106,55 @@ TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
 <a id="b5"></a>
 ### B5: Exhaustively replay bounded sequences
 
-Prose-only for model-property pairing. In strict mode the kit runs Q29's
-finite alphabet against each requested build and host mode. It enumerates
-every word of lengths zero through four in deterministic breadth-first
-order. The alphabet is urgent functional append, two transition functional
-append groups, urgent identity, urgent value replacement, deferred
-render adjustment, yield, restart, commit, and flush. Switching transition
-groups advances the host microtask boundary. Restart submits a sync prop
-refresh, which can interrupt deferred work. Commit runs until the next
-paint, and flush drains all work. Yield and commit can be idle. Each case
-gets a fresh root and a final drain.
+Prose-only for model-property pairing. In strict mode the kit runs
+every word of length zero through four in deterministic breadth-first
+order. The alphabet has fifteen operations. These are urgent append,
+two deferred append groups, urgent and deferred identity, urgent and
+deferred value replacement, deferred adjustment, urgent adjustment,
+urgent adjustment guarded by absence of the most recent deferred update's
+label, repeated adjustment, yield, restart, commit, and flush. A repeated
+adjustment drains and then schedules the most recent adjustment label in
+a deferred attempt. Switching transition groups advances the host
+microtask boundary. Restart submits a sync prop refresh. Restart and an
+urgent request after yield can both discard an open attempt. Commit runs
+until the next paint, and flush drains all work. Yield and commit can be
+idle. Each case gets a fresh root and a final drain.
+
+Q30 pairs every word that can allocate a deferred class with all ten
+positions of React's transition counter. The adapter seeks the requested
+position through real transitions on a separate root. Warm-up observations
+are excluded from the fixture trace. The position is independent of batch
+order and equivalent to replaying the word alone at that position. Other
+words cannot reach the transition allocator because their operations
+never enter a transition and their fixture starts with no deferred work.
+The position-9 wrap-around changes the publications of
+`flush adjust yield transition-a`; regression tests exercise that replay
+and the position independence of urgent-only words.
 
 The TLA trace matcher compares all publications, including intermediate
-ones. Repeated equivalent projections can share a model-check result.
-The gate treats an unclassified mismatch as a failure, minimizes failing
-words by deletion, and replays the minimized witnesses on all four builds
-and both hosts. Any exception is keyed by its recorded ruling ID. Generated
-traces are temporary. Reports store the bound, deterministic checker seed,
-sequence and result counts, and measured wall time.
+ones. Repeated equivalent projections share a model-check result after
+schema validation. Fixture labels are normalized by equality, including
+repeated labels. For each word and position, the release must publish the
+same sequence as pinned main in the same build mode and host mode, or
+the difference must have a ruling. The gate minimizes failures by
+deleting operations at the same position and replays the witnesses on all
+four builds and both hosts. An exception must cite its ruling and specify
+the configuration, minimized word, and position. Unclassified differences
+and unused exceptions fail the gate.
 
-With ten symbols, the bound runs 11,111 sequences per configuration and
-88,888 across the full matrix. A pinned production mutation-host trial
-took about 51 seconds. The generated self-test uses the same alphabet and
-bound to find counterexamples for every model mutant and the mutated React
-bundles.
+The full per-change matrix covers 54,241 words and 475,981 word-position
+runs per configuration. Every committed fixture is reachable up to label
+renaming except `five-append-requests`, which requires five setter
+operations. Reports store the bound, seed and counts. Timing is printed
+to stdout and raw generated traces stay temporary.
+
+N=4 is a cost choice. In the original ten-symbol sweep the distinct
+projections per length were 1, 8, 64, 534, and 4,543. The N=5 main
+production sweep of that alphabet checked 111,111 words in 461 seconds
+with zero mismatches. Run the full fifteen-symbol N=5 sweep on the
+scheduled run with `pnpm check:gate --scheduled`. The committed reports
+describe the N=4 per-change gate.
+
 
 ## Sources
 
@@ -151,11 +177,17 @@ bundles.
   `Source packages/react-reconciler/src/ReactFiberLane.js:199@f732f2ad70f3`
   describes selection of a single deferred class.
 
+- B5, OBSERVED (transition counter and hook selection).
+  `Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`
+  defines the ten-position cycle. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2232@f732f2ad70f3`
+  gives the effective entangled selection seen in R-010.
+
 ## Invariants
 
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
+- INV-UPDATES — TLA tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates
 
 ## Model
 
@@ -165,7 +197,18 @@ observable effect. Value setters replace the accumulated result. Identity
 updaters exercise eager equality. Yields leave
 the attempt available for a later commit or discard. Progress depends on
 the environment draining updates. The trace model checks the same
-transition system against per-run observations.
+transition system against per-run observations. The default exhaustive
+scope is two classes and four calls. An additional invariant check covers
+three classes and three calls. The matcher covers three or more
+classes for main and sizes the call bound to the trace, including the
+five-call fixture. Three classes with four calls was not established as
+a finishing exhaustive run.
+
+The prepared-adjustment assertion in the trace checker compares
+model-side provenance with the model's calculated result. It repeats the
+corresponding model assignment intentionally. The generated kill of
+`forget an adjustment carried by an earlier eager result` depends on this
+model-side check.
 
 `UpdateQueueContract.tla` takes an initial value and pure `Apply(value,
 request)` operator. Library models supply requests with increasing integer
@@ -187,13 +230,20 @@ urgent requests and previously acknowledged requests. A later publication
 that includes deferred requests replays the acknowledged requests in
 submission order. Erasing the class labels leaves a publication allowed
 by the earlier priority-free rule. The included-class set and prior
-acknowledgements determine the selected IDs.
+acknowledgements determine the selected IDs. Library models must keep
+class labels as fine as React's classes (R-008), and supply all unpublished
+calculations that can contribute to the setter in `prepared`. Those are
+caller obligations outside what the contract can check.
 
 Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. Plan 4
 composes the queue with lanes and the render phase, including the policy
 for selecting classes. The refinement check passes the bounded hook
 attempt's chosen classes to the contract and checks the IDs actually
-applied alongside the published value.
+applied alongside the published value. The transition counter can cause
+a later transition to render before an earlier one. That selection belongs
+to the Plan 3 lanes leaf. Plan 4 must qualify INV-ATOMIC's discard clause
+for R-003, where a later setter carries a discarded attempt's adjustment
+into a host publication.
 
 ## Rulings
 
@@ -207,6 +257,13 @@ during an unchanged attempt.
 [R-007 through R-009](../docs/support/rulings.md#r-007) record the model
 corrections for eager evaluation after an earlier identity was read,
 distinct deferred classes and a yield after a silent commit.
+
+Generated self-tests cover silent commits (R-004), call-label identity
+(R-005), eager eligibility with an observed open attempt (R-006),
+collapsed deferred labels (R-008), yield after silent commit (R-009),
+and root-mask substitution for hook classes (R-010). The R-003 fixtures
+keep their existing source tags so their regression checks remain MUST
+in the strict gate.
 
 ## Verification and completion
 

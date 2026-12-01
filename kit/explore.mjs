@@ -1,32 +1,57 @@
 import { performance } from 'node:perf_hooks';
+import { transitionPositions } from '../harness/transition-counter.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
 
 export const bound = 4;
+export const seed = 0;
 export const alphabet = [
   'urgent', 'transition-a', 'transition-b', 'eager', 'value', 'adjust',
   'yield', 'restart', 'commit', 'flush',
+  'deferred-identity', 'deferred-value', 'urgent-adjust', 'adjust-unless', 'repeat-adjust',
 ];
+const deferred = new Set(['transition-a', 'transition-b', 'adjust', 'deferred-identity', 'deferred-value', 'repeat-adjust']);
 
-export function* sequences(limit = bound) {
-  let level = [[]];
-  yield level[0];
-  for (let length = 1; length <= limit; length++) {
-    level = level.flatMap((prefix) => alphabet.map((operation) => [...prefix, operation]));
-    yield* level;
+function* wordsOfLength(length, prefix = []) {
+  if (length === 0) {
+    yield prefix;
+    return;
   }
+  for (const symbol of alphabet) yield* wordsOfLength(length - 1, [...prefix, symbol]);
 }
 
-function stepsFor(sequence) {
-  return sequence.map((operation, index) => {
+export function* sequences(limit = bound) {
+  for (let length = 0; length <= limit; length++) yield* wordsOfLength(length);
+}
+
+export function stepsFor(sequence) {
+  let lastAdjustment;
+  let lastDeferred;
+  return sequence.flatMap((operation, index) => {
     const id = index + 1;
     switch (operation) {
       case 'urgent': return { op: 'update', priority: 'sync', id };
       case 'transition-a':
-      case 'transition-b': return { op: 'update', priority: 'transition', id, group: operation };
+      case 'transition-b':
+      case 'deferred-identity':
+      case 'deferred-value': {
+        lastDeferred = id;
+        const group = operation === 'transition-b' ? 'transition-b' : 'transition-a';
+        const kind = operation === 'deferred-identity' ? 'identity' :
+          operation === 'deferred-value' ? 'value' : 'append';
+        return { op: 'update', priority: 'transition', id, group, kind };
+      }
       case 'eager': return { op: 'update', priority: 'sync', id, kind: 'identity' };
       case 'value': return { op: 'update', priority: 'sync', id, kind: 'value' };
-      case 'adjust': return { op: 'adjust', priority: 'transition', id };
+      case 'adjust':
+      case 'urgent-adjust':
+      case 'adjust-unless':
+        lastAdjustment = id;
+        return { op: 'adjust', priority: operation === 'adjust' ? 'transition' : 'sync', id,
+          unless: operation === 'adjust-unless' && lastDeferred ? String(lastDeferred) : undefined };
+      case 'repeat-adjust':
+        lastAdjustment ??= id;
+        return [{ op: 'drain' }, { op: 'adjust', id: lastAdjustment, priority: 'transition' }];
       case 'yield': return { op: 'yield', optional: true };
       case 'restart': return { op: 'clear-adjustment' };
       case 'commit': return { op: 'commit' };
@@ -35,11 +60,32 @@ function stepsFor(sequence) {
   });
 }
 
+export function* positionsFor(sequence) {
+  if (!sequence.some((operation) => deferred.has(operation))) {
+    yield { sequence, position: null };
+    return;
+  }
+  for (let index = 0; index < transitionPositions; index++) {
+    yield { sequence, position: (index * 3) % transitionPositions };
+  }
+}
+
+function* batches(inputs, size) {
+  let batch = [];
+  for (const input of inputs) {
+    batch.push(input);
+    if (batch.length === size) {
+      yield batch;
+      batch = [];
+    }
+  }
+  if (batch.length) yield batch;
+}
+
 export async function* replay(variant, inputs) {
-  const batchSize = 128;
-  for (let offset = 0; offset < inputs.length; offset += batchSize) {
-    const batch = inputs.slice(offset, offset + batchSize);
-    const { trace } = await run({ ...variant, cases: batch.map(stepsFor) });
+  for (const batch of batches(inputs, 1536)) {
+    const { trace } = await run({ ...variant, cases: batch.map(({ sequence, position }) =>
+      ({ steps: stepsFor(sequence), position })) });
     const cases = [];
     for (const event of trace) {
       if (event.event === 'host:queue-case') {
@@ -50,44 +96,74 @@ export async function* replay(variant, inputs) {
       }
     }
     if (cases.length !== batch.length) throw new Error('Generated case count does not match replay');
-    for (const [index, events] of cases.entries()) yield { sequence: batch[index], events };
+    for (const [index, events] of cases.entries()) yield { ...batch[index], events };
   }
 }
 
-function key(sequence) {
-  return sequence.join('/');
+export function wordKey({ sequence, position }) {
+  return `${position ?? '-'}:${sequence.join('/')}`;
 }
 
-function minimize(sequence, failures) {
-  let current = sequence;
-  for (let i = 0; i < current.length;) {
-    const shorter = current.filter((_, index) => index !== i);
-    const original = failures.get(key(current));
-    const candidate = failures.get(key(shorter));
+function minimize({ sequence, position }, failures) {
+  let current = { sequence, position };
+  for (let i = 0; i < current.sequence.length;) {
+    const shorter = current.sequence.filter((_, index) => index !== i);
+    const next = { sequence: shorter, position: shorter.some((symbol) => deferred.has(symbol)) ? position : null };
+    const original = failures.get(wordKey(current));
+    const candidate = failures.get(wordKey(next));
     if (candidate && candidate.finding === original.finding && candidate.ruling === original.ruling) {
-      current = shorter;
+      current = next;
       i = 0;
     } else i++;
   }
   return current;
 }
 
-export async function explore(variant, checker = makeTraceChecker(), limit = bound) {
+export async function explore(variant, checker = makeTraceChecker({ seed }), limit = bound, baseline) {
   const started = performance.now();
-  const inputs = [...sequences(limit)];
-  const failures = new Map();
-  for await (const { sequence, events } of replay(variant, inputs)) {
-    const result = await checker(events, variant);
-    if (!result.accepted) failures.set(key(sequence), { sequence, ...result });
+  let words = 0;
+  let runs = 0;
+  function* inputs() {
+    for (const word of sequences(limit)) {
+      words++;
+      yield* positionsFor(word);
+    }
   }
+  const failures = new Map();
+  const publications = [];
+  const outcomes = new Map();
+  let different = 0;
+  for await (const { sequence, position, events } of replay(variant, inputs())) {
+    const result = await checker(events, variant);
+    const observed = JSON.stringify(result.publications);
+    if (!baseline) {
+      if (!outcomes.has(observed)) outcomes.set(observed, observed);
+      publications.push(outcomes.get(observed));
+    }
+    const expected = baseline?.[runs];
+    runs++;
+    if (baseline && expected === undefined) throw new Error(`Missing pinned main publications for ${wordKey({ sequence, position })}`);
+    if (baseline && expected !== observed) {
+      different++;
+      result.accepted = false;
+      result.finding = result.finding ?? 'Publications differ from pinned main';
+      result.pinned = JSON.parse(expected);
+    }
+    if (!result.accepted) failures.set(wordKey({ sequence, position }), { sequence, position, ...result });
+  }
+  if (baseline && baseline.length !== runs) throw new Error('Generated differential run count differs from pinned main');
   const minimized = new Map();
-  for (const { sequence } of failures.values()) {
-    const id = key(minimize(sequence, failures));
+  for (const failure of failures.values()) {
+    const id = wordKey(minimize(failure, failures));
     minimized.set(id, failures.get(id));
   }
   return {
-    bound: limit, seed: 0, sequences: inputs.length, matched: inputs.length - failures.size,
-    mismatches: failures.size, wallMs: Math.round(performance.now() - started),
-    counterexamples: [...minimized.values()],
+    publications,
+    evidence: {
+      bound: limit, seed, words, runs, matched: runs - failures.size,
+      mismatches: failures.size, wallMs: Math.round(performance.now() - started),
+      ...(baseline ? { differential: { compared: runs, different } } : {}),
+      counterexamples: [...minimized.values()],
+    },
   };
 }

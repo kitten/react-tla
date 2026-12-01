@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { alphabet, bound, sequences } from './explore.mjs';
+import { fixtures } from '../tree/l0/update-queue/drive.mjs';
+import { alphabet, bound, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
 
 test('enumerates each word through the configured bound exactly once', () => {
   const words = [...sequences()];
@@ -8,4 +9,64 @@ test('enumerates each word through the configured bound exactly once', () => {
   expect([...Array(bound + 1)].map((_, length) => words.filter((word) => word.length === length).length))
     .toEqual([...Array(bound + 1)].map((_, length) => alphabet.length ** length));
   expect(words).toEqual([...sequences()]);
+  const runs = words.reduce((sum, word) => sum + [...positionsFor(word)].length, 0);
+  expect([words.length, runs]).toEqual([54241, 475981]);
+});
+
+function stepSignature(steps) {
+  const labels = new Map();
+  const groups = new Map();
+  const canonicalLabel = (label) => {
+    if (!labels.has(Number(label))) labels.set(Number(label), labels.size + 1);
+    return labels.get(Number(label));
+  };
+  return JSON.stringify(steps.map(({ op, id, priority, kind, group, unless }) => {
+    const lane = priority ?? 'sync';
+    const label = id === undefined ? null : canonicalLabel(id);
+    const guard = unless === undefined ? null : canonicalLabel(unless);
+    let transitionGroup;
+    if (op === 'update' && lane === 'transition') {
+      const name = group ?? 'transition-a';
+      if (!groups.has(name)) groups.set(name, groups.size);
+      transitionGroup = groups.get(name);
+    }
+    return [op, label, lane, kind ?? 'append', guard, transitionGroup];
+  }));
+}
+
+test('all committed fixtures within the bound are generated up to label renaming', () => {
+  const generated = new Set([...sequences()].map((word) => stepSignature(stepsFor(word))));
+  const missing = fixtures.filter(({ steps }) => !generated.has(stepSignature(steps.slice(0, -1))));
+  expect(missing.map(({ id }) => id)).toEqual(['five-append-requests']);
+});
+
+const build = { source: 'release', mode: 'production', hostMode: 'mutation' };
+const publications = ({ events }) => events.filter(({ event }) => event === 'host:queue-publication')
+  .map(({ value }) => value);
+
+test('the counter position is reproducible alone and in a differently ordered replay', async () => {
+  const word = ['flush', 'adjust', 'yield', 'transition-a'];
+  const inputs = [...positionsFor(word)];
+  const runs = await Array.fromAsync(replay(build, inputs));
+  const reversed = await Array.fromAsync(replay(build, [...inputs].reverse()));
+  expect(reversed.map(publications).reverse()).toEqual(runs.map(publications));
+  for (const run of runs) {
+    expect(publications(run)).toEqual(run.position === 9 ? ['', '24', '24'] : ['', '2', '24']);
+  }
+  const alone = await Array.fromAsync(replay(build, [{ sequence: word, position: 9 }]));
+  expect(publications(alone[0])).toEqual(['', '24', '24']);
+});
+
+test('urgent-only words do not depend on the transition counter', async () => {
+  for (const sequence of [['urgent-adjust', 'commit', 'value', 'restart'], ['flush', 'eager', 'urgent', 'yield']]) {
+    expect([...positionsFor(sequence)]).toEqual([{ sequence, position: null }]);
+    const runs = await Array.fromAsync(replay(build, Array.from({ length: 10 }, (_, position) => ({ sequence, position }))));
+    for (const run of runs) expect(publications(run)).toEqual(publications(runs[0]));
+  }
+});
+
+test('report writes require the per-change strict gate', async () => {
+  const { report } = await import('./report.mjs');
+  await expect(report(['--write-reports'])).rejects.toThrow(/requires the per-change --strict matrix/);
+  await expect(report(['--strict', '--scheduled', '--write-reports'])).rejects.toThrow(/requires the per-change --strict matrix/);
 });

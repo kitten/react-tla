@@ -32,3 +32,8 @@ writeFileSync(new URL('TraceTypes.tla', output), [
   '====',
   '',
 ].join('\n'));
+
+writeFileSync(new URL('TraceTypes.json', output), JSON.stringify(
+  Object.fromEntries(schema.filter(({ category }) => category === 'host' || category === 'react')
+    .map(({ key, fields }) => [key, fields])),
+));

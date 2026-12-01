@@ -33,7 +33,7 @@ modelled behaviour, with a refinement or composition check at every edge.
 
 Every open question (Q1-Q27 and follow-ups) was decided on 2026-12-01; the
 decisions are in `docs/decisions.md` and this plan reflects them. There are no
-open questions; new ones are numbered from Q28.
+open questions; new ones are numbered from the next free number in `docs/decisions.md`.
 
 Supporting material:
 
@@ -472,7 +472,7 @@ react-tla/
   docs/
     brief.md, decisions.md
     support/  react-sources.md, docs-index.md, docs-gaps.md, rulings.md,
-              prior-art.md, open-questions.md (from Q28), upstream drafts
+              prior-art.md, open-questions.md (next number in docs/decisions.md), upstream drafts
   tree/
     l0/update-queue/   updateQueue.ts, UpdateQueue.tla/.cfg, UpdateQueueContract.tla,
                        TraceUpdateQueue.tla, updateQueue.mutants.mjs,
@@ -546,7 +546,7 @@ any time after Plan 6.
 All open questions of the second version (Q1-Q27) and the follow-ups raised
 while answering them (Q1a, Q2a-Q2d, the driver) were decided by Phil on
 2026-12-01; `docs/decisions.md` lists each with its effect. There are no open
-questions. New questions are numbered from Q28 and kept in
+questions. New questions are numbered from the next free number in `docs/decisions.md` and kept in
 `docs/support/open-questions.md` in the new repository.
 
 Where the work happens (Q26, Q27, driver): a new private repository named

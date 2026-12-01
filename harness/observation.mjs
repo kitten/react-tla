@@ -5,12 +5,16 @@ export function observe(source) {
   let sequence = 0;
   const host = events('host');
   const react = events('react');
-  const emit = (log, name, fields = {}) => log(name, { ...fields, seq: sequence++ });
+  let muted = false;
+  const emit = (log, name, fields = {}) => {
+    if (!muted) log(name, { ...fields, seq: sequence++ });
+  };
 
   const valueCalls = new Map();
   if (source === 'main') {
     globalThis.__rtlaProbe = (name, fields) => {
       if (name === 'queue-render') {
+        if (muted) return;
         const { hook, current, renderLanes } = fields;
         const queued = [...queueEntries(current.baseQueue, valueCalls), ...queueEntries(hook.queue.pending, valueCalls)];
         emit(react, name, { classes: renderLanes, base: hook.baseState, queued: JSON.stringify(queued) });
@@ -50,11 +54,16 @@ export function observe(source) {
     emit(react, 'profile', { marker, lanes });
   }
 
-  return (name, fields) => {
+  const emitHost = (name, fields) => {
     if (name === 'queue-case') valueCalls.clear();
     if (name === 'queue-request' && fields.kind === 'value') valueCalls.set(String(fields.label), fields.id);
     emit(host, name, fields);
   };
+  emitHost.suppress = (run) => {
+    muted = true;
+    try { run(); } finally { muted = false; }
+  };
+  return emitHost;
 }
 
 function queueEntries(tail, valueCalls) {

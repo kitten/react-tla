@@ -21,6 +21,8 @@ host mode. It sends `mount` for the `empty` fixture and receives
 scheduler and receives `idle`. The event stream travels separately via 2g
 and every trace event has a monotonically increasing sequence number from
 zero. The kit owns nondeterministic inputs as the protocol expands.
+Generated words include the transition-counter position when they can
+allocate a deferred class. See @ref LLP 0010#b5.
 
 ### B2: observe each build at its chosen boundary
 
@@ -74,3 +76,7 @@ mutated React builds from the pin on demand for the kit's self-test.
 
 @ref LLP 0001#verify exercises the kit against both build sources and both
 host modes. Each later slice commits reproducible reports per graded build.
+The default strict gate runs every build and host mode, rejects unused
+exceptions and checks the live result against the committed reports.
+Runtime measurements go to stdout. Only the per-change strict replay
+can write the committed reports.

@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tlaPackage } from '../scripts/specs.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import modelMutants from '../tree/l0/update-queue/updateQueue.mutants.mjs';
-import { bound, replay, sequences } from './explore.mjs';
+import { bound, positionsFor, replay, sequences } from './explore.mjs';
 import { makeMutants } from '../mutants/react/make.mjs';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { evaluateGate } from './allowed.mjs';
@@ -38,7 +38,7 @@ const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
 const priority = (sequence) => sequence.length < bound ? 0 :
   sequence.includes('adjust') && sequence.includes('yield') ? 1 : 2;
 const inputs = [...sequences()].sort((a, b) => priority(a) - priority(b));
-for await (const { sequence, events } of replay(variant, inputs)) {
+for await (const { sequence, events } of replay(variant, inputs.map((word) => positionsFor(word).next().value))) {
   const baseline = await check(events, variant);
   if (!baseline.accepted) throw new Error(`Baseline rejected generated input: ${JSON.stringify({ sequence, baseline })}`);
   for (const [name, mutant] of pending) {
@@ -57,11 +57,11 @@ const small = [...sequences(2)];
 for (const { mode, bundle } of bundles) {
   const build = { ...variant, mode, mutatedBundle: bundle };
   let rejected = false;
-  for await (const { sequence, events } of replay(build, small)) {
+  for await (const { sequence, position, events } of replay(build, small.map((word) => positionsFor(word).next().value))) {
     const result = await check(events, build);
     if (result.finding) throw new Error(`Generated mutated-build checker error: ${result.finding}`);
     if (!result.accepted) {
-      const [control] = await Array.fromAsync(replay({ ...build, mutatedBundle: undefined }, [sequence]));
+      const [control] = await Array.fromAsync(replay({ ...build, mutatedBundle: undefined }, [{ sequence, position }]));
       if (!(await check(control.events, build)).accepted) throw new Error('Generated mutation also rejects the pinned build');
       console.log(`PASS generated drop-replay-copy ${mode}: ${sequence.join(' → ')}`);
       rejected = true;
@@ -69,4 +69,75 @@ for (const { mode, bundle } of bundles) {
     }
   }
   if (!rejected) throw new Error(`Generated replay accepted every mutated ${mode} trace`);
+}
+
+const traceFile = new URL('../tree/l0/update-queue/TraceUpdateQueue.tla', import.meta.url);
+const traceSource = readFileSync(traceFile, 'utf8');
+function revised(source, find, replacement) {
+  if (source.split(find).length !== 2) throw new Error(`Expected one trace mutation site for ${find}`);
+  return source.replace(find, () => replacement);
+}
+function collapseDeferred(events) {
+  const collapse = (mask) => (mask & ~0x3fff00) | ((mask & 0x3fff00) ? 256 : 0);
+  return events.map((event) => {
+    if (event.event === 'react:render-start' || event.event === 'react:commit') {
+      return { ...event, lanes: collapse(event.lanes) };
+    }
+    if (event.event === 'react:queue-render') {
+      const queued = JSON.parse(event.queued).map(([id, lane, ...rest]) => [id, collapse(lane), ...rest]);
+      return { ...event, classes: collapse(event.classes), queued: JSON.stringify(queued) };
+    }
+    return event;
+  });
+}
+function rootInsteadOfHook(events) {
+  let root;
+  return events.map((event) => {
+    if (event.event === 'react:render-start') root = event.lanes;
+    return event.event === 'react:queue-render' ? { ...event, classes: root } : event;
+  });
+}
+const traceMutants = [
+  {
+    ruling: 'R-004', word: ['deferred-identity', 'urgent'],
+    source: revised(traceSource, 'IF step.renderedHook', 'IF ~step.published THEN UNCHANGED vars ELSE IF step.renderedHook'),
+  },
+  {
+    ruling: 'R-005', word: ['flush', 'urgent'],
+    project: (events) => events.map((event) => event.event === 'host:queue-request' ?
+      { ...event, id: event.label } : event),
+    failure: 'Out-of-order queue call: 2',
+  },
+  {
+    ruling: 'R-006', word: ['urgent-adjust', 'repeat-adjust', 'yield', 'urgent'],
+    assertOpen: true,
+    source: revised(traceSource, '~working /\\ nextId = step.id', '~working /\\ nextId = step.id /\\ rendering'),
+    model: compile(revised(original, 'if (eager && (markedSkipped.size', 'if (eager && (rendering || markedSkipped.size'),
+      fileURLToPath(file)).source,
+  },
+  { ruling: 'R-008', word: ['adjust', 'yield', 'urgent', 'transition-a'], project: collapseDeferred },
+  {
+    ruling: 'R-009', word: ['urgent', 'deferred-identity', 'yield'],
+    source: revised(traceSource, 'step.op = "yield" -> UNCHANGED vars', 'step.op = "yield" -> rendering /\\ UNCHANGED vars'),
+  },
+  { ruling: 'R-010', word: ['transition-a', 'transition-b'], project: rootInsteadOfHook },
+];
+const generated = new Set(inputs.map((word) => word.join('/')));
+for (const { ruling, word, model, source, project, failure, assertOpen } of traceMutants) {
+  if (!generated.has(word.join('/'))) throw new Error(`Trace mutant ${ruling} requires an ungenerated word`);
+  const [run] = await Array.fromAsync(replay(variant, [positionsFor(word).next().value]));
+  if (assertOpen) {
+    const request = run.events.findIndex(({ event }) => event === 'host:queue-request');
+    const preceding = run.events.slice(0, request);
+    const render = preceding.findLastIndex(({ event }) => event === 'react:queue-render');
+    const commit = preceding.findLastIndex(({ event }) => event === 'react:root');
+    if (request < 0 || render <= commit) throw new Error(`Expected an observed open hook attempt for ${ruling}`);
+  }
+  if (!(await makeTraceChecker({ source: assertOpen ? source : undefined })(run.events, variant)).accepted) {
+    throw new Error(`Baseline rejected ${ruling} witness`);
+  }
+  const mutant = makeTraceChecker({ model, source });
+  const result = await mutant(project ? project(run.events) : run.events, variant);
+  if (result.accepted || result.finding !== failure) throw new Error(`Trace mutant ${ruling}: ${JSON.stringify(result)}`);
+  console.log(`PASS generated trace mutant ${ruling}: ${word.join(' → ')}`);
 }

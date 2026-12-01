@@ -5,7 +5,7 @@ grilling session of the same day, to seed the repository and the coding
 thread. The messages are kept verbatim; the requirements below are the
 structured reading, with decision ids in brackets (`decisions.md` beside this
 file lists every decision; there are no open questions, and new ones are
-numbered from Q28). The detailed plan is `../plan.md`; evidence and source
+numbered from the next free number in `docs/decisions.md`). The detailed plan is `../plan.md`; evidence and source
 anchors are in `../notes/` and `../spike/`.
 
 ## Messages (verbatim)

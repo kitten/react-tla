@@ -4,20 +4,21 @@ import { release } from '../harness/load-react.mjs';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
-import { explore, replay } from './explore.mjs';
+import { bound, explore, replay, seed, wordKey } from './explore.mjs';
 
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
-export async function report(args) {
+export async function report(args, { fullDefault = false } = {}) {
   const { values } = parseArgs({
     args,
     options: {
       source: { type: 'string', default: 'both' },
-      mode: { type: 'string', default: 'development' },
-      host: { type: 'string', default: 'mutation' },
+      mode: { type: 'string', default: fullDefault ? 'both' : 'development' },
+      host: { type: 'string', default: fullDefault ? 'both' : 'mutation' },
       strict: { type: 'boolean' },
       'write-reports': { type: 'boolean' },
+      scheduled: { type: 'boolean' },
     },
   });
   const sources = values.source === 'both' ? ['main', 'release'] : [values.source];
@@ -28,24 +29,32 @@ export async function report(args) {
       hosts.some((host) => !['mutation', 'persistence'].includes(host))) {
     throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
   }
+  if (values['write-reports'] && (!values.strict || values.scheduled)) {
+    throw new Error('--write-reports requires the per-change --strict matrix');
+  }
+  if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
   await import('../harness/generate-trace-types.mjs');
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
-  const reports = [];
-  const generatedChecker = values.strict ? makeTraceChecker() : undefined;
-  for (const source of sources) {
-    for (const mode of modes) {
-      const checks = [];
-      const build = source === 'main' ? {
-        source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
-        patches: ['0001-enable-scheduling-profiler.patch'],
-      } : { source, mode, observation: 'black-box', release };
-      for (const hostMode of hosts) {
+  const reports = sources.flatMap((source) => modes.map((mode) => ({
+    build: source === 'main' ? {
+      source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
+      patches: ['0001-enable-scheduling-profiler.patch'],
+    } : { source, mode, observation: 'black-box', release },
+    grading: values.strict ? 'strict' : 'standard',
+    checks: [],
+  })));
+  const variants = [];
+  const generatedChecker = values.strict ? makeTraceChecker({ seed }) : undefined;
+  for (const mode of modes) {
+    for (const hostMode of hosts) {
+      let pinned;
+      for (const source of sources) {
         const variant = { source, mode, hostMode };
+        variants.push(variant);
+        const { checks } = reports.find(({ build }) => build.source === source && build.mode === mode);
         const check = {
           id: `empty-root/${source}/${mode}/${hostMode}`,
-          sourceTag: 'DERIVED',
-          level: 'MUST',
-          ...variant,
+          sourceTag: 'DERIVED', level: 'MUST', ...variant,
         };
         try {
           const { version } = await run(variant);
@@ -57,7 +66,12 @@ export async function report(args) {
           checks.push(...await gradeFixture(variant, fixture, values.strict));
         }
         if (generatedChecker) {
-          const evidence = await explore(variant, generatedChecker);
+          const limit = values.scheduled ? 5 : bound;
+          if (source === 'release' && !pinned) {
+            pinned = (await explore({ ...variant, source: 'main' }, generatedChecker, limit)).publications;
+          }
+          const { publications, evidence } = await explore(variant, generatedChecker, limit, pinned);
+          if (source === 'main') pinned = publications;
           checks.push({
             id: `update-queue/generated/${source}/${mode}/${hostMode}`,
             sourceTag: 'DERIVED', level: 'MUST', ...variant, ...evidence,
@@ -65,14 +79,13 @@ export async function report(args) {
           });
         }
       }
-      reports.push({ build, grading: values.strict ? 'strict' : 'standard', checks });
     }
   }
   const checks = reports.flatMap(({ checks }) => checks);
   const generatedFailures = checks.filter((check) => check.id.startsWith('update-queue/generated/') &&
     check.status === 'FAIL');
   if (generatedFailures.length) await replayFailures(generatedFailures, generatedChecker);
-  return { reports, checks, writeReports: values['write-reports'] };
+  return { reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'] };
 }
 
 export async function gradeFixture(variant, fixture, strict = true) {
@@ -123,19 +136,19 @@ async function replayFailures(failures, checker) {
   const bySequence = new Map();
   for (const { counterexamples } of failures) {
     for (const counterexample of counterexamples) {
-      const key = counterexample.sequence.join('/');
+      const key = wordKey(counterexample);
       if (!bySequence.has(key)) bySequence.set(key, []);
       bySequence.get(key).push(counterexample);
     }
   }
-  const inputs = [...bySequence.values()].map(([first]) => first.sequence);
+  const inputs = [...bySequence.values()].map(([{sequence, position}]) => ({ sequence, position }));
   for (const source of ['main', 'release']) {
     for (const mode of ['development', 'production']) {
       for (const hostMode of ['mutation', 'persistence']) {
         const variant = { source, mode, hostMode };
-        for await (const { sequence, events } of replay(variant, inputs)) {
+        for await (const { sequence, position, events } of replay(variant, inputs)) {
           const result = await checker(events, variant);
-          for (const record of bySequence.get(sequence.join('/'))) {
+          for (const record of bySequence.get(wordKey({ sequence, position }))) {
             (record.replays ??= []).push({ ...variant, ...result });
           }
         }

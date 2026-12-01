@@ -3,6 +3,7 @@ import { flushEventLogger } from '2g';
 import { loadReact } from './load-react.mjs';
 import { makeHost } from './host.mjs';
 import { fixtures, makeQueueFixture } from '../tree/l0/update-queue/drive.mjs';
+import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
 import { observe } from './observation.mjs';
 
 const [source, mode, hostMode] = process.argv.slice(2);
@@ -45,7 +46,16 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     }
     case 'explore': {
       if (!build || mounted) throw new Error('Explore on a fresh adapter');
-      for (const [index, steps] of request.cases.entries()) {
+      const counter = makeTransitionCounter(build, host, createRoot({ children: [] }), emit);
+      let allocated = false;
+      for (const [index, { steps, position }] of request.cases.entries()) {
+        if (position !== null) {
+          if (!Number.isInteger(position) || position < 0 || position >= transitionPositions) {
+            throw new Error('Invalid requested transition counter position');
+          }
+          counter.seek(position, allocated);
+          allocated = true;
+        }
         emit('queue-case', { index });
         host.container.children = [];
         const fixture = makeQueueFixture(build, host, createRoot(), emit);
@@ -82,9 +92,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 }
 
 
-function createRoot() {
+function createRoot(container = host.container) {
   const { reconciler, constants } = build;
   return reconciler.createContainer(
-    host.container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
+    container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
   );
 }

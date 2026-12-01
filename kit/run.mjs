@@ -17,7 +17,11 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   const output = createInterface({ input: child.stdout });
   const lines = output[Symbol.asyncIterator]();
   const captured = capture.attach(child).collect();
-  const timeout = setTimeout(() => child.kill('SIGKILL'), 15000);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    child.kill('SIGKILL');
+  }, 15000);
   let stderr = '';
   child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
   child.stdin.on('error', () => {});
@@ -74,7 +78,7 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   } catch (error) {
     child.kill();
     await Promise.allSettled([exit, captured]);
-    throw new Error([error.message, stderr.trim()].filter(Boolean).join('\n'), { cause: error });
+    throw new Error([timedOut ? 'Adapter batch timed out after 15 seconds' : error.message, stderr.trim()].filter(Boolean).join('\n'), { cause: error });
   } finally {
     clearTimeout(timeout);
     output.close();

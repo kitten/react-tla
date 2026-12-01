@@ -31,7 +31,7 @@ function observedClasses(trace) {
       classes.push(laneClass(lane));
       mask ^= lane;
     }
-    return classes;
+    return classes.sort();
   };
   const requests = new Map();
   for (const { event, queued } of trace) {
@@ -188,31 +188,70 @@ export function checkQueue(trace, variant) {
   return { ...matches(trace, steps, greyBox, callLabels), publications, ...(greyBox ? { observations } : {}) };
 }
 
-export function makeTraceChecker({ model = readFileSync(new URL('UpdateQueue.tla', assets), 'utf8') } = {}) {
-  const source = readFileSync(new URL('TraceUpdateQueue.tla', assets), 'utf8');
+function normalize(steps, callLabels) {
+  const names = new Map();
+  const labels = callLabels.map((label) => {
+    if (!names.has(label)) names.set(label, names.size + 1);
+    return names.get(label);
+  });
+  const relabel = (value) => value.map((label) => names.get(label) ?? 0);
+  const normalized = [];
+  for (const step of steps) {
+    normalized.push({
+      ...step,
+      ...(step.value ? { value: relabel(step.value) } : {}),
+      ...(step.queued ? { queued: step.queued.map(([id, cls, eager, value]) =>
+        [id, cls, eager, relabel(value)]) } : {}),
+    });
+  }
+  return { steps: normalized, callLabels: labels };
+}
+
+function checkSchema(trace, fields) {
+  for (const event of trace) {
+    const schema = fields[event.event];
+    if (!schema || Object.keys(event).length !== Object.keys(schema).length + 1) {
+      throw new Error(`Unexpected trace record: ${event.event}`);
+    }
+    for (const [field, type] of Object.entries(schema)) {
+      const value = event[field];
+      if (typeof value !== type || (type === 'number' && !Number.isSafeInteger(value)) ||
+          (field === 'seq' && value < 0)) {
+        throw new Error(`Invalid trace field: ${event.event}.${field}`);
+      }
+    }
+  }
+}
+
+export function makeTraceChecker({
+  model = readFileSync(new URL('UpdateQueue.tla', assets), 'utf8'),
+  source = readFileSync(new URL('TraceUpdateQueue.tla', assets), 'utf8'),
+  seed = 0,
+} = {}) {
   const config = readFileSync(new URL('TraceUpdateQueue.trace.cfg', assets), 'utf8');
   const schema = readFileSync(types, 'utf8');
+  const fields = JSON.parse(readFileSync(new URL('TraceTypes.json', types), 'utf8'));
   const cache = new Map();
   return async (trace, variant) => {
     const greyBox = variant.source === 'main';
     const publications = trace.filter(({ event }) => event === 'host:queue-publication').map(({ value }) => value);
     try {
-      const { steps, callLabels } = project(trace, greyBox, variant.mode === 'development');
-      const raw = trace.map(({ seq, ...event }, index) => ({ ...event, seq: index }));
-      const signature = JSON.stringify([greyBox, steps, callLabels, raw.map((event) =>
-        Object.entries(event).map(([name, value]) => [name, name === 'event' ? value : typeof value === 'number' ? Number.isSafeInteger(value) : typeof value]))]);
+      checkSchema(trace, fields);
+      const projected = project(trace, greyBox, variant.mode === 'development');
+      const { steps, callLabels } = normalize(projected.steps, projected.callLabels);
+      const signature = JSON.stringify([greyBox, steps, callLabels]);
       if (cache.has(signature)) return { accepted: cache.get(signature), publications };
       const observation = [
         '---- MODULE QueueObservation ----',
         `Steps == ${tla(steps)}`,
-        `RawEvents == ${tla(raw)}`,
+        `RawEvents == ${tla(trace)}`,
         `GreyBox == ${tla(greyBox)}`,
         `Goal == ${steps.length}`,
         `CallLabels == ${tla(callLabels)}`,
         '====',
       ].join('\n');
       const result = await check({
-        source, config, seed: 0n, workers: 1,
+        source, config, seed: BigInt(seed), workers: 1,
         loadModule: (name) => ({ UpdateQueue: model, TraceTypes: schema, QueueObservation: observation })[name],
       });
       const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';

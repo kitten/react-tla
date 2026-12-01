@@ -232,5 +232,25 @@
       {"op": "drain"}
     ],
     "expected": ["", "12345"]
+  },
+  {
+    "id": "entangled-transition-a-b",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition", "group": "transition-a"},
+      {"op": "update", "id": 2, "priority": "transition", "group": "transition-b"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12"]
+  },
+  {
+    "id": "entangled-transition-b-a",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition", "group": "transition-b"},
+      {"op": "update", "id": 2, "priority": "transition", "group": "transition-a"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "12"]
   }
 ]

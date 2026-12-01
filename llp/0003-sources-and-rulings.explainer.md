@@ -73,7 +73,7 @@ sources, verdict, decision maker and affected LLP rules and TLA properties
 in [rulings](../docs/support/rulings.md). Rule during the work and leave
 Phil's review until the end. Draft upstream reports under `docs/support/`
 and keep them local. Keep new scope questions separate and start their
-numbering at Q28.
+numbering at the next free number in `docs/decisions.md`.
 
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
