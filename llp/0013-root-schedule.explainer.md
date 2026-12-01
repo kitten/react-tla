@@ -1,0 +1,147 @@
+# Root scheduling
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React reconciler, root schedule
+**Date:** 2026-12-01
+
+## Intent and status
+
+Model how an update schedules a root. One microtask walks the schedule.
+Sync work and a gesture render flush inside that microtask. Other work
+gets one scheduler task per root. A public contract states that behaviour
+without fiber fields and without a second task heap.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: One microtask for the schedule
+
+An update puts the root on the schedule list and ensures one microtask.
+A later update, before that microtask runs, does not schedule another.
+The microtask is the only place that walks the list.
+
+TLA tree/l0/root-schedule/RootSchedule.tla#OnePendingMicrotask
+
+<a id="b2"></a>
+### B2: Sync work flushes inside the microtask
+
+The microtask flushes sync lanes through the sync path. That work does
+not become a scheduler task. One microtask flushes every sync root on
+the list. The flush runs only while no scheduler callback is in
+progress. This model also flushes a gesture render on that path and
+leaves it no scheduler task. That gesture reading is Q32 and is not
+closed. Sync does not depend on it.
+
+TLA tree/l0/root-schedule/RootSchedule.tla#SyncFlushLeavesNoTask
+TLA tree/l0/root-schedule/RootSchedule.tla#IdleScheduleHasNoSyncWork
+
+<a id="b3"></a>
+### B3: One task for other work
+
+Work that is not a sync or gesture flush schedules one callback for that
+root, at the priority of the next lane class. The next lane class is an
+input. This leaf does not choose lanes and does not keep a transition
+counter. A root that already has a task at that same class keeps the task.
+
+TLA tree/l0/root-schedule/RootSchedule.tla#OneConcurrentTask
+
+<a id="b4"></a>
+### B4: A continuation requires the same task
+
+The scheduler callback returns a continuation only when the task node is
+unchanged. If the node changes, the callback returns no continuation. The
+scheduling path installs the new task instead. Expiration of a continuation
+is assumed from the scheduler boundary, not re-proved here.
+
+TLA tree/l0/root-schedule/RootSchedule.tla#ContinuationOnlyForSameNode
+
+<a id="b5"></a>
+### B5: The public contract is the schedule
+
+`RootScheduleContract` is the importable schedule: a microtask, a sync
+flush, and at most one task per root. It restates the scheduler
+assumptions in @ref LLP 0005#b5 and does not contain a heap, a clock, or
+an expiration. The algorithm refines that contract. Discharge is one way.
+The scheduler leaf has already checked its boundary. This leaf assumes
+those guarantees.
+
+TLA tree/l0/root-schedule/RootScheduleRefinement.tla#RefinesScheduleContract
+
+<a id="b6"></a>
+### B6: Fixtures replay the schedule
+
+The trace replays four fixtures from a fresh schedule: a sync update
+leaves no scheduler task; a concurrent root leaves one; two roots flush
+in one microtask; a yielded callback continues only when the task node is
+the same. The trace is well typed, and each fixture reaches its
+observation. The host driver records the same scenarios with sync
+roots. The trace's two-root case also flushes a gesture lane, which is
+the provisional Q32 reading and not a host operation.
+
+TLA tree/l0/root-schedule/TraceRootSchedule.tla#WellTyped
+TLA tree/l0/root-schedule/TraceRootSchedule.tla#ScheduleTraceAccepted
+
+## Sources
+
+- B1, B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:304@f732f2ad70f3`
+  flushes sync work at the end of the scheduling microtask.
+- B2, B3, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:412@f732f2ad70f3`
+  does not schedule a scheduler task for sync work.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`
+  also flushes a gesture render.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
+  is the branch that can still schedule a task for a non-sync lane, and
+  `Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
+  does not treat a gesture lane as sync. Those three lines are Q32.
+- B4, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
+  is the scheduler callback for a root, and
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:570@f732f2ad70f3`
+  returns a continuation only when the callback node is unchanged.
+- B5, DERIVED. @ref LLP 0005#b5. The scheduler boundary is assumed.
+- B6, DERIVED. The fixture trace is the schedule above.
+
+## Boundary contract
+
+| Field group | Owner | Reader | Writer or clearer | Window | Invariant |
+|---|---|---|---|---|---|
+| Schedule list | Root scheduling | The microtask | Update adds a root. The microtask removes a root whose work is finished | Update, and the microtask between callbacks | A root with remaining work stays on the list until the microtask sees no lane |
+| Microtask | Root scheduling | The scheduler waits for it | Update ensures one. The microtask clears it | After an update, before the next callback | At most one microtask is pending |
+| Sync flush | Root scheduling | The scheduler, as the sync flag it already assumes | The microtask flushes sync and gesture work | Only while no callback is running | Flushed work is not a scheduler task |
+| Task | Root scheduling names it. The scheduler owns the heap | The callback | The microtask and the end of a callback | One task per root | A continuation is returned only for the same task |
+
+## Invariants
+
+INV-STARVE is Plan 5 and is prose-only here. INV-ATOMIC is Plan 4 and is prose-only here.
+
+## Model
+
+At most two roots and six schedule steps. Lane classes are `sync`,
+`gesture`, and `concurrent`. The lanes leaf would supply the class. This
+module does not call the lane selector.
+
+`RootScheduleContract` is the module a library imports. `Update` puts a
+root on the schedule and ensures the microtask. `RunMicrotask` flushes
+sync and gesture roots and leaves one task on each concurrent root.
+`BeginCallback` starts that task only when no microtask is pending.
+`FinishCallback` continues only for outcome `same`. Outcome `fresh`
+installs a new task and does not continue. Outcomes `sync` and `gesture`
+clear the task and ensure a microtask. The four scheduler guarantees
+named in @ref LLP 0005#b5 are assumptions. `Behavior(step)` is the
+contract a library composes with.
+
+The step bound is a checking limit. Past it, the model pauses. The
+contract itself is not bounded. The refinement allows that pause as a
+stutter of the contract variables.
+
+## Rulings
+
+No schedule ruling is recorded. @ref LLP 0003#rulings is the process.
+Gesture leaving no scheduler task is open question Q32, not a ruling.
+
+## Verification and completion
+
+Check `RootSchedule`, `RootScheduleRefinement`, and `TraceRootSchedule`
+from `tree/l0/root-schedule`. Run `pnpm check:pairing` and
+`pnpm check:llp-refs`. Each behaviour property has a mutant. Host
+conformance is a later wiring of `drive.mjs` and `checks.mjs`.

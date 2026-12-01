@@ -1,0 +1,40 @@
+[
+  {
+    "id": "sync-leaves-no-task",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "microtask"}
+    ],
+    "expect": {"pending": false, "rendered": true}
+  },
+  {
+    "id": "concurrent-schedules-one-task",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"}
+    ],
+    "expect": {"pending": true, "rendered": false}
+  },
+  {
+    "id": "two-roots-one-microtask",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "update", "root": "r2", "lane": "sync"},
+      {"op": "microtask"}
+    ],
+    "expect": {"pending": false, "rendered": true, "roots": ["r1", "r2"]}
+  },
+  {
+    "id": "continuation-same-node",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "yield"},
+      {"op": "resume"},
+      {"op": "yield"},
+      {"op": "preempt"},
+      {"op": "resume"}
+    ],
+    "expect": {"continues": true, "preempts": true}
+  }
+]

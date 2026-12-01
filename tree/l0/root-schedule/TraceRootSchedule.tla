@@ -1,0 +1,90 @@
+---- MODULE TraceRootSchedule ----
+\* React f732f2ad70f3334c7631b4cf7da413b0471521ea:
+\* ReactFiberRootScheduler.js:304, 412, 483.
+\* Four schedule fixtures. A fresh root starts each one.
+EXTENDS RootSchedule
+VARIABLES cursor, ok
+
+S(op, root, lane, outcome, kind) ==
+  [op |-> op, root |-> root, lane |-> lane, outcome |-> outcome, kind |-> kind]
+
+Steps == <<
+  S("update", "r1", "sync", "same", "sync"),
+  S("microtask", "r1", "none", "same", "sync"),
+  S("expect", "r1", "none", "same", "sync"),
+  S("reset", "r1", "none", "same", "sync"),
+  S("update", "r1", "concurrent", "same", "concurrent"),
+  S("microtask", "r1", "none", "same", "concurrent"),
+  S("expect", "r1", "none", "same", "concurrent"),
+  S("reset", "r1", "none", "same", "concurrent"),
+  S("update", "r1", "sync", "same", "both"),
+  S("update", "r2", "gesture", "same", "both"),
+  S("microtask", "r1", "none", "same", "both"),
+  S("expect", "r1", "none", "same", "both"),
+  S("reset", "r1", "none", "same", "both"),
+  S("update", "r1", "concurrent", "same", "continued"),
+  S("microtask", "r1", "none", "same", "continued"),
+  S("begin", "r1", "none", "same", "continued"),
+  S("finish", "r1", "concurrent", "same", "continued"),
+  S("expect", "r1", "none", "same", "continued"),
+  S("begin", "r1", "none", "fresh", "rescheduled"),
+  S("finish", "r1", "concurrent", "fresh", "rescheduled"),
+  S("expect", "r1", "none", "fresh", "rescheduled")
+>>
+
+StepCount == Len(Steps)
+Ops == {"update", "microtask", "begin", "finish", "reset", "expect"}
+
+TraceInit == Init /\ cursor = 0 /\ ok = TRUE
+
+Expect(kind) ==
+  /\ ok' =
+       CASE kind = "sync" ->
+              microtasks = 0 /\ ~scheduled1 /\ flushed1 /\ count1 = 0 /\ node1 = 0 /\ ~flushed2
+         [] kind = "concurrent" ->
+              microtasks = 0 /\ scheduled1 /\ ~flushed1 /\ count1 = 1 /\ node1 # 0 /\
+              lane1 = "concurrent" /\ count2 = 0
+         [] kind = "both" ->
+              microtasks = 0 /\ flushed1 /\ flushed2 /\ count1 = 0 /\ count2 = 0 /\
+              ~scheduled1 /\ ~scheduled2
+         [] kind = "continued" ->
+              continued /\ continuedRoot = "r1" /\ node1 = seen /\ seen # 0 /\ callback = "none"
+         [] kind = "rescheduled" ->
+              ~continued /\ node1 # seen /\ count1 = 1 /\ callback = "none"
+         [] OTHER -> FALSE
+  /\ UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
+                scheduled1, scheduled2, flushed1, flushed2, callback, seen, continued, continuedRoot>>
+
+Reset ==
+  /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
+  /\ lane1' = "none" /\ lane2' = "none"
+  /\ node1' = 0 /\ node2' = 0
+  /\ count1' = 0 /\ count2' = 0
+  /\ scheduled1' = FALSE /\ scheduled2' = FALSE
+  /\ flushed1' = FALSE /\ flushed2' = FALSE
+  /\ callback' = "none" /\ seen' = 0
+  /\ continued' = FALSE /\ continuedRoot' = "r1"
+  /\ ok' = TRUE
+
+Apply(step) ==
+  CASE step.op = "update" -> update(step.root, step.lane) /\ ok' = ok
+    [] step.op = "microtask" -> runMicrotask /\ ok' = ok
+    [] step.op = "begin" -> beginCallback(step.root) /\ ok' = ok
+    [] step.op = "finish" -> finishCallback(step.root, step.outcome) /\ ok' = ok
+    [] step.op = "reset" -> Reset
+    [] step.op = "expect" -> Expect(step.kind)
+
+TraceNext ==
+  IF cursor = StepCount
+  THEN UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
+                  scheduled1, scheduled2, flushed1, flushed2, callback, seen, continued,
+                  continuedRoot, cursor, ok>>
+  ELSE /\ Apply(Steps[cursor + 1])
+       /\ cursor' = cursor + 1
+
+\* @ref LLP 0013#b6 @source DERIVED
+WellTyped == ok => \A i \in DOMAIN Steps : Steps[i].op \in Ops
+
+\* @ref LLP 0013#b6 @source DERIVED
+ScheduleTraceAccepted == ok
+====
