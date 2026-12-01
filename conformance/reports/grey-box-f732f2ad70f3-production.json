@@ -350,6 +350,129 @@
       "status": "PASS"
     },
     {
+      "id": "update-queue/eager-with-base-identity/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "23",
+        "23"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/separate-deferred-classes/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12",
+        "12",
+        "123"
+      ],
+      "observations": {
+        "renders": 4,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/yield-after-silent-commit/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/identity-bailout/main/production/mutation",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        ""
+      ],
+      "observations": {
+        "renders": 0,
+        "commits": 1,
+        "roots": 1,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/repeated-adjustment-label/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1",
+        "21"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/five-append-requests/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12345"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
       "id": "empty-root/main/production/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -682,6 +805,129 @@
         "renders": 1,
         "commits": 3,
         "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-with-base-identity/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "23",
+        "23"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/separate-deferred-classes/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12",
+        "12",
+        "123"
+      ],
+      "observations": {
+        "renders": 4,
+        "commits": 4,
+        "roots": 4,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/yield-after-silent-commit/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/identity-bailout/main/production/persistence",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        ""
+      ],
+      "observations": {
+        "renders": 0,
+        "commits": 1,
+        "roots": 1,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/repeated-adjustment-label/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1",
+        "21"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 0
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/five-append-requests/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12345"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
         "profilerCommits": 0
       },
       "version": "19.3.0",

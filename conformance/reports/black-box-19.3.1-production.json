@@ -260,6 +260,93 @@
       "status": "PASS"
     },
     {
+      "id": "update-queue/eager-with-base-identity/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "23",
+        "23"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/separate-deferred-classes/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12",
+        "12",
+        "123"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/yield-after-silent-commit/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/identity-bailout/release/production/mutation",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        ""
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/repeated-adjustment-label/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1",
+        "21"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/five-append-requests/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "12345"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
       "id": "empty-root/release/production/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -503,6 +590,93 @@
       "publications": [
         "",
         "2"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-with-base-identity/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "23",
+        "23"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/separate-deferred-classes/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12",
+        "12",
+        "123"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/yield-after-silent-commit/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/identity-bailout/release/production/persistence",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        ""
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/repeated-adjustment-label/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1",
+        "21"
+      ],
+      "version": "19.3.1",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/five-append-requests/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "12345"
       ],
       "version": "19.3.1",
       "status": "PASS"
