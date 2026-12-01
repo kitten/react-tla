@@ -2,14 +2,15 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { drive } from '../tree/l0/update-queue/drive.mjs';
 import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 
-export async function run({ source, mode, hostMode }) {
+export async function run({ source, mode, hostMode, fixture, mutatedBundle }) {
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
-    env: { ...process.env, NODE_ENV: mode },
+    env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
     stdio: ['pipe', 'pipe', 'pipe'],
   }));
   const exit = once(child, 'close');
@@ -36,14 +37,20 @@ export async function run({ source, mode, hostMode }) {
         ready.mode !== mode || ready.hostMode !== hostMode || !ready.version) {
       throw new Error('Adapter handshake did not identify the requested build');
     }
-    await exchange({ op: 'mount', fixture: 'empty' }, 'mounted');
-    const idle = await exchange({ op: 'flush' }, 'idle');
+    let idle;
+    if (fixture) {
+      await drive(exchange, fixture);
+    } else {
+      await exchange({ op: 'mount', fixture: 'empty' }, 'mounted');
+      idle = await exchange({ op: 'flush' }, 'idle');
+    }
     child.stdin.end();
     const [[code], events] = await Promise.all([exit, captured]);
     if (code !== 0) throw new Error(`Adapter exited with status ${code}`);
 
     const trace = events.map(({ _e, _t, _d, _l, _w, ...fields }) => ({ event: _e, ...fields }));
     if (!trace.every(({ seq }, index) => seq === index)) throw new Error('Invalid trace sequence');
+    if (fixture) return { version: ready.version, trace };
     const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
     const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
     if (idle.childCount !== 0 || hostTrace.length !== 2 ||

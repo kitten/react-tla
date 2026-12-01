@@ -8,7 +8,15 @@ export function observe(source) {
   const emit = (log, name, fields = {}) => log(name, { ...fields, seq: sequence++ });
 
   if (source === 'main') {
-    globalThis.__rtlaProbe = (name, fields) => emit(react, name, fields);
+    globalThis.__rtlaProbe = (name, fields) => {
+      if (name === 'queue-render') {
+        const { hook, current } = fields;
+        const queued = [...queueEntries(current.baseQueue), ...queueEntries(hook.queue.pending)];
+        emit(react, name, { base: hook.baseState, queued: JSON.stringify(queued) });
+      } else {
+        emit(react, name, fields);
+      }
+    };
     globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
       supportsFiber: true,
       checkDCE() {},
@@ -42,4 +50,15 @@ export function observe(source) {
   }
 
   return (name, fields) => emit(host, name, fields);
+}
+
+function queueEntries(tail) {
+  if (tail === null) return [];
+  const entries = [];
+  let entry = tail;
+  do {
+    entry = entry.next;
+    entries.push([entry.action.rtlaId, entry.lane, entry.hasEagerState, entry.eagerState]);
+  } while (entry !== tail);
+  return entries;
 }

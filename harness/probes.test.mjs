@@ -5,6 +5,7 @@ const source = [
   'function markUpdateLaneFromFiberToRoot(fiber, update, lane) {}',
   'function performWorkOnRoot(root, lanes, forceSync) {}',
   'function commitRoot(root, lanes, updatedLanes) {}',
+  'function updateReducerImpl(hook, current, reducer) {}',
 ].join('\n');
 
 test('instruments the required function entries with their named parameters', () => {

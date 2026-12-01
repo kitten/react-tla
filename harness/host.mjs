@@ -30,7 +30,11 @@ export function makeHost(react, constants, emit, mode) {
       emit('commit-start');
       return null;
     },
-    resetAfterCommit: () => emit('commit-end', { childCount: container.children.length }),
+    resetAfterCommit() {
+      emit('commit-end', { childCount: container.children.length });
+      const child = container.children[0];
+      if (child?.type === 'queue-value') emit('queue-publication', { value: child.props.value });
+    },
     getPublicInstance: (instance) => instance,
     getCurrentUpdatePriority: () => priority,
     setCurrentUpdatePriority: (value) => { priority = value; },

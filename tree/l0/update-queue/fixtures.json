@@ -1,0 +1,69 @@
+[
+  {
+    "id": "rebase",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync"},
+      {"op": "update", "id": 2, "priority": "transition"},
+      {"op": "update", "id": 3, "priority": "sync"},
+      {"op": "update", "id": 4, "priority": "transition"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "13", "1234"]
+  },
+  {
+    "id": "interrupt",
+    "sourceTag": "TESTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "update", "id": 2, "priority": "sync"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2", "12"]
+  },
+  {
+    "id": "discard-render-adjustment",
+    "sourceTag": "TESTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition"},
+      {"op": "adjust", "id": 2, "priority": "transition"},
+      {"op": "yield"},
+      {"op": "clear-adjustment"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "", "1"]
+  },
+  {
+    "id": "eager-identity",
+    "sourceTag": "DOCUMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "sync", "kind": "identity"},
+      {"op": "drain"},
+      {"op": "update", "id": 2, "priority": "sync"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2"]
+  },
+  {
+    "id": "render-adjustment",
+    "sourceTag": "DOCUMENTED",
+    "steps": [
+      {"op": "adjust", "id": 1},
+      {"op": "drain"},
+      {"op": "update", "id": 2, "priority": "sync"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "1", "12"]
+  },
+  {
+    "id": "adjustment-with-deferred-request",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "update", "id": 1, "priority": "transition"},
+      {"op": "adjust", "id": 2, "unless": "1"},
+      {"op": "drain"}
+    ],
+    "expected": ["", "2", "1"]
+  }
+]

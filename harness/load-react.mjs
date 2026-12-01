@@ -6,6 +6,11 @@ import { instrument } from './probes/transform.mjs';
 
 const root = new URL('../', import.meta.url);
 const requireRelease = createRequire(import.meta.url);
+const { dependencies } = requireRelease('./package.json');
+
+export const release = Object.fromEntries(
+  ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
+);
 
 export function loadReact(source, mode, hostConfig) {
   const build = new URL('.react/source/build/node_modules/', root);
@@ -14,6 +19,12 @@ export function loadReact(source, mode, hostConfig) {
     const pin = readFileSync(new URL('react.sha', root), 'utf8');
     if (readFileSync(new URL('.react/built.sha', root), 'utf8') !== pin) {
       throw new Error('Run pnpm build:react for the current pin');
+    }
+  }
+  if (!main) {
+    for (const [name, expected] of Object.entries(release)) {
+      const { version } = requireRelease(`${name}/package.json`);
+      if (version !== expected) throw new Error(`Expected ${name}@${expected}, resolved ${version}`);
     }
   }
   const require = main ? createRequire(new URL('react/package.json', build)) : requireRelease;
@@ -34,7 +45,7 @@ export function loadReact(source, mode, hostConfig) {
       const bundle = new Module(filename);
       bundle.filename = filename;
       bundle.paths = Module._nodeModulePaths(dirname(filename));
-      bundle._compile(instrument(readFileSync(filename, 'utf8')), filename);
+      bundle._compile(instrument(readFileSync(process.env.RTLA_MUTATED_BUNDLE || filename, 'utf8')), filename);
       factory = bundle.exports;
     } else {
       factory = require('react-reconciler');

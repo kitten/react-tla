@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { flushEventLogger } from '2g';
 import { loadReact } from './load-react.mjs';
 import { makeHost } from './host.mjs';
+import { fixtures, makeQueueFixture } from '../tree/l0/update-queue/drive.mjs';
 import { observe } from './observation.mjs';
 
 const [source, mode, hostMode] = process.argv.slice(2);
@@ -13,7 +14,7 @@ if (!['main', 'release'].includes(source) ||
 const emit = observe(source);
 const reply = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 const raise = (error) => { throw error; };
-let host, build, mounted;
+let host, build, mounted, queue;
 
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   const request = JSON.parse(line);
@@ -29,12 +30,17 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       break;
     }
     case 'mount': {
-      if (!build || mounted || request.fixture !== 'empty') throw new Error('Invalid mount');
+      if (!build || mounted || (request.fixture !== 'empty' &&
+          !fixtures.some(({ id }) => id === request.fixture))) throw new Error('Invalid mount');
       const { react, reconciler, constants } = build;
       const root = reconciler.createContainer(
         host.container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
       );
-      reconciler.updateContainer(react.createElement(react.Fragment), root, null, null);
+      if (request.fixture === 'empty') {
+        reconciler.updateContainer(react.createElement(react.Fragment), root, null, null);
+      } else {
+        queue = makeQueueFixture(build, host, root, emit);
+      }
       mounted = true;
       reply({ op: 'mounted' });
       break;
@@ -48,6 +54,16 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       reply({ op: 'idle', childCount: host.container.children.length });
       break;
     }
+    case 'update':
+    case 'adjust':
+    case 'clear-adjustment':
+    case 'yield':
+    case 'drain':
+      if (!queue) throw new Error('Mount a queue fixture before stepping');
+      queue.step(request);
+      await flushEventLogger();
+      reply({ op: 'stepped' });
+      break;
     default:
       throw new Error(`Unknown adapter operation: ${request.op}`);
   }
