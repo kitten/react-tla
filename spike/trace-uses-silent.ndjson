@@ -1,0 +1,13 @@
+{"ev":"render","component":"Reader0","read":0}
+{"ev":"render","component":"Reader1","read":0}
+{"ev":"render","component":"Reader2","read":0}
+{"ev":"commit-start"}
+{"ev":"commit-end","screen":"[\"0:0\",\"1:0\",\"2:0\"]"}
+{"ev":"step","label":"transition re-render, sliced"}
+{"ev":"render","component":"Reader0","read":0}
+{"ev":"step","label":"external store write mid-render, listeners not notified"}
+{"ev":"store-write-silent","version":1}
+{"ev":"render","component":"Reader1","read":1}
+{"ev":"render","component":"Reader2","read":1}
+{"ev":"commit-start"}
+{"ev":"commit-end","screen":"[\"0:0\",\"1:1\",\"2:1\"]"}
