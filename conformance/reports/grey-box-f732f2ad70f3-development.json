@@ -1,0 +1,316 @@
+{
+  "build": {
+    "source": "main",
+    "mode": "development",
+    "observation": "grey-box",
+    "sha": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+    "patches": [
+      "0001-enable-scheduling-profiler.patch"
+    ]
+  },
+  "grading": "strict",
+  "checks": [
+    {
+      "id": "empty-root/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/rebase/main/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "13",
+        "1234"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/interrupt/main/development/mutation",
+      "sourceTag": "TESTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/discard-render-adjustment/main/development/mutation",
+      "sourceTag": "TESTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-identity/main/development/mutation",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
+        "profilerCommits": 2
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/render-adjustment/main/development/mutation",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "1",
+        "12"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/adjustment-with-deferred-request/main/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "publications": [
+        "",
+        "2",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/retain-render-adjustments",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "FAIL",
+      "publications": [
+        "",
+        "2",
+        "1"
+      ],
+      "ruling": "R-002",
+      "finding": "A render adjustment published as 2 disappears when the deferred request publishes as 1"
+    },
+    {
+      "id": "empty-root/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/rebase/main/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "13",
+        "1234"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/interrupt/main/development/persistence",
+      "sourceTag": "TESTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2",
+        "12"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/discard-render-adjustment/main/development/persistence",
+      "sourceTag": "TESTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "",
+        "1"
+      ],
+      "observations": {
+        "renders": 3,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/eager-identity/main/development/persistence",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2"
+      ],
+      "observations": {
+        "renders": 1,
+        "commits": 2,
+        "roots": 2,
+        "profilerCommits": 2
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/render-adjustment/main/development/persistence",
+      "sourceTag": "DOCUMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "1",
+        "12"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/adjustment-with-deferred-request/main/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "publications": [
+        "",
+        "2",
+        "1"
+      ],
+      "observations": {
+        "renders": 2,
+        "commits": 3,
+        "roots": 3,
+        "profilerCommits": 3
+      },
+      "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "update-queue/retain-render-adjustments",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "FAIL",
+      "publications": [
+        "",
+        "2",
+        "1"
+      ],
+      "ruling": "R-002",
+      "finding": "A render adjustment published as 2 disappears when the deferred request publishes as 1"
+    }
+  ]
+}
