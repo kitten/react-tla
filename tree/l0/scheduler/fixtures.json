@@ -1,0 +1,72 @@
+[
+  {
+    "id": "higher-priority-first",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "normal"},
+      {"op": "schedule", "id": "t2", "priority": "user-blocking"},
+      {"op": "flush", "expect": ["t2", "t1"]}
+    ],
+    "expected": ["t2", "t1"]
+  },
+  {
+    "id": "delayed-waits",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "normal", "delay": 1000},
+      {"op": "flush", "expect": []},
+      {"op": "advance", "by": 1000},
+      {"op": "flush", "expect": ["t1"]}
+    ],
+    "expected": ["t1"]
+  },
+  {
+    "id": "expired-ignores-yield",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "immediate"},
+      {"op": "schedule", "id": "t2", "priority": "normal"},
+      {"op": "yield-now", "expect": ["t1"]},
+      {"op": "flush", "expect": ["t2"]}
+    ],
+    "expected": ["t1", "t2"]
+  },
+  {
+    "id": "continuation-keeps-expiration",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "low", "continuation": true},
+      {"op": "yield", "expect": ["t1"]},
+      {"op": "advance", "by": 6000},
+      {"op": "schedule", "id": "t2", "priority": "normal"},
+      {"op": "flush", "expect": ["t1", "t2"]}
+    ],
+    "expected": ["t1", "t1", "t2"]
+  },
+  {
+    "id": "cancel",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "normal"},
+      {"op": "cancel", "id": "t1"},
+      {"op": "schedule", "id": "t2", "priority": "normal"},
+      {"op": "flush", "expect": ["t2"]}
+    ],
+    "expected": ["t2"]
+  },
+  {
+    "id": "yield-then-higher-priority-continuation",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "normal", "continuation": true},
+      {"op": "yield", "expect": ["t1"]},
+      {"op": "schedule", "id": "t2", "priority": "user-blocking"},
+      {"op": "flush", "expect": ["t2", "t1"]}
+    ],
+    "expected": ["t1", "t2", "t1"]
+  },
+  {
+    "id": "earlier-expiration-beats-higher-priority",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "low"},
+      {"op": "advance", "by": 6000},
+      {"op": "schedule", "id": "t2", "priority": "normal"},
+      {"op": "flush", "expect": ["t1", "t2"]}
+    ],
+    "expected": ["t1", "t2"]
+  }
+]

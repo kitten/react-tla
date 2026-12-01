@@ -1,0 +1,181 @@
+# Scheduler tasks
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Scheduler package and the schedule boundary
+**Date:** 2026-12-01
+
+## Intent and status
+
+Model the scheduler package's task queue and expose a public contract a
+library can assume. The contract talks about tasks, expiration, delay, host
+yield, continuation, and cancel. It does not mention a host tree. The
+package model also discharges the four obligations in @ref LLP 0005#b5.
+Sync flush stays with root scheduling. This leaf does not model lanes.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Order ready tasks by expiration
+
+Priority chooses the timeout added to a task's start time. Immediate expires
+at its start time, then user-blocking, normal, low, and idle. The ready heap
+orders tasks by that expiration, and breaks ties by task id. It does not
+order them by a separate priority key. The earliest ready task is the one
+that starts.
+
+TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
+TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
+TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
+
+<a id="b2"></a>
+### B2: Keep a delayed task off the ready heap
+
+A task with a positive delay waits until its start time. Until then it is
+not started. When the clock reaches that start time, and no callback is in
+progress, the task joins the ready heap under its original expiration.
+
+TLA tree/l0/scheduler/Scheduler.tla#DelayedWaits
+
+<a id="b3"></a>
+### B3: Let expiration beat a host yield
+
+The host may ask the scheduler to yield. A ready task that has not expired
+does not start while that request stands. A ready task that has expired does
+start. A callback already in progress is not given back to the host once the
+task has expired.
+
+TLA tree/l0/scheduler/Scheduler.tla#HostYieldSkipsUnexpired
+TLA tree/l0/scheduler/Scheduler.tla#ExpiredDoesNotYield
+TLA tree/l0/scheduler/SchedulerRefinement.tla#ExpiredStartsDespiteYield
+
+<a id="b4"></a>
+### B4: Keep expiration when a callback continues
+
+If a callback returns another callback, the same task goes back on the ready
+heap with the same expiration, and the turn ends before another task starts.
+
+TLA tree/l0/scheduler/Scheduler.tla#ContinuationKeepsExpiration
+
+<a id="b5"></a>
+### B5: Null a cancelled callback
+
+Cancel clears the callback. The task is not started. The public contract
+records the same fact for a client that cancels a waiting task.
+
+TLA tree/l0/scheduler/Scheduler.tla#CancelledDoesNotRun
+TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesCancel
+
+<a id="b6"></a>
+### B6: Leave the sync gate to the boundary
+
+The package model exposes the task queue described by the schedule boundary.
+An environment gate, the boundary's sync-pending flag, refuses `start` while
+it is set. The flag is cleared only while no callback is in progress. The
+flag is not a package field and it is not part of the public contract.
+Clearing it is not the root flush.
+
+TLA tree/l0/scheduler/Scheduler.tla#SyncBlocksStart
+TLA tree/l0/scheduler/Scheduler.tla#FlushOnlyBetweenCallbacks
+
+<a id="b7"></a>
+### B7: Accept the recorded package traces
+
+Each fixture is a sequence the package model can follow. The ids started
+along that sequence are a prefix of the fixture's expected log, and the
+sequence can be finished. The same expected logs are the ones produced by
+replaying the fixture on the published mock.
+
+TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
+
+## Sources
+
+- B1, DERIVED (expiration order and the timeout scale).
+  `Source packages/scheduler/src/forks/Scheduler.js:335@f732f2ad70f3`
+  sets expiration from the priority's timeout.
+  `Source packages/scheduler/src/forks/Scheduler.js:359@f732f2ad70f3`
+  gives immediate work a timeout of -1, and
+  `Source packages/scheduler/src/forks/Scheduler.js:380@f732f2ad70f3`
+  adds that timeout to the start time. The checked numbers are the
+  order-preserving scale in Q36, option A, not those millisecond values.
+- B2, DERIVED. The same schedule callback parks a delayed task until its
+  start time.
+  `Source packages/scheduler/src/forks/Scheduler.js:397@f732f2ad70f3`
+  keeps a delayed task off the ready heap, and
+  `Source packages/scheduler/src/forks/Scheduler.js:411@f732f2ad70f3`
+  orders a ready task by expiration.
+- B3, COMMENTED.
+  `Source packages/scheduler/src/forks/Scheduler.js:193@f732f2ad70f3`
+  is the work loop, and
+  `Source packages/scheduler/src/forks/Scheduler.js:459@f732f2ad70f3`
+  is the host yield check. An unexpired task is not started while the host
+  asks to yield. An expired task is.
+- B4, COMMENTED.
+  `Source packages/scheduler/src/forks/Scheduler.js:220@f732f2ad70f3`
+  keeps the task and ends the turn when the callback continues.
+- B5, DERIVED. Cancel clears the callback so the work loop does not call it.
+  `Source packages/scheduler/src/forks/Scheduler.js:442@f732f2ad70f3`
+  nulls that callback.
+- B6, DERIVED. @ref LLP 0005#b5. The gate is the boundary's sync-pending flag.
+- B7, DERIVED. The fixture logs are the package model's acceptance check.
+
+## Invariants
+
+INV-STARVE is Plan 5 and is prose-only here.
+INV-ATOMIC is Plan 4 and is prose-only here.
+
+- TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
+- TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
+- TLA tree/l0/scheduler/Scheduler.tla#DelayedWaits
+- TLA tree/l0/scheduler/Scheduler.tla#HostYieldSkipsUnexpired
+- TLA tree/l0/scheduler/Scheduler.tla#ExpiredDoesNotYield
+- TLA tree/l0/scheduler/SchedulerRefinement.tla#ExpiredStartsDespiteYield
+- TLA tree/l0/scheduler/Scheduler.tla#ContinuationKeepsExpiration
+- TLA tree/l0/scheduler/Scheduler.tla#CancelledDoesNotRun
+- TLA tree/l0/scheduler/Scheduler.tla#SyncBlocksStart
+- TLA tree/l0/scheduler/Scheduler.tla#FlushOnlyBetweenCallbacks
+- TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
+
+## Model
+
+`SchedulerContract.tla` is the public contract. A library imports it and
+constrains its own steps with `Behavior(step)`, or calls `Schedule`, `Start`,
+`Continue`, `Cancel`, `Tick`, `SetHostYield`, `YieldToHost`, and `Finish`.
+Timeouts are an order-preserving scale: immediate 0, user-blocking 1, normal
+3, low 4, idle 9. Normal's 3 matches the boundary's normal timeout, and
+immediate's 0 is already expired at the start time. The contract has no sync
+gate.
+
+`scheduler.ts` is the package model, compiled to `Scheduler.tla`. Two tasks.
+Three tasks at this clock passed four million states in a minute and was
+still growing, so the checked bound is two. That bound is Q36, option A.
+The clock stops at 3. Delay is 0 or 1. Ready tasks are ordered
+by expiration, then id. Delayed tasks sit aside until a tick while no
+callback is in progress. Cancel nulls the callback; a later reap drops a
+nulled ready task. The sync-pending flag is only the boundary gate.
+
+The four boundary obligations hold on this model: no start while the gate is
+closed, no host yield of an expired task, the task that starts is an
+earliest ready task, and continuation keeps expiration. Delay, cancel, and
+the three priorities outside the boundary's immediate/normal pair are package
+behaviour. They are not a second copy of the boundary's two-task machine.
+`SchedulerLibrary.tla` is a client of the contract. `SchedulerRefinement.tla`
+adds the check that an expired ready task can still start while the host
+yields. `TraceScheduler.tla` replays the fixture scripts.
+
+Clock time does not advance during a callback. The work loop promotes
+delayed tasks after the callback returns.
+
+## Rulings
+
+No ruling. The fixture logs agree with the published mock, and the model
+obligations hold.
+
+## Verification and completion
+
+Replay `fixtures.json` through `drive.mjs`. Check `Scheduler`,
+`SchedulerRefinement`, `TraceScheduler`, `SchedulerLibrary`, and
+`ScheduleBoundary` with TLC. Run `pnpm check:pairing` and
+`pnpm check:llp-refs`. The exhaustive package check is bounded to two
+tasks and clock 3 so it finishes in seconds. `node tree/l0/scheduler/checks.mjs`
+runs the mock replay and those TLC configs.

@@ -55,3 +55,15 @@ Does the context contract have to say that an unchanged value skips calling the 
 | C | Model the propagation walk, including consumers scheduled under a nested provider | They still read the nested value |
 
 Recommendation: A. `revised` means the committed value changed. It does not mean React skipped the consumer function.
+
+## Q36
+
+The scheduler package's real timeouts are -1, 250, 5000, 10000, and 2^30-1. Three tasks at clock 3 did not finish the exhaustive check in seconds.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Abstract timeouts 0, 1, 3, 4, 9 and two tasks | Immediate 0 is already expired at the start time, matching the boundary. Normal 3 matches the boundary's normal timeout |
+| B | Keep three tasks and drop idle or delay from the exhaustive next | A larger task count, a smaller alphabet |
+| C | Keep the real milliseconds and check only the fixture scripts | No exhaustive timeout order |
+
+Recommendation: A. That is the bound this leaf checks. The fixture replay still uses the published mock's real timeouts.
