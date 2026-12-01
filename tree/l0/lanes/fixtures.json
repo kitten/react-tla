@@ -1,0 +1,84 @@
+[
+  {
+    "id": "one-transition",
+    "sourceTag": "COMMENTED",
+    "position": 0,
+    "steps": [
+      {"op": "seek", "position": 0},
+      {"op": "transition"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d1"},
+      {"op": "choose", "root": "d1", "stillPending": []}
+    ]
+  },
+  {
+    "id": "sync-ahead-of-older-transition",
+    "sourceTag": "COMMENTED",
+    "position": 0,
+    "steps": [
+      {"op": "seek", "position": 0},
+      {"op": "transition"},
+      {"op": "sync"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d1"},
+      {"op": "request-sync"},
+      {"op": "choose", "root": "sync", "stillPending": ["d1"]}
+    ]
+  },
+  {
+    "id": "wrap-ten-lane-counter",
+    "sourceTag": "COMMENTED",
+    "position": 9,
+    "steps": [
+      {"op": "seek", "position": 9},
+      {"op": "transition"},
+      {"op": "transition"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d2"},
+      {"op": "request-transition", "lane": "d1"},
+      {"op": "choose", "root": "d1", "stillPending": ["d2"]}
+    ]
+  },
+  {
+    "id": "suspended-until-ping",
+    "sourceTag": "COMMENTED",
+    "position": 0,
+    "steps": [
+      {"op": "seek", "position": 0},
+      {"op": "suspend"},
+      {"op": "ping"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d1"},
+      {"op": "suspend", "lane": "d1"},
+      {"op": "blocked", "stillPending": ["d1"]},
+      {"op": "ping", "lane": "d1"},
+      {"op": "choose", "root": "d1", "stillPending": []}
+    ]
+  },
+  {
+    "id": "expired-not-starvation",
+    "sourceTag": "DERIVED",
+    "position": 0,
+    "steps": [
+      {"op": "seek", "position": 0},
+      {"op": "transition"},
+      {"op": "arm-expiration"},
+      {"op": "transition"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d1"},
+      {"op": "request-transition", "lane": "d2"},
+      {"op": "expire", "lane": "d1"},
+      {"op": "choose", "root": "d1", "stillPending": ["d2"]}
+    ]
+  }
+]

@@ -15,3 +15,43 @@ Does a gesture render leave a scheduler task after the scheduling microtask?
 | C | Leave gesture out of this leaf until the lanes leaf names it | Sync, one task per other root, and continuation stay |
 
 Recommendation: A, until a host trace shows a gesture task still queued after the microtask. Then switch to B. Sync flush, one concurrent task, and same-node continuation do not wait on this. No ruling id is used.
+
+## Q33
+
+Should a suspended sync lane still force a sync root?
+
+`getNextLanes` skips suspended lanes that have not been pinged before it picks the highest open lane (`ReactFiberLane.js:243`). `LaneSelection` says a pending sync class is the root. The lanes model only suspends deferred lanes, so a pending sync class is never suspended.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Keep sync unsuspended in this leaf | The class contract stays as it is. Suspended sync belongs with suspense |
+| B | Remove a suspended, unpinged lane from the abstract pending set | Suspending sync would change `pending` without a `LaneSelection` step, so the seam would have to grow |
+| C | Let a transition render while a suspended sync lane stays pending | Contradicts `SyncRendersBeforeDeferred` |
+
+Recommendation: A. The deferred skip-until-ping rule stays in the lanes leaf. Do not weaken `LaneSelection` for this.
+
+## Q34
+
+Three fibers cannot hold an outer consumer and an inner consumer of the same context at once. That shape is an outer provider, an outer consumer, an inner provider, and an inner consumer.
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | Keep the bound at 3 | `inner-only` is the chain. Two consumers of one provider are a separate shape. A four-fiber witness waits for L2 |
+| B | Raise this leaf to 4 fibers | One tree shows both readings |
+| C | Let the middle fiber be both the inner provider and a consumer of the context above it | One node has two roles |
+
+Recommendation: A. The leaf stayed at three fibers.
+
+## Q35
+
+Does the context contract have to say that an unchanged value skips calling the consumer?
+
+`updateContextProvider` pushes the new value. Object.is at `ReactFiberNewContext.js:446` decides whether a changed ancestor is propagated. That walk does not stop at a nested provider, so an outer change can still schedule a consumer under an inner provider. The bailout path still pushes the nested value before the read (`ReactFiberBeginWork.js:3793`).
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | The contract states the value read, not that an unchanged value skips the consumer | The skip belongs with render |
+| B | The contract also states the bailout | An unchanged value means those consumers are not rendered |
+| C | Model the propagation walk, including consumers scheduled under a nested provider | They still read the nested value |
+
+Recommendation: A. `revised` means the committed value changed. It does not mean React skipped the consumer function.
