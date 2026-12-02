@@ -531,6 +531,15 @@
       "status": "PASS"
     },
     {
+      "id": "lanes/independent-deferred-stays-pending/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "lanes/wrap-ten-lane-counter/main/development/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -567,12 +576,13 @@
       "status": "PASS",
       "bound": 4,
       "words": 781,
-      "ran": 667,
+      "ran": 546,
       "invalid": 0,
       "outside": 114,
       "mismatches": 0,
       "counterexamples": [],
       "invalidChecked": 0,
+      "stutter": 121,
       "outsideBound": {
         "constant": "DeferredClassCount",
         "value": 2
@@ -580,7 +590,7 @@
     },
     {
       "id": "scheduler/higher-priority-first/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -593,7 +603,7 @@
     },
     {
       "id": "scheduler/delayed-waits/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -605,7 +615,7 @@
     },
     {
       "id": "scheduler/expired-ignores-yield/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -618,7 +628,7 @@
     },
     {
       "id": "scheduler/continuation-keeps-expiration/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -632,7 +642,7 @@
     },
     {
       "id": "scheduler/cancel/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -644,7 +654,7 @@
     },
     {
       "id": "scheduler/yield-then-higher-priority-continuation/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -658,7 +668,7 @@
     },
     {
       "id": "scheduler/earlier-expiration-beats-higher-priority/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -671,7 +681,7 @@
     },
     {
       "id": "scheduler/same-priority-scheduling-order/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -684,7 +694,7 @@
     },
     {
       "id": "scheduler/schedule-during-callback/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -704,15 +714,17 @@
       "hostMode": "mutation",
       "status": "PASS",
       "bound": 4,
-      "words": 341,
-      "ran": 186,
-      "invalid": 155,
+      "words": 781,
+      "ran": 451,
+      "invalid": 330,
+      "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 330
     },
     {
       "id": "root-schedule/sync-leaves-no-task/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -721,7 +733,7 @@
     },
     {
       "id": "root-schedule/concurrent-schedules-one-task/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -730,7 +742,7 @@
     },
     {
       "id": "root-schedule/two-roots-one-microtask/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -739,7 +751,7 @@
     },
     {
       "id": "root-schedule/continuation-same-node/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -748,7 +760,7 @@
     },
     {
       "id": "root-schedule/sync-and-transition-one-root/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -757,21 +769,401 @@
     },
     {
       "id": "root-schedule/gesture-schedules-task/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
       "hostMode": "mutation",
-      "status": "PASS"
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
     },
     {
       "id": "root-schedule/gesture-other-root-renders/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
       "hostMode": "mutation",
-      "status": "PASS"
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted",
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-event-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-discrete-and-transition/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-default-walk/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 32,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 32,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-continuous-walk/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 8,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 8,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:mounted:discrete",
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-transition-claim/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          }
+        ]
+      ]
     },
     {
       "id": "root-schedule/generated/main/development/mutation",
@@ -783,12 +1175,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 341,
-      "ran": 77,
-      "invalid": 264,
+      "ran": 81,
+      "invalid": 260,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 264
+      "invalidChecked": 260
     },
     {
       "id": "context/happy-path/main/development/mutation",
@@ -801,6 +1193,15 @@
     },
     {
       "id": "context/nested-providers/main/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/restore-outer-provider/main/development/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
@@ -855,7 +1256,7 @@
     },
     {
       "id": "render-phase/chain-begins-outer-first/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -864,7 +1265,16 @@
     },
     {
       "id": "render-phase/yield-leaves-work/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/restart-after-yield/main/development/mutation",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -873,7 +1283,7 @@
     },
     {
       "id": "render-phase/unwind-drops-the-commit/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -890,15 +1300,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 573,
+      "ran": 165,
       "invalid": 0,
-      "outside": 207,
+      "outside": 615,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
     },
     {
       "id": "commit-phase/sync-layout-before-passive/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -907,7 +1318,7 @@
     },
     {
       "id": "commit-phase/transition-then-passive/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -916,7 +1327,7 @@
     },
     {
       "id": "commit-phase/next-commit-follows/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -925,7 +1336,7 @@
     },
     {
       "id": "commit-phase/passive-before-next-commit/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -934,7 +1345,7 @@
     },
     {
       "id": "commit-phase/passive-owed-before-next-commit/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -951,11 +1362,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 300,
+      "ran": 221,
       "invalid": 0,
       "outside": 40,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 79,
+      "outsideBound": {
+        "constant": "MaxCommits",
+        "value": 2
+      }
     },
     {
       "id": "effects/happy-path/main/development/mutation",
@@ -1022,14 +1438,16 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
-      "invalid": 30,
+      "invalid": 0,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 30,
+      "inactiveChecked": 30
     },
     {
       "id": "refs/happy-path/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1038,7 +1456,7 @@
     },
     {
       "id": "refs/update-replaces-ref/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1047,7 +1465,7 @@
     },
     {
       "id": "refs/unmount-detaches/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1056,7 +1474,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1065,7 +1483,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1074,7 +1492,34 @@
     },
     {
       "id": "refs/detached-not-current/main/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/main/development/mutation",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1091,12 +1536,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 18,
-      "invalid": 322,
-      "outside": 0,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 322
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/main/development/mutation",
@@ -1635,6 +2084,15 @@
       "status": "PASS"
     },
     {
+      "id": "lanes/independent-deferred-stays-pending/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "lanes/wrap-ten-lane-counter/main/development/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -1671,12 +2129,13 @@
       "status": "PASS",
       "bound": 4,
       "words": 781,
-      "ran": 667,
+      "ran": 546,
       "invalid": 0,
       "outside": 114,
       "mismatches": 0,
       "counterexamples": [],
       "invalidChecked": 0,
+      "stutter": 121,
       "outsideBound": {
         "constant": "DeferredClassCount",
         "value": 2
@@ -1684,7 +2143,7 @@
     },
     {
       "id": "scheduler/higher-priority-first/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1697,7 +2156,7 @@
     },
     {
       "id": "scheduler/delayed-waits/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1709,7 +2168,7 @@
     },
     {
       "id": "scheduler/expired-ignores-yield/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1722,7 +2181,7 @@
     },
     {
       "id": "scheduler/continuation-keeps-expiration/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1736,7 +2195,7 @@
     },
     {
       "id": "scheduler/cancel/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1748,7 +2207,7 @@
     },
     {
       "id": "scheduler/yield-then-higher-priority-continuation/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1762,7 +2221,7 @@
     },
     {
       "id": "scheduler/earlier-expiration-beats-higher-priority/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1775,7 +2234,7 @@
     },
     {
       "id": "scheduler/same-priority-scheduling-order/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1788,7 +2247,7 @@
     },
     {
       "id": "scheduler/schedule-during-callback/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1808,15 +2267,17 @@
       "hostMode": "persistence",
       "status": "PASS",
       "bound": 4,
-      "words": 341,
-      "ran": 186,
-      "invalid": 155,
+      "words": 781,
+      "ran": 451,
+      "invalid": 330,
+      "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 330
     },
     {
       "id": "root-schedule/sync-leaves-no-task/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1825,7 +2286,7 @@
     },
     {
       "id": "root-schedule/concurrent-schedules-one-task/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1834,7 +2295,7 @@
     },
     {
       "id": "root-schedule/two-roots-one-microtask/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1843,7 +2304,7 @@
     },
     {
       "id": "root-schedule/continuation-same-node/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1852,7 +2313,7 @@
     },
     {
       "id": "root-schedule/sync-and-transition-one-root/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1861,21 +2322,401 @@
     },
     {
       "id": "root-schedule/gesture-schedules-task/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
       "hostMode": "persistence",
-      "status": "PASS"
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
     },
     {
       "id": "root-schedule/gesture-other-root-renders/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
       "hostMode": "persistence",
-      "status": "PASS"
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted",
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-event-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-discrete-and-transition/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-default-walk/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 32,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 32,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-continuous-walk/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 8,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 8,
+              "task": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:mounted:discrete",
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-transition-claim/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 512,
+              "task": true
+            }
+          }
+        ]
+      ]
     },
     {
       "id": "root-schedule/generated/main/development/persistence",
@@ -1887,12 +2728,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 341,
-      "ran": 77,
-      "invalid": 264,
+      "ran": 81,
+      "invalid": 260,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 264
+      "invalidChecked": 260
     },
     {
       "id": "context/happy-path/main/development/persistence",
@@ -1905,6 +2746,15 @@
     },
     {
       "id": "context/nested-providers/main/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/restore-outer-provider/main/development/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
@@ -1959,7 +2809,7 @@
     },
     {
       "id": "render-phase/chain-begins-outer-first/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1968,7 +2818,16 @@
     },
     {
       "id": "render-phase/yield-leaves-work/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/restart-after-yield/main/development/persistence",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1977,7 +2836,7 @@
     },
     {
       "id": "render-phase/unwind-drops-the-commit/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1994,15 +2853,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 573,
+      "ran": 165,
       "invalid": 0,
-      "outside": 207,
+      "outside": 615,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
     },
     {
       "id": "commit-phase/sync-layout-before-passive/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2011,7 +2871,7 @@
     },
     {
       "id": "commit-phase/transition-then-passive/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2020,7 +2880,7 @@
     },
     {
       "id": "commit-phase/next-commit-follows/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2029,7 +2889,7 @@
     },
     {
       "id": "commit-phase/passive-before-next-commit/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2038,7 +2898,7 @@
     },
     {
       "id": "commit-phase/passive-owed-before-next-commit/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2055,11 +2915,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 300,
+      "ran": 221,
       "invalid": 0,
       "outside": 40,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 79,
+      "outsideBound": {
+        "constant": "MaxCommits",
+        "value": 2
+      }
     },
     {
       "id": "effects/happy-path/main/development/persistence",
@@ -2126,14 +2991,16 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
-      "invalid": 30,
+      "invalid": 0,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 30,
+      "inactiveChecked": 30
     },
     {
       "id": "refs/happy-path/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2142,7 +3009,7 @@
     },
     {
       "id": "refs/update-replaces-ref/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2151,7 +3018,7 @@
     },
     {
       "id": "refs/unmount-detaches/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2160,7 +3027,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2169,7 +3036,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2178,7 +3045,34 @@
     },
     {
       "id": "refs/detached-not-current/main/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/main/development/persistence",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2195,12 +3089,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 18,
-      "invalid": 322,
-      "outside": 0,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 322
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/main/development/persistence",

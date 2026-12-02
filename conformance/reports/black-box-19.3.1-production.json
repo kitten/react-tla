@@ -376,7 +376,7 @@
     },
     {
       "id": "scheduler/higher-priority-first/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -389,7 +389,7 @@
     },
     {
       "id": "scheduler/delayed-waits/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -401,7 +401,7 @@
     },
     {
       "id": "scheduler/expired-ignores-yield/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -414,7 +414,7 @@
     },
     {
       "id": "scheduler/continuation-keeps-expiration/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -428,7 +428,7 @@
     },
     {
       "id": "scheduler/cancel/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -440,7 +440,7 @@
     },
     {
       "id": "scheduler/yield-then-higher-priority-continuation/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -454,7 +454,7 @@
     },
     {
       "id": "scheduler/earlier-expiration-beats-higher-priority/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -467,7 +467,7 @@
     },
     {
       "id": "scheduler/same-priority-scheduling-order/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -480,7 +480,7 @@
     },
     {
       "id": "scheduler/schedule-during-callback/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -500,15 +500,17 @@
       "hostMode": "mutation",
       "status": "PASS",
       "bound": 4,
-      "words": 341,
-      "ran": 186,
-      "invalid": 155,
+      "words": 781,
+      "ran": 451,
+      "invalid": 330,
+      "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 330
     },
     {
       "id": "root-schedule/sync-leaves-no-task/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -517,7 +519,7 @@
     },
     {
       "id": "root-schedule/concurrent-schedules-one-task/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -526,7 +528,7 @@
     },
     {
       "id": "root-schedule/two-roots-one-microtask/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -535,7 +537,7 @@
     },
     {
       "id": "root-schedule/continuation-same-node/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -544,7 +546,7 @@
     },
     {
       "id": "root-schedule/sync-and-transition-one-root/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -553,7 +555,7 @@
     },
     {
       "id": "root-schedule/gesture-schedules-task/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -564,7 +566,73 @@
     },
     {
       "id": "root-schedule/gesture-other-root-renders/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-event-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-discrete-and-transition/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-default-walk/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-continuous-walk/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-transition-claim/release/production/mutation",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -583,12 +651,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 341,
-      "ran": 77,
-      "invalid": 264,
+      "ran": 81,
+      "invalid": 260,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 264
+      "invalidChecked": 260
     },
     {
       "id": "context/happy-path/release/production/mutation",
@@ -601,6 +669,15 @@
     },
     {
       "id": "context/nested-providers/release/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/restore-outer-provider/release/production/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
@@ -655,7 +732,7 @@
     },
     {
       "id": "render-phase/chain-begins-outer-first/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -664,7 +741,16 @@
     },
     {
       "id": "render-phase/yield-leaves-work/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/restart-after-yield/release/production/mutation",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -673,7 +759,7 @@
     },
     {
       "id": "render-phase/unwind-drops-the-commit/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -690,15 +776,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 573,
+      "ran": 165,
       "invalid": 0,
-      "outside": 207,
+      "outside": 615,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
     },
     {
       "id": "commit-phase/sync-layout-before-passive/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -707,7 +794,7 @@
     },
     {
       "id": "commit-phase/transition-then-passive/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -716,7 +803,7 @@
     },
     {
       "id": "commit-phase/next-commit-follows/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -725,7 +812,7 @@
     },
     {
       "id": "commit-phase/passive-before-next-commit/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -734,7 +821,7 @@
     },
     {
       "id": "commit-phase/passive-owed-before-next-commit/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -751,11 +838,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 300,
+      "ran": 221,
       "invalid": 0,
       "outside": 40,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 79,
+      "outsideBound": {
+        "constant": "MaxCommits",
+        "value": 2
+      }
     },
     {
       "id": "effects/happy-path/release/production/mutation",
@@ -822,14 +914,16 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
-      "invalid": 30,
+      "invalid": 0,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 30,
+      "inactiveChecked": 30
     },
     {
       "id": "refs/happy-path/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -838,7 +932,7 @@
     },
     {
       "id": "refs/update-replaces-ref/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -847,7 +941,7 @@
     },
     {
       "id": "refs/unmount-detaches/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -856,7 +950,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -865,7 +959,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -874,7 +968,34 @@
     },
     {
       "id": "refs/detached-not-current/release/production/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/release/production/mutation",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -891,12 +1012,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 18,
-      "invalid": 322,
-      "outside": 0,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 322
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/release/production/mutation",
@@ -1284,7 +1409,7 @@
     },
     {
       "id": "scheduler/higher-priority-first/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1297,7 +1422,7 @@
     },
     {
       "id": "scheduler/delayed-waits/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1309,7 +1434,7 @@
     },
     {
       "id": "scheduler/expired-ignores-yield/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1322,7 +1447,7 @@
     },
     {
       "id": "scheduler/continuation-keeps-expiration/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1336,7 +1461,7 @@
     },
     {
       "id": "scheduler/cancel/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1348,7 +1473,7 @@
     },
     {
       "id": "scheduler/yield-then-higher-priority-continuation/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1362,7 +1487,7 @@
     },
     {
       "id": "scheduler/earlier-expiration-beats-higher-priority/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1375,7 +1500,7 @@
     },
     {
       "id": "scheduler/same-priority-scheduling-order/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1388,7 +1513,7 @@
     },
     {
       "id": "scheduler/schedule-during-callback/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1408,15 +1533,17 @@
       "hostMode": "persistence",
       "status": "PASS",
       "bound": 4,
-      "words": 341,
-      "ran": 186,
-      "invalid": 155,
+      "words": 781,
+      "ran": 451,
+      "invalid": 330,
+      "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 330
     },
     {
       "id": "root-schedule/sync-leaves-no-task/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1425,7 +1552,7 @@
     },
     {
       "id": "root-schedule/concurrent-schedules-one-task/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1434,7 +1561,7 @@
     },
     {
       "id": "root-schedule/two-roots-one-microtask/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1443,7 +1570,7 @@
     },
     {
       "id": "root-schedule/continuation-same-node/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1452,7 +1579,7 @@
     },
     {
       "id": "root-schedule/sync-and-transition-one-root/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1461,7 +1588,7 @@
     },
     {
       "id": "root-schedule/gesture-schedules-task/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1472,7 +1599,73 @@
     },
     {
       "id": "root-schedule/gesture-other-root-renders/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-event-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-discrete-and-transition/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-default-walk/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-continuous-walk/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-transition-claim/release/production/persistence",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1491,12 +1684,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 341,
-      "ran": 77,
-      "invalid": 264,
+      "ran": 81,
+      "invalid": 260,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 264
+      "invalidChecked": 260
     },
     {
       "id": "context/happy-path/release/production/persistence",
@@ -1509,6 +1702,15 @@
     },
     {
       "id": "context/nested-providers/release/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/restore-outer-provider/release/production/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
@@ -1563,7 +1765,7 @@
     },
     {
       "id": "render-phase/chain-begins-outer-first/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1572,7 +1774,16 @@
     },
     {
       "id": "render-phase/yield-leaves-work/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/restart-after-yield/release/production/persistence",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1581,7 +1792,7 @@
     },
     {
       "id": "render-phase/unwind-drops-the-commit/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1598,15 +1809,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 573,
+      "ran": 165,
       "invalid": 0,
-      "outside": 207,
+      "outside": 615,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
     },
     {
       "id": "commit-phase/sync-layout-before-passive/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1615,7 +1827,7 @@
     },
     {
       "id": "commit-phase/transition-then-passive/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1624,7 +1836,7 @@
     },
     {
       "id": "commit-phase/next-commit-follows/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1633,7 +1845,7 @@
     },
     {
       "id": "commit-phase/passive-before-next-commit/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1642,7 +1854,7 @@
     },
     {
       "id": "commit-phase/passive-owed-before-next-commit/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1659,11 +1871,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 300,
+      "ran": 221,
       "invalid": 0,
       "outside": 40,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 79,
+      "outsideBound": {
+        "constant": "MaxCommits",
+        "value": 2
+      }
     },
     {
       "id": "effects/happy-path/release/production/persistence",
@@ -1730,14 +1947,16 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
-      "invalid": 30,
+      "invalid": 0,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "stutter": 30,
+      "inactiveChecked": 30
     },
     {
       "id": "refs/happy-path/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1746,7 +1965,7 @@
     },
     {
       "id": "refs/update-replaces-ref/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1755,7 +1974,7 @@
     },
     {
       "id": "refs/unmount-detaches/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1764,7 +1983,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1773,7 +1992,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1782,7 +2001,34 @@
     },
     {
       "id": "refs/detached-not-current/release/production/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/release/production/persistence",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",
       "mode": "production",
@@ -1799,12 +2045,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 18,
-      "invalid": 322,
-      "outside": 0,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
       "mismatches": 0,
       "counterexamples": [],
-      "invalidChecked": 322
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/release/production/persistence",
