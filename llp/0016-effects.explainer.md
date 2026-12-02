@@ -162,5 +162,8 @@ Run TLC on `Effects.cfg`, `EffectsContract.cfg`, and
 `TraceEffects.trace.cfg` from `tree/l0/effects`. The trace configuration is
 accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
 fixture checker in that directory. Run `pnpm check:pairing` and
-`pnpm check:llp-refs`. Conformance against a React build is not run. The
-kit is not wired to this leaf. `pnpm check` is not the leaf's gate.
+`pnpm check:llp-refs`. The effect call lists are host-visible on the
+pinned build and on React 19.3.1, in both modes and on both hosts.
+Generated words use mount, update, unmount, and flush through length 3.
+The model ends at unmount, so a later mount is a new component and is
+not part of that trace. Decided Q42, Q43, Q44, and Q45 stay as recorded.

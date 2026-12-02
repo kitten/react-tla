@@ -7,7 +7,7 @@ import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 
-export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf }) {
+export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases }) {
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
@@ -21,7 +21,7 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   const timeout = setTimeout(() => {
     timedOut = true;
     child.kill('SIGKILL');
-  }, 15000);
+  }, leafCases ? Math.max(15000, leafCases.length * 250) : 15000);
   let stderr = '';
   child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
   child.stdin.on('error', () => {});
@@ -42,9 +42,13 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
       throw new Error('Adapter handshake did not identify the requested build');
     }
     let idle;
-    if (leaf) {
+    if (leafCases) {
+      await exchange({ op: 'leaf-explore', leaf, cases: leafCases }, 'explored');
+    } else if (leaf) {
       await exchange({ op: 'leaf-mount', leaf }, 'mounted');
-      if (leaf !== 'context') await exchange({ op: 'leaf-step', step: { op: 'drain' } }, 'stepped');
+      if (leaf === 'lanes' || leaf === 'root-schedule') {
+        await exchange({ op: 'leaf-step', step: { op: 'drain' } }, 'stepped');
+      }
       for (const step of fixture.steps) await exchange({ op: 'leaf-step', step }, 'stepped');
     } else if (cases) {
       await exchange({ op: 'explore', cases }, 'explored');
@@ -60,7 +64,7 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
 
     const trace = events.map(({ _e, _t, _d, _l, _w, ...fields }) => ({ event: _e, ...fields }));
     if (!trace.every(({ seq }, index) => seq === index)) throw new Error('Invalid trace sequence');
-    if (fixture || cases) return { version: ready.version, trace };
+    if (fixture || cases || leaf || leafCases) return { version: ready.version, trace };
     const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
     const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
     if (idle.childCount !== 0 || hostTrace.length !== 2 ||

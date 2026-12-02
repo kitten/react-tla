@@ -6,6 +6,10 @@ import { fixtures, makeQueueFixture } from '../tree/l0/update-queue/drive.mjs';
 import { makeLaneFixture } from '../tree/l0/lanes/drive.mjs';
 import { makeScheduleFixture } from '../tree/l0/root-schedule/drive.mjs';
 import { makeContextFixture } from '../tree/l0/context/drive.mjs';
+import { makeRenderFixture } from '../tree/l0/render-phase/drive.mjs';
+import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
+import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
+import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
 import { observe } from './observation.mjs';
 
@@ -23,7 +27,12 @@ const leafMakers = {
   lanes: makeLaneFixture,
   'root-schedule': makeScheduleFixture,
   context: makeContextFixture,
+  'render-phase': makeRenderFixture,
+  'commit-phase': makeCommitFixture,
+  effects: makeEffectsFixture,
+  refs: makeRefsFixture,
 };
+const drainsFirst = new Set(['lanes', 'root-schedule']);
 
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   const request = JSON.parse(line);
@@ -88,6 +97,28 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       await leafFixture.step(request.step);
       await flushEventLogger();
       reply({ op: 'stepped' });
+      break;
+    }
+    case 'leaf-explore': {
+      const maker = leafMakers[request.leaf];
+      if (!build || mounted || !maker || !Array.isArray(request.cases)) throw new Error('Invalid leaf explore');
+      mounted = true;
+      for (const [index, fixture] of request.cases.entries()) {
+        emit('leaf-case', { index });
+        host.container.children = [];
+        try { build.scheduler.unstable_flushAllWithoutAsserting(); } catch { /* nothing queued */ }
+        try { build.scheduler.reset(); } catch { /* a flush still in progress has nothing to reset */ }
+        try {
+          const runner = maker(build, host, createRoot(), emit);
+          if (drainsFirst.has(request.leaf)) await runner.step({ op: 'drain' });
+          for (const step of fixture.steps) await runner.step(step);
+          emit('leaf-case-status', { index, ok: 1 });
+        } catch {
+          emit('leaf-case-status', { index, ok: 0 });
+        }
+      }
+      await flushEventLogger();
+      reply({ op: 'explored' });
       break;
     }
     case 'flush': {

@@ -85,3 +85,72 @@ export function replay(fixture) {
     flushes: state.flushes,
   };
 }
+
+const commitLog = (log) => log === '' || /^(layout,passive)(,layout,passive)*$/.test(log);
+
+export function acceptCommit(views) {
+  return views.every((view) => commitLog(view.log));
+}
+
+export function makeCommitFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
+  let setValue;
+  const log = [];
+  function Screen() {
+    const [value, set] = react.useState(0);
+    setValue = set;
+    react.useLayoutEffect(() => { log.push('layout'); });
+    react.useEffect(() => { log.push('passive'); });
+    return react.createElement('commit-mark', { value: String(value) });
+  }
+  reconciler.updateContainer(react.createElement(Screen), root, null, null);
+  host.drainMicrotasks();
+  scheduler.unstable_flushAllWithoutAsserting();
+  host.drainMicrotasks();
+  log.length = 0;
+  const withPriority = (priority, run) => {
+    const previous = host.config.getCurrentUpdatePriority();
+    host.config.setCurrentUpdatePriority(priority);
+    try { run(); } finally { host.config.setCurrentUpdatePriority(previous); }
+  };
+  const report = (op) => emit('commit-view', { op, log: log.join(',') });
+  return {
+    step({ op, lane = 'sync' }) {
+      if (op === 'drain') {
+        host.drainMicrotasks();
+        scheduler.unstable_flushAllWithoutAsserting();
+        host.drainMicrotasks();
+        log.length = 0;
+        return;
+      }
+      if (op === 'begin') {
+        log.length = 0;
+        if (lane === 'sync') withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        else react.startTransition(() => setValue((value) => value + 1));
+        host.drainMicrotasks();
+        report(op);
+        return;
+      }
+      if (op === 'layout') {
+        scheduler.unstable_flushNumberOfYields(1);
+        host.drainMicrotasks();
+        report(op);
+        return;
+      }
+      if (op === 'flush') {
+        scheduler.unstable_flushAllWithoutAsserting();
+        host.drainMicrotasks();
+        report(op);
+        return;
+      }
+      if (op === 'again') {
+        withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        host.drainMicrotasks();
+        scheduler.unstable_flushAllWithoutAsserting();
+        host.drainMicrotasks();
+        report(op);
+        return;
+      }
+      throw new Error(`Unknown commit host step: ${op}`);
+    },
+  };
+}

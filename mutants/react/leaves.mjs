@@ -35,6 +35,30 @@ export function makeLeafMutants() {
       'true ||',
       '.react/mutants/root-schedule/',
     ),
+    'render-phase': plant(
+      reconciler, 'react-reconciler',
+      '&& !shouldYield()',
+      '&& true',
+      '.react/mutants/render-phase/',
+    ),
+    'commit-phase': plant(
+      reconciler, 'react-reconciler',
+      'function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {',
+      'function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) { return;',
+      '.react/mutants/commit-phase/',
+    ),
+    effects: plant(
+      reconciler, 'react-reconciler',
+      'function areHookInputsEqual(nextDeps, prevDeps) {',
+      'function areHookInputsEqual(nextDeps, prevDeps) { return false;',
+      '.react/mutants/effects/',
+    ),
+    refs: plant(
+      reconciler, 'react-reconciler',
+      'else ref.current = null',
+      'else ref.current = ref.current',
+      '.react/mutants/refs/',
+    ),
     scheduler: plant(
       scheduler, 'scheduler-unstable_mock',
       '!(currentTask.expirationTime > initialTime) ||',

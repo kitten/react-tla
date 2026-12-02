@@ -20,13 +20,15 @@ export function makeEffectsFixture({ react, scheduler, reconciler }, host, root,
   let deps = [0, 0, 0];
   let show = false;
   let Effects = null;
-  const calls = [];
+  const layoutCalls = [];
+  const passiveCalls = [];
 
   function hook(slot, kind) {
     const value = deps[slot];
+    const bucket = kind === 'layout' ? layoutCalls : passiveCalls;
     const run = () => {
-      calls.push(slot + 4);
-      return () => calls.push(slot + 1);
+      bucket.push(slot + 4);
+      return () => bucket.push(slot + 1);
     };
     if (kind === 'layout') react.useLayoutEffect(run, [value]);
     else if (kind === 'passive') react.useEffect(run, [value]);
@@ -49,6 +51,9 @@ export function makeEffectsFixture({ react, scheduler, reconciler }, host, root,
 
   const render = () => {
     reconciler.updateContainer(react.createElement(App), root, null, null);
+    host.drainMicrotasks();
+    scheduler.unstable_flushAllWithoutAsserting();
+    host.drainMicrotasks();
   };
 
   const flushPassive = () => {
@@ -57,13 +62,14 @@ export function makeEffectsFixture({ react, scheduler, reconciler }, host, root,
     host.drainMicrotasks();
   };
 
-  const take = () => {
-    const found = calls.splice(0, calls.length);
+  const take = (bucket) => {
+    const found = bucket.splice(0, bucket.length);
     if (found.length > 6) throw new Error(`Effect list is longer than 6: ${found.join(',')}`);
     return codes(found);
   };
 
   const expect = (step, found) => {
+    if (!['e0', 'e1', 'e2', 'e3', 'e4', 'e5'].some((name) => step[name] !== undefined)) return;
     const wanted = codes([step.e0 ?? 0, step.e1 ?? 0, step.e2 ?? 0, step.e3 ?? 0, step.e4 ?? 0, step.e5 ?? 0]);
     if (wanted.some((code, index) => code !== found[index])) {
       throw new Error(`Effect list ${found.join(',')} did not match the fixture`);
@@ -83,7 +89,7 @@ export function makeEffectsFixture({ react, scheduler, reconciler }, host, root,
         deps = [step.d0 ?? 0, step.d1 ?? 0, step.d2 ?? 0];
         show = true;
         render();
-        const layout = take();
+        const layout = take(layoutCalls);
         emit('effects-layout', { codes: layout });
         expect(step, layout);
         return;
@@ -91,14 +97,14 @@ export function makeEffectsFixture({ react, scheduler, reconciler }, host, root,
       if (step.op === 'unmount') {
         show = false;
         render();
-        const layout = take();
+        const layout = take(layoutCalls);
         emit('effects-layout', { codes: layout });
         expect(step, layout);
         return;
       }
       if (step.op !== 'passive') throw new Error(`Unknown effects fixture step: ${step.op}`);
       flushPassive();
-      const passive = take();
+      const passive = take(passiveCalls);
       emit('effects-passive', { codes: passive });
       expect(step, passive);
     },

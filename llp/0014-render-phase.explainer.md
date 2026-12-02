@@ -189,5 +189,11 @@ Run TLC on `RenderPhase.cfg`, `RenderPhaseContract.cfg`,
 `RenderPhaseRefinement.cfg`, and `TraceRenderPhase.cfg`. Run
 `node tree/l0/render-phase/checks.mjs`. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. Every checked property has a mutant in
-`renderPhase.mutants.mjs`. Conformance against a React build is not run.
-The kit is not wired to this leaf. `pnpm check` is not this leaf's gate.
+`renderPhase.mutants.mjs`. The host sees a chain log in outer-to-inner
+order, a one-yield pause that leaves scheduler work, and an error
+boundary after unwind. A per-node complete is not a separate host event:
+complete means the paused walk has finished. That observation is the same
+on the pinned build and on React 19.3.1, in development and production,
+on both hosts, because it is the component log and the mock scheduler.
+Generated words use begin, complete, yield, unwind, and restart through
+length 3. After unwind, later symbols are outside this walk.

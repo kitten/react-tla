@@ -9,17 +9,37 @@ const SYNC_LANE = 0b10;
 const TRANSITION_SHIFT = 8;
 const TRANSITION_POSITIONS = 10;
 
-function laneClass(lane, ranks) {
-  if (lane === SYNC_LANE) return 'sync';
-  const position = Math.log2(lane) - TRANSITION_SHIFT;
-  if (!Number.isInteger(position) || position < 0 || position >= TRANSITION_POSITIONS) {
-    throw new Error(`Unexpected lane: ${lane}`);
+function transitionBits(events) {
+  const found = new Set();
+  for (const event of events) {
+    if (!event.event?.startsWith('host:lane')) continue;
+    for (const name of ['lane', 'pending', 'suspended', 'pinged', 'expired', 'before']) {
+      for (const bit of bits(event[name] ?? 0)) {
+        if (bit !== SYNC_LANE) found.add(bit);
+      }
+    }
   }
-  ranks.set(lane, position);
-  if (ranks.size > 2) throw new Error('The lane model has two deferred classes');
-  const ordered = [...ranks.entries()].sort((left, right) => left[0] - right[0]);
-  if (ordered.length === 1) return ordered[0][1] === 0 ? 'd1' : 'd2';
-  return ordered[0][0] === lane ? 'd1' : 'd2';
+  const ordered = [...found].filter((bit) => {
+    const position = Math.log2(bit) - TRANSITION_SHIFT;
+    return Number.isInteger(position) && position >= 0 && position < TRANSITION_POSITIONS;
+  }).sort((left, right) => left - right);
+  if (ordered.length > 2) throw new Error('The lane model has two deferred classes');
+  const classes = new Map();
+  if (ordered.length === 1) {
+    classes.set(ordered[0], Math.log2(ordered[0]) - TRANSITION_SHIFT === 0 ? 'd1' : 'd2');
+  } else if (ordered.length === 2) {
+    classes.set(ordered[0], 'd1');
+    classes.set(ordered[1], 'd2');
+  }
+  return classes;
+}
+
+function laneClass(lane, classes) {
+  if (lane === 0) return '';
+  if (lane === SYNC_LANE) return 'sync';
+  const name = classes.get(lane);
+  if (!name) throw new Error(`Unexpected lane: ${lane}`);
+  return name;
 }
 
 function bits(mask) {
@@ -34,32 +54,39 @@ function bits(mask) {
 }
 
 export function project(events) {
-  const ranks = new Map();
+  const classes = transitionBits(events);
   const steps = [];
   let seenExpired = 0;
   const suspended = new Set();
-  const classify = (lane) => laneClass(lane, ranks);
+  const wasPinged = new Set();
+  const classify = (lane) => laneClass(lane, classes);
   for (const event of events) {
     if (event.event === 'host:lane-claim') {
       const lane = classify(event.lane);
-      steps.push(lane === 'sync' ? { op: 'request-sync' } : { op: 'request-transition', lane });
+      if (lane === 'sync') steps.push({ op: 'request-sync' });
+      else if (lane) steps.push({ op: 'request-transition', lane });
       for (const bit of bits(event.expired ?? 0)) {
-        if ((seenExpired & bit) === 0) steps.push({ op: 'expire', lane: classify(bit) });
+        if ((seenExpired & bit) === 0 && classify(bit)) steps.push({ op: 'expire', lane: classify(bit) });
       }
       seenExpired |= event.expired ?? 0;
     } else if (event.event === 'host:lane-suspended') {
-      const now = bits(event.suspended).map(classify).filter((name) => name !== 'sync');
-      const pending = bits(event.pending).map(classify);
+      const now = bits(event.suspended).map(classify).filter((name) => name && name !== 'sync');
+      const pending = bits(event.pending).map(classify).filter(Boolean);
+      const pinged = new Set(bits(event.pinged).map(classify).filter(Boolean));
+      for (const lane of pinged) wasPinged.add(lane);
       for (const lane of now) {
         if (!suspended.has(lane)) steps.push({ op: 'suspend', lane });
       }
       suspended.clear();
       for (const lane of now) suspended.add(lane);
-      const open = pending.filter((name) => name !== 'sync' && !suspended.has(name));
+      const open = pending.filter((name) => name !== 'sync' && (!suspended.has(name) || wasPinged.has(name)));
       if (now.length > 0 && open.length === 0) steps.push({ op: 'blocked', stillPending: pending });
     } else if (event.event === 'host:lane-pinged') {
-      const lane = bits(event.pinged).map(classify).find((name) => name !== 'sync');
-      if (lane) steps.push({ op: 'ping', lane });
+      const lane = bits(event.pinged).map(classify).find((name) => name && name !== 'sync');
+      if (lane) {
+        wasPinged.add(lane);
+        steps.push({ op: 'ping', lane });
+      }
     } else if (event.event === 'host:lane-render') {
       const rendered = bits(event.before & ~event.pending);
       if (rendered.length === 0) continue;
@@ -67,8 +94,9 @@ export function project(events) {
       steps.push({
         op: 'choose',
         root,
-        stillPending: bits(event.pending).map(classify),
+        stillPending: bits(event.pending).map(classify).filter(Boolean),
       });
+      wasPinged.delete(root);
     }
   }
   return steps;
