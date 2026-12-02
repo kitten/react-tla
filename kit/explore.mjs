@@ -12,16 +12,28 @@ export const alphabet = [
 ];
 const deferred = new Set(['transition-a', 'transition-b', 'adjust', 'deferred-identity', 'deferred-value', 'repeat-adjust']);
 
-function* wordsOfLength(length, prefix = []) {
+function* wordsOfLength(symbols, length, prefix = []) {
   if (length === 0) {
     yield prefix;
     return;
   }
-  for (const symbol of alphabet) yield* wordsOfLength(length - 1, [...prefix, symbol]);
+  for (const symbol of symbols) yield* wordsOfLength(symbols, length - 1, [...prefix, symbol]);
 }
 
-export function* sequences(limit = bound) {
-  for (let length = 0; length <= limit; length++) yield* wordsOfLength(length);
+export function* sequences(limit = bound, symbols = alphabet) {
+  for (let length = 0; length <= limit; length++) yield* wordsOfLength(symbols, length);
+}
+
+export function shrinkSequence(sequence, keeps) {
+  let current = [...sequence];
+  for (let index = 0; index < current.length;) {
+    const shorter = current.filter((_, item) => item !== index);
+    if (keeps(shorter)) {
+      current = shorter;
+      index = 0;
+    } else index += 1;
+  }
+  return current;
 }
 
 export function stepsFor(sequence) {

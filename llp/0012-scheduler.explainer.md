@@ -180,4 +180,9 @@ Replay `fixtures.json` through `drive.mjs`. Check `Scheduler`,
 `ScheduleBoundary` with TLC. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. The exhaustive package check is bounded to two
 tasks and clock 3 so it finishes in seconds. `node tree/l0/scheduler/checks.mjs`
-runs the mock replay and those TLC configs.
+runs the mock replay and those TLC configs. The leaf does not render
+through a host, so mutation and persistence record the same log.
+Grey-box replays the pinned scheduler mock in development and production.
+Black-box replays scheduler 0.28.0. Generated words use schedule, advance,
+yield, and cancel, through length 2, and the published package must
+match the pinned mock.

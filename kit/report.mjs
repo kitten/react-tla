@@ -5,6 +5,7 @@ import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
 import { bound, explore, replay, seed, wordKey } from './explore.mjs';
+import { gradeLeaves } from './leaves.mjs';
 
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
@@ -65,6 +66,7 @@ export async function report(args, { fullDefault = false } = {}) {
         for (const fixture of fixtures) {
           checks.push(...await gradeFixture(variant, fixture, values.strict));
         }
+        checks.push(...await gradeLeaves(variant));
         if (generatedChecker) {
           const limit = values.scheduled ? 5 : bound;
           if (source === 'release' && !pinned) {

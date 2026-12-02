@@ -37,6 +37,7 @@ export function project(events) {
   const ranks = new Map();
   const steps = [];
   let seenExpired = 0;
+  const suspended = new Set();
   const classify = (lane) => laneClass(lane, ranks);
   for (const event of events) {
     if (event.event === 'host:lane-claim') {
@@ -47,12 +48,18 @@ export function project(events) {
       }
       seenExpired |= event.expired ?? 0;
     } else if (event.event === 'host:lane-suspended') {
-      const lane = bits(event.suspended).map(classify).find((name) => name !== 'sync');
-      steps.push({ op: 'suspend', lane });
-      steps.push({ op: 'blocked', stillPending: bits(event.pending).map(classify) });
+      const now = bits(event.suspended).map(classify).filter((name) => name !== 'sync');
+      const pending = bits(event.pending).map(classify);
+      for (const lane of now) {
+        if (!suspended.has(lane)) steps.push({ op: 'suspend', lane });
+      }
+      suspended.clear();
+      for (const lane of now) suspended.add(lane);
+      const open = pending.filter((name) => name !== 'sync' && !suspended.has(name));
+      if (now.length > 0 && open.length === 0) steps.push({ op: 'blocked', stillPending: pending });
     } else if (event.event === 'host:lane-pinged') {
       const lane = bits(event.pinged).map(classify).find((name) => name !== 'sync');
-      steps.push({ op: 'ping', lane });
+      if (lane) steps.push({ op: 'ping', lane });
     } else if (event.event === 'host:lane-render') {
       const rendered = bits(event.before & ~event.pending);
       if (rendered.length === 0) continue;

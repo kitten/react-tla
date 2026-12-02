@@ -3,6 +3,9 @@ import { flushEventLogger } from '2g';
 import { loadReact } from './load-react.mjs';
 import { makeHost } from './host.mjs';
 import { fixtures, makeQueueFixture } from '../tree/l0/update-queue/drive.mjs';
+import { makeLaneFixture } from '../tree/l0/lanes/drive.mjs';
+import { makeScheduleFixture } from '../tree/l0/root-schedule/drive.mjs';
+import { makeContextFixture } from '../tree/l0/context/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
 import { observe } from './observation.mjs';
 
@@ -15,7 +18,12 @@ if (!['main', 'release'].includes(source) ||
 const emit = observe(source);
 const reply = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 const raise = (error) => { throw error; };
-let host, build, mounted, queue;
+let host, build, mounted, queue, leafFixture;
+const leafMakers = {
+  lanes: makeLaneFixture,
+  'root-schedule': makeScheduleFixture,
+  context: makeContextFixture,
+};
 
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   const request = JSON.parse(line);
@@ -65,6 +73,21 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       }
       await flushEventLogger();
       reply({ op: 'explored' });
+      break;
+    }
+    case 'leaf-mount': {
+      const maker = leafMakers[request.leaf];
+      if (!build || mounted || !maker) throw new Error('Invalid leaf mount');
+      leafFixture = maker(build, host, createRoot(), emit);
+      mounted = true;
+      reply({ op: 'mounted' });
+      break;
+    }
+    case 'leaf-step': {
+      if (!leafFixture) throw new Error('Mount a leaf before stepping');
+      await leafFixture.step(request.step);
+      await flushEventLogger();
+      reply({ op: 'stepped' });
       break;
     }
     case 'flush': {

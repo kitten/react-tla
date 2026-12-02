@@ -166,5 +166,6 @@ Run TLC on `Context.cfg`, `ContextContract.cfg`, and `TraceContext.trace.cfg`
 from `tree/l0/context`. The trace configuration is accepted when
 `NeverAccepted` is violated and `WellTyped` holds. Run the fixture checker
 in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
-Conformance against a React build is not run. The kit is not wired to this
-leaf. `pnpm check` is not the leaf's gate.
+The rendered readings are host-visible. The fixtures run on the pinned
+build and on React 19.3.1, in development and production, on both hosts.
+There is no separate generator: the seven fixtures are the host traces.

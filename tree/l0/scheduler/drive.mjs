@@ -49,9 +49,9 @@ export function replay(fixture, scheduler = require('scheduler/unstable_mock')) 
     } else {
       throw new Error(`Unknown scheduler fixture step: ${step.op}`);
     }
-    if (step.expect) {
+    if (step.expect || step.collect) {
       const segment = scheduler.unstable_clearLog();
-      if (segment.join() !== step.expect.join()) {
+      if (step.expect && segment.join() !== step.expect.join()) {
         throw new Error(`${fixture.id} ${step.op}: saw ${segment.join(',')}`);
       }
       log.push(...segment);

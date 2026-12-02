@@ -7,7 +7,7 @@ import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 
-export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle }) {
+export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf }) {
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
@@ -42,7 +42,11 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
       throw new Error('Adapter handshake did not identify the requested build');
     }
     let idle;
-    if (cases) {
+    if (leaf) {
+      await exchange({ op: 'leaf-mount', leaf }, 'mounted');
+      if (leaf !== 'context') await exchange({ op: 'leaf-step', step: { op: 'drain' } }, 'stepped');
+      for (const step of fixture.steps) await exchange({ op: 'leaf-step', step }, 'stepped');
+    } else if (cases) {
       await exchange({ op: 'explore', cases }, 'explored');
     } else if (fixture) {
       await drive(exchange, fixture);

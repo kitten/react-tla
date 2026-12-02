@@ -172,5 +172,10 @@ No new ruling. B7 does not qualify INV-STARVE.
 Run TLC on `Lanes.cfg` and `LanesRefinement.cfg`. Run
 `node tree/l0/lanes/checks.mjs` for the committed traces. Run
 `pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
-property has a mutant in `lanes.mutants.mjs`. The conformance gate is
-not part of this leaf, and the React checkout is not built here.
+property has a mutant in `lanes.mutants.mjs`. Host conformance reads
+lane masks on the fiber root. That is grey-box only, on the pinned
+build, in development and production, on both hosts. A lane mask is not
+a public API, so React 19.3.1 is not checked. Generated words use the
+alphabet mark, ping, suspend, expire, and select, through length 2.
+A word the driver cannot run is not a trace. Each trace that does run
+is accepted by the lane model.

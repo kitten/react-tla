@@ -76,7 +76,7 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
   }
 
   return {
-    step({ op, position }) {
+    async step({ op, position }) {
       switch (op) {
         case 'seek':
           emit('lane-seek', { position });
@@ -106,6 +106,8 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
         case 'ping':
           resolveSuspender();
           suspender = null;
+          await Promise.resolve();
+          await Promise.resolve();
           host.drainMicrotasks();
           emit('lane-pinged', snapshot());
           break;
@@ -116,7 +118,7 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
           break;
         case 'render': {
           const before = snapshot();
-          scheduler.unstable_flushUntilNextPaint();
+          scheduler.unstable_flushAllWithoutAsserting();
           host.drainMicrotasks();
           emit('lane-render', { before: before.pending, ...snapshot() });
           break;
