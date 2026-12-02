@@ -1,11 +1,17 @@
 ---- MODULE SchedulerContract ----
 \* Public task queue. A library supplies tasks; this module does not mention a host tree.
-\* Equal expirations break by scheduling order. A callback may schedule the other id.
-EXTENDS Integers
+\* Equal expirations break by scheduling order. A callback may schedule another task.
+EXTENDS Integers, FiniteSets, TLC
 
-CONSTANT MaxNow
-ASSUME MaxNow \in Nat /\ MaxNow >= 1
-Ids == {"t1", "t2"}
+CONSTANTS MaxNow, MaxDelay, Ids
+ASSUME /\ MaxNow \in Nat /\ MaxNow >= 1
+       /\ MaxDelay \in Nat
+       /\ IsFiniteSet(Ids) /\ Ids # {}
+
+\* The standalone model has no distinguished id, and queue order depends
+\* on scheduling order rather than id. Clients that name ids do not use this.
+IdSymmetry == Permutations(Ids)
+Delays == 0..MaxDelay
 Priorities == {"immediate", "user-blocking", "normal", "low", "idle"}
 
 Timeout(priority) ==
@@ -29,29 +35,30 @@ Earlier(a, b) ==
         \/ /\ task[a].expiration = task[b].expiration
            /\ task[a].order < task[b].order
 
-Earliest == IF Earlier("t1", "t2") THEN "t1" ELSE "t2"
+Earliest(id) == Live(id) /\ ~\E other \in Ids : Earlier(other, id)
 
 Init ==
   /\ task = [id \in Ids |-> Blank]
   /\ now = 0
   /\ hostYield = FALSE
   /\ checking = FALSE
-  /\ rememberedId = "t1"
+  /\ rememberedId \in Ids
   /\ rememberedExpiration = 0
 
 Schedule(id, priority, delay) ==
   /\ task[id].place = "free"
-  /\ delay \in {0, 1}
+  /\ delay \in Delays
   /\ LET startTime == now + delay
-         peer == IF id = "t1" THEN "t2" ELSE "t1"
-         taken == task[peer].callback /\ task[peer].place # "free"
-         made(ord) == [priority |-> priority, start |-> startTime,
-                       expiration |-> startTime + Timeout(priority),
-                       place |-> IF delay = 0 THEN "ready" ELSE "delayed",
-                       callback |-> TRUE, order |-> ord]
-     IN IF taken
-        THEN task' = [task EXCEPT ![id] = made(2), ![peer].order = 1]
-        ELSE task' = [task EXCEPT ![id] = made(1)]
+         taken == {other \in Ids : task[other].callback /\ task[other].place # "free"}
+         Rank(other) == 1 + Cardinality({older \in taken : task[older].order < task[other].order})
+         made == [priority |-> priority, start |-> startTime,
+                  expiration |-> startTime + Timeout(priority),
+                  place |-> IF delay = 0 THEN "ready" ELSE "delayed",
+                  callback |-> TRUE, order |-> Cardinality(taken) + 1]
+     IN task' = [other \in Ids |->
+          IF other = id THEN made
+          ELSE IF other \in taken THEN [task[other] EXCEPT !.order = Rank(other)]
+          ELSE task[other]]
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
@@ -81,11 +88,10 @@ SetHostYield(flag) ==
 
 Start ==
   /\ \A other \in Ids : task[other].place # "running"
-  /\ \E other \in Ids : Live(other)
-  /\ LET id == Earliest
-     IN /\ Live(id)
-        /\ ~(hostYield /\ now < task[id].expiration)
-        /\ task' = [task EXCEPT ![id].place = "running"]
+  /\ \E id \in Ids :
+       /\ Earliest(id)
+       /\ ~(hostYield /\ now < task[id].expiration)
+       /\ task' = [task EXCEPT ![id].place = "running"]
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
@@ -115,7 +121,7 @@ Finish ==
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
 Next ==
-  \/ \E id \in Ids, priority \in Priorities, delay \in {0, 1} : Schedule(id, priority, delay)
+  \/ \E id \in Ids, priority \in Priorities, delay \in Delays : Schedule(id, priority, delay)
   \/ \E id \in Ids : Cancel(id)
   \/ Tick
   \/ \E flag \in BOOLEAN : SetHostYield(flag)
@@ -125,4 +131,6 @@ Next ==
   \/ Finish
 
 Behavior(step) == Init /\ [][step]_vars
+
+Spec == Init /\ [][Next]_vars
 ====

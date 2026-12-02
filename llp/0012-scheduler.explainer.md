@@ -143,6 +143,20 @@ INV-ATOMIC is Plan 4 and is prose-only here.
 `SchedulerContract.tla` is the public contract. A library imports it and
 constrains its own steps with `Behavior(step)`, or calls `Schedule`, `Start`,
 `Continue`, `Cancel`, `Tick`, `SetHostYield`, `YieldToHost`, and `Finish`.
+The contract takes `MaxNow`, `MaxDelay`, and the finite task identity set
+`Ids` as constants. Its primary cfg explores clock 3, delays 0 through 1,
+and two model-value task ids. Its alternate cfg explores three
+interchangeable tasks at clock 1 with immediate eligibility (delay 0). `SchedulerContractAt1` still
+checks the clock invariant at 1.
+
+The standalone configurations permute task ids. The initial remembered id
+is unconstrained within that set, and equal expirations break by scheduling
+order, never by id. Scheduling compacts the live order ranks before
+appending a task, so repeated reuse does not create an unbounded counter.
+The library and package-refinement instances supply their own bounds and
+name the two ids for their respective fixture and slot mappings. They do
+not use the permutation.
+
 Timeouts are an order-preserving scale: immediate 0, user-blocking 1, normal
 3, low 4, idle 9. Normal's 3 matches the boundary's normal timeout, and
 immediate's 0 is already expired at the start time. The contract has no sync
@@ -153,10 +167,9 @@ Three tasks at this clock passed four million states in a minute and was
 still growing, so the checked bound is two. Decided Q36: that bound,
 with the abstract timeouts. The fixture replay uses the mock's real
 timeouts.
-CONSTANT MaxNow bounds the clock. The checked value is 3.
-SchedulerContractAt1 checks the same clock rule at 1. Delay is 0 or 1.
-Ready tasks are ordered by expiration, then id. Delayed tasks sit aside
-until a tick while no callback is in progress. Cancel nulls the callback;
+The package clock is bounded at 3, and delay is 0 or 1.
+Ready tasks are ordered by expiration, then scheduling order. Delayed tasks sit
+aside until a tick while no callback is in progress. Cancel nulls the callback;
 a later reap drops a nulled ready task. The sync-pending flag is only
 the boundary gate.
 
@@ -196,6 +209,4 @@ turn when a task continues; `Scheduler.js:220` on the pin does. The
 leaf's conformance is the mock, so that difference is not a host failure.
 Generated words use schedule, advance, yield, and cancel, through length
 4. A cancel before any schedule is invalid and is counted, not run. The
-published package must match the pinned mock. Q48 is decided: the clock
-bound is CONSTANT MaxNow, checked at 3, and SchedulerContractAt1 checks
-the same clock rule at 1. The two task ids stay t1 and t2.
+published package must match the pinned mock.

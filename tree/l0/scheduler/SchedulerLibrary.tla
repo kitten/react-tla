@@ -1,33 +1,40 @@
 ---- MODULE SchedulerLibrary ----
 \* A client schedules two tasks and cancels one. The contract picks the earlier expiration.
-EXTENDS SchedulerContract
-VARIABLE stage
+EXTENDS Naturals
 
-LibInit == Init /\ stage = 0
+CONSTANTS MaxNow, MaxDelay, FirstId, SecondId
+ASSUME FirstId # SecondId
+
+VARIABLES task, now, hostYield, checking, rememberedId, rememberedExpiration, stage
+
+C == INSTANCE SchedulerContract WITH
+  MaxNow <- MaxNow, MaxDelay <- MaxDelay, Ids <- {FirstId, SecondId}
+
+LibInit == C!Init /\ rememberedId = FirstId /\ stage = 0
 
 LibNext ==
   \/ /\ stage = 0
-     /\ Schedule("t2", "user-blocking", 0)
+     /\ C!Schedule(SecondId, "user-blocking", 0)
      /\ stage' = 1
   \/ /\ stage = 1
-     /\ Schedule("t1", "normal", 0)
+     /\ C!Schedule(FirstId, "normal", 0)
      /\ stage' = 2
   \/ /\ stage = 2
-     /\ Start
+     /\ C!Start
      /\ stage' = 3
   \/ /\ stage = 3
-     /\ Finish
+     /\ C!Finish
      /\ stage' = 4
   \/ /\ stage = 4
-     /\ Cancel("t1")
+     /\ C!Cancel(FirstId)
      /\ stage' = 5
   \/ /\ stage = 5
      /\ UNCHANGED <<task, now, hostYield, checking, rememberedId, rememberedExpiration, stage>>
 
 (* @ref LLP 0012#b1 @source DERIVED *)
-AssumesEarliestExpiration == stage # 3 \/ task["t2"].place = "running"
+AssumesEarliestExpiration == stage # 3 \/ task[SecondId].place = "running"
 
 (* @ref LLP 0012#b5 @source DERIVED *)
-AssumesCancel == stage < 5 \/ ~task["t1"].callback
+AssumesCancel == stage < 5 \/ ~task[FirstId].callback
 
 ====
