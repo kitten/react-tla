@@ -78,5 +78,28 @@ mutated React builds from the pin on demand for the kit's self-test.
 host modes. Each later slice commits reproducible reports per graded build.
 The default strict gate runs every build and host mode, rejects unused
 exceptions and checks the live result against the committed reports.
-Runtime measurements go to stdout. Only the per-change strict replay
-can write the committed reports.
+The four mode and host pairs run at the same time, each in its own
+worker with its own trace checker. Inside one configuration the
+batches are split across four more workers, on the same batch
+boundaries: each batch is still a fresh adapter, and a case seeks to
+its own counter position, so the split does not change a publication. The generator's words and
+positions are unchanged. A release configuration is compared with the
+pinned main run of the same mode and host.
+
+Do not sit idle on a long script. A full strict gate, or any command
+expected to take more than about two minutes, runs in the background
+with its output in a file. Keep working and read that file every few
+minutes. Between full gates, the fast check is `--per-change`, the
+per-change run from plan.md section 6: the changed leaves and their
+parents' fixtures, a few minutes at most.
+The full strict gate still runs in the background after the changes
+and before the result is reported. When a gate, a generator, a build,
+or a self-test gets slow, profile it and speed it up before waiting on
+it again: reuse a process, cache a React build, run configurations and
+workers together, or batch. A speed-up has to preserve the results.
+Do not lower a bound, an alphabet, or the transition positions, and do
+not drop a configuration. Equivalent replays may be deduplicated only
+when that is shown to be sound.
+
+Runtime measurements go to stdout. Only the full strict replay can
+write the committed reports. `--per-change` does not.

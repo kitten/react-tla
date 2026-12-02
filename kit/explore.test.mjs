@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
-import { alphabet, bound, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
+import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
+import { alphabet, bound, explore, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
 
 test('enumerates each word through the configured bound exactly once', () => {
   const words = [...sequences()];
@@ -63,6 +64,23 @@ test('urgent-only words do not depend on the transition counter', async () => {
     const runs = await Array.fromAsync(replay(build, Array.from({ length: 10 }, (_, position) => ({ sequence, position }))));
     for (const run of runs) expect(publications(run)).toEqual(publications(runs[0]));
   }
+});
+
+test('parallel batches publish the same values as a serial replay', async () => {
+  const inputs = [];
+  for (const word of sequences(2)) for (const item of positionsFor(word)) inputs.push(item);
+  const serial = await Array.fromAsync(replay(build, inputs, 1));
+  const parallel = await Array.fromAsync(replay(build, inputs, 4));
+  expect(parallel.map(publications)).toEqual(serial.map(publications));
+});
+
+test('sharded generation matches one checker', async () => {
+  const sharded = await explore(build, undefined, 2);
+  const serial = await explore(build, makeTraceChecker({ seed: 0 }), 2);
+  expect(sharded.evidence.runs).toBeGreaterThan(1536);
+  expect(sharded.publications).toEqual(serial.publications);
+  expect(sharded.evidence.observedCalculations).toBe(serial.evidence.observedCalculations);
+  expect(sharded.evidence.mismatches).toBe(serial.evidence.mismatches);
 });
 
 test('report writes require the per-change strict gate', async () => {

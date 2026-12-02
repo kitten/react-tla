@@ -7,7 +7,7 @@ import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 
-export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases }) {
+export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases, timeout: timeoutMs }) {
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
@@ -21,7 +21,7 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   const timeout = setTimeout(() => {
     timedOut = true;
     child.kill('SIGKILL');
-  }, leafCases ? Math.max(15000, leafCases.length * 250) : 15000);
+  }, timeoutMs ?? (leafCases ? Math.max(15000, leafCases.length * 250) : 15000));
   let stderr = '';
   child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
   child.stdin.on('error', () => {});
@@ -86,7 +86,8 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   } catch (error) {
     child.kill();
     await Promise.allSettled([exit, captured]);
-    throw new Error([timedOut ? 'Adapter batch timed out after 15 seconds' : error.message, stderr.trim()].filter(Boolean).join('\n'), { cause: error });
+    const limit = timeoutMs ?? (leafCases ? Math.max(15000, leafCases.length * 250) : 15000);
+    throw new Error([timedOut ? `Adapter batch timed out after ${limit} milliseconds` : error.message, stderr.trim()].filter(Boolean).join('\n'), { cause: error });
   } finally {
     clearTimeout(timeout);
     output.close();

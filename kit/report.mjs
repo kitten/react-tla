@@ -1,3 +1,5 @@
+import { appendFileSync } from 'node:fs';
+import { Worker } from 'node:worker_threads';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { release } from '../harness/load-react.mjs';
@@ -10,6 +12,77 @@ import { gradeLeaves } from './leaves.mjs';
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
+async function pool(items, width, task) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await task(items[index]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(width, items.length) }, () => worker()));
+  return results;
+}
+
+export async function gradePair({ mode, hostMode, sources, strict, generate, scheduled }) {
+  let pinned;
+  const bySource = [];
+  for (const source of sources) {
+    const variant = { source, mode, hostMode };
+    const produced = [];
+    const check = {
+      id: `empty-root/${source}/${mode}/${hostMode}`,
+      sourceTag: 'DERIVED', level: 'MUST', ...variant,
+    };
+    try {
+      const { version } = await run(variant);
+      produced.push({ ...check, version, status: 'PASS' });
+    } catch (error) {
+      produced.push({ ...check, status: 'FAIL', finding: error.message });
+    }
+    for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict));
+    produced.push(...await gradeLeaves(variant));
+    if (generate) {
+      const limit = scheduled ? 5 : bound;
+      if (source === 'release' && !pinned) {
+        pinned = (await explore({ ...variant, source: 'main' }, undefined, limit)).publications;
+      }
+      const { publications, evidence } = await explore(variant, undefined, limit, pinned);
+      if (source === 'main') pinned = publications;
+      const line = `queue ${source} ${mode} ${hostMode} runs=${evidence.runs} words=${evidence.words} mismatches=${evidence.mismatches} different=${evidence.differential?.different ?? 0} ms=${evidence.wallMs}`;
+      console.error(line);
+      if (process.env.RTLA_PROGRESS) appendFileSync(process.env.RTLA_PROGRESS, `${line}\n`);
+      produced.push({
+        id: `update-queue/generated/${source}/${mode}/${hostMode}`,
+        sourceTag: 'DERIVED', level: 'MUST', ...variant, ...evidence,
+        status: evidence.mismatches === 0 ? 'PASS' : 'FAIL',
+      });
+    }
+    bySource.push(produced);
+  }
+  return bySource;
+}
+
+function gradePairInWorker(data) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./pair-worker.mjs', import.meta.url), { workerData: data, execArgv: [] });
+    let settled = false;
+    worker.once('message', (result) => {
+      settled = true;
+      resolve(result);
+    });
+    worker.once('error', (error) => {
+      settled = true;
+      reject(error);
+    });
+    worker.once('exit', (code) => {
+      if (!settled && code !== 0) reject(new Error(`Pair worker exited with status ${code}`));
+    });
+  });
+}
+
 export async function report(args, { fullDefault = false } = {}) {
   const { values } = parseArgs({
     args,
@@ -20,6 +93,7 @@ export async function report(args, { fullDefault = false } = {}) {
       strict: { type: 'boolean' },
       'write-reports': { type: 'boolean' },
       scheduled: { type: 'boolean' },
+      'per-change': { type: 'boolean' },
     },
   });
   const sources = values.source === 'both' ? ['main', 'release'] : [values.source];
@@ -30,7 +104,7 @@ export async function report(args, { fullDefault = false } = {}) {
       hosts.some((host) => !['mutation', 'persistence'].includes(host))) {
     throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
   }
-  if (values['write-reports'] && (!values.strict || values.scheduled)) {
+  if (values['write-reports'] && (!values.strict || values.scheduled || values['per-change'])) {
     throw new Error('--write-reports requires the per-change --strict matrix');
   }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
@@ -44,49 +118,26 @@ export async function report(args, { fullDefault = false } = {}) {
     grading: values.strict ? 'strict' : 'standard',
     checks: [],
   })));
-  const variants = [];
-  const generatedChecker = values.strict ? makeTraceChecker({ seed }) : undefined;
-  for (const mode of modes) {
-    for (const hostMode of hosts) {
-      let pinned;
-      for (const source of sources) {
-        const variant = { source, mode, hostMode };
-        variants.push(variant);
-        const { checks } = reports.find(({ build }) => build.source === source && build.mode === mode);
-        const check = {
-          id: `empty-root/${source}/${mode}/${hostMode}`,
-          sourceTag: 'DERIVED', level: 'MUST', ...variant,
-        };
-        try {
-          const { version } = await run(variant);
-          checks.push({ ...check, version, status: 'PASS' });
-        } catch (error) {
-          checks.push({ ...check, status: 'FAIL', finding: error.message });
-        }
-        for (const fixture of fixtures) {
-          checks.push(...await gradeFixture(variant, fixture, values.strict));
-        }
-        checks.push(...await gradeLeaves(variant));
-        if (generatedChecker) {
-          const limit = values.scheduled ? 5 : bound;
-          if (source === 'release' && !pinned) {
-            pinned = (await explore({ ...variant, source: 'main' }, generatedChecker, limit)).publications;
-          }
-          const { publications, evidence } = await explore(variant, generatedChecker, limit, pinned);
-          if (source === 'main') pinned = publications;
-          checks.push({
-            id: `update-queue/generated/${source}/${mode}/${hostMode}`,
-            sourceTag: 'DERIVED', level: 'MUST', ...variant, ...evidence,
-            status: evidence.mismatches === 0 ? 'PASS' : 'FAIL',
-          });
-        }
-      }
-    }
-  }
+  const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
+  const variants = pairs.flatMap(({ mode, hostMode }) => sources.map((source) => ({ source, mode, hostMode })));
+  const graded = await pool(pairs, Math.min(4, pairs.length), (pair) => gradePairInWorker({
+    ...pair,
+    sources,
+    strict: values.strict,
+    generate: values.strict && !values['per-change'],
+    scheduled: values.scheduled,
+  }));
+  graded.forEach((bySource, index) => {
+    const { mode } = pairs[index];
+    sources.forEach((source, sourceIndex) => {
+      reports.find(({ build }) => build.source === source && build.mode === mode)
+        .checks.push(...bySource[sourceIndex]);
+    });
+  });
   const checks = reports.flatMap(({ checks }) => checks);
   const generatedFailures = checks.filter((check) => check.id.startsWith('update-queue/generated/') &&
     check.status === 'FAIL');
-  if (generatedFailures.length) await replayFailures(generatedFailures, generatedChecker);
+  if (generatedFailures.length) await replayFailures(generatedFailures, makeTraceChecker({ seed }));
   return { reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'] };
 }
 

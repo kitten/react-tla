@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { Worker } from 'node:worker_threads';
 import { transitionPositions } from '../harness/transition-counter.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import { run } from './run.mjs';
@@ -94,22 +95,68 @@ function* batches(inputs, size) {
   if (batch.length) yield batch;
 }
 
-export async function* replay(variant, inputs) {
-  for (const batch of batches(inputs, 1536)) {
-    const { trace } = await run({ ...variant, cases: batch.map(({ sequence, position }) =>
-      ({ steps: stepsFor(sequence), position })) });
-    const cases = [];
-    for (const event of trace) {
-      if (event.event === 'host:queue-case') {
-        if (event.index !== cases.length) throw new Error('Generated case markers out of order');
-        cases.push([]);
-      } else {
-        cases.at(-1).push(event);
-      }
+function splitQueueTrace(trace, batch) {
+  const cases = [];
+  for (const event of trace) {
+    if (event.event === 'host:queue-case') {
+      if (event.index !== cases.length) throw new Error('Generated case markers out of order');
+      cases.push([]);
+    } else {
+      cases.at(-1).push(event);
     }
-    if (cases.length !== batch.length) throw new Error('Generated case count does not match replay');
-    for (const [index, events] of cases.entries()) yield { ...batch[index], events };
   }
+  if (cases.length !== batch.length) throw new Error('Generated case count does not match replay');
+  return cases.map((events, index) => ({ ...batch[index], events }));
+}
+
+export async function* replay(variant, inputs, width = 4) {
+  const all = Array.isArray(inputs) ? inputs : [...inputs];
+  const groups = [...batches(all, 1536)];
+  const done = new Array(groups.length);
+  const waiters = [];
+  const signal = () => {
+    for (const resolve of waiters.splice(0)) resolve();
+  };
+  let cursor = 0;
+  let finished = 0;
+  let failure;
+  async function worker() {
+    while (cursor < groups.length && !failure) {
+      if (cursor - finished >= width * 4) {
+        await new Promise((resolve) => { waiters.push(resolve); });
+        continue;
+      }
+      const index = cursor;
+      cursor += 1;
+      const batch = groups[index];
+      const { trace } = await run({
+        ...variant,
+        cases: batch.map(({ sequence, position }) => ({ steps: stepsFor(sequence), position })),
+        timeout: 120_000,
+      });
+      done[index] = splitQueueTrace(trace, batch);
+      signal();
+    }
+  }
+  const workers = Array.from({ length: Math.min(width, groups.length) }, () => worker().catch((error) => {
+    failure = error;
+    signal();
+  }));
+  for (let index = 0; index < groups.length; index += 1) {
+    while (!done[index]) {
+      if (failure) throw failure;
+      await new Promise((resolve) => {
+        waiters.push(resolve);
+        if (done[index] || failure) resolve();
+      });
+    }
+    yield* done[index];
+    done[index] = undefined;
+    finished = index + 1;
+    signal();
+  }
+  await Promise.all(workers);
+  if (failure) throw failure;
 }
 
 export function wordKey({ sequence, position }) {
@@ -131,23 +178,74 @@ function minimize({ sequence, position }, failures) {
   return current;
 }
 
-export async function explore(variant, checker = makeTraceChecker({ seed }), limit = bound, baseline) {
+export async function exploreShard({ variant, inputs, checkSeed }) {
+  const checker = makeTraceChecker({ seed: checkSeed });
+  const cases = [];
+  for await (const { sequence, position, events } of replay(variant, inputs, 1)) {
+    const result = await checker(events, variant);
+    cases.push({
+      sequence, position, accepted: result.accepted, publications: result.publications,
+      observedCalculations: result.observedCalculations ?? 0, finding: result.finding,
+    });
+  }
+  return cases;
+}
+
+function shardInWorker(data) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./explore-shard.mjs', import.meta.url), { workerData: data, execArgv: [] });
+    let settled = false;
+    worker.once('message', (result) => {
+      settled = true;
+      resolve(result);
+    });
+    worker.once('error', (error) => {
+      settled = true;
+      reject(error);
+    });
+    worker.once('exit', (code) => {
+      if (!settled && code !== 0) reject(new Error(`Explore shard exited with status ${code}`));
+    });
+  });
+}
+
+export async function explore(variant, checker, limit = bound, baseline) {
   const started = performance.now();
   let words = 0;
-  let runs = 0;
-  function* inputs() {
-    for (const word of sequences(limit)) {
-      words++;
-      yield* positionsFor(word);
+  const all = [];
+  for (const word of sequences(limit)) {
+    words++;
+    for (const input of positionsFor(word)) all.push(input);
+  }
+  const groups = [...batches(all, 1536)];
+  const shardCount = Math.min(4, Math.max(1, groups.length));
+  const size = Math.ceil(groups.length / shardCount);
+  const slices = [];
+  for (let index = 0; index < shardCount; index += 1) {
+    const slice = groups.slice(index * size, (index + 1) * size).flat();
+    if (slice.length) slices.push(slice);
+  }
+  let cases;
+  if (checker) {
+    cases = [];
+    for await (const { sequence, position, events } of replay(variant, all)) {
+      const result = await checker(events, variant);
+      cases.push({
+        sequence, position, accepted: result.accepted, publications: result.publications,
+        observedCalculations: result.observedCalculations ?? 0, finding: result.finding,
+      });
     }
+  } else {
+    cases = (await Promise.all(slices.map((inputs) => shardInWorker({ variant, inputs, checkSeed: seed })))).flat();
   }
   const failures = new Map();
   const publications = [];
   const outcomes = new Map();
   let different = 0;
   let observedCalculations = 0;
-  for await (const { sequence, position, events } of replay(variant, inputs())) {
-    const result = await checker(events, variant);
+  let runs = 0;
+  for (const result of cases) {
+    const { sequence, position } = result;
     observedCalculations += result.observedCalculations ?? 0;
     const observed = JSON.stringify(result.publications);
     if (!baseline) {
