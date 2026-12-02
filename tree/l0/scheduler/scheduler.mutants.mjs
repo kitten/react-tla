@@ -95,6 +95,14 @@ export default [
     property: 'AssumesCancel',
   },
   {
+    name: 'let the clock pass MaxNow',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractAt1.tla',
+    find: 'now < MaxNow',
+    replace: 'now <= MaxNow',
+    property: 'ClockBound',
+  },
+  {
     name: 'break equal expirations by slot name',
     file: 'scheduler.ts',
     find: 'return a.order < b.order;',

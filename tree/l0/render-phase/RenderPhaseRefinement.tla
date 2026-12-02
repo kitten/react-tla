@@ -3,7 +3,10 @@
 \* Lane selection and the task heap stay outside this module.
 EXTENDS RenderPhase
 
+CONSTANT MaxSize
+
 C == INSTANCE RenderPhaseContract WITH
+  MaxSize <- MaxSize,
   span <- span,
   renderClass <- renderClass,
   yieldFlag <- yieldFlag,

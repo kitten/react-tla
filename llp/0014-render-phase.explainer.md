@@ -163,11 +163,13 @@ of this leaf.
 
 ## Model
 
-`RenderPhaseContract` is the assumption a library imports. The chain
-length is 1, 2, or 3. `Begin` moves one node toward
-the leaf. `Complete` records every node in that chain. `Yield` pauses a
-deferred walk when the flag is set. `Resume` continues it. `Unwind` and
-`Restart` drop the open nodes and do not record that attempt.
+`RenderPhaseContract` is the assumption a library imports. Chain length
+is `1..MaxSize`. `MaxSize` is a CONSTANT, assumed in `Nat` and at least 1.
+The checked value is `MaxSize = 3`, so the chain length is 1, 2, or 3.
+`Begin` moves one node toward the leaf. `Complete` records every node in
+that chain. `Yield` pauses a deferred walk when the flag is set. `Resume`
+continues it. `Unwind` and `Restart` drop the open nodes and do not record
+that attempt.
 
 `renderPhase.ts` is the same walk, compiled to `RenderPhase.tla`. Two
 attempts. A third attempt is only a bound. The tree is a chain, so a

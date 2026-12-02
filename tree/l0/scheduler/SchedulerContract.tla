@@ -3,7 +3,8 @@
 \* Equal expirations break by scheduling order. A callback may schedule the other id.
 EXTENDS Integers
 
-MaxNow == 3
+CONSTANT MaxNow
+ASSUME MaxNow \in Nat /\ MaxNow >= 1
 Ids == {"t1", "t2"}
 Priorities == {"immediate", "user-blocking", "normal", "low", "idle"}
 

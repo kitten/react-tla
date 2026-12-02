@@ -114,5 +114,7 @@ Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not
 | Q43 | A. One dependency in {0, 1, 2}, equality by identity. A missing deps list is a different input shape. | LLP 0016 B2. |
 | Q44 | A. Effect kinds stay layout and passive. Insertion belongs with mutation-before-layout in Plan 4. | LLP 0016 B5. |
 | Q45 | A. The effects leaf closes the passive list before the next update. An open passive flush belongs to commit-phase scheduling. | LLP 0016 and LLP 0015. |
+| Q47 | Phil Pluckthun, 2026-12-02. Withdrawn. Gesture behaviour is a regular testable property, modelled forwards from the pin, and it stays in RootScheduleContract. The over-wide rule that every microtask flushes sync work only is replaced by what the pin does. | LLP 0013. R-031 stays the observation. R-032 named the over-wide rule. |
+| Q48 | Phil Pluckthun, 2026-12-02. A. Every public contract takes its bounds as CONSTANTS, and the checked values go in the `.cfg`. This covers every `*Contract.tla`, including `UpdateQueueContract`. A library model instantiates a contract at its own bounds. The checked values stay the values already checked. No bound, alphabet, position, or configuration shrinks. | Every `*Contract.tla`, its `.cfg`, and each refinement or trace module that instantiates it. |
 
-New questions start at Q46.
+New questions start at Q49.

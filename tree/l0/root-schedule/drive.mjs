@@ -1,4 +1,8 @@
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadReact } from '../../../harness/load-react.mjs';
+import { makeGestureHost } from './gesture-host.mjs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
 
@@ -74,6 +78,7 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
           scheduler.unstable_clearLog();
           break;
         case 'update':
+          if (lane === 'gesture') throw new Error('Gesture fixtures run on the gesture host');
           if (lane === 'sync') withPriority(constants.DiscreteEventPriority, () => setters[root](root));
           else if (lane === 'blocking') withPriority(constants.ContinuousEventPriority, () => setters[root]('blocking'));
           else react.startTransition(() => setters[root](root));
@@ -102,4 +107,149 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
       }
     },
   };
+}
+
+export async function gestureTrace(mode, hostMode, fixture) {
+  if (process.env.NODE_ENV !== mode) {
+    throw new Error(`NODE_ENV (${process.env.NODE_ENV}) must match mode (${mode})`);
+  }
+  let host = null;
+  const containers = { r2: { children: [] } };
+  const build = loadReact('main', mode, (react, constants) => {
+    host = makeGestureHost(react, constants, () => {}, hostMode);
+    if (typeof host.config.startViewTransition === 'function') {
+      throw new Error('gesture host must not define startViewTransition');
+    }
+    if (host.config.shouldAttemptEagerTransition()) {
+      throw new Error('gesture host leaves the eager transition off');
+    }
+    containers.r1 = host.container;
+    return host.config;
+  });
+  const { react, reconciler, constants, scheduler } = build;
+  if (typeof react.unstable_startGestureTransition !== 'function') {
+    throw new Error('Release 19.3.1 has no gesture entry');
+  }
+  const trace = [];
+  const setters = {};
+  let mark = 0;
+  const view = (op, root) => {
+    const pending = scheduler.unstable_hasPendingWork();
+    const log = scheduler.unstable_clearLog();
+    const calls = host.calls.slice(mark);
+    mark = host.calls.length;
+    trace.push({
+      event: 'host:schedule-view',
+      op,
+      root,
+      pending: pending ? 1 : 0,
+      log: log.join('|'),
+      gesture: calls.includes('startGestureTransition') ? 1 : 0,
+      seq: trace.length,
+    });
+  };
+  function GestureScreen() {
+    const [text, setOptimistic] = react.useOptimistic('mounted');
+    setters.r1 = setOptimistic;
+    scheduler.log(`r1:${text}`);
+    return react.createElement('schedule-value', { id: 'r1', text });
+  }
+  function OtherScreen() {
+    const [text, setText] = react.useState('mounted');
+    setters.r2 = setText;
+    scheduler.log(`r2:${text}`);
+    return react.createElement('schedule-value', { id: 'r2', text });
+  }
+  const report = () => {};
+  const roots = {
+    r1: reconciler.createContainer(
+      containers.r1, constants.ConcurrentRoot, null, false, null, '',
+      report, report, report, report, null,
+    ),
+    r2: reconciler.createContainer(
+      containers.r2, constants.ConcurrentRoot, null, false, null, '',
+      report, report, report, report, null,
+    ),
+  };
+  reconciler.updateContainer(react.createElement(GestureScreen), roots.r1, null, null);
+  reconciler.updateContainer(react.createElement(OtherScreen), roots.r2, null, null);
+  host.drainMicrotasks();
+  scheduler.unstable_flushAllWithoutAsserting();
+  host.drainMicrotasks();
+  scheduler.unstable_clearLog();
+  mark = host.calls.length;
+
+  const withPriority = (priority, run) => {
+    const previous = host.config.getCurrentUpdatePriority();
+    host.config.setCurrentUpdatePriority(priority);
+    try {
+      run();
+    } finally {
+      host.config.setCurrentUpdatePriority(previous);
+    }
+  };
+
+  for (const step of fixture.steps) {
+    const root = step.root ?? 'r1';
+    if (step.op === 'update' && step.lane === 'gesture') {
+      react.unstable_startGestureTransition({ name: 'timeline' }, () => {
+        setters.r1('gesture');
+      });
+    } else if (step.op === 'update' && step.lane === 'sync') {
+      withPriority(constants.DiscreteEventPriority, () => setters[root]('discrete'));
+    } else if (step.op === 'update') {
+      react.startTransition(() => setters[root]('transition'));
+    } else if (step.op === 'microtask') {
+      host.drainMicrotasks();
+      view(step.op, root);
+    } else {
+      throw new Error(`Unknown gesture fixture step: ${step.op}`);
+    }
+  }
+  return trace;
+}
+
+export function observeGesture(mode, hostMode, fixture) {
+  if (process.env.NODE_ENV === mode && process.env.RTLA_GESTURE_IN_PROCESS === '1') {
+    return gestureTrace(mode, hostMode, fixture);
+  }
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [
+      fileURLToPath(import.meta.url), 'gesture', mode, hostMode, fixture.id,
+    ], {
+      env: { ...process.env, NODE_ENV: mode, RTLA_GESTURE_IN_PROCESS: '1' },
+    });
+    let out = '';
+    let err = '';
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+    }, 15000);
+    child.stdout.setEncoding('utf8').on('data', (chunk) => { out += chunk; });
+    child.stderr.setEncoding('utf8').on('data', (chunk) => { err += chunk; });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code !== 0) {
+        reject(new Error(err.trim() || out.trim() || `gesture fixture exited ${code}`));
+        return;
+      }
+      try {
+        resolve(JSON.parse(out));
+      } catch (error) {
+        reject(new Error(`gesture fixture returned ${error.message}`));
+      }
+    });
+  });
+}
+
+const gestureMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (gestureMain && process.argv[2] === 'gesture') {
+  const mode = process.argv[3];
+  const hostMode = process.argv[4];
+  const fixture = fixtures.find((item) => item.id === process.argv[5]);
+  if ((mode !== 'development' && mode !== 'production') ||
+      (hostMode !== 'mutation' && hostMode !== 'persistence') || !fixture?.gesture) {
+    throw new Error('Usage: NODE_ENV=<mode> node drive.mjs gesture <development|production> <mutation|persistence> <fixture>');
+  }
+  const trace = await gestureTrace(mode, hostMode, fixture);
+  process.stdout.write(`${JSON.stringify(trace)}\n`);
 }

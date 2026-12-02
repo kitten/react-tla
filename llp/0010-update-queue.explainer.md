@@ -252,8 +252,11 @@ corresponding model assignment intentionally. The generated kill of
 `forget an adjustment carried by an earlier eager result` depends on this
 model-side check.
 
-`UpdateQueueContract.tla` takes an initial value and pure `Apply(value,
-request)` operator. Library models supply requests with increasing integer
+`UpdateQueueContract.tla` takes an initial value, a pure `Apply(value,
+request)` operator, and `CONSTANT MaxCalls`. `MaxCalls` is a natural
+number of at least 1. The checked value is `MaxCalls = 5`, which covers the five-append fixture.
+The hook model's own call parameter stays 4. A setter id above `MaxCalls`
+is not a `Submit`. Library models supply requests with increasing integer
 IDs, call `Submit(request, requestClass, prepared)` for a state setter, and
 compose `Publish(includedClasses, boundary, adjustments)` with their
 observation of a new value. Record calculations with `Calculate`,

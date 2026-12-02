@@ -22,6 +22,7 @@ const configs = [
   ['Scheduler.tla', 'Scheduler.cfg'],
   ['SchedulerRefinement.tla', 'SchedulerRefinement.cfg'],
   ['SchedulerContractRefinement.tla', 'SchedulerContractRefinement.cfg'],
+  ['SchedulerContractAt1.tla', 'SchedulerContractAt1.cfg'],
   ['TraceScheduler.tla', 'TraceScheduler.cfg'],
   ['SchedulerLibrary.tla', 'SchedulerLibrary.cfg'],
   ['ScheduleBoundary.tla', 'ScheduleBoundary.cfg'],

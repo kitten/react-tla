@@ -23,8 +23,8 @@ export default [
   {
     name: 'flush a gesture lane as though it were sync',
     file: 'rootSchedule.ts',
-    find: 'lane1 === "concurrent" || lane1 === "gesture"',
-    replace: 'lane1 === "concurrent"',
+    find: 'lane1 === "both" || lane1 === "concurrent" || lane1 === "gesture"',
+    replace: 'lane1 === "both" || lane1 === "concurrent"',
     module: 'RootScheduleRefinement.tla',
     property: 'RefinesScheduleContract',
   },
@@ -46,16 +46,16 @@ export default [
     name: 'drop the root from the schedule when it is updated',
     file: 'rootSchedule.ts',
     module: 'RootScheduleRefinement.tla',
-    find: 'lane1 = lane;\n    scheduled1 = true;',
-    replace: 'lane1 = lane;\n    scheduled1 = false;',
+    find: 'lane1 = nextLane(lane1, lane);\n    scheduled1 = true;',
+    replace: 'lane1 = nextLane(lane1, lane);\n    scheduled1 = false;',
     property: 'RefinesScheduleContract',
   },
   {
     name: 'forget that a sync flush happened',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'scheduled1 = false;\n      flushed1 = true;',
-    replace: 'scheduled1 = false;\n      flushed1 = false;',
+    find: 'lane1 = "none";\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;\n      flushed1 = true;',
+    replace: 'lane1 = "none";\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;\n      flushed1 = false;',
     property: 'ScheduleTraceAccepted',
   },
   {
@@ -64,5 +64,14 @@ export default [
     find: '{"update", "microtask", "begin", "finish", "reset", "expect"}',
     replace: '{"update", "begin", "finish", "reset", "expect"}',
     property: 'WellTyped',
+  },
+  {
+    // R-032 named the over-wide rule this replaces. The discrete microtask
+    // renders the gesture and must not leave the task.
+    name: 'leave the gesture task after the other root goes discrete',
+    file: 'rootSchedule.ts',
+    find: 'gestureRendered1 = true;\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;',
+    replace: 'gestureRendered1 = true;\n      node1 = node1;\n      count1 = count1;\n      scheduled1 = true;',
+    property: 'GestureDiscreteClearsTask',
   },
 ];

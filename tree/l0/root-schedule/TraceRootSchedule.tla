@@ -1,7 +1,8 @@
 ---- MODULE TraceRootSchedule ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea:
 \* ReactFiberRootScheduler.js:304, 412, 483.
-\* Four schedule fixtures. A fresh root starts each one.
+\* Schedule fixtures. A fresh root starts each one. Gesture and a
+\* sync-plus-transition pair are included.
 EXTENDS RootSchedule
 VARIABLES cursor, ok
 
@@ -29,7 +30,22 @@ Steps == <<
   S("expect", "r1", "none", "same", "continued"),
   S("begin", "r1", "none", "fresh", "rescheduled"),
   S("finish", "r1", "concurrent", "fresh", "rescheduled"),
-  S("expect", "r1", "none", "fresh", "rescheduled")
+  S("expect", "r1", "none", "fresh", "rescheduled"),
+  S("reset", "r1", "none", "same", "gesture-task"),
+  S("update", "r1", "gesture", "same", "gesture-task"),
+  S("microtask", "r1", "none", "same", "gesture-task"),
+  S("expect", "r1", "none", "same", "gesture-task"),
+  S("reset", "r1", "none", "same", "gesture-discrete"),
+  S("update", "r1", "gesture", "same", "gesture-discrete"),
+  S("microtask", "r1", "none", "same", "gesture-discrete"),
+  S("update", "r2", "sync", "same", "gesture-discrete"),
+  S("microtask", "r2", "none", "same", "gesture-discrete"),
+  S("expect", "r1", "none", "same", "gesture-discrete"),
+  S("reset", "r1", "none", "same", "paired"),
+  S("update", "r1", "sync", "same", "paired"),
+  S("update", "r1", "concurrent", "same", "paired"),
+  S("microtask", "r1", "none", "same", "paired"),
+  S("expect", "r1", "none", "same", "paired")
 >>
 
 StepCount == Len(Steps)
@@ -51,9 +67,20 @@ Expect(kind) ==
               continued /\ continuedRoot = "r1" /\ node1 = seen /\ seen # 0 /\ callback = "none"
          [] kind = "rescheduled" ->
               ~continued /\ node1 # seen /\ count1 = 1 /\ callback = "none"
+         [] kind = "gesture-task" ->
+              microtasks = 0 /\ scheduled1 /\ ~flushed1 /\ lane1 = "gesture" /\
+              count1 = 1 /\ node1 # 0 /\ ~gestureRendered1 /\ ~scheduled2
+         [] kind = "gesture-discrete" ->
+              microtasks = 0 /\ gestureRendered1 /\ ~scheduled1 /\ flushed1 /\
+              node1 = 0 /\ count1 = 0 /\ lane1 = "gesture" /\
+              flushed2 /\ ~scheduled2 /\ lane2 = "none" /\ node2 = 0 /\ count2 = 0
+         [] kind = "paired" ->
+              microtasks = 0 /\ flushed1 /\ scheduled1 /\ lane1 = "concurrent" /\
+              count1 = 1 /\ node1 # 0 /\ ~flushed2 /\ ~scheduled2
          [] OTHER -> FALSE
   /\ UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
-                scheduled1, scheduled2, flushed1, flushed2, callback, seen, continued, continuedRoot>>
+                scheduled1, scheduled2, flushed1, flushed2, gestureRendered1, gestureRendered2,
+                callback, seen, continued, continuedRoot>>
 
 Reset ==
   /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
@@ -62,6 +89,7 @@ Reset ==
   /\ count1' = 0 /\ count2' = 0
   /\ scheduled1' = FALSE /\ scheduled2' = FALSE
   /\ flushed1' = FALSE /\ flushed2' = FALSE
+  /\ gestureRendered1' = FALSE /\ gestureRendered2' = FALSE
   /\ callback' = "none" /\ seen' = 0
   /\ continued' = FALSE /\ continuedRoot' = "r1"
   /\ ok' = TRUE
@@ -77,8 +105,8 @@ Apply(step) ==
 TraceNext ==
   IF cursor = StepCount
   THEN UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
-                  scheduled1, scheduled2, flushed1, flushed2, callback, seen, continued,
-                  continuedRoot, cursor, ok>>
+                  scheduled1, scheduled2, flushed1, flushed2, gestureRendered1, gestureRendered2,
+                  callback, seen, continued, continuedRoot, cursor, ok>>
   ELSE /\ Apply(Steps[cursor + 1])
        /\ cursor' = cursor + 1
 

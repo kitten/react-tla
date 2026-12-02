@@ -28,6 +28,7 @@ TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
 TLA tree/l0/scheduler/SchedulerContractRefinement.tla#Refines
+TLA tree/l0/scheduler/SchedulerContractAt1.tla#ClockBound
 
 <a id="b2"></a>
 ### B2: Keep a delayed task off the ready heap
@@ -152,10 +153,12 @@ Three tasks at this clock passed four million states in a minute and was
 still growing, so the checked bound is two. Decided Q36: that bound,
 with the abstract timeouts. The fixture replay uses the mock's real
 timeouts.
-The clock stops at 3. Delay is 0 or 1. Ready tasks are ordered
-by expiration, then id. Delayed tasks sit aside until a tick while no
-callback is in progress. Cancel nulls the callback; a later reap drops a
-nulled ready task. The sync-pending flag is only the boundary gate.
+CONSTANT MaxNow bounds the clock. The checked value is 3.
+SchedulerContractAt1 checks the same clock rule at 1. Delay is 0 or 1.
+Ready tasks are ordered by expiration, then id. Delayed tasks sit aside
+until a tick while no callback is in progress. Cancel nulls the callback;
+a later reap drops a nulled ready task. The sync-pending flag is only
+the boundary gate.
 
 The four boundary obligations hold on this model: no start while the gate is
 closed, no host yield of an expired task, the task that starts is an
@@ -193,5 +196,6 @@ turn when a task continues; `Scheduler.js:220` on the pin does. The
 leaf's conformance is the mock, so that difference is not a host failure.
 Generated words use schedule, advance, yield, and cancel, through length
 4. A cancel before any schedule is invalid and is counted, not run. The
-published package must match the pinned mock. Q48 is open: the two-task
-and clock-3 bounds stay definitions in the contract, not CONSTANTS.
+published package must match the pinned mock. Q48 is decided: the clock
+bound is CONSTANT MaxNow, checked at 3, and SchedulerContractAt1 checks
+the same clock rule at 1. The two task ids stay t1 and t2.

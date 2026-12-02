@@ -1,7 +1,8 @@
 ---- MODULE UpdateQueueContract ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379–1457, 1566, 1631, 3724.
 EXTENDS Naturals, Sequences
-CONSTANT InitialValue, Apply(_, _)
+CONSTANT InitialValue, Apply(_, _), MaxCalls
+ASSUME MaxCalls \in Nat /\ MaxCalls >= 1
 VARIABLES requests, acknowledged, value, calculations
 
 Ids(items) == {items[i].id : i \in DOMAIN items}
@@ -42,6 +43,7 @@ Calculate(adjustments) ==
   /\ UNCHANGED <<requests, acknowledged, value>>
 
 Submit(request, requestClass, prepared) ==
+  /\ request.id \in 1..MaxCalls
   /\ prepared = calculations
   /\ Ordered(Append(requests, request))
   /\ \E adjustments \in prepared \cup {<<>>} :

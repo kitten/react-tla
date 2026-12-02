@@ -1,5 +1,6 @@
 ---- MODULE RefsContract ----
 \* What a ref holds after commit. One instance, one ref.
+\* The handle names and the one-instance shape are the alphabet, not a numeric cap.
 \* attached: the instance is in the tree.
 \* mode: object ref, callback ref, imperative handle, or no ref.
 \* held: clear, the instance, or a handle. owed: cleanups not yet run.

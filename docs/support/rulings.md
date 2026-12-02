@@ -257,7 +257,9 @@ The general rule "the microtask flushes sync work only, and a gesture
 lane keeps one task" is too wide. After the gesture microtask, a discrete
 update on a second root renders the gesture state inside the next
 microtask and does not leave the task. The observation in R-031 stays
-UNDOCUMENTED. The contract sentence is unchanged (Q47).
+UNDOCUMENTED. Q47 withdraws this rule. The contract now states the
+forward rule: the gesture's own microtask leaves the task, and the next
+microtask from a discrete update on the other root renders it.
 
 ## R-021
 

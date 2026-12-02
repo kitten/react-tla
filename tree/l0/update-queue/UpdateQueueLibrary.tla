@@ -1,9 +1,10 @@
 ---- MODULE UpdateQueueLibrary ----
 EXTENDS Naturals, Sequences
+CONSTANT MaxCalls
 VARIABLES requests, acknowledged, value, calculations, stage
 
 ApplyRequest(current, request) == Append(current, request.id)
-Queue == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- ApplyRequest
+Queue == INSTANCE UpdateQueueContract WITH MaxCalls <- MaxCalls, InitialValue <- <<>>, Apply <- ApplyRequest
 
 First == <<[id |-> 1]>>
 Second == <<[id |-> 2]>>

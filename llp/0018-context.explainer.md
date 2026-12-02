@@ -141,20 +141,23 @@ value differs from its previous committed value. Propagation that schedules
 a consumer under an unchanged nested provider is not part of this model.
 Suspense, dehydrated fragments, host transitions, and lanes are not either.
 
-`ContextContract` is the assumption a library imports. `Place` builds a
-tree of at most three nodes and records the ancestors above each one.
-`Publish(n1, n2, n3)` replaces every provider value in one step and sets
-each consumer's reading from the nearest provider of its context. `ContextRefinement` shows each fiber step is a contract step. Contract
-ids 1, 2 and 3 are fibers 0, 1 and 2. INV-TEAR for stores, INV-STARVE, and
-INV-ATOMIC's R-003 qualification are other plans.
+`ContextContract` is the assumption a library imports. Fiber ids are
+`1..MaxFibers`. `MaxFibers` is a CONSTANT, assumed in `Nat` and at least 1.
+The checked value is `MaxFibers = 3`. `Place` builds a tree of those ids
+and records the ancestors above each one. Parent links stay the shape for
+ids 1, 2, and 3. `Publish(n1, n2, n3)` replaces every provider value in one
+step and sets each consumer's reading from the nearest provider of its
+context. `ContextRefinement` shows each fiber step is a contract step.
+Contract ids 1, 2, and 3 are fibers 0, 1, and 2. INV-TEAR for stores,
+INV-STARVE, and INV-ATOMIC's R-003 qualification are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
 `nested-providers`, `consumer-outside-provider`, `inner-only`,
 `two-contexts`, `unchanged-value`, and `same-provider-consumers`.
 `inner-only` is a chain of an outer provider, an inner provider, and a
 consumer under the inner one. An outer value change does not change that
-consumer. An inner value change does. Decided Q34: the bound stays three
-fibers. A four-fiber witness waits for L2.
+consumer. An inner value change does. Decided Q34: the checked bound
+stays three fibers, `MaxFibers = 3`. A four-fiber witness waits for L2.
 
 ## Rulings
 

@@ -1,29 +1,51 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { readFileSync } from 'node:fs';
+import { check } from 'tla-ts';
 import { fixtures } from './drive.mjs';
 
 const assets = new URL('./', import.meta.url);
+const lanesModel = readFileSync(new URL('Lanes.tla', assets), 'utf8');
+const traceLanes = readFileSync(new URL('TraceLanes.tla', assets), 'utf8');
+const traceConfig = readFileSync(new URL('TraceLanes.trace.cfg', assets), 'utf8');
 const SYNC_LANE = 0b10;
 const TRANSITION_SHIFT = 8;
 const TRANSITION_POSITIONS = 10;
 
+function transitionBit(bit) {
+  if (bit === SYNC_LANE) return false;
+  const position = Math.log2(bit) - TRANSITION_SHIFT;
+  return Number.isInteger(position) && position >= 0 && position < TRANSITION_POSITIONS;
+}
+
+const LANE_FIELDS = ['lane', 'pending', 'suspended', 'pinged', 'expired', 'before'];
+
 function transitionBits(events) {
   const found = new Set();
+  const claimOrder = [];
+  let maxLive = 0;
   for (const event of events) {
     if (!event.event?.startsWith('host:lane')) continue;
-    for (const name of ['lane', 'pending', 'suspended', 'pinged', 'expired', 'before']) {
+    const live = new Set();
+    for (const name of LANE_FIELDS) {
       for (const bit of bits(event[name] ?? 0)) {
-        if (bit !== SYNC_LANE) found.add(bit);
+        if (!transitionBit(bit)) continue;
+        found.add(bit);
+        live.add(bit);
+      }
+    }
+    if (live.size > maxLive) maxLive = live.size;
+    if (event.event === 'host:lane-claim') {
+      for (const bit of bits(event.lane ?? 0)) {
+        if (transitionBit(bit) && !claimOrder.includes(bit)) claimOrder.push(bit);
       }
     }
   }
-  const ordered = [...found].filter((bit) => {
-    const position = Math.log2(bit) - TRANSITION_SHIFT;
-    return Number.isInteger(position) && position >= 0 && position < TRANSITION_POSITIONS;
-  }).sort((left, right) => left - right);
-  if (ordered.length > 2) throw new Error('The lane model has two deferred classes');
+  const ordered = [...found].sort((left, right) => left - right);
+  if (ordered.length > 2) {
+    if (maxLive > 2) throw new Error('The lane model has two deferred classes');
+    const classes = reusedClasses(events, claimOrder, found);
+    if (!classes) throw new Error('The lane model has two deferred classes');
+    return classes;
+  }
   const classes = new Map();
   if (ordered.length === 1) {
     classes.set(ordered[0], Math.log2(ordered[0]) - TRANSITION_SHIFT === 0 ? 'd1' : 'd2');
@@ -32,6 +54,47 @@ function transitionBits(events) {
     classes.set(ordered[1], 'd2');
   }
   return classes;
+}
+
+function reusedClasses(events, claimOrder, found) {
+  if (claimOrder.length !== found.size) return null;
+  for (const start of [0, 1]) {
+    const classes = new Map();
+    claimOrder.forEach((bit, index) => {
+      classes.set(bit, (start + index) % 2 === 0 ? 'd1' : 'd2');
+    });
+    if (labelingOk(events, classes)) return classes;
+  }
+  return null;
+}
+
+function labelingOk(events, classes) {
+  for (const event of events) {
+    if (!event.event?.startsWith('host:lane')) continue;
+    const live = [];
+    for (const name of LANE_FIELDS) {
+      for (const bit of bits(event[name] ?? 0)) {
+        if (transitionBit(bit) && !live.includes(bit)) live.push(bit);
+      }
+    }
+    const names = live.map((bit) => classes.get(bit));
+    if (names.some((name) => !name) || new Set(names).size !== names.length) return false;
+    if (live.length === 2) {
+      const [low, high] = [...live].sort((left, right) => left - right);
+      if (classes.get(low) !== 'd1' || classes.get(high) !== 'd2') return false;
+    }
+  }
+  return true;
+}
+
+function renderLane(mask, classes) {
+  if (!mask || mask === 32) return '';
+  if (mask === SYNC_LANE) return 'sync';
+  const name = classes.get(mask);
+  if (name) return name;
+  const parts = bits(mask);
+  if (parts.length > 0 && parts.every((bit) => transitionBit(bit) && !classes.has(bit))) return '';
+  throw new Error(`Unexpected lane: ${mask}`);
 }
 
 function laneClass(lane, classes) {
@@ -61,8 +124,21 @@ export function project(events) {
   const wasPinged = new Set();
   const classify = (lane) => laneClass(lane, classes);
   const renders = [];
+  const hasDrain = events.some((event) => event.event === 'host:lane-drain');
+  let rootReady = !hasDrain;
+  const reconcileSuspension = (event) => {
+    const hostSuspended = new Set(bits(event.suspended ?? 0).map(classify).filter((name) => name && name !== 'sync'));
+    const hostPending = new Set(bits(event.pending ?? 0).map(classify).filter(Boolean));
+    for (const lane of suspended) {
+      if (hostSuspended.has(lane) || !hostPending.has(lane) || wasPinged.has(lane)) continue;
+      steps.push({ op: 'ping', lane });
+      wasPinged.add(lane);
+    }
+  };
   for (const event of events) {
+    if (event.event === 'host:lane-drain') rootReady = true;
     if (event.event === 'host:lane-claim') {
+      reconcileSuspension(event);
       const lane = classify(event.lane);
       if (lane === 'sync') steps.push({ op: 'request-sync' });
       else if (lane) steps.push({ op: 'request-transition', lane });
@@ -71,6 +147,7 @@ export function project(events) {
       }
       seenExpired |= event.expired ?? 0;
     } else if (event.event === 'host:lane-suspended') {
+      reconcileSuspension(event);
       const now = bits(event.suspended).map(classify).filter((name) => name && name !== 'sync');
       const pending = bits(event.pending).map(classify).filter(Boolean);
       const pinged = new Set(bits(event.pinged).map(classify).filter(Boolean));
@@ -83,13 +160,14 @@ export function project(events) {
       const open = pending.filter((name) => name !== 'sync' && (!suspended.has(name) || wasPinged.has(name)));
       if (now.length > 0 && open.length === 0) steps.push({ op: 'blocked', stillPending: pending });
     } else if (event.event === 'host:lane-pinged') {
+      reconcileSuspension(event);
       const lane = bits(event.pinged).map(classify).find((name) => name && name !== 'sync');
       if (lane) {
         wasPinged.add(lane);
         steps.push({ op: 'ping', lane });
       }
-    } else if (event.event === 'react:render-start' && event.lanes && event.lanes !== 32) {
-      const lane = classify(event.lanes);
+    } else if (rootReady && event.event === 'react:render-start' && event.lanes && event.lanes !== 32) {
+      const lane = renderLane(event.lanes, classes);
       if (lane && renders.at(-1) !== lane) renders.push(lane);
     } else if (event.event === 'host:lane-render') {
       const hostPending = bits(event.pending).map(classify).filter(Boolean);
@@ -101,9 +179,25 @@ export function project(events) {
         wasPinged.delete(root);
       });
       renders.length = 0;
+      for (const lane of [...suspended]) {
+        if (!hostPending.includes(lane)) suspended.delete(lane);
+      }
+      reconcileSuspension(event);
     }
   }
   return steps;
+}
+
+export function observeLanes(events) {
+  try {
+    const steps = project(events);
+    return { steps, outside: false, stutter: steps.length === 0 };
+  } catch (error) {
+    if (/two deferred classes|Unexpected lane:/.test(String(error.message))) {
+      return { steps: [], outside: true, stutter: false };
+    }
+    throw error;
+  }
 }
 
 function rank(lane) {
@@ -120,31 +214,31 @@ function stepRecord(step) {
   return `[op |-> ${tla(step.op)}, lane |-> ${tla(step.lane ?? '')}, root |-> ${tla(step.root ?? '')}, stillPending |-> ${tla(step.stillPending ?? [])}]`;
 }
 
-export function checkTrace(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'react-tla-lanes-'));
-  try {
-    for (const file of ['Lanes.tla', 'TraceLanes.tla']) cpSync(new URL(file, assets), join(scratch, file));
-    writeFileSync(join(scratch, 'LaneObservation.tla'), [
-      '---- MODULE LaneObservation ----',
-      `Steps == <<${steps.map(stepRecord).join(', ')}>>`,
-      `Goal == ${steps.length}`,
-      '====',
-      '',
-    ].join('\n'));
-    cpSync(new URL('TraceLanes.trace.cfg', assets), join(scratch, 'Trace.cfg'));
-    const { status, output } = checkModule('TraceLanes.tla', 'Trace.cfg', scratch);
-    if (status !== 0 && /Invariant NeverAccepted is violated/.test(output)) {
-      return { accepted: true, output };
-    }
-    if (status === 0 && output.includes('No error has been found')) return { accepted: false, output };
-    throw new Error(`Lane trace checker failed: ${output}`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
+export async function checkTrace(steps) {
+  const observation = [
+    '---- MODULE LaneObservation ----',
+    `Steps == <<${steps.map(stepRecord).join(', ')}>>`,
+    `Goal == ${steps.length}`,
+    '====',
+    '',
+  ].join('\n');
+  const result = await check({
+    source: traceLanes,
+    config: traceConfig,
+    workers: 1,
+    loadModule: (name) => ({ Lanes: lanesModel, LaneObservation: observation })[name],
+  });
+  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
+  if (!accepted && result.status !== 'success') {
+    throw new Error(`Lane trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
+  return { accepted };
 }
 
-export function checkFixtures(list = fixtures) {
-  return list.map((fixture) => ({ id: fixture.id, ...checkTrace(fixture.trace) }));
+export async function checkFixtures(list = fixtures) {
+  const results = [];
+  for (const fixture of list) results.push({ id: fixture.id, ...(await checkTrace(fixture.trace)) });
+  return results;
 }
 
 function sameStep(left, right) {
@@ -171,7 +265,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1
     console.error(JSON.stringify(project(wrapEvents)));
     throw new Error('Ten-lane wrap did not project onto the later deferred class');
   }
-  const results = checkFixtures();
+  const results = await checkFixtures();
   for (const result of results) {
     if (!result.accepted) throw new Error(`${result.id} was not accepted\n${result.output}`);
     console.log(`PASS ${result.id}`);

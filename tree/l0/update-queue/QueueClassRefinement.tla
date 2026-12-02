@@ -3,10 +3,11 @@
 \* UpdateQueueContract is unchanged. This checks that its class parameter
 \* agrees with ClassInclusion.
 EXTENDS ClassInclusion
+CONSTANT MaxCalls
 VARIABLES requests, acknowledged, value, calculations, expected, checking
 
 ApplyRequest(current, request) == Append(current, request.id)
-Queue == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- ApplyRequest
+Queue == INSTANCE UpdateQueueContract WITH MaxCalls <- MaxCalls, InitialValue <- <<>>, Apply <- ApplyRequest
 
 Project(items) ==
   [i \in DOMAIN items |-> [id |-> items[i].id, classes |-> items[i].classes]]

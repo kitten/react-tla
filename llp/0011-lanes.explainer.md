@@ -150,7 +150,11 @@ is the public inclusion contract. Neither module is changed.
 lanes, `sync`, `d1` and `d2`. `d1` is the higher transition lane. The
 counter alternates `d1`, `d2`, then `d1`, which is the wrap of the
 ten-lane counter scaled to the two deferred classes on the seam. A third
-deferred lane would not map onto that contract.
+deferred lane pending at once would not map onto that contract. Words
+such as `mark/mark/mark` and `suspend/mark/suspend` hold three transition
+lanes pending, so they stay outside the model. `mark/mark/select/mark`
+does not: select finishes the earlier lanes and the next claim reuses a
+class.
 
 Pending, suspended, pinged, expired and entangled are sets of those
 lanes. Sync is not placed in the suspended set. Choosing a root removes
@@ -178,7 +182,12 @@ build, in development and production, on both hosts. A lane mask is not
 a public API, so React 19.3.1 is not checked. Generated words use the
 alphabet mark, ping, suspend, expire, and select, through length 4.
 A word the driver cannot run is not a trace. Each trace that does run
-is accepted by the lane model. The generator seeks the transition
+is accepted by the lane model. A render-start whose transition lane this
+root never claimed is the previous case's flush, not a third class and
+not a bit outside sync, `d1`, and `d2`. A word of only ping, expire, and
+select has no lane event; the empty projection is a stutter the model
+accepts, not a dropped trace. A later claim clears suspension on the
+host, and that eligibility is a ping. The generator seeks the transition
 counter to `(index * 3) % 10` before the word. A build whose counter
 does not advance throws from that seek, so it never becomes a trace.
 The pin's wrap fixture is accepted by the model. An unknown step name

@@ -2,10 +2,10 @@ import { makeHost } from '../../../harness/host.mjs';
 
 // Gesture host for the pinned experimental build. startViewTransition is
 // absent: defining it sends ordinary commits down the view-transition path.
-export function makeGestureHost(react, constants, emit) {
+export function makeGestureHost(react, constants, emit, hostMode = 'mutation') {
   const calls = [];
   const microtasks = [];
-  const host = makeHost(react, constants, emit, 'mutation');
+  const host = makeHost(react, constants, emit, hostMode);
   const note = (name) => calls.push(name);
 
   function callFunctions(args) {
@@ -40,6 +40,19 @@ export function makeGestureHost(react, constants, emit) {
     restoreRootViewTransitionName() { note('restoreRootViewTransitionName'); },
   });
   delete host.config.startViewTransition;
+  if (typeof host.config.appendChild !== 'function') {
+    const append = (parent, child) => {
+      parent.children = parent.children ?? [];
+      parent.children.push(child);
+    };
+    Object.assign(host.config, {
+      appendChild: append,
+      appendChildToContainer: append,
+      unhideInstance() {},
+      unhideTextInstance() {},
+      cloneMutableTextInstance: (instance) => instance,
+    });
+  }
 
   host.calls = calls;
   host.drainMicrotasks = () => {

@@ -1,14 +1,16 @@
 ---- MODULE EffectsContract ----
 \* One component. At most three effects. Kinds are layout and passive.
-\* Deps are 0, 1, and 2. Equality is identity.
+\* Deps are 0..MaxDep. The checked value is 2. Equality is identity.
 \* The layout list is cleanups then setups of layout effects.
 \* The passive list is the same for passive effects, and it is a later step.
 \* Codes 1, 2, 3 are cleanups. Codes 4, 5, 6 are setups. 0 is empty.
 \* Children before parents, and phase order across a tree, are not this module.
 EXTENDS Integers
 
+CONSTANT MaxDep
+ASSUME MaxDep \in Nat /\ MaxDep >= 0
 Kind == {"none", "layout", "passive"}
-Dep == 0..2
+Dep == 0..MaxDep
 
 VARIABLES placed, mounted, stage, cause,
           kind0, kind1, kind2, dep0, dep1, dep2, prev0, prev1, prev2,

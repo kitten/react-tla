@@ -2,6 +2,8 @@
 \* The fiber walk implements ContextContract. Contract ids 1, 2, 3 are fibers 0, 1, 2.
 EXTENDS Context, FiniteSets
 
+CONSTANT MaxFibers
+
 ParentOf(p2, p3, id) ==
   IF id = 1 THEN 0
   ELSE IF id = 2 THEN IF p2 = 1 THEN 1 ELSE 0
@@ -21,6 +23,7 @@ ReadingF == [id \in 1..3 |-> IF id = 1 THEN reading0 ELSE IF id = 2 THEN reading
 RevisedF == [id \in 1..3 |-> IF id = 1 THEN revised0 ELSE IF id = 2 THEN revised1 ELSE revised2]
 
 C == INSTANCE ContextContract WITH
+  MaxFibers <- MaxFibers,
   placed <- arranged, kind <- KindF, ctx <- CtxF, above <- AboveF,
   shown <- ShownF, earlier <- EarlierF, reading <- ReadingF, revised <- RevisedF
 

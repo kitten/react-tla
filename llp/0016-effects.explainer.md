@@ -29,9 +29,11 @@ TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
 
 An update whose dependency is identical does not run cleanup or setup for
 that effect. The cleanup installed by the earlier setup stays installed.
-Deps in this leaf are 0, 1, and 2. Equality is identity, which agrees with
-Object.is for these values. An omitted dependency list, which never
-compares equal. Decided Q43: that missing list is not this leaf.
+CONSTANT MaxDep bounds each dependency. It is assumed to be a natural
+number and at least 0. The checked value is 2, so the deps stay 0, 1, and
+2. Equality is identity, which agrees with Object.is for these values.
+An omitted dependency list, which never compares equal. Decided Q43: that
+missing list is not this leaf.
 
 TLA tree/l0/effects/Effects.tla#equalDepsSkip
 TLA tree/l0/effects/EffectsContract.tla#EqualDepsSkip
@@ -141,11 +143,16 @@ set. Changed deps clear it and set it again. Unmount clears it. After the
 passive list of an unmount, the component is gone, so deadlock checking is
 off for that end.
 
-`EffectsContract` is the assumption a library imports. It uses the same
-bound and the same lists. `EffectsRefinement` shows each model step is a contract step. Children before
-parents, mutation before layout, layout before paint, and passive effects
-of commit N before commit N+1 are Plan 4 (INV-EFFECTS). This leaf does not
-implement INV-STARVE or the R-003 qualification of INV-ATOMIC.
+`EffectsContract` is the assumption a library imports. CONSTANT MaxDep
+bounds each dependency, and `EffectsContract.cfg` checks MaxDep = 2.
+`EffectsRefinement` declares that constant and passes it with
+`MaxDep <- MaxDep`. The kind set stays none, layout, and passive. The
+three effect slots stay fixed, because a slot count would need new
+variables. `EffectsRefinement` shows each model step is a contract step.
+Children before parents, mutation before layout, layout before paint, and
+passive effects of commit N before commit N+1 are Plan 4 (INV-EFFECTS).
+This leaf does not implement INV-STARVE or the R-003 qualification of
+INV-ATOMIC.
 
 Strict double-invoking is the strict-mode leaf, not this one. The trace
 alphabet is arrange, mount, update, unmount, and passive. Fixtures:

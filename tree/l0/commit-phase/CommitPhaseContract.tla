@@ -4,8 +4,12 @@
 \* mention a host fiber, a lane, or an effect list.
 \* Before-mutation, then mutation, then layout. Layout finishes the commit.
 \* A passive flush is scheduled when the commit starts and runs only after layout.
-\* Two commits is the checked bound. Pause there is the bound's stutter.
+\* MaxCommits is the commit bound. The checked value is 2.
+\* Pause at MaxCommits is the bound's stutter.
 EXTENDS Integers
+
+CONSTANT MaxCommits
+ASSUME MaxCommits \in Nat /\ MaxCommits >= 1
 
 Ids == {"n1", "n2", "n3", "none"}
 
@@ -33,7 +37,7 @@ Init ==
 Begin(size, a, b, c, hasPassive) ==
   /\ phase = "idle"
   /\ commits = layouts
-  /\ commits < 2
+  /\ commits < MaxCommits
   /\ owed = 0
   /\ TreeOk(size, a, b, c)
   /\ phase' = "before-mutation"
@@ -67,7 +71,7 @@ Flush ==
   /\ UNCHANGED <<phase, commits, layouts, passive, count, n0, n1, n2, finished>>
 
 Pause ==
-  /\ commits >= 2
+  /\ commits >= MaxCommits
   /\ phase = "idle"
   /\ owed = 0
   /\ UNCHANGED vars

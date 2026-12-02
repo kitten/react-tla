@@ -3,6 +3,8 @@
 \* ReactFiberRootScheduler.js:304, 412, 483.
 \* The bounded schedule implements the public contract. The step bound is
 \* only a model limit. The task heap stays in ScheduleBoundary.
+\* Q48: RootScheduleContract has no numeric cap, so this instance passes
+\* no bound CONSTANT. Two roots stay the contract's Roots set.
 EXTENDS RootSchedule
 C == INSTANCE RootScheduleContract
 

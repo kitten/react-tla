@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
-import { checkTrace, project } from '../tree/l0/lanes/checks.mjs';
-import { fixtures as scheduleFixtures } from '../tree/l0/root-schedule/drive.mjs';
+import { checkTrace, observeLanes, project } from '../tree/l0/lanes/checks.mjs';
+import { fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
 import { project as projectSchedule } from '../tree/l0/root-schedule/checks.mjs';
 import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
@@ -20,7 +20,9 @@ import { checkFixture as checkRefs } from '../tree/l0/refs/checks.mjs';
 const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
 const laneAlphabet = ['mark', 'ping', 'suspend', 'expire', 'select'];
 const schedulerAlphabet = ['schedule', 'advance', 'yield', 'cancel'];
-const scheduleAlphabet = ['schedule', 'flush', 'continue'];
+// `transition` names the second update so one word can schedule sync and a
+// transition on one root. `schedule` stays the sync update. Length stays 4.
+const scheduleAlphabet = ['schedule', 'transition', 'flush', 'continue'];
 export const laneBound = 4;
 export const schedulerBound = 4;
 export const scheduleBound = 4;
@@ -118,7 +120,7 @@ async function gradeLane(variant, fixture) {
   try {
     const { trace } = await run({ ...variant, leaf: 'lanes', fixture });
     const steps = project(trace);
-    const { accepted } = checkTrace(steps);
+    const { accepted } = await checkTrace(steps);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
       sourceTag: fixture.sourceTag ?? 'DERIVED',
       ...(accepted ? {} : { finding: 'Lane projection is not a model behaviour', steps }),
@@ -153,10 +155,10 @@ function laneSteps(word, index) {
 
 const laneCache = new Map();
 
-function laneAccepted(steps) {
+async function laneAccepted(steps) {
   const key = JSON.stringify(steps);
   if (!laneCache.has(key)) {
-    try { laneCache.set(key, checkTrace(steps).accepted); }
+    try { laneCache.set(key, (await checkTrace(steps)).accepted); }
     catch { laneCache.set(key, false); }
   }
   return laneCache.get(key);
@@ -170,22 +172,22 @@ async function gradeLaneGenerator(variant) {
   let ran = 0;
   let outside = 0;
   let invalid = 0;
-  words.forEach((word, index) => {
+  for (let index = 0; index < words.length; index += 1) {
+    const word = words[index];
     const trace = traces[index];
     if (!caseOk(trace)) {
       failures.set(word.join('/'), { sequence: word, finding: 'The lane driver rejected the word' });
-      return;
+      continue;
     }
-    let steps;
-    try { steps = project(trace); } catch (error) {
-      if (/two deferred classes|Unexpected lane:/.test(String(error.message))) { outside += 1; return; }
+    let observed;
+    try { observed = observeLanes(trace); } catch (error) {
       failures.set(word.join('/'), { sequence: word, finding: error.message });
-      return;
+      continue;
     }
-    if (!steps.length) { invalid += 1; return; }
+    if (observed.outside) { outside += 1; continue; }
     ran += 1;
-    if (!laneAccepted(steps)) failures.set(word.join('/'), { sequence: word, steps });
-  });
+    if (!(await laneAccepted(observed.steps))) failures.set(word.join('/'), { sequence: word, steps: observed.steps });
+  }
   return generatedCheck(id, variant, laneBound, words, ran, failures, 'A generated lane trace is not a model behaviour', { invalid, outside });
 }
 
@@ -262,8 +264,16 @@ function gradeSchedulerGenerator(variant) {
 async function gradeSchedule(variant, fixture) {
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const sourceTag = fixture.sourceTag ?? 'DERIVED';
+  if (fixture.gesture && variant.source !== 'main') {
+    return check(id, variant, 'SKIP', {
+      sourceTag,
+      reason: 'Release 19.3.1 has no gesture entry',
+    });
+  }
   try {
-    const { trace } = await run({ ...variant, leaf: 'root-schedule', fixture });
+    const trace = fixture.gesture
+      ? await observeGesture(variant.mode, variant.hostMode, fixture)
+      : (await run({ ...variant, leaf: 'root-schedule', fixture })).trace;
     const { accepted } = await checkScheduleTrace(fixture, trace);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
       sourceTag,
@@ -276,29 +286,43 @@ async function gradeSchedule(variant, fixture) {
 
 function scheduleGrammar(word) {
   if (!word.length) return false;
-  let scheduled = false;
+  let lane = 'none';
+  let waiting = false;
+  let task = false;
+  let callback = false;
   let flushed = false;
   for (const symbol of word) {
-    if (symbol === 'schedule') {
-      scheduled = true;
-      flushed = false;
+    if (symbol === 'schedule' || symbol === 'transition') {
+      if (callback) return false;
+      const next = symbol === 'schedule' ? 'sync' : 'concurrent';
+      if (lane === 'none' || lane === next) lane = next;
+      else if (lane === 'sync' || lane === 'concurrent' || lane === 'both') lane = 'both';
+      waiting = true;
     } else if (symbol === 'flush') {
-      if (!scheduled || flushed) return false;
+      if (!waiting || callback) return false;
+      if (lane === 'sync') {
+        lane = 'none';
+        task = false;
+      } else if (lane === 'both' || lane === 'concurrent') {
+        lane = 'concurrent';
+        task = true;
+      } else return false;
+      waiting = false;
       flushed = true;
-    } else if (!flushed) return false;
+    } else if (symbol === 'continue') {
+      if (!flushed || waiting || callback) return false;
+      if (task) callback = true;
+    } else return false;
   }
   return true;
 }
 
 function scheduleSteps(word) {
-  let updates = 0;
   return {
     id: 'generated',
     steps: word.map((symbol) => {
-      if (symbol === 'schedule') {
-        updates += 1;
-        return { op: 'update', lane: updates === 1 ? 'sync' : 'concurrent' };
-      }
+      if (symbol === 'schedule') return { op: 'update', lane: 'sync' };
+      if (symbol === 'transition') return { op: 'update', lane: 'concurrent' };
       if (symbol === 'flush') return { op: 'microtask' };
       return { op: 'yield' };
     }),

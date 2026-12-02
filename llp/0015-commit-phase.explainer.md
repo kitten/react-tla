@@ -68,8 +68,9 @@ TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
 
 `CommitPhaseContract` is the machine a library imports. `Begin`, `Mutate`,
 `Layout`, and `Flush` are its steps. `Behavior(step)` is the assumption.
-The algorithm refines that contract. Two commits is a checking bound. At
-the bound the model pauses, which leaves the contract variables unchanged.
+The algorithm refines that contract. `MaxCommits` is the checking bound.
+The checked value is `MaxCommits = 2`. At the bound the model pauses,
+which leaves the contract variables unchanged.
 
 TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
 
@@ -151,11 +152,13 @@ INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and c
 
 ## Model
 
-At most two commits and three nodes. The node names are `n1`, `n2`, and
-`n3`. `begin` stores the list and, when the tree carries passive work, owes
-one flush. `mutate` enters mutation and does not run that flush. `layout`
-returns to idle and finishes the commit. `flush` clears the owed flush only
-from that idle state. `pause` is the stutter at two finished commits.
+At most `MaxCommits` commits, and three nodes. `MaxCommits` is a CONSTANT,
+assumed in `Nat` and at least 1. The checked value is `MaxCommits = 2`.
+The node names are `n1`, `n2`, and `n3`. `begin` stores the list and, when
+the tree carries passive work, owes one flush. `mutate` enters mutation
+and does not run that flush. `layout` returns to idle and finishes the
+commit. `flush` clears the owed flush only from that idle state. `pause`
+is the stutter at `MaxCommits` finished commits.
 
 A commit may be observed after mutation and before layout. That state is
 not finished, and the next commit does not start. Decided Q39: a
@@ -164,7 +167,8 @@ is this leaf's scheduling hand-off from Q45: the effects list closes
 before the next update, and this machine is where that flush is owed.
 
 The step bound is a checking limit. The contract's `Pause` is that same
-bound. Past two commits the model does not start another.
+`MaxCommits` bound. The checked value is `MaxCommits = 2`. Past that many
+commits the model does not start another.
 
 ## Rulings
 
@@ -176,7 +180,7 @@ Q39 is decided: this leaf may observe the gap between mutation and layout.
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 `CommitPhaseContract`, `CommitPhaseRefinement`, and `TraceCommitPhase`
 with TLC. Run `pnpm check:pairing` and `pnpm check:llp-refs`. The
-exhaustive check is bounded to two commits and three nodes so it finishes
+exhaustive check is bounded to `MaxCommits = 2` commits and three nodes so it finishes
 in seconds. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
 and those TLC configs. The host trace is checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,

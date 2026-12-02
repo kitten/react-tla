@@ -14,6 +14,7 @@ const hostConfig = [
 const blank = {
   op: 'update', root: 'r1', lane: 'none', outcome: 'same',
   pending: false, rendered1: false, rendered2: false, saw: true,
+  gestureRendered: false,
 };
 
 function record(step) {
@@ -44,6 +45,7 @@ export function scheduleScript(fixture, trace) {
         op: 'microtask', pending: seen.pending === 1,
         rendered1: generated ? false : rendered(seen.log ?? '', 'r1'),
         rendered2: generated ? false : rendered(seen.log ?? '', 'r2'),
+        gestureRendered: !generated && seen.gesture === 1,
       });
     } else if (step.op === 'yield') {
       const seen = views[view++] ?? { log: '' };

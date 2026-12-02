@@ -1,5 +1,6 @@
 ---- MODULE RenderPhaseContract ----
-\* Public render walk over a chain of at most three nodes.
+\* Public render walk over a chain of length 1..MaxSize.
+\* The checked configuration is MaxSize = 3.
 \* The render class and the yield flag are inputs.
 \* Lane selection and the task heap are assumed, not reproduced.
 \*
@@ -14,8 +15,11 @@
 
 EXTENDS Integers
 
+CONSTANT MaxSize
+ASSUME MaxSize \in Nat /\ MaxSize >= 1
+
 Classes == {"sync", "d1", "d2"}
-Sizes == 1..3
+Sizes == 1..MaxSize
 
 VARIABLES span, renderClass, yieldFlag, phase, begun, done, attempt, recorded
 vars == <<span, renderClass, yieldFlag, phase, begun, done, attempt, recorded>>

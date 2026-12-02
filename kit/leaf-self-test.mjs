@@ -22,14 +22,14 @@ for (const { mode, bundle } of planted.lanes) {
   let rejected = false;
   try {
     const broken = await run({ ...variant, leaf: 'lanes', fixture: lane, mutatedBundle: bundle });
-    rejected = !checkTrace(project(broken.trace)).accepted;
+    rejected = !(await checkTrace(project(broken.trace))).accepted;
   } catch (error) {
     if (/Unknown /.test(String(error?.message))) throw error;
     rejected = true;
   }
   if (!rejected) throw new Error(`Lane mutant was accepted in ${mode}`);
   const control = await run({ ...variant, leaf: 'lanes', fixture: lane });
-  if (!checkTrace(project(control.trace)).accepted) throw new Error(`Lane control failed in ${mode}`);
+  if (!(await checkTrace(project(control.trace))).accepted) throw new Error(`Lane control failed in ${mode}`);
   console.log(`PASS lanes ${mode}: the transition counter no longer advances, and the pin still does`);
 }
 

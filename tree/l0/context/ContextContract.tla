@@ -3,7 +3,10 @@
 \* The default value is 0. One publish shows one value per provider.
 EXTENDS Integers
 
-Ids == 1..3
+CONSTANT MaxFibers
+ASSUME MaxFibers \in Nat /\ MaxFibers >= 1
+
+Ids == 1..MaxFibers
 Contexts == {"a", "b"}
 
 VARIABLES placed, kind, ctx, above, shown, earlier, reading, revised
