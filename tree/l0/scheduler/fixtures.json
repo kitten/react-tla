@@ -68,5 +68,22 @@
       {"op": "flush", "expect": ["t1", "t2"]}
     ],
     "expected": ["t1", "t2"]
+  },
+  {
+    "id": "same-priority-scheduling-order",
+    "steps": [
+      {"op": "schedule", "id": "t2", "priority": "normal"},
+      {"op": "schedule", "id": "t1", "priority": "normal"},
+      {"op": "flush", "expect": ["t2", "t1"]}
+    ],
+    "expected": ["t2", "t1"]
+  },
+  {
+    "id": "schedule-during-callback",
+    "steps": [
+      {"op": "schedule", "id": "t1", "priority": "normal", "during": {"id": "t2", "priority": "normal"}},
+      {"op": "flush", "expect": ["t1", "t2"]}
+    ],
+    "expected": ["t1", "t2"]
   }
 ]

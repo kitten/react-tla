@@ -53,6 +53,7 @@ pnpm check:gate --mode both --host both
 pnpm test
 pnpm conformance --strict --mode both --host both
 pnpm check:self-test
+pnpm check:leaf-mutants
 ```
 
 Read the gate report for failures even when its exit status is zero. The

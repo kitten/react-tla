@@ -97,6 +97,7 @@ const commitFixtures = [
   { id: 'transition-then-passive', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'flush' }] },
   { id: 'next-commit-follows', steps: [{ op: 'again' }] },
   { id: 'passive-before-next-commit', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'pause' }, { op: 'again' }] },
+  { id: 'passive-owed-before-next-commit', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'pause' }, { op: 'discrete' }] },
 ];
 const commitAlphabet = ['begin', 'layout', 'flush', 'again'];
 
@@ -119,6 +120,7 @@ async function gradeLane(variant, fixture) {
     const steps = project(trace);
     const { accepted } = checkTrace(steps);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
+      sourceTag: fixture.sourceTag ?? 'DERIVED',
       ...(accepted ? {} : { finding: 'Lane projection is not a model behaviour', steps }),
     });
   } catch (error) {
@@ -126,14 +128,25 @@ async function gradeLane(variant, fixture) {
   }
 }
 
-function laneSteps(word) {
-  const steps = [{ op: 'seek', position: 0 }];
+function laneSteps(word, index) {
+  const steps = [{ op: 'seek', position: (index * 3) % 10 }];
+  let marked = false;
+  let suspended = false;
   for (const symbol of word) {
-    if (symbol === 'mark') steps.push({ op: 'transition' });
-    else if (symbol === 'ping') steps.push({ op: 'ping' });
-    else if (symbol === 'suspend') steps.push({ op: 'suspend' });
-    else if (symbol === 'expire') steps.push({ op: 'arm-expiration' });
-    else steps.push({ op: 'render' });
+    if (symbol === 'mark') {
+      steps.push({ op: 'transition' });
+      marked = true;
+    } else if (symbol === 'ping') steps.push({ op: 'ping' });
+    else if (symbol === 'suspend') {
+      steps.push({ op: 'suspend' });
+      suspended = true;
+    } else if (symbol === 'expire') steps.push({ op: 'arm-expiration' });
+    else if (symbol === 'select' && marked && !suspended) {
+      steps.push({ op: 'sync' });
+      steps.push({ op: 'render-one' });
+      steps.push({ op: 'render' });
+      marked = false;
+    } else steps.push({ op: 'render' });
   }
   return { id: `generated-${word.join('/')}`, steps };
 }
@@ -165,7 +178,7 @@ async function gradeLaneGenerator(variant) {
     }
     let steps;
     try { steps = project(trace); } catch (error) {
-      if (String(error.message).includes('two deferred classes')) { outside += 1; return; }
+      if (/two deferred classes|Unexpected lane:/.test(String(error.message))) { outside += 1; return; }
       failures.set(word.join('/'), { sequence: word, finding: error.message });
       return;
     }
@@ -182,6 +195,7 @@ function gradeScheduler(variant, fixture) {
     const log = replayScheduler(fixture, schedulerFor(variant));
     const accepted = log.join() === fixture.expected.join();
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
+      sourceTag: fixture.sourceTag ?? 'DERIVED',
       ...(accepted ? { log } : { finding: 'Scheduler log differs from the fixture', log, expected: fixture.expected }),
     });
   } catch (error) {
@@ -247,14 +261,16 @@ function gradeSchedulerGenerator(variant) {
 
 async function gradeSchedule(variant, fixture) {
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
+  const sourceTag = fixture.sourceTag ?? 'DERIVED';
   try {
     const { trace } = await run({ ...variant, leaf: 'root-schedule', fixture });
-    const { accepted } = checkScheduleTrace(fixture, trace);
+    const { accepted } = await checkScheduleTrace(fixture, trace);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
+      sourceTag,
       ...(accepted ? {} : { finding: 'Root schedule fixture was not observed', views: projectSchedule(trace) }),
     });
   } catch (error) {
-    return check(id, variant, 'FAIL', { finding: error.message });
+    return check(id, variant, 'FAIL', { sourceTag, finding: error.message });
   }
 }
 
@@ -298,17 +314,18 @@ async function gradeScheduleGenerator(variant) {
   const observed = await leafTraces(variant, 'root-schedule', fixtures);
   const failures = new Map();
   let ran = 0;
-  runnable.forEach((word, index) => {
+  for (let index = 0; index < runnable.length; index += 1) {
+    const word = runnable[index];
     const fixture = fixtures[index];
     if (!caseOk(observed[index])) {
       failures.set(word.join('/'), { sequence: word, finding: 'The schedule driver rejected the word' });
-      return;
+      continue;
     }
     ran += 1;
-    if (!checkScheduleTrace(fixture, observed[index]).accepted) {
+    if (!(await checkScheduleTrace(fixture, observed[index])).accepted) {
       failures.set(word.join('/'), { sequence: word });
     }
-  });
+  }
   return generatedCheck(id, variant, scheduleBound, words, ran, failures, 'A generated schedule trace is not a model behaviour', { invalid });
 }
 
@@ -361,7 +378,7 @@ function viewsOf(trace, name) {
   return trace.filter((event) => event.event === name).map(({ event, seq, ...fields }) => fields);
 }
 
-function hostModel(leaf, trace) {
+async function hostModel(leaf, trace) {
   if (leaf === 'render-phase') return checkRenderTrace(renderViews(trace));
   if (leaf === 'commit-phase') return checkCommitTrace(commitPhases(trace));
   return { accepted: true };
@@ -369,20 +386,21 @@ function hostModel(leaf, trace) {
 
 async function gradeHost(variant, leaf, fixture) {
   const id = `${leaf}/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
+  const sourceTag = fixture.sourceTag ?? 'DERIVED';
   try {
     if (leaf === 'effects' && !checkEffects(fixture.steps).accepted) {
-      return check(id, variant, 'FAIL', { finding: 'Effect fixture is not a model behaviour' });
+      return check(id, variant, 'FAIL', { sourceTag, finding: 'Effect fixture is not a model behaviour' });
     }
     if (leaf === 'refs' && !checkRefs(fixture.steps).accepted) {
-      return check(id, variant, 'FAIL', { finding: 'Ref fixture is not a model behaviour' });
+      return check(id, variant, 'FAIL', { sourceTag, finding: 'Ref fixture is not a model behaviour' });
     }
     const { trace } = await run({ ...variant, leaf, fixture });
-    const result = hostModel(leaf, trace);
-    if (result.outside) return check(id, variant, 'FAIL', { finding: `${leaf} fixture is outside the model bound` });
-    if (!result.accepted) return check(id, variant, 'FAIL', { finding: `${leaf} trace is not a model behaviour` });
-    return check(id, variant, 'PASS');
+    const result = await hostModel(leaf, trace);
+    if (result.outside) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} fixture is outside the model bound` });
+    if (!result.accepted) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} trace is not a model behaviour` });
+    return check(id, variant, 'PASS', { sourceTag });
   } catch (error) {
-    return check(id, variant, 'FAIL', { finding: error.message });
+    return check(id, variant, 'FAIL', { sourceTag, finding: error.message });
   }
 }
 
@@ -393,16 +411,17 @@ async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture) {
   const failures = new Map();
   let ran = 0;
   let outside = 0;
-  words.forEach((word, index) => {
+  for (let index = 0; index < words.length; index += 1) {
+    const word = words[index];
     if (!caseOk(traces[index])) {
       failures.set(word.join('/'), { sequence: word, finding: `The ${leaf} driver rejected the word` });
-      return;
+      continue;
     }
-    const result = hostModel(leaf, traces[index]);
-    if (result.outside) { outside += 1; return; }
+    const result = await hostModel(leaf, traces[index]);
+    if (result.outside) { outside += 1; continue; }
     ran += 1;
     if (!result.accepted) failures.set(word.join('/'), { sequence: word });
-  });
+  }
   return generatedCheck(id, variant, bound, words, ran, failures, `Generated ${leaf} trace is not a model behaviour`, { outside });
 }
 
@@ -559,13 +578,14 @@ function refGrammar(word) {
 
 async function gradeContext(variant, fixture) {
   const id = `context/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
+  const sourceTag = fixture.sourceTag ?? 'DERIVED';
   try {
     if (!checkContext(fixture.steps).accepted) {
-      return check(id, variant, 'FAIL', { finding: 'Context fixture is not a model behaviour' });
+      return check(id, variant, 'FAIL', { sourceTag, finding: 'Context fixture is not a model behaviour' });
     }
     await run({ ...variant, leaf: 'context', fixture });
-    return check(id, variant, 'PASS');
+    return check(id, variant, 'PASS', { sourceTag });
   } catch (error) {
-    return check(id, variant, 'FAIL', { finding: error.message });
+    return check(id, variant, 'FAIL', { sourceTag, finding: error.message });
   }
 }

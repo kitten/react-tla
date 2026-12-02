@@ -105,5 +105,10 @@ Do not lower a bound, an alphabet, or the transition positions, and do
 not drop a configuration. Equivalent replays may be deduplicated only
 when that is shown to be sound.
 
+`pnpm check` runs tla-ts with four workers inside each module and four
+modules at once. Q48 is open: the public contracts still write their
+bounds as definitions, not as CONSTANTS. A library cannot raise those
+bounds without editing the contract.
+
 Runtime measurements go to stdout. Only the full strict replay can
 write the committed reports. `--per-change` does not.

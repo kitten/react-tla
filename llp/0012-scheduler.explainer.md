@@ -20,13 +20,14 @@ Sync flush stays with root scheduling. This leaf does not model lanes.
 
 Priority chooses the timeout added to a task's start time. Immediate expires
 at its start time, then user-blocking, normal, low, and idle. The ready heap
-orders tasks by that expiration, and breaks ties by task id. It does not
-order them by a separate priority key. The earliest ready task is the one
-that starts.
+orders tasks by that expiration, and breaks ties by scheduling order.
+It does not order them by a separate priority key. The earliest ready
+task is the one that starts. A callback may schedule the other task.
 
 TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
+TLA tree/l0/scheduler/SchedulerContractRefinement.tla#Refines
 
 <a id="b2"></a>
 ### B2: Keep a delayed task off the ready heap
@@ -182,7 +183,15 @@ Replay `fixtures.json` through `drive.mjs`. Check `Scheduler`,
 tasks and clock 3 so it finishes in seconds. `node tree/l0/scheduler/checks.mjs`
 runs the mock replay and those TLC configs. The leaf does not render
 through a host, so mutation and persistence record the same log.
+`checking`, `rememberedId`, and `rememberedExpiration` belong to the
+trace checker.
 Grey-box replays the pinned scheduler mock in development and production.
-Black-box replays scheduler 0.28.0. Generated words use schedule, advance,
-yield, and cancel, through length 4, and the published package must
-match the pinned mock.
+Black-box replays scheduler 0.28.0, the production file when the React
+mode is production. Equal expirations break by scheduling order (R-021).
+A callback may schedule the other task (R-022). The mock does not end a
+turn when a task continues; `Scheduler.js:220` on the pin does. The
+leaf's conformance is the mock, so that difference is not a host failure.
+Generated words use schedule, advance, yield, and cancel, through length
+4. A cancel before any schedule is invalid and is counted, not run. The
+published package must match the pinned mock. Q48 is open: the two-task
+and clock-3 bounds stay definitions in the contract, not CONSTANTS.

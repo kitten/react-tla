@@ -67,9 +67,11 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
     if (fixture || cases || leaf || leafCases) return { version: ready.version, trace };
     const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
     const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
-    if (idle.childCount !== 0 || hostTrace.length !== 2 ||
-        hostTrace[0].event !== 'host:commit-start' ||
-        hostTrace[1].event !== 'host:commit-end' || hostTrace[1].childCount !== 0) {
+    const phases = hostTrace.filter(({ event }) => event === 'host:commit-phase').map(({ phase }) => phase);
+    const starts = hostTrace.filter(({ event }) => event === 'host:commit-start');
+    const ends = hostTrace.filter(({ event }) => event === 'host:commit-end');
+    if (idle.childCount !== 0 || starts.length !== 1 || ends.length !== 1 || ends[0].childCount !== 0 ||
+        phases.join(',') !== 'prepare,reset') {
       throw new Error('Expected one empty host commit');
     }
     if (source === 'main') {

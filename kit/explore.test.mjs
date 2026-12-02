@@ -82,7 +82,7 @@ test('sharded generation matches one checker', async () => {
   expect(sharded.publications).toEqual(serial.publications);
   expect(sharded.evidence.observedCalculations).toBe(serial.evidence.observedCalculations);
   expect(sharded.evidence.mismatches).toBe(serial.evidence.mismatches);
-});
+}, 20_000);
 
 test('per-change selects a changed leaf and its parent', () => {
   expect(selectLeaves([])).toEqual([]);

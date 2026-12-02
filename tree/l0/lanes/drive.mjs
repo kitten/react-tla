@@ -6,6 +6,9 @@ const TRANSITION_POSITIONS = 10;
 const TRANSITION_SHIFT = 8;
 const EXPIRATION_MS = 5000;
 
+// React's transition counter is process-global and survives each new root.
+let transitionCursor = 0;
+
 export async function drive(exchange, fixture) {
   await exchange({ op: 'mount', fixture: fixture.id }, 'mounted');
   await exchange({ op: 'drain' }, 'stepped');
@@ -21,6 +24,7 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
   function LaneApp() {
     const [value, set] = react.useState(0);
     setValue = set;
+    react.useLayoutEffect(() => { scheduler.log('lane'); });
     if (suspender) throw suspender;
     return react.createElement('lane-value', { value: String(value) });
   }
@@ -45,34 +49,51 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
       host.config.setCurrentUpdatePriority(previous);
     }
   };
+  const transitionPosition = (lane) => {
+    const position = Math.log2(lane) - TRANSITION_SHIFT;
+    if (!Number.isInteger(position) || position < 0 || position >= TRANSITION_POSITIONS) {
+      throw new Error(`Unexpected transition counter lane: ${lane}`);
+    }
+    return position;
+  };
+  const noteTransition = (lane) => {
+    transitionCursor = (transitionPosition(lane) + 1) % TRANSITION_POSITIONS;
+  };
   const transition = () => {
     const before = root.pendingLanes;
     react.startTransition(() => setValue((value) => value + 1));
-    return claimedLane(before);
+    const lane = claimedLane(before);
+    if (lane) noteTransition(lane & -lane);
+    return lane;
   };
 
   function seek(position) {
+    if (!Number.isInteger(position) || position < 0 || position >= TRANSITION_POSITIONS) {
+      throw new Error(`Unexpected transition counter position: ${position}`);
+    }
+    // Already the next claim: claiming again would leave the following lane.
+    if (transitionCursor === position) return;
     const side = reconciler.createContainer(
       { children: [] }, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
     );
-    let next = 0;
     const advance = () => {
       let lane;
       react.startTransition(() => { lane = reconciler.updateContainer(null, side, null, null); });
-      const previous = Math.log2(lane) - TRANSITION_SHIFT;
-      if (!Number.isInteger(previous) || previous < 0 || previous >= TRANSITION_POSITIONS) {
-        throw new Error(`Unexpected transition counter lane: ${lane}`);
-      }
       host.drainMicrotasks();
-      return previous;
+      noteTransition(lane);
     };
-    while (next !== position) {
-      const seen = advance();
-      if (seen !== next) throw new Error('Transition counter did not advance by one');
-      next = (seen + 1) % TRANSITION_POSITIONS;
+    for (let guard = 0; transitionCursor !== position; guard += 1) {
+      if (guard >= TRANSITION_POSITIONS) throw new Error('Transition counter did not reach the requested position');
+      advance();
     }
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    const probe = globalThis.__rtlaProbe;
+    globalThis.__rtlaProbe = undefined;
+    try {
+      scheduler.unstable_flushAllWithoutAsserting();
+      host.drainMicrotasks();
+    } finally {
+      globalThis.__rtlaProbe = probe;
+    }
   }
 
   return {
@@ -119,6 +140,15 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
         case 'render': {
           const before = snapshot();
           scheduler.unstable_flushAllWithoutAsserting();
+          host.drainMicrotasks();
+          emit('lane-render', { before: before.pending, ...snapshot() });
+          break;
+        }
+        case 'render-one': {
+          const before = snapshot();
+          scheduler.unstable_clearLog();
+          host.drainMicrotasks();
+          scheduler.unstable_flushNumberOfYields(1);
           host.drainMicrotasks();
           emit('lane-render', { before: before.pending, ...snapshot() });
           break;

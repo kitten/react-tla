@@ -1,11 +1,11 @@
-/* React f732f2ad70f3334c7631b4cf7da413b0471521ea: Scheduler.js:193, 220, 335, 459.
-   Abstract time. Priority selects a timeout; the ready heap orders expiration, then id.
+/* React f732f2ad70f3334c7631b4cf7da413b0471521ea: Scheduler.js:193, 220, 335, 383, 459.
+   Abstract time. Priority selects a timeout; the ready heap orders expiration, then scheduling order.
    Two tasks: three tasks with five priorities did not finish in seconds. */
 
 type Id = "t1" | "t2";
 type Priority = "immediate" | "user-blocking" | "normal" | "low" | "idle";
 type Place = "free" | "delayed" | "ready" | "running";
-type Task = { priority: Priority; start: number; expiration: number; place: Place; callback: boolean };
+type Task = { priority: Priority; start: number; expiration: number; place: Place; callback: boolean; order: number };
 type Snapshot = {
   now: number;
   hostYield: boolean;
@@ -23,8 +23,8 @@ let syncPending = false;
 let checkingContinue = false;
 let rememberedId: Id = "t1";
 let rememberedExpiration = 0;
-let t1: Task = { priority: "normal", start: 0, expiration: 0, place: "free", callback: false };
-let t2: Task = { priority: "normal", start: 0, expiration: 0, place: "free", callback: false };
+let t1: Task = { priority: "normal", start: 0, expiration: 0, place: "free", callback: false, order: 0 };
+let t2: Task = { priority: "normal", start: 0, expiration: 0, place: "free", callback: false, order: 0 };
 
 const timeout = (priority: Priority) =>
   priority === "immediate" ? 0 :
@@ -32,21 +32,21 @@ const timeout = (priority: Priority) =>
   priority === "normal" ? 3 :
   priority === "low" ? 4 : 9;
 
-const blank = (): Task => ({ priority: "normal", start: 0, expiration: 0, place: "free", callback: false });
+const blank = (): Task => ({ priority: "normal", start: 0, expiration: 0, place: "free", callback: false, order: 0 });
 
-const rank = (id: Id) => id === "t1" ? 1 : 2;
-
-const task = (id: Id): Task => id === "t1" ? t1 : t2;
+const slot = (id: Id): Task => id === "t1" ? t1 : t2;
 
 const live = (item: Task) => item.callback && item.place === "ready";
 
+const queued = (item: Task) => item.callback && item.place !== "free";
+
 const earlier = (left: Id, right: Id) => {
-  const a = task(left);
-  const b = task(right);
+  const a = slot(left);
+  const b = slot(right);
   if (!live(a)) return false;
   if (!live(b)) return true;
   if (a.expiration !== b.expiration) return a.expiration < b.expiration;
-  return rank(left) < rank(right);
+  return a.order < b.order;
 };
 
 const chosen = (): Id => earlier("t1", "t2") ? "t1" : "t2";
@@ -59,34 +59,43 @@ const continued = (item: Task): Task => {
     expiration: kept,
     place: "ready",
     callback: true,
+    order: item.order,
   };
 };
 
 const at = (time: number, item: Task): Task =>
   item.place === "delayed" && item.start <= time
     ? item.callback
-      ? { priority: item.priority, start: item.start, expiration: item.expiration, place: "ready", callback: true }
+      ? { priority: item.priority, start: item.start, expiration: item.expiration, place: "ready", callback: true, order: item.order }
       : blank()
     : item;
 
 const busy = () => t1.place === "running" || t2.place === "running";
 
 export const schedule = (id: Id, priority: Priority, delay: 0 | 1) => {
-  if (busy()) return;
   const startAt = now + delay;
-  const next: Task = {
+  const placed = (order: number): Task => ({
     priority,
     start: startAt,
     expiration: startAt + timeout(priority),
     place: delay === 0 ? "ready" : "delayed",
     callback: true,
-  };
+    order,
+  });
   if (id === "t1") {
     if (t1.place !== "free") return;
-    t1 = next;
+    const peerTaken = queued(t2);
+    if (peerTaken) {
+      t2 = { priority: t2.priority, start: t2.start, expiration: t2.expiration, place: t2.place, callback: t2.callback, order: 1 };
+    }
+    t1 = placed(peerTaken ? 2 : 1);
   } else {
     if (t2.place !== "free") return;
-    t2 = next;
+    const peerTaken = queued(t1);
+    if (peerTaken) {
+      t1 = { priority: t1.priority, start: t1.start, expiration: t1.expiration, place: t1.place, callback: t1.callback, order: 1 };
+    }
+    t2 = placed(peerTaken ? 2 : 1);
   }
   checkingContinue = false;
 };
@@ -94,10 +103,10 @@ export const schedule = (id: Id, priority: Priority, delay: 0 | 1) => {
 export const cancel = (id: Id) => {
   if (id === "t1") {
     if ((t1.place !== "ready" && t1.place !== "delayed") || !t1.callback) return;
-    t1 = { priority: t1.priority, start: t1.start, expiration: t1.expiration, place: t1.place, callback: false };
+    t1 = { priority: t1.priority, start: t1.start, expiration: t1.expiration, place: t1.place, callback: false, order: t1.order };
   } else {
     if ((t2.place !== "ready" && t2.place !== "delayed") || !t2.callback) return;
-    t2 = { priority: t2.priority, start: t2.start, expiration: t2.expiration, place: t2.place, callback: false };
+    t2 = { priority: t2.priority, start: t2.start, expiration: t2.expiration, place: t2.place, callback: false, order: t2.order };
   }
   checkingContinue = false;
 };
@@ -105,8 +114,6 @@ export const cancel = (id: Id) => {
 export const reap = () => {
   if (t1.place === "ready" && !t1.callback) t1 = blank();
   else if (t2.place === "ready" && !t2.callback) t2 = blank();
-  else return;
-  checkingContinue = false;
 };
 
 export const tick = () => {
@@ -127,7 +134,6 @@ export const setYield = (flag: boolean) => {
 export const markSync = () => {
   if (syncPending) return;
   syncPending = true;
-  checkingContinue = false;
 };
 
 export const flushSync = () => {
@@ -135,7 +141,6 @@ export const flushSync = () => {
   const callbackOpen = busy();
   if (callbackOpen) return;
   syncPending = false;
-  checkingContinue = false;
 };
 
 export const start = () => {
@@ -143,7 +148,7 @@ export const start = () => {
   if (busy()) return;
   if (!live(t1) && !live(t2)) return;
   const id = chosen();
-  const item = task(id);
+  const item = slot(id);
   if (hostYield && now < item.expiration) return;
   const runningTask: Task = {
     priority: item.priority,
@@ -151,6 +156,7 @@ export const start = () => {
     expiration: item.expiration,
     place: "running",
     callback: item.callback,
+    order: item.order,
   };
   if (id === "t1") t1 = runningTask;
   else t2 = runningTask;
@@ -160,9 +166,9 @@ export const start = () => {
 export const yieldTask = () => {
   if (!hostYield) return;
   if (t1.place === "running" && now < t1.expiration) {
-    t1 = { priority: t1.priority, start: t1.start, expiration: t1.expiration, place: "ready", callback: t1.callback };
+    t1 = { priority: t1.priority, start: t1.start, expiration: t1.expiration, place: "ready", callback: t1.callback, order: t1.order };
   } else if (t2.place === "running" && now < t2.expiration) {
-    t2 = { priority: t2.priority, start: t2.start, expiration: t2.expiration, place: "ready", callback: t2.callback };
+    t2 = { priority: t2.priority, start: t2.start, expiration: t2.expiration, place: "ready", callback: t2.callback, order: t2.order };
   } else return;
   checkingContinue = false;
 };
@@ -195,16 +201,17 @@ export const TimeoutOrder = () =>
   timeout("normal") < timeout("low") &&
   timeout("low") < timeout("idle");
 
+/** @always */
 /* @ref LLP 0012#b1 @source DERIVED */
-export const EarliestRuns = () => {
-  const runningId = t1.place === "running" ? 1 : t2.place === "running" ? 2 : 0;
-  if (runningId === 0) return true;
-  const runningExpiration = runningId === 1 ? t1.expiration : t2.expiration;
-  const ahead = (item: Task, id: number) =>
-    item.place === "ready" && item.callback &&
-    (item.expiration < runningExpiration || (item.expiration === runningExpiration && id < runningId));
-  return !ahead(t1, 1) && !ahead(t2, 2);
-};
+export const EarliestRuns = (before: Snapshot) =>
+  !(before.t1.place !== "running" && t1.place === "running" &&
+    before.t2.place === "ready" && before.t2.callback &&
+    (before.t2.expiration < before.t1.expiration ||
+      (before.t2.expiration === before.t1.expiration && before.t2.order < before.t1.order))) &&
+  !(before.t2.place !== "running" && t2.place === "running" &&
+    before.t1.place === "ready" && before.t1.callback &&
+    (before.t1.expiration < before.t2.expiration ||
+      (before.t1.expiration === before.t2.expiration && before.t1.order < before.t2.order)));
 
 /* @ref LLP 0012#b2 @source DERIVED */
 export const DelayedWaits = () =>

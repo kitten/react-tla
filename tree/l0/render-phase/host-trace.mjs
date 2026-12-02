@@ -1,9 +1,16 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { readFileSync } from 'node:fs';
+import { check } from 'tla-ts';
 
 const assets = new URL('./', import.meta.url);
+const renderModel = readFileSync(new URL('RenderPhase.tla', assets), 'utf8');
+const hostRender = readFileSync(new URL('HostRender.tla', assets), 'utf8');
+const hostConfig = [
+  'INIT HostInit',
+  'NEXT HostNext',
+  'CHECK_DEADLOCK FALSE',
+  'INVARIANTS WellTyped NeverAccepted',
+  '',
+].join('\n');
 const blank = {
   op: 'begin', flag: false, className: 'none', size: 1, phase: 'idle',
   pending: false, wantPending: false, full: false, wantFull: false, checkFull: false,
@@ -60,7 +67,7 @@ export function renderScript(views) {
       else steps.push({ op: 'begin' }, { op: 'unwind' });
       steps.push({ op: 'expect', phase: 'unwound', wantPending: false, checkFull: false, wantFallback: true,
         pending: view.pending, full: view.full, fallback: view.fallback });
-      return { steps, outside: false, invalid: false };
+      return { steps, outside: starts > 2, invalid: false };
     }
     if (view.op === 'begin' || view.op === 'restart') {
       if (paused) finishPaused();
@@ -104,42 +111,36 @@ export function renderScript(views) {
 
 const cache = new Map();
 
-export function checkRenderTrace(views) {
+export async function checkRenderTrace(views) {
   const key = JSON.stringify(views);
   if (cache.has(key)) return cache.get(key);
-  const result = checkRenderViews(views);
+  const result = await checkRenderViews(views);
   cache.set(key, result);
   return result;
 }
 
-function checkRenderViews(views) {
+async function checkRenderViews(views) {
   const script = renderScript(views);
   if (script.invalid) return { accepted: false, invalid: true };
   if (script.outside) return { accepted: false, outside: true };
   if (!script.steps.length) return { accepted: views.every((view) => view.op === 'complete' && !view.pending) };
-  const scratch = mkdtempSync(join(tmpdir(), 'react-tla-render-'));
-  try {
-    cpSync(new URL('RenderPhase.tla', assets), join(scratch, 'RenderPhase.tla'));
-    cpSync(new URL('HostRender.tla', assets), join(scratch, 'HostRender.tla'));
-    writeFileSync(join(scratch, 'RenderObservation.tla'), [
-      '---- MODULE RenderObservation ----',
-      'EXTENDS Sequences',
-      `Steps == <<${script.steps.map(record).join(',\n  ')}>>`,
-      'Goal == Len(Steps)',
-      '====',
-      '',
-    ].join('\n'));
-    writeFileSync(join(scratch, 'Host.cfg'), [
-      'INIT HostInit',
-      'NEXT HostNext',
-      'CHECK_DEADLOCK FALSE',
-      'INVARIANTS WellTyped NeverAccepted',
-      '',
-    ].join('\n'));
-    const { status, output } = checkModule('HostRender.tla', 'Host.cfg', scratch);
-    const accepted = status !== 0 && /Invariant NeverAccepted is violated/.test(output);
-    return { accepted, output };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
+  const observation = [
+    '---- MODULE RenderObservation ----',
+    'EXTENDS Sequences',
+    `Steps == <<${script.steps.map(record).join(',\n  ')}>>`,
+    'Goal == Len(Steps)',
+    '====',
+    '',
+  ].join('\n');
+  const result = await check({
+    source: hostRender,
+    config: hostConfig,
+    workers: 1,
+    loadModule: (name) => ({ RenderPhase: renderModel, RenderObservation: observation })[name],
+  });
+  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
+  if (!accepted && result.status !== 'success') {
+    throw new Error(`Render trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
+  return { accepted };
 }

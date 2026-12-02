@@ -61,28 +61,6 @@ export function observation(list = fixtures) {
   ].join('\n');
 }
 
-const chainLog = (log) => log === '' || /^(3,2,1)(,3,2,1)*$/.test(log);
-
-export function acceptRender(views) {
-  let dropped = false;
-  return views.every((view) => {
-    if (dropped) return true;
-    if (view.op === 'unwind') {
-      dropped = view.fallback === 1;
-      return dropped;
-    }
-    if (view.op === 'yield') {
-      const finished = view.log === '3,2,1' || view.log === '3,2,1,3,2,1';
-      return view.pending === 1 && !finished;
-    }
-    if (view.op === 'begin' || view.op === 'restart') {
-      return view.pending === 0 && view.leaf === 1 && chainLog(view.log);
-    }
-    if (view.op === 'complete') return view.pending === 0;
-    return false;
-  });
-}
-
 export function makeRenderFixture({ react, scheduler, reconciler, constants }, host, _root, emit) {
   const quiet = () => {};
   const root = reconciler.createContainer(

@@ -3,35 +3,35 @@
 EXTENDS Integers, Sequences, FiniteSets, TLC
 VARIABLES now, hostYield, syncPending, checkingContinue, rememberedId, rememberedExpiration, t1, t2
 vars == <<now, hostYield, syncPending, checkingContinue, rememberedId, rememberedExpiration, t1, t2>>
-busy ==
-  (t1.place = "running") \/ (t2.place = "running")
+queued(item) ==
+  item.callback /\ (item.place # "free")
 timeout(priority_1) ==
   IF priority_1 = "immediate" THEN 0 ELSE IF priority_1 = "user-blocking" THEN 1 ELSE IF priority_1 = "normal" THEN 3 ELSE IF priority_1 = "low" THEN 4 ELSE 9
 blank ==
-  [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE]
-at(time_1, item) ==
-  IF (item.place = "delayed") /\ (item.start <= time_1) THEN IF item.callback THEN [priority |-> item.priority, start |-> item.start, expiration |-> item.expiration, place |-> "ready", callback |-> TRUE] ELSE blank ELSE item
-live(item_1) ==
-  item_1.callback /\ (item_1.place = "ready")
-task(id_2) ==
+  [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE, order |-> 0]
+busy ==
+  (t1.place = "running") \/ (t2.place = "running")
+at(time_1, item_1) ==
+  IF (item_1.place = "delayed") /\ (item_1.start <= time_1) THEN IF item_1.callback THEN [priority |-> item_1.priority, start |-> item_1.start, expiration |-> item_1.expiration, place |-> "ready", callback |-> TRUE, order |-> item_1.order] ELSE blank ELSE item_1
+live(item_2) ==
+  item_2.callback /\ (item_2.place = "ready")
+slot(id_2) ==
   IF id_2 = "t1" THEN t1 ELSE t2
-rank(id_3) ==
-  IF id_3 = "t1" THEN 1 ELSE 2
 earlier(left, right) ==
-  LET a == task(left)
-      b == task(right)
+  LET a == slot(left)
+      b == slot(right)
   IN  IF ~live(a)
       THEN FALSE
       ELSE IF ~live(b)
            THEN TRUE
            ELSE IF a.expiration # b.expiration
                 THEN a.expiration < b.expiration
-                ELSE rank(left) < rank(right)
+                ELSE a.order < b.order
 chosen ==
   IF earlier("t1", "t2") THEN "t1" ELSE "t2"
-continued(item_3) ==
-  LET kept == item_3.expiration
-  IN  [priority |-> item_3.priority, start |-> item_3.start, expiration |-> kept, place |-> "ready", callback |-> TRUE]
+continued(item_4) ==
+  LET kept == item_4.expiration
+  IN  [priority |-> item_4.priority, start |-> item_4.start, expiration |-> kept, place |-> "ready", callback |-> TRUE, order |-> item_4.order]
 Init ==
   /\ now = 0
   /\ hostYield = FALSE
@@ -39,40 +39,52 @@ Init ==
   /\ checkingContinue = FALSE
   /\ rememberedId = "t1"
   /\ rememberedExpiration = 0
-  /\ t1 = [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE]
-  /\ t2 = [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE]
+  /\ t1 = [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE, order |-> 0]
+  /\ t2 = [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE, order |-> 0]
 schedule(id, priority, delay) ==
-  /\ ~busy
-  /\ LET startAt == now + delay
-         next == [priority |-> priority, start |-> startAt, expiration |-> startAt + timeout(priority), place |-> IF delay = 0 THEN "ready" ELSE "delayed", callback |-> TRUE]
-     IN  IF id = "t1"
-         THEN /\ ~(t1.place # "free")
-              /\ checkingContinue' = FALSE
-              /\ t1' = next
-              /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
-         ELSE /\ ~(t2.place # "free")
-              /\ checkingContinue' = FALSE
-              /\ t2' = next
-              /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t1>>
+  LET startAt == now + delay
+  IN  IF id = "t1"
+      THEN /\ ~(t1.place # "free")
+           /\ LET peerTaken == queued(t2)
+              IN  IF peerTaken
+                  THEN /\ checkingContinue' = FALSE
+                       /\ t1' = LET order == IF peerTaken THEN 2 ELSE 1
+                          IN  [priority |-> priority, start |-> startAt, expiration |-> startAt + timeout(priority), place |-> IF delay = 0 THEN "ready" ELSE "delayed", callback |-> TRUE, order |-> order]
+                       /\ t2' = [priority |-> t2.priority, start |-> t2.start, expiration |-> t2.expiration, place |-> t2.place, callback |-> t2.callback, order |-> 1]
+                       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration>>
+                  ELSE /\ checkingContinue' = FALSE
+                       /\ t1' = LET order_1 == IF peerTaken THEN 2 ELSE 1
+                          IN  [priority |-> priority, start |-> startAt, expiration |-> startAt + timeout(priority), place |-> IF delay = 0 THEN "ready" ELSE "delayed", callback |-> TRUE, order |-> order_1]
+                       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
+      ELSE /\ ~(t2.place # "free")
+           /\ LET peerTaken_1 == queued(t1)
+              IN  IF peerTaken_1
+                  THEN /\ checkingContinue' = FALSE
+                       /\ t1' = [priority |-> t1.priority, start |-> t1.start, expiration |-> t1.expiration, place |-> t1.place, callback |-> t1.callback, order |-> 1]
+                       /\ t2' = LET order_2 == IF peerTaken_1 THEN 2 ELSE 1
+                          IN  [priority |-> priority, start |-> startAt, expiration |-> startAt + timeout(priority), place |-> IF delay = 0 THEN "ready" ELSE "delayed", callback |-> TRUE, order |-> order_2]
+                       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration>>
+                  ELSE /\ checkingContinue' = FALSE
+                       /\ t2' = LET order_3 == IF peerTaken_1 THEN 2 ELSE 1
+                          IN  [priority |-> priority, start |-> startAt, expiration |-> startAt + timeout(priority), place |-> IF delay = 0 THEN "ready" ELSE "delayed", callback |-> TRUE, order |-> order_3]
+                       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t1>>
 cancel(id_1) ==
   IF id_1 = "t1"
   THEN /\ (~((t1.place # "ready") /\ (t1.place # "delayed"))) /\ t1.callback
        /\ checkingContinue' = FALSE
-       /\ t1' = [priority |-> t1.priority, start |-> t1.start, expiration |-> t1.expiration, place |-> t1.place, callback |-> FALSE]
+       /\ t1' = [priority |-> t1.priority, start |-> t1.start, expiration |-> t1.expiration, place |-> t1.place, callback |-> FALSE, order |-> t1.order]
        /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
   ELSE /\ (~((t2.place # "ready") /\ (t2.place # "delayed"))) /\ t2.callback
        /\ checkingContinue' = FALSE
-       /\ t2' = [priority |-> t2.priority, start |-> t2.start, expiration |-> t2.expiration, place |-> t2.place, callback |-> FALSE]
+       /\ t2' = [priority |-> t2.priority, start |-> t2.start, expiration |-> t2.expiration, place |-> t2.place, callback |-> FALSE, order |-> t2.order]
        /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t1>>
 reap ==
   IF (t1.place = "ready") /\ (~t1.callback)
-  THEN /\ checkingContinue' = FALSE
-       /\ t1' = blank
-       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
+  THEN /\ t1' = blank
+       /\ UNCHANGED <<now, hostYield, syncPending, checkingContinue, rememberedId, rememberedExpiration, t2>>
   ELSE /\ (t2.place = "ready") /\ (~t2.callback)
-       /\ checkingContinue' = FALSE
        /\ t2' = blank
-       /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t1>>
+       /\ UNCHANGED <<now, hostYield, syncPending, checkingContinue, rememberedId, rememberedExpiration, t1>>
 tick ==
   /\ (~(now >= 3)) /\ (~busy)
   /\ LET time == now + 1
@@ -89,24 +101,22 @@ setYield(flag) ==
 markSync ==
   /\ ~syncPending
   /\ syncPending' = TRUE
-  /\ checkingContinue' = FALSE
-  /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration, t1, t2>>
+  /\ UNCHANGED <<now, hostYield, checkingContinue, rememberedId, rememberedExpiration, t1, t2>>
 flushSync ==
   /\ syncPending
   /\ LET callbackOpen == busy
      IN  /\ ~callbackOpen
          /\ syncPending' = FALSE
-         /\ checkingContinue' = FALSE
-         /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration, t1, t2>>
+         /\ UNCHANGED <<now, hostYield, checkingContinue, rememberedId, rememberedExpiration, t1, t2>>
 start ==
   /\ ~(syncPending = TRUE)
   /\ ~busy
   /\ ~((~live(t1)) /\ (~live(t2)))
-  /\ LET id_4 == chosen
-         item_2 == task(id_4)
-     IN  /\ ~(hostYield /\ (now < item_2.expiration))
-         /\ LET runningTask == [priority |-> item_2.priority, start |-> item_2.start, expiration |-> item_2.expiration, place |-> "running", callback |-> item_2.callback]
-            IN  IF id_4 = "t1"
+  /\ LET id_3 == chosen
+         item_3 == slot(id_3)
+     IN  /\ ~(hostYield /\ (now < item_3.expiration))
+         /\ LET runningTask == [priority |-> item_3.priority, start |-> item_3.start, expiration |-> item_3.expiration, place |-> "running", callback |-> item_3.callback, order |-> item_3.order]
+            IN  IF id_3 = "t1"
                 THEN /\ checkingContinue' = FALSE
                      /\ t1' = runningTask
                      /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
@@ -117,11 +127,11 @@ yieldTask ==
   /\ hostYield
   /\ IF (t1.place = "running") /\ (now < t1.expiration)
      THEN /\ checkingContinue' = FALSE
-          /\ t1' = [priority |-> t1.priority, start |-> t1.start, expiration |-> t1.expiration, place |-> "ready", callback |-> t1.callback]
+          /\ t1' = [priority |-> t1.priority, start |-> t1.start, expiration |-> t1.expiration, place |-> "ready", callback |-> t1.callback, order |-> t1.order]
           /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t2>>
      ELSE /\ (t2.place = "running") /\ (now < t2.expiration)
           /\ checkingContinue' = FALSE
-          /\ t2' = [priority |-> t2.priority, start |-> t2.start, expiration |-> t2.expiration, place |-> "ready", callback |-> t2.callback]
+          /\ t2' = [priority |-> t2.priority, start |-> t2.start, expiration |-> t2.expiration, place |-> "ready", callback |-> t2.callback, order |-> t2.order]
           /\ UNCHANGED <<now, hostYield, syncPending, rememberedId, rememberedExpiration, t1>>
 continueTask ==
   IF t1.place = "running"
@@ -162,25 +172,17 @@ Spec ==
   /\ [][Next]_vars
 TimeoutOrder ==
   ((((now >= 0) /\ (timeout("immediate") < timeout("user-blocking"))) /\ (timeout("user-blocking") < timeout("normal"))) /\ (timeout("normal") < timeout("low"))) /\ (timeout("low") < timeout("idle"))
-EarliestRuns ==
-  LET runningId == IF t1.place = "running" THEN 1 ELSE IF t2.place = "running" THEN 2 ELSE 0
-  IN  IF runningId = 0
-      THEN TRUE
-      ELSE LET runningExpiration == IF runningId = 1 THEN t1.expiration ELSE t2.expiration
-           IN  (~(LET item_4 == t1
-                   id_5 == 1
-               IN  ((item_4.place = "ready") /\ item_4.callback) /\ ((item_4.expiration < runningExpiration) \/ ((item_4.expiration = runningExpiration) /\ (id_5 < runningId))))) /\ (~(LET item_5 == t2
-                   id_6 == 2
-               IN  ((item_5.place = "ready") /\ item_5.callback) /\ ((item_5.expiration < runningExpiration) \/ ((item_5.expiration = runningExpiration) /\ (id_6 < runningId)))))
 DelayedWaits ==
   ((((t1.place # "delayed") \/ (t1.start > now)) /\ (((t1.place # "ready") /\ (t1.place # "running")) \/ (t1.start <= now))) /\ ((t2.place # "delayed") \/ (t2.start > now))) /\ (((t2.place # "ready") /\ (t2.place # "running")) \/ (t2.start <= now))
 ContinuationKeepsExpiration ==
   IF ~checkingContinue
   THEN TRUE
-  ELSE LET item_6 == IF rememberedId = "t1" THEN t1 ELSE t2
-       IN  ((item_6.place = "ready") /\ item_6.callback) /\ (item_6.expiration = rememberedExpiration)
+  ELSE LET item_5 == IF rememberedId = "t1" THEN t1 ELSE t2
+       IN  ((item_5.place = "ready") /\ item_5.callback) /\ (item_5.expiration = rememberedExpiration)
 CancelledDoesNotRun ==
   ((t1.place # "running") \/ t1.callback) /\ ((t2.place # "running") \/ t2.callback)
+EarliestRuns ==
+  [][(~(((((t1.place # "running") /\ (t1'.place = "running")) /\ (t2.place = "ready")) /\ t2.callback) /\ ((t2.expiration < t1.expiration) \/ ((t2.expiration = t1.expiration) /\ (t2.order < t1.order))))) /\ (~(((((t2.place # "running") /\ (t2'.place = "running")) /\ (t1.place = "ready")) /\ t1.callback) /\ ((t1.expiration < t2.expiration) \/ ((t1.expiration = t2.expiration) /\ (t1.order < t2.order)))))]_vars
 HostYieldSkipsUnexpired ==
   [][(~(((hostYield /\ (t1.place = "ready")) /\ (t1'.place = "running")) /\ (t1.expiration > now))) /\ (~(((hostYield /\ (t2.place = "ready")) /\ (t2'.place = "running")) /\ (t2.expiration > now)))]_vars
 ExpiredDoesNotYield ==

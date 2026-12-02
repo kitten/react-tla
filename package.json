@@ -13,7 +13,8 @@
     "conformance": "node kit/cli.mjs",
     "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",
     "test": "vitest run",
-    "check:self-test": "node kit/self-test.mjs"
+    "check:self-test": "node kit/self-test.mjs",
+    "check:leaf-mutants": "node kit/leaf-self-test.mjs"
   },
   "devDependencies": {
     "tla-ts": "0.0.10",

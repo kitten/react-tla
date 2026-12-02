@@ -164,6 +164,15 @@ accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
 fixture checker in that directory. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. The effect call lists are host-visible on the
 pinned build and on React 19.3.1, in both modes and on both hosts.
-Generated words use mount, update, unmount, and flush through length 4.
+The strict gate checks each fixture against the model before the host
+replay. A step that names an `e` field checks that list. The call is
+recorded on the hook that was installed, so a passive hook and a layout
+hook stay on different lists. Generated words install one layout hook
+and change its dependency on every update. Generated words use mount, update, unmount, and flush through length 4.
 The model ends at unmount, so a later mount is a new component and is
-not part of that trace. Decided Q42, Q43, Q44, and Q45 stay as recorded.
+not part of that trace. Those words change the dependency on every
+update, so a build that treats equal dependencies as changed still
+matches them. The `same-deps` fixture is the check for that build: its
+update records zero calls. A build that skips layout effects fails the
+commit generator, because the passive phase arrives before a layout
+phase. Decided Q42, Q43, Q44, and Q45 stay as recorded.

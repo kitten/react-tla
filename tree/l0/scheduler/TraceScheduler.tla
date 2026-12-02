@@ -30,7 +30,13 @@ Fixtures == <<
    steps |-> <<Sched("t1", "normal", 0), Act("start"), Act("continue"), Sched("t2", "user-blocking", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>],
   [name |-> "earlier-expiration-beats-higher-priority",
    expected |-> <<"t1", "t2">>,
-   steps |-> <<Sched("t1", "low", 0), Act("tick"), Act("tick"), Sched("t2", "normal", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>]
+   steps |-> <<Sched("t1", "low", 0), Act("tick"), Act("tick"), Sched("t2", "normal", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>],
+  [name |-> "same-priority-scheduling-order",
+   expected |-> <<"t2", "t1">>,
+   steps |-> <<Sched("t2", "normal", 0), Sched("t1", "normal", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>],
+  [name |-> "schedule-during-callback",
+   expected |-> <<"t1", "t2">>,
+   steps |-> <<Sched("t1", "normal", 0), Act("start"), Sched("t2", "normal", 0), Act("finish"), Act("start"), Act("finish")>>]
 >>
 
 Current == Fixtures[fixture]

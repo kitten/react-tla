@@ -7,7 +7,9 @@ test.each(['development', 'production'])('captures a release empty mount in %s',
     version: '19.3.1',
     trace: [
       { event: 'host:commit-start', seq: 0 },
-      { event: 'host:commit-end', seq: 1, childCount: 0 },
+      { event: 'host:commit-phase', seq: 1, phase: 'prepare' },
+      { event: 'host:commit-phase', seq: 2, phase: 'reset' },
+      { event: 'host:commit-end', seq: 3, childCount: 0 },
     ],
   });
 });

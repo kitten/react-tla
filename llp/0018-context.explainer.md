@@ -168,4 +168,7 @@ from `tree/l0/context`. The trace configuration is accepted when
 in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
 The rendered readings are host-visible. The fixtures run on the pinned
 build and on React 19.3.1, in development and production, on both hosts.
+The strict gate checks each fixture against the model before that replay.
+`ImplementedNearest` and `OracleNearest` are the same rule. They stay
+separate so a mutant can change the implementation and leave the oracle.
 There is no separate generator: the seven fixtures are the host traces.

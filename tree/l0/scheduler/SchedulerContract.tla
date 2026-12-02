@@ -1,5 +1,6 @@
 ---- MODULE SchedulerContract ----
 \* Public task queue. A library supplies tasks; this module does not mention a host tree.
+\* Equal expirations break by scheduling order. A callback may schedule the other id.
 EXTENDS Integers
 
 MaxNow == 3
@@ -13,20 +14,19 @@ Timeout(priority) ==
   ELSE IF priority = "low" THEN 4
   ELSE 9
 
-Blank == [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE]
+Blank == [priority |-> "normal", start |-> 0, expiration |-> 0, place |-> "free", callback |-> FALSE, order |-> 0]
 
 VARIABLES task, now, hostYield, checking, rememberedId, rememberedExpiration
 vars == <<task, now, hostYield, checking, rememberedId, rememberedExpiration>>
 
 Live(id) == task[id].place = "ready" /\ task[id].callback
-Rank(id) == IF id = "t1" THEN 1 ELSE 2
 
 Earlier(a, b) ==
   \/ /\ Live(a) /\ ~Live(b)
   \/ /\ Live(a) /\ Live(b)
      /\ \/ task[a].expiration < task[b].expiration
         \/ /\ task[a].expiration = task[b].expiration
-           /\ Rank(a) < Rank(b)
+           /\ task[a].order < task[b].order
 
 Earliest == IF Earlier("t1", "t2") THEN "t1" ELSE "t2"
 
@@ -39,21 +39,25 @@ Init ==
   /\ rememberedExpiration = 0
 
 Schedule(id, priority, delay) ==
-  /\ \A other \in Ids : task[other].place # "running"
   /\ task[id].place = "free"
   /\ delay \in {0, 1}
   /\ LET startTime == now + delay
-     IN task' = [task EXCEPT ![id] = [priority |-> priority, start |-> startTime,
-                                      expiration |-> startTime + Timeout(priority),
-                                      place |-> IF delay = 0 THEN "ready" ELSE "delayed",
-                                      callback |-> TRUE]]
+         peer == IF id = "t1" THEN "t2" ELSE "t1"
+         taken == task[peer].callback /\ task[peer].place # "free"
+         made(ord) == [priority |-> priority, start |-> startTime,
+                       expiration |-> startTime + Timeout(priority),
+                       place |-> IF delay = 0 THEN "ready" ELSE "delayed",
+                       callback |-> TRUE, order |-> ord]
+     IN IF taken
+        THEN task' = [task EXCEPT ![id] = made(2), ![peer].order = 1]
+        ELSE task' = [task EXCEPT ![id] = made(1)]
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
 Cancel(id) ==
   /\ task[id].callback
   /\ task[id].place \in {"ready", "delayed"}
-  /\ task' = [task EXCEPT ![id].callback = FALSE]
+  /\ task' = [task EXCEPT ![id] = Blank]
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 

@@ -52,8 +52,8 @@ export default [
     name: 'finish every pending lane instead of the one root class',
     file: 'lanes.ts',
     module: 'LanesRefinement.tla',
-    find: 'pending.difference(new Set<Lane>([choice]))',
-    replace: 'pending.difference(new Set<Lane>(["sync", "d1", "d2"]))',
+    find: 'pending = pending.difference(chosen);',
+    replace: 'pending = pending.difference(new Set<Lane>(["sync", "d1", "d2"]));',
     property: 'RefinesLaneSelection',
   },
 ];

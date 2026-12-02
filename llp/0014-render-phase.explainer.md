@@ -102,6 +102,13 @@ acceptance flag stays set. The scripts are a finished chain, a yield that
 resumes the same walk, a yield that restarts on another class, an unwind
 before complete, and a sync chain that finishes while the yield flag is
 set. The gate also replays the host fixtures and checks those views with `HostRender`.
+Acceptance is `NeverAccepted`. The script that expands a host op into
+model steps is a projection. A complete with no open walk adds no step.
+After unwind, later symbols are outside the walk. A third yield on a
+chain of three nodes is outside the model. A third walk is outside the
+model, including an unwind that would open one. The unwind observation is
+the fallback commit, which is how this host shows that the walk
+unwound. The planted-build check uses this same trace module.
 
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WellTyped
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted

@@ -7,5 +7,5 @@ EXTENDS RootSchedule
 C == INSTANCE RootScheduleContract
 
 \* @ref LLP 0013#b5 @source DERIVED
-RefinesScheduleContract == C!Behavior(C!ContractNext)
+RefinesScheduleContract == C!Init /\ [][C!ContractNext]_C!vars
 ====

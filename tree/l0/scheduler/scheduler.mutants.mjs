@@ -90,8 +90,16 @@ export default [
     name: 'leave a cancelled callback in place',
     file: 'SchedulerContract.tla',
     module: 'SchedulerLibrary.tla',
-    find: '![id].callback = FALSE',
-    replace: '![id].callback = task[id].callback',
+    find: 'place \\in {"ready", "delayed"}\n  /\\ task\' = [task EXCEPT ![id] = Blank]',
+    replace: 'place \\in {"ready", "delayed"}\n  /\\ task\' = [task EXCEPT ![id].callback = task[id].callback]',
     property: 'AssumesCancel',
+  },
+  {
+    name: 'break equal expirations by slot name',
+    file: 'scheduler.ts',
+    find: 'return a.order < b.order;',
+    replace: 'return (left === "t1" ? 1 : 2) < (right === "t1" ? 1 : 2);',
+    module: 'SchedulerContractRefinement.tla',
+    property: 'Refines',
   },
 ];

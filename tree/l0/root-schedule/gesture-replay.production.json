@@ -1,0 +1,263 @@
+{
+  "pin": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+  "mode": "production",
+  "nodeEnv": "production",
+  "shouldAttemptEagerTransition": false,
+  "startViewTransitionDefined": false,
+  "schedulerFlushedDuringProbe": false,
+  "hooksBeforeMicrotask": [],
+  "hooksAfterSecondMicrotask": [
+    {
+      "tree": "current",
+      "tag": 0,
+      "pendingLane": null,
+      "pendingRevertLane": null,
+      "baseLane": 64,
+      "baseRevertLane": 256
+    },
+    {
+      "tree": "alternate",
+      "tag": 0,
+      "pendingLane": null,
+      "pendingRevertLane": null,
+      "baseLane": 0,
+      "baseRevertLane": 256
+    }
+  ],
+  "optimisticLanes": {
+    "updateLanes": [
+      64
+    ],
+    "revertLanes": [
+      256
+    ]
+  },
+  "gestureKeepsTask": {
+    "before": {
+      "name": "gesture-before-microtask",
+      "schedulerPending": false,
+      "schedulerFlushed": false,
+      "r1": {
+        "pendingLanes": 64,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": false
+      },
+      "r2": {
+        "pendingLanes": 0,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": false
+      },
+      "committed": {
+        "r1": "mounted",
+        "r2": "mounted"
+      },
+      "calls": [
+        "getCurrentGestureOffset"
+      ],
+      "renders": []
+    },
+    "after": {
+      "name": "gesture-after-microtask",
+      "schedulerPending": true,
+      "schedulerFlushed": false,
+      "r1": {
+        "pendingLanes": 64,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": true,
+        "callbackPriority": 64,
+        "cancelPendingCommit": false
+      },
+      "r2": {
+        "pendingLanes": 0,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": false
+      },
+      "committed": {
+        "r1": "mounted",
+        "r2": "mounted"
+      },
+      "calls": [],
+      "renders": []
+    },
+    "microtasks": 1,
+    "pendingLanes": 64,
+    "suspendedLanes": 0,
+    "schedulerPending": true,
+    "callbackNode": true,
+    "callbackPriority": 64,
+    "hostStartGestureTransition": false,
+    "committedText": "mounted",
+    "gestureRendered": false
+  },
+  "secondRoot": {
+    "before": {
+      "name": "second-root-before-microtask",
+      "schedulerPending": true,
+      "schedulerFlushed": false,
+      "r1": {
+        "pendingLanes": 64,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": true,
+        "callbackPriority": 64,
+        "cancelPendingCommit": false
+      },
+      "r2": {
+        "pendingLanes": 2,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": false
+      },
+      "committed": {
+        "r1": "mounted",
+        "r2": "mounted"
+      },
+      "calls": [],
+      "renders": []
+    },
+    "after": {
+      "name": "second-root-after-microtask",
+      "schedulerPending": true,
+      "schedulerFlushed": false,
+      "r1": {
+        "pendingLanes": 64,
+        "suspendedLanes": 64,
+        "pingedLanes": 0,
+        "warmLanes": 64,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": true
+      },
+      "r2": {
+        "pendingLanes": 0,
+        "suspendedLanes": 0,
+        "pingedLanes": 0,
+        "warmLanes": 0,
+        "expiredLanes": 0,
+        "callbackNode": false,
+        "callbackPriority": 0,
+        "cancelPendingCommit": false
+      },
+      "committed": {
+        "r1": "mounted",
+        "r2": "discrete"
+      },
+      "calls": [
+        "cloneRootViewTransitionContainer",
+        "cloneMutableInstance",
+        "startGestureTransition",
+        "removeRootViewTransitionClone",
+        "restoreRootViewTransitionName",
+        "cancelRootViewTransitionName",
+        "restoreRootViewTransitionName"
+      ],
+      "renders": [
+        {
+          "phase": "second-root-microtask",
+          "root": "r1",
+          "text": "gesture",
+          "schedulerPending": true
+        },
+        {
+          "phase": "second-root-microtask",
+          "root": "r2",
+          "text": "discrete",
+          "schedulerPending": true
+        }
+      ]
+    },
+    "microtasks": 2,
+    "pendingLanes": 64,
+    "suspendedLanes": 64,
+    "schedulerPendingAtGestureRender": [
+      true
+    ],
+    "schedulerPendingAfter": true,
+    "gestureRendered": true,
+    "gestureRenderCount": 1,
+    "cloneCalled": true,
+    "calls": [
+      "cloneRootViewTransitionContainer",
+      "cloneMutableInstance",
+      "startGestureTransition",
+      "removeRootViewTransitionClone",
+      "restoreRootViewTransitionName",
+      "cancelRootViewTransitionName",
+      "restoreRootViewTransitionName"
+    ],
+    "committed": {
+      "r1": "mounted",
+      "r2": "discrete"
+    }
+  },
+  "mounted": {
+    "name": "mounted",
+    "schedulerPending": false,
+    "schedulerFlushed": false,
+    "r1": {
+      "pendingLanes": 0,
+      "suspendedLanes": 0,
+      "pingedLanes": 0,
+      "warmLanes": 0,
+      "expiredLanes": 0,
+      "callbackNode": false,
+      "callbackPriority": 0,
+      "cancelPendingCommit": false
+    },
+    "r2": {
+      "pendingLanes": 0,
+      "suspendedLanes": 0,
+      "pingedLanes": 0,
+      "warmLanes": 0,
+      "expiredLanes": 0,
+      "callbackNode": false,
+      "callbackPriority": 0,
+      "cancelPendingCommit": false
+    },
+    "committed": {
+      "r1": "mounted",
+      "r2": "mounted"
+    },
+    "calls": [],
+    "renders": [
+      {
+        "phase": "mount",
+        "root": "r1",
+        "text": "mounted",
+        "schedulerPending": true
+      },
+      {
+        "phase": "mount",
+        "root": "r2",
+        "text": "mounted",
+        "schedulerPending": true
+      }
+    ]
+  },
+  "errors": []
+}

@@ -5,5 +5,5 @@ EXTENDS CommitPhase
 C == INSTANCE CommitPhaseContract
 
 \* @ref LLP 0015#b6 @source DERIVED
-RefinesCommitContract == C!Behavior(C!Next)
+RefinesCommitContract == C!Init /\ [][C!Next]_C!vars
 ====

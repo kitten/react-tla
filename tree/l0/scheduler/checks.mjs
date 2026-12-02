@@ -21,12 +21,13 @@ for (const [index, fixture] of fixtures.entries()) {
 const configs = [
   ['Scheduler.tla', 'Scheduler.cfg'],
   ['SchedulerRefinement.tla', 'SchedulerRefinement.cfg'],
+  ['SchedulerContractRefinement.tla', 'SchedulerContractRefinement.cfg'],
   ['TraceScheduler.tla', 'TraceScheduler.cfg'],
   ['SchedulerLibrary.tla', 'SchedulerLibrary.cfg'],
   ['ScheduleBoundary.tla', 'ScheduleBoundary.cfg'],
 ];
 for (const [tla, cfg] of configs) {
-  const result = checkModule(tla, cfg, dir);
+  const result = checkModule(tla, cfg, dir, 4);
   if (result.status !== 0 || !result.output.includes('No error has been found')) {
     throw new Error(`${tla}\n${result.output}`);
   }

@@ -152,4 +152,19 @@ bit, on the pinned build and on React 19.3.1, in development and
 production, on both hosts. A gesture lane is not one of those fixtures.
 React 19.3.1 exports no gesture entry, so that path stays the grey-box
 probe in R-031. Generated words use schedule, flush, and continue,
-through length 4, and the published build must match the pin.
+through length 4. The first schedule in a word is sync and a later one
+is concurrent. A flush or a continue before a scheduled update is not a
+model step and is counted as invalid. Host views are checked by
+`HostSchedule`: the pending bit after a microtask must be the model's
+scheduled flag. Named fixtures also require a rendered root when the log
+shows one. Generated words check the pending bit only. A second update
+on the same root can render in that microtask after the lane was
+replaced, so the render is not treated as a flushed class.
+`mint`, `seen`, and `continued` remember the trace check. They are
+not a second schedule. Q47 is open: the contract still says the
+microtask flushes sync work only. m-11 is open: no word puts a sync update and a transition on one
+root in one step. The contract holds one lane class per root and would
+need a second Update, which is not added here. The gesture replay is
+`gesture-replay.mjs`. Setting the eager-transition probe makes that
+microtask hang, so the replay leaves it off. R-032 records that the
+general rule is too wide.

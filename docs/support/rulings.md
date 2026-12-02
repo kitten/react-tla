@@ -234,7 +234,46 @@ schedules no task for sync work.
 `Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
 does not include the gesture lane in that test, so
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
-still installs a task. The schedule adopts the observation: the
-microtask flushes sync work only, and a gesture lane keeps one task.
-LLP 0013 B2 records that. No allow-list entry is required, because the
-model matches the replay.
+still installs a task. The schedule adopts the observation for this entry. The cause is that
+the microtask sets `syncTransitionLanes` to `DefaultLane` when the event
+claimed a transition lane
+(`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
+through `:254`), and the flush at `:185` stops at `DefaultLane`, so the
+gesture branch at `:204` is not reached. A gesture `setOptimistic` always
+claims a transition lane. A second scenario, development and production:
+after that microtask, a discrete update on a second root renders the
+gesture state inside the next microtask, with no scheduler flush.
+`suspendedLanes` becomes 64 and the host clone runs. The general rule
+that every microtask flushes sync work only is R-032. This observation
+stays UNDOCUMENTED. React 19.3.1 does not export the entry, and no test
+at the pin names `startGestureTransition`. The replay is
+`tree/l0/root-schedule/gesture-replay.mjs`.
+
+## R-032
+
+Root schedule, 2026-12-02. MODEL-ERROR.
+
+The general rule "the microtask flushes sync work only, and a gesture
+lane keeps one task" is too wide. After the gesture microtask, a discrete
+update on a second root renders the gesture state inside the next
+microtask and does not leave the task. The observation in R-031 stays
+UNDOCUMENTED. The contract sentence is unchanged (Q47).
+
+## R-021
+
+Scheduler, 2026-12-02. MODEL-ERROR.
+
+Equal expirations are ordered by the scheduling counter, not by the task
+id. On the pinned mock and on scheduler 0.28.0, development and
+production, scheduling `t2` then `t1` at normal priority and flushing
+logs `t2,t1`. The contract and the model break the tie by an `order`
+field on the existing task record.
+
+## R-022
+
+Scheduler, 2026-12-02. MODEL-ERROR.
+
+A callback may schedule another task. On the pinned mock and on
+scheduler 0.28.0, development and production, `t1`'s callback schedules
+`t2` and the log is `t1,t2`. `Schedule` stays the same action and is
+enabled while a task is running.

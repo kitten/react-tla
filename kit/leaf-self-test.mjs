@@ -7,8 +7,8 @@ import { checkTrace, project } from '../tree/l0/lanes/checks.mjs';
 import { fixtures as scheduleFixtures } from '../tree/l0/root-schedule/drive.mjs';
 import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
-import { acceptRender } from '../tree/l0/render-phase/drive.mjs';
-import { acceptCommit } from '../tree/l0/commit-phase/drive.mjs';
+import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
+import { checkCommitTrace, commitPhases } from '../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
@@ -23,7 +23,8 @@ for (const { mode, bundle } of planted.lanes) {
   try {
     const broken = await run({ ...variant, leaf: 'lanes', fixture: lane, mutatedBundle: bundle });
     rejected = !checkTrace(project(broken.trace)).accepted;
-  } catch {
+  } catch (error) {
+    if (/Unknown /.test(String(error?.message))) throw error;
     rejected = true;
   }
   if (!rejected) throw new Error(`Lane mutant was accepted in ${mode}`);
@@ -35,11 +36,11 @@ for (const { mode, bundle } of planted.lanes) {
 for (const { mode, bundle } of planted['root-schedule']) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const broken = await run({ ...variant, leaf: 'root-schedule', fixture: schedule, mutatedBundle: bundle });
-  if (checkScheduleTrace(schedule, broken.trace).accepted) {
+  if ((await checkScheduleTrace(schedule, broken.trace)).accepted) {
     throw new Error(`Root-schedule mutant was accepted in ${mode}`);
   }
   const control = await run({ ...variant, leaf: 'root-schedule', fixture: schedule });
-  if (!checkScheduleTrace(schedule, control.trace).accepted) throw new Error(`Schedule control failed in ${mode}`);
+  if (!(await checkScheduleTrace(schedule, control.trace)).accepted) throw new Error(`Schedule control failed in ${mode}`);
   console.log(`PASS root-schedule ${mode}: sync work kept a task, and the pin does not`);
 }
 
@@ -82,10 +83,9 @@ const detach = refFixtures.find(({ id }) => id === 'unmount-detaches');
 for (const { mode, bundle } of planted['render-phase']) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const broken = await run({ ...variant, leaf: 'render-phase', fixture: renderYield, mutatedBundle: bundle });
-  const views = broken.trace.filter((event) => event.event === 'host:render-view');
-  if (acceptRender(views)) throw new Error(`Render mutant was accepted in ${mode}`);
+  if ((await checkRenderTrace(renderViews(broken.trace))).accepted) throw new Error(`Render mutant was accepted in ${mode}`);
   const control = await run({ ...variant, leaf: 'render-phase', fixture: renderYield });
-  if (!acceptRender(control.trace.filter((event) => event.event === 'host:render-view'))) {
+  if (!(await checkRenderTrace(renderViews(control.trace))).accepted) {
     throw new Error(`Render control failed in ${mode}`);
   }
   console.log(`PASS render-phase ${mode}: a yielded walk ran to the end, and the pin still pauses`);
@@ -94,10 +94,9 @@ for (const { mode, bundle } of planted['render-phase']) {
 for (const { mode, bundle } of planted['commit-phase']) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const broken = await run({ ...variant, leaf: 'commit-phase', fixture: commitSync, mutatedBundle: bundle });
-  const views = broken.trace.filter((event) => event.event === 'host:commit-view');
-  if (acceptCommit(views)) throw new Error(`Commit mutant was accepted in ${mode}`);
+  if ((await checkCommitTrace(commitPhases(broken.trace))).accepted) throw new Error(`Commit mutant was accepted in ${mode}`);
   const control = await run({ ...variant, leaf: 'commit-phase', fixture: commitSync });
-  if (!acceptCommit(control.trace.filter((event) => event.event === 'host:commit-view'))) {
+  if (!(await checkCommitTrace(commitPhases(control.trace))).accepted) {
     throw new Error(`Commit control failed in ${mode}`);
   }
   console.log(`PASS commit-phase ${mode}: layout effects did not run, and the pin still runs them first`);
@@ -108,7 +107,8 @@ for (const { mode, bundle } of planted.effects) {
   let rejected = false;
   try {
     await run({ ...variant, leaf: 'effects', fixture: sameDeps, mutatedBundle: bundle });
-  } catch {
+  } catch (error) {
+    if (/Unknown /.test(String(error?.message))) throw error;
     rejected = true;
   }
   if (!rejected) throw new Error(`Effects mutant was accepted in ${mode}`);
@@ -121,7 +121,8 @@ for (const { mode, bundle } of planted.refs) {
   let rejected = false;
   try {
     await run({ ...variant, leaf: 'refs', fixture: detach, mutatedBundle: bundle });
-  } catch {
+  } catch (error) {
+    if (/Unknown /.test(String(error?.message))) throw error;
     rejected = true;
   }
   if (!rejected) throw new Error(`Refs mutant was accepted in ${mode}`);

@@ -18,10 +18,20 @@ export function replay(fixture, scheduler = require('scheduler/unstable_mock')) 
   scheduler.reset();
   const tasks = new Map();
   const log = [];
-  const callback = (id, continuation) => {
+  const callback = (id, continuation, during) => {
     let continued = false;
+    let nested = false;
     const run = () => {
       scheduler.log(id);
+      if (during && !nested) {
+        nested = true;
+        const nestedTask = scheduler.unstable_scheduleCallback(
+          scheduler[priorityLevel[during.priority]],
+          callback(during.id, during.continuation),
+          during.delay ? { delay: during.delay } : undefined,
+        );
+        tasks.set(during.id, nestedTask);
+      }
       if (!continuation || continued) return undefined;
       continued = true;
       return run;
@@ -32,7 +42,7 @@ export function replay(fixture, scheduler = require('scheduler/unstable_mock')) 
     if (step.op === 'schedule') {
       const task = scheduler.unstable_scheduleCallback(
         scheduler[priorityLevel[step.priority]],
-        callback(step.id, step.continuation),
+        callback(step.id, step.continuation, step.during),
         step.delay ? { delay: step.delay } : undefined,
       );
       tasks.set(step.id, task);

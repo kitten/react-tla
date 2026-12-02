@@ -178,4 +178,8 @@ build, in development and production, on both hosts. A lane mask is not
 a public API, so React 19.3.1 is not checked. Generated words use the
 alphabet mark, ping, suspend, expire, and select, through length 4.
 A word the driver cannot run is not a trace. Each trace that does run
-is accepted by the lane model.
+is accepted by the lane model. The generator seeks the transition
+counter to `(index * 3) % 10` before the word. A build whose counter
+does not advance throws from that seek, so it never becomes a trace.
+The pin's wrap fixture is accepted by the model. An unknown step name
+is not counted as that rejection.

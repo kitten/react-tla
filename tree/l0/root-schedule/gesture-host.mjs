@@ -1,0 +1,58 @@
+import { makeHost } from '../../../harness/host.mjs';
+
+// Gesture host for the pinned experimental build. startViewTransition is
+// absent: defining it sends ordinary commits down the view-transition path.
+export function makeGestureHost(react, constants, emit) {
+  const calls = [];
+  const microtasks = [];
+  const host = makeHost(react, constants, emit, 'mutation');
+  const note = (name) => calls.push(name);
+
+  function callFunctions(args) {
+    for (const arg of args) if (typeof arg === 'function') arg();
+  }
+
+  Object.assign(host.config, {
+    scheduleMicrotask: (fn) => microtasks.push(fn),
+    getCurrentGestureOffset() {
+      note('getCurrentGestureOffset');
+      return 0;
+    },
+    startGestureTransition(...args) {
+      note('startGestureTransition');
+      callFunctions(args);
+      return null;
+    },
+    cloneMutableInstance(instance, keepChildren) {
+      note('cloneMutableInstance');
+      return {
+        type: instance.type,
+        props: instance.props,
+        children: keepChildren && instance.children ? [...instance.children] : [],
+      };
+    },
+    cloneRootViewTransitionContainer() {
+      note('cloneRootViewTransitionContainer');
+      return { children: [] };
+    },
+    removeRootViewTransitionClone() { note('removeRootViewTransitionClone'); },
+    cancelRootViewTransitionName() { note('cancelRootViewTransitionName'); },
+    restoreRootViewTransitionName() { note('restoreRootViewTransitionName'); },
+  });
+  delete host.config.startViewTransition;
+
+  host.calls = calls;
+  host.drainMicrotasks = () => {
+    let ran = 0;
+    while (microtasks.length) {
+      if (++ran > 1000) {
+        const error = new Error('microtask drain exceeded 1000');
+        error.microtasksRemaining = microtasks.length;
+        throw error;
+      }
+      microtasks.shift()();
+    }
+    return ran;
+  };
+  return host;
+}

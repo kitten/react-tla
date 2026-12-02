@@ -1,9 +1,16 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { readFileSync } from 'node:fs';
+import { check } from 'tla-ts';
 
 const assets = new URL('./', import.meta.url);
+const scheduleModel = readFileSync(new URL('RootSchedule.tla', assets), 'utf8');
+const hostSchedule = readFileSync(new URL('HostSchedule.tla', assets), 'utf8');
+const hostConfig = [
+  'INIT HostInit',
+  'NEXT HostNext',
+  'CHECK_DEADLOCK FALSE',
+  'INVARIANTS WellTyped NeverAccepted',
+  '',
+].join('\n');
 const blank = {
   op: 'update', root: 'r1', lane: 'none', outcome: 'same',
   pending: false, rendered1: false, rendered2: false, saw: true,
@@ -56,30 +63,24 @@ export function scheduleScript(fixture, trace) {
   return { steps, invalid: false };
 }
 
-export function checkScheduleTrace(fixture, trace) {
+export async function checkScheduleTrace(fixture, trace) {
   const script = scheduleScript(fixture, trace);
   if (script.invalid || !script.steps.length) return { accepted: false, invalid: true };
-  const scratch = mkdtempSync(join(tmpdir(), 'react-tla-schedule-'));
-  try {
-    cpSync(new URL('RootSchedule.tla', assets), join(scratch, 'RootSchedule.tla'));
-    cpSync(new URL('HostSchedule.tla', assets), join(scratch, 'HostSchedule.tla'));
-    writeFileSync(join(scratch, 'ScheduleObservation.tla'), [
-      '---- MODULE ScheduleObservation ----',
-      `Steps == <<${script.steps.map(record).join(',\n  ')}>>`,
-      '====',
-      '',
-    ].join('\n'));
-    writeFileSync(join(scratch, 'Host.cfg'), [
-      'INIT HostInit',
-      'NEXT HostNext',
-      'CHECK_DEADLOCK FALSE',
-      'INVARIANTS WellTyped NeverAccepted',
-      '',
-    ].join('\n'));
-    const { status, output } = checkModule('HostSchedule.tla', 'Host.cfg', scratch);
-    const accepted = status !== 0 && /Invariant NeverAccepted is violated/.test(output);
-    return { accepted, output };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
+  const observation = [
+    '---- MODULE ScheduleObservation ----',
+    `Steps == <<${script.steps.map(record).join(',\n  ')}>>`,
+    '====',
+    '',
+  ].join('\n');
+  const result = await check({
+    source: hostSchedule,
+    config: hostConfig,
+    workers: 1,
+    loadModule: (name) => ({ RootSchedule: scheduleModel, ScheduleObservation: observation })[name],
+  });
+  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
+  if (!accepted && result.status !== 'success') {
+    throw new Error(`Schedule trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
+  return { accepted };
 }

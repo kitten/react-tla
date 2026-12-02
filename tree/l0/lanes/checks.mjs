@@ -95,11 +95,9 @@ export function project(events) {
       const hostPending = bits(event.pending).map(classify).filter(Boolean);
       renders.forEach((root, index) => {
         const last = index === renders.length - 1;
-        steps.push({
-          op: 'choose',
-          root,
-          stillPending: last ? hostPending : hostPending.concat(renders.slice(index + 1)),
-        });
+        const stillPending = last ? hostPending : hostPending.concat(renders.slice(index + 1));
+        if (stillPending.includes(root)) return;
+        steps.push({ op: 'choose', root, stillPending });
         wasPinged.delete(root);
       });
       renders.length = 0;

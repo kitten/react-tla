@@ -86,11 +86,14 @@ export function replay(fixture) {
   };
 }
 
-const commitLog = (log) => log === '' || /^(layout,passive)(,layout,passive)*$/.test(log);
-
-export function acceptCommit(views) {
-  return views.every((view) => commitLog(view.log));
-}
+export const owedPassiveFixture = {
+  id: 'passive-owed-before-next-commit',
+  steps: [
+    { op: 'begin', lane: 'concurrent' },
+    { op: 'pause' },
+    { op: 'discrete' },
+  ],
+};
 
 export function makeCommitFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;
@@ -128,7 +131,7 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
     host.config.setCurrentUpdatePriority(priority);
     try { run(); } finally { host.config.setCurrentUpdatePriority(previous); }
   };
-  const report = (op) => emit('commit-view', { op, log: log.join(',') });
+  const report = (op, fields = {}) => emit('commit-view', { op, log: log.join(','), ...fields });
   return {
     step({ op, lane = 'sync' }) {
       if (op === 'drain') {
@@ -153,7 +156,19 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
         return;
       }
       if (op === 'pause') {
+        // The mount already logged a yield. Clear it so this flush stops on the layout effect's scheduler.log, before the passive task.
+        scheduler.unstable_clearLog();
         scheduler.unstable_flushNumberOfYields(1);
+        const pending = scheduler.unstable_hasPendingWork() ? 1 : 0;
+        if (log.join(',') !== 'layout' || pending !== 1) {
+          throw new Error('Passive task was not left pending after layout');
+        }
+        report(op, { pending });
+        return;
+      }
+      if (op === 'discrete') {
+        withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        host.drainMicrotasks();
         report(op);
         return;
       }

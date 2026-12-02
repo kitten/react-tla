@@ -182,8 +182,15 @@ and those TLC configs. The host trace is checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
 model rejects a second prepare while the passive flush is still owed
-(B4, Q45). A sync commit runs layout and then passive before the
-microtask returns.
+(B4, Q45). `pause` leaves that passive task queued
+(`unstable_hasPendingWork` is still true, and the phase list has stopped
+at layout). The next discrete update flushes the owed passive before
+the next prepare. A step that does not commit, such as a transition
+microtask before the scheduler runs, has an empty phase list. That is
+not a commit trace, so the model is not asked to accept it. The
+planted-build check uses this same trace module: a commit that reaches
+passive with no layout phase is rejected. A sync
+commit runs layout and then passive before the microtask returns.
 A sync commit runs both before the microtask returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both
