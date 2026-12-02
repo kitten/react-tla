@@ -513,6 +513,283 @@
       "status": "PASS"
     },
     {
+      "id": "lanes/one-transition/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/sync-ahead-of-older-transition/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/wrap-ten-lane-counter/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/suspended-until-ping/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/expired-not-starvation/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 2,
+      "words": 31,
+      "ran": 18,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "scheduler/higher-priority-first/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/delayed-waits/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/expired-ignores-yield/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/continuation-keeps-expiration/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/cancel/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/yield-then-higher-priority-continuation/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/earlier-expiration-beats-higher-priority/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 2,
+      "words": 21,
+      "ran": 14,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "root-schedule/sync-leaves-no-task/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/concurrent-schedules-one-task/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/two-roots-one-microtask/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/continuation-same-node/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 2,
+      "words": 13,
+      "ran": 13,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "context/happy-path/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/nested-providers/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/consumer-outside-provider/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/inner-only/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/two-contexts/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/unchanged-value/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "context/same-provider-consumers/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "update-queue/generated/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1028,6 +1305,283 @@
         "profilerCommits": 0
       },
       "version": "19.3.0",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/one-transition/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/sync-ahead-of-older-transition/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/wrap-ten-lane-counter/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/suspended-until-ping/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/expired-not-starvation/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "lanes/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 2,
+      "words": 31,
+      "ran": 18,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "scheduler/higher-priority-first/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/delayed-waits/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/expired-ignores-yield/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/continuation-keeps-expiration/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/cancel/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/yield-then-higher-priority-continuation/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/earlier-expiration-beats-higher-priority/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "id": "scheduler/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 2,
+      "words": 21,
+      "ran": 14,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "root-schedule/sync-leaves-no-task/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/concurrent-schedules-one-task/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/two-roots-one-microtask/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/continuation-same-node/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 2,
+      "words": 13,
+      "ran": 13,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "context/happy-path/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/nested-providers/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/consumer-outside-provider/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/inner-only/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/two-contexts/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/unchanged-value/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "context/same-provider-consumers/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
       "status": "PASS"
     },
     {
