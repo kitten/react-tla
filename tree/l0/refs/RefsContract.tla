@@ -67,6 +67,11 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
+\* @ref LLP 0017#b8 @source DERIVED
+MountCoversConfiguredInstances ==
+  ~attached => \A id \in Instances :
+    ENABLED (Next /\ currentInstance' = id)
+
 \* @ref LLP 0017#b1 @source DERIVED
 AttachesWhileMounted ==
   (mode = "object" \/ mode = "callback") =>

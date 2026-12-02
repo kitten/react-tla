@@ -92,6 +92,9 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
+\* @ref LLP 0018#b6 @source DERIVED
+PlacementCoversConfiguredIds == placed => DOMAIN kind = 1..MaxFibers
+
 \* @ref LLP 0018#b1 @source COMMENTED
 ReadsNearest == \A id \in Ids : kind[id] # "consumer" \/ reading[id] = Expected(id)
 

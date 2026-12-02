@@ -50,6 +50,7 @@ that set. Numeric lane masks are not part of the update queue.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred
+TLA tree/l0/lanes/LaneSelection.tla#ConfiguredClassesCanBeRequested
 
 ### B5: scheduler tasks and root sync flush meet at one boundary
 

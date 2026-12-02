@@ -16,16 +16,22 @@
     "sourceTag": "DERIVED",
     "steps": [
       {"op": "set-yield", "flag": true},
-      {"op": "start", "className": "d1", "size": 3},
+      {"op": "start", "className": "d1", "size": 4},
       {"op": "begin"},
       {"op": "yield"},
       {"op": "expect", "phase": "paused", "begun": 1, "done": 0, "recorded": 0, "renderClass": "d1", "attempt": 1},
       {"op": "resume"},
       {"op": "expect", "phase": "open", "begun": 1, "done": 0, "recorded": 0, "renderClass": "d1", "attempt": 1},
       {"op": "begin"},
+      {"op": "yield"},
+      {"op": "resume"},
+      {"op": "begin"},
+      {"op": "yield"},
+      {"op": "expect", "phase": "paused", "begun": 3, "done": 0, "recorded": 0, "renderClass": "d1", "attempt": 1},
+      {"op": "resume"},
       {"op": "begin"},
       {"op": "complete"},
-      {"op": "expect", "phase": "finished", "begun": 3, "done": 3, "recorded": 1, "renderClass": "d1", "attempt": 1}
+      {"op": "expect", "phase": "finished", "begun": 4, "done": 4, "recorded": 1, "renderClass": "d1", "attempt": 1}
     ]
   },
   {

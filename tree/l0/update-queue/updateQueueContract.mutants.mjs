@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'hard-code the primary library call bound',
+    file: 'UpdateQueueLibrary.tla',
+    config: 'UpdateQueueLibrary.alt.cfg',
+    find: 'request.id \\in 1..MaxCalls',
+    replace: 'request.id \\in 1..5',
+    property: 'CompleteCalculationsRequired',
+  },
+  {
     name: 'forget an unpublished calculation',
     file: 'UpdateQueueContract.tla',
     module: 'UpdateQueueLibrary.tla',

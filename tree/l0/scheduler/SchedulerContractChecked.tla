@@ -16,4 +16,27 @@ StartsInTieOrder ==
 (* @ref LLP 0012#b3 @source DERIVED *)
 ExpiredStartIsEnabled ==
   ExpiredMayStart
+
+(* @ref LLP 0012#b2 *)
+ScheduledDelayWithinBound ==
+  [][\A id \in Ids :
+       (task[id].place = "free" /\ task'[id].place # "free") =>
+         task'[id].start - now \in 0..MaxDelay]_vars
+
+(* @ref LLP 0012#b2 *)
+DelayedTasksWait ==
+  \A id \in Ids :
+    task[id].callback =>
+      (task[id].place = "delayed") = (now < task[id].start)
+
+(* @ref LLP 0012#b4 *)
+ContinuationPreservesExpiration ==
+  [][\A id \in Ids :
+       (task[id].place = "running" /\ task'[id].place = "ready") =>
+         task'[id].expiration = task[id].expiration]_vars
+
+(* @ref LLP 0012#b3 @source DERIVED *)
+ExpiredRunningCannotYield ==
+  (\E id \in Ids : task[id].place = "running" /\ task[id].expiration <= now) =>
+    ~ENABLED YieldToHost
 ====

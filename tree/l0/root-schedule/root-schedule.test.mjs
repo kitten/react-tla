@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { check } from 'tla-ts';
 import { test } from 'vitest';
 
 import { run } from '../../../kit/run.mjs';
 import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
-import { fixtures, observeGesture } from './drive.mjs';
-import { checkScheduleTrace } from './host-trace.mjs';
+import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
+import { checkClaimedOrdinaryTrace, checkScheduleTrace } from './host-trace.mjs';
+import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -16,6 +19,7 @@ const gestures = {
   'gesture-default-walk': { walk: 1, task1: false, task2: true, lanes: 32 },
   'gesture-continuous-walk': { walk: 1, task1: false, task2: true, lanes: 8 },
   'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
+  'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
   'gesture-transition-claim': { walk: 0, task1: true, task2: true },
 };
 
@@ -36,10 +40,38 @@ for (const mode of modes) for (const hostMode of hosts) {
         premature[0].walks[0].gesture = true;
         assert.equal((await checkScheduleTrace(fixture, premature)).accepted, false);
       }
+      if (fixture.id === 'gesture-claimed-default-followup') {
+        assert.deepEqual(final.walks.map((walk) => walk.log), [['r2:default'], ['r1:gesture:mounted'], []]);
+        assert.deepEqual(final.walks.map((walk) => walk.r1.task), [true, true, false]);
+        assert(final.walks.every((walk) => walk.r2.lanes === 0 && !walk.r2.task));
+        assert.equal(final.pending, 1);
+        assert.equal((await checkScheduleTrace(fixture, [{ ...final, pending: 0 }])).accepted, false);
+        const missingCommit = structuredClone(final);
+        missingCommit.walks[0].log = [];
+        missingCommit.log = 'r1:gesture:mounted';
+        assert.equal((await checkScheduleTrace(fixture, [missingCommit])).accepted, false);
+      }
       if (fixture.id === 'gesture-same-root-discrete') {
         assert.deepEqual(final.walks[0].log, ['r1:mounted:discrete', 'r1:gesture:discrete']);
       }
       assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, fixture.id);
+    }
+  });
+}
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`claimed ordinary work differs from release (${mode}, ${hostMode})`, async () => {
+    for (const fixture of claimedOrdinaryFixtures) {
+      for (const source of ['main', 'release']) {
+        const { trace } = await run({ source, mode, hostMode, leaf: 'root-schedule', fixture });
+        const views = trace.filter((event) => event.event === 'host:schedule-view');
+        const text = fixture.steps[0].lane;
+        assert.deepEqual(views.map(({ op, log, pending }) => [op, log, pending]), [
+          ['microtask', source === 'main' ? `r1:parent|r1:${text}` : '', 1],
+        ]);
+        assert.equal((await checkClaimedOrdinaryTrace(fixture, trace, source)).accepted, true);
+        assert.equal((await checkScheduleTrace(fixture, trace)).accepted, source === 'main');
+      }
     }
   });
 }
@@ -65,6 +97,12 @@ for (const mode of modes) test(`pinned post-yield words (${mode})`, async () => 
     assert.deepEqual(views.map((view) => view.log), logs, word.join('/'));
     assert(views.every((view) => view.pending === 1), word.join('/'));
     assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, word.join('/'));
+    for (const [index, view] of views.entries()) {
+      const broken = (edit) => trace.map((event) => event === view ? { ...event, ...edit } : event);
+      assert.equal((await checkScheduleTrace(fixture, broken({ pending: 0 }))).accepted, false);
+      const log = view.log === '' ? 'r1:parent|r1:r1' : view.log === 'r1:parent' ? 'r1:r1' : '';
+      assert.equal((await checkScheduleTrace(fixture, broken({ log }))).accepted, false, `${word} view ${index}`);
+    }
   }
 });
 
@@ -75,4 +113,30 @@ test('the excluded-word model enables each of the four post-yield words', async 
       /invalid-word check: invariant-violation/,
     );
   }
+});
+
+test('the alternate contract config reaches step seven, but a six-step guard does not', async () => {
+  const model = readFileSync(new URL('RootScheduleContract.tla', import.meta.url), 'utf8');
+  const alternate = readFileSync(new URL('RootScheduleContract.alt.cfg', import.meta.url), 'utf8');
+  const config = [
+    ...alternate.split('\n').filter((line) => line.startsWith('CONSTANT ')),
+    'INIT ProbeInit', 'NEXT ProbeNext', 'CHECK_DEADLOCK FALSE', 'INVARIANT BelowBound',
+  ].join('\n');
+  // Restrict the exploration to one path through the actual bounded action.
+  const source = String.raw`---- MODULE DepthProbe ----
+EXTENDS RootScheduleContract
+ProbeInit == CheckInit
+ProbeNext == CheckNext /\ (steps < MaxSteps => Update(order[1], "sync", FALSE))
+BelowBound == steps < MaxSteps
+====`;
+  const runProbe = (contract) => check({
+    source, config, workers: 1, loadModule: (name) => name === 'RootScheduleContract' ? contract : undefined,
+  });
+  const control = await runProbe(model);
+  assert.equal(control.status, 'invariant-violation');
+  assert.equal(control.violation.name, 'BelowBound');
+  const { find, replace } = hardcodedContractDepth;
+  assert.equal(model.split(find).length, 2);
+  const mutant = await runProbe(model.replace(find, replace));
+  assert.equal(mutant.status, 'success');
 });

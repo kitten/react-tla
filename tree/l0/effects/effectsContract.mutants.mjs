@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'hardcode the public dependency range to the primary bound',
+    file: 'EffectsContract.tla',
+    config: 'EffectsContract.alt.cfg',
+    find: 'Dep == 0..MaxDep',
+    replace: 'Dep == 0..2',
+    property: 'DependenciesWithinBound',
+  },
+  {
     name: 'skip setup of the first effect on mount',
     file: 'EffectsContract.tla',
     find: 'setup == [slot \\in Slots |-> IsLayout(kinds[slot])]',

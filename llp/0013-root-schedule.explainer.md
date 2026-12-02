@@ -9,9 +9,9 @@
 
 An update ensures a scheduling walk. A host microtask drain can run
 several walks, including a follow-up after a sync commit. The event's
-transition-lane claim controls whether the first walk may flush a
-gesture. The public contract models the schedule without fiber fields
-or a second task heap.
+transition-lane claim controls which work the pinned experimental
+build flushes on the first walk. The public contract models the schedule
+without fiber fields or a second task heap.
 
 ## Behaviour
 
@@ -75,9 +75,13 @@ an expiration. The algorithm refines that contract. Discharge is one way.
 The scheduler leaf has already checked its boundary. This leaf assumes
 those guarantees. Under Q48, `Roots` is a constant set of root identities.
 The standalone check takes its depth from `MaxSteps`. The imported
-behavior has no step limit.
+behavior has no step limit. The alternate config checks that the depth
+guard remains open below its seven-step budget. A separate witness reaches
+step seven through the actual action and cannot do so with the guard
+hardcoded to six.
 
 TLA tree/l0/root-schedule/RootScheduleRefinement.tla#RefinesScheduleContract
+TLA tree/l0/root-schedule/RootScheduleContract.tla#ConfiguredStepBudget
 
 <a id="b6"></a>
 ### B6: Fixtures replay the schedule
@@ -98,9 +102,14 @@ TLA tree/l0/root-schedule/TraceRootSchedule.tla#ScheduleTraceAccepted
 
 The claim is an input to the schedule, not inferred from the pending
 lane class or from which root is updated. The first walk consumes it.
-A walk with a claim bypasses the gesture branch. A sync commit queues
-another walk, which can flush the gesture after the claim resets. A
-gesture render arranges cleanup that clears its callback node without
+With the eager-transition probe off, a claimed walk on the pin
+bypasses the gesture branch and flushes unblocked work at or above
+DefaultLane priority, including default and continuous updates. This
+does not force a transition lane to render. A sync commit, including
+one caused by that cutoff, queues another walk. After the claim resets,
+that walk can flush the gesture. Without a claim, default and continuous
+work in these fixtures stay with the task scheduler. A gesture render
+arranges cleanup that clears its callback node without
 flushing the mock scheduler. A callback for remaining ordinary work
 on either root is not the gesture task.
 
@@ -128,7 +137,14 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
   returns a continuation only when the callback node is unchanged.
 - B5, DERIVED. @ref LLP 0005#b5. The scheduler boundary is assumed.
 - B6, DERIVED. The fixture trace is the schedule above.
-- B7, COMMENTED. The same flush and task lines. The scheduling walk
+- B7, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:247@f732f2ad70f3`
+  sets the DefaultLane cutoff when `enableDefaultTransitionIndicator` is on
+  and the event claimed a transition lane. The flag is `__EXPERIMENTAL__`
+  in `Source packages/shared/ReactFeatureFlags.js:121@f732f2ad70f3`.
+  The local build script sets `RELEASE_CHANNEL=experimental` for both Node
+  bundles. The cutoff selects equal-or-higher-priority unblocked lanes
+  in `getNextLanesToFlushSync` in `ReactFiberLane.js`.
+  The same flush and task lines above describe gesture cleanup. The walk
   reads and resets `currentEventTransitionLane` in
   `processRootScheduleInMicrotask`. The original two-drain observation is
   in `tree/l0/root-schedule/gesture-replay.mjs`. The expanded stepped
@@ -150,14 +166,16 @@ INV-STARVE is Plan 5 and is prose-only here. INV-ATOMIC is Plan 4 and is prose-o
 
 ## Model
 
-The implementation has two roots and a six-action bound. Ordinary work
-is `sync`, `concurrent` or `both`. Pending gesture work is independent
-of ordinary lanes on the same root. `Update(root, lane, claimsTransition)`
+The implementation has two roots and a six-action bound. It tracks
+sync and transition work as `sync`, `concurrent` or `both`. The additional
+`ordinary` input represents default or continuous work independently of
+sync, transition and gesture on the same root. `Update(root, lane, claimsTransition)`
 supplies the claim explicitly. The host adapter maps transition and
 gesture updates to a claim, and discrete, default and continuous
-updates to no claim. Here `concurrent` is the class of ordinary work
-left to a task in the exercised cases. The model does not select actual
-lanes, or model eager transitions or default-lane indicator renders.
+updates to no claim. The pin consumes the ordinary bit in a claimed
+drain and preserves it otherwise. The model does not choose actual lanes or model eager
+transitions, indicator UI, or priority changes among multiple task-backed
+lanes on the same root.
 
 `RunMicrotask` represents a **drain**, not a single host callback. It
 records whether a gesture rendered on the initial walk or on the
@@ -187,6 +205,7 @@ The four scheduler guarantees named in @ref LLP 0005#b5 are assumptions.
 
 ## Rulings
 
+R-034 records the experimental cutoff correction for claimed ordinary work.
 R-031 records the original gesture observations. R-032 rejected the
 sync-only rule and R-033 supersedes the explanation based on a pure
 sync update on the other root. The forward rule is B7.
@@ -222,6 +241,29 @@ scheduler flush after mounting:
 | C, after gesture drain, default or continuous on r2 | 1, without a discrete commit | Only r2, lane 32 or 8 |
 | D, after gesture drain, discrete on r1 | 1, including the separate ordinary state hook | Neither |
 | Control, after gesture drain, transition alone on r2 | None | Both |
+| Claimed default, gesture r1 and default r2 in one event | 2, after r2 default commits on walk 1 | Neither. Walk 3 clears r1 |
+
+The non-gesture witnesses run on the pin and React 19.3.1 in development
+and production on both hosts. In each, r1 gets a default or continuous
+update and a transition in one event. The pin logs
+`r1:parent|r1:default` or `r1:parent|r1:blocking` in the drain and leaves
+only transition lane 256. Release logs nothing in that drain and leaves
+lane mask 288 or 264, respectively. Both builds retain the r1 callback and
+report mock pending. This is a release observation, not acceptance by the
+experimental model. The gesture counterpart is skipped on release because
+the gesture entry is absent. Its final mock pending bit on the pin is 1
+even though both root callback nodes are cleared.
+
+The kit's ordinary claimed cases come from `claimedOrdinaryFixtures` in
+`drive.mjs`. Grade them with `checkClaimedOrdinaryTrace(fixture, trace, source)`
+so release checks the separate signature rather than skipping or inheriting
+pin expectations. The gesture follow-up uses the existing gesture fixture
+and capability route. To plant a missing-cutoff regression in both
+experimental bundles, change the fallback `32` in
+`syncTransitionLanes = shouldAttemptEagerTransition() ? currentEventTransitionLane : 32`
+to `0`, requiring exactly one match in each mode. Pair the pin controls
+with the planted run using these same fixtures. No source-wide flag
+replacement is needed.
 
 Generated words retain the alphabet `schedule`, `transition`,
 `flush`, `continue` and the length-four bound. The four words starting
@@ -232,6 +274,12 @@ update, drain an empty microtask queue without running that task, or
 run the next slice. On both pinned builds the first slice logs
 `r1:parent`, the second logs `r1:r1`, and the intervening empty drain
 logs nothing. The task remains pending throughout these observations.
+The checker compares both ordinary render bits on each drain and checks the exact
+first and resumed slice signatures and pending bits in the generated
+prefix. Two other generated cases are distinct. Repeating an already
+committed sync value can bail out without queuing a drain, and a transition
+writing the same value that the sync render just committed can complete
+its slice with no new logged value or pending task.
 
 The generator tracks a yielded slice without leaving a callback active.
 An idle `flush` after a yielded slice is admitted. Of 341 words, 81 run

@@ -1,6 +1,6 @@
 ---- MODULE RenderPhaseContract ----
 \* Public render walk over a chain of length 1..MaxSize.
-\* The checked bounds and deferred identities are supplied by the configuration.
+\* The checked size and deferred identities are supplied by the configuration.
 \* The render class and the yield flag are inputs.
 \* Lane selection and the task heap are assumed, not reproduced.
 \*
@@ -15,9 +15,8 @@
 
 EXTENDS Integers, FiniteSets, TLC
 
-CONSTANTS MaxSize, MaxAttempts, DeferredClasses
+CONSTANTS MaxSize, DeferredClasses
 ASSUME /\ MaxSize \in Nat /\ MaxSize >= 1
-       /\ MaxAttempts \in Nat /\ MaxAttempts >= 1
        /\ IsFiniteSet(DeferredClasses)
        /\ DeferredClasses \cap {"sync", "none"} = {}
 
@@ -48,7 +47,6 @@ SetYield(flag) ==
 
 Start(class, size) ==
   /\ phase \in {"idle", "unwound", "finished"}
-  /\ attempt < MaxAttempts
   /\ attempt' = attempt + 1
   /\ span' = size
   /\ renderClass' = class
@@ -97,7 +95,6 @@ Unwind ==
 Restart(class, size) ==
   /\ phase \in {"open", "paused"}
   /\ class # renderClass
-  /\ attempt < MaxAttempts
   /\ attempt' = attempt + 1
   /\ span' = size
   /\ renderClass' = class
@@ -106,52 +103,37 @@ Restart(class, size) ==
   /\ done' = 0
   /\ UNCHANGED <<yieldFlag, recorded>>
 
-Next ==
+OtherSteps ==
   \/ \E flag \in BOOLEAN : SetYield(flag)
-  \/ \E class \in Classes, size \in Sizes : Start(class, size)
   \/ Begin
   \/ Complete
   \/ Yield
   \/ Resume
   \/ Unwind
+
+AttemptSteps ==
+  \/ \E class \in Classes, size \in Sizes : Start(class, size)
   \/ \E class \in Classes, size \in Sizes : Restart(class, size)
 
-Spec == Init /\ [][Next]_vars
+Next == OtherSteps \/ AttemptSteps
+Behavior(next) == Init /\ [][next]_vars
+Spec == Behavior(Next)
 
-(* @ref LLP 0014#b1 @source DERIVED *)
 WholeTreeOrNothing ==
   (done = 0 \/ done = span) /\ begun >= 0 /\ begun <= span
 
-(* @ref LLP 0014#b2 @source DERIVED *)
 RecordedWalkIsComplete ==
   recorded = 0 \/
   (recorded <= attempt /\ (recorded # attempt \/ (phase = "finished" /\ done = span)))
 
-(* @ref LLP 0014#b3 @source COMMENTED *)
 PausedWalkIsResumable ==
   phase # "paused" \/
   (renderClass \in DeferredClasses /\ yieldFlag /\ begun < span /\ done = 0 /\ recorded # attempt)
 
-(* @ref LLP 0014#b4 @source DERIVED *)
 UnwoundRecordsNothing ==
   phase # "unwound" \/ recorded # attempt
 
-(* @ref LLP 0014#b6 @source COMMENTED *)
 SyncDoesNotYield ==
   renderClass # "sync" \/ phase # "paused"
 
-(* @ref LLP 0014#b3 @source COMMENTED *)
-ResumeKeepsWalk ==
-  [][phase = "paused" /\ phase' = "open" /\ attempt' = attempt =>
-      span' = span /\ renderClass' = renderClass /\ begun' = begun /\
-      done' = done /\ recorded' = recorded]_vars
-
-(* @ref LLP 0014#b5 @source DERIVED *)
-RestartDropsTheWalk ==
-  [][attempt' > attempt /\ phase' = "open" /\ (phase = "open" \/ phase = "paused") =>
-      recorded' # attempt']_vars
-
-(* @ref LLP 0014#b6 @source DERIVED *)
-ClassIsAnInput ==
-  [][renderClass' = renderClass \/ attempt' # attempt]_vars
 ====

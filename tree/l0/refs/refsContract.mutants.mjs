@@ -1,5 +1,14 @@
 export default [
   {
+    name: 'mount only one configured ref instance',
+    file: 'RefsContract.tla',
+    module: 'RefsContract.tla',
+    config: 'RefsContract.alt.cfg',
+    find: '\\E instance \\in Instances, next \\in Modes : Attach(instance, next)',
+    replace: '\\E instance \\in {CHOOSE id \\in Instances : TRUE}, next \\in Modes : Attach(instance, next)',
+    property: 'MountCoversConfiguredInstances',
+  },
+  {
     name: 'attach an object ref to nothing',
     file: 'RefsContract.tla',
     find: 'IF next = "object" \\/ next = "callback" THEN instance',

@@ -28,7 +28,7 @@ const treeOk = (size, a, b, c) =>
   (size === 3 && a !== 'none' && b !== 'none' && c !== 'none' && a !== b && a !== c && b !== c);
 
 function begin(state, step) {
-  if (state.phase !== 'idle' || state.commits !== state.layouts || state.commits >= 2 || state.owed !== 0) return;
+  if (state.phase !== 'idle' || state.commits !== state.layouts || state.owed !== 0) return;
   if (!treeOk(step.size, step.a, step.b, step.c)) return;
   state.phase = 'before-mutation';
   state.commits += 1;
@@ -149,16 +149,15 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
         report(op);
         return;
       }
-      if (op === 'layout') {
-        scheduler.unstable_flushNumberOfYields(1);
-        host.drainMicrotasks();
-        report(op);
-        return;
-      }
-      if (op === 'pause') {
-        // The mount already logged a yield. Clear it so this flush stops on the layout effect's scheduler.log, before the passive task.
+      if (op === 'layout' || op === 'pause') {
+        // Start a fresh yield window and stop when this commit logs layout.
         scheduler.unstable_clearLog();
         scheduler.unstable_flushNumberOfYields(1);
+        if (op === 'layout') {
+          host.drainMicrotasks();
+          report(op);
+          return;
+        }
         const pending = scheduler.unstable_hasPendingWork() ? 1 : 0;
         if (log.join(',') !== 'layout' || pending !== 1) {
           throw new Error('Passive task was not left pending after layout');

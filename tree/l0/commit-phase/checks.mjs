@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModule } from '../../../scripts/checker.mjs';
+import mutants from './commitPhase.mutants.mjs';
 import { fixtures, replay } from './drive.mjs';
+import { commitWord } from './generated.mjs';
 import { checkCommitScript, checkCommitTrace, commitOutsideBound } from './host-trace.mjs';
 
 const dir = fileURLToPath(new URL('./', import.meta.url));
@@ -29,8 +33,8 @@ for (const fixture of fixtures) {
 
 const configs = [
   ['CommitPhase.tla', 'CommitPhase.cfg'],
-  ['CommitPhaseContract.tla', 'CommitPhaseContract.cfg'],
-  ['CommitPhaseContract.tla', 'CommitPhaseContract.alt.cfg'],
+  ['CommitPhaseContractChecked.tla', 'CommitPhaseContractChecked.cfg'],
+  ['CommitPhaseContractChecked.tla', 'CommitPhaseContractChecked.alt.cfg'],
   ['CommitPhaseRefinement.tla', 'CommitPhaseRefinement.cfg'],
   ['TraceCommitPhase.tla', 'TraceCommitPhase.cfg'],
 ];
@@ -42,6 +46,24 @@ for (const [tla, cfg] of configs) {
   }
   const distinct = [...result.output.matchAll(/(\d+) distinct states found/g)].at(-1);
   console.log(`PASS ${cfg}${distinct ? ` ${distinct[1]} distinct states` : ''}`);
+}
+
+const scratch = mkdtempSync(join(tmpdir(), 'react-tla-commit-bound-'));
+try {
+  cpSync(dir, scratch, { recursive: true });
+  const mutant = mutants.find(({ property }) => property === 'CommitBoundRespected');
+  const file = join(scratch, mutant.file);
+  const source = readFileSync(file, 'utf8');
+  assert.equal(source.split(mutant.find).length, 2);
+  writeFileSync(file, source.replace(mutant.find, mutant.replace));
+  const primary = checkModule(mutant.file, 'CommitPhaseContractChecked.cfg', scratch);
+  assert.equal(primary.status, 0, primary.output);
+  const alternate = checkModule(mutant.file, mutant.config, scratch);
+  assert.notEqual(alternate.status, 0);
+  assert.match(alternate.output, /Invariant CommitBoundRespected is violated/);
+  console.log('PASS alternate bound rejects a hard-coded primary cap');
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
 }
 
 const full = ['prepare', 'snapshot', 'mutation', 'reset', 'layout', 'passive'];
@@ -76,3 +98,13 @@ assert.deepEqual(await checkCommitScript([{ op: 'begin', lane: 'concurrent' }], 
 });
 assert.equal((await checkCommitScript([{ op: 'begin', lane: 'concurrent' }], ready)).stutter, undefined);
 console.log('PASS host trace completion and negative traces');
+
+const layoutWord = commitWord(['begin', 'layout']).steps;
+const stoppedAtLayout = [...ready, view('begin'), ...phases(...full.slice(0, 5))];
+const assessLayout = async (events) => (await checkCommitScript(layoutWord, events)).accepted;
+assert.equal(await assessLayout([...stoppedAtLayout, view('layout')]), true);
+assert.equal(await assessLayout([...stoppedAtLayout, ...phases('passive'), view('layout')]), false);
+assert.equal(await assessLayout([...ready, view('begin'), view('layout')]), false);
+assert.equal((await checkCommitScript(commitWord(['begin', 'layout', 'flush']).steps,
+  [...stoppedAtLayout, view('layout'), ...phases('passive'), view('flush')])).accepted, true);
+console.log('PASS generated layout and passive observation windows');

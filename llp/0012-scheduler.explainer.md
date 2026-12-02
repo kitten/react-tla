@@ -39,8 +39,12 @@ TLA tree/l0/scheduler/SchedulerContractAt1.tla#ClockBound
 A task with a positive delay waits until its start time. Until then it is
 not started. When the clock reaches that start time, and no callback is in
 progress, the task joins the ready heap under its original expiration.
+Public scheduling accepts delays only from 0 through the client's `MaxDelay`.
 
 TLA tree/l0/scheduler/Scheduler.tla#DelayedWaits
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#DelayedTasksWait
+TLA tree/l0/scheduler/SchedulerContractLongDelay.tla#LongDelaysWait
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#ScheduledDelayWithinBound
 
 <a id="b3"></a>
 ### B3: Let expiration beat a host yield
@@ -55,20 +59,24 @@ TLA tree/l0/scheduler/Scheduler.tla#ExpiredDoesNotYield
 TLA tree/l0/scheduler/SchedulerRefinement.tla#ExpiredStartsDespiteYield
 TLA tree/l0/scheduler/SchedulerGeneratedCases.tla#ExpiryOverridesYield
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#ExpiredStartIsEnabled
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#ExpiredRunningCannotYield
 
 <a id="b4"></a>
 ### B4: Keep expiration when a callback continues
 
 If a callback returns another callback, the same task goes back on the ready
 heap with the same expiration, and the turn ends before another task starts.
+The public queue also preserves expiration when returning a running task
+to ready on host yield.
 
 TLA tree/l0/scheduler/Scheduler.tla#ContinuationKeepsExpiration
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#ContinuationPreservesExpiration
 
 <a id="b5"></a>
 ### B5: Null a cancelled callback
 
 Cancel clears the callback. The task is not started. The public contract
-records the same fact for a client that cancels a waiting task.
+guarantees a client can clear the callback of any ready or delayed task.
 
 TLA tree/l0/scheduler/Scheduler.tla#CancelledDoesNotRun
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesCancel
@@ -176,7 +184,9 @@ constants. It does not impose a clock horizon on clients. The standalone
 `SchedulerContractChecked` wrapper adds `MaxNow` to its own tick and checks
 the bound. Its primary cfg explores clock 3, delays 0 through 1, and two
 model-value task ids. Its alternate cfg explores three interchangeable tasks
-at clock 1 with delay 0. `SchedulerContractAt1` checks the wrapper at 1.
+at clock 1 with delay 0. That configuration rejects a mutant that
+hardcodes the primary delay range of 0 through 1. `SchedulerContractAt1`
+checks the wrapper at 1.
 
 The standalone configurations permute task ids. The initial remembered id
 is unconstrained within that set, and equal expirations break by scheduling
@@ -214,10 +224,14 @@ yields. `TraceScheduler.tla` replays the fixture scripts.
 Clock time does not advance during a callback. The work loop promotes
 delayed tasks after the callback returns.
 
+A standalone delay-two check distinguishes reaching the start time from
+merely ticking once. The primary maximum delay stays one.
+
 ## Rulings
 
-No ruling. The fixture logs agree with the published mock, and the model
-obligations hold.
+R-021 records scheduling order for ties. R-022 records scheduling from
+inside a callback. R-023 records why generated observations check each
+turn separately.
 
 ## Verification and completion
 
@@ -232,18 +246,21 @@ through a host, so mutation and persistence record the same log.
 trace checker.
 Grey-box replays the pinned scheduler mock in development and production.
 Black-box replays scheduler 0.28.0, the production file when the React
-mode is production. Equal expirations break by scheduling order (R-021).
-A callback may schedule the other task (R-022). The mock does not end a
-turn when a task continues; `Scheduler.js:220` on the pin does. The
-leaf's conformance is the mock, so that difference is not a host failure.
+mode is production. The mock does not end a turn when a task continues.
+The pinned package does at `Scheduler.js:220`. This leaf checks conformance
+against the mock.
 Generated words grade each mock directly against `SchedulerGenerated.tla`,
 which drives `SchedulerContract`'s queue actions. Neither mock supplies the
 expected result. `SchedulerGeneratedCases` fixes one tie and one expiry
 observation independently of the queue implementation. Separate mutations
 reverse the tie comparator and block expired starts under host yield.
+Independent public-contract mutants promote delayed work on an early tick,
+yield an expired running task, and refresh expiration on continuation.
 
 The kit compares the observed log after each input, not the flattened
 final log. A replay error fails the check and does not count as run.
-The 330 invalid inputs are disabled by the model. The expired-yield
+The 330 invalid inputs are disabled by the model. The invalid-word check
+rejects a model that treats a cancel without a handle as a no-op. Repeated
+cancel and cancel after completion remain valid no-ops. The expired-yield
 mutant runs its callback only during the final drain and fails this
-segment check in both builds. See R-023.
+segment check in both builds.

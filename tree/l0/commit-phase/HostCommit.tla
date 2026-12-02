@@ -17,7 +17,9 @@ Follows(step) ==
     [] step = "passive" -> Previous = "layout"
 
 Apply(step) ==
-  CASE step = "prepare" -> begin(1, "n1", "none", "none", TRUE)
+  CASE step = "prepare" ->
+         /\ commits < MaxCommits
+         /\ begin(1, "n1", "none", "none", TRUE)
     [] step = "snapshot" ->
          /\ phase = "before-mutation"
          /\ UNCHANGED vars

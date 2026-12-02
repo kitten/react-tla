@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'hard-code two pending deferred classes in the alternate',
+    file: 'LaneSelection.tla',
+    config: 'LaneSelection.alt.cfg',
+    find: '  /\\ class \\in Classes',
+    replace: '  /\\ class \\in Classes /\\ Cardinality((pending \\cup {class}) \\cap Deferred) <= 2',
+    property: 'ConfiguredClassesCanBeRequested',
+  },
+  {
     name: 'render only one fixed deferred class',
     file: 'LaneSelection.tla',
     find: 'Cardinality(rootChoice) = 1',

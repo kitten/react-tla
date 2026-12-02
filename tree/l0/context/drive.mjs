@@ -23,6 +23,7 @@ export function makeContextFixture({ react, scheduler, reconciler }, host, root,
   const contexts = { a: react.createContext(0), b: react.createContext(0) };
   let shape = { p1: 0, p2: 0, r0: 'plain', r1: 'plain', r2: 'plain', c0: 'a', c1: 'a', c2: 'a' };
   const pending = [0, 0, 0];
+  let innerProvider;
   const roles = () => [shape.r0, shape.r1, shape.r2];
   const names = () => [shape.c0, shape.c1, shape.c2];
 
@@ -32,13 +33,18 @@ export function makeContextFixture({ react, scheduler, reconciler }, host, root,
   }
 
   function element(index) {
+    const reuse = index === 1 && shape.reuseInnerProvider;
+    if (reuse && innerProvider) return innerProvider;
+
     const children = [0, 1, 2]
       .filter((child) => parentOf(shape, child) === index)
       .map((child) => element(child));
     const role = roles()[index];
     const name = names()[index];
     if (role === 'provider') {
-      return react.createElement(contexts[name].Provider, { key: index, value: pending[index] }, children);
+      const provider = react.createElement(contexts[name].Provider, { key: index, value: pending[index] }, children);
+      if (reuse) innerProvider = provider;
+      return provider;
     }
     if (role === 'consumer') {
       return react.createElement(Consumer, { key: index, index, name }, children);
@@ -61,11 +67,13 @@ export function makeContextFixture({ react, scheduler, reconciler }, host, root,
     step(step) {
       if (step.op === 'arrange') {
         shape = { ...shape, ...step };
+        innerProvider = undefined;
         emit('context-arrange', { p1: shape.p1, p2: shape.p2 });
         return;
       }
       if (step.op === 'offer') {
         if (roles()[step.fiber] !== 'provider') throw new Error('Offer on a node that is not a provider');
+        if (step.fiber !== 0 && pending[step.fiber] !== step.value) innerProvider = undefined;
         pending[step.fiber] = step.value;
         emit('context-offer', { fiber: step.fiber, value: step.value });
         return;

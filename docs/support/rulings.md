@@ -212,7 +212,8 @@ render lanes 2 then 256).
 
 ## R-012
 
-Lanes, 2026-12-02. MODEL-ERROR.
+Lanes, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0011 B8, `TraceLanes.NeverAccepted`.
 
 The trace checker could infer an arbitrary entangled set from disappeared
 work. On pinned development and production an earlier deferred update
@@ -252,7 +253,8 @@ does not include the gesture lane in that test, so
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
 still installs a task. The schedule adopts the observation for this entry. The cause is that
 the microtask sets `syncTransitionLanes` to `DefaultLane` when the event
-claimed a transition lane
+claimed a transition lane and the experimental
+`enableDefaultTransitionIndicator` flag is enabled
 (`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
 through `:254`), and the flush at `:185` stops at `DefaultLane`, so the
 gesture branch at `:204` is not reached. A gesture `setOptimistic` always
@@ -280,7 +282,8 @@ supersedes that explanation of the trigger.
 
 ## R-033
 
-Root schedule, 2026-12-02. MODEL-ERROR.
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0013 B7, `RootScheduleContract` and `HostSchedule`.
 
 The forward rule required an installed gesture task and a pure sync
 update on another root. Pinned React development and production render
@@ -297,13 +300,37 @@ these additional cases:
 - After the gesture's own drain, a discrete update on the gesture root.
 
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
-through `:254` selects the event transition path, and
+through `:254` selects the event transition path when the experimental
+`enableDefaultTransitionIndicator` flag is enabled, and
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:208@f732f2ad70f3`
 is inside the non-event-transition flush that can select a gesture. The
 corrected forward model tracks the event claim and follow-up walk rather
 than using other-root sync as a proxy. LLP 0013 records the replay and
 the old-rule mutant. R-031 remains UNDOCUMENTED for the gesture's own
 microtask.
+
+## R-034
+
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0013 B7 and `HostSchedule`.
+
+On pinned development and production, a gesture on r1 and a default
+update on r2 before the first drain render r2 on walk 1 and the gesture
+on walk 2, with no callback node remaining after walk 3. A continuous
+update and a transition on r1 in one event render the continuous work
+in the microtask and leave the transition pending. The old model
+predicted only deferred work for those default and continuous updates.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:247@f732f2ad70f3`
+selects `DefaultLane` on a claimed walk when the experimental
+`enableDefaultTransitionIndicator` flag is set.
+`Source packages/shared/ReactFeatureFlags.js:121@f732f2ad70f3` ties that flag
+to the experimental channel. The priority cutoff includes continuous
+as well as default work. React 19.3.1 does not render the continuous
+work during that microtask. It is replayed with the release behavior,
+not skipped. The gesture scenario still requires the missing gesture
+entry on 19.3.1. The model tracks the capability without excluding any
+of the pin's observed inputs.
 
 ## R-021
 
@@ -335,7 +362,8 @@ accepts scheduling from inside it.
 
 ## R-023
 
-Scheduler, 2026-12-02. MODEL-ERROR.
+Scheduler, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0012 B8, `SchedulerGeneratedCases.ExpiryOverridesYield`.
 
 Generated main logs were compared with themselves. Before the correction,
 advancing 5 ms never expired a generated task and the expired-task-yields
@@ -347,7 +375,8 @@ scheduler model. See LLP 0012.
 
 ## R-041
 
-Render phase, 2026-12-02. MODEL-ERROR.
+Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0014 B8, `HostRender.NeverAccepted`.
 
 For `yield / complete` on the pin, development and production, component
 logs are `3` then `2,1`. The always-restart continuation mutant logs
@@ -356,9 +385,27 @@ that restarted walk as a resume because it did not check the later log.
 The model now consumes the observed component log and distinguishes a
 continued walk from an observed restart. See LLP 0014.
 
+## R-042
+
+Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0014 B3 and B8, and `HostRender.NeverAccepted`.
+
+On pinned React and React 19.3.1, development and production, three
+consecutive yields log `3`, then `2`, then `1`. Work remains pending
+and nothing publishes after the third slice. A fourth flush publishes
+without another component log. The previous model required a component
+still to begin and the trace checker hid the rejection behind an
+unconfigured two-pause filter. A host unit is still unfinished after
+the last logged component. The concurrent loop checks the yield request between
+units at `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3023@f732f2ad70f3`.
+The corrected trace admits that pause. A
+planted build that ignores the yield request for host work publishes
+too early and fails the trace.
+
 ## R-051
 
-Commit phase, 2026-12-02. MODEL-ERROR.
+Commit phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0015 B7, `HostCommit.NeverAccepted`.
 
 Empty input and the single observation `prepare` both passed the host
 trace checker before it required a completion boundary. A planted
@@ -369,7 +416,8 @@ remains valid without claiming passive completion. See LLP 0015.
 
 ## R-061
 
-Effects, 2026-12-02. MODEL-ERROR.
+Effects, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0016 B2 and B6, `TraceEffects.NeverAccepted`.
 
 The generated checker discarded empty cleanup/setup lists. A planted
 always-equal dependency comparison passed the generated cases even
@@ -380,7 +428,8 @@ produces an empty layout list. See LLP 0016.
 
 ## R-071
 
-Refs, 2026-12-02. MODEL-ERROR.
+Refs, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0017 B3, `RefsContract.UpdateReplacesRef`.
 
 On pinned React and on 19.3.1 an imperative handle can be replaced by a
 callback ref, an object ref, or no ref in one commit. The old handle

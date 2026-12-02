@@ -46,8 +46,9 @@ uses 0, 1, and 2, where model equality agrees with Object.is.
 
 The revised bit records that the value read in this commit differs from the
 provider's previous committed value. It does not claim that React skipped
-calling the consumer. Decided Q35: the skip belongs with render. The propagation walk
-that can schedule a consumer under a nested provider is not in this leaf.
+calling the consumer. Decided Q35: the skip belongs with render. The model
+does not represent the propagation walk. The host replay checks its
+visible result when an unchanged inner provider bails out.
 
 TLA tree/l0/context/Context.tla#changedValueReachesConsumers
 TLA tree/l0/context/Context.tla#unchangedKeepsReading
@@ -88,6 +89,15 @@ checks the steps with that checker.
 
 TLA tree/l0/context/TraceContext.tla#WellTyped
 TLA tree/l0/context/TraceContext.tla#NeverAccepted
+
+<a id="b6"></a>
+### B6: Placement includes the configured fiber IDs
+
+Placement records a role for every ID from 1 through `MaxFibers`, with no
+extra IDs. The alternate configuration checks this against the configured
+bound independently of the implementation's `Ids` set.
+
+TLA tree/l0/context/ContextContract.tla#PlacementCoversConfiguredIds
 
 ## Sources
 
@@ -165,7 +175,8 @@ are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
 `nested-providers`, `restore-outer-provider`, `consumer-outside-provider`,
-`inner-only`, `two-contexts`, `unchanged-value`, and `same-provider-consumers`.
+`inner-only`, `two-contexts`, `bailout-propagation`, `unchanged-value`, and
+`same-provider-consumers`.
 `inner-only` is a chain of an outer provider, an inner provider, and a
 consumer under the inner one. An outer value change does not change that
 consumer. An inner value change does.
@@ -176,6 +187,14 @@ sibling reads 1 and then 2, the outer value in both commits. A leaked
 inner value would give 2 and then 1, and resetting to the default would
 give 0 both times. The model checks the sibling's nearest-provider reads,
 while the host replay exercises the push and pop.
+`bailout-propagation` nests a consumer of `a` under an unchanged provider
+of `b` and changes the outer provider of `a` from 1 to 2. The replay
+reuses the inner provider element, including its children, across the
+update. With no child work already pending, the bailout is where React
+must propagate the change to reach the consumer. The planted transform
+removes the lazy propagation call before the bailout's child-lane recheck,
+leaving the first reading at 1 and the second stale at 1 instead of 2.
+Element identity is a host replay input, not part of the model trace.
 Decided Q34: the algorithm and fixture bound stays three fibers. A React
 tree with both an inner consumer and a following sibling consumer waits
 for L2.
@@ -195,4 +214,4 @@ build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.
 `ImplementedNearest` and `OracleNearest` are the same rule. They stay
 separate so a mutant can change the implementation and leave the oracle.
-There is no separate generator: the eight fixtures are the host traces.
+There is no separate generator. The nine fixtures are the host traces.

@@ -19,6 +19,7 @@ function observation(steps, endAt) {
   return [
     '---- MODULE CommitObservation ----',
     `Steps == <<${body}>>`,
+    `MaxCommits == ${commitOutsideBound.value}`,
     `EndAt == ${JSON.stringify(endAt)}`,
     '====',
     '',
@@ -75,14 +76,14 @@ function expectedSteps(steps) {
       if (owed) phases.push('passive');
       phases.push(...complete);
       owed = false;
-    } else if (op === 'pause' && pending && !owed) {
-      phases.push(...throughLayout);
+    } else if (op === 'layout' || op === 'pause') {
+      if (owed) phases.push('passive');
+      if (pending) phases.push(...throughLayout);
+      owed = pending;
       pending = false;
-      owed = true;
-    } else if (op !== 'flush' && op !== 'layout') {
+    } else if (op !== 'flush') {
       throw new Error(`Unsupported commit script step: ${op}`);
     }
-    // The fixture leaves the scheduler's mount yield in place for `layout`.
     if (op === 'again' || op === 'flush') {
       if (owed) phases.push('passive');
       if (pending) phases.push(...complete);

@@ -50,7 +50,21 @@ Steps == <<
   S("update", "r1", "gesture", "same", "gesture-followup"),
   S("update", "r2", "sync", "same", "gesture-followup"),
   S("microtask", "r2", "none", "same", "gesture-followup"),
-  S("expect", "r1", "none", "same", "gesture-followup")
+  S("expect", "r1", "none", "same", "gesture-followup"),
+  S("reset", "r1", "none", "same", "claimed-ordinary"),
+  S("update", "r1", "ordinary", "same", "claimed-ordinary"),
+  S("update", "r1", "concurrent", "same", "claimed-ordinary"),
+  S("microtask", "r1", "none", "same", "claimed-ordinary"),
+  S("expect", "r1", "none", "same", "claimed-ordinary"),
+  S("reset", "r1", "none", "same", "ordinary-followup"),
+  S("update", "r1", "gesture", "same", "ordinary-followup"),
+  S("update", "r2", "ordinary", "same", "ordinary-followup"),
+  S("microtask", "r2", "none", "same", "ordinary-followup"),
+  S("expect", "r1", "none", "same", "ordinary-followup"),
+  S("reset", "r1", "none", "same", "unclaimed-ordinary"),
+  S("update", "r1", "ordinary", "same", "unclaimed-ordinary"),
+  S("microtask", "r1", "none", "same", "unclaimed-ordinary"),
+  S("expect", "r1", "none", "same", "unclaimed-ordinary")
 >>
 
 StepCount == Len(Steps)
@@ -84,12 +98,19 @@ Expect(kind) ==
          [] kind = "paired" ->
               microtasks = 0 /\ flushed1 /\ scheduled1 /\ lane1 = "concurrent" /\
               count1 = 1 /\ node1 # 0 /\ ~flushed2 /\ ~scheduled2
+         [] kind = "claimed-ordinary" ->
+              flushed1 /\ ~ordinaryPending1 /\ lane1 = "concurrent" /\ count1 = 1 /\ node1 # 0
+         [] kind = "ordinary-followup" ->
+              gestureWalk = 2 /\ gestureRendered1 /\ ~scheduled1 /\ flushed2 /\ ~ordinaryPending2 /\ ~scheduled2
+         [] kind = "unclaimed-ordinary" ->
+              ~flushed1 /\ ordinaryPending1 /\ node1 # 0 /\ count1 = 1
          [] OTHER -> FALSE
   /\ UNCHANGED vars
 
 Reset ==
   /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
   /\ eventClaimed' = FALSE /\ gestureWalk' = 0 /\ gesture1' = FALSE /\ gesture2' = FALSE
+  /\ ordinaryPending1' = FALSE /\ ordinaryPending2' = FALSE
   /\ lane1' = "none" /\ lane2' = "none"
   /\ node1' = 0 /\ node2' = 0
   /\ count1' = 0 /\ count2' = 0

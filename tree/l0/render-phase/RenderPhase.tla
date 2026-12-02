@@ -73,13 +73,13 @@ restart(className_1, size_1) ==
   /\ UNCHANGED <<yieldFlag, recorded>>
 Next ==
   \/ \E flag \in BOOLEAN : setYield(flag)
-  \/ \E className \in {"sync", "d1", "d2"}, size \in {1, 2, 3} : start(className, size)
+  \/ \E className \in {"sync", "d1", "d2"}, size \in {1, 2, 3, 4} : start(className, size)
   \/ begin
   \/ complete
   \/ yieldWalk
   \/ resume
   \/ unwind
-  \/ \E className_1 \in {"sync", "d1", "d2"}, size_1 \in {1, 2, 3} : restart(className_1, size_1)
+  \/ \E className_1 \in {"sync", "d1", "d2"}, size_1 \in {1, 2, 3, 4} : restart(className_1, size_1)
 Spec ==
   /\ Init
   /\ [][Next]_vars

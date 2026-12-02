@@ -2,14 +2,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { makeLeafMutants } from '../mutants/react/leaves.mjs';
-import { gradeEffectGenerator, gradeSchedulerGenerator } from './leaves.mjs';
+import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator } from './leaves.mjs';
 import { run } from './run.mjs';
 import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
 import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
-import { checkTrace, project } from '../tree/l0/lanes/checks.mjs';
-import { fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
-import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
+import { checkTrace, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
+import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
+import { checkClaimedOrdinaryTrace, checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
 import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
 import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
@@ -17,7 +17,7 @@ import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
 const planted = makeLeafMutants();
-const lane = laneFixtures.find(({ id }) => id === 'wrap-ten-lane-counter');
+const lane = laneFixtures.find(({ id }) => id === 'independent-deferred-stays-pending');
 const schedule = scheduleFixtures.find(({ id }) => id === 'sync-leaves-no-task');
 const task = schedulerFixtures.find(({ id }) => id === 'expired-ignores-yield');
 
@@ -26,19 +26,16 @@ function requireObservation(error, expected) {
 }
 
 for (const { mode, bundle } of planted.lanes) {
-  const variant = { source: 'main', mode, hostMode: 'mutation' };
-  let rejected = false;
-  try {
-    const broken = await run({ ...variant, leaf: 'lanes', fixture: lane, mutatedBundle: bundle });
-    rejected = !(await checkTrace(project(broken.trace))).accepted;
-  } catch (error) {
-    requireObservation(error, 'Transition counter did not reach the requested position');
-    rejected = true;
-  }
-  if (!rejected) throw new Error(`Lane mutant was accepted in ${mode}`);
-  const control = await run({ ...variant, leaf: 'lanes', fixture: lane });
-  if (!(await checkTrace(project(control.trace))).accepted) throw new Error(`Lane control failed in ${mode}`);
-  console.log(`PASS lanes ${mode}: the transition counter no longer advances, and the pin still does`);
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'lanes', fixture: lane };
+  const control = await run(variant);
+  assert.equal(projectionAgrees(control.trace, lane.trace), true);
+  assert.equal((await checkTrace(project(control.trace))).accepted, true);
+  const broken = await run({ ...variant, mutatedBundle: bundle });
+  const claims = broken.trace.filter(({ event, kind }) => event === 'host:lane-claim' && kind === 'transition');
+  assert.equal(claims.length, 2);
+  assert.equal(claims[1].lane, 0);
+  assert.equal((await checkTrace(project(broken.trace))).accepted, false);
+  console.log(`PASS lanes ${mode}: the second observed transition claimed no new lane`);
 }
 
 for (const { mode, bundle } of planted['root-schedule']) {
@@ -224,4 +221,65 @@ for (const mutant of ['effects', 'effects-no-rerun']) {
     assert.equal(broken.counterexamples[0].finding, 'Effect lists do not match the model for this input');
     console.log(`PASS ${mutant} generator ${mode}: the update produced the wrong effect list`);
   }
+}
+
+for (const { mode, bundle } of planted['render-leaf-ignores-yield']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'render-phase' };
+  const fixture = { steps: ['yield', 'yield', 'yield', 'complete'].map(op => ({ op })) };
+  const assess = async (mutatedBundle) => {
+    const { trace } = await run({ ...variant, fixture, mutatedBundle });
+    return checkRenderTrace(renderViews(trace));
+  };
+  assert.equal((await assess()).accepted, true);
+  const mutant = await assess(bundle);
+  assert.equal(mutant.accepted, false);
+  assert.equal(mutant.outside ?? false, false);
+  assert.equal(mutant.unwindSuffix ?? false, false);
+  console.log(`PASS final render slice ${mode}: ignoring the host leaf yield published too early`);
+}
+
+for (const { mode, bundle } of planted['context-no-bailout-propagation']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'context' };
+  const fixture = contextFixtures.find(({ id }) => id === 'bailout-propagation');
+  await run({ ...variant, fixture });
+  await assert.rejects(run({ ...variant, fixture, mutatedBundle: bundle }), error => {
+    requireObservation(error, 'Context readings 0,0,1 did not match the fixture');
+    return true;
+  });
+  console.log(`PASS context bailout ${mode}: stale context after an outer provider update`);
+}
+
+for (const { mode, bundle } of planted['claimed-sync-only']) {
+  const hostMode = 'mutation';
+  const fixture = scheduleFixtures.find(({ id }) => id === 'gesture-claimed-default-followup');
+  const control = await observeGesture(mode, hostMode, fixture);
+  assert.equal((await checkScheduleTrace(fixture, control)).accepted, true);
+  let broken;
+  const old = process.env.RTLA_MUTATED_BUNDLE;
+  try {
+    process.env.RTLA_MUTATED_BUNDLE = bundle;
+    broken = await observeGesture(mode, hostMode, fixture);
+  } finally {
+    if (old === undefined) delete process.env.RTLA_MUTATED_BUNDLE;
+    else process.env.RTLA_MUTATED_BUNDLE = old;
+  }
+  assert.equal((await checkScheduleTrace(fixture, broken)).accepted, false);
+  for (const ordinary of claimedOrdinaryFixtures) {
+    const variant = { source: 'main', mode, hostMode, leaf: 'root-schedule', fixture: ordinary };
+    const pin = (await run(variant)).trace;
+    const plant = (await run({ ...variant, mutatedBundle: bundle })).trace;
+    assert.equal((await checkClaimedOrdinaryTrace(ordinary, pin, 'main')).accepted, true);
+    assert.equal((await checkClaimedOrdinaryTrace(ordinary, plant, 'main')).accepted, false);
+  }
+  console.log(`PASS claimed default cutoff ${mode}: the narrowed walk left default work deferred`);
+}
+
+for (const { mode, bundle } of planted['commit-eager-passive']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation' };
+  const words = [['begin', 'layout']];
+  assert.equal((await gradeCommitGenerator(variant, { words })).status, 'PASS');
+  const broken = await gradeCommitGenerator(variant, { words, mutatedBundle: bundle });
+  assert.equal(broken.status, 'FAIL');
+  assert.deepEqual(broken.counterexamples, [{ sequence: words[0] }]);
+  console.log(`PASS eager passive ${mode}: passive ran inside the generated layout window`);
 }

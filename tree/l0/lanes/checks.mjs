@@ -152,7 +152,9 @@ export function project(events) {
       const lane = classify(event.lane);
       const stillPending = pendingClasses(event.pending);
       if (lane === 'sync') steps.push({ op: 'request-sync', stillPending });
-      else if (lane) steps.push({ op: 'request-transition', lane, stillPending });
+      else if (lane || event.kind === 'transition') {
+        steps.push({ op: 'request-transition', lane, stillPending });
+      }
       reconcileSuspension(event);
       for (const bit of bits(event.expired ?? 0)) {
         if ((seenExpired & bit) === 0 && classify(bit)) steps.push({ op: 'expire', lane: classify(bit), stillPending });
@@ -278,6 +280,19 @@ export function projectionAgrees(events, trace) {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1))) {
+  const bit = 1 << 8;
+  const stalledCounter = project([
+    { event: 'host:lane-claim', kind: 'transition', lane: bit, pending: bit },
+    { event: 'host:lane-claim', kind: 'transition', lane: 0, pending: bit },
+    { event: 'react:render-start', lanes: bit },
+    { event: 'host:lane-render', before: bit, pending: 0 },
+  ]);
+  if (!(await checkTrace(stalledCounter.slice(0, 1))).accepted ||
+      (await checkTrace(stalledCounter.slice(0, 2))).accepted ||
+      (await checkTrace(stalledCounter)).accepted) {
+    throw new Error('Lane trace did not reject the second transition without a fresh claim');
+  }
+
   const earlier = 1 << 17;
   const wrapped = 1 << 8;
   const before = earlier | wrapped;

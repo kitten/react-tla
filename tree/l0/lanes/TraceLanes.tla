@@ -39,7 +39,8 @@ WellTyped ==
     /\ Steps[i].extra \subseteq {"d1", "d2"} \ {Steps[i].root}
     /\ (Steps[i].op # "choose" => Steps[i].extra = {})
     /\ (Steps[i].op = "request-sync" => Steps[i].lane = "")
-    /\ (Steps[i].op = "request-transition" => Steps[i].lane \in {"d1", "d2"})
+    \* An empty lane records a request with no newly pending lane. Claimed rejects it.
+    /\ (Steps[i].op = "request-transition" => Steps[i].lane \in {"", "d1", "d2"})
     /\ (Steps[i].op \in {"suspend", "ping"} => Steps[i].lane \in {"d1", "d2"})
     /\ (Steps[i].op = "expire" => Steps[i].lane \in {"sync", "d1", "d2"})
     /\ (Steps[i].op = "choose" => Steps[i].root \in {"sync", "d1", "d2"})

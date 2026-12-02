@@ -31,7 +31,7 @@ export function renderViews(trace) {
   );
 }
 
-export const renderOutsideBound = 'render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind';
+export const renderOutsideBound = { constant: 'MaxAttempts', value: 2 };
 
 const chain = [3, 2, 1];
 
@@ -46,7 +46,7 @@ export function renderScript(views) {
       steps.push({ op: 'set-yield', flag: true });
       yieldEnabled = true;
     }
-    steps.push({ op: phase === 'paused' ? 'restart' : 'start', className, size: chain.length });
+    steps.push({ op: phase === 'paused' ? 'restart' : 'start', className, size: chain.length + 1 });
     attempt += 1;
     phase = 'open';
   };
@@ -55,12 +55,13 @@ export function renderScript(views) {
   };
   const finish = (levels) => {
     begin(levels);
+    // Publication proves the unlogged host leaf was visited.
+    begin(['host']);
     steps.push({ op: 'complete' });
     phase = 'finished';
   };
-  let pauses = 0;
   for (const view of views) {
-    if (phase === 'unwound') return outside();
+    if (phase === 'unwound') return { steps, unwindSuffix: true };
     if (!['slice', 'sync', 'flush', 'throw'].includes(view.input) ||
         typeof view.log !== 'string' || ![view.pending, view.published, view.fallback].every(v => v === 0 || v === 1)) {
       return { steps, invalid: true };
@@ -69,31 +70,31 @@ export function renderScript(views) {
     const { input, log, pending, published, fallback } = view;
     const levels = log === '' ? [] : log.split(',');
     if (fallback) {
-      if (attempt === 2) return outside();
       if (input !== 'throw' || pending || !published || levels.length !== 2 * chain.length ||
           !levels.slice(chain.length).every((level, i) => level === levels[i])) return { rejected: true };
+      if (attempt === renderOutsideBound.value) return outside();
       open('sync');
       begin(levels.slice(0, chain.length));
       steps.push({ op: 'unwind' });
       phase = 'unwound';
     } else if (published && paused && !pending) {
-      if (input !== 'flush') return { rejected: true };
+      // A slice may finish the host leaf, but must pause after logging a component.
+      if (input !== 'flush' && !(input === 'slice' && levels.length === 0)) return { rejected: true };
       steps.push({ op: 'resume' });
       finish(levels);
     } else if (published) {
-      if (attempt === 2) return outside();
       if (input !== 'sync' || pending !== Number(paused)) return { rejected: true };
+      if (attempt === renderOutsideBound.value) return outside();
       open('sync');
       finish(levels);
     } else if (pending) {
-      if (pauses === 2 || (!paused && attempt === 2)) return outside();
       if (input !== 'slice' || levels.length !== 1) return { rejected: true };
+      if (!paused && attempt === renderOutsideBound.value) return outside();
       if (paused) steps.push({ op: 'resume' });
       else open('d1');
       begin(levels);
       steps.push({ op: 'yield' });
       phase = 'paused';
-      pauses += 1;
     } else if (input !== 'flush' || paused || levels.length) {
       return { rejected: true };
     }
@@ -136,5 +137,6 @@ async function checkRenderViews(views) {
     throw new Error(`Render trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
   if (accepted && script.outside) return { accepted: false, outside: true, outsideBound: script.outsideBound };
+  if (accepted && script.unwindSuffix) return { accepted: false, unwindSuffix: true };
   return { accepted };
 }

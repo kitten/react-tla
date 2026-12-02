@@ -94,6 +94,8 @@ The trace records claims, suspension, pings, expiration and the chosen
 root. Each step must match the model's pending set exactly. A choice can
 remove extra classes only from the root lane's observed pre-render
 entanglements, not merely because those classes disappeared from pending.
+A transition request with no newly pending lane is recorded with an empty
+claim, not dropped as stutter. It cannot match a model claim.
 
 The fixtures cover one transition, sync ahead of an older transition,
 two independent transition queues rendered separately, a wrapped claim
@@ -186,7 +188,8 @@ R-011 is a model correction, not an exception. On the pinned build,
 `wrap-ten-lane-counter` and `expired-not-starvation` each select one
 root and clear both pending lanes from an entangled hook queue.
 `independent-deferred-stays-pending` uses two hook queues and samples
-pending after the first render, before draining the other lane.
+pending after the first render, before draining the other lane. It runs
+in a fresh adapter process with no counter seek.
 B7 does not qualify INV-STARVE.
 
 ## Verification and completion
@@ -212,7 +215,8 @@ accepts, not a dropped trace. The pinned generator reports 121 stutters
 and 114 words outside the two-class bound on each host and build.
 A later claim clears suspension on the
 host, and that eligibility is a ping. The generator seeks the transition
-counter to `(index * 3) % 10` before the word. A build whose counter
-does not advance throws from that seek, so it never becomes a trace.
-The pin's wrap fixture is accepted by the model. An unknown step name
-is not counted as that rejection.
+counter to `(index * 3) % 10` before the word. The stalled-counter plant
+is checked separately with `independent-deferred-stays-pending`. Both
+replays complete. The pin claims two different lanes; the plant's
+second request produces no new pending bit and the model rejects that
+observation. A driver or seek failure is not mutant evidence.

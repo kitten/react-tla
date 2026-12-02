@@ -30,12 +30,15 @@ TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
 An update whose dependency is identical does not run cleanup or setup for
 that effect. The cleanup installed by the earlier setup stays installed.
 CONSTANT MaxDep bounds each dependency. It is assumed to be a natural
-number. The primary checked value is 2, so those deps are 0, 1, and 2. Equality is identity, which agrees with Object.is for these values.
+number. Mount and update store dependencies in 0 through MaxDep.
+The primary config admits 0, 1, and 2. The alternate config admits only 0
+and 1. Equality is identity, which agrees with Object.is for these values.
 An omitted dependency list never compares equal. Decided Q43: that
 missing list is not this leaf.
 
 TLA tree/l0/effects/Effects.tla#equalDepsSkip
 TLA tree/l0/effects/EffectsContract.tla#EqualDepsSkip
+TLA tree/l0/effects/EffectsContract.tla#DependenciesWithinBound
 
 <a id="b3"></a>
 ### B3: Changed deps run cleanup, then setup
@@ -170,7 +173,9 @@ R-061 records the omitted-empty-list model error.
 
 Run TLC on `Effects.cfg`, both `EffectsContract` configurations,
 `EffectsRefinement.cfg`, and `TraceEffects.trace.cfg` from
-`tree/l0/effects`. The trace configuration is
+`tree/l0/effects`. Hardcoding the public dependency domain to the primary
+range permits a mount with dependency 2 in the alternate config, violating
+`DependenciesWithinBound`. The trace configuration is
 accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
 fixture checker in that directory. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. The effect call lists are host-visible on the

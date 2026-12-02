@@ -5,6 +5,8 @@ VARIABLES phase, commits, layouts, owed, passive, count, n0, n1, n2, finished, r
 vars == <<phase, commits, layouts, owed, passive, count, n0, n1, n2, finished, ran, flushes, snapCount, snap0, snap1, snap2>>
 treeOk(size_1, a_1, b_1, c_1) ==
   ((((((size_1 = 0) /\ (a_1 = "none")) /\ (b_1 = "none")) /\ (c_1 = "none")) \/ ((((size_1 = 1) /\ (a_1 # "none")) /\ (b_1 = "none")) /\ (c_1 = "none"))) \/ (((((size_1 = 2) /\ (a_1 # "none")) /\ (b_1 # "none")) /\ (c_1 = "none")) /\ (a_1 # b_1))) \/ (((((((size_1 = 3) /\ (a_1 # "none")) /\ (b_1 # "none")) /\ (c_1 # "none")) /\ (a_1 # b_1)) /\ (a_1 # c_1)) /\ (b_1 # c_1))
+StandaloneMaxCommits ==
+  2
 Init ==
   /\ phase = "idle"
   /\ commits = 0
@@ -25,7 +27,6 @@ Init ==
 begin(size, a, b, c, hasPassive) ==
   /\ ~(phase # "idle")
   /\ ~(commits # layouts)
-  /\ ~(commits >= 2)
   /\ ~(owed # 0)
   /\ treeOk(size, a, b, c)
   /\ phase' = "before-mutation"
@@ -60,18 +61,20 @@ flush ==
   /\ ran' = TRUE
   /\ flushes' = flushes + 1
   /\ UNCHANGED <<phase, commits, layouts, passive, count, n0, n1, n2, finished, snapCount, snap0, snap1, snap2>>
-pause ==
-  /\ ((~(commits < 2)) /\ (~(phase # "idle"))) /\ (~(owed # 0))
+checkedPause ==
+  /\ ((~(commits # StandaloneMaxCommits)) /\ (~(phase # "idle"))) /\ (~(owed # 0))
   /\ UNCHANGED <<phase, commits, layouts, owed, passive, count, n0, n1, n2, finished, ran, flushes, snapCount, snap0, snap1, snap2>>
 Next ==
   \/ \E size \in {0, 1, 2, 3}, a \in {"n1", "n2", "n3", "none"}, b \in {"n1", "n2", "n3", "none"}, c \in {"n1", "n2", "n3", "none"}, hasPassive \in BOOLEAN : begin(size, a, b, c, hasPassive)
   \/ mutate
   \/ layout
   \/ flush
-  \/ pause
+  \/ checkedPause
 Spec ==
   /\ Init
   /\ [][Next]_vars
+CheckedCommitCount ==
+  commits' <= StandaloneMaxCommits
 PassiveNotDuringMutation ==
   ((phase # "mutation") \/ (~ran)) /\ (((phase = "idle") \/ (~passive)) \/ (owed = 1))
 NextCommitAfterLayout ==

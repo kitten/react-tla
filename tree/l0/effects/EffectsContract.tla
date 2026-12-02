@@ -169,6 +169,10 @@ MountRunsSetup == cause # "mount" \/ (\A slot \in Slots : MountedSlot(slot))
 \* @ref LLP 0016#b2 @source COMMENTED
 EqualDepsSkip == cause # "update" \/ (\A slot \in Slots : Skipped(slot))
 
+\* @ref LLP 0016#b2
+DependenciesWithinBound ==
+  \A slot \in Slots : deps[slot] \in 0..MaxDep
+
 \* @ref LLP 0016#b3 @invariant INV-EFFECTS @source DERIVED
 CleanupThenSetup ==
   /\ OrderOk(layout)

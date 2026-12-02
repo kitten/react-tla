@@ -1,5 +1,5 @@
 ---- MODULE TraceRenderPhase ----
-\* Fixture scripts for one chain of at most three nodes.
+\* Fixture scripts for one chain of at most four nodes.
 \* Each script starts from a fresh walk. Expect records the observation.
 EXTENDS RenderPhase, RenderObservation
 VARIABLES cursor, ok
@@ -48,10 +48,10 @@ WellTyped ==
                         "resume", "unwind", "restart", "reset", "expect"}
     /\ Steps[i].flag \in BOOLEAN
     /\ Steps[i].className \in {"sync", "d1", "d2", "none"}
-    /\ Steps[i].size \in 1..3
+    /\ Steps[i].size \in 1..4
     /\ Steps[i].phase \in {"idle", "open", "paused", "unwound", "finished"}
-    /\ Steps[i].begun \in 0..3
-    /\ Steps[i].done \in 0..3
+    /\ Steps[i].begun \in 0..4
+    /\ Steps[i].done \in 0..4
     /\ Steps[i].recorded \in 0..2
     /\ Steps[i].renderClass \in {"none", "sync", "d1", "d2"}
     /\ Steps[i].attempt \in 0..2

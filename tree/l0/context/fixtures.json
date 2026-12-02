@@ -69,6 +69,18 @@
     ]
   },
   {
+    "id": "bailout-propagation",
+    "sourceTag": "DERIVED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 2, "r0": "provider", "r1": "provider", "r2": "consumer", "c0": "a", "c1": "b", "c2": "a", "reuseInnerProvider": true},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "offer", "fiber": 1, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": true},
+      {"op": "offer", "fiber": 0, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 2, "rev0": false, "rev1": false, "rev2": true}
+    ]
+  },
+  {
     "id": "unchanged-value",
     "sourceTag": "COMMENTED",
     "steps": [

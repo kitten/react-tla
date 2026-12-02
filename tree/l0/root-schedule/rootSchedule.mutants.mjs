@@ -1,4 +1,24 @@
+export const hardcodedContractDepth = {
+  find: 'CanAdvance(depth) == depth < MaxSteps',
+  replace: 'CanAdvance(depth) == depth < 6',
+};
+
 export default [
+  {
+    name: 'stop the alternate root contract at the primary six-step bound',
+    file: 'RootScheduleContract.tla',
+    config: 'RootScheduleContract.alt.cfg',
+    ...hardcodedContractDepth,
+    property: 'ConfiguredStepBudget',
+  },
+  {
+    name: 'ignore the claimed event cutoff when deciding whether to follow up',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const syncFollowup = hasSync(lane1) || hasSync(lane2) ||\n    (eventClaimed && (ordinaryPending1 || ordinaryPending2));',
+    replace: 'const syncFollowup = hasSync(lane1) || hasSync(lane2);',
+    property: 'ScheduleTraceAccepted',
+  },
   {
     name: 'keep the task for a gesture rendered during the public microtask',
     file: 'RootScheduleContract.tla',
@@ -30,8 +50,8 @@ export default [
   {
     name: 'flush a gesture lane as though it were sync',
     file: 'rootSchedule.ts',
-    find: 'ordinary1 === "concurrent" || gesture1',
-    replace: 'ordinary1 === "concurrent"',
+    find: 'ordinary1 === "concurrent" || ordinaryPending1 || gesture1',
+    replace: 'ordinary1 === "concurrent" || ordinaryPending1',
     module: 'RootScheduleRefinement.tla',
     property: 'RefinesScheduleContract',
   },
@@ -61,7 +81,7 @@ export default [
     name: 'forget that a sync flush happened',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'flushed1 = hasSync(lane1);',
+    find: 'flushed1 = hasSync(lane1) || (eventClaimed && ordinaryPending1);',
     replace: 'flushed1 = false;',
     property: 'ScheduleTraceAccepted',
   },
@@ -91,7 +111,7 @@ export default [
     name: 'skip the unclaimed follow-up walk after a sync commit',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'const syncFollowup = hasSync(lane1) || hasSync(lane2);',
+    find: 'const syncFollowup = hasSync(lane1) || hasSync(lane2) ||\n    (eventClaimed && (ordinaryPending1 || ordinaryPending2));',
     replace: 'const syncFollowup = false;',
     property: 'ScheduleTraceAccepted',
   },

@@ -118,7 +118,10 @@ when that is shown to be sound.
 
 `pnpm check` runs tla-ts with four workers inside each module and four
 modules at once. Q48 is decided: each public contract takes its bounds
-as CONSTANTS, and the checked value is in that spec's cfg.
+as configuration values. Exploration caps must live in the checking
+wrapper when they are not part of the imported promise. Each alternate
+configuration rejects a mutant that hard-codes a primary bound. This
+checks the bound directly, without treating a state count as evidence.
 
 `pnpm check:gate --write-reports` runs the full strict replay and writes
 reports only if there are no unexpected failures or unused exceptions.

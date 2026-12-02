@@ -125,5 +125,14 @@
       {"op": "update","root": "r2","lane": "concurrent"},
       {"op": "microtask"}
     ]
+  },
+  {
+    "id": "gesture-claimed-default-followup",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r2", "lane": "default"},
+      {"op": "microtask"}
+    ]
   }
 ]

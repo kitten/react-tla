@@ -15,6 +15,7 @@ VARIABLES pending, selected
 Init == pending = {} /\ selected = {}
 
 Request(class) ==
+  /\ class \in Classes
   /\ pending' = pending \cup {class}
   /\ UNCHANGED selected
 
@@ -40,5 +41,9 @@ LaterDeferredRemainsEligible ==
 (* @ref LLP 0005#b4 @source DERIVED *)
 SyncRendersBeforeDeferred ==
   Sync \notin pending \/ (\A class \in Deferred : ~ENABLED Select({class}, {}))
+
+(* @ref LLP 0005#b4 @source DERIVED *)
+ConfiguredClassesCanBeRequested ==
+  \A class \in Classes : ENABLED Request(class)
 
 ====

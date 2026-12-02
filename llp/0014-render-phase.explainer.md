@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Model one render walk over a chain of at most three nodes. The public
+Model one render walk over a chain of at most four nodes. The public
 contract talks about begin, complete, yield, unwind, and restart. It does
 not name fiber fields. The render class and the yield flag are inputs.
 This leaf does not choose lanes and does not keep a task heap.
@@ -21,10 +21,10 @@ The walk begins nodes from the root toward the leaf. Completing the leaf
 returns through every parent in the same step, so the recorded tree is
 every node in the chain or it is not recorded. A parent is not left
 complete while a node inside the chain is still open. The checked walk
-has one, two, or three nodes.
+has one to four nodes.
 
 TLA tree/l0/render-phase/RenderPhase.tla#wholeTreeOrNothing
-TLA tree/l0/render-phase/RenderPhaseContract.tla#WholeTreeOrNothing
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#WholeTreeOrNothingChecked
 
 <a id="b2"></a>
 ### B2: Only a finished walk is recorded
@@ -34,7 +34,7 @@ attempt's phase is finished, and every node in its chain is complete.
 Starting another attempt does not by itself record a tree.
 
 TLA tree/l0/render-phase/RenderPhase.tla#recordedWalkIsComplete
-TLA tree/l0/render-phase/RenderPhaseContract.tla#RecordedWalkIsComplete
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#RecordedWalkIsCompleteChecked
 
 <a id="b3"></a>
 ### B3: Yield leaves the same walk resumable
@@ -47,8 +47,8 @@ render is Plan 4.
 
 TLA tree/l0/render-phase/RenderPhase.tla#pausedWalkIsResumable
 TLA tree/l0/render-phase/RenderPhase.tla#resumeKeepsWalk
-TLA tree/l0/render-phase/RenderPhaseContract.tla#PausedWalkIsResumable
-TLA tree/l0/render-phase/RenderPhaseContract.tla#ResumeKeepsWalk
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#PausedWalkIsResumableChecked
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#ResumeKeepsWalk
 
 <a id="b4"></a>
 ### B4: Unwind before complete records nothing
@@ -58,7 +58,7 @@ tree. The attempt is not the recorded tree. A later start is a new
 attempt. The discarded walk is not resumable.
 
 TLA tree/l0/render-phase/RenderPhase.tla#unwoundRecordsNothing
-TLA tree/l0/render-phase/RenderPhaseContract.tla#UnwoundRecordsNothing
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#UnwoundRecordsNothingChecked
 
 <a id="b5"></a>
 ### B5: Restart discards the open walk
@@ -69,7 +69,7 @@ not recorded. The new attempt can finish later, and only that finish is
 recorded.
 
 TLA tree/l0/render-phase/RenderPhase.tla#restartDropsTheWalk
-TLA tree/l0/render-phase/RenderPhaseContract.tla#RestartDropsTheWalk
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#RestartDropsTheWalk
 
 <a id="b6"></a>
 ### B6: The render class and the yield flag are inputs
@@ -83,8 +83,8 @@ hand-off with INV-STARVE.
 
 TLA tree/l0/render-phase/RenderPhase.tla#syncDoesNotYield
 TLA tree/l0/render-phase/RenderPhase.tla#classIsAnInput
-TLA tree/l0/render-phase/RenderPhaseContract.tla#SyncDoesNotYield
-TLA tree/l0/render-phase/RenderPhaseContract.tla#ClassIsAnInput
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#SyncDoesNotYieldChecked
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#ClassIsAnInput
 
 <a id="b7"></a>
 ### B7: The walk refines the public contract
@@ -105,13 +105,18 @@ set. The gate also replays the host fixtures and checks those views with `HostRe
 The host checker consumes observed component entries, scheduler work and
 host publication. The supplied priority and scheduler budget constrain the
 projection. Fixture command names do not select walk actions. Each logged
-node selects one begin, and `HostRender` checks its position against the
-model's cursor. Whole-tree publication selects complete, and completion
-requires all three begins in that attempt.
+component selects one begin, and `HostRender` checks its position against
+the model's cursor. The observed chain has three components followed by
+an unlogged host leaf. Whole-tree publication selects the host leaf's
+begin and then complete, which requires all four begins in that attempt.
 
-A slice logs one node without publication and leaves scheduler work.
-A flush that publishes after a pause resumes the old cursor, so after
-`3` it must log exactly `2,1`. A sync publication after a pause uses
+A slice that logs a component does not publish and leaves scheduler work.
+The third slice logs `1`, still without publication. An ensuing flush
+visits the outstanding host leaf and publishes with an empty component
+log. A slice can also publish with no component log once only the host
+leaf remains. There is no cumulative pause cap. A flush that publishes
+after a pause resumes the old cursor, so after `3` it must log exactly
+`2,1`. A sync publication after a pause uses
 `restart` instead and must log a fresh `3,2,1`. The sync window is
 observed before draining deferred work. Its root element supersedes the
 transition's element, so the later drain can consume a scheduler task
@@ -121,13 +126,24 @@ no pending work adds no walk action.
 The throw fixture logs two failed walks before publishing the boundary
 fallback. The retry is collapsed into one model unwind, which does not
 record a chain. No observation following the first unwind is checked.
-A word with that suffix, a third attempt, or a third requested pause is
-reported outside the named host bound. Its admitted prefix must pass
-before it can be classified outside. It is not counted as an accepted
-trace. The fallback recovery protocol is not part of this chain model.
+A word with that suffix is reported as an unwind suffix rather than
+a bound exclusion. A third attempt is reported outside `MaxAttempts = 2`.
+In both cases the admitted prefix must pass, and the full word is not
+counted as accepted. The fallback recovery protocol is not part of this
+chain model.
 
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WellTyped
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
+
+<a id="b9"></a>
+### B9: The attempt cap limits checking, not callers
+
+The checked wrapper admits start and restart up to the configured
+`MaxAttempts`. The underlying actions have no attempt cap. The bound
+check verifies that the wrapper admits an otherwise legal attempt
+exactly when there is room for it.
+
+TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
 
 ## Sources
 
@@ -169,7 +185,12 @@ TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
   `Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`
   are the assumed lane selection, not a second implementation.
 - B7, DERIVED. The contract is the public walk.
-- B8, DERIVED. The fixture scripts are the acceptance check.
+- B8, TESTED. The fixture scripts are the acceptance check. The host
+  witness is `yield, yield, yield, complete`. The three slices log
+  `3`, `2` and `1` respectively and leave pending work. The last flush
+  publishes without logging a component.
+- B9, DERIVED. The attempt cap keeps the state space finite without
+  adding a rule to the public walk.
 
 ## Invariants
 
@@ -181,13 +202,13 @@ of this leaf.
 
 ## Model
 
-`RenderPhaseContract` is the assumption a library imports. Its bounds
-are `MaxSize`, `MaxAttempts`, and `DeferredClasses`. Chain length and
-attempt number have positive integer caps. The primary cfg checks length
-up to three, up to two attempts, and two deferred model values. The
-alternate cfg checks length up to four, up to three attempts, and three
-deferred model values. Only the deferred identities are permuted. The
-walk and its checked properties treat them alike, testing only
+`RenderPhaseContract` is the assumption a library imports. It is parameterized
+by `MaxSize` and `DeferredClasses`. `RenderPhaseContractChecked` alone
+takes `MaxAttempts`. The primary cfg checks length up to four, up to
+two attempts, and two deferred model values. The alternate cfg checks
+length up to four, up to three attempts, and three deferred model values.
+Only the deferred identities are permuted. The walk and its checked
+properties treat them alike, testing only
 membership and equality. Sync and the idle sentinel stay fixed.
 `Begin` moves one node toward the leaf. `Complete` records every node in
 that chain. `Yield` pauses a deferred walk when the flag is set. `Resume`
@@ -208,19 +229,22 @@ skipping an unexpired task, an expired task still starting, and a
 continuation keeping its expiration. This module does not re-check them.
 
 `RenderPhaseRefinement.tla` instances the contract on the walk's
-variables, using the generated walk's bounds and string classes
+variables, using the generated walk's size bound and string classes
 `d1` and `d2`. `TraceRenderPhase.tla` replays the fixture scripts.
 `RenderObservation.tla` is those scripts.
 
 ## Rulings
 
+R-042 records the host-leaf pause after the last component.
 R-041 records the restarted-continuation model error.
 
 ## Verification and completion
 
-Run TLC on `RenderPhase.cfg`, `RenderPhaseContract.cfg`,
+Run TLC on `RenderPhase.cfg`, `RenderPhaseContractChecked.cfg`,
 `RenderPhaseRefinement.cfg`, and `TraceRenderPhase.cfg`. Run
-`RenderPhaseContract.tla` with `RenderPhaseContract.alt.cfg` as well.
+`RenderPhaseContractChecked.alt.cfg` as well. The alternate attempt-bound
+mutant hard-codes the primary cap, so it fails when the third attempt is
+incorrectly disabled.
 Run `node tree/l0/render-phase/checks.mjs`. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. Every checked property has a mutant in
 `renderPhase.mutants.mjs`. The host checker runs on the pinned build and on
@@ -229,4 +253,7 @@ persistence hosts. Generated words use begin, complete, yield, unwind,
 and restart through length 4. The planted continuation-restart build
 re-enters node `3` after a pause. The `yield, complete` witness rejects
 its extra begin in both pinned bundles, while accepting the pin's
-`3` then `2,1`.
+`3` then `2,1`. The host-leaf yield mutant bypasses the scheduler's yield
+check for a host component. The `yield, yield, yield, complete` witness
+rejects its publication on the third slice, where the pin must still
+leave the host leaf unbegun.

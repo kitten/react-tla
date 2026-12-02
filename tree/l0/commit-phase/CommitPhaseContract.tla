@@ -3,11 +3,9 @@
 \* The tree is an ordered list of distinct node IDs. No host fibers, lanes, or effect lists.
 \* Before-mutation, then mutation, then layout. Layout finishes the commit.
 \* A passive flush is scheduled when the commit starts and runs only after layout.
-\* Pause at MaxCommits is the bound's stutter.
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
-CONSTANTS MaxCommits, MaxTreeSize, NodeIds
-ASSUME MaxCommits \in Nat /\ MaxCommits >= 1
+CONSTANTS MaxTreeSize, NodeIds
 ASSUME IsFiniteSet(NodeIds) /\ MaxTreeSize \in 0..Cardinality(NodeIds)
 
 NodeSymmetry == Permutations(NodeIds)
@@ -32,7 +30,6 @@ Init ==
 Begin(nodes, hasPassive) ==
   /\ phase = "idle"
   /\ commits = layouts
-  /\ commits < MaxCommits
   /\ owed = 0
   /\ TreeOk(nodes)
   /\ phase' = "before-mutation"
@@ -62,34 +59,22 @@ Flush ==
   /\ owed' = 0
   /\ UNCHANGED <<phase, commits, layouts, passive, tree, finished>>
 
-Pause ==
-  /\ commits >= MaxCommits
-  /\ phase = "idle"
-  /\ owed = 0
-  /\ UNCHANGED vars
+BeginAny ==
+  \E size \in 0..MaxTreeSize :
+    \E nodes \in [1..size -> NodeIds], hasPassive \in BOOLEAN :
+      Begin(nodes, hasPassive)
 
-Next ==
-  \/ \E size \in 0..MaxTreeSize :
-       \E nodes \in [1..size -> NodeIds], hasPassive \in BOOLEAN :
-         Begin(nodes, hasPassive)
-  \/ Mutate
-  \/ Layout
-  \/ Flush
-  \/ Pause
-
-Spec == Init /\ [][Next]_vars
+Next == BeginAny \/ Mutate \/ Layout \/ Flush
 
 \* @ref LLP 0015#b1 @source COMMENTED
-PhaseOrder ==
-  [][
-    \/ phase' = phase
-    \/ /\ phase = "idle"
-       /\ phase' = "before-mutation"
-    \/ /\ phase = "before-mutation"
-       /\ phase' = "mutation"
-    \/ /\ phase = "mutation"
-       /\ phase' = "idle"
-  ]_vars
+PhaseOrdered ==
+  \/ phase' = phase
+  \/ /\ phase = "idle"
+     /\ phase' = "before-mutation"
+  \/ /\ phase = "before-mutation"
+     /\ phase' = "mutation"
+  \/ /\ phase = "mutation"
+     /\ phase' = "idle"
 
 \* @ref LLP 0015#b1 @source COMMENTED
 FinishedOnlyAfterLayout ==

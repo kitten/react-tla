@@ -1,0 +1,18 @@
+[
+  {
+    "id": "claimed-default-and-transition",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "claimed-continuous-and-transition",
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "blocking"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  }
+]

@@ -6,13 +6,14 @@ import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
 import { checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
-import { fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
+import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
 import { project as projectSchedule } from '../tree/l0/root-schedule/checks.mjs';
-import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
+import { checkClaimedOrdinaryTrace, checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
 import { fixtures as schedulerFixtures, replay as replayScheduler } from '../tree/l0/scheduler/drive.mjs';
 import { gradeSchedulerWords, schedulerAlphabet, schedulerBound } from '../tree/l0/scheduler/generated.mjs';
 import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
+import { commitAlphabet, commitWord, commitWordBound } from '../tree/l0/commit-phase/generated.mjs';
 import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
 import { effectsAlphabet, prepareEffectsReplay, checkEffectsReplay } from '../tree/l0/effects/generated.mjs';
@@ -64,8 +65,6 @@ const commentedFixtures = {
     'unwind-drops-the-commit', 'restart-after-yield']),
   'commit-phase': new Set(['sync-layout-before-passive', 'transition-then-passive',
     'next-commit-follows', 'passive-before-next-commit', 'passive-owed-before-next-commit']),
-  refs: new Set(['happy-path', 'update-replaces-ref', 'unmount-detaches',
-    'callback-cleanup-before-reattach', 'imperative-handle-replaced', 'detached-not-current']),
 };
 
 function fixtureSourceTag(leaf, fixture) {
@@ -88,6 +87,7 @@ export async function gradeLeaves(variant, leaves = null) {
   }
   if (want('root-schedule')) {
     for (const fixture of scheduleFixtures) checks.push(await gradeSchedule(variant, fixture));
+    for (const fixture of claimedOrdinaryFixtures) checks.push(await gradeSchedule(variant, fixture, true));
     checks.push(await gradeScheduleGenerator(variant));
   }
   if (want('context')) {
@@ -99,7 +99,7 @@ export async function gradeLeaves(variant, leaves = null) {
   }
   if (want('commit-phase')) {
     for (const fixture of commitFixtures) checks.push(await gradeHost(variant, 'commit-phase', fixture));
-    checks.push(await gradeWordGenerator(variant, 'commit-phase', commitAlphabet, 4, commitWord));
+    checks.push(await gradeCommitGenerator(variant));
   }
   if (want('effects')) {
     for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture));
@@ -116,6 +116,7 @@ const renderFixtures = [
   { id: 'chain-begins-outer-first', steps: [{ op: 'begin' }] },
   { id: 'yield-leaves-work', steps: [{ op: 'yield' }, { op: 'complete' }] },
   { id: 'restart-after-yield', steps: [{ op: 'yield' }, { op: 'restart' }] },
+  { id: 'pause-after-last-component', steps: [{ op: 'yield' }, { op: 'yield' }, { op: 'yield' }, { op: 'complete' }] },
   { id: 'unwind-drops-the-commit', steps: [{ op: 'unwind' }] },
 ];
 const renderAlphabet = ['begin', 'complete', 'yield', 'unwind', 'restart'];
@@ -126,18 +127,9 @@ const commitFixtures = [
   { id: 'passive-before-next-commit', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'pause' }, { op: 'again' }] },
   { id: 'passive-owed-before-next-commit', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'pause' }, { op: 'discrete' }] },
 ];
-const commitAlphabet = ['begin', 'layout', 'flush', 'again'];
 
 function renderWord(word) {
   return { steps: word.map((op) => ({ op })) };
-}
-
-function commitWord(word) {
-  return {
-    steps: word.map((symbol) => symbol === 'begin'
-      ? { op: 'begin', lane: 'concurrent' }
-      : { op: symbol === 'again' ? 'again' : symbol }),
-  };
 }
 
 async function gradeLane(variant, fixture) {
@@ -244,9 +236,19 @@ export async function gradeSchedulerGenerator(variant, scheduler = schedulerFor(
     'Generated scheduler log differs from the model', { invalid, invalidChecked });
 }
 
-async function gradeSchedule(variant, fixture) {
+function scheduleEndpointMatches(fixture, trace) {
+  const expected = fixture.expect;
+  if (!expected || expected.rendered === undefined) return true;
+  const last = trace.findLast(({ event, op }) => event === 'host:schedule-view' && op === 'microtask');
+  if (!last || (last.log !== '') !== expected.rendered || Boolean(last.pending) !== expected.pending) return false;
+  if (expected.gesture !== undefined && Boolean(last.gesture) !== expected.gesture) return false;
+  return !expected.roots || expected.roots.every((root) =>
+    last.log.split('|').some((entry) => entry.startsWith(`${root}:`)));
+}
+
+async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
-  const sourceTag = fixtureSourceTag('root-schedule', fixture);
+  const sourceTag = claimedOrdinary && variant.source === 'main' ? 'COMMENTED' : fixtureSourceTag('root-schedule', fixture);
   if (fixture.gesture && variant.source !== 'main') {
     return check(id, variant, 'SKIP', {
       sourceTag,
@@ -257,9 +259,14 @@ async function gradeSchedule(variant, fixture) {
     const trace = fixture.gesture
       ? await observeGesture(variant.mode, variant.hostMode, fixture)
       : (await run({ ...variant, leaf: 'root-schedule', fixture })).trace;
-    const { accepted } = await checkScheduleTrace(fixture, trace);
+    const { accepted: modelAccepted } = claimedOrdinary ? await checkClaimedOrdinaryTrace(fixture, trace, variant.source) :
+      await checkScheduleTrace(fixture, trace);
+    const accepted = modelAccepted && scheduleEndpointMatches(fixture, trace);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
       sourceTag,
+      ...(claimedOrdinary && accepted ? {
+        observed: viewsOf(trace, 'host:schedule-view'),
+      } : {}),
       ...(fixture.gesture && accepted ? {
         walks: trace.filter(({ event }) => event === 'host:schedule-view').map(({ walks }) => walks),
       } : {}),
@@ -374,18 +381,20 @@ function generatedCheck(id, variant, bound, words, ran, failures, finding, count
   const invalid = counts.invalid ?? 0;
   const outside = counts.outside ?? 0;
   const stutter = counts.stutter ?? 0;
+  const unwindSuffix = counts.unwindSuffix ?? 0;
   const counterexamples = [];
   for (const failure of failures.values()) {
     const shrunk = shrinkSequence(failure.sequence, (shorter) => failures.has(shorter.join('/')));
     const key = shrunk.join('/');
     if (!counterexamples.some((item) => item.sequence.join('/') === key)) counterexamples.push(failures.get(key));
   }
-  const complete = ran + invalid + outside + stutter === words.length;
+  const complete = ran + invalid + outside + stutter + unwindSuffix === words.length;
   const status = counterexamples.length === 0 && complete ? 'PASS' : 'FAIL';
   return check(id, variant, status, {
     bound, words: words.length, ran, invalid, outside, mismatches: counterexamples.length, counterexamples,
     ...(counts.invalidChecked !== undefined ? { invalidChecked: counts.invalidChecked } : {}),
     ...(counts.stutter !== undefined ? { stutter } : {}),
+    ...(counts.unwindSuffix !== undefined ? { unwindSuffix } : {}),
     ...(counts.inactiveChecked !== undefined ? { inactiveChecked: counts.inactiveChecked } : {}),
     ...(counts.outsideBound ? { outsideBound: counts.outsideBound } : {}),
     ...(status === 'FAIL' ? { finding: complete ? finding : 'Generated cases were dropped' } : {}),
@@ -414,7 +423,7 @@ async function gradeHost(variant, leaf, fixture) {
     }
     const { trace } = await run({ ...variant, leaf, fixture });
     const result = await hostModel(leaf, trace, fixture);
-    if (result.outside) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} fixture is outside the model bound` });
+    if (result.outside || result.unwindSuffix) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} fixture was not checked to completion` });
     if (!result.accepted) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} trace is not a model behaviour` });
     return check(id, variant, 'PASS', { sourceTag });
   } catch (error) {
@@ -422,17 +431,23 @@ async function gradeHost(variant, leaf, fixture) {
   }
 }
 
-async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture) {
-  const id = `${leaf}/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
-  const words = [...sequences(bound, alphabet)].filter((word) => word.length > 0);
+export function gradeCommitGenerator(variant, options) {
+  return gradeWordGenerator(variant, 'commit-phase', commitAlphabet, commitWordBound, commitWord, options);
+}
 
+async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture, {
+  words = [...sequences(bound, alphabet)].filter((word) => word.length > 0),
+  mutatedBundle,
+} = {}) {
+  const id = `${leaf}/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const failures = new Map();
   let ran = 0;
   let outside = 0;
   let outsideBound;
   let stutter = 0;
+  let unwindSuffix = 0;
   const fixtures = words.map(toFixture);
-  const traces = await leafTraces(variant, leaf, fixtures);
+  const traces = await leafTraces(variant, leaf, fixtures, mutatedBundle);
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index];
     if (!caseOk(traces[index])) {
@@ -440,6 +455,7 @@ async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture) {
       continue;
     }
     const result = await hostModel(leaf, traces[index], fixtures[index]);
+    if (result.unwindSuffix) { unwindSuffix += 1; continue; }
     if (result.stutter) { stutter += 1; continue; }
     if (result.outside) {
       outside += 1;
@@ -450,7 +466,7 @@ async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture) {
     ran += 1;
     if (!result.accepted) failures.set(word.join('/'), { sequence: word });
   }
-  return generatedCheck(id, variant, bound, words, ran, failures, `Generated ${leaf} trace is not a model behaviour`, { outside, outsideBound, ...(stutter ? { stutter } : {}) });
+  return generatedCheck(id, variant, bound, words, ran, failures, `Generated ${leaf} trace is not a model behaviour`, { outside, outsideBound, ...(stutter ? { stutter } : {}), ...(leaf === 'render-phase' ? { unwindSuffix } : {}) });
 }
 
 const effectBound = 4;

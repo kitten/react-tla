@@ -10,7 +10,7 @@ ASSUME IsFiniteSet(Roots) /\ Roots # {} /\ MaxSteps \in Nat
 \* A task starts only after sync work, the earliest expiration runs first,
 \* expired work does not yield, and continuations keep their expiration.
 \* This contract has no queue, clock, or expiration.
-SingleLanes == {"sync", "gesture", "concurrent"}
+SingleLanes == {"sync", "gesture", "concurrent", "ordinary"}
 Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
 
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
@@ -25,7 +25,7 @@ RootSymmetry == Permutations(Roots)
 Ensure(pending) == IF pending = 0 THEN 1 ELSE pending
 
 NextLane(current, lane) ==
-  IF lane = "gesture" THEN current
+  IF lane \in {"gesture", "ordinary"} THEN current
   ELSE IF current = "none" \/ current = lane THEN lane
   ELSE IF (current \in {"sync", "concurrent", "both"}) /\ (lane \in {"sync", "concurrent"})
        THEN "both"
@@ -33,7 +33,7 @@ NextLane(current, lane) ==
 
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
-   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE]
+   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE]
 
 Init ==
   /\ microtasks = 0
@@ -54,6 +54,7 @@ Update(root, lane, claimsTransition) ==
   /\ microtasks' = Ensure(microtasks)
   /\ continued' = FALSE
   /\ schedule' = [schedule EXCEPT ![root].lane = NextLane(@, lane),
+                                 ![root].ordinary = (@ \/ lane = "ordinary"),
                                  ![root].gesture = (@ \/ lane = "gesture"),
                                  ![root].scheduled = TRUE,
                                  ![root].flushed = FALSE,
@@ -61,10 +62,11 @@ Update(root, lane, claimsTransition) ==
   /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk>>
 
 HasSync(r) == r.lane \in {"sync", "both"}
+Flushes(r) == HasSync(r) \/ (eventClaimed /\ r.ordinary)
 
 Allocates(root) ==
   LET r == schedule[root]
-  IN r.scheduled /\ (r.gesture \/ r.lane \in {"both", "concurrent"}) /\
+  IN r.scheduled /\ (r.gesture \/ r.ordinary \/ r.lane \in {"both", "concurrent"}) /\
      (r.count = 0 \/ r.lane = "sync")
 
 Settle(root, id, flushGesture) ==
@@ -72,10 +74,11 @@ Settle(root, id, flushGesture) ==
       lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
       renderNow == r.gesture /\ flushGesture
       gesture == r.gesture /\ ~renderNow
-      keep == lane # "none" \/ gesture
+      ordinary == r.ordinary /\ ~eventClaimed
+      keep == lane # "none" \/ gesture \/ ordinary
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
-           flushed |-> HasSync(r), rendered |-> (r.rendered \/ renderNow),
+           ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
            node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
            count |-> IF keep THEN 1 ELSE 0]
 
@@ -83,7 +86,7 @@ RunMicrotask ==
   /\ microtasks # 0
   /\ callback = "none"
   /\ LET fresh == {i \in DOMAIN order : Allocates(order[i])}
-         syncFollowup == \E root \in Roots : HasSync(schedule[root])
+         syncFollowup == \E root \in Roots : Flushes(schedule[root])
      IN /\ schedule' =
              [root \in Roots |->
                Settle(root, mint + Cardinality({i \in fresh :
@@ -119,7 +122,7 @@ FinishCallback(root, outcome) ==
        /\ continued' = FALSE /\ UNCHANGED continuedRoot
        /\ CASE outcome = "fresh" ->
                  /\ mint' = mint + 1 /\ UNCHANGED <<microtasks, eventClaimed>>
-                 /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent",
+                 /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
                         ![root].node = mint, ![root].count = 1,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE,
                         ![root].gesture = FALSE, ![root].rendered = FALSE]
@@ -127,12 +130,12 @@ FinishCallback(root, outcome) ==
                  /\ microtasks' = Ensure(microtasks) /\ UNCHANGED mint
                  /\ eventClaimed' = (outcome = "gesture")
                  /\ schedule' = [schedule EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
-                        ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
+                        ![root].ordinary = FALSE, ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
                         ![root].node = 0, ![root].count = 0,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE]
             [] OTHER ->
                  /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks, eventClaimed>>
-                 /\ schedule' = [schedule EXCEPT ![root].lane = "none",
+                 /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
                         ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
 
 YieldCallback(root, retainsTask) ==
@@ -143,7 +146,7 @@ YieldCallback(root, retainsTask) ==
   /\ continued' = retainsTask
   /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED schedule
      ELSE /\ UNCHANGED continuedRoot
-          /\ schedule' = [schedule EXCEPT ![root].lane = "none",
+          /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
                 ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
   /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk>>
 
@@ -158,16 +161,21 @@ Behavior(step) == Init /\ [][step]_vars
 
 \* MaxSteps limits the standalone check, not the imported behavior.
 CheckInit == Init /\ steps = 0
+CanAdvance(depth) == depth < MaxSteps
 CheckNext ==
-  IF steps < MaxSteps THEN ContractNext /\ steps' = steps + 1
+  IF CanAdvance(steps) THEN ContractNext /\ steps' = steps + 1
   ELSE UNCHANGED <<vars, steps>>
 
 Spec == CheckInit /\ [][CheckNext]_<<vars, steps>>
+
+\* @ref LLP 0013#b5 @source DERIVED
+ConfiguredStepBudget ==
+  steps <= MaxSteps /\ (CanAdvance(steps) <=> steps < MaxSteps)
 \* @ref LLP 0013#b7 @source DERIVED
 RenderedGestureLeavesNoTask ==
   \A root \in Roots :
     schedule[root].rendered =>
       ~schedule[root].gesture /\
-      (schedule[root].lane = "none" =>
+      ((schedule[root].lane = "none" /\ ~schedule[root].ordinary) =>
         schedule[root].node = 0 /\ schedule[root].count = 0 /\ ~schedule[root].scheduled)
 ====

@@ -10,6 +10,7 @@ const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 const specs = configuredSpecs(tree).filter(({ trace }) => !trace);
 const primary = specs.filter(({ alternate }) => !alternate);
 const configured = new Map(primary.map((spec) => [spec.tla, spec]));
+const configs = new Map(specs.map((spec) => [spec.cfg, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
 
@@ -65,16 +66,21 @@ try {
     console.log(`PASS ${name}`);
   });
 
+  const altCovered = new Set();
   const covered = new Map(specs.map(({ tla }) => [tla, new Set()]));
   const mutants = [];
   for (const list of filesUnder(tree).filter((file) => file.endsWith('.mutants.mjs'))) {
     const { default: entries } = await import(pathToFileURL(list).href);
-    for (const { name, file, module, find, replace, property } of entries) {
+    for (const { name, file, module, config: configName, find, replace, property } of entries) {
       const folder = dirname(list);
       if (!file) throw new Error(`${relative(tree, list)}: mutant "${name}" names no file`);
       const target = resolve(folder, file);
       const targetSpec = primary.find(({ source }) => source === target);
-      const checked = module ? configured.get(resolve(folder, module)) : targetSpec;
+      const defaultCheck = module ? configured.get(resolve(folder, module)) : targetSpec;
+      const checked = configName ? configs.get(resolve(folder, configName)) : defaultCheck;
+      if (configName && (!checked || (module && resolve(folder, module) !== checked.tla))) {
+        throw new Error(`${name}: invalid mutant configuration ${configName}`);
+      }
       const section = checked?.properties.get(property);
       if (!section) throw new Error(`${name}: no configured property ${property}`);
       if (!relative(tree, target) || relative(tree, target).startsWith('..')) {
@@ -111,11 +117,13 @@ try {
       throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
     }
     covered.get(checked.tla).add(property);
-    console.log(`PASS ${name} caught by ${property}`);
+    if (checked.alternate) altCovered.add(checked.cfg);
+    console.log(`PASS ${name} caught by ${property}${checked.alternate ? ` (${checked.name})` : ''}`);
   });
   const count = mutants.length;
 
-  for (const { tla, source, name, properties } of specs) {
+  for (const { tla, source, name, properties, alternate, cfg } of specs) {
+    if (alternate && !altCovered.has(cfg)) throw new Error(`${name}: no mutant run against the alternate cfg`);
     for (const property of properties.keys()) {
       if (!covered.get(tla).has(property) && !/@invariant INV-[A-Z]+\b/.test(annotation(source, property))) {
         throw new Error(`${name}.${property}: no mutant`);

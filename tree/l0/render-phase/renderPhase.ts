@@ -1,9 +1,9 @@
 /* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberWorkLoop.js:2573, 2722, 2729, 3023, 3031, 3318, 3383.
-   A chain of at most three nodes. The render class and the yield flag are inputs.
+   A chain of at most four nodes. The render class and the yield flag are inputs.
    Two attempts: a third attempt did not add a rule this leaf can state. */
 
 type RenderClass = "sync" | "d1" | "d2";
-type TreeSize = 1 | 2 | 3;
+type TreeSize = 1 | 2 | 3 | 4;
 type Phase = "idle" | "open" | "paused" | "unwound" | "finished";
 type ClassName = "none" | RenderClass;
 

@@ -1,7 +1,7 @@
 /* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberWorkLoop.js:3721, 3798, 3866, 4158, 4637.
    One commit is before-mutation, then mutation, then layout.
    A passive flush is scheduled with the commit and runs only after layout.
-   Two commits is the checked bound. The input list has at most three nodes. */
+   The input list has at most three nodes. */
 
 type Id = "n1" | "n2" | "n3" | "none";
 type Phase = "idle" | "before-mutation" | "mutation";
@@ -50,7 +50,6 @@ const treeOk = (size: 0 | 1 | 2 | 3, a: Id, b: Id, c: Id) =>
 export const begin = (size: 0 | 1 | 2 | 3, a: Id, b: Id, c: Id, hasPassive: boolean) => {
   if (phase !== "idle") return;
   if (commits !== layouts) return;
-  if (commits >= 2) return;
   if (owed !== 0) return;
   if (!treeOk(size, a, b, c)) return;
   phase = "before-mutation";
@@ -89,8 +88,14 @@ export const flush = () => {
   flushes = flushes + 1;
 };
 
-export const pause = () => {
-  if (commits < 2 || phase !== "idle" || owed !== 0) return;
+// Keep the generated standalone check finite without restricting begin.
+const StandaloneMaxCommits = 2;
+
+/** @actionConstraint */
+export const CheckedCommitCount = (_before: Snapshot) => commits <= StandaloneMaxCommits;
+
+export const checkedPause = () => {
+  if (commits !== StandaloneMaxCommits || phase !== "idle" || owed !== 0) return;
   commits = commits;
 };
 

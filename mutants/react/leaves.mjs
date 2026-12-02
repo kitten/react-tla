@@ -55,11 +55,29 @@ export function makeLeafMutants() {
       '&& true',
       '.react/mutants/render-phase/',
     ),
+    'render-leaf-ignores-yield': plant(
+      reconciler, 'react-reconciler',
+      '&& !shouldYield()',
+      '&& (workInProgress.tag === 5 || !shouldYield())',
+      '.react/mutants/render-leaf-ignores-yield/',
+    ),
+    'claimed-sync-only': plant(
+      reconciler, 'react-reconciler',
+      'clz32(42 | syncTransitionLanes)',
+      'clz32(3)',
+      '.react/mutants/claimed-sync-only/',
+    ),
     'render-restarts': plant(
       reconciler, 'react-reconciler',
       /(function renderRootConcurrent\(root, lanes\) \{[\s\S]*?)(workInProgressRoot !== root \|\|\s*workInProgressRootRenderLanes !== lanes)/g,
       '$1true',
       '.react/mutants/render-restarts/',
+    ),
+    'commit-eager-passive': plant(
+      reconciler, 'react-reconciler',
+      '(flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork());',
+      '(flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork(), flushPassiveEffects());',
+      '.react/mutants/commit-eager-passive/',
     ),
     'commit-passive': plant(
       reconciler, 'react-reconciler',
@@ -84,6 +102,12 @@ export function makeLeafMutants() {
       'function areHookInputsEqual(nextDeps, prevDeps) {',
       'function areHookInputsEqual(nextDeps, prevDeps) { if (null !== prevDeps) return true;',
       '.react/mutants/effects-no-rerun/',
+    ),
+    'context-no-bailout-propagation': plant(
+      reconciler, 'react-reconciler',
+      /propagateParentContextChanges\(\s*current,\s*workInProgress,\s*renderLanes,\s*!1\s*\),(?=\s*0 === \(renderLanes & workInProgress\.childLanes\))/g,
+      '',
+      '.react/mutants/context-no-bailout-propagation/',
     ),
     'context-no-pop': plant(
       reconciler, 'react-reconciler',

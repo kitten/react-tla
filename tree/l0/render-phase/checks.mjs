@@ -17,8 +17,8 @@ if (missing.length) throw new Error(`Missing render fixtures: ${missing.join(', 
 
 const configs = [
   ['RenderPhase.tla', 'RenderPhase.cfg'],
-  ['RenderPhaseContract.tla', 'RenderPhaseContract.cfg'],
-  ['RenderPhaseContract.tla', 'RenderPhaseContract.alt.cfg'],
+  ['RenderPhaseContractChecked.tla', 'RenderPhaseContractChecked.cfg'],
+  ['RenderPhaseContractChecked.tla', 'RenderPhaseContractChecked.alt.cfg'],
   ['RenderPhaseRefinement.tla', 'RenderPhaseRefinement.cfg'],
   ['TraceRenderPhase.tla', 'TraceRenderPhase.cfg'],
 ];
@@ -33,10 +33,17 @@ for (const [tla, cfg] of configs) {
 }
 
 const slice = { input: 'slice', log: '3', pending: 1, published: 0, fallback: 0 };
+const slices = [slice, { ...slice, log: '2' }, { ...slice, log: '1' }];
 const flush = { input: 'flush', log: '2,1', pending: 0, published: 1, fallback: 0 };
 const sync = { input: 'sync', log: '3,2,1', pending: 1, published: 1, fallback: 0 };
 const unwind = { input: 'throw', log: '3,2,1,3,2,1', pending: 0, published: 1, fallback: 1 };
 assert.deepEqual(await checkRenderTrace([slice, flush]), { accepted: true });
+assert.deepEqual(await checkRenderTrace(slices), { accepted: true });
+for (const input of ['flush', 'slice']) {
+  assert.deepEqual(await checkRenderTrace([...slices, { ...flush, log: '', input }]), { accepted: true });
+}
+assert.deepEqual(await checkRenderTrace([...slices.slice(0, 2), { ...flush, log: '1', input: 'slice', pending: 1 }]), { accepted: false });
+assert.deepEqual(await checkRenderTrace([slice, flush, ...slices]), { accepted: true });
 for (const log of ['', '2', '1,2', '3,2,1']) {
   assert.deepEqual(await checkRenderTrace([slice, { ...flush, log }]), { accepted: false });
 }
@@ -45,7 +52,12 @@ assert.deepEqual(await checkRenderTrace([slice, sync]), { accepted: true });
 assert.deepEqual(await checkRenderTrace([slice, { ...sync, log: '2,1' }]), { accepted: false });
 assert.deepEqual(await checkRenderTrace([unwind]), { accepted: true });
 assert.deepEqual(await checkRenderTrace([unwind, flush]), {
+  accepted: false, unwindSuffix: true,
+});
+const syncWithoutPending = { ...sync, pending: 0 };
+assert.deepEqual(await checkRenderTrace(Array(3).fill(syncWithoutPending)), {
   accepted: false, outside: true, outsideBound: renderOutsideBound,
 });
+assert.deepEqual(await checkRenderTrace([{ ...syncWithoutPending, log: '2,1' }, syncWithoutPending, syncWithoutPending]), { accepted: false });
 assert.deepEqual(await checkRenderTrace([{ ...slice, log: '2' }, unwind, flush]), { accepted: false });
 console.log('PASS HostRender resume, restart and unwind bound');

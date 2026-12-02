@@ -5,6 +5,9 @@ import { loadReact } from '../../../harness/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
+export const claimedOrdinaryFixtures = JSON.parse(
+  readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
+);
 
 export async function drive(exchange, fixture) {
   await exchange({ op: 'mount', fixture: fixture.id }, 'mounted');
@@ -45,10 +48,19 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
   mount('r1');
   mount('r2');
 
+  let inspectOrdinary = false;
   const view = (op, id) => {
     const pending = scheduler.unstable_hasPendingWork();
     const log = scheduler.unstable_clearLog();
-    emit('schedule-view', { op, root: id ?? 'r1', pending: pending ? 1 : 0, log: log.join('|') });
+    emit('schedule-view', {
+      op, root: id ?? 'r1', pending: pending ? 1 : 0, log: log.join('|'),
+      ...(inspectOrdinary ? {
+        task1: roots.r1.callbackNode !== null,
+        task2: roots.r2.callbackNode !== null,
+        lanes1: roots.r1.pendingLanes,
+        lanes2: roots.r2.pendingLanes,
+      } : {}),
+    });
     return { pending, log };
   };
 
@@ -78,9 +90,11 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
           scheduler.unstable_clearLog();
           break;
         case 'update':
+          if (lane === 'blocking' || lane === 'default') inspectOrdinary = true;
           if (lane === 'gesture') throw new Error('Gesture fixtures run on the gesture host');
           if (lane === 'sync') withPriority(constants.DiscreteEventPriority, () => setters[root](root));
           else if (lane === 'blocking') withPriority(constants.ContinuousEventPriority, () => setters[root]('blocking'));
+          else if (lane === 'default') withPriority(constants.DefaultEventPriority, () => setters[root]('default'));
           else react.startTransition(() => setters[root](root));
           break;
         case 'microtask':

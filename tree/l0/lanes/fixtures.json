@@ -34,9 +34,7 @@
   {
     "id": "independent-deferred-stays-pending",
     "sourceTag": "DERIVED",
-    "position": 0,
     "steps": [
-      {"op": "seek", "position": 0},
       {"op": "transition"},
       {"op": "transition", "independent": true},
       {"op": "render-one"},

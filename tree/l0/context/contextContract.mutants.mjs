@@ -1,5 +1,14 @@
 export default [
   {
+    name: 'cap context placement at three IDs',
+    file: 'ContextContract.tla',
+    module: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: 'Ids == 1..MaxFibers',
+    replace: 'Ids == 1..3',
+    property: 'PlacementCoversConfiguredIds',
+  },
+  {
     name: 'read the outer provider instead of the nearest',
     file: 'ContextContract.tla',
     find: 'above[q] \\subseteq above[p] \\* nearest',

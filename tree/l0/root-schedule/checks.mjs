@@ -22,7 +22,9 @@ function observation(event) {
     root: event.root,
     pending: event.pending === 1,
     log: typeof event.log === 'string' ? event.log.split('|').filter(Boolean) : [],
-    ...(event.walks ? { task1: event.task1, task2: event.task2, walks: event.walks } : {}),
+    ...(typeof event.task1 === 'boolean' ? { task1: event.task1, task2: event.task2 } : {}),
+    ...(event.walks ? { walks: event.walks } : {}),
+    ...(Number.isInteger(event.lanes1) ? { lanes1: event.lanes1, lanes2: event.lanes2 } : {}),
   };
 }
 

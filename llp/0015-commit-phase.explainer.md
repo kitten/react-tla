@@ -24,8 +24,8 @@ step that finishes the commit. Finished is true only when the machine is
 idle and every commit that started has taken layout. A commit observed in
 before-mutation or in mutation is not finished.
 
-TLA tree/l0/commit-phase/CommitPhaseContract.tla#PhaseOrder
-TLA tree/l0/commit-phase/CommitPhaseContract.tla#FinishedOnlyAfterLayout
+TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#PhaseOrderChecked
+TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#FinishedOnlyAfterLayoutChecked
 
 <a id="b2"></a>
 ### B2: Schedule passive work and keep it out of mutation
@@ -70,10 +70,13 @@ TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
 
 `CommitPhaseContract` is the machine a library imports. `Begin`, `Mutate`,
 `Layout`, and `Flush` are its steps. `Behavior(step)` is the assumption.
-The algorithm refines that contract at the primary bounds. At
-`MaxCommits` the model pauses, leaving the contract variables unchanged.
+The algorithm refines that contract at the primary bounds. `Begin` has no
+commit-count limit. The checking wrapper permits a new begin below
+`MaxCommits` and not at the cap. At the cap it still allows layout and
+any owed flush to finish, then stutters without changing contract state.
 
 TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
+TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#CommitBoundRespected
 
 <a id="b7"></a>
 ### B7: Accept the commit fixtures
@@ -143,25 +146,26 @@ INV-ATOMIC is Plan 4 and is prose-only here.
 INV-STARVE is Plan 5 and is prose-only here.
 INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and children before parents stay with the effect list.
 
-- TLA tree/l0/commit-phase/CommitPhaseContract.tla#PhaseOrder
-- TLA tree/l0/commit-phase/CommitPhaseContract.tla#FinishedOnlyAfterLayout
+- TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#PhaseOrderChecked
+- TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#FinishedOnlyAfterLayoutChecked
 - TLA tree/l0/commit-phase/CommitPhase.tla#PassiveNotDuringMutation
 - TLA tree/l0/commit-phase/CommitPhase.tla#NextCommitAfterLayout
 - TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
 - TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
 - TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
+- TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#CommitBoundRespected
 - TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
 - TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
 - TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
 
 ## Model
 
-The public contract takes `MaxCommits`, `MaxTreeSize`, and `NodeIds` as
-CONSTANTS. The primary config checks two commits, a maximum tree size of
+The public contract takes `MaxTreeSize` and `NodeIds` as constants.
+`CommitPhaseContractChecked` adds `MaxCommits`. Its primary config checks
+two commits, a maximum tree size of
 three, and the model values `n1`, `n2`, and `n3`. The alternate checks
 the same properties with three commits, a maximum size of four, and
-one extra node ID, `n4`. Both
-contract configs permute only node IDs. Renaming preserves list order,
+one extra node ID, `n4`. Both contract configs permute only node IDs. Renaming preserves list order,
 which IDs are equal, and every phase transition and checked property.
 The refinement and fixture checks do not use symmetry.
 
@@ -176,9 +180,10 @@ view-transition animation stays out of this leaf. An open passive flush
 is this leaf's scheduling hand-off from Q45: the effects list closes
 before the next update, and this machine is where that flush is owed.
 
-The commit bound is a checking limit. The contract's `Pause` stutters at
-`MaxCommits`. The concrete refinement and host checker use the primary
-bound of two commits.
+The standalone algorithm check constrains the commit counter to two.
+The concrete refinement and host replay bound their begin steps separately.
+The fixture replay needs no cap because its finite input controls the
+number of steps.
 
 ## Rulings
 
@@ -188,9 +193,11 @@ Q39 is decided: this leaf may observe the gap between mutation and layout.
 ## Verification and completion
 
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
-`CommitPhaseContract`, `CommitPhaseRefinement`, and `TraceCommitPhase`
+`CommitPhaseContractChecked`, `CommitPhaseRefinement`, and `TraceCommitPhase`
 with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
-both contract bounds, and negative host traces. Also run
+both contract bounds, and negative host traces. It checks that replacing
+the wrapper guard with `commits < 2` passes the primary config but violates
+`CommitBoundRespected` in the alternate config. Also run
 `pnpm check:pairing` and `pnpm check:llp-refs`. The host trace is
 checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
@@ -210,7 +217,11 @@ returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both
 modes and on both hosts. Generated words use begin, layout, flush, and
-the next commit, through length 4. A word that runs without a commit is
+the next commit, through length 4. After a concurrent begin, `layout`
+starts a fresh scheduler yield window and stops after the layout effect.
+`flush` then observes the owed passive effect. The word `begin, layout`
+rejects an eager passive flush in the same scheduler callback, even
+though the overall phase order still has layout before passive. A word that runs without a commit is
 counted separately as stutter only if the script calls for no commit and
 all step observations match. Words with more than two observed commits
 that match the script are outside the named `MaxCommits` bound.
