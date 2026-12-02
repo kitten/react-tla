@@ -118,6 +118,14 @@ cutoff to DefaultLane. React 19.3.1 uses FALSE because it does not use
 that cutoff. Both values are checked and the replay uses this same
 contract for both sources.
 
+Under Q50 the FALSE domain excludes both gesture updates and callback
+outcomes that introduce a gesture update. React 19.3.1 has no gesture
+entry, and no graded build supports gestures without the cutoff. The
+pin, with TRUE, admits both actions. The contract checks the domain
+and reachability for both constant values. A release gesture replay
+is a declared capability skip, not evidence for a gesture rule under
+FALSE.
+
 A walk with the cutoff bypasses the gesture branch and flushes unblocked
 work at or above DefaultLane priority, including default and continuous
 updates. This does not force a transition lane to render. A sync commit,
@@ -135,6 +143,7 @@ not completion and does not consume its lane.
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
+TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureDomainMatchesChannel
 
 ## Sources
 

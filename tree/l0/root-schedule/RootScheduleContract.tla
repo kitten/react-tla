@@ -5,7 +5,9 @@
 \* __EXPERIMENTAL__ (ReactFeatureFlags.js:121). TRUE grades the experimental
 \* pin (ReactFiberRootScheduler.js:247-253 sets the claimed DefaultLane cutoff).
 \* FALSE grades React 19.3.1 (no claimed cutoff). Both values use the same
-\* schedule rules and are checked. See LLP 0013 B7.
+\* schedule rules and are checked. Q50 excludes gesture updates and gesture
+\* callback outcomes under FALSE. React 19.3.1 has no gesture entry and no
+\* graded build supports gestures without the cutoff. See LLP 0013 B7.
 EXTENDS Integers, FiniteSets, TLC
 
 CONSTANTS Roots, MaxSteps, ExperimentalCutoff
@@ -57,6 +59,7 @@ Init ==
 Update(root, lane, claimsTransition) ==
   /\ callback = "none"
   /\ lane \in SingleLanes
+  /\ (ExperimentalCutoff \/ lane # "gesture")
   /\ eventClaimed' = (eventClaimed \/ claimsTransition)
   /\ microtasks' = Ensure(microtasks)
   /\ continued' = FALSE
@@ -128,6 +131,7 @@ BeginCallback(root) ==
 
 FinishCallback(root, outcome) ==
   /\ callback = root
+  /\ (ExperimentalCutoff \/ outcome # "gesture")
   /\ outcome = "same" => schedule[root].node = seen
   /\ callback' = "none"
   /\ UNCHANGED <<order, seen, gestureWalk>>
@@ -189,6 +193,13 @@ ConfiguredStepBudget ==
   /\ steps <= MaxSteps
   /\ (CanAdvance(steps) <=> steps < MaxSteps)
   /\ ((ENABLED (CheckNext /\ steps' = steps + 1)) <=> steps < MaxSteps)
+\* @ref LLP 0013#b7 @source DERIVED
+GestureDomainMatchesChannel ==
+  /\ (ExperimentalCutoff \/ gestureWalk = 0)
+  /\ \A root \in Roots :
+       /\ ((ENABLED Update(root, "gesture", TRUE)) <=> (ExperimentalCutoff /\ callback = "none"))
+       /\ ((ENABLED FinishCallback(root, "gesture")) <=> (ExperimentalCutoff /\ callback = root))
+       /\ (ExperimentalCutoff \/ (~schedule[root].gesture /\ ~schedule[root].rendered))
 \* @ref LLP 0013#b7 @source DERIVED
 ClaimedWalkRespectsCutoff ==
   (eventClaimed /\ microtasks # 0 /\ callback = "none") =>

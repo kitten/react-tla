@@ -5,6 +5,22 @@ export const hardcodedContractDepth = {
 
 export default [
   {
+    name: 'admit an external gesture update on the stable channel',
+    file: 'RootScheduleContract.tla',
+    config: 'RootScheduleContract.alt.cfg',
+    find: '(ExperimentalCutoff \\/ lane # "gesture")',
+    replace: 'TRUE',
+    property: 'GestureDomainMatchesChannel',
+  },
+  {
+    name: 'admit a callback gesture update on the stable channel',
+    file: 'RootScheduleContract.tla',
+    config: 'RootScheduleContract.alt.cfg',
+    find: '(ExperimentalCutoff \\/ outcome # "gesture")',
+    replace: 'TRUE',
+    property: 'GestureDomainMatchesChannel',
+  },
+  {
     name: 'keep concurrent work scheduled while a gesture commit is suspended',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
