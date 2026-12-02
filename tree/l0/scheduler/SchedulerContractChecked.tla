@@ -5,7 +5,7 @@ CONSTANT MaxNow
 ASSUME MaxNow \in Nat /\ MaxNow >= 1
 
 CheckedNext == OtherSteps \/ (now < MaxNow /\ Tick)
-CheckedSpec == Behavior(CheckedNext)
+CheckedSpec == Init /\ [][CheckedNext]_vars
 
 (* @ref LLP 0012#b1 *)
 WithinClockBound == now <= MaxNow
@@ -17,19 +17,25 @@ StartsInTieOrder ==
 ExpiredStartIsEnabled ==
   ExpiredMayStart
 
-(* @ref LLP 0012#b2 *)
+(* @ref LLP 0012#b2 @source DERIVED *)
 ScheduledDelayWithinBound ==
   [][\A id \in Ids :
        (task[id].place = "free" /\ task'[id].place # "free") =>
          task'[id].start - now \in 0..MaxDelay]_vars
 
-(* @ref LLP 0012#b2 *)
+(* @ref LLP 0012#b2 @source DERIVED *)
+OutOfDomainDelayDisabled ==
+  \A id \in Ids :
+    /\ ~ENABLED Schedule(id, "normal", -1)
+    /\ ~ENABLED Schedule(id, "normal", MaxDelay + 1)
+
+(* @ref LLP 0012#b2 @source DERIVED *)
 DelayedTasksWait ==
   \A id \in Ids :
     task[id].callback =>
       (task[id].place = "delayed") = (now < task[id].start)
 
-(* @ref LLP 0012#b4 *)
+(* @ref LLP 0012#b4 @source DERIVED *)
 ContinuationPreservesExpiration ==
   [][\A id \in Ids :
        (task[id].place = "running" /\ task'[id].place = "ready") =>

@@ -10,7 +10,8 @@
 An update ensures a scheduling walk. A host microtask drain can run
 several walks, including a follow-up after a sync commit. The event's
 transition-lane claim controls which work the pinned experimental
-build flushes on the first walk. The public contract models the schedule
+build flushes on the first walk. The same contract models both channels
+with the experimental cutoff set by Q49. The public contract models the schedule
 without fiber fields or a second task heap.
 
 ## Behaviour
@@ -30,9 +31,12 @@ TLA tree/l0/root-schedule/RootSchedule.tla#OnePendingMicrotask
 
 The microtask flushes sync lanes. That sync work does not become a
 scheduler task. One microtask flushes every sync root on the list. The
-flush runs only while no scheduler callback is in progress. A root that
-also has a transition keeps that transition's one task after the sync
-flush. A gesture update's own microtask does not flush the gesture: the
+flush runs only while no scheduler callback is in progress. Highest-priority
+selection combines sync, continuous and default lanes on the same root.
+If an earlier drain installed an ordinary task, the sync flush clears that
+root callback node even if the mock still has a host callback queued. A
+root that also has a transition keeps that transition's one task after
+the sync flush. A gesture update's own microtask does not flush the gesture: the
 event claimed a transition lane, so the microtask sets the sync transition
 lanes to the default lane and the gesture branch is not reached. After
 that microtask the gesture lane is still pending, one task is installed,
@@ -98,23 +102,32 @@ TLA tree/l0/root-schedule/TraceRootSchedule.tla#WellTyped
 TLA tree/l0/root-schedule/TraceRootSchedule.tla#ScheduleTraceAccepted
 
 <a id="b7"></a>
-### B7: A scheduling walk without an event transition claim renders the gesture
+### B7: A scheduling walk flushes a gesture only when it selects the gesture lane
 
 The claim is an input to the schedule, not inferred from the pending
 lane class or from which root is updated. The first walk consumes it.
-With the eager-transition probe off, a claimed walk on the pin
-bypasses the gesture branch and flushes unblocked work at or above
-DefaultLane priority, including default and continuous updates. This
-does not force a transition lane to render. A sync commit, including
-one caused by that cutoff, queues another walk. After the claim resets,
-that walk can flush the gesture. Without a claim, default and continuous
-work in these fixtures stay with the task scheduler. A gesture render
-arranges cleanup that clears its callback node without
-flushing the mock scheduler. A callback for remaining ordinary work
-on either root is not the gesture task.
+Under Q49, `ExperimentalCutoff` is a boolean contract constant reflecting
+`enableDefaultTransitionIndicator`, which is `__EXPERIMENTAL__` in
+`ReactFeatureFlags.js:121@f732f2ad70f3`. With the eager-transition probe
+off, the pinned experimental build uses TRUE because
+`ReactFiberRootScheduler.js:247-253@f732f2ad70f3` sets the claimed
+cutoff to DefaultLane. React 19.3.1 uses FALSE because it does not use
+that cutoff. Both values are checked and the replay uses this same
+contract for both sources.
+
+A walk with the cutoff bypasses the gesture branch and flushes unblocked
+work at or above DefaultLane priority, including default and continuous
+updates. This does not force a transition lane to render. A sync commit,
+including one caused by that cutoff, queues another walk. A walk that
+uses the gesture branch can flush only a root whose selected lane is
+exactly the gesture lane. An ordinary lane still pending on that root
+blocks the gesture. A sync commit on a different root does not make
+the blocked gesture eligible. A gesture render arranges cleanup that
+clears its callback node without flushing the mock scheduler.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
+TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
 
 ## Sources
 
@@ -125,12 +138,15 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
   `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`
   is the gesture branch of that flush. On this pin the gesture update's
   own microtask does not reach it, because the event claimed a transition
-  lane and the flush stops at the default lane. A later microtask whose
-  event did not claim a transition lane does reach it.
+  lane and the flush stops at the default lane. A later microtask can
+  reach the gesture branch if the root selects that lane alone.
   `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
   schedules the task when the lanes are not sync, and
   `Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
   does not treat a gesture lane as sync.
+- B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
+  selects the sync, continuous and default lanes together, as defined by
+  `SyncUpdateLanes`. Ordinary work left after a sync flush was a model error.
 - B4, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
   is the scheduler callback for a root, and
   `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:570@f732f2ad70f3`
@@ -144,7 +160,11 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
   The local build script sets `RELEASE_CHANNEL=experimental` for both Node
   bundles. The cutoff selects equal-or-higher-priority unblocked lanes
   in `getNextLanesToFlushSync` in `ReactFiberLane.js`.
-  The same flush and task lines above describe gesture cleanup. The walk
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:197@f732f2ad70f3`
+  selects the next lanes for the gesture branch, and
+  `Source packages/react-reconciler/src/ReactFiberLane.js:712@f732f2ad70f3`
+  requires exactly GestureLane. The same flush and task lines above
+  describe gesture cleanup. The walk
   reads and resets `currentEventTransitionLane` in
   `processRootScheduleInMicrotask`. The original two-drain observation is
   in `tree/l0/root-schedule/gesture-replay.mjs`. The expanded stepped
@@ -160,7 +180,7 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 | Schedule list | Root scheduling | The microtask | Update adds a root. The microtask removes a root whose work is finished | Update, and the microtask between callbacks | A root with remaining work stays on the list until the microtask sees no lane |
 | Microtask | Root scheduling | The scheduler waits for it | Update ensures one. The microtask clears it | After an update, before the next callback | At most one microtask is pending |
 | Sync flush | Root scheduling | The scheduler, as the sync flag it already assumes | The microtask flushes sync work. A co-pending transition keeps its task | Only while no callback is running | Flushed sync work is not a scheduler task |
-| Gesture and event claim | Root scheduling reads the claim from its input | Scheduling walk | An update can set the claim. The first walk clears it. An unclaimed walk renders the gesture and cleanup clears its callback | From the event through the host drain | The claimed walk cannot choose the gesture branch |
+| Gesture and event claim | Root scheduling reads the claim from its input | Scheduling walk | An update can set the claim. The first walk clears it. An unclaimed walk renders an eligible gesture and cleanup clears its callback | From the event through the host drain | The experimental claimed cutoff bypasses the gesture branch |
 | Task | Root scheduling names it. The scheduler owns the heap | The callback | The microtask and the end of a callback | One task per root | A continuation is returned only for the same task |
 
 ## Invariants
@@ -175,10 +195,11 @@ sync and transition work as `sync`, `concurrent` or `both`. The additional
 sync, transition and gesture on the same root. `Update(root, lane, claimsTransition)`
 supplies the claim explicitly. The host adapter maps transition and
 gesture updates to a claim, and discrete, default and continuous
-updates to no claim. The pin consumes the ordinary bit in a claimed
-drain and preserves it otherwise. The model does not choose actual lanes or model eager
-transitions, indicator UI, or priority changes among multiple task-backed
-lanes on the same root.
+updates to no claim. A drain consumes the ordinary bit on a sync root
+or when the experimental cutoff is active. An unflushed ordinary bit
+prevents gesture selection on that root. The model abstracts default
+and continuous into a single bit. It does not choose actual lane
+numbers or model eager transitions or indicator UI.
 
 `RunMicrotask` represents a **drain**, not a single host callback. It
 records whether a gesture rendered on the initial walk or on the
@@ -195,8 +216,9 @@ remaining work. The bounded generated fixture uses this action for
 `continue` when a task is installed. Either callback path requires
 the scheduling drain to finish before starting work.
 
-The primary contract config checks two root model values and six steps.
-The alternate checks three roots and seven steps. The contract keeps
+The primary contract config checks two root model values and six steps
+with the cutoff TRUE. The alternate checks three roots and seven steps
+with the cutoff FALSE. The contract keeps
 per-root state keyed by root and chooses a sweep order at initialization.
 Renaming roots in both the state and that order preserves sweep
 positions and numeric task allocation, so the standalone checks can
@@ -245,28 +267,29 @@ scheduler flush after mounting:
 | D, after gesture drain, discrete on r1 | 1, including the separate ordinary state hook | Neither |
 | Control, after gesture drain, transition alone on r2 | None | Both |
 | Claimed default, gesture r1 and default r2 in one event | 2, after r2 default commits on walk 1 | Neither. Walk 3 clears r1 |
+| After gesture drain, default or continuous on r1, with or without discrete on r2 | None | Only r1. Lane masks 96 or 72 |
+| Gesture and default or continuous on r1 in one event | 2, after the ordinary commit on walk 1 | Neither. The gesture observes the ordinary value |
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
-and production on both hosts. In each, r1 gets a default or continuous
-update and a transition in one event. The pin logs
-`r1:parent|r1:default` or `r1:parent|r1:blocking` in the drain and leaves
-only transition lane 256. Release logs nothing in that drain and leaves
-lane mask 288 or 264, respectively. Both builds retain the r1 callback and
-report mock pending. This is a release observation, not acceptance by the
-experimental model. The gesture counterpart is skipped on release because
-the gesture entry is absent. Its final mock pending bit on the pin is 1
-even though both root callback nodes are cleared.
+and production on both hosts. Default or continuous plus discrete on
+r1 flushes the combined lanes, leaving mask 0 and no root callback. With
+a drain between the updates, the mock still reports pending on the
+final drain, but the prior r1 callback has been cancelled. HostSchedule
+checks the observed root callback nodes separately from mock pending.
 
-The kit's ordinary claimed cases come from `claimedOrdinaryFixtures` in
-`drive.mjs`. Grade them with `checkClaimedOrdinaryTrace(fixture, trace, source)`
-so release checks the separate signature rather than skipping or inheriting
-pin expectations. The gesture follow-up uses the existing gesture fixture
-and capability route. To plant a missing-cutoff regression in both
-experimental bundles, change the fallback `32` in
-`syncTransitionLanes = shouldAttemptEagerTransition() ? currentEventTransitionLane : 32`
-to `0`, requiring exactly one match in each mode. Pair the pin controls
-with the planted run using these same fixtures. No source-wide flag
-replacement is needed.
+When r1 gets default or continuous and a transition in one event, the
+pin logs `r1:parent|r1:default` or `r1:parent|r1:blocking` in the drain and
+leaves only transition lane 256. Release logs nothing in that drain and
+leaves lane mask 288 or 264. With the transition on r2 instead, its mask
+is 256 on both sources. The pin clears r1; release keeps r1's task and
+ordinary lane (32 or 8). The same difference holds for default work on
+r1 installed in a drain before the transition on r2.
+
+`checkScheduleTrace(fixture, trace, source)` grades all these cases through
+HostSchedule and the same RootScheduleContract, with the Q49 value for
+that source. Replaying either channel with the other value fails. The
+gesture counterpart is skipped on release only because the gesture entry
+is absent.
 
 Generated words retain the alphabet `schedule`, `transition`,
 `flush`, `continue` and the length-four bound. The four words starting

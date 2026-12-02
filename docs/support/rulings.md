@@ -329,8 +329,47 @@ to the experimental channel. The priority cutoff includes continuous
 as well as default work. React 19.3.1 does not render the continuous
 work during that microtask. It is replayed with the release behavior,
 not skipped. The gesture scenario still requires the missing gesture
-entry on 19.3.1. The model tracks the capability without excluding any
-of the pin's observed inputs.
+entry on 19.3.1. Q49 grades both channels through `RootScheduleContract` with
+`ExperimentalCutoff` TRUE on the pin and FALSE on 19.3.1.
+
+## R-035
+
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+
+On the pin and 19.3.1 in development and production, default or
+continuous and discrete updates on one root in one event render in the
+microtask. The root has zero pending lanes and no callback node. The
+old contract kept ordinary work scheduled. If the ordinary update
+first installs a task in a separate drain, the discrete drain still
+clears that root's callback node. A pending mock callback is not evidence
+that React retained a root task.
+
+`Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
+selects the pending sync, continuous and default lanes together. The
+forward model now consumes the combined selection and compares observed
+callback nodes. The planted selector that returns only the sync lane
+fails the same-root replay.
+
+## R-036
+
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+
+On the experimental pin in development and production, queue a
+gesture on r1 and drain, then queue default or continuous work on r1
+and drain again. The gesture does not render, the root has pending lanes
+96 or 72, and its task remains. A discrete update on r2 during the
+second event does not change that selection on r1. The old contract
+predicted a gesture render in the second drain. React 19.3.1 has no
+gesture entry and these gesture replays declare that capability skip.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:197@f732f2ad70f3`
+checks the selected lanes, and
+`Source packages/react-reconciler/src/ReactFiberLane.js:712@f732f2ad70f3`
+requires exactly the gesture lane. The ordinary selection masks the
+gesture until the ordinary work clears. The planted selector that
+prioritizes the gesture over ordinary work fails the replay.
 
 ## R-021
 
@@ -400,7 +439,8 @@ the last logged component. The concurrent loop checks the yield request between
 units at `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3023@f732f2ad70f3`.
 The corrected trace admits that pause. A
 planted build that ignores the yield request for host work publishes
-too early and fails the trace.
+too early. Its final component log and publication reach `HostRender`,
+which rejects publication in an observed yielding slice.
 
 ## R-051
 

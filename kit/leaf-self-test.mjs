@@ -9,9 +9,9 @@ import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
 import { checkTrace, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
 import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
-import { checkClaimedOrdinaryTrace, checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
+import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
-import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
+import { checkRenderTrace, renderScript, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
 import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
 
@@ -228,7 +228,14 @@ for (const { mode, bundle } of planted['render-leaf-ignores-yield']) {
   const fixture = { steps: ['yield', 'yield', 'yield', 'complete'].map(op => ({ op })) };
   const assess = async (mutatedBundle) => {
     const { trace } = await run({ ...variant, fixture, mutatedBundle });
-    return checkRenderTrace(renderViews(trace));
+    const views = renderViews(trace);
+    if (mutatedBundle) {
+      const script = renderScript(views);
+      assert.equal(script.rejected, undefined);
+      assert.ok(script.steps.some(({ op, input, logCount }) =>
+        op === 'complete-deferred' && input === 'slice' && logCount === 1));
+    }
+    return checkRenderTrace(views);
   };
   assert.equal((await assess()).accepted, true);
   const mutant = await assess(bundle);
@@ -249,27 +256,56 @@ for (const { mode, bundle } of planted['context-no-bailout-propagation']) {
   console.log(`PASS context bailout ${mode}: stale context after an outer provider update`);
 }
 
+for (const { mode, bundle } of planted['schedule-sync-only-selection']) {
+  const fixture = scheduleFixtures.find(({ id }) => id === 'same-root-default-and-discrete');
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'root-schedule', fixture };
+  const control = await run(variant);
+  const broken = await run({ ...variant, mutatedBundle: bundle });
+  assert.equal((await checkScheduleTrace(fixture, control.trace)).accepted, true);
+  assert.equal((await checkScheduleTrace(fixture, broken.trace)).accepted, false);
+  console.log(`PASS combined same-root lanes ${mode}: selecting sync alone does not match the contract`);
+}
+
+async function observePlantedGesture(mode, hostMode, fixture, bundle) {
+  const old = process.env.RTLA_MUTATED_BUNDLE;
+  try {
+    process.env.RTLA_MUTATED_BUNDLE = bundle;
+    return await observeGesture(mode, hostMode, fixture);
+  } finally {
+    if (old === undefined) delete process.env.RTLA_MUTATED_BUNDLE;
+    else process.env.RTLA_MUTATED_BUNDLE = old;
+  }
+}
+
+for (const { mode, bundle } of planted['schedule-gesture-preempts-ordinary']) {
+  const fixture = scheduleFixtures.find(({ id }) => id === 'gesture-same-root-default');
+  const hostMode = 'mutation';
+  const control = await observeGesture(mode, hostMode, fixture);
+  const broken = await observePlantedGesture(mode, hostMode, fixture, bundle);
+  assert.equal((await checkScheduleTrace(fixture, control)).accepted, true);
+  assert.equal((await checkScheduleTrace(fixture, broken)).accepted, false);
+  console.log(`PASS same-root gesture priority ${mode}: choosing gesture ahead of ordinary work does not match the contract`);
+}
+
 for (const { mode, bundle } of planted['claimed-sync-only']) {
   const hostMode = 'mutation';
   const fixture = scheduleFixtures.find(({ id }) => id === 'gesture-claimed-default-followup');
   const control = await observeGesture(mode, hostMode, fixture);
   assert.equal((await checkScheduleTrace(fixture, control)).accepted, true);
-  let broken;
-  const old = process.env.RTLA_MUTATED_BUNDLE;
-  try {
-    process.env.RTLA_MUTATED_BUNDLE = bundle;
-    broken = await observeGesture(mode, hostMode, fixture);
-  } finally {
-    if (old === undefined) delete process.env.RTLA_MUTATED_BUNDLE;
-    else process.env.RTLA_MUTATED_BUNDLE = old;
-  }
+  const broken = await observePlantedGesture(mode, hostMode, fixture, bundle);
   assert.equal((await checkScheduleTrace(fixture, broken)).accepted, false);
   for (const ordinary of claimedOrdinaryFixtures) {
     const variant = { source: 'main', mode, hostMode, leaf: 'root-schedule', fixture: ordinary };
     const pin = (await run(variant)).trace;
     const plant = (await run({ ...variant, mutatedBundle: bundle })).trace;
-    assert.equal((await checkClaimedOrdinaryTrace(ordinary, pin, 'main')).accepted, true);
-    assert.equal((await checkClaimedOrdinaryTrace(ordinary, plant, 'main')).accepted, false);
+    assert.equal((await checkScheduleTrace(ordinary, pin, 'main')).accepted, true);
+    assert.equal((await checkScheduleTrace(ordinary, plant, 'main')).accepted, false);
+  }
+  for (const fixture of claimedOrdinaryFixtures) {
+    const variant = { source: 'release', mode, hostMode, leaf: 'root-schedule', fixture };
+    const stable = (await run(variant)).trace;
+    assert.equal((await checkScheduleTrace(fixture, stable, 'release')).accepted, true);
+    assert.equal((await checkScheduleTrace(fixture, stable, 'main')).accepted, false);
   }
   console.log(`PASS claimed default cutoff ${mode}: the narrowed walk left default work deferred`);
 }

@@ -1,46 +1,66 @@
 ---- MODULE HostSchedule ----
-\* Observed schedule steps. A microtask's pending bit and rendered roots come from the host.
-EXTENDS RootSchedule, ScheduleObservation
-VARIABLES cursor, ok
+\* Both host channels replay against the same public contract. Observations
+\* distinguish root callback nodes from the scheduler mock's queued host callback.
+EXTENDS Integers, Sequences, ScheduleObservation
+VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
+          continuedRoot, eventClaimed, gestureWalk, steps, cursor, ok, mockPending
 
-HostVars == <<vars, cursor, ok>>
-HostInit == Init /\ cursor = 0 /\ ok = TRUE
+C == INSTANCE RootScheduleContract WITH
+  Roots <- {"r1", "r2"}, MaxSteps <- 0, ExperimentalCutoff <- Cutoff
 
-Pending == scheduled1 \/ scheduled2
+HostVars == <<C!vars, steps, cursor, ok, mockPending>>
+HostInit == C!Init /\ order = <<"r1", "r2">> /\ steps = 0 /\ cursor = 0 /\ ok = TRUE /\ mockPending = FALSE
+
+Pending == schedule["r1"].scheduled \/ schedule["r2"].scheduled
+
+OrdinaryMaskMatches(step) ==
+  /\ schedule'["r1"].ordinary = step.ordinary1
+  /\ schedule'["r2"].ordinary = step.ordinary2
+  /\ (schedule'["r1"].lane = "concurrent") = step.transition1
+  /\ (schedule'["r2"].lane = "concurrent") = step.transition2
 
 Apply(step) ==
-  CASE step.op = "update" ->
-         update(step.root, step.lane, step.claimsTransition) /\ ok' = ok
-    [] step.op = "microtask" ->
-         LET emptyDrain == ~step.inspectGesture /\ microtasks = 0 /\
-                           (continued \/ (step.eagerBailout /\ ~Pending))
-         IN /\ IF emptyDrain THEN UNCHANGED vars ELSE runMicrotask
-            /\ ok' =
-                 /\ ok
-                 /\ step.rendered1 = (~emptyDrain /\ scheduled1 /\ flushed1')
-                 /\ step.rendered2 = (~emptyDrain /\ scheduled2 /\ flushed2')
-                 /\ IF step.inspectGesture
-                     THEN /\ gestureWalk' = step.gestureWalk
-                          /\ (node1' # 0) = step.task1 /\ (node2' # 0) = step.task2
-                          \* The exercised gesture drains leave the mock host callback
-                          \* pending even if React has cancelled every root task.
-                          /\ step.pending
-                     ELSE Pending' = step.pending
-    [] step.op = "yield" ->
-         IF node1 # 0
-         THEN IF flushed1
-              \* The generated fixture writes the same value in both lanes.
-              \* The transition can finish without another rendered value.
-              THEN yieldCallback("r1", FALSE) /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
-              ELSE yieldCallback("r1", TRUE)
-                   /\ ok' = (ok /\ step.pending /\ step.saw /\ step.resumed = continued)
-         ELSE /\ steps > 0 /\ microtasks = 0 /\ callback = "none" /\ UNCHANGED vars
-              /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
-    [] step.op = "begin" -> beginCallback(step.root) /\ ok' = ok
-    [] step.op = "finish" -> finishCallback(step.root, step.outcome) /\ ok' = (ok /\ step.saw)
-    [] step.op = "expect" ->
-         /\ ok' = (ok /\ continued /\ continuedRoot = step.root /\ step.saw)
-         /\ UNCHANGED vars
+  /\ mockPending' = IF step.op \in {"microtask", "yield"} THEN step.pending ELSE mockPending
+  /\ UNCHANGED steps
+  /\ CASE step.op = "update" ->
+            C!Update(step.root, step.lane, step.claimsTransition) /\ ok' = ok
+       [] step.op = "microtask" ->
+            LET emptyDrain == ~step.inspectGesture /\ microtasks = 0 /\
+                              (continued \/ (step.eagerBailout /\ ~Pending))
+            IN /\ IF emptyDrain THEN UNCHANGED C!vars ELSE C!RunMicrotask
+               /\ ok' =
+                    /\ ok
+                    /\ step.rendered1 = (~emptyDrain /\ schedule["r1"].scheduled /\ schedule'["r1"].flushed)
+                    /\ step.rendered2 = (~emptyDrain /\ schedule["r2"].scheduled /\ schedule'["r2"].flushed)
+                    /\ step.inspectTasks =>
+                         /\ (schedule'["r1"].node # 0) = step.task1
+                         /\ (schedule'["r2"].node # 0) = step.task2
+                    /\ IF step.inspectGesture
+                       THEN /\ gestureWalk' = step.gestureWalk
+                            /\ OrdinaryMaskMatches(step)
+                            \* The exercised gesture drains leave the mock host callback
+                            \* pending even if React has cancelled every root task.
+                            /\ step.pending
+                       ELSE IF step.inspectTasks
+                            THEN /\ OrdinaryMaskMatches(step)
+                                 \* Canceling a root task does not dequeue the host callback.
+                                 /\ (Pending' \/ mockPending) = step.pending
+                            ELSE Pending' = step.pending
+       [] step.op = "yield" ->
+            IF schedule["r1"].node # 0
+            THEN IF schedule["r1"].flushed
+                 \* The generated fixture writes the same value in both lanes.
+                 \* The transition can finish without another rendered value.
+                 THEN C!YieldCallback("r1", FALSE) /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
+                 ELSE C!YieldCallback("r1", TRUE)
+                      /\ ok' = (ok /\ step.pending /\ step.saw /\ step.resumed = continued)
+            ELSE /\ cursor > 0 /\ microtasks = 0 /\ callback = "none" /\ UNCHANGED C!vars
+                 /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
+       [] step.op = "begin" -> C!BeginCallback(step.root) /\ ok' = ok
+       [] step.op = "finish" -> C!FinishCallback(step.root, step.outcome) /\ ok' = (ok /\ step.saw)
+       [] step.op = "expect" ->
+            /\ ok' = (ok /\ continued /\ continuedRoot = step.root /\ step.saw)
+            /\ UNCHANGED C!vars
 
 HostNext ==
   IF cursor = Len(Steps) THEN UNCHANGED HostVars

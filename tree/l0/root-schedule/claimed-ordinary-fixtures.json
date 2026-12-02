@@ -1,6 +1,7 @@
 [
   {
     "id": "claimed-default-and-transition",
+    "observeTasks": true,
     "steps": [
       {"op": "update", "root": "r1", "lane": "default"},
       {"op": "update", "root": "r1", "lane": "concurrent"},
@@ -9,9 +10,38 @@
   },
   {
     "id": "claimed-continuous-and-transition",
+    "observeTasks": true,
     "steps": [
       {"op": "update", "root": "r1", "lane": "blocking"},
       {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "claimed-default-and-transition-other-root",
+    "observeTasks": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "update", "root": "r2", "lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "claimed-continuous-and-transition-other-root",
+    "observeTasks": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "blocking"},
+      {"op": "update", "root": "r2", "lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "claimed-default-after-drain-and-transition-other-root",
+    "observeTasks": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "microtask"},
+      {"op": "update", "root": "r2", "lane": "concurrent"},
       {"op": "microtask"}
     ]
   }

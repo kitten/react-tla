@@ -61,6 +61,18 @@ export function makeLeafMutants() {
       '&& (workInProgress.tag === 5 || !shouldYield())',
       '.react/mutants/render-leaf-ignores-yield/',
     ),
+    'schedule-sync-only-selection': plant(
+      reconciler, 'react-reconciler',
+      'if (0 !== pendingSyncLanes) return pendingSyncLanes;',
+      'if (0 !== pendingSyncLanes) return pendingSyncLanes & -pendingSyncLanes;',
+      '.react/mutants/schedule-sync-only-selection/',
+    ),
+    'schedule-gesture-preempts-ordinary': plant(
+      reconciler, 'react-reconciler',
+      'if (0 !== pendingSyncLanes) return pendingSyncLanes;',
+      'if (0 !== (lanes & 64) && 0 === (pendingSyncLanes & 2)) return 64; if (0 !== pendingSyncLanes) return pendingSyncLanes;',
+      '.react/mutants/schedule-gesture-preempts-ordinary/',
+    ),
     'claimed-sync-only': plant(
       reconciler, 'react-reconciler',
       'clz32(42 | syncTransitionLanes)',

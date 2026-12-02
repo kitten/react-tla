@@ -14,6 +14,7 @@ RootState(lane, node, count, scheduled, flushed, rendered, gesture, ordinary) ==
 C == INSTANCE RootScheduleContract WITH
   Roots <- {Slot1, Slot2},
   MaxSteps <- Limit,
+  ExperimentalCutoff <- TRUE,
   order <- <<Slot1, Slot2>>,
   schedule <- [root \in {Slot1, Slot2} |->
     IF root = Slot1
@@ -23,5 +24,5 @@ C == INSTANCE RootScheduleContract WITH
   continuedRoot <- Slot(continuedRoot)
 
 \* @ref LLP 0013#b5 @source DERIVED
-RefinesScheduleContract == C!Behavior(C!ContractNext)
+RefinesScheduleContract == C!Init /\ [][C!ContractNext]_C!vars
 ====

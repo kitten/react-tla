@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { check } from 'tla-ts';
 
 const assets = new URL('./', import.meta.url);
-const scheduleModel = readFileSync(new URL('RootSchedule.tla', assets), 'utf8');
+const scheduleContract = readFileSync(new URL('RootScheduleContract.tla', assets), 'utf8');
 const hostSchedule = readFileSync(new URL('HostSchedule.tla', assets), 'utf8');
 const hostConfig = [
   'INIT HostInit',
@@ -14,7 +14,9 @@ const hostConfig = [
 const blank = {
   op: 'update', root: 'r1', lane: 'none', outcome: 'same',
   pending: false, eagerBailout: false, resumed: false, rendered1: false, rendered2: false, saw: true,
-  claimsTransition: false, inspectGesture: false, gestureWalk: 0, task1: false, task2: false,
+  claimsTransition: false, inspectGesture: false, gestureWalk: 0,
+  inspectTasks: false, task1: false, task2: false, ordinary1: false, ordinary2: false,
+  transition1: false, transition2: false,
 };
 
 function record(step) {
@@ -31,13 +33,13 @@ function validView(seen, op, root) {
     (seen.pending === 0 || seen.pending === 1) && typeof seen.log === 'string';
 }
 
-function microtaskRenders(log, gesture, texts) {
+function microtaskRenders(log, gesture, texts, committed) {
   const entries = log ? log.split('|') : [];
   const roots = new Set();
   let gestureCount = 0;
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
-    if (gesture && /^r1:gesture:(mounted|discrete)$/.test(entry)) {
+    if (gesture && entry === `r1:gesture:${roots.has('r1') ? texts.get('r1') : committed.get('r1') ?? 'mounted'}`) {
       gestureCount += 1;
       continue;
     }
@@ -83,9 +85,11 @@ export function scheduleScript(fixture, trace) {
     const seen = views[view++];
     if (!validView(seen, step.op, root)) return invalid;
     if (step.op === 'microtask') {
-      const renders = microtaskRenders(seen.log, fixture.gesture, texts);
+      const renders = microtaskRenders(seen.log, fixture.gesture, texts, committed);
       if (!renders) return invalid;
       let gestureWalk = 0;
+      let lanes1 = seen.lanes1;
+      let lanes2 = seen.lanes2;
       if (fixture.gesture) {
         if (!Array.isArray(seen.walks) || !seen.walks.length ||
             typeof seen.task1 !== 'boolean' || typeof seen.task2 !== 'boolean' ||
@@ -94,6 +98,8 @@ export function scheduleScript(fixture, trace) {
             seen.walks.flatMap((walk) => walk.log).join('|') !== seen.log ||
             seen.walks.filter((walk) => walk.gesture).length !== renders.gestureCount) return invalid;
         const last = seen.walks.at(-1);
+        lanes1 = last.r1?.lanes;
+        lanes2 = last.r2?.lanes;
         if (last.r1?.task !== seen.task1 || last.r2?.task !== seen.task2 ||
             seen.walks.slice(1).some((walk) => walk.log.some((entry) => !entry.startsWith('r1:gesture:')))) {
           return invalid;
@@ -104,11 +110,19 @@ export function scheduleScript(fixture, trace) {
           return invalid;
         }
       }
+      const inspectTasks = typeof seen.task1 === 'boolean' && typeof seen.task2 === 'boolean';
+      const inspectOrdinary = Boolean(fixture.observeTasks || lanes1 !== undefined || lanes2 !== undefined);
+      if (inspectOrdinary && (!inspectTasks ||
+          !Number.isInteger(lanes1) || !Number.isInteger(lanes2) ||
+          // The modeled window admits only sync, continuous, default and transition updates.
+          (lanes1 & 7) || (lanes2 & 7))) return invalid;
       steps.push({
         op: 'microtask', eagerBailout, pending: seen.pending === 1,
         rendered1: renders.rendered1, rendered2: renders.rendered2,
         inspectGesture: Boolean(fixture.gesture), gestureWalk,
-        task1: seen.task1 ?? false, task2: seen.task2 ?? false,
+        inspectTasks, task1: seen.task1 ?? false, task2: seen.task2 ?? false,
+        ordinary1: Boolean(lanes1 & 40), ordinary2: Boolean(lanes2 & 40),
+        transition1: Boolean(lanes1 & ~106), transition2: Boolean(lanes2 & ~106),
       });
       for (const id of ['r1', 'r2']) {
         if (renders[id === 'r1' ? 'rendered1' : 'rendered2']) {
@@ -139,11 +153,13 @@ export function scheduleScript(fixture, trace) {
   return { steps, invalid: false };
 }
 
-export async function checkScheduleTrace(fixture, trace) {
+export async function checkScheduleTrace(fixture, trace, source = 'main') {
+  if (!['main', 'release'].includes(source)) throw new Error(`Unknown schedule source: ${source}`);
   const script = scheduleScript(fixture, trace);
   if (script.invalid || !script.steps.length) return { accepted: false, invalid: true };
   const observation = [
     '---- MODULE ScheduleObservation ----',
+    `Cutoff == ${source === 'main' ? 'TRUE' : 'FALSE'}`,
     `Steps == <<${script.steps.map(record).join(',\n  ')}>>`,
     '====',
     '',
@@ -152,26 +168,11 @@ export async function checkScheduleTrace(fixture, trace) {
     source: hostSchedule,
     config: hostConfig,
     workers: 1,
-    loadModule: (name) => ({ RootSchedule: scheduleModel, ScheduleObservation: observation })[name],
+    loadModule: (name) => ({ RootScheduleContract: scheduleContract, ScheduleObservation: observation })[name],
   });
   const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
   if (!accepted && result.status !== 'success') {
     throw new Error(`Schedule trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
   return { accepted };
-}
-
-// The release is an observed control, not another run of the experimental model.
-export async function checkClaimedOrdinaryTrace(fixture, trace, source) {
-  const views = trace.filter((event) => event.event === 'host:schedule-view');
-  const lane = fixture.steps[0]?.lane;
-  const ordinary = { default: 32, blocking: 8 }[lane];
-  if (!ordinary || views.length !== 1 || !['main', 'release'].includes(source)) return { accepted: false };
-  const seen = views[0];
-  const experimental = source === 'main';
-  if (!validView(seen, 'microtask', 'r1') || seen.pending !== 1 ||
-      seen.log !== (experimental ? `r1:parent|r1:${lane}` : '') ||
-      seen.task1 !== true || seen.task2 !== false || seen.lanes2 !== 0 ||
-      seen.lanes1 !== (experimental ? 256 : 256 | ordinary)) return { accepted: false };
-  return experimental ? checkScheduleTrace(fixture, trace) : { accepted: true };
 }

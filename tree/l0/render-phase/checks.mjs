@@ -42,7 +42,16 @@ assert.deepEqual(await checkRenderTrace(slices), { accepted: true });
 for (const input of ['flush', 'slice']) {
   assert.deepEqual(await checkRenderTrace([...slices, { ...flush, log: '', input }]), { accepted: true });
 }
-assert.deepEqual(await checkRenderTrace([...slices.slice(0, 2), { ...flush, log: '1', input: 'slice', pending: 1 }]), { accepted: false });
+// A complete final component log is necessary but not sufficient for
+// publication in a budgeted slice. Both corrupt observations reach HostRender.
+for (const pending of [0, 1]) {
+  const premature = [...slices.slice(0, 2), { ...flush, log: '1', input: 'slice', pending }];
+  const script = renderScript(premature);
+  assert.equal(script.rejected, undefined);
+  assert.ok(script.steps.some(step => step.op === 'complete-deferred' && step.input === 'slice'
+    && step.logCount === 1 && step.pending === Boolean(pending)));
+  assert.deepEqual(await checkRenderTrace(premature), { accepted: false });
+}
 assert.deepEqual(await checkRenderTrace([slice, flush, ...slices]), { accepted: true });
 for (const log of ['', '2', '1,2', '3,2,1']) {
   assert.deepEqual(await checkRenderTrace([slice, { ...flush, log }]), { accepted: false });

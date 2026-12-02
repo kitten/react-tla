@@ -44,6 +44,8 @@ SyncRendersBeforeDeferred ==
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 ConfiguredClassesCanBeRequested ==
-  \A class \in Classes : ENABLED Request(class)
+  \A class \in Classes :
+    /\ ENABLED Request(class)
+    /\ class \notin pending => ENABLED (Next /\ pending' = pending \cup {class})
 
 ====

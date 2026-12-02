@@ -16,7 +16,7 @@ CheckedNext ==
      /\ owed = 0
      /\ UNCHANGED vars
 
-CheckedSpec == Behavior(CheckedNext)
+CheckedSpec == Init /\ [][CheckedNext]_vars
 
 \* @ref LLP 0015#b1 @source COMMENTED
 PhaseOrderChecked == [][PhaseOrdered]_vars

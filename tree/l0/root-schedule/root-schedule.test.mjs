@@ -6,7 +6,7 @@ import { test } from 'vitest';
 import { run } from '../../../kit/run.mjs';
 import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
 import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
-import { checkClaimedOrdinaryTrace, checkScheduleTrace } from './host-trace.mjs';
+import { checkScheduleTrace } from './host-trace.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 
 const modes = ['development', 'production'];
@@ -21,6 +21,12 @@ const gestures = {
   'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
   'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
   'gesture-transition-claim': { walk: 0, task1: true, task2: true },
+  'gesture-same-root-default': { walk: 0, task1: true, task2: false, lanes1: 96, log: '' },
+  'gesture-same-root-default-with-discrete-other-root': { walk: 0, task1: true, task2: false, lanes1: 96, log: 'r2:discrete' },
+  'gesture-same-root-continuous': { walk: 0, task1: true, task2: false, lanes1: 72, log: '' },
+  'gesture-same-root-continuous-with-discrete-other-root': { walk: 0, task1: true, task2: false, lanes1: 72, log: 'r2:discrete' },
+  'gesture-claimed-same-root-default': { walk: 2, task1: false, task2: false, log: 'r1:mounted:default|r1:gesture:default' },
+  'gesture-claimed-same-root-continuous': { walk: 2, task1: false, task2: false, log: 'r1:mounted:blocking|r1:gesture:blocking' },
 };
 
 for (const mode of modes) for (const hostMode of hosts) {
@@ -33,6 +39,8 @@ for (const mode of modes) for (const hostMode of hosts) {
       assert.equal(final.task1, expected.task1, fixture.id);
       assert.equal(final.task2, expected.task2, fixture.id);
       if (expected.lanes) assert.equal(final.walks.at(-1).r2.lanes, expected.lanes, fixture.id);
+      if (expected.lanes1) assert.equal(final.walks.at(-1).r1.lanes, expected.lanes1, fixture.id);
+      if (expected.log !== undefined) assert.equal(final.log, expected.log, fixture.id);
       if (fixture.id === 'gesture-same-event-discrete') {
         assert.deepEqual(final.walks.map((walk) => walk.log), [['r2:discrete'], ['r1:gesture:mounted'], []]);
         assert.deepEqual(final.walks.map((walk) => walk.r1.task), [true, true, false]);
@@ -66,11 +74,43 @@ for (const mode of modes) for (const hostMode of hosts) {
         const { trace } = await run({ source, mode, hostMode, leaf: 'root-schedule', fixture });
         const views = trace.filter((event) => event.event === 'host:schedule-view');
         const text = fixture.steps[0].lane;
-        assert.deepEqual(views.map(({ op, log, pending }) => [op, log, pending]), [
-          ['microtask', source === 'main' ? `r1:parent|r1:${text}` : '', 1],
-        ]);
-        assert.equal((await checkClaimedOrdinaryTrace(fixture, trace, source)).accepted, true);
-        assert.equal((await checkScheduleTrace(fixture, trace)).accepted, source === 'main');
+        const final = views.at(-1);
+        const ordinary = text === 'default' ? 32 : 8;
+        const crossRoot = fixture.steps.some((step) => step.root === 'r2');
+        assert.equal(final.log, source === 'main' ? `r1:parent|r1:${text}` : '');
+        assert.equal(final.lanes1, (source === 'main' ? 0 : ordinary) | (crossRoot ? 0 : 256));
+        assert.equal(final.lanes2, crossRoot ? 256 : 0);
+        assert.equal(final.task1, source === 'release' || !crossRoot);
+        assert.equal(final.task2, crossRoot);
+        assert.equal(final.pending, 1);
+        assert.equal((await checkScheduleTrace(fixture, trace, source)).accepted, true, fixture.id);
+        // An accidental always-TRUE/FALSE selection fails against the other channel.
+        const opposite = source === 'main' ? 'release' : 'main';
+        assert.deepEqual(await checkScheduleTrace(fixture, trace, opposite), { accepted: false }, fixture.id);
+      }
+    }
+  });
+}
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`same-root ordinary work batches into sync and cancels its prior task (${mode}, ${hostMode})`, async () => {
+    for (const fixture of fixtures.filter(({ id }) => id.startsWith('same-root-'))) {
+      for (const source of ['main', 'release']) {
+        const { trace } = await run({ source, mode, hostMode, leaf: 'root-schedule', fixture });
+        const views = trace.filter((event) => event.event === 'host:schedule-view');
+        const final = views.at(-1);
+        const split = fixture.id.includes('-then-');
+        assert.equal(final.pending, Number(split), fixture.id);
+        assert.equal(final.log, 'r1:parent|r1:r1');
+        assert.equal(final.task1, false);
+        assert.equal(final.lanes1, 0);
+        assert.equal((await checkScheduleTrace(fixture, trace, source)).accepted, true);
+        if (split) {
+          assert.equal(views[0].task1, true);
+          // The final mock pending bit remains 1 either way. The callback node must not.
+          const retained = trace.map((seen) => seen === final ? { ...seen, task1: true } : seen);
+          assert.deepEqual(await checkScheduleTrace(fixture, retained, source), { accepted: false });
+        }
       }
     }
   });

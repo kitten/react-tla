@@ -1,10 +1,15 @@
 ---- MODULE RootScheduleContract ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea:
 \* ReactFiberRootScheduler.js:304, 412, 483.
+\* ExperimentalCutoff follows enableDefaultTransitionIndicator, which is
+\* __EXPERIMENTAL__ (ReactFeatureFlags.js:121). TRUE grades the experimental
+\* pin (ReactFiberRootScheduler.js:247-253 sets the claimed DefaultLane cutoff).
+\* FALSE grades React 19.3.1 (no claimed cutoff). Both values use the same
+\* schedule rules and are checked. See LLP 0013 B7.
 EXTENDS Integers, FiniteSets, TLC
 
-CONSTANTS Roots, MaxSteps
-ASSUME IsFiniteSet(Roots) /\ Roots # {} /\ MaxSteps \in Nat
+CONSTANTS Roots, MaxSteps, ExperimentalCutoff
+ASSUME IsFiniteSet(Roots) /\ Roots # {} /\ MaxSteps \in Nat /\ ExperimentalCutoff \in BOOLEAN
 
 \* ScheduleBoundary supplies the scheduler assumptions (LLP 0005 B5).
 \* A task starts only after sync work, the earliest expiration runs first,
@@ -62,19 +67,27 @@ Update(root, lane, claimsTransition) ==
   /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk>>
 
 HasSync(r) == r.lane \in {"sync", "both"}
-Flushes(r) == HasSync(r) \/ (eventClaimed /\ r.ordinary)
+ClaimedCutoff == ExperimentalCutoff /\ eventClaimed
+Flushes(r) == HasSync(r) \/ (ClaimedCutoff /\ r.ordinary)
+
+\* Highest-priority selection combines sync, continuous and default lanes.
+\* A gesture requires that only the gesture lane is selected. Either the
+\* initial walk or a follow-up may select it after ordinary work flushes.
+OrdinaryAfter(r) == r.ordinary /\ ~Flushes(r)
+RendersGesture(r, gesturePhase) ==
+  r.scheduled /\ r.gesture /\ ~OrdinaryAfter(r) /\ gesturePhase # 0
 
 Allocates(root) ==
   LET r == schedule[root]
   IN r.scheduled /\ (r.gesture \/ r.ordinary \/ r.lane \in {"both", "concurrent"}) /\
      (r.count = 0 \/ r.lane = "sync")
 
-Settle(root, id, flushGesture) ==
+Settle(root, id, gesturePhase) ==
   LET r == schedule[root]
       lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
-      renderNow == r.gesture /\ flushGesture
+      renderNow == RendersGesture(r, gesturePhase)
       gesture == r.gesture /\ ~renderNow
-      ordinary == r.ordinary /\ ~eventClaimed
+      ordinary == OrdinaryAfter(r)
       keep == lane # "none" \/ gesture \/ ordinary
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
@@ -87,14 +100,15 @@ RunMicrotask ==
   /\ callback = "none"
   /\ LET fresh == {i \in DOMAIN order : Allocates(order[i])}
          syncFollowup == \E root \in Roots : Flushes(schedule[root])
+         gesturePhase == IF ~ClaimedCutoff THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
      IN /\ schedule' =
              [root \in Roots |->
                Settle(root, mint + Cardinality({i \in fresh :
-                 \E j \in DOMAIN order : order[j] = root /\ i < j}), ~eventClaimed \/ syncFollowup)]
+                 \E j \in DOMAIN order : order[j] = root /\ i < j}), gesturePhase)]
         /\ mint' = mint + Cardinality(fresh)
         /\ gestureWalk' =
-              IF \E root \in Roots : schedule[root].gesture
-              THEN IF ~eventClaimed THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
+              IF \E root \in Roots : RendersGesture(schedule[root], gesturePhase)
+              THEN gesturePhase
               ELSE 0
   /\ microtasks' = 0
   /\ eventClaimed' = FALSE
@@ -170,7 +184,15 @@ Spec == CheckInit /\ [][CheckNext]_<<vars, steps>>
 
 \* @ref LLP 0013#b5 @source DERIVED
 ConfiguredStepBudget ==
-  steps <= MaxSteps /\ (CanAdvance(steps) <=> steps < MaxSteps)
+  /\ steps <= MaxSteps
+  /\ (CanAdvance(steps) <=> steps < MaxSteps)
+  /\ ((ENABLED (CheckNext /\ steps' = steps + 1)) <=> steps < MaxSteps)
+\* @ref LLP 0013#b7 @source DERIVED
+ClaimedWalkRespectsCutoff ==
+  (eventClaimed /\ microtasks # 0 /\ callback = "none") =>
+    \A root \in Roots :
+      (schedule[root].scheduled /\ schedule[root].ordinary /\ ~HasSync(schedule[root])) =>
+        ENABLED (RunMicrotask /\ schedule'[root].flushed = ExperimentalCutoff)
 \* @ref LLP 0013#b7 @source DERIVED
 RenderedGestureLeavesNoTask ==
   \A root \in Roots :

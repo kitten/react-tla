@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'cap deferred requests in Next at the primary class count',
+    file: 'LaneSelection.tla',
+    config: 'LaneSelection.alt.cfg',
+    find: ' : Request(class)',
+    replace: " : Request(class) /\\ Cardinality(pending' \\cap Deferred) <= 2",
+    property: 'ConfiguredClassesCanBeRequested',
+  },
+  {
     name: 'hard-code two pending deferred classes in the alternate',
     file: 'LaneSelection.tla',
     config: 'LaneSelection.alt.cfg',

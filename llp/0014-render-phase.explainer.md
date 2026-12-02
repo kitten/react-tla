@@ -111,6 +111,8 @@ an unlogged host leaf. Whole-tree publication selects the host leaf's
 begin and then complete, which requires all four begins in that attempt.
 
 A slice that logs a component does not publish and leaves scheduler work.
+The projection passes the observed budget, log length and pending bit to
+`HostRender`, which checks this rule on deferred completion.
 The third slice logs `1`, still without publication. An ensuing flush
 visits the outstanding host leaf and publishes with an empty component
 log. A slice can also publish with no component log once only the host
@@ -185,7 +187,8 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
   `Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`
   are the assumed lane selection, not a second implementation.
 - B7, DERIVED. The contract is the public walk.
-- B8, TESTED. The fixture scripts are the acceptance check. The host
+- B8, DERIVED for acceptance of the model fixture scripts. The host
+  replay is OBSERVED. Its
   witness is `yield, yield, yield, complete`. The three slices log
   `3`, `2` and `1` respectively and leave pending work. The last flush
   publishes without logging a component.
@@ -210,7 +213,9 @@ length up to four, up to three attempts, and three deferred model values.
 Only the deferred identities are permuted. The walk and its checked
 properties treat them alike, testing only
 membership and equality. Sync and the idle sentinel stay fixed.
-`Begin` moves one node toward the leaf. `Complete` records every node in
+`Begin` moves one node toward the leaf. A node is a unit of work, not
+necessarily a component. The host leaf is a node even though it produces
+no component log. `Complete` records every node in
 that chain. `Yield` pauses a deferred walk when the flag is set. `Resume`
 continues it. `Unwind` and `Restart` drop the open nodes and do not record
 that attempt.

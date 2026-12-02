@@ -95,7 +95,9 @@ TLA tree/l0/context/TraceContext.tla#NeverAccepted
 
 Placement records a role for every ID from 1 through `MaxFibers`, with no
 extra IDs. The alternate configuration checks this against the configured
-bound independently of the implementation's `Ids` set.
+bound independently of the implementation's `Ids` set. Before placement,
+the checked next-state relation must admit every role at every configured ID.
+In particular, a fourth fiber cannot be forced to stay plain.
 
 TLA tree/l0/context/ContextContract.tla#PlacementCoversConfiguredIds
 

@@ -1,8 +1,8 @@
 /* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberRootScheduler.js:304, 412, 483.
    An update puts a root on the schedule and ensures one microtask.
-   Sync work flushes inside that microtask. A transition on the same root
+   Sync, default and continuous work on a sync root flush in that microtask. A transition on the same root
    keeps one task. A gesture update schedules a task and is not flushed.
-   An unclaimed scheduling walk flushes gestures. A sync commit ensures
+   An unclaimed walk selects a gesture only if no ordinary lane blocks it. A sync commit ensures
    another walk in the same host drain, after the event claim resets. */
 
 type Root = "r1" | "r2";
@@ -79,19 +79,22 @@ const ordinaryAfter = (lane: Lane): Lane =>
 
 export const runMicrotask = () => {
   if (microtasks === 0 || callback !== "none" || steps >= Limit) return;
-  const syncFollowup = hasSync(lane1) || hasSync(lane2) ||
-    (eventClaimed && (ordinaryPending1 || ordinaryPending2));
+  const flush1 = hasSync(lane1) || (eventClaimed && ordinaryPending1);
+  const flush2 = hasSync(lane2) || (eventClaimed && ordinaryPending2);
+  const syncFollowup = flush1 || flush2;
+  const keepOrdinary1 = ordinaryPending1 && !flush1;
+  const keepOrdinary2 = ordinaryPending2 && !flush2;
   const gestureFirstWalk = !eventClaimed;
   // A sync commit queues an unclaimed follow-up walk in the same drain.
   const gesturePhase = gestureFirstWalk ? 1 : syncFollowup ? 2 : 0;
-  const render1 = scheduled1 && gesture1 && gesturePhase !== 0;
-  const render2 = scheduled2 && gesture2 && gesturePhase !== 0;
+  const render1 = scheduled1 && gesture1 && !keepOrdinary1 && gesturePhase !== 0;
+  const render2 = scheduled2 && gesture2 && !keepOrdinary2 && gesturePhase !== 0;
   gestureWalk = render1 || render2 ? gesturePhase : 0;
   if (scheduled1) {
     const ordinary1 = ordinaryAfter(lane1);
     const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
-    flushed1 = hasSync(lane1) || (eventClaimed && ordinaryPending1);
-    ordinaryPending1 = ordinaryPending1 && !eventClaimed;
+    flushed1 = flush1;
+    ordinaryPending1 = keepOrdinary1;
     const remains1 = ordinary1 !== "none" || ordinaryPending1 || (gesture1 && !render1);
     lane1 = ordinary1;
     gesture1 = gesture1 && !render1;
@@ -106,8 +109,8 @@ export const runMicrotask = () => {
   if (scheduled2) {
     const ordinary2 = ordinaryAfter(lane2);
     const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
-    flushed2 = hasSync(lane2) || (eventClaimed && ordinaryPending2);
-    ordinaryPending2 = ordinaryPending2 && !eventClaimed;
+    flushed2 = flush2;
+    ordinaryPending2 = keepOrdinary2;
     const remains2 = ordinary2 !== "none" || ordinaryPending2 || (gesture2 && !render2);
     lane2 = ordinary2;
     gesture2 = gesture2 && !render2;
@@ -242,16 +245,16 @@ export const pause = () => {
 /* @ref LLP 0013#b1 @source COMMENTED */
 export const OnePendingMicrotask = () => microtasks <= 1;
 
-const syncFlushClean = (flushed: boolean, ordinaryPending: boolean, lane: Lane, node: number, count: number) => {
+const syncFlushClean = (flushed: boolean, gesture: boolean, ordinaryPending: boolean, lane: Lane, node: number, count: number) => {
   if (!flushed) return true;
-  if (lane === "none" && !ordinaryPending) return node === 0 && count === 0;
-  if (lane === "concurrent" || ordinaryPending) return count === 1 && node !== 0;
+  if (lane === "none" && !ordinaryPending && !gesture) return node === 0 && count === 0;
+  if (lane === "concurrent" || ordinaryPending || gesture) return count === 1 && node !== 0;
   return false;
 };
 
 /* @ref LLP 0013#b2 @source COMMENTED */
 export const SyncFlushLeavesNoTask = () =>
-  syncFlushClean(flushed1, ordinaryPending1, lane1, node1, count1) && syncFlushClean(flushed2, ordinaryPending2, lane2, node2, count2);
+  syncFlushClean(flushed1, gesture1, ordinaryPending1, lane1, node1, count1) && syncFlushClean(flushed2, gesture2, ordinaryPending2, lane2, node2, count2);
 
 /* @ref LLP 0013#b2 @source COMMENTED */
 export const IdleScheduleHasNoSyncWork = () =>

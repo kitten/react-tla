@@ -64,7 +64,19 @@ Steps == <<
   S("reset", "r1", "none", "same", "unclaimed-ordinary"),
   S("update", "r1", "ordinary", "same", "unclaimed-ordinary"),
   S("microtask", "r1", "none", "same", "unclaimed-ordinary"),
-  S("expect", "r1", "none", "same", "unclaimed-ordinary")
+  S("expect", "r1", "none", "same", "unclaimed-ordinary"),
+  S("reset", "r1", "none", "same", "sync-ordinary"),
+  S("update", "r1", "ordinary", "same", "sync-ordinary"),
+  S("update", "r1", "sync", "same", "sync-ordinary"),
+  S("microtask", "r1", "none", "same", "sync-ordinary"),
+  S("expect", "r1", "none", "same", "sync-ordinary"),
+  S("reset", "r1", "none", "same", "ordinary-blocks-gesture"),
+  S("update", "r1", "gesture", "same", "ordinary-blocks-gesture"),
+  S("microtask", "r1", "none", "same", "ordinary-blocks-gesture"),
+  S("update", "r1", "ordinary", "same", "ordinary-blocks-gesture"),
+  S("update", "r2", "sync", "same", "ordinary-blocks-gesture"),
+  S("microtask", "r1", "none", "same", "ordinary-blocks-gesture"),
+  S("expect", "r1", "none", "same", "ordinary-blocks-gesture")
 >>
 
 StepCount == Len(Steps)
@@ -104,6 +116,10 @@ Expect(kind) ==
               gestureWalk = 2 /\ gestureRendered1 /\ ~scheduled1 /\ flushed2 /\ ~ordinaryPending2 /\ ~scheduled2
          [] kind = "unclaimed-ordinary" ->
               ~flushed1 /\ ordinaryPending1 /\ node1 # 0 /\ count1 = 1
+         [] kind = "sync-ordinary" ->
+              flushed1 /\ ~ordinaryPending1 /\ ~scheduled1 /\ node1 = 0 /\ count1 = 0
+         [] kind = "ordinary-blocks-gesture" ->
+              gesture1 /\ ordinaryPending1 /\ ~gestureRendered1 /\ gestureWalk = 0 /\ node1 # 0 /\ flushed2
          [] OTHER -> FALSE
   /\ UNCHANGED vars
 

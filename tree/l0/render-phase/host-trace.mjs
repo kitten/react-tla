@@ -13,7 +13,7 @@ const hostConfig = [
 ].join('\n');
 const blank = {
   op: 'begin', flag: false, className: 'none', size: 1, phase: 'idle',
-  level: '',
+  level: '', input: '', logCount: 0, pending: false,
 };
 
 function record(step) {
@@ -53,11 +53,11 @@ export function renderScript(views) {
   const begin = (levels) => {
     for (const level of levels) steps.push({ op: 'begin', level });
   };
-  const finish = (levels) => {
+  const finish = (levels, completion = { op: 'complete' }) => {
     begin(levels);
     // Publication proves the unlogged host leaf was visited.
     begin(['host']);
-    steps.push({ op: 'complete' });
+    steps.push(completion);
     phase = 'finished';
   };
   for (const view of views) {
@@ -77,11 +77,10 @@ export function renderScript(views) {
       begin(levels.slice(0, chain.length));
       steps.push({ op: 'unwind' });
       phase = 'unwound';
-    } else if (published && paused && !pending) {
-      // A slice may finish the host leaf, but must pause after logging a component.
-      if (input !== 'flush' && !(input === 'slice' && levels.length === 0)) return { rejected: true };
+    } else if (published && paused && input !== 'sync') {
+      // Preserve the budget, log count and pending bit for HostRender.
       steps.push({ op: 'resume' });
-      finish(levels);
+      finish(levels, { op: 'complete-deferred', input, logCount: levels.length, pending: Boolean(pending) });
     } else if (published) {
       if (input !== 'sync' || pending !== Number(paused)) return { rejected: true };
       if (attempt === renderOutsideBound.value) return outside();

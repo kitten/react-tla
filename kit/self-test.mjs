@@ -11,6 +11,20 @@ import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { evaluateGate } from './allowed.mjs';
 import { gradeFixture } from './report.mjs';
 
+function unpublishedCalculationMutant(mutants) {
+  const matches = mutants.filter(({ name, file }) =>
+    name === 'forget an unpublished calculation' && file === 'UpdateQueueContract.tla');
+  if (matches.length !== 1) throw new Error('Expected one unpublished-calculation mutant');
+  return matches[0];
+}
+
+const calculationMutant = unpublishedCalculationMutant(contractMutants);
+if (calculationMutant !== unpublishedCalculationMutant(contractMutants.toReversed())) {
+  throw new Error('Unpublished-calculation selection depends on manifest order');
+}
+const contractFile = new URL('../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
+const contract = revised(readFileSync(contractFile, 'utf8'), calculationMutant.find, calculationMutant.replace);
+
 await import('../harness/generate-trace-types.mjs');
 const fixture = fixtures.find(({ id }) => id === 'rebase');
 const bundles = makeMutants();
@@ -144,9 +158,6 @@ for (const { ruling, word, model, source, project, failure, assertOpen } of trac
 }
 
 
-const contractFile = new URL('../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
-const { name, find, replace } = contractMutants[0];
-const contract = revised(readFileSync(contractFile, 'utf8'), find, replace);
 const calculationWord = ['adjust', 'yield', 'urgent'];
 if (!generated.has(calculationWord.join('/'))) throw new Error('Calculation witness is not generated');
 const [calculationRun] = await Array.fromAsync(replay(variant, [positionsFor(calculationWord).next().value]));
@@ -155,4 +166,4 @@ const omitted = await makeTraceChecker({ contract })(calculationRun.events, vari
 if (!control.accepted || !control.observedCalculations || omitted.accepted || omitted.finding) {
   throw new Error(`Generated calculation mutant was not rejected: ${JSON.stringify({ control, omitted })}`);
 }
-console.log(`PASS generated contract mutant ${name}: ${calculationWord.join(' → ')}`);
+console.log(`PASS generated contract mutant ${calculationMutant.name}: ${calculationWord.join(' → ')}`);

@@ -19,12 +19,12 @@ hasSync(lane_2) ==
   (lane_2 = "sync") \/ (lane_2 = "both")
 ordinaryAfter(lane_3) ==
   IF lane_3 = "sync" THEN "none" ELSE IF lane_3 = "both" THEN "concurrent" ELSE lane_3
-syncFlushClean(flushed, ordinaryPending, lane_4, node_1, count) ==
+syncFlushClean(flushed, gesture, ordinaryPending, lane_4, node_1, count) ==
   IF ~flushed
   THEN TRUE
-  ELSE IF (lane_4 = "none") /\ (~ordinaryPending)
+  ELSE IF ((lane_4 = "none") /\ (~ordinaryPending)) /\ (~gesture)
        THEN (node_1 = 0) /\ (count = 0)
-       ELSE IF (lane_4 = "concurrent") \/ ordinaryPending
+       ELSE IF ((lane_4 = "concurrent") \/ ordinaryPending) \/ gesture
             THEN (count = 1) /\ (node_1 # 0)
             ELSE FALSE
 Init ==
@@ -80,19 +80,23 @@ update(root, lane, claimsTransition) ==
           /\ UNCHANGED <<mint, gestureWalk, gesture1, ordinaryPending1, lane1, node1, node2, count1, count2, scheduled1, flushed1, gestureRendered1, callback, seen, continuedRoot>>
 runMicrotask ==
   /\ ((~(microtasks = 0)) /\ (~(callback # "none"))) /\ (~(steps >= Limit))
-  /\ LET syncFollowup == (hasSync(lane1) \/ hasSync(lane2)) \/ (eventClaimed /\ (ordinaryPending1 \/ ordinaryPending2))
+  /\ LET flush1 == hasSync(lane1) \/ (eventClaimed /\ ordinaryPending1)
+         flush2 == hasSync(lane2) \/ (eventClaimed /\ ordinaryPending2)
+         syncFollowup == flush1 \/ flush2
+         keepOrdinary1 == ordinaryPending1 /\ (~flush1)
+         keepOrdinary2 == ordinaryPending2 /\ (~flush2)
          gestureFirstWalk == ~eventClaimed
          gesturePhase == IF gestureFirstWalk THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
-         render1 == (scheduled1 /\ gesture1) /\ (gesturePhase # 0)
-         render2 == (scheduled2 /\ gesture2) /\ (gesturePhase # 0)
+         render1 == ((scheduled1 /\ gesture1) /\ (~keepOrdinary1)) /\ (gesturePhase # 0)
+         render2 == ((scheduled2 /\ gesture2) /\ (~keepOrdinary2)) /\ (gesturePhase # 0)
      IN  IF scheduled1
          THEN LET ordinary1 == ordinaryAfter(lane1)
                   installs1 == (((ordinary1 = "concurrent") \/ ordinaryPending1) \/ gesture1) /\ ((count1 = 0) \/ (lane1 = "sync"))
-                  remains1 == ((ordinary1 # "none") \/ (ordinaryPending1 /\ (~eventClaimed))) \/ (gesture1 /\ (~render1))
+                  remains1 == ((ordinary1 # "none") \/ keepOrdinary1) \/ (gesture1 /\ (~render1))
               IN  IF scheduled2
                   THEN LET ordinary2 == ordinaryAfter(lane2)
                            installs2 == (((ordinary2 = "concurrent") \/ ordinaryPending2) \/ gesture2) /\ ((count2 = 0) \/ (lane2 = "sync"))
-                           remains2 == ((ordinary2 # "none") \/ (ordinaryPending2 /\ (~eventClaimed))) \/ (gesture2 /\ (~render2))
+                           remains2 == ((ordinary2 # "none") \/ keepOrdinary2) \/ (gesture2 /\ (~render2))
                        IN  /\ steps' = steps + 1
                            /\ microtasks' = 0
                            /\ mint' = IF installs2 THEN (IF installs1 THEN mint + 1 ELSE mint) + 1 ELSE IF installs1 THEN mint + 1 ELSE mint
@@ -100,9 +104,9 @@ runMicrotask ==
                            /\ gestureWalk' = (IF render1 \/ render2 THEN gesturePhase ELSE 0)
                            /\ gesture1' = (gesture1 /\ (~render1))
                            /\ gesture2' = (gesture2 /\ (~render2))
-                           /\ ordinaryPending1' = (ordinaryPending1 /\ (~eventClaimed))
+                           /\ ordinaryPending1' = keepOrdinary1
                            /\ lane1' = ordinary1
-                           /\ ordinaryPending2' = (ordinaryPending2 /\ (~eventClaimed))
+                           /\ ordinaryPending2' = keepOrdinary2
                            /\ lane2' = ordinary2
                            /\ node1' = IF remains1 THEN IF installs1 THEN mint ELSE node1 ELSE 0
                            /\ node2' = IF remains2 THEN IF installs2 THEN IF installs1 THEN mint + 1 ELSE mint ELSE node2 ELSE 0
@@ -110,8 +114,8 @@ runMicrotask ==
                            /\ count2' = IF remains2 THEN 1 ELSE 0
                            /\ scheduled1' = remains1
                            /\ scheduled2' = remains2
-                           /\ flushed1' = (hasSync(lane1) \/ (eventClaimed /\ ordinaryPending1))
-                           /\ flushed2' = (hasSync(lane2) \/ (eventClaimed /\ ordinaryPending2))
+                           /\ flushed1' = flush1
+                           /\ flushed2' = flush2
                            /\ gestureRendered1' = (gestureRendered1 \/ render1)
                            /\ gestureRendered2' = (gestureRendered2 \/ render2)
                            /\ continued' = FALSE
@@ -122,31 +126,31 @@ runMicrotask ==
                        /\ eventClaimed' = FALSE
                        /\ gestureWalk' = (IF render1 \/ render2 THEN gesturePhase ELSE 0)
                        /\ gesture1' = (gesture1 /\ (~render1))
-                       /\ ordinaryPending1' = (ordinaryPending1 /\ (~eventClaimed))
+                       /\ ordinaryPending1' = keepOrdinary1
                        /\ lane1' = ordinary1
                        /\ node1' = IF remains1 THEN IF installs1 THEN mint ELSE node1 ELSE 0
                        /\ count1' = IF remains1 THEN 1 ELSE 0
                        /\ scheduled1' = remains1
-                       /\ flushed1' = (hasSync(lane1) \/ (eventClaimed /\ ordinaryPending1))
+                       /\ flushed1' = flush1
                        /\ gestureRendered1' = (gestureRendered1 \/ render1)
                        /\ continued' = FALSE
                        /\ UNCHANGED <<gesture2, ordinaryPending2, lane2, node2, count2, scheduled2, flushed2, gestureRendered2, callback, seen, continuedRoot>>
          ELSE IF scheduled2
               THEN LET ordinary2_1 == ordinaryAfter(lane2)
                        installs2_1 == (((ordinary2_1 = "concurrent") \/ ordinaryPending2) \/ gesture2) /\ ((count2 = 0) \/ (lane2 = "sync"))
-                       remains2_1 == ((ordinary2_1 # "none") \/ (ordinaryPending2 /\ (~eventClaimed))) \/ (gesture2 /\ (~render2))
+                       remains2_1 == ((ordinary2_1 # "none") \/ keepOrdinary2) \/ (gesture2 /\ (~render2))
                    IN  /\ steps' = steps + 1
                        /\ microtasks' = 0
                        /\ mint' = IF installs2_1 THEN mint + 1 ELSE mint
                        /\ eventClaimed' = FALSE
                        /\ gestureWalk' = (IF render1 \/ render2 THEN gesturePhase ELSE 0)
                        /\ gesture2' = (gesture2 /\ (~render2))
-                       /\ ordinaryPending2' = (ordinaryPending2 /\ (~eventClaimed))
+                       /\ ordinaryPending2' = keepOrdinary2
                        /\ lane2' = ordinary2_1
                        /\ node2' = IF remains2_1 THEN IF installs2_1 THEN mint ELSE node2 ELSE 0
                        /\ count2' = IF remains2_1 THEN 1 ELSE 0
                        /\ scheduled2' = remains2_1
-                       /\ flushed2' = (hasSync(lane2) \/ (eventClaimed /\ ordinaryPending2))
+                       /\ flushed2' = flush2
                        /\ gestureRendered2' = (gestureRendered2 \/ render2)
                        /\ continued' = FALSE
                        /\ UNCHANGED <<gesture1, ordinaryPending1, lane1, node1, count1, scheduled1, flushed1, gestureRendered1, callback, seen, continuedRoot>>
@@ -299,23 +303,23 @@ Spec ==
 OnePendingMicrotask ==
   microtasks <= 1
 SyncFlushLeavesNoTask ==
-  syncFlushClean(flushed1, ordinaryPending1, lane1, node1, count1) /\ syncFlushClean(flushed2, ordinaryPending2, lane2, node2, count2)
+  syncFlushClean(flushed1, gesture1, ordinaryPending1, lane1, node1, count1) /\ syncFlushClean(flushed2, gesture2, ordinaryPending2, lane2, node2, count2)
 IdleScheduleHasNoSyncWork ==
   (microtasks # 0) \/ (((~scheduled1) \/ ((lane1 # "sync") /\ (lane1 # "both"))) /\ ((~scheduled2) \/ ((lane2 # "sync") /\ (lane2 # "both"))))
 OneConcurrentTask ==
   (((count1 <= 1) /\ (count2 <= 1)) /\ (LET scheduled == scheduled1
       ordinaryPending_1 == ordinaryPending1
       lane_5 == lane1
-      gesture == gesture1
+      gesture_1 == gesture1
       count_1 == count1
       node_2 == node1
-  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled)) \/ ((((~gesture) /\ (~ordinaryPending_1)) /\ (lane_5 # "concurrent")) /\ (lane_5 # "both"))) \/ ((count_1 = 1) /\ (node_2 # 0)))) /\ (LET scheduled_1 == scheduled2
+  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled)) \/ ((((~gesture_1) /\ (~ordinaryPending_1)) /\ (lane_5 # "concurrent")) /\ (lane_5 # "both"))) \/ ((count_1 = 1) /\ (node_2 # 0)))) /\ (LET scheduled_1 == scheduled2
       ordinaryPending_2 == ordinaryPending2
       lane_6 == lane2
-      gesture_1 == gesture2
+      gesture_2 == gesture2
       count_2 == count2
       node_3 == node2
-  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled_1)) \/ ((((~gesture_1) /\ (~ordinaryPending_2)) /\ (lane_6 # "concurrent")) /\ (lane_6 # "both"))) \/ ((count_2 = 1) /\ (node_3 # 0)))
+  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled_1)) \/ ((((~gesture_2) /\ (~ordinaryPending_2)) /\ (lane_6 # "concurrent")) /\ (lane_6 # "both"))) \/ ((count_2 = 1) /\ (node_3 # 0)))
 ContinuationOnlyForSameNode ==
   (~continued) \/ ((seen # 0) /\ (((continuedRoot = "r1") /\ (node1 = seen)) \/ ((continuedRoot = "r2") /\ (node2 = seen))))
 RenderedGestureClearsTask ==

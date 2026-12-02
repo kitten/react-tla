@@ -8,7 +8,7 @@ import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
 import { checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
 import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
 import { project as projectSchedule } from '../tree/l0/root-schedule/checks.mjs';
-import { checkClaimedOrdinaryTrace, checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
+import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
 import { fixtures as schedulerFixtures, replay as replayScheduler } from '../tree/l0/scheduler/drive.mjs';
 import { gradeSchedulerWords, schedulerAlphabet, schedulerBound } from '../tree/l0/scheduler/generated.mjs';
@@ -248,7 +248,7 @@ function scheduleEndpointMatches(fixture, trace) {
 
 async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
-  const sourceTag = claimedOrdinary && variant.source === 'main' ? 'COMMENTED' : fixtureSourceTag('root-schedule', fixture);
+  const sourceTag = fixtureSourceTag('root-schedule', fixture);
   if (fixture.gesture && variant.source !== 'main') {
     return check(id, variant, 'SKIP', {
       sourceTag,
@@ -259,12 +259,11 @@ async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
     const trace = fixture.gesture
       ? await observeGesture(variant.mode, variant.hostMode, fixture)
       : (await run({ ...variant, leaf: 'root-schedule', fixture })).trace;
-    const { accepted: modelAccepted } = claimedOrdinary ? await checkClaimedOrdinaryTrace(fixture, trace, variant.source) :
-      await checkScheduleTrace(fixture, trace);
+    const { accepted: modelAccepted } = await checkScheduleTrace(fixture, trace, variant.source);
     const accepted = modelAccepted && scheduleEndpointMatches(fixture, trace);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
       sourceTag,
-      ...(claimedOrdinary && accepted ? {
+      ...((claimedOrdinary || fixture.observeTasks) && accepted ? {
         observed: viewsOf(trace, 'host:schedule-view'),
       } : {}),
       ...(fixture.gesture && accepted ? {
@@ -342,7 +341,7 @@ async function gradeScheduleGenerator(variant) {
       continue;
     }
     ran += 1;
-    if (!(await checkScheduleTrace(fixture, observed[index])).accepted) {
+    if (!(await checkScheduleTrace(fixture, observed[index], variant.source)).accepted) {
       failures.set(word.join('/'), { sequence: word });
     }
   }

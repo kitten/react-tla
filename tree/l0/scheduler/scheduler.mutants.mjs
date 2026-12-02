@@ -160,6 +160,14 @@ export default [
     property: 'ScheduledDelayWithinBound',
   },
   {
+    name: 'accept a client delay outside the public domain',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractChecked.tla',
+    find: '  /\\ delay \\in Delays\n',
+    replace: '',
+    property: 'OutOfDomainDelayDisabled',
+  },
+  {
     name: 'make delayed public tasks ready immediately',
     file: 'SchedulerContract.tla',
     module: 'SchedulerContractChecked.tla',
@@ -197,7 +205,7 @@ export default [
     file: 'SchedulerGenerated.tla',
     module: 'GeneratedSchedulerInput.tla',
     find: 'IF scheduled = 0 THEN FALSE',
-    replace: 'IF scheduled = 0 THEN UNCHANGED C!vars',
+    replace: 'IF scheduled = 0 THEN UNCHANGED queueVars',
     property: 'NoInvalidWordCompletes',
   },
 ];

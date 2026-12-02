@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'cap CheckedNext at two attempts under the alternate bound',
+    file: 'RenderPhaseContractChecked.tla',
+    config: 'RenderPhaseContractChecked.alt.cfg',
+    find: 'CheckedNext == OtherSteps \\/ CheckedAttemptSteps',
+    replace: 'CheckedNext == OtherSteps \\/ (attempt < 2 /\\ CheckedAttemptSteps)',
+    property: 'AttemptBoundIsExact',
+  },
+  {
     name: 'hard-code the primary cap of two attempts under the alternate bound',
     file: 'RenderPhaseContractChecked.tla',
     config: 'RenderPhaseContractChecked.alt.cfg',

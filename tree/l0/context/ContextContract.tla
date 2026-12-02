@@ -93,7 +93,10 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0018#b6 @source DERIVED
-PlacementCoversConfiguredIds == placed => DOMAIN kind = 1..MaxFibers
+PlacementCoversConfiguredIds ==
+  IF DOMAIN kind # 1..MaxFibers THEN FALSE
+  ELSE placed \/ (\A id \in 1..MaxFibers, role \in Roles :
+    ENABLED (Next /\ placed' /\ IF id \in DOMAIN kind' THEN kind'[id] = role ELSE FALSE))
 
 \* @ref LLP 0018#b1 @source COMMENTED
 ReadsNearest == \A id \in Ids : kind[id] # "consumer" \/ reading[id] = Expected(id)

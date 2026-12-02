@@ -7,7 +7,7 @@ ASSUME MaxAttempts \in Nat /\ MaxAttempts >= 1
 \* TLC's exploration limit does not restrict a library's public walk actions.
 CheckedAttemptSteps == attempt < MaxAttempts /\ AttemptSteps
 CheckedNext == OtherSteps \/ CheckedAttemptSteps
-CheckedSpec == Behavior(CheckedNext)
+CheckedSpec == Init /\ [][CheckedNext]_vars
 
 (* @ref LLP 0014#b9 @source DERIVED *)
 AttemptBoundIsExact ==
@@ -15,6 +15,8 @@ AttemptBoundIsExact ==
   /\ (ENABLED AttemptSteps) =
        (phase \in {"idle", "unwound", "finished"} \/ Classes \ {renderClass} # {})
   /\ (ENABLED CheckedAttemptSteps) = (attempt < MaxAttempts /\ ENABLED AttemptSteps)
+  /\ (ENABLED (CheckedNext /\ attempt' = attempt + 1)) =
+       (attempt < MaxAttempts /\ ENABLED AttemptSteps)
 
 (* @ref LLP 0014#b1 @source DERIVED *)
 WholeTreeOrNothingChecked == WholeTreeOrNothing

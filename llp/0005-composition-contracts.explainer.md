@@ -46,7 +46,9 @@ selection is one pending deferred class, and that class may be a later one
 while an earlier deferred class stays pending. The transition-lane counter
 is what makes a later class eligible; it belongs to the lanes leaf. An
 entangled set may be added to the selection. This module does not choose
-that set. Numeric lane masks are not part of the update queue.
+that set. Numeric lane masks are not part of the update queue. The checked
+next-state relation can add any configured class not already pending, even
+when more than two deferred classes are configured.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred

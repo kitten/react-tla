@@ -9,6 +9,7 @@ SlotOrder == <<"t2", "t1", "t3", "t4">>
 Ids == {"t1", "t2", "t3", "t4"}
 MaxDelay == 0
 C == INSTANCE SchedulerContract
+queueVars == <<task, now, hostYield, checking, rememberedId, rememberedExpiration>>
 
 QueueInit ==
   /\ C!Init
@@ -25,7 +26,7 @@ QueueInit ==
 Begin(n) ==
   /\ budget' = n
   /\ IF hostYield = (n = 0)
-     THEN UNCHANGED C!vars
+     THEN UNCHANGED queueVars
      ELSE C!SetHostYield(n = 0)
   /\ UNCHANGED <<cursor, scheduled, segment, logs>>
 
@@ -38,7 +39,7 @@ Record ==
 CancelLast ==
   IF scheduled = 0 THEN FALSE
   ELSE LET id == SlotOrder[scheduled] IN
-    IF task[id].place = "free" THEN UNCHANGED C!vars ELSE C!Cancel(id)
+    IF task[id].place = "free" THEN UNCHANGED queueVars ELSE C!Cancel(id)
 
 Read(symbol) ==
   CASE symbol = "schedule" ->
@@ -70,7 +71,7 @@ Drain ==
                     /\ segment' = Append(segment, CHOOSE id \in Ids : task'[id].place = "running")
                     /\ budget' = IF budget = 1 THEN 0 ELSE budget
                     /\ UNCHANGED <<cursor, logs>>
-               ELSE /\ UNCHANGED C!vars
+               ELSE /\ UNCHANGED queueVars
                     /\ Record
 
 QueueNext ==
@@ -78,7 +79,7 @@ QueueNext ==
   /\ IF budget # -2 THEN Drain
      ELSE IF cursor < Len(word) THEN Read(word[cursor + 1])
      ELSE IF cursor = Len(word) THEN Begin(-1)
-     ELSE UNCHANGED <<C!vars, cursor, scheduled, budget, segment, logs>>
+     ELSE UNCHANGED <<queueVars, cursor, scheduled, budget, segment, logs>>
 
 Done == cursor = Len(word) + 1
 ====

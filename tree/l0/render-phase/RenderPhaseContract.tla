@@ -1,5 +1,6 @@
 ---- MODULE RenderPhaseContract ----
 \* Public render walk over a chain of length 1..MaxSize.
+\* A node is a unit of work, not necessarily a component. A host leaf counts.
 \* The checked size and deferred identities are supplied by the configuration.
 \* The render class and the yield flag are inputs.
 \* Lane selection and the task heap are assumed, not reproduced.

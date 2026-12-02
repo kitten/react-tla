@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'force fibers beyond the primary bound to be plain in Next',
+    file: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: ': Place(roles, contexts, parents)',
+    replace: ': (\\A id \\in Ids : id <= 3 \\/ roles[id] = "plain") /\\ Place(roles, contexts, parents)',
+    property: 'PlacementCoversConfiguredIds',
+  },
+  {
     name: 'cap context placement at three IDs',
     file: 'ContextContract.tla',
     module: 'ContextContract.tla',
