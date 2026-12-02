@@ -98,6 +98,24 @@ PlacementCoversConfiguredIds ==
   ELSE placed \/ (\A id \in 1..MaxFibers, role \in Roles :
     ENABLED (Next /\ placed' /\ IF id \in DOMAIN kind' THEN kind'[id] = role ELSE FALSE))
 
+\* @ref LLP 0018#b6 @source DERIVED
+PlacementCoversConfiguredParents ==
+  placed \/ (\A id \in 1..MaxFibers :
+    \A parent \in NoParent..(id - 1) :
+      LET expected == IF parent = NoParent THEN {} ELSE {parent}
+      IN ENABLED (Next /\ placed' /\
+           IF id \in DOMAIN above' THEN above'[id] = expected ELSE FALSE))
+
+\* @ref LLP 0018#b6 @source DERIVED
+ConfiguredProvidersCanPublish ==
+  LET providers == [id \in 1..MaxFibers |-> "provider"]
+      flat == [id \in 1..MaxFibers |-> {}]
+  IN IF ~placed
+     THEN ENABLED (Next /\ placed' /\ kind' = providers /\ above' = flat)
+     ELSE kind = providers /\ above = flat =>
+       \A values \in [1..MaxFibers -> Values] :
+         ENABLED (Next /\ Publish(values) /\ shown' = values)
+
 \* @ref LLP 0018#b1 @source COMMENTED
 ReadsNearest == \A id \in Ids : kind[id] # "consumer" \/ reading[id] = Expected(id)
 

@@ -35,8 +35,10 @@ flush runs only while no scheduler callback is in progress. Highest-priority
 selection combines sync, continuous and default lanes on the same root.
 If an earlier drain installed an ordinary task, the sync flush clears that
 root callback node even if the mock still has a host callback queued. A
-root that also has a transition keeps that transition's one task after
-the sync flush. A gesture update's own microtask does not flush the gesture: the
+root that also has a transition ordinarily keeps that transition's one
+task after the sync flush. A gesture render suspends the commit and
+clears the root's task even if that transition lane is still pending
+(B7). A gesture update's own microtask does not flush the gesture: the
 event claimed a transition lane, so the microtask sets the sync transition
 lanes to the default lane and the gesture branch is not reached. After
 that microtask the gesture lane is still pending, one task is installed,
@@ -49,9 +51,10 @@ TLA tree/l0/root-schedule/RootSchedule.tla#IdleScheduleHasNoSyncWork
 <a id="b3"></a>
 ### B3: One task for other work
 
-Work that is not a sync flush schedules one callback for that root. A
-concurrent root keeps that one task. A gesture root keeps that one task
-while it stays on the schedule. The next lane class is an input. This
+Eligible work that is not a sync flush schedules one callback for
+that root. A concurrent root keeps that one task, except during a
+suspended commit. A gesture root keeps its task while the gesture
+remains eligible and has not suspended its commit. The next lane class is an input. This
 leaf does not choose lanes and does not keep a transition counter. A root
 that already has a task at that same class keeps the task.
 
@@ -122,8 +125,12 @@ including one caused by that cutoff, queues another walk. A walk that
 uses the gesture branch can flush only a root whose selected lane is
 exactly the gesture lane. An ordinary lane still pending on that root
 blocks the gesture. A sync commit on a different root does not make
-the blocked gesture eligible. A gesture render arranges cleanup that
-clears its callback node without flushing the mock scheduler.
+the blocked gesture eligible. A gesture render waits to commit until
+the gesture completes. Cleanup clears the root callback node even when
+another lane on that root is pending, without flushing the mock
+scheduler. A later update on the same root restarts the suspended
+commit and can render that still-active gesture again. Rendering is
+not completion and does not consume its lane.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
@@ -144,7 +151,7 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
   schedules the task when the lanes are not sync, and
   `Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
   does not treat a gesture lane as sync.
-- B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
+- B2, DERIVED. `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
   selects the sync, continuous and default lanes together, as defined by
   `SyncUpdateLanes`. Ordinary work left after a sync flush was a model error.
 - B4, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
@@ -170,16 +177,24 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
   in `tree/l0/root-schedule/gesture-replay.mjs`. The expanded stepped
   observations are in `tree/l0/root-schedule/drive.mjs`.
 - B7, DERIVED for the public contract invariant
-  `RenderedGestureLeavesNoTask`. It checks the resulting task state,
-  not the source comment about the claimed-walk cutoff.
+  `RenderedGestureLeavesNoTask`. It checks the root's resulting task
+  state, not the source comment about the claimed-walk cutoff.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3635@f732f2ad70f3`
+  defers the gesture commit and
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+  blocks task scheduling during that suspended commit. An update on the
+  same root restarts the suspended commit per
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`.
+  `Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:195@f732f2ad70f3`
+  removes the lane only when no pending gesture remains.
 
 ## Boundary contract
 
 | Field group | Owner | Reader | Writer or clearer | Window | Invariant |
 |---|---|---|---|---|---|
-| Schedule list | Root scheduling | The microtask | Update adds a root. The microtask removes a root whose work is finished | Update, and the microtask between callbacks | A root with remaining work stays on the list until the microtask sees no lane |
+| Schedule list | Root scheduling | The microtask | Update adds a root. The microtask removes a root whose work is finished or whose gesture commit is suspended | Update, and the microtask between callbacks | A root with remaining eligible work stays on the list |
 | Microtask | Root scheduling | The scheduler waits for it | Update ensures one. The microtask clears it | After an update, before the next callback | At most one microtask is pending |
-| Sync flush | Root scheduling | The scheduler, as the sync flag it already assumes | The microtask flushes sync work. A co-pending transition keeps its task | Only while no callback is running | Flushed sync work is not a scheduler task |
+| Sync flush | Root scheduling | The scheduler, as the sync flag it already assumes | The microtask flushes sync work. A co-pending transition keeps its task unless a gesture commit suspends | Only while no callback is running | Flushed sync work is not a scheduler task |
 | Gesture and event claim | Root scheduling reads the claim from its input | Scheduling walk | An update can set the claim. The first walk clears it. An unclaimed walk renders an eligible gesture and cleanup clears its callback | From the event through the host drain | The experimental claimed cutoff bypasses the gesture branch |
 | Task | Root scheduling names it. The scheduler owns the heap | The callback | The microtask and the end of a callback | One task per root | A continuation is returned only for the same task |
 
@@ -205,9 +220,19 @@ numbers or model eager transitions or indicator UI.
 records whether a gesture rendered on the initial walk or on the
 unclaimed follow-up after a sync commit. It folds gesture cleanup into
 the final state. The observable task bit in this rule is the root's
-callback node, not the mock scheduler's global pending bit. React can
-still report GestureLane in its pending lanes after cleanup. The model
-only tracks gesture work still eligible to render.
+callback node, not the mock scheduler's global pending bit. A gesture
+drain can observe either pending bit. It can enqueue then cancel a task
+in one drain without dequeuing the mock's host callback, or it can
+flush only discrete work with no callback queued at all. The host
+check keeps the task and pending observations separate.
+
+In the contract, `gesture` tracks the active lane and `rendered` marks
+an active gesture whose commit is suspended. A root in that state is
+not scheduled and has no callback, even with a co-pending transition.
+An update on that root clears `rendered` and schedules the root
+without clearing `gesture`. A later drain can then render it again.
+The host fixtures keep the gesture active. Completion or cancellation
+of a gesture is outside their window.
 
 `BeginCallback` and `FinishCallback` retain the split callback model.
 `YieldCallback` returns to the host after one slice and leaves no
@@ -230,10 +255,14 @@ The four scheduler guarantees named in @ref LLP 0005#b5 are assumptions.
 
 ## Rulings
 
-R-034 records the experimental cutoff correction for claimed ordinary work.
 R-031 records the original gesture observations. R-032 rejected the
-sync-only rule and R-033 supersedes the explanation based on a pure
-sync update on the other root. The forward rule is B7.
+sync-only rule and R-033 superseded the explanation based on a pure sync
+update on the other root. R-034 records the experimental cutoff correction
+for claimed ordinary work. R-035 records B2's combined sync selection.
+R-036 records same-root ordinary work blocking gesture selection in B7.
+R-037 records the suspended gesture commit suppressing the task for
+co-pending lanes. R-038 records the same-root update that restarts the
+suspended gesture render. B7 states the forward gesture rules.
 @ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
 observation.
 
@@ -256,8 +285,8 @@ the replay and the driver leave it off. The host does not define
 `startViewTransition`.
 
 The stepped gesture evidence uses the pinned experimental build with
-no eager-transition probe, no view-transition host hook and no
-scheduler flush after mounting:
+no eager-transition probe and no view-transition host hook. Only the
+suspended-task witness probes the scheduler after its modeled drain:
 
 | Fixture | Gesture render walk of final drain | Callback nodes after final drain |
 |---|---|---|
@@ -269,6 +298,9 @@ scheduler flush after mounting:
 | Claimed default, gesture r1 and default r2 in one event | 2, after r2 default commits on walk 1 | Neither. Walk 3 clears r1 |
 | After gesture drain, default or continuous on r1, with or without discrete on r2 | None | Only r1. Lane masks 96 or 72 |
 | Gesture and default or continuous on r1 in one event | 2, after the ordinary commit on walk 1 | Neither. The gesture observes the ordinary value |
+| Gesture, discrete and transition on r1 in one event | 2, after the discrete commit on walk 1 | Neither. Lane mask 320 remains. A scheduler flush and microtask drain leave it unchanged |
+| Gesture on r1 and discrete on r2, drain, then discrete on r1 | 1, after the discrete commit on r1 | Neither. The host gesture callback ran in both drains |
+| Discrete on r1, drain, then gesture on r1 | None | Only r1 at the second drain. The mock pending bit is 0 at the first drain and 1 at the second |
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

@@ -76,7 +76,21 @@ Steps == <<
   S("update", "r1", "ordinary", "same", "ordinary-blocks-gesture"),
   S("update", "r2", "sync", "same", "ordinary-blocks-gesture"),
   S("microtask", "r1", "none", "same", "ordinary-blocks-gesture"),
-  S("expect", "r1", "none", "same", "ordinary-blocks-gesture")
+  S("expect", "r1", "none", "same", "ordinary-blocks-gesture"),
+  S("reset", "r1", "none", "same", "gesture-suspends-transition"),
+  S("update", "r1", "gesture", "same", "gesture-suspends-transition"),
+  S("update", "r1", "sync", "same", "gesture-suspends-transition"),
+  S("update", "r1", "concurrent", "same", "gesture-suspends-transition"),
+  S("microtask", "r1", "none", "same", "gesture-suspends-transition"),
+  S("expect", "r1", "none", "same", "gesture-suspends-transition"),
+  S("reset", "r1", "none", "same", "gesture-rerender"),
+  S("update", "r1", "gesture", "same", "gesture-rerender"),
+  S("update", "r2", "sync", "same", "gesture-rerender"),
+  S("microtask", "r1", "none", "same", "gesture-rerender"),
+  S("expect", "r1", "none", "same", "gesture-followup"),
+  S("update", "r1", "sync", "same", "gesture-rerender"),
+  S("microtask", "r1", "none", "same", "gesture-rerender"),
+  S("expect", "r1", "none", "same", "gesture-rerender")
 >>
 
 StepCount == Len(Steps)
@@ -103,7 +117,7 @@ Expect(kind) ==
               count1 = 1 /\ node1 # 0 /\ ~gestureRendered1 /\ ~scheduled2
          [] kind = "gesture-discrete" ->
               microtasks = 0 /\ gestureRendered1 /\ ~scheduled1 /\ gestureWalk = 1 /\
-              node1 = 0 /\ count1 = 0 /\ ~gesture1 /\
+              node1 = 0 /\ count1 = 0 /\ gesture1 /\
               flushed2 /\ ~scheduled2 /\ lane2 = "none" /\ node2 = 0 /\ count2 = 0
          [] kind = "gesture-followup" ->
               gestureWalk = 2 /\ gestureRendered1 /\ ~scheduled1 /\ flushed2
@@ -120,6 +134,11 @@ Expect(kind) ==
               flushed1 /\ ~ordinaryPending1 /\ ~scheduled1 /\ node1 = 0 /\ count1 = 0
          [] kind = "ordinary-blocks-gesture" ->
               gesture1 /\ ordinaryPending1 /\ ~gestureRendered1 /\ gestureWalk = 0 /\ node1 # 0 /\ flushed2
+         [] kind = "gesture-suspends-transition" ->
+              flushed1 /\ gestureWalk = 2 /\ gestureRendered1 /\ gesture1 /\
+              lane1 = "concurrent" /\ ~scheduled1 /\ node1 = 0 /\ count1 = 0
+         [] kind = "gesture-rerender" ->
+              flushed1 /\ gestureWalk = 1 /\ gestureRendered1 /\ gesture1 /\ ~scheduled1 /\ node1 = 0
          [] OTHER -> FALSE
   /\ UNCHANGED vars
 

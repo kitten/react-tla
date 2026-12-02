@@ -20,6 +20,9 @@ const gestures = {
   'gesture-continuous-walk': { walk: 1, task1: false, task2: true, lanes: 8 },
   'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
   'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
+  'gesture-suspends-transition-task': { walk: 2, task1: false, task2: false, lanes1: 320 },
+  'gesture-rerenders-after-same-root-update': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
+  'gesture-after-sync-drain': { walk: 0, task1: true, task2: false, lanes1: 64 },
   'gesture-transition-claim': { walk: 0, task1: true, task2: true },
   'gesture-same-root-default': { walk: 0, task1: true, task2: false, lanes1: 96, log: '' },
   'gesture-same-root-default-with-discrete-other-root': { walk: 0, task1: true, task2: false, lanes1: 96, log: 'r2:discrete' },
@@ -34,7 +37,7 @@ for (const mode of modes) for (const hostMode of hosts) {
     for (const fixture of fixtures.filter((entry) => entry.gesture)) {
       const expected = gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
-      const final = trace.at(-1);
+      const final = trace.findLast(({ op }) => op === 'microtask');
       assert.equal(final.walks.findIndex((walk) => walk.gesture) + 1, expected.walk, fixture.id);
       assert.equal(final.task1, expected.task1, fixture.id);
       assert.equal(final.task2, expected.task2, fixture.id);
@@ -61,6 +64,22 @@ for (const mode of modes) for (const hostMode of hosts) {
       }
       if (fixture.id === 'gesture-same-root-discrete') {
         assert.deepEqual(final.walks[0].log, ['r1:mounted:discrete', 'r1:gesture:discrete']);
+      }
+      if (fixture.id === 'gesture-suspends-transition-task') {
+        assert.deepEqual(final.walks.map((walk) => walk.log),
+          [['r1:mounted:discrete'], ['r1:gesture:discrete'], []]);
+        const probe = trace.at(-1);
+        assert.deepEqual([probe.op, probe.log, probe.pending, probe.task1, probe.lanes1], ['flush', '', 0, false, 320]);
+        const ranTask = trace.map((event) => event === probe ? { ...event, log: 'r1:mounted:transition' } : event);
+        assert.deepEqual(await checkScheduleTrace(fixture, ranTask), { accepted: false });
+      }
+      if (fixture.id === 'gesture-rerenders-after-same-root-update') {
+        assert.deepEqual(trace.map((view) => view.gesture), [1, 1], fixture.id);
+      }
+      if (fixture.id === 'gesture-after-sync-drain') {
+        assert.deepEqual(trace.map((view) => view.pending), [0, 1], fixture.id);
+        const phantomTask = [{ ...trace[0], pending: 1 }, trace[1]];
+        assert.deepEqual(await checkScheduleTrace(fixture, phantomTask), { accepted: false });
       }
       assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, fixture.id);
     }

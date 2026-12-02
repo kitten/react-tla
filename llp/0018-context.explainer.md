@@ -91,15 +91,23 @@ TLA tree/l0/context/TraceContext.tla#WellTyped
 TLA tree/l0/context/TraceContext.tla#NeverAccepted
 
 <a id="b6"></a>
-### B6: Placement includes the configured fiber IDs
+### B6: The configured fibers can be placed and published
 
 Placement records a role for every ID from 1 through `MaxFibers`, with no
 extra IDs. The alternate configuration checks this against the configured
 bound independently of the implementation's `Ids` set. Before placement,
 the checked next-state relation must admit every role at every configured ID.
-In particular, a fourth fiber cannot be forced to stay plain.
+Every configured ID can also appear with no ancestor, or with each lower
+ID as its sole ancestor. The placement check uses the resulting ancestor
+set, so it also catches a fourth fiber forced to have no parent.
+
+The alternate checks a reachable flat forest in which every fiber is a
+provider. In that forest, publishing any configured value vector must
+install that vector, including a nondefault value at the fourth provider.
 
 TLA tree/l0/context/ContextContract.tla#PlacementCoversConfiguredIds
+TLA tree/l0/context/ContextContract.tla#PlacementCoversConfiguredParents
+TLA tree/l0/context/ContextContract.tla#ConfiguredProvidersCanPublish
 
 ## Sources
 

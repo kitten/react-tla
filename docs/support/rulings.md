@@ -335,7 +335,7 @@ entry on 19.3.1. Q49 grades both channels through `RootScheduleContract` with
 ## R-035
 
 Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+Affected rule and check are LLP 0013 B2 and `HostSchedule.NeverAccepted`.
 
 On the pin and 19.3.1 in development and production, default or
 continuous and discrete updates on one root in one event render in the
@@ -370,6 +370,43 @@ checks the selected lanes, and
 requires exactly the gesture lane. The ordinary selection masks the
 gesture until the ordinary work clears. The planted selector that
 prioritizes the gesture over ordinary work fails the replay.
+
+## R-037
+
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0013 B2 and B7 and `HostSchedule.NeverAccepted`.
+
+On the experimental pin, development and production with both hosts,
+schedule gesture, discrete and transition updates on r1 in one event, then
+drain microtasks. Walk 1 renders discrete work, walk 2 renders the gesture,
+and walk 3 leaves r1 with lane mask 320 and no callback node. Further
+scheduler flushes and microtask drains do not render the transition.
+The former model retained a task whenever the transition stayed pending.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3635@f732f2ad70f3`
+schedules the gesture commit for completion later.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+does not schedule a root task during a suspended commit. The plant that
+bypasses the scheduler's suspended-commit guard leaves a task and fails
+`gesture-suspends-transition-task`.
+
+## R-038
+
+Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+
+On the experimental pin, development and production with both hosts, queue
+a gesture on r1 and discrete work on r2, then drain. A later discrete update
+on r1 makes the second drain log
+`r1:mounted:discrete|r1:gesture:discrete` and call the host gesture callback
+again. The former model removed the gesture from eligibility at the first render.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`
+restarts a suspended commit on an update, and
+`Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:195@f732f2ad70f3`
+removes the gesture lane only when its last gesture completes. The plant
+that suppresses this restart fails
+`gesture-rerenders-after-same-root-update`.
 
 ## R-021
 

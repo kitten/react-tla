@@ -5,6 +5,22 @@ export const hardcodedContractDepth = {
 
 export default [
   {
+    name: 'keep concurrent work scheduled while a gesture commit is suspended',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const remains1 = !render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1);',
+    replace: 'const remains1 = ordinary1 === "concurrent" || (!render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1));',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'drop the active gesture on an update that restarts its suspended commit',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'gesture1 = gesture1 || lane === "gesture";',
+    replace: 'gesture1 = (gesture1 && !gestureRendered1) || lane === "gesture";',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
     name: 'keep ordinary work pending when a sync lane flushes on the same root',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',

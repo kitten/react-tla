@@ -43,6 +43,18 @@ export function makeLeafMutants() {
       '$1',
       '.react/mutants/gesture-flush/',
     ),
+    'schedule-task-during-gesture-commit': plant(
+      reconciler, 'react-reconciler',
+      /(function scheduleTaskForRootDuringMicrotask\(root, currentTime\) \{[\s\S]*?\)\) \|\|\s*)null !== root\.cancelPendingCommit/g,
+      '$1false',
+      '.react/mutants/schedule-task-during-gesture-commit/',
+    ),
+    'schedule-ignore-gesture-restart': plant(
+      reconciler, 'react-reconciler',
+      /(function scheduleUpdateOnFiber\(root, fiber, lane\) \{[\s\S]*?\)\) \|\|\s*)null !== root\.cancelPendingCommit/g,
+      '$1false',
+      '.react/mutants/schedule-ignore-gesture-restart/',
+    ),
     'root-schedule': plant(
       reconciler, 'react-reconciler',
       '0 === (suspendedLanes & 3) ||',

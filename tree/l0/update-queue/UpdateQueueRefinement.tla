@@ -37,5 +37,5 @@ PublicStep ==
   \/ PublicPublication
 
 \* @ref LLP 0010#b3 @ref LLP 0010#b6 @source COMMENTED
-RefinesPublicContract == Public!Behavior(PublicStep)
+RefinesPublicContract == Public!Init /\ [][PublicStep]_<<Project(history), shown, screen, PublicCalculations>>
 ====

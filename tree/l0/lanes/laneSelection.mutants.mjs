@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'cap Select at the primary three pending classes',
+    file: 'LaneSelection.tla',
+    config: 'LaneSelection.alt.cfg',
+    find: '  /\\ rootChoice \\subseteq pending\n',
+    replace: '  /\\ Cardinality(pending) <= 3\n  /\\ rootChoice \\subseteq pending\n',
+    property: 'PendingRootCanBeSelected',
+  },
+  {
     name: 'cap deferred requests in Next at the primary class count',
     file: 'LaneSelection.tla',
     config: 'LaneSelection.alt.cfg',

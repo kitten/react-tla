@@ -147,9 +147,9 @@ export async function gestureTrace(mode, hostMode, fixture) {
   const trace = [];
   const setters = {};
   let mark = 0;
-  const view = (op, root, walks) => {
+  const view = (op, root, walks, flushLog) => {
     const pending = scheduler.unstable_hasPendingWork();
-    const log = walks.flatMap((walk) => walk.log);
+    const log = walks ? walks.flatMap((walk) => walk.log) : flushLog;
     const calls = host.calls.slice(mark);
     mark = host.calls.length;
     trace.push({
@@ -161,7 +161,10 @@ export async function gestureTrace(mode, hostMode, fixture) {
       gesture: calls.includes('startGestureTransition') ? 1 : 0,
       task1: roots.r1.callbackNode !== null,
       task2: roots.r2.callbackNode !== null,
-      walks,
+      ...(walks ? { walks } : {
+        lanes1: roots.r1.pendingLanes,
+        lanes2: roots.r2.pendingLanes,
+      }),
       seq: trace.length,
     });
   };
@@ -234,6 +237,10 @@ export async function gestureTrace(mode, hostMode, fixture) {
         walkMark = host.calls.length;
       });
       view(step.op, root, walks);
+    } else if (step.op === 'flush') {
+      scheduler.unstable_flushAllWithoutAsserting();
+      host.drainMicrotasks();
+      view(step.op, root, null, scheduler.unstable_clearLog());
     } else {
       throw new Error(`Unknown gesture fixture step: ${step.op}`);
     }

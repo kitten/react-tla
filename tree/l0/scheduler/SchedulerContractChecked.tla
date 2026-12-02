@@ -7,7 +7,7 @@ ASSUME MaxNow \in Nat /\ MaxNow >= 1
 CheckedNext == OtherSteps \/ (now < MaxNow /\ Tick)
 CheckedSpec == Init /\ [][CheckedNext]_vars
 
-(* @ref LLP 0012#b1 *)
+(* @ref LLP 0012#b1 @source DERIVED *)
 WithinClockBound == now <= MaxNow
 (* @ref LLP 0012#b1 @source DERIVED *)
 StartsInTieOrder ==

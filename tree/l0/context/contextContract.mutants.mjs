@@ -1,5 +1,21 @@
 export default [
   {
+    name: 'force fibers beyond the primary bound to have no parent',
+    file: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: 'ParentOf(parents, id) == parents[id]',
+    replace: 'ParentOf(parents, id) == IF id > 3 THEN NoParent ELSE parents[id]',
+    property: 'PlacementCoversConfiguredParents',
+  },
+  {
+    name: 'publish only the default for providers beyond the primary bound',
+    file: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: 'IF kind[id] = "provider" THEN values[id] ELSE DefaultValue',
+    replace: 'IF id <= 3 /\\ kind[id] = "provider" THEN values[id] ELSE DefaultValue',
+    property: 'ConfiguredProvidersCanPublish',
+  },
+  {
     name: 'force fibers beyond the primary bound to be plain in Next',
     file: 'ContextContract.tla',
     config: 'ContextContract.alt.cfg',

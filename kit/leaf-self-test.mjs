@@ -287,6 +287,22 @@ for (const { mode, bundle } of planted['schedule-gesture-preempts-ordinary']) {
   console.log(`PASS same-root gesture priority ${mode}: choosing gesture ahead of ordinary work does not match the contract`);
 }
 
+for (const [mutant, fixtureId] of [
+  ['schedule-task-during-gesture-commit', 'gesture-suspends-transition-task'],
+  ['schedule-ignore-gesture-restart', 'gesture-rerenders-after-same-root-update'],
+]) {
+  const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
+  assert.ok(fixture, fixtureId);
+  for (const { mode, bundle } of planted[mutant]) for (const hostMode of ['mutation', 'persistence']) {
+    const control = await observeGesture(mode, hostMode, fixture);
+    assert.deepEqual(await checkScheduleTrace(fixture, control), { accepted: true });
+    const broken = await observePlantedGesture(mode, hostMode, fixture, bundle);
+    // A projection failure is not evidence that the contract rejects the plant.
+    assert.deepEqual(await checkScheduleTrace(fixture, broken), { accepted: false });
+    console.log(`PASS ${mutant} ${mode}/${hostMode}: HostSchedule rejected the observed behavior`);
+  }
+}
+
 for (const { mode, bundle } of planted['claimed-sync-only']) {
   const hostMode = 'mutation';
   const fixture = scheduleFixtures.find(({ id }) => id === 'gesture-claimed-default-followup');

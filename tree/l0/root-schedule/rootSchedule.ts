@@ -30,6 +30,7 @@ let scheduled1 = false;
 let scheduled2 = false;
 let flushed1 = false;
 let flushed2 = false;
+// A rendered active gesture is awaiting commit and owns no root task.
 let gestureRendered1 = false;
 let gestureRendered2 = false;
 let callback: Root | "none" = "none";
@@ -95,12 +96,11 @@ export const runMicrotask = () => {
     const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
     flushed1 = flush1;
     ordinaryPending1 = keepOrdinary1;
-    const remains1 = ordinary1 !== "none" || ordinaryPending1 || (gesture1 && !render1);
+    const remains1 = !render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1);
     lane1 = ordinary1;
-    gesture1 = gesture1 && !render1;
     gestureRendered1 = gestureRendered1 || render1;
-    // Cleanup walks are included in the drain. A rendered gesture alone
-    // no longer owns a callback, even if the Scheduler mock is pending.
+    // Cleanup clears the root callback for a suspended gesture commit
+    // even with co-pending lanes. It does not consume the active gesture.
     node1 = remains1 ? (installs1 ? mint : node1) : 0;
     count1 = remains1 ? 1 : 0;
     scheduled1 = remains1;
@@ -111,9 +111,8 @@ export const runMicrotask = () => {
     const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
     flushed2 = flush2;
     ordinaryPending2 = keepOrdinary2;
-    const remains2 = ordinary2 !== "none" || ordinaryPending2 || (gesture2 && !render2);
+    const remains2 = !render2 && (ordinary2 !== "none" || ordinaryPending2 || gesture2);
     lane2 = ordinary2;
-    gesture2 = gesture2 && !render2;
     gestureRendered2 = gestureRendered2 || render2;
     node2 = remains2 ? (installs2 ? mint : node2) : 0;
     count2 = remains2 ? 1 : 0;
@@ -245,8 +244,9 @@ export const pause = () => {
 /* @ref LLP 0013#b1 @source COMMENTED */
 export const OnePendingMicrotask = () => microtasks <= 1;
 
-const syncFlushClean = (flushed: boolean, gesture: boolean, ordinaryPending: boolean, lane: Lane, node: number, count: number) => {
+const syncFlushClean = (flushed: boolean, suspendedCommit: boolean, gesture: boolean, ordinaryPending: boolean, lane: Lane, node: number, count: number) => {
   if (!flushed) return true;
+  if (suspendedCommit) return node === 0 && count === 0;
   if (lane === "none" && !ordinaryPending && !gesture) return node === 0 && count === 0;
   if (lane === "concurrent" || ordinaryPending || gesture) return count === 1 && node !== 0;
   return false;
@@ -254,7 +254,7 @@ const syncFlushClean = (flushed: boolean, gesture: boolean, ordinaryPending: boo
 
 /* @ref LLP 0013#b2 @source COMMENTED */
 export const SyncFlushLeavesNoTask = () =>
-  syncFlushClean(flushed1, gesture1, ordinaryPending1, lane1, node1, count1) && syncFlushClean(flushed2, gesture2, ordinaryPending2, lane2, node2, count2);
+  syncFlushClean(flushed1, gestureRendered1, gesture1, ordinaryPending1, lane1, node1, count1) && syncFlushClean(flushed2, gestureRendered2, gesture2, ordinaryPending2, lane2, node2, count2);
 
 /* @ref LLP 0013#b2 @source COMMENTED */
 export const IdleScheduleHasNoSyncWork = () =>
@@ -280,5 +280,5 @@ export const ContinuationOnlyForSameNode = () =>
 
 /* @ref LLP 0013#b7 @source COMMENTED */
 export const RenderedGestureClearsTask = () =>
-  (!gestureRendered1 || (!gesture1 && (lane1 !== "none" || ordinaryPending1 || (node1 === 0 && count1 === 0 && !scheduled1)))) &&
-  (!gestureRendered2 || (!gesture2 && (lane2 !== "none" || ordinaryPending2 || (node2 === 0 && count2 === 0 && !scheduled2))));
+  (!gestureRendered1 || (gesture1 && node1 === 0 && count1 === 0 && !scheduled1)) &&
+  (!gestureRendered2 || (gesture2 && node2 === 0 && count2 === 0 && !scheduled2));

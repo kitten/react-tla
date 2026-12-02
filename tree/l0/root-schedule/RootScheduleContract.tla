@@ -36,6 +36,8 @@ NextLane(current, lane) ==
        THEN "both"
        ELSE lane
 
+\* rendered means the active gesture has a suspended commit. Its lane
+\* remains pending until the gesture completes (outside this host window).
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
    flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE]
@@ -86,9 +88,9 @@ Settle(root, id, gesturePhase) ==
   LET r == schedule[root]
       lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
       renderNow == RendersGesture(r, gesturePhase)
-      gesture == r.gesture /\ ~renderNow
+      gesture == r.gesture
       ordinary == OrdinaryAfter(r)
-      keep == lane # "none" \/ gesture \/ ordinary
+      keep == ~renderNow /\ (lane # "none" \/ gesture \/ ordinary)
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
@@ -197,7 +199,8 @@ ClaimedWalkRespectsCutoff ==
 RenderedGestureLeavesNoTask ==
   \A root \in Roots :
     schedule[root].rendered =>
-      ~schedule[root].gesture /\
-      ((schedule[root].lane = "none" /\ ~schedule[root].ordinary) =>
-        schedule[root].node = 0 /\ schedule[root].count = 0 /\ ~schedule[root].scheduled)
+      /\ schedule[root].gesture
+      /\ schedule[root].node = 0
+      /\ schedule[root].count = 0
+      /\ ~schedule[root].scheduled
 ====

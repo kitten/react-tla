@@ -16,7 +16,7 @@ const blank = {
   pending: false, eagerBailout: false, resumed: false, rendered1: false, rendered2: false, saw: true,
   claimsTransition: false, inspectGesture: false, gestureWalk: 0,
   inspectTasks: false, task1: false, task2: false, ordinary1: false, ordinary2: false,
-  transition1: false, transition2: false,
+  transition1: false, transition2: false, sync1: false, sync2: false, gesture1: false, gesture2: false,
 };
 
 function record(step) {
@@ -54,6 +54,15 @@ function microtaskRenders(log, gesture, texts, committed) {
     roots.add(root);
   }
   return { rendered1: roots.has('r1'), rendered2: roots.has('r2'), gestureCount };
+}
+
+function laneMask(lanes1, lanes2) {
+  return {
+    ordinary1: Boolean(lanes1 & 40), ordinary2: Boolean(lanes2 & 40),
+    transition1: Boolean(lanes1 & ~106), transition2: Boolean(lanes2 & ~106),
+    sync1: Boolean(lanes1 & 2), sync2: Boolean(lanes2 & 2),
+    gesture1: Boolean(lanes1 & 64), gesture2: Boolean(lanes2 & 64),
+  };
 }
 
 export function scheduleScript(fixture, trace) {
@@ -113,16 +122,13 @@ export function scheduleScript(fixture, trace) {
       const inspectTasks = typeof seen.task1 === 'boolean' && typeof seen.task2 === 'boolean';
       const inspectOrdinary = Boolean(fixture.observeTasks || lanes1 !== undefined || lanes2 !== undefined);
       if (inspectOrdinary && (!inspectTasks ||
-          !Number.isInteger(lanes1) || !Number.isInteger(lanes2) ||
-          // The modeled window admits only sync, continuous, default and transition updates.
-          (lanes1 & 7) || (lanes2 & 7))) return invalid;
+          !Number.isInteger(lanes1) || !Number.isInteger(lanes2))) return invalid;
       steps.push({
         op: 'microtask', eagerBailout, pending: seen.pending === 1,
         rendered1: renders.rendered1, rendered2: renders.rendered2,
         inspectGesture: Boolean(fixture.gesture), gestureWalk,
         inspectTasks, task1: seen.task1 ?? false, task2: seen.task2 ?? false,
-        ordinary1: Boolean(lanes1 & 40), ordinary2: Boolean(lanes2 & 40),
-        transition1: Boolean(lanes1 & ~106), transition2: Boolean(lanes2 & ~106),
+        ...laneMask(lanes1, lanes2),
       });
       for (const id of ['r1', 'r2']) {
         if (renders[id === 'r1' ? 'rendered1' : 'rendered2']) {
@@ -131,6 +137,15 @@ export function scheduleScript(fixture, trace) {
         }
       }
       eagerBailout = false;
+    } else if (fixture.gesture && step.op === 'flush') {
+      const { lanes1, lanes2, task1, task2 } = seen;
+      if (![lanes1, lanes2].every(Number.isInteger) ||
+          typeof task1 !== 'boolean' || typeof task2 !== 'boolean' ||
+          ![0, 1].includes(seen.gesture)) return invalid;
+      steps.push({
+        op: 'flush', pending: seen.pending === 1, saw: seen.log !== '' || seen.gesture !== 0, task1, task2,
+        ...laneMask(lanes1, lanes2),
+      });
     } else if (generated && step.op === 'yield') {
       if (!['', 'r1:parent', 'r1:r1'].includes(seen.log)) return invalid;
       steps.push({ op: 'yield', pending: seen.pending === 1, saw: seen.log !== '', resumed: seen.log === 'r1:r1' });

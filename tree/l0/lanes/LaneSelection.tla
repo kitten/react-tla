@@ -48,4 +48,9 @@ ConfiguredClassesCanBeRequested ==
     /\ ENABLED Request(class)
     /\ class \notin pending => ENABLED (Next /\ pending' = pending \cup {class})
 
+(* @ref LLP 0005#b4 @source DERIVED *)
+PendingRootCanBeSelected ==
+  IF Sync \in pending THEN ENABLED Select({Sync}, {})
+  ELSE \A class \in pending : ENABLED Select({class}, {})
+
 ====

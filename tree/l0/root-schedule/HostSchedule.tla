@@ -13,14 +13,25 @@ HostInit == C!Init /\ order = <<"r1", "r2">> /\ steps = 0 /\ cursor = 0 /\ ok = 
 
 Pending == schedule["r1"].scheduled \/ schedule["r2"].scheduled
 
-OrdinaryMaskMatches(step) ==
+LaneMaskMatches(step) ==
   /\ schedule'["r1"].ordinary = step.ordinary1
   /\ schedule'["r2"].ordinary = step.ordinary2
-  /\ (schedule'["r1"].lane = "concurrent") = step.transition1
-  /\ (schedule'["r2"].lane = "concurrent") = step.transition2
+  /\ (schedule'["r1"].lane \in {"concurrent", "both"}) = step.transition1
+  /\ (schedule'["r2"].lane \in {"concurrent", "both"}) = step.transition2
+  /\ C!HasSync(schedule'["r1"]) = step.sync1
+  /\ C!HasSync(schedule'["r2"]) = step.sync2
+  /\ schedule'["r1"].gesture = step.gesture1
+  /\ schedule'["r2"].gesture = step.gesture2
+
+\* A walk can queue the host callback before rendering a gesture and then
+\* cancel the task during cleanup. Canceling a task leaves that callback queued.
+TransientGestureTask ==
+  \E root \in {"r1", "r2"} :
+    C!RendersGesture(schedule[root], gestureWalk') /\
+    (~C!HasSync(schedule[root]) \/ gestureWalk' = 2)
 
 Apply(step) ==
-  /\ mockPending' = IF step.op \in {"microtask", "yield"} THEN step.pending ELSE mockPending
+  /\ mockPending' = IF step.op \in {"microtask", "yield", "flush"} THEN step.pending ELSE mockPending
   /\ UNCHANGED steps
   /\ CASE step.op = "update" ->
             C!Update(step.root, step.lane, step.claimsTransition) /\ ok' = ok
@@ -37,15 +48,17 @@ Apply(step) ==
                          /\ (schedule'["r2"].node # 0) = step.task2
                     /\ IF step.inspectGesture
                        THEN /\ gestureWalk' = step.gestureWalk
-                            /\ OrdinaryMaskMatches(step)
-                            \* The exercised gesture drains leave the mock host callback
-                            \* pending even if React has cancelled every root task.
-                            /\ step.pending
+                            /\ LaneMaskMatches(step)
+                            /\ (Pending' \/ mockPending \/ TransientGestureTask) = step.pending
                        ELSE IF step.inspectTasks
-                            THEN /\ OrdinaryMaskMatches(step)
+                            THEN /\ LaneMaskMatches(step)
                                  \* Canceling a root task does not dequeue the host callback.
                                  /\ (Pending' \/ mockPending) = step.pending
                             ELSE Pending' = step.pending
+       [] step.op = "flush" ->
+            /\ UNCHANGED C!vars
+            /\ ok' = (ok /\ ~Pending /\ ~step.pending /\ ~step.saw /\
+                      ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step))
        [] step.op = "yield" ->
             IF schedule["r1"].node # 0
             THEN IF schedule["r1"].flushed
@@ -69,7 +82,7 @@ HostNext ==
 
 WellTyped ==
   \A i \in DOMAIN Steps :
-    /\ Steps[i].op \in {"update", "microtask", "yield", "begin", "finish", "expect"}
+    /\ Steps[i].op \in {"update", "microtask", "yield", "flush", "begin", "finish", "expect"}
     /\ Steps[i].root \in {"r1", "r2"}
     /\ Steps[i].lane \in {"sync", "concurrent", "gesture", "ordinary", "none"}
 NeverAccepted == cursor < Len(Steps) \/ ~ok

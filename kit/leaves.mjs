@@ -267,7 +267,10 @@ async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
         observed: viewsOf(trace, 'host:schedule-view'),
       } : {}),
       ...(fixture.gesture && accepted ? {
-        walks: trace.filter(({ event }) => event === 'host:schedule-view').map(({ walks }) => walks),
+        walks: viewsOf(trace, 'host:schedule-view').filter(({ op }) => op === 'microtask').map(({ walks }) => walks),
+      } : {}),
+      ...(fixture.gesture && accepted && fixture.steps.some(({ op }) => op === 'flush') ? {
+        flushes: viewsOf(trace, 'host:schedule-view').filter(({ op }) => op === 'flush'),
       } : {}),
       ...(accepted ? {} : { finding: 'Root schedule fixture was not observed', views: projectSchedule(trace) }),
     });
