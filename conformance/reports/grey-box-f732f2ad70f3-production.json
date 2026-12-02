@@ -1166,6 +1166,101 @@
       ]
     },
     {
+      "id": "root-schedule/gesture-claimed-default-followup/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition/main/production/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:blocking",
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/generated/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1237,6 +1332,15 @@
       "status": "PASS"
     },
     {
+      "id": "context/bailout-propagation/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "context/unchanged-value/main/production/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -1282,6 +1386,15 @@
       "status": "PASS"
     },
     {
+      "id": "render-phase/pause-after-last-component/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "render-phase/unwind-drops-the-commit/main/production/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -1300,12 +1413,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 165,
+      "ran": 176,
       "invalid": 0,
-      "outside": 615,
+      "outside": 289,
       "mismatches": 0,
       "counterexamples": [],
-      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
+      "unwindSuffix": 315,
+      "outsideBound": {
+        "constant": "MaxAttempts",
+        "value": 2
+      }
     },
     {
       "id": "commit-phase/sync-layout-before-passive/main/production/mutation",
@@ -1362,12 +1479,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 221,
+      "ran": 241,
       "invalid": 0,
-      "outside": 40,
+      "outside": 43,
       "mismatches": 0,
       "counterexamples": [],
-      "stutter": 79,
+      "stutter": 56,
       "outsideBound": {
         "constant": "MaxCommits",
         "value": 2
@@ -1447,7 +1564,7 @@
     },
     {
       "id": "refs/happy-path/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -1456,7 +1573,7 @@
     },
     {
       "id": "refs/update-replaces-ref/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -1465,7 +1582,7 @@
     },
     {
       "id": "refs/unmount-detaches/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -1474,7 +1591,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -1483,7 +1600,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -1492,7 +1609,7 @@
     },
     {
       "id": "refs/detached-not-current/main/production/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -2719,6 +2836,101 @@
       ]
     },
     {
+      "id": "root-schedule/gesture-claimed-default-followup/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition/main/production/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:blocking",
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/generated/main/production/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -2790,6 +3002,15 @@
       "status": "PASS"
     },
     {
+      "id": "context/bailout-propagation/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "context/unchanged-value/main/production/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -2835,6 +3056,15 @@
       "status": "PASS"
     },
     {
+      "id": "render-phase/pause-after-last-component/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "render-phase/unwind-drops-the-commit/main/production/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -2853,12 +3083,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 165,
+      "ran": 176,
       "invalid": 0,
-      "outside": 615,
+      "outside": 289,
       "mismatches": 0,
       "counterexamples": [],
-      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
+      "unwindSuffix": 315,
+      "outsideBound": {
+        "constant": "MaxAttempts",
+        "value": 2
+      }
     },
     {
       "id": "commit-phase/sync-layout-before-passive/main/production/persistence",
@@ -2915,12 +3149,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 221,
+      "ran": 241,
       "invalid": 0,
-      "outside": 40,
+      "outside": 43,
       "mismatches": 0,
       "counterexamples": [],
-      "stutter": 79,
+      "stutter": 56,
       "outsideBound": {
         "constant": "MaxCommits",
         "value": 2
@@ -3000,7 +3234,7 @@
     },
     {
       "id": "refs/happy-path/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -3009,7 +3243,7 @@
     },
     {
       "id": "refs/update-replaces-ref/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -3018,7 +3252,7 @@
     },
     {
       "id": "refs/unmount-detaches/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -3027,7 +3261,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -3036,7 +3270,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",
@@ -3045,7 +3279,7 @@
     },
     {
       "id": "refs/detached-not-current/main/production/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "main",
       "mode": "production",

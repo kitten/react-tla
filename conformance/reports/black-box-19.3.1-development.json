@@ -642,6 +642,59 @@
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
+      "id": "root-schedule/gesture-claimed-default-followup/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 288,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 264,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/generated/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -713,6 +766,15 @@
       "status": "PASS"
     },
     {
+      "id": "context/bailout-propagation/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "context/unchanged-value/release/development/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -758,6 +820,15 @@
       "status": "PASS"
     },
     {
+      "id": "render-phase/pause-after-last-component/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "render-phase/unwind-drops-the-commit/release/development/mutation",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -776,12 +847,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 165,
+      "ran": 176,
       "invalid": 0,
-      "outside": 615,
+      "outside": 289,
       "mismatches": 0,
       "counterexamples": [],
-      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
+      "unwindSuffix": 315,
+      "outsideBound": {
+        "constant": "MaxAttempts",
+        "value": 2
+      }
     },
     {
       "id": "commit-phase/sync-layout-before-passive/release/development/mutation",
@@ -838,12 +913,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 221,
+      "ran": 241,
       "invalid": 0,
-      "outside": 40,
+      "outside": 43,
       "mismatches": 0,
       "counterexamples": [],
-      "stutter": 79,
+      "stutter": 56,
       "outsideBound": {
         "constant": "MaxCommits",
         "value": 2
@@ -923,7 +998,7 @@
     },
     {
       "id": "refs/happy-path/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -932,7 +1007,7 @@
     },
     {
       "id": "refs/update-replaces-ref/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -941,7 +1016,7 @@
     },
     {
       "id": "refs/unmount-detaches/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -950,7 +1025,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -959,7 +1034,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -968,7 +1043,7 @@
     },
     {
       "id": "refs/detached-not-current/release/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1675,6 +1750,59 @@
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
+      "id": "root-schedule/gesture-claimed-default-followup/release/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition/release/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 288,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition/release/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 264,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/generated/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1746,6 +1874,15 @@
       "status": "PASS"
     },
     {
+      "id": "context/bailout-propagation/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "context/unchanged-value/release/development/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -1791,6 +1928,15 @@
       "status": "PASS"
     },
     {
+      "id": "render-phase/pause-after-last-component/release/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "render-phase/unwind-drops-the-commit/release/development/persistence",
       "sourceTag": "COMMENTED",
       "level": "MUST",
@@ -1809,12 +1955,16 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 165,
+      "ran": 176,
       "invalid": 0,
-      "outside": 615,
+      "outside": 289,
       "mismatches": 0,
       "counterexamples": [],
-      "outsideBound": "render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind"
+      "unwindSuffix": 315,
+      "outsideBound": {
+        "constant": "MaxAttempts",
+        "value": 2
+      }
     },
     {
       "id": "commit-phase/sync-layout-before-passive/release/development/persistence",
@@ -1871,12 +2021,12 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 221,
+      "ran": 241,
       "invalid": 0,
-      "outside": 40,
+      "outside": 43,
       "mismatches": 0,
       "counterexamples": [],
-      "stutter": 79,
+      "stutter": 56,
       "outsideBound": {
         "constant": "MaxCommits",
         "value": 2
@@ -1956,7 +2106,7 @@
     },
     {
       "id": "refs/happy-path/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1965,7 +2115,7 @@
     },
     {
       "id": "refs/update-replaces-ref/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1974,7 +2124,7 @@
     },
     {
       "id": "refs/unmount-detaches/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1983,7 +2133,7 @@
     },
     {
       "id": "refs/callback-cleanup-before-reattach/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1992,7 +2142,7 @@
     },
     {
       "id": "refs/imperative-handle-replaced/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -2001,7 +2151,7 @@
     },
     {
       "id": "refs/detached-not-current/release/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "DERIVED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
