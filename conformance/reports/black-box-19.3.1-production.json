@@ -653,6 +653,176 @@
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
+      "id": "root-schedule/same-root-default-and-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-default-then-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default-with-discrete-other-root/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/same-root-continuous-and-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-then-discrete/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 8,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous-with-discrete-other-root/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-default/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-continuous/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -691,6 +861,79 @@
           "task2": false,
           "lanes1": 264,
           "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition-other-root/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 32,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition-other-root/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 8,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-after-drain-and-transition-other-root/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 32,
+          "lanes2": 256
         }
       ]
     },
@@ -1761,6 +2004,176 @@
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
+      "id": "root-schedule/same-root-default-and-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-default-then-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default-with-discrete-other-root/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/same-root-continuous-and-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-then-discrete/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 8,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous-with-discrete-other-root/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-default/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-continuous/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/release/production/persistence",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -1799,6 +2212,79 @@
           "task2": false,
           "lanes1": 264,
           "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition-other-root/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 32,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition-other-root/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 8,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-after-drain-and-transition-other-root/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": true,
+          "lanes1": 32,
+          "lanes2": 256
         }
       ]
     },

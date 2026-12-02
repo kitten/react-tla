@@ -1219,8 +1219,402 @@
       ]
     },
     {
+      "id": "root-schedule/same-root-default-and-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-default-then-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default-with-discrete-other-root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-and-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-then-discrete/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 8,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous-with-discrete-other-root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-default/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-continuous/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/main/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1241,7 +1635,7 @@
     },
     {
       "id": "root-schedule/claimed-continuous-and-transition/main/development/mutation",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -1257,6 +1651,79 @@
           "task2": false,
           "lanes1": 256,
           "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition-other-root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition-other-root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:blocking",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-after-drain-and-transition-other-root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
         }
       ]
     },
@@ -2889,8 +3356,402 @@
       ]
     },
     {
+      "id": "root-schedule/same-root-default-and-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-default-then-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-default-with-discrete-other-root/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 96,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-and-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/same-root-continuous-then-discrete/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 8,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:r1",
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-same-root-continuous-with-discrete-other-root/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 72,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-default/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-claimed-same-root-continuous/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/main/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2911,7 +3772,7 @@
     },
     {
       "id": "root-schedule/claimed-continuous-and-transition/main/development/persistence",
-      "sourceTag": "COMMENTED",
+      "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "main",
       "mode": "development",
@@ -2927,6 +3788,79 @@
           "task2": false,
           "lanes1": 256,
           "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-and-transition-other-root/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-continuous-and-transition-other-root/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:blocking",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/claimed-default-after-drain-and-transition-other-root/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "",
+          "task1": true,
+          "task2": false,
+          "lanes1": 32,
+          "lanes2": 0
+        },
+        {
+          "op": "microtask",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:parent|r1:default",
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256
         }
       ]
     },
