@@ -565,9 +565,9 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "PASS",
-      "bound": 2,
-      "words": 31,
-      "ran": 18,
+      "bound": 4,
+      "words": 781,
+      "ran": 540,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -670,9 +670,9 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "PASS",
-      "bound": 2,
-      "words": 21,
-      "ran": 14,
+      "bound": 4,
+      "words": 341,
+      "ran": 186,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -720,9 +720,9 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "PASS",
-      "bound": 2,
-      "words": 13,
-      "ran": 13,
+      "bound": 4,
+      "words": 121,
+      "ran": 121,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -788,6 +788,224 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "PASS"
+    },
+    {
+      "id": "render-phase/chain-begins-outer-first/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/yield-leaves-work/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/unwind-drops-the-commit/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 4,
+      "words": 780,
+      "ran": 780,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "commit-phase/sync-layout-before-passive/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/transition-then-passive/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/next-commit-follows/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 340,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "effects/happy-path/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/same-deps/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/changed-deps/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/unmount-cleanup/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/passive-not-in-layout/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/layout-order/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 310,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "refs/happy-path/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/update-replaces-ref/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/unmount-detaches/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/callback-cleanup-before-reattach/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-handle-replaced/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/detached-not-current/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/generated/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 18,
+      "mismatches": 0,
+      "counterexamples": []
     },
     {
       "id": "update-queue/generated/main/production/mutation",
@@ -1360,9 +1578,9 @@
       "mode": "production",
       "hostMode": "persistence",
       "status": "PASS",
-      "bound": 2,
-      "words": 31,
-      "ran": 18,
+      "bound": 4,
+      "words": 781,
+      "ran": 540,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1465,9 +1683,9 @@
       "mode": "production",
       "hostMode": "persistence",
       "status": "PASS",
-      "bound": 2,
-      "words": 21,
-      "ran": 14,
+      "bound": 4,
+      "words": 341,
+      "ran": 186,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1515,9 +1733,9 @@
       "mode": "production",
       "hostMode": "persistence",
       "status": "PASS",
-      "bound": 2,
-      "words": 13,
-      "ran": 13,
+      "bound": 4,
+      "words": 121,
+      "ran": 121,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1583,6 +1801,224 @@
       "mode": "production",
       "hostMode": "persistence",
       "status": "PASS"
+    },
+    {
+      "id": "render-phase/chain-begins-outer-first/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/yield-leaves-work/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/unwind-drops-the-commit/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "render-phase/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 4,
+      "words": 780,
+      "ran": 780,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "commit-phase/sync-layout-before-passive/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/transition-then-passive/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/next-commit-follows/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 340,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "effects/happy-path/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/same-deps/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/changed-deps/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/unmount-cleanup/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/passive-not-in-layout/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/layout-order/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "effects/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 310,
+      "mismatches": 0,
+      "counterexamples": []
+    },
+    {
+      "id": "refs/happy-path/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/update-replaces-ref/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/unmount-detaches/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/callback-cleanup-before-reattach/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-handle-replaced/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/detached-not-current/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/generated/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 18,
+      "mismatches": 0,
+      "counterexamples": []
     },
     {
       "id": "update-queue/generated/main/production/persistence",

@@ -196,4 +196,4 @@ complete means the paused walk has finished. That observation is the same
 on the pinned build and on React 19.3.1, in development and production,
 on both hosts, because it is the component log and the mock scheduler.
 Generated words use begin, complete, yield, unwind, and restart through
-length 3. After unwind, later symbols are outside this walk.
+length 4. After unwind, later symbols are outside this walk.

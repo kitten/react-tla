@@ -65,9 +65,9 @@ export async function gradeLeaves(variant) {
     checks.push(await gradeContext(variant, fixture));
   }
   for (const fixture of renderFixtures) checks.push(await gradeHost(variant, 'render-phase', fixture, acceptRender));
-  checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, 3, renderWord, acceptRender));
+  checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, 4, renderWord, acceptRender));
   for (const fixture of commitFixtures) checks.push(await gradeHost(variant, 'commit-phase', fixture, acceptCommit));
-  checks.push(await gradeWordGenerator(variant, 'commit-phase', commitAlphabet, 3, commitWord, acceptCommit));
+  checks.push(await gradeWordGenerator(variant, 'commit-phase', commitAlphabet, 4, commitWord, acceptCommit));
   for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture));
   checks.push(await gradeEffectGenerator(variant));
   for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));
@@ -368,7 +368,7 @@ function effectModel(steps, trace) {
 async function gradeEffectGenerator(variant) {
   const id = `effects/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const alphabet = ['mount', 'update', 'unmount', 'flush'];
-  const words = [...sequences(3, alphabet)].filter((word) => word.length > 0);
+  const words = [...sequences(4, alphabet)].filter((word) => word.length > 0);
   const fixtures = words.map(effectSteps);
   const traces = await leafTraces(variant, 'effects', fixtures);
   const failures = new Map();
@@ -406,7 +406,7 @@ async function gradeEffectGenerator(variant) {
     }
     if (!effectCache.get(key)) failures.set(word.join('/'), { sequence: word });
   }
-  return generatedCheck(id, variant, 3, words, ran, failures, 'A generated effect trace is not a model behaviour');
+  return generatedCheck(id, variant, 4, words, ran, failures, 'A generated effect trace is not a model behaviour');
 }
 
 function refSteps(word) {
@@ -426,7 +426,7 @@ const refCache = new Map();
 async function gradeRefGenerator(variant) {
   const id = `refs/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const alphabet = ['mount', 'update', 'unmount', 'handle'];
-  const words = [...sequences(3, alphabet)].filter((word) => word.length > 0);
+  const words = [...sequences(4, alphabet)].filter((word) => word.length > 0);
   const fixtures = words.map(refSteps);
   const traces = await leafTraces(variant, 'refs', fixtures);
   const failures = new Map();
@@ -448,7 +448,7 @@ async function gradeRefGenerator(variant) {
     }
     if (!refCache.get(dedupedKey)) failures.set(word.join('/'), { sequence: word });
   }
-  return generatedCheck(id, variant, 3, words, ran, failures, 'A generated ref trace is not a model behaviour');
+  return generatedCheck(id, variant, 4, words, ran, failures, 'A generated ref trace is not a model behaviour');
 }
 
 async function gradeContext(variant, fixture) {

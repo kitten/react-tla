@@ -184,4 +184,4 @@ A sync commit runs both before the microtask returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both
 modes and on both hosts. Generated words use begin, layout, flush, and
-the next commit, through length 3.
+the next commit, through length 4.
