@@ -254,7 +254,7 @@ model-side check.
 
 `UpdateQueueContract.tla` takes an initial value, a pure `Apply(value,
 request)` operator, and `CONSTANT MaxCalls`. `MaxCalls` is a natural
-number of at least 1. The checked value is `MaxCalls = 5`, which covers the five-append fixture.
+number of at least 1. The checked value is `MaxCalls = 5`, which covers the five-append fixture. `UpdateQueueLibrary.alt.cfg` checks the library assumption with `MaxCalls = 6`.
 The hook model's own call parameter stays 4. A setter id above `MaxCalls`
 is not a `Submit`. Library models supply requests with increasing integer
 IDs, call `Submit(request, requestClass, prepared)` for a state setter, and

@@ -1,6 +1,6 @@
 ---- MODULE RenderPhaseContract ----
 \* Public render walk over a chain of length 1..MaxSize.
-\* The checked configuration is MaxSize = 3.
+\* The checked bounds and deferred identities are supplied by the configuration.
 \* The render class and the yield flag are inputs.
 \* Lane selection and the task heap are assumed, not reproduced.
 \*
@@ -13,12 +13,18 @@
 \* its expiration. The caller passes the yield flag. A resumed walk keeps
 \* the class it started with.
 
-EXTENDS Integers
+EXTENDS Integers, FiniteSets, TLC
 
-CONSTANT MaxSize
-ASSUME MaxSize \in Nat /\ MaxSize >= 1
+CONSTANTS MaxSize, MaxAttempts, DeferredClasses
+ASSUME /\ MaxSize \in Nat /\ MaxSize >= 1
+       /\ MaxAttempts \in Nat /\ MaxAttempts >= 1
+       /\ IsFiniteSet(DeferredClasses)
+       /\ DeferredClasses \cap {"sync", "none"} = {}
 
-Classes == {"sync", "d1", "d2"}
+Classes == {"sync"} \cup DeferredClasses
+\* Only deferred identities are interchangeable. The spec and its
+\* state and action checks use only membership and equality on them.
+DeferredSymmetry == Permutations(DeferredClasses)
 Sizes == 1..MaxSize
 
 VARIABLES span, renderClass, yieldFlag, phase, begun, done, attempt, recorded
@@ -42,7 +48,7 @@ SetYield(flag) ==
 
 Start(class, size) ==
   /\ phase \in {"idle", "unwound", "finished"}
-  /\ attempt < 2
+  /\ attempt < MaxAttempts
   /\ attempt' = attempt + 1
   /\ span' = size
   /\ renderClass' = class
@@ -69,7 +75,7 @@ Complete ==
 
 Yield ==
   /\ phase = "open"
-  /\ renderClass \in {"d1", "d2"}
+  /\ renderClass \in DeferredClasses
   /\ yieldFlag
   /\ begun < span
   /\ phase' = "paused"
@@ -91,7 +97,7 @@ Unwind ==
 Restart(class, size) ==
   /\ phase \in {"open", "paused"}
   /\ class # renderClass
-  /\ attempt < 2
+  /\ attempt < MaxAttempts
   /\ attempt' = attempt + 1
   /\ span' = size
   /\ renderClass' = class
@@ -124,7 +130,7 @@ RecordedWalkIsComplete ==
 (* @ref LLP 0014#b3 @source COMMENTED *)
 PausedWalkIsResumable ==
   phase # "paused" \/
-  (renderClass \in {"d1", "d2"} /\ yieldFlag /\ begun < span /\ done = 0 /\ recorded # attempt)
+  (renderClass \in DeferredClasses /\ yieldFlag /\ begun < span /\ done = 0 /\ recorded # attempt)
 
 (* @ref LLP 0014#b4 @source DERIVED *)
 UnwoundRecordsNothing ==

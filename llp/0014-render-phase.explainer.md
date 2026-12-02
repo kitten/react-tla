@@ -20,8 +20,8 @@ This leaf does not choose lanes and does not keep a task heap.
 The walk begins nodes from the root toward the leaf. Completing the leaf
 returns through every parent in the same step, so the recorded tree is
 every node in the chain or it is not recorded. A parent is not left
-complete while a node inside the chain is still open. The chain has one,
-two, or three nodes.
+complete while a node inside the chain is still open. The checked walk
+has one, two, or three nodes.
 
 TLA tree/l0/render-phase/RenderPhase.tla#wholeTreeOrNothing
 TLA tree/l0/render-phase/RenderPhaseContract.tla#WholeTreeOrNothing
@@ -163,9 +163,14 @@ of this leaf.
 
 ## Model
 
-`RenderPhaseContract` is the assumption a library imports. Chain length
-is `1..MaxSize`. `MaxSize` is a CONSTANT, assumed in `Nat` and at least 1.
-The checked value is `MaxSize = 3`, so the chain length is 1, 2, or 3.
+`RenderPhaseContract` is the assumption a library imports. Its bounds
+are `MaxSize`, `MaxAttempts`, and `DeferredClasses`. Chain length and
+attempt number have positive integer caps. The primary cfg checks length
+up to three, up to two attempts, and two deferred model values. The
+alternate cfg checks length up to four, up to three attempts, and three
+deferred model values. Only the deferred identities are permuted. The
+walk and its checked properties treat them alike, testing only
+membership and equality. Sync and the idle sentinel stay fixed.
 `Begin` moves one node toward the leaf. `Complete` records every node in
 that chain. `Yield` pauses a deferred walk when the flag is set. `Resume`
 continues it. `Unwind` and `Restart` drop the open nodes and do not record
@@ -177,7 +182,7 @@ yield cannot sit between one sibling's complete and the next. Decided
 Q38: the walk stays a chain. Sibling order belongs with child
 reconciliation.
 
-The class is `sync`, `d1`, or `d2`, supplied by the caller. Lane selection
+The caller supplies sync or one of the configured deferred classes. Lane selection
 is assumed from @ref LLP 0005#b4: sync first, then one deferred class, and
 a later deferred class may be chosen. The yield flag is supplied by the
 caller. The scheduler assumptions in @ref LLP 0005#b5 are a host yield
@@ -185,7 +190,8 @@ skipping an unexpired task, an expired task still starting, and a
 continuation keeping its expiration. This module does not re-check them.
 
 `RenderPhaseRefinement.tla` instances the contract on the walk's
-variables. `TraceRenderPhase.tla` replays the fixture scripts.
+variables, using the generated walk's bounds and string classes
+`d1` and `d2`. `TraceRenderPhase.tla` replays the fixture scripts.
 `RenderObservation.tla` is those scripts.
 
 ## Rulings
@@ -196,7 +202,8 @@ No new ruling. No backwards failure is recorded for this leaf.
 
 Run TLC on `RenderPhase.cfg`, `RenderPhaseContract.cfg`,
 `RenderPhaseRefinement.cfg`, and `TraceRenderPhase.cfg`. Run
-`node tree/l0/render-phase/checks.mjs`. Run `pnpm check:pairing` and
+`RenderPhaseContract.tla` with `RenderPhaseContract.alt.cfg` as well.
+Run `node tree/l0/render-phase/checks.mjs`. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. Every checked property has a mutant in
 `renderPhase.mutants.mjs`. The host sees a chain log in outer-to-inner
 order, a one-yield pause that leaves scheduler work, and an error

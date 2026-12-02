@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Model one component's effect list, at most three effects. Keep the rule as
+Model one component's bounded effect list. Keep the rule as
 a public contract a library can assume, in setup, cleanup, dependency,
 layout, and passive vocabulary. The contract does not name fiber fields.
 
@@ -18,8 +18,8 @@ layout, and passive vocabulary. The contract does not name fiber fields.
 
 Mount runs setup for every effect on the list. It does not run cleanup.
 A layout effect's setup is on the layout list. A passive effect's setup is
-on the passive list. Effects run in list order. This leaf's list has at
-most three effects, and an empty slot is not an effect.
+on the passive list. Effects run in list order. An empty slot is not an
+effect.
 
 TLA tree/l0/effects/Effects.tla#mountRunsSetup
 TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
@@ -30,9 +30,8 @@ TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
 An update whose dependency is identical does not run cleanup or setup for
 that effect. The cleanup installed by the earlier setup stays installed.
 CONSTANT MaxDep bounds each dependency. It is assumed to be a natural
-number and at least 0. The checked value is 2, so the deps stay 0, 1, and
-2. Equality is identity, which agrees with Object.is for these values.
-An omitted dependency list, which never compares equal. Decided Q43: that
+number. The primary checked value is 2, so those deps are 0, 1, and 2. Equality is identity, which agrees with Object.is for these values.
+An omitted dependency list never compares equal. Decided Q43: that
 missing list is not this leaf.
 
 TLA tree/l0/effects/Effects.tla#equalDepsSkip
@@ -143,12 +142,16 @@ set. Changed deps clear it and set it again. Unmount clears it. After the
 passive list of an unmount, the component is gone, so deadlock checking is
 off for that end.
 
-`EffectsContract` is the assumption a library imports. CONSTANT MaxDep
-bounds each dependency, and `EffectsContract.cfg` checks MaxDep = 2.
-`EffectsRefinement` declares that constant and passes it with
-`MaxDep <- MaxDep`. The kind set stays none, layout, and passive. The
-three effect slots stay fixed, because a slot count would need new
-variables. `EffectsRefinement` shows each model step is a contract step.
+`EffectsContract` is the assumption a library imports. Decided Q48:
+`MaxSlots` and `MaxDep` bound the public contract. Its actions use
+vectors indexed by slot. A slot's cleanup code is its one-based index
+and its setup code is that index plus `MaxSlots`. Each event list is
+padded with zeroes to twice `MaxSlots`. The primary config keeps three
+slots and a maximum dependency of two. The alternate checks four slots
+and a maximum dependency of one. `EffectsRefinement` instantiates the
+contract at the concrete model's bounds and collects its scalar slots
+and event codes into vectors, without changing the concrete model or
+trace alphabet.
 Children before parents, mutation before layout, layout before paint, and
 passive effects of commit N before commit N+1 are Plan 4 (INV-EFFECTS).
 This leaf does not implement INV-STARVE or the R-003 qualification of
@@ -165,8 +168,9 @@ No backwards failure is recorded for this leaf.
 
 ## Verification and completion
 
-Run TLC on `Effects.cfg`, `EffectsContract.cfg`, and
-`TraceEffects.trace.cfg` from `tree/l0/effects`. The trace configuration is
+Run TLC on `Effects.cfg`, both `EffectsContract` configurations,
+`EffectsRefinement.cfg`, and `TraceEffects.trace.cfg` from
+`tree/l0/effects`. The trace configuration is
 accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
 fixture checker in that directory. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. The effect call lists are host-visible on the

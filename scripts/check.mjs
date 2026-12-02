@@ -8,7 +8,8 @@ import { annotation, configuredSpecs, filesUnder, read, tlaPackage } from './spe
 const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
 const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 const specs = configuredSpecs(tree).filter(({ trace }) => !trace);
-const configured = new Map(specs.map((spec) => [spec.tla, spec]));
+const primary = specs.filter(({ alternate }) => !alternate);
+const configured = new Map(primary.map((spec) => [spec.tla, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
 
@@ -50,6 +51,7 @@ try {
   const prepared = specs.map((spec) => {
     const module = inCopy(spec.tla, baseline);
     const config = inCopy(spec.cfg, baseline);
+    if (spec.alternate && spec.source !== spec.tla) throw new Error(`Generated module cannot use an alternate cfg: ${spec.cfg}`);
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
     return { ...spec, module, config };
   });
@@ -71,7 +73,7 @@ try {
       const folder = dirname(list);
       if (!file) throw new Error(`${relative(tree, list)}: mutant "${name}" names no file`);
       const target = resolve(folder, file);
-      const targetSpec = specs.find(({ source }) => source === target);
+      const targetSpec = primary.find(({ source }) => source === target);
       const checked = module ? configured.get(resolve(folder, module)) : targetSpec;
       const section = checked?.properties.get(property);
       if (!section) throw new Error(`${name}: no configured property ${property}`);

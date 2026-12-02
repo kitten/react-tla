@@ -88,15 +88,15 @@ export default [
   {
     name: 'record the attempt when the walk starts',
     file: 'RenderPhaseContract.tla',
-    find: '  /\\ phase \\in {"idle", "unwound", "finished"}\n  /\\ attempt < 2\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ UNCHANGED <<yieldFlag, recorded>>\n',
-    replace: '  /\\ phase \\in {"idle", "unwound", "finished"}\n  /\\ attempt < 2\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ recorded\' = attempt\'\n  /\\ UNCHANGED yieldFlag\n',
+    find: '  /\\ phase \\in {"idle", "unwound", "finished"}\n  /\\ attempt < MaxAttempts\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ UNCHANGED <<yieldFlag, recorded>>\n',
+    replace: '  /\\ phase \\in {"idle", "unwound", "finished"}\n  /\\ attempt < MaxAttempts\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ recorded\' = attempt\'\n  /\\ UNCHANGED yieldFlag\n',
     property: 'RecordedWalkIsComplete',
   },
   {
     name: 'pause even though the yield flag is clear',
     file: 'RenderPhaseContract.tla',
-    find: '  /\\ renderClass \\in {"d1", "d2"}\n  /\\ yieldFlag\n  /\\ begun < span\n',
-    replace: '  /\\ renderClass \\in {"d1", "d2"}\n  /\\ begun < span\n',
+    find: '  /\\ renderClass \\in DeferredClasses\n  /\\ yieldFlag\n  /\\ begun < span\n',
+    replace: '  /\\ renderClass \\in DeferredClasses\n  /\\ begun < span\n',
     property: 'PausedWalkIsResumable',
   },
   {
@@ -109,8 +109,8 @@ export default [
   {
     name: 'let sync pause on the public contract',
     file: 'RenderPhaseContract.tla',
-    find: '  /\\ renderClass \\in {"d1", "d2"}\n  /\\ yieldFlag\n',
-    replace: '  /\\ renderClass \\in {"sync", "d1", "d2"}\n  /\\ yieldFlag\n',
+    find: '  /\\ renderClass \\in DeferredClasses\n  /\\ yieldFlag\n',
+    replace: '  /\\ renderClass \\in Classes\n  /\\ yieldFlag\n',
     property: 'SyncDoesNotYield',
   },
   {
@@ -123,8 +123,8 @@ export default [
   {
     name: 'record the attempt a restart replaced',
     file: 'RenderPhaseContract.tla',
-    find: '  /\\ class # renderClass\n  /\\ attempt < 2\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ UNCHANGED <<yieldFlag, recorded>>\n',
-    replace: '  /\\ class # renderClass\n  /\\ attempt < 2\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ recorded\' = attempt\'\n  /\\ UNCHANGED yieldFlag\n',
+    find: '  /\\ class # renderClass\n  /\\ attempt < MaxAttempts\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ UNCHANGED <<yieldFlag, recorded>>\n',
+    replace: '  /\\ class # renderClass\n  /\\ attempt < MaxAttempts\n  /\\ attempt\' = attempt + 1\n  /\\ span\' = size\n  /\\ renderClass\' = class\n  /\\ phase\' = "open"\n  /\\ begun\' = 0\n  /\\ done\' = 0\n  /\\ recorded\' = attempt\'\n  /\\ UNCHANGED yieldFlag\n',
     property: 'RestartDropsTheWalk',
   },
   {
