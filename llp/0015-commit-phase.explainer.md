@@ -82,10 +82,12 @@ Four fixtures each start from a fresh machine. One commit finishes at
 layout. A passive flush is scheduled and has not run at mutation. Two
 commits run the first flush before the second mutation. A commit that stops
 in mutation is not finished. The trace is well typed, and each fixture
-reaches its observation.
+reaches its observation in order. Stalling before the last observation,
+or omitting any observation, does not complete the replay.
 
 TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
 TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
+TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
 
 ## Sources
 
@@ -150,13 +152,15 @@ INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and c
 - TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
 - TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
 - TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
+- TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
 
 ## Model
 
 The public contract takes `MaxCommits`, `MaxTreeSize`, and `NodeIds` as
 CONSTANTS. The primary config checks two commits, a maximum tree size of
 three, and the model values `n1`, `n2`, and `n3`. The alternate checks
-the same properties with a maximum size of four and adds `n4`. Both
+the same properties with three commits, a maximum size of four, and
+one extra node ID, `n4`. Both
 contract configs permute only node IDs. Renaming preserves list order,
 which IDs are equal, and every phase transition and checked property.
 The refinement and fixture checks do not use symmetry.
@@ -172,22 +176,22 @@ view-transition animation stays out of this leaf. An open passive flush
 is this leaf's scheduling hand-off from Q45: the effects list closes
 before the next update, and this machine is where that flush is owed.
 
-The step bound is a checking limit. The contract's `Pause` is that same
-`MaxCommits` bound. The checked value is `MaxCommits = 2`. Past that many
-commits the model does not start another.
+The commit bound is a checking limit. The contract's `Pause` stutters at
+`MaxCommits`. The concrete refinement and host checker use the primary
+bound of two commits.
 
 ## Rulings
 
-No commit ruling is recorded. @ref LLP 0003#rulings is the process.
+R-051 records the prefix-acceptance model error.
 Q39 is decided: this leaf may observe the gap between mutation and layout.
 
 ## Verification and completion
 
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 `CommitPhaseContract`, `CommitPhaseRefinement`, and `TraceCommitPhase`
-with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
-and the primary configs. Also check `CommitPhaseContract.alt.cfg` and
-run `pnpm check:pairing` and `pnpm check:llp-refs`. The host trace is
+with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
+both contract bounds, and negative host traces. Also run
+`pnpm check:pairing` and `pnpm check:llp-refs`. The host trace is
 checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
@@ -195,14 +199,18 @@ model rejects a second prepare while the passive flush is still owed
 (B4, Q45). `pause` leaves that passive task queued
 (`unstable_hasPendingWork` is still true, and the phase list has stopped
 at layout). The next discrete update flushes the owed passive before
-the next prepare. A step that does not commit, such as a transition
-microtask before the scheduler runs, has an empty phase list. That is
-not a commit trace, so the model is not asked to accept it. The
-planted-build check uses this same trace module: a commit that reaches
-passive with no layout phase is rejected. A sync
-commit runs layout and then passive before the microtask returns.
-A sync commit runs both before the microtask returns. A transition's
+the next prepare. The raw checker rejects the empty trace and defaults
+to a complete commit through passive. A script can explicitly request
+an earlier observation, including the mutation-to-layout gap (Q39).
+The fixture checker matches phases at each script step, so a well-ordered
+prefix, even one containing a whole commit, cannot stand in for the
+remaining observations. The planted-build check rejects passive without
+layout. A sync commit runs layout and then passive before the microtask
+returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both
 modes and on both hosts. Generated words use begin, layout, flush, and
-the next commit, through length 4.
+the next commit, through length 4. A word that runs without a commit is
+counted separately as stutter only if the script calls for no commit and
+all step observations match. Words with more than two observed commits
+that match the script are outside the named `MaxCommits` bound.

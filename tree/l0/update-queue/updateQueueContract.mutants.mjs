@@ -15,4 +15,12 @@ export default [
     replace: '',
     property: 'CompleteCalculationsRequired',
   },
+  {
+    name: 'omit the library submission bound',
+    file: 'UpdateQueueLibrary.tla',
+    module: 'UpdateQueueLibrary.tla',
+    find: '  /\\ request.id \\in 1..MaxCalls\n',
+    replace: '',
+    property: 'CompleteCalculationsRequired',
+  },
 ];

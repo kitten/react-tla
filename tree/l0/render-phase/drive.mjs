@@ -68,8 +68,7 @@ export function makeRenderFixture({ react, scheduler, reconciler, constants }, h
     quiet, quiet, quiet, () => {}, null,
   );
   let log = [];
-  let setLabel;
-  let depth = 3;
+  let label = 0;
   let failAt = 0;
   function Chain({ level, label }) {
     log.push(level);
@@ -89,14 +88,13 @@ export function makeRenderFixture({ react, scheduler, reconciler, constants }, h
       return this.props.children;
     }
   }
-  function Screen() {
-    const [label, set] = react.useState(0);
-    setLabel = set;
-    return react.createElement(Boundary, null, react.createElement(Chain, { level: depth, label }));
-  }
+  const update = () => reconciler.updateContainer(
+    react.createElement(Boundary, null, react.createElement(Chain, { level: 3, label: ++label })),
+    root, null, null,
+  );
   const mount = () => {
     log = [];
-    reconciler.updateContainer(react.createElement(Screen), root, null, null);
+    update();
     host.drainMicrotasks();
     scheduler.unstable_flushAllWithoutAsserting();
     host.drainMicrotasks();
@@ -109,74 +107,62 @@ export function makeRenderFixture({ react, scheduler, reconciler, constants }, h
     host.config.setCurrentUpdatePriority(priority);
     try { run(); } finally { host.config.setCurrentUpdatePriority(previous); }
   };
-  const report = (op) => {
+  let slicing = false;
+  const publication = () => String(host.container.children[0]?.props?.label ?? '');
+  const observe = (input, run) => {
+    log = [];
+    const before = publication();
+    run();
     emit('render-view', {
-      op,
+      input,
       log: log.join(','),
       pending: scheduler.unstable_hasPendingWork() ? 1 : 0,
-      leaf: host.container.children.length,
+      published: publication() !== before ? 1 : 0,
       fallback: host.container.children[0]?.type === 'render-fallback' ? 1 : 0,
     });
   };
+  const flush = () => {
+    scheduler.unstable_flushAllWithoutAsserting();
+    host.drainMicrotasks();
+  };
+  const sync = () => {
+    withPriority(constants.DiscreteEventPriority, update);
+    host.drainMicrotasks();
+  };
   return {
     step({ op }) {
-      if (op === 'drain') {
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
-        log = [];
-        return;
+      switch (op) {
+        case 'drain':
+        case 'complete':
+          slicing = false;
+          observe('flush', flush);
+          return;
+        case 'begin':
+        case 'restart':
+          slicing = false;
+          observe('sync', sync);
+          observe('flush', flush);
+          return;
+        case 'yield':
+          observe('slice', () => {
+            scheduler.unstable_clearLog();
+            if (!slicing) react.startTransition(update);
+            host.drainMicrotasks();
+            scheduler.unstable_flushNumberOfYields(1);
+            slicing = scheduler.unstable_hasPendingWork();
+          });
+          return;
+        case 'unwind':
+          slicing = false;
+          failAt = 1;
+          try {
+            observe('throw', () => { sync(); flush(); });
+          } finally {
+            failAt = 0;
+          }
+          return;
+        default: throw new Error(`Unknown render fixture step: ${op}`);
       }
-      if (op === 'begin') {
-        log = [];
-        failAt = 0;
-        withPriority(constants.DiscreteEventPriority, () => setLabel((value) => value + 1));
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
-        report(op);
-        return;
-      }
-      if (op === 'yield') {
-        log = [];
-        scheduler.unstable_clearLog();
-        react.startTransition(() => setLabel((value) => value + 1));
-        host.drainMicrotasks();
-        scheduler.unstable_flushNumberOfYields(1);
-        report(op);
-        return;
-      }
-      if (op === 'restart') {
-        log = [];
-        withPriority(constants.DiscreteEventPriority, () => setLabel((value) => value + 1));
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
-        report(op);
-        return;
-      }
-      if (op === 'unwind') {
-        log = [];
-        failAt = 1;
-        try {
-          withPriority(constants.DiscreteEventPriority, () => setLabel((value) => value + 1));
-          host.drainMicrotasks();
-          scheduler.unstable_flushAllWithoutAsserting();
-          host.drainMicrotasks();
-        } catch {
-          log.push('caught');
-        }
-        report(op);
-        failAt = 0;
-        return;
-      }
-      if (op === 'complete') {
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
-        report(op);
-        return;
-      }
-      throw new Error(`Unknown render fixture step: ${op}`);
     },
   };
 }

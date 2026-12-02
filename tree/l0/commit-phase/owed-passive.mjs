@@ -1,6 +1,6 @@
 import { run } from '../../../kit/run.mjs';
 import { owedPassiveFixture } from './drive.mjs';
-import { checkCommitTrace, commitPhases } from './host-trace.mjs';
+import { checkCommitScript, checkCommitTrace, commitPhases } from './host-trace.mjs';
 
 const { trace } = await run({
   source: 'main',
@@ -27,9 +27,9 @@ for (const event of trace) {
 }
 
 const phases = commitPhases(trace);
-const accepted = (await checkCommitTrace(phases)).accepted;
+const accepted = (await checkCommitScript(owedPassiveFixture.steps, trace)).accepted;
 const early = ['prepare', 'snapshot', 'mutation', 'reset', 'layout', 'prepare', 'snapshot', 'mutation', 'reset', 'layout'];
-const earlyAccepted = (await checkCommitTrace(early)).accepted;
+const earlyAccepted = (await checkCommitTrace(early, { endAt: 'layout' })).accepted;
 const pause = byStep.find((step) => step.op === 'pause');
 const discrete = byStep.find((step) => step.op === 'discrete');
 const held = pause?.pending === 1 && pause.phases.join(',') === 'prepare,snapshot,mutation,reset,layout';

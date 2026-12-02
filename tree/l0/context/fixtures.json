@@ -21,6 +21,19 @@
     ]
   },
   {
+    "id": "restore-outer-provider",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "p1": 1, "p2": 1, "r0": "provider", "r1": "provider", "r2": "consumer", "c0": "a", "c1": "a", "c2": "a"},
+      {"op": "offer", "fiber": 0, "value": 1},
+      {"op": "offer", "fiber": 1, "value": 2},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 1, "rev0": false, "rev1": false, "rev2": true},
+      {"op": "offer", "fiber": 0, "value": 2},
+      {"op": "offer", "fiber": 1, "value": 1},
+      {"op": "commit", "read0": 0, "read1": 0, "read2": 2, "rev0": false, "rev1": false, "rev2": true}
+    ]
+  },
+  {
     "id": "consumer-outside-provider",
     "sourceTag": "COMMENTED",
     "steps": [

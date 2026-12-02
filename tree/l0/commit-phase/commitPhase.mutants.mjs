@@ -71,4 +71,11 @@ export default [
     replace: 'kind = "happy-layout" ->\n              ~finished /\\ phase = "idle"',
     property: 'CommitTraceAccepted',
   },
+  {
+    name: 'stop replay after the first observation',
+    file: 'TraceCommitPhase.tla',
+    find: '  /\\ cursor < StepCount\n',
+    replace: '  /\\ cursor < 4\n',
+    property: 'CommitTraceCompleted',
+  },
 ];

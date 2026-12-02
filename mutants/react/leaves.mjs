@@ -12,7 +12,9 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
   return modes.map((mode) => {
     const file = `${name}.${mode}.${extension}`;
     const original = readFileSync(new URL(`${name}.${mode}.js`, sourceDir), 'utf8');
-    if (original.split(find).length !== 2) {
+    const matches = find instanceof RegExp ? [...original.matchAll(find)].length :
+      original.split(find).length - 1;
+    if (matches !== 1) {
       throw new Error(`Expected one ${directory} site in ${mode}`);
     }
     const bundle = new URL(file, output);
@@ -29,6 +31,18 @@ export function makeLeafMutants() {
       'nextTransitionUpdateLane',
       '.react/mutants/lanes/',
     ),
+    'lanes-drop-deferred': plant(
+      reconciler, 'react-reconciler',
+      /(var previouslyPendingLanes = root\.pendingLanes;\s*)root\.pendingLanes = remainingLanes;/g,
+      '$1remainingLanes &= 255; root.pendingLanes = remainingLanes;',
+      '.react/mutants/lanes-drop-deferred/',
+    ),
+    'gesture-flush': plant(
+      reconciler, 'react-reconciler',
+      /(0 === \((?:nextLanes|JSCompiler_inline_result) & 3\)) &&\s*64 !== (?:nextLanes|JSCompiler_inline_result)/g,
+      '$1',
+      '.react/mutants/gesture-flush/',
+    ),
     'root-schedule': plant(
       reconciler, 'react-reconciler',
       '0 === (suspendedLanes & 3) ||',
@@ -41,6 +55,18 @@ export function makeLeafMutants() {
       '&& true',
       '.react/mutants/render-phase/',
     ),
+    'render-restarts': plant(
+      reconciler, 'react-reconciler',
+      /(function renderRootConcurrent\(root, lanes\) \{[\s\S]*?)(workInProgressRoot !== root \|\|\s*workInProgressRootRenderLanes !== lanes)/g,
+      '$1true',
+      '.react/mutants/render-restarts/',
+    ),
+    'commit-passive': plant(
+      reconciler, 'react-reconciler',
+      /function commitPassiveMountOnFiber\([^)]*\) \{/g,
+      '$& return;',
+      '.react/mutants/commit-passive/',
+    ),
     'commit-phase': plant(
       reconciler, 'react-reconciler',
       'function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {',
@@ -52,6 +78,18 @@ export function makeLeafMutants() {
       'function areHookInputsEqual(nextDeps, prevDeps) {',
       'function areHookInputsEqual(nextDeps, prevDeps) { return false;',
       '.react/mutants/effects/',
+    ),
+    'effects-no-rerun': plant(
+      reconciler, 'react-reconciler',
+      'function areHookInputsEqual(nextDeps, prevDeps) {',
+      'function areHookInputsEqual(nextDeps, prevDeps) { if (null !== prevDeps) return true;',
+      '.react/mutants/effects-no-rerun/',
+    ),
+    'context-no-pop': plant(
+      reconciler, 'react-reconciler',
+      /(\? \(\(context\._currentValue = )currentValue(?=\),\s*\(currentValue = rendererCursorDEV.current\))|(\? \(context\._currentValue = )currentValue(?=\)\s*:\s*\(context\._currentValue2 = currentValue\);\s*pop\(valueCursor\);)/g,
+      (_match, dev, prod) => (dev ?? prod) + 'context._currentValue',
+      '.react/mutants/context-no-pop/',
     ),
     refs: plant(
       reconciler, 'react-reconciler',

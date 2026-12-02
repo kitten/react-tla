@@ -45,5 +45,29 @@
       {"op": "mount", "kind": "imperative", "handle": "h1", "attached": true, "held": "h1", "cleanup": true, "registered": 1, "ran": 0},
       {"op": "unmount", "kind": "none", "handle": "h1", "attached": false, "held": "clear", "cleanup": false, "registered": 1, "ran": 1}
     ]
+  },
+  {
+    "id": "imperative-to-callback",
+    "sourceTag": "OBSERVED",
+    "steps": [
+      {"op": "mount", "kind": "imperative", "handle": "h1", "attached": true, "held": "h1", "cleanup": true, "registered": 1, "ran": 0},
+      {"op": "retarget", "kind": "callback", "handle": "h1", "attached": true, "held": "instance", "cleanup": true, "registered": 2, "ran": 1}
+    ]
+  },
+  {
+    "id": "imperative-to-object",
+    "sourceTag": "OBSERVED",
+    "steps": [
+      {"op": "mount", "kind": "imperative", "handle": "h1", "attached": true, "held": "h1", "cleanup": true, "registered": 1, "ran": 0},
+      {"op": "retarget", "kind": "object", "handle": "h1", "attached": true, "held": "instance", "cleanup": false, "registered": 1, "ran": 1}
+    ]
+  },
+  {
+    "id": "imperative-to-none",
+    "sourceTag": "OBSERVED",
+    "steps": [
+      {"op": "mount", "kind": "imperative", "handle": "h1", "attached": true, "held": "h1", "cleanup": true, "registered": 1, "ran": 0},
+      {"op": "retarget", "kind": "none", "handle": "h1", "attached": true, "held": "clear", "cleanup": false, "registered": 1, "ran": 1}
+    ]
   }
 ]

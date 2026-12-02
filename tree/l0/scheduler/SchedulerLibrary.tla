@@ -2,13 +2,13 @@
 \* A client schedules two tasks and cancels one. The contract picks the earlier expiration.
 EXTENDS Naturals
 
-CONSTANTS MaxNow, MaxDelay, FirstId, SecondId
+CONSTANTS MaxDelay, FirstId, SecondId
 ASSUME FirstId # SecondId
 
 VARIABLES task, now, hostYield, checking, rememberedId, rememberedExpiration, stage
 
 C == INSTANCE SchedulerContract WITH
-  MaxNow <- MaxNow, MaxDelay <- MaxDelay, Ids <- {FirstId, SecondId}
+  MaxDelay <- MaxDelay, Ids <- {FirstId, SecondId}
 
 LibInit == C!Init /\ rememberedId = FirstId /\ stage = 0
 

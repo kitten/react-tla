@@ -164,7 +164,7 @@ alphabet is arrange, mount, update, unmount, and passive. Fixtures:
 
 ## Rulings
 
-No backwards failure is recorded for this leaf.
+R-061 records the omitted-empty-list model error.
 
 ## Verification and completion
 
@@ -178,12 +178,25 @@ pinned build and on React 19.3.1, in both modes and on both hosts.
 The strict gate checks each fixture against the model before the host
 replay. A step that names an `e` field checks that list. The call is
 recorded on the hook that was installed, so a passive hook and a layout
-hook stay on different lists. Generated words install one layout hook
-and change its dependency on every update. Generated words use mount, update, unmount, and flush through length 4.
-The model ends at unmount, so a later mount is a new component and is
-not part of that trace. Those words change the dependency on every
-update, so a build that treats equal dependencies as changed still
-matches them. The `same-deps` fixture is the check for that build: its
-update records zero calls. A build that skips layout effects fails the
-commit generator, because the passive phase arrives before a layout
-phase. Decided Q42, Q43, Q44, and Q45 stay as recorded.
+hook stay on different lists.
+
+The generator enumerates nonempty words through length four over mount,
+update, unmount, and flush. Setting a visible component mounts it when
+absent, otherwise it updates. The driver observes both the layout list
+and the implicit passive flush after each commit. A separate flush of a
+settled list and an unmount while detached must both return empty lists.
+The 30 words containing only those idle requests are replayed as stutter.
+`GeneratedEffectsInput` also proves that none of those 30 can complete
+as an active effect sequence in the model.
+
+Each generated case arranges two layout hooks and one passive hook.
+The first layout hook and the passive hook alternate dependencies 1
+and 2. The second layout hook stays at 1. Each observed list, including
+an empty one, is checked for the operation that produced it. On a
+remount the one-lifetime model starts fresh after checking the previous
+unmount's cleanup, so no suffix is dropped. A mount expects layout
+`[4, 5]` and passive `[6]`. The first update expects layout `[1, 4]`
+and passive `[3, 6]`, with zero padding. The equal-deps layout hook
+contributes nothing to the update. Both an empty changed-deps update
+and an extra equal-deps cleanup/setup fail. Decided Q42, Q43, Q44,
+and Q45 stay as recorded.

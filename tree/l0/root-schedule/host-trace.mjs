@@ -14,7 +14,7 @@ const hostConfig = [
 const blank = {
   op: 'update', root: 'r1', lane: 'none', outcome: 'same',
   pending: false, rendered1: false, rendered2: false, saw: true,
-  gestureRendered: false,
+  claimsTransition: false, inspectGesture: false, gestureWalk: 0, task1: false, task2: false,
 };
 
 function record(step) {
@@ -36,20 +36,33 @@ export function scheduleScript(fixture, trace) {
   const steps = [];
   for (const step of fixture.steps) {
     if (step.op === 'update') {
-      const lane = step.lane === 'blocking' ? 'concurrent' : step.lane;
-      steps.push({ op: 'update', root: step.root ?? 'r1', lane });
+      const lane = ['blocking', 'default'].includes(step.lane) ? 'concurrent' : step.lane;
+      const claimsTransition = step.lane === 'gesture' || step.lane === 'concurrent';
+      steps.push({ op: 'update', root: step.root ?? 'r1', lane, claimsTransition });
     } else if (step.op === 'microtask') {
-      const seen = views[view++] ?? { pending: 0, log: '' };
+      const seen = views[view++];
+      if (!seen || seen.op !== 'microtask') return { steps: [], invalid: true };
+      if (fixture.gesture && (!Array.isArray(seen.walks) || !seen.walks.length ||
+          typeof seen.task1 !== 'boolean' || typeof seen.task2 !== 'boolean')) {
+        return { steps: [], invalid: true };
+      }
       const generated = fixture.id === 'generated';
       steps.push({
         op: 'microtask', pending: seen.pending === 1,
-        rendered1: generated ? false : rendered(seen.log ?? '', 'r1'),
+        rendered1: fixture.gesture ? seen.log.split('|').includes('r1:mounted:discrete')
+          : !generated && rendered(seen.log ?? '', 'r1'),
         rendered2: generated ? false : rendered(seen.log ?? '', 'r2'),
-        gestureRendered: !generated && seen.gesture === 1,
+        inspectGesture: Boolean(fixture.gesture),
+        gestureWalk: fixture.gesture ? seen.walks.findIndex((walk) => walk.gesture) + 1 : 0,
+        task1: seen.task1 ?? false,
+        task2: seen.task2 ?? false,
       });
     } else if (step.op === 'yield') {
-      const seen = views[view++] ?? { log: '' };
-      if (rendered(seen.log ?? '', 'r1')) steps.push({ op: 'begin', root: 'r1' });
+      const seen = views[view++];
+      if (!seen || seen.op !== 'yield') return { steps: [], invalid: true };
+      if (fixture.id === 'generated') {
+        steps.push({ op: 'yield', pending: seen.pending === 1, saw: rendered(seen.log ?? '', 'r1') });
+      } else if (rendered(seen.log ?? '', 'r1')) steps.push({ op: 'begin', root: 'r1' });
     } else if (step.op === 'resume') {
       const seen = views[view++] ?? { log: '' };
       const saw = rendered(seen.log ?? '', 'r1');

@@ -2,8 +2,8 @@ export default [
   {
     name: 'keep the task for a gesture rendered during the public microtask',
     file: 'RootScheduleContract.tla',
-    find: '!.lane = r.lane, !.flushed = TRUE, !.rendered = TRUE',
-    replace: '!.lane = r.lane, !.node = r.node, !.count = 1, !.flushed = TRUE, !.rendered = TRUE',
+    find: 'node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
+    replace: 'node |-> IF renderNow /\\ ~keep THEN id ELSE IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
     property: 'RenderedGestureLeavesNoTask',
   },
   {
@@ -16,8 +16,8 @@ export default [
   {
     name: 'leave a scheduler task after flushing sync work',
     file: 'rootSchedule.ts',
-    find: 'if (lane1 === "sync") {\n      lane1 = "none";\n      node1 = 0;',
-    replace: 'if (lane1 === "sync") {\n      lane1 = "none";\n      node1 = mint;',
+    find: 'node1 = remains1 ? (installs1 ? mint : node1) : 0;',
+    replace: 'node1 = remains1 ? (installs1 ? mint : node1) : mint;',
     property: 'SyncFlushLeavesNoTask',
   },
   {
@@ -30,16 +30,16 @@ export default [
   {
     name: 'flush a gesture lane as though it were sync',
     file: 'rootSchedule.ts',
-    find: 'lane1 === "both" || lane1 === "concurrent" || lane1 === "gesture"',
-    replace: 'lane1 === "both" || lane1 === "concurrent"',
+    find: 'ordinary1 === "concurrent" || gesture1',
+    replace: 'ordinary1 === "concurrent"',
     module: 'RootScheduleRefinement.tla',
     property: 'RefinesScheduleContract',
   },
   {
     name: 'forget the task for a concurrent root',
     file: 'rootSchedule.ts',
-    find: 'if (count1 === 0) {\n        node1 = mint;\n        count1 = 1;',
-    replace: 'if (count1 === 0) {\n        node1 = mint;\n        count1 = 0;',
+    find: 'count1 = remains1 ? 1 : 0;',
+    replace: 'count1 = 0;',
     property: 'OneConcurrentTask',
   },
   {
@@ -53,16 +53,16 @@ export default [
     name: 'drop the root from the schedule when it is updated',
     file: 'rootSchedule.ts',
     module: 'RootScheduleRefinement.tla',
-    find: 'lane1 = nextLane(lane1, lane);\n    scheduled1 = true;',
-    replace: 'lane1 = nextLane(lane1, lane);\n    scheduled1 = false;',
+    find: 'gesture1 = gesture1 || lane === "gesture";\n    scheduled1 = true;',
+    replace: 'gesture1 = gesture1 || lane === "gesture";\n    scheduled1 = false;',
     property: 'RefinesScheduleContract',
   },
   {
     name: 'forget that a sync flush happened',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'lane1 = "none";\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;\n      flushed1 = true;',
-    replace: 'lane1 = "none";\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;\n      flushed1 = false;',
+    find: 'flushed1 = hasSync(lane1);',
+    replace: 'flushed1 = false;',
     property: 'ScheduleTraceAccepted',
   },
   {
@@ -73,12 +73,34 @@ export default [
     property: 'WellTyped',
   },
   {
-    // R-032 named the over-wide rule this replaces. The discrete microtask
-    // renders the gesture and must not leave the task.
-    name: 'leave the gesture task after the other root goes discrete',
+    name: 'leave the task for a rendered gesture',
     file: 'rootSchedule.ts',
-    find: 'gestureRendered1 = true;\n      node1 = 0;\n      count1 = 0;\n      scheduled1 = false;',
-    replace: 'gestureRendered1 = true;\n      node1 = node1;\n      count1 = count1;\n      scheduled1 = true;',
-    property: 'GestureDiscreteClearsTask',
+    find: 'node1 = remains1 ? (installs1 ? mint : node1) : 0;',
+    replace: 'node1 = render1 ? mint : remains1 ? (installs1 ? mint : node1) : 0;',
+    property: 'RenderedGestureClearsTask',
+  },
+  {
+    name: 'ignore the event transition claim when flushing gestures',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const gestureFirstWalk = !eventClaimed;',
+    replace: 'const gestureFirstWalk = true;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'skip the unclaimed follow-up walk after a sync commit',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const syncFollowup = hasSync(lane1) || hasSync(lane2);',
+    replace: 'const syncFollowup = false;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'require an installed gesture task and pure sync on the other root',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const render1 = scheduled1 && gesture1 && gesturePhase !== 0;',
+    replace: 'const render1 = scheduled1 && gesture1 && count1 > 0 && scheduled2 && lane2 === "sync";',
+    property: 'ScheduleTraceAccepted',
   },
 ];

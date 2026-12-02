@@ -28,8 +28,9 @@ TLA tree/l0/lanes/Lanes.tla#syncBeforeDeferred
 ### B2: One deferred class is the root
 
 When no sync class is pending, the root is one transition lane: the
-highest pending transition lane that is not blocked. The other pending
-transition lanes stay pending. They are not all returned together.
+highest pending transition lane that is not blocked. Only the root and
+its supplied entangled classes are removed from pending. An independent
+transition lane stays pending until its own selection.
 
 TLA tree/l0/lanes/Lanes.tla#oneDeferredClass
 
@@ -38,7 +39,8 @@ TLA tree/l0/lanes/Lanes.tla#oneDeferredClass
 
 The transition counter cycles. After it wraps, a new claim receives the
 highest transition lane again. If an older claim still occupies a lower
-lane, the newer claim is the root and the older lane stays pending.
+lane, the newer claim is the root. The older lane stays pending only
+if it is not entangled with that root.
 The exhaustive model uses two deferred lanes and the same wrap. The
 ten-position counter is the fixture `wrap-ten-lane-counter`.
 
@@ -89,11 +91,15 @@ TLA tree/l0/lanes/Lanes.tla#expiredDoesNotChangeRoot
 ### B8: Traces of the selection sequences are explained
 
 The trace records claims, suspension, pings, expiration and the chosen
-root. One behavior of the model must consume the trace. The committed
-sequences are a single transition, sync ahead of an older transition,
-the ten-lane counter wrapped so the later claim renders first, a
-suspended lane until it is pinged, and an expired lane that is still
-chosen as itself. The last sequence does not discharge INV-STARVE.
+root. Each step must match the model's pending set exactly. A choice can
+remove extra classes only from the root lane's observed pre-render
+entanglements, not merely because those classes disappeared from pending.
+
+The fixtures cover one transition, sync ahead of an older transition,
+two independent transition queues rendered separately, a wrapped claim
+chosen as the root of an entangled render, a suspended lane until it is
+pinged, and an expired lane still chosen as itself. The last sequence
+does not discharge INV-STARVE.
 
 TLA tree/l0/lanes/TraceLanes.tla#WellTyped
 TLA tree/l0/lanes/TraceLanes.tla#NeverAccepted
@@ -102,9 +108,9 @@ TLA tree/l0/lanes/TraceLanes.tla#NeverAccepted
 ### B9: The algorithm refines the class contract
 
 Every step, read as pending and selected classes, is a request, a
-selection, or a stutter of @ref LLP 0005#b4. Selection removes only the
-root class from pending. An entangled set may be added to the selected
-classes and does not replace the root.
+selection, or a stutter of @ref LLP 0005#b4. Selection removes the root
+class and supplied entangled classes from pending. The entangled set
+does not replace the root.
 
 TLA tree/l0/lanes/LanesRefinement.tla#RefinesLaneSelection
 
@@ -162,8 +168,8 @@ class.
 
 Pending, suspended, pinged, expired and entangled are sets of those
 lanes. Sync is not placed in the suspended set. Choosing a root removes
-only that class from pending. The entangled argument is supplied; it is
-not computed from a work-loop policy. Prewarm and an in-progress render's
+that class and any supplied entangled classes from pending. The model
+does not compute the work loop's entanglement policy. Prewarm and an in-progress render's
 interruption are not this leaf.
 
 `LanesRefinement.tla` instances `LaneSelection` on `pending` and
@@ -174,13 +180,21 @@ expiration and renders. Warm-up seeks are not part of the model trace.
 
 ## Rulings
 
-No new ruling. B7 does not qualify INV-STARVE.
+R-012 records the dropped-deferred-work counterexample.
+
+R-011 is a model correction, not an exception. On the pinned build,
+`wrap-ten-lane-counter` and `expired-not-starvation` each select one
+root and clear both pending lanes from an entangled hook queue.
+`independent-deferred-stays-pending` uses two hook queues and samples
+pending after the first render, before draining the other lane.
+B7 does not qualify INV-STARVE.
 
 ## Verification and completion
 
 Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
 `LanesRefinement.cfg`. Run `node tree/l0/lanes/checks.mjs` for the
-committed traces. Run `pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
+committed traces. The host projections must also match the fixture
+traces. Run `pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`. Host conformance reads
 lane masks on the fiber root. That is grey-box only, on the pinned
 build, in development and production, on both hosts. A lane mask is not
@@ -194,7 +208,9 @@ in `LaneSelection.cfg`. Other projection errors fail the gate. A render-start wh
 root never claimed is the previous case's flush, not a third class and
 not a bit outside sync, `d1`, and `d2`. A word of only ping, expire, and
 select has no lane event; the empty projection is a stutter the model
-accepts, not a dropped trace. A later claim clears suspension on the
+accepts, not a dropped trace. The pinned generator reports 121 stutters
+and 114 words outside the two-class bound on each host and build.
+A later claim clears suspension on the
 host, and that eligibility is a ping. The generator seeks the transition
 counter to `(index * 3) % 10` before the word. A build whose counter
 does not advance throws from that seek, so it never becomes a trace.

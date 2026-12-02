@@ -55,7 +55,7 @@ export function makeGestureHost(react, constants, emit, hostMode = 'mutation') {
   }
 
   host.calls = calls;
-  host.drainMicrotasks = () => {
+  host.drainMicrotasks = (afterWalk = () => {}) => {
     let ran = 0;
     while (microtasks.length) {
       if (++ran > 1000) {
@@ -64,6 +64,7 @@ export function makeGestureHost(react, constants, emit, hostMode = 'mutation') {
         throw error;
       }
       microtasks.shift()();
+      afterWalk(ran);
     }
     return ran;
   };

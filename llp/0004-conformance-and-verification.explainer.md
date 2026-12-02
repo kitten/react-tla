@@ -45,7 +45,15 @@ citation to a recorded ruling or decided question. The report retains
 allowed failures for review. A fixture may report SKIP only when its
 declared prerequisite is missing on that build. The gate verifies the
 absence against the selected source and mode and reports the capability
-and reason. A skip cannot consume an allow-list entry.
+and reason. A skip cannot consume an allow-list entry. A full run reports malformed
+fixture exception IDs even if no check used them. A fixture exception ID
+names the leaf, fixture, build source, build mode, and host mode.
+
+The fixture report cites source-backed rules in the leaf LLPs using
+COMMENTED, or records the pinned observation using OBSERVED. The
+generated checks against the executable models are DERIVED. A failure
+from a planted React variant counts only if the relevant observation or
+model check rejects it. Adapter and checker errors are not mutant kills.
 
 ## Sources
 

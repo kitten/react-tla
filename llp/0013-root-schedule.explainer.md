@@ -7,13 +7,11 @@
 
 ## Intent and status
 
-Model how an update schedules a root. One microtask walks the schedule.
-Sync work flushes inside that microtask. A transition beside that sync
-work keeps one task. A gesture update schedules a task and is not flushed
-by its own microtask. The next microtask, caused by a discrete update on
-the other root, renders the gesture and does not leave the task. A public
-contract states that behaviour without fiber fields and without a second
-task heap.
+An update ensures a scheduling walk. A host microtask drain can run
+several walks, including a follow-up after a sync commit. The event's
+transition-lane claim controls whether the first walk may flush a
+gesture. The public contract models the schedule without fiber fields
+or a second task heap.
 
 ## Behaviour
 
@@ -22,7 +20,8 @@ task heap.
 
 An update puts the root on the schedule list and ensures one microtask.
 A later update, before that microtask runs, does not schedule another.
-The microtask is the only place that walks the list.
+Only the scheduling microtask walks the list. A sync commit or gesture
+render can arrange a follow-up walk even without a new external update.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#OnePendingMicrotask
 
@@ -69,7 +68,7 @@ TLA tree/l0/root-schedule/RootSchedule.tla#ContinuationOnlyForSameNode
 
 `RootScheduleContract` is the importable schedule: a microtask, a sync
 flush, one task per root, a gesture task that the gesture's own microtask
-does not flush, the discrete render of that gesture, and a sync update
+does not flush, the unclaimed walk that renders that gesture, and a sync update
 together with a transition on one root. It restates the scheduler
 assumptions in @ref LLP 0005#b5 and does not contain a heap, a clock, or
 an expiration. The algorithm refines that contract. Discharge is one way.
@@ -87,29 +86,25 @@ The trace replays the schedule from a fresh root: a sync update leaves no
 scheduler task; a concurrent root leaves one; two sync roots flush in one
 microtask; a yielded callback continues only when the task node is the
 same; a sync update and a transition on one root flush the sync update
-and leave the transition's task; a gesture update leaves one task; a
-later discrete update on the other root renders the gesture and leaves
-no task. The host driver records those scenarios. React 19.3.1 has no
-gesture entry, so the gesture checks are skipped on that build with that
-reason. The pin runs them on a gesture host, in development and
-production.
+and leave the transition's task. Gesture fixtures separately observe the
+render walk and each root's callback node. The pin runs these fixtures
+in development and production. React 19.3.1 has no gesture entry.
 
 TLA tree/l0/root-schedule/TraceRootSchedule.tla#WellTyped
 TLA tree/l0/root-schedule/TraceRootSchedule.tla#ScheduleTraceAccepted
 
 <a id="b7"></a>
-### B7: A discrete update on the other root renders the gesture
+### B7: A scheduling walk without an event transition claim renders the gesture
 
-After the gesture's own microtask has installed the task, the next
-microtask is the one a discrete update on the other root ensures. That
-microtask renders the gesture lane and does not leave the task. The
-gesture text is rendered, the host clone and `startGestureTransition`
-run, the gesture callback node is cleared, and the other root shows the
-discrete update. The mock scheduler stays pending because the replay
-never flushes it. The model records the cleared task, not a second
-scheduler task.
+The claim is an input to the schedule, not inferred from the pending
+lane class or from which root is updated. The first walk consumes it.
+A walk with a claim bypasses the gesture branch. A sync commit queues
+another walk, which can flush the gesture after the claim resets. A
+gesture render arranges cleanup that clears its callback node without
+flushing the mock scheduler. A callback for remaining ordinary work
+on either root is not the gesture task.
 
-TLA tree/l0/root-schedule/RootSchedule.tla#GestureDiscreteClearsTask
+TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 
 ## Sources
@@ -133,8 +128,11 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
   returns a continuation only when the callback node is unchanged.
 - B5, DERIVED. @ref LLP 0005#b5. The scheduler boundary is assumed.
 - B6, DERIVED. The fixture trace is the schedule above.
-- B7, COMMENTED. The same flush and task lines. The discrete render is the
-  replay in `tree/l0/root-schedule/gesture-replay.mjs`.
+- B7, COMMENTED. The same flush and task lines. The scheduling walk
+  reads and resets `currentEventTransitionLane` in
+  `processRootScheduleInMicrotask`. The original two-drain observation is
+  in `tree/l0/root-schedule/gesture-replay.mjs`. The expanded stepped
+  observations are in `tree/l0/root-schedule/drive.mjs`.
 
 ## Boundary contract
 
@@ -143,7 +141,7 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 | Schedule list | Root scheduling | The microtask | Update adds a root. The microtask removes a root whose work is finished | Update, and the microtask between callbacks | A root with remaining work stays on the list until the microtask sees no lane |
 | Microtask | Root scheduling | The scheduler waits for it | Update ensures one. The microtask clears it | After an update, before the next callback | At most one microtask is pending |
 | Sync flush | Root scheduling | The scheduler, as the sync flag it already assumes | The microtask flushes sync work. A co-pending transition keeps its task | Only while no callback is running | Flushed sync work is not a scheduler task |
-| Gesture | Root scheduling | The microtask | The gesture microtask installs one task. The other root's discrete microtask renders it and clears the task | After the gesture update, then after the discrete update | The gesture's own microtask does not flush it |
+| Gesture and event claim | Root scheduling reads the claim from its input | Scheduling walk | An update can set the claim. The first walk clears it. An unclaimed walk renders the gesture and cleanup clears its callback | From the event through the host drain | The claimed walk cannot choose the gesture branch |
 | Task | Root scheduling names it. The scheduler owns the heap | The callback | The microtask and the end of a callback | One task per root | A continuation is returned only for the same task |
 
 ## Invariants
@@ -152,26 +150,29 @@ INV-STARVE is Plan 5 and is prose-only here. INV-ATOMIC is Plan 4 and is prose-o
 
 ## Model
 
-At most two roots and six schedule steps. Lane classes are `sync`,
-`gesture`, `concurrent`, and `both`. `both` is a sync update and a
-transition on one root. The lanes leaf would supply the class. This
-module does not call the lane selector.
+The implementation has two roots and a six-action bound. Ordinary work
+is `sync`, `concurrent` or `both`. Pending gesture work is independent
+of ordinary lanes on the same root. `Update(root, lane, claimsTransition)`
+supplies the claim explicitly. The host adapter maps transition and
+gesture updates to a claim, and discrete, default and continuous
+updates to no claim. Here `concurrent` is the class of ordinary work
+left to a task in the exercised cases. The model does not select actual
+lanes, or model eager transitions or default-lane indicator renders.
 
-`Update` puts a root on the schedule and ensures the microtask. A second
-update on the same root keeps a sync lane and a transition together.
-Mixing a gesture with another class is not a replay path; that update
-replaces the lane. `RunMicrotask` flushes sync lanes, leaves one task
-for a transition or for a gesture that has not been rendered, and, when
-a gesture task is already installed and the other root is discrete,
-renders the gesture and clears the task. `BeginCallback` starts a task
-only when no microtask is pending. `FinishCallback` continues only for
-outcome `same`.
+`RunMicrotask` represents a **drain**, not a single host callback. It
+records whether a gesture rendered on the initial walk or on the
+unclaimed follow-up after a sync commit. It folds gesture cleanup into
+the final state. The observable task bit in this rule is the root's
+callback node, not the mock scheduler's global pending bit. React can
+still report GestureLane in its pending lanes after cleanup. The model
+only tracks gesture work still eligible to render.
 
-Decided Q47: the old sentence that every microtask flushes sync work only,
-and that a gesture lane keeps one task as a general rule, is withdrawn.
-The rule is the two gesture steps above. Decided m-11: one root can hold
-a sync update and a transition. The microtask flushes the sync update and
-leaves the transition's task.
+`BeginCallback` and `FinishCallback` retain the split callback model.
+`YieldCallback` returns to the host after one slice and leaves no
+active callback. It either retains the same task or completes the
+remaining work. The bounded generated fixture uses this action for
+`continue` when a task is installed. Either callback path requires
+the scheduling drain to finish before starting work.
 
 The primary contract config checks two root model values and six steps.
 The alternate checks three roots and seven steps. The contract keeps
@@ -179,26 +180,27 @@ per-root state keyed by root and chooses a sweep order at initialization.
 Renaming roots in both the state and that order preserves sweep
 positions and numeric task allocation, so the standalone checks can
 use root symmetry. The two-slot refinement fixes the sweep order to
-match the algorithm and does not use symmetry. A gesture task clears
-when a different scheduled root has a pure sync lane in the microtask's
-pre-state.
+match the algorithm and does not use symmetry.
 
 The four scheduler guarantees named in @ref LLP 0005#b5 are assumptions.
 `Behavior(step)` is the contract a library composes with.
 
 ## Rulings
 
-R-031 records the gesture observation, including the discrete render on
-the second root. R-032 named the over-wide rule. Q47 withdraws that rule.
-The forward rule is B7. @ref LLP 0003#rulings is the process. Q32 is
-closed by the first gesture observation.
+R-031 records the original gesture observations. R-032 rejected the
+sync-only rule and R-033 supersedes the explanation based on a pure
+sync update on the other root. The forward rule is B7.
+@ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
+observation.
 
 ## Verification and completion
 
 Check `RootSchedule`, `RootScheduleContract` with both configs,
 `RootScheduleRefinement`, and `TraceRootSchedule` from
 `tree/l0/root-schedule`. Run `pnpm check:pairing` and
-`pnpm check:llp-refs`. Each behaviour property has a mutant. The sync,
+`pnpm check:llp-refs`. Run the leaf's host regressions with
+`pnpm exec vitest run tree/l0/root-schedule/root-schedule.test.mjs`.
+Each behaviour property has a mutant. The sync,
 concurrent, two-root, continuation, and sync-plus-transition fixtures are
 host-visible through the scheduler mock's log and pending bit, on the
 pinned build and on React 19.3.1, in development and production, on both
@@ -209,32 +211,29 @@ Setting the eager-transition probe makes the gesture microtask hang, so
 the replay and the driver leave it off. The host does not define
 `startViewTransition`.
 
-Generated words use `schedule`, `transition`, `flush`, and `continue`,
-through length 4. `transition` is a new symbol so one word can schedule
-sync and a transition on one root. `schedule` stays the sync update.
-The length bound stays 4. On main, development, mutation, the grammar
-has 341 words, runs 77, and rejects 264. Each of the 77 was checked
-through `HostSchedule`.
+The stepped gesture evidence uses the pinned experimental build with
+no eager-transition probe, no view-transition host hook and no
+scheduler flush after mounting:
 
-The gate checks all 264 exclusions with `GeneratedScheduleInput`.
-It starts from the post-mount scheduling state and fails if the model
-runs any excluded nonempty word to completion. The grammar rejects five
-classes:
+| Fixture | Gesture render walk of final drain | Callback nodes after final drain |
+|---|---|---|
+| A, gesture r1 and discrete r2 in one event | 2, after the discrete commit on walk 1 | Neither. Walk 3 clears r1 |
+| B, after gesture drain, discrete and transition on r2 | 2, after the discrete commit on walk 1 | Only r2, transition |
+| C, after gesture drain, default or continuous on r2 | 1, without a discrete commit | Only r2, lane 32 or 8 |
+| D, after gesture drain, discrete on r1 | 1, including the separate ordinary state hook | Neither |
+| Control, after gesture drain, transition alone on r2 | None | Both |
 
-- The empty word.
-- A flush or a continue before any `schedule` or `transition`. `runMicrotask` is disabled when no microtask is pending. `beginCallback` is disabled when no task node exists, and only a microtask installs one.
-- A continue while the latest update has not been flushed. `beginCallback` requires the microtask to have finished.
-- A flush after that update was already flushed. `runMicrotask` is disabled when the microtask count is 0.
-- A `schedule`, `transition`, flush, or continue after a continue that began a callback. `update`, `runMicrotask`, and `beginCallback` require callback none. A continue begins a callback only when a task is already installed. A continue after a sync-only flush does not begin one, and the grammar allows that word.
+Generated words retain the alphabet `schedule`, `transition`,
+`flush`, `continue` and the length-four bound. The four words starting
+`transition / flush / continue` and ending in any alphabet symbol
+complete on the pin. The first `continue` yields with a task, but
+does not leave a callback on the stack. The host can then schedule an
+update, drain an empty microtask queue without running that task, or
+run the next slice. On both pinned builds the first slice logs
+`r1:parent`, the second logs `r1:r1`, and the intervening empty drain
+logs nothing. The task remains pending throughout these observations.
 
-The replay's second drain runs two host microtasks. The gesture render
-runs in the first, and the gesture animation callbacks schedule a
-follow-up that clears the callback node. The replay does not snapshot
-the state between them, so the schedule model records one microtask and
-the end state: the gesture is rendered and the task is not left. The
-model does not add a separate step for that follow-up. It also does not
-model `getCurrentGestureOffset`, the optimistic revert lane, warm lanes,
-or `cancelPendingCommit`. Those are visible in the replay and are not a
-second schedule task. The mounted host text stays `mounted`; the gesture
-text is the render into the clone. A gesture mixed with sync on the same
-root is not in the replay.
+The generator tracks a yielded slice without leaving a callback active.
+An idle `flush` after a yielded slice is admitted. Of 341 words, 81 run
+and 260 are disabled by the bounded TLA input protocol. These protocol
+exclusions do not describe all calls a React host can make.

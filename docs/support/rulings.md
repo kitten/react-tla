@@ -210,6 +210,19 @@ A sync update and an older transition on separate renders still leave the
 transition pending until its own render (`sync-ahead-of-older-transition`,
 render lanes 2 then 256).
 
+## R-012
+
+Lanes, 2026-12-02. MODEL-ERROR.
+
+The trace checker could infer an arbitrary entangled set from disappeared
+work. On pinned development and production an earlier deferred update
+is still pending after a sync-only render, then renders on its own.
+The drop-pending mutant suppresses that render and the old checker
+accepted its trace. The corrected trace checks the observed effective
+classes against the pending set after each choice. This keeps the
+entangled cases in R-011 without using entanglement to explain lost work.
+See LLP 0011 and `sync-ahead-of-older-transition`.
+
 ## R-031
 
 Lane, 2026-12-02 (Q32). UNDOCUMENTED.
@@ -262,7 +275,35 @@ update on a second root renders the gesture state inside the next
 microtask and does not leave the task. The observation in R-031 stays
 UNDOCUMENTED. Q47 withdraws this rule. The contract now states the
 forward rule: the gesture's own microtask leaves the task, and the next
-microtask from a discrete update on the other root renders it.
+microtask from a discrete update on the other root renders it. R-033
+supersedes that explanation of the trigger.
+
+## R-033
+
+Root schedule, 2026-12-02. MODEL-ERROR.
+
+The forward rule required an installed gesture task and a pure sync
+update on another root. Pinned React development and production render
+the gesture and remove its callback node without a Scheduler flush in
+these additional cases:
+
+- A gesture and another root's discrete update in one event. Walk 1
+  renders the discrete update and installs the gesture task. Walk 2
+  renders the gesture. Walk 3 clears the callback node.
+- After the gesture's own drain, another root's discrete update and a
+  transition in the same event. The other root retains its transition task.
+- After the gesture's own drain, a default or continuous update on the
+  other root. That root retains its own task.
+- After the gesture's own drain, a discrete update on the gesture root.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
+through `:254` selects the event transition path, and
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:208@f732f2ad70f3`
+is inside the non-event-transition flush that can select a gesture. The
+corrected forward model tracks the event claim and follow-up walk rather
+than using other-root sync as a proxy. LLP 0013 records the replay and
+the old-rule mutant. R-031 remains UNDOCUMENTED for the gesture's own
+microtask.
 
 ## R-021
 
@@ -273,6 +314,10 @@ id. On the pinned mock and on scheduler 0.28.0, development and
 production, scheduling `t2` then `t1` at normal priority and flushing
 logs `t2,t1`. The contract and the model break the tie by an `order`
 field on the existing task record.
+`Source packages/scheduler/src/forks/SchedulerMock.js:385@f732f2ad70f3`
+assigns the counter, and
+`Source packages/scheduler/src/SchedulerMinHeap.js:91@f732f2ad70f3`
+uses it to break ties.
 
 ## R-022
 
@@ -282,3 +327,62 @@ A callback may schedule another task. On the pinned mock and on
 scheduler 0.28.0, development and production, `t1`'s callback schedules
 `t2` and the log is `t1,t2`. `Schedule` stays the same action and is
 enabled while a task is running.
+`Source packages/scheduler/src/forks/SchedulerMock.js:220@f732f2ad70f3`
+invokes the running callback, and
+`Source packages/scheduler/src/forks/SchedulerMock.js:342@f732f2ad70f3`
+accepts scheduling from inside it.
+
+
+## R-023
+
+Scheduler, 2026-12-02. MODEL-ERROR.
+
+Generated main logs were compared with themselves. Before the correction,
+advancing 5 ms never expired a generated task and the expired-task-yields
+mutant passed all 186 admitted words. On the pinned development and
+production mocks, `schedule / advance / yield-now` now runs its callback
+in the third segment at its 250 ms deadline. The mutant emits it only
+during the final flush. The strict check matches each segment against the
+scheduler model. See LLP 0012.
+
+## R-041
+
+Render phase, 2026-12-02. MODEL-ERROR.
+
+For `yield / complete` on the pin, development and production, component
+logs are `3` then `2,1`. The always-restart continuation mutant logs
+`3` then `3,2,1` before it publishes. The former host script admitted
+that restarted walk as a resume because it did not check the later log.
+The model now consumes the observed component log and distinguishes a
+continued walk from an observed restart. See LLP 0014.
+
+## R-051
+
+Commit phase, 2026-12-02. MODEL-ERROR.
+
+Empty input and the single observation `prepare` both passed the host
+trace checker before it required a completion boundary. A planted
+missing passive mount consequently passed fixtures with a passive flush.
+The phase sequence must reach the endpoint required by the stimulus
+and observed host window. A deliberately observed layout endpoint
+remains valid without claiming passive completion. See LLP 0015.
+
+## R-061
+
+Effects, 2026-12-02. MODEL-ERROR.
+
+The generated checker discarded empty cleanup/setup lists. A planted
+always-equal dependency comparison passed the generated cases even
+though the changed-deps fixture rejected it. The same input now checks
+all layout and passive observations, including empty lists. On the pin
+the changed first layout dependency produces `[1,4]`; the mutant
+produces an empty layout list. See LLP 0016.
+
+## R-071
+
+Refs, 2026-12-02. MODEL-ERROR.
+
+On pinned React and on 19.3.1 an imperative handle can be replaced by a
+callback ref, an object ref, or no ref in one commit. The old handle
+is cleared in all three cases. The former Retarget guard excluded those
+steps. The contract and host trace now admit them. See LLP 0017.

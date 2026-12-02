@@ -2,6 +2,7 @@
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379–1457, 1566, 1631, 3724.
 EXTENDS UpdateQueue
 CONSTANT MaxCalls
+ASSUME MaxCalls \in Nat /\ MaxCalls >= 1
 
 Call(u) == [id |-> u.id, kind |-> u.kind]
 Adjustments(ids) == [i \in DOMAIN ids |-> [id |-> ids[i], kind |-> "append"]]
@@ -16,12 +17,13 @@ ApplyRequest(value, request) ==
 PublicCalculations == {Adjustments(ids) : ids \in calculations}
 
 Public == INSTANCE UpdateQueueContract WITH
-  MaxCalls <- MaxCalls, InitialValue <- <<>>, Apply <- ApplyRequest,
+  InitialValue <- <<>>, Apply <- ApplyRequest,
   requests <- Project(history), acknowledged <- shown, value <- screen,
   calculations <- PublicCalculations
 
 PublicSubmission(kind, requestClass) ==
-  Public!Submit([id |-> nextId, kind |-> kind], requestClass, PublicCalculations)
+  /\ nextId \in 1..MaxCalls
+  /\ Public!Submit([id |-> nextId, kind |-> kind], requestClass, PublicCalculations)
 
 PublicCalculation == Public!Calculate(Adjustments(preparedAdjustments'))
 

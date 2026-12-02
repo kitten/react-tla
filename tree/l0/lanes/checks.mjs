@@ -136,24 +136,26 @@ export function project(events) {
   const renders = [];
   const hasDrain = events.some((event) => event.event === 'host:lane-drain');
   let rootReady = !hasDrain;
+  const pendingClasses = (mask) => bits(mask ?? 0).map(classify);
   const reconcileSuspension = (event) => {
     const hostSuspended = new Set(bits(event.suspended ?? 0).map(classify).filter((name) => name && name !== 'sync'));
     const hostPending = new Set(bits(event.pending ?? 0).map(classify).filter(Boolean));
     for (const lane of suspended) {
       if (hostSuspended.has(lane) || !hostPending.has(lane) || wasPinged.has(lane)) continue;
-      steps.push({ op: 'ping', lane });
+      steps.push({ op: 'ping', lane, stillPending: [...hostPending] });
       wasPinged.add(lane);
     }
   };
   for (const event of events) {
     if (event.event === 'host:lane-drain') rootReady = true;
     if (event.event === 'host:lane-claim') {
-      reconcileSuspension(event);
       const lane = classify(event.lane);
-      if (lane === 'sync') steps.push({ op: 'request-sync' });
-      else if (lane) steps.push({ op: 'request-transition', lane });
+      const stillPending = pendingClasses(event.pending);
+      if (lane === 'sync') steps.push({ op: 'request-sync', stillPending });
+      else if (lane) steps.push({ op: 'request-transition', lane, stillPending });
+      reconcileSuspension(event);
       for (const bit of bits(event.expired ?? 0)) {
-        if ((seenExpired & bit) === 0 && classify(bit)) steps.push({ op: 'expire', lane: classify(bit) });
+        if ((seenExpired & bit) === 0 && classify(bit)) steps.push({ op: 'expire', lane: classify(bit), stillPending });
       }
       seenExpired |= event.expired ?? 0;
     } else if (event.event === 'host:lane-suspended') {
@@ -163,7 +165,7 @@ export function project(events) {
       const pinged = new Set(bits(event.pinged).map(classify).filter(Boolean));
       for (const lane of pinged) wasPinged.add(lane);
       for (const lane of now) {
-        if (!suspended.has(lane)) steps.push({ op: 'suspend', lane });
+        if (!suspended.has(lane)) steps.push({ op: 'suspend', lane, stillPending: pending });
       }
       suspended.clear();
       for (const lane of now) suspended.add(lane);
@@ -174,20 +176,32 @@ export function project(events) {
       const lane = bits(event.pinged).map(classify).find((name) => name && name !== 'sync');
       if (lane) {
         wasPinged.add(lane);
-        steps.push({ op: 'ping', lane });
+        steps.push({ op: 'ping', lane, stillPending: pendingClasses(event.pending) });
       }
     } else if (rootReady && event.event === 'react:render-start' && event.lanes && event.lanes !== 32) {
       const lane = renderLane(event.lanes, classes);
-      if (lane && renders.at(-1) !== lane) renders.push(lane);
+      if (lane && renders.at(-1)?.root !== lane) renders.push({ root: lane, bit: event.lanes });
     } else if (event.event === 'host:lane-render') {
-      const hostPending = bits(event.pending).map(classify).filter(Boolean);
-      renders.forEach((root, index) => {
-        const last = index === renders.length - 1;
-        const stillPending = last ? hostPending : hostPending.concat(renders.slice(index + 1));
-        if (stillPending.includes(root)) return;
-        steps.push({ op: 'choose', root, stillPending });
-        wasPinged.delete(root);
+      const hostPending = pendingClasses(event.pending);
+      let pending = pendingClasses(event.before);
+      const completed = renders.filter(({ bit }) => (event.before & bit) && !(event.pending & bit));
+      // A full flush can batch choices. Its final pending set comes from the host,
+      // while intermediate sets account for the earlier choices and their entanglements.
+      completed.forEach(({ root, bit }, index) => {
+        const entangled = (event.entanglements?.[Math.log2(bit)] ?? 0) & event.before;
+        const extra = pendingClasses(entangled).filter((lane) => lane !== 'sync' && lane !== root && pending.includes(lane));
+        const remaining = pending.filter((lane) => lane !== root && !extra.includes(lane));
+        const stillPending = index === completed.length - 1 ? hostPending : remaining;
+        steps.push({ op: 'choose', root, stillPending, ...(extra.length ? { extra } : {}) });
+        for (const lane of [root, ...extra]) {
+          wasPinged.delete(lane);
+          suspended.delete(lane);
+        }
+        pending = remaining;
       });
+      if (completed.length === 0 && event.before !== event.pending) {
+        throw new Error('Pending lanes changed without a completed render');
+      }
       renders.length = 0;
       for (const lane of [...suspended]) {
         if (!hostPending.includes(lane)) suspended.delete(lane);
@@ -221,7 +235,7 @@ function tla(value) {
 }
 
 function stepRecord(step) {
-  return `[op |-> ${tla(step.op)}, lane |-> ${tla(step.lane ?? '')}, root |-> ${tla(step.root ?? '')}, stillPending |-> ${tla(step.stillPending ?? [])}]`;
+  return `[op |-> ${tla(step.op)}, lane |-> ${tla(step.lane ?? '')}, root |-> ${tla(step.root ?? '')}, stillPending |-> ${tla(step.stillPending ?? [])}, extra |-> ${tla(step.extra ?? [])}]`;
 }
 
 export async function checkTrace(steps) {
@@ -252,9 +266,10 @@ export async function checkFixtures(list = fixtures) {
 }
 
 function sameStep(left, right) {
-  const pending = (step) => [...(step.stillPending ?? [])].sort().join(',');
+  const classes = (step, key) => [...(step[key] ?? [])].sort().join(',');
   return left.op === right.op && (left.lane ?? '') === (right.lane ?? '') &&
-    (left.root ?? '') === (right.root ?? '') && pending(left) === pending(right);
+    (left.root ?? '') === (right.root ?? '') && classes(left, 'stillPending') === classes(right, 'stillPending') &&
+    classes(left, 'extra') === classes(right, 'extra');
 }
 
 export function projectionAgrees(events, trace) {
@@ -262,19 +277,26 @@ export function projectionAgrees(events, trace) {
   return projected.length === trace.length && projected.every((step, index) => sameStep(step, trace[index]));
 }
 
-const wrap = fixtures.find(({ id }) => id === 'wrap-ten-lane-counter');
-const wrapEvents = [
-  { event: 'host:lane-claim', lane: 1 << 17, kind: 'transition' },
-  { event: 'host:lane-claim', lane: 1 << 8, kind: 'transition' },
-  { event: 'react:render-start', lanes: 1 << 8 },
-  { event: 'host:lane-render', before: (1 << 17) | (1 << 8), pending: 0 },
-];
-
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1))) {
-  if (!projectionAgrees(wrapEvents, wrap.trace)) {
-    console.error(JSON.stringify(project(wrapEvents)));
-    throw new Error('Ten-lane wrap did not project onto the later deferred class');
+  const earlier = 1 << 17;
+  const wrapped = 1 << 8;
+  const before = earlier | wrapped;
+  const wrapEvents = [
+    { event: 'host:lane-claim', lane: earlier, pending: earlier },
+    { event: 'host:lane-claim', lane: wrapped, pending: before },
+    { event: 'react:render-start', lanes: wrapped },
+  ];
+  const entanglements = [];
+  entanglements[8] = before;
+  const wrap = fixtures.find(({ id }) => id === 'wrap-ten-lane-counter');
+  const finish = { event: 'host:lane-render', before, pending: 0 };
+  if (!projectionAgrees([...wrapEvents, { ...finish, entanglements }], wrap.trace)) {
+    throw new Error('Ten-lane wrap did not project onto the later deferred class and its entanglement');
   }
+  if ((await checkTrace(project([...wrapEvents, finish]))).accepted) {
+    throw new Error('Lane trace accepted the loss of an independent pending class');
+  }
+
   const results = await checkFixtures();
   for (const result of results) {
     if (!result.accepted) throw new Error(`${result.id} was not accepted\n${result.output}`);

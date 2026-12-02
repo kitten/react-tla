@@ -176,6 +176,8 @@ without an adjustment. Supplying only a subset of the recorded candidates
 is disabled even when the library wants to reason about the branch that
 uses none. The standalone library check records two candidates, enables
 submission with both, and rejects either singleton and the empty set.
+With the full inventory it also checks that the bounded wrapper accepts
+its endpoint and excludes the next ID, which the imported action allows.
 
 The leaf and trace refinement both use `Calculate` for calculated values.
 The trace checks hook calculations and adjustments at their corresponding
@@ -252,13 +254,16 @@ corresponding model assignment intentionally. The generated kill of
 `forget an adjustment carried by an earlier eager result` depends on this
 model-side check.
 
-`UpdateQueueContract.tla` takes an initial value, a pure `Apply(value,
-request)` operator, and `CONSTANT MaxCalls`. `MaxCalls` is a natural
-number of at least 1. The checked value is `MaxCalls = 5`, which covers the five-append fixture. `UpdateQueueLibrary.alt.cfg` checks the library assumption with `MaxCalls = 6`.
-The hook model's own call parameter stays 4. A setter id above `MaxCalls`
-is not a `Submit`. Library models supply requests with increasing integer
-IDs, call `Submit(request, requestClass, prepared)` for a state setter, and
-compose `Publish(includedClasses, boundary, adjustments)` with their
+`UpdateQueueContract.tla` takes an initial value and a pure `Apply(value,
+request)` operator. The imported `Submit` checks queue behavior without
+a finite exploration limit. Under Q48, checked wrappers declare
+`CONSTANT MaxCalls` (a positive natural number) and restrict setter IDs
+to `1..MaxCalls` before calling `Submit`. The primary configs still use
+5, including the trace wrapper for the five-append fixture. The alternate
+library config admits ID 6 and excludes 7 in the wrapper. The hook
+model's own call parameter stays 4. Library models supply requests with
+increasing integer IDs, call `Submit(request, requestClass, prepared)` for
+a state setter, and compose `Publish(includedClasses, boundary, adjustments)` with their
 observation of a new value. Record calculations with `Calculate`,
 including ones that never publish. Pass the contract's current
 `calculations` to `Submit` as `prepared`. Represent each setter

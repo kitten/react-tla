@@ -26,9 +26,11 @@ task is the one that starts. A callback may schedule the other task.
 
 TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
+TLA tree/l0/scheduler/SchedulerGeneratedCases.tla#TieOrder
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#StartsInTieOrder
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
 TLA tree/l0/scheduler/SchedulerContractRefinement.tla#Refines
-TLA tree/l0/scheduler/SchedulerContract.tla#WithinClockBound
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#WithinClockBound
 TLA tree/l0/scheduler/SchedulerContractAt1.tla#ClockBound
 
 <a id="b2"></a>
@@ -51,6 +53,8 @@ task has expired.
 TLA tree/l0/scheduler/Scheduler.tla#HostYieldSkipsUnexpired
 TLA tree/l0/scheduler/Scheduler.tla#ExpiredDoesNotYield
 TLA tree/l0/scheduler/SchedulerRefinement.tla#ExpiredStartsDespiteYield
+TLA tree/l0/scheduler/SchedulerGeneratedCases.tla#ExpiryOverridesYield
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#ExpiredStartIsEnabled
 
 <a id="b4"></a>
 ### B4: Keep expiration when a callback continues
@@ -91,6 +95,26 @@ replaying the fixture on the published mock.
 
 TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
 
+<a id="b8"></a>
+### B8: Check generated mock turns against the queue
+
+Enumerate words through length 4 over schedule, advance, yield, yield-now,
+and cancel. Each schedule makes a fresh user-blocking task. The first two
+ids are t2 and t1, so a tie distinguishes insertion order from slot order.
+Advance moves mock time by 250 ms, one model tick and the user-blocking
+timeout. It does not itself run a callback. Yield allows one callback before
+requesting a stop, and yield-now requests a stop immediately. Expiration
+overrides either stop. Compare the callback log after every symbol and after
+the final unrestricted drain. Comparing only the concatenated log would
+miss expired work postponed until that drain.
+
+Cancel targets the last scheduled handle and is harmless after that handle
+has finished or already been cancelled. A cancel before any schedule has no
+handle and is invalid. Model-check those words against the executable queue
+and require that none completes.
+
+TLA tree/l0/scheduler/GeneratedSchedulerInput.tla#NoInvalidWordCompletes
+
 ## Sources
 
 - B1, DERIVED (expiration order and the timeout scale).
@@ -122,6 +146,9 @@ TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
 - B6, DERIVED. @ref LLP 0005#b5. The gate is the boundary's sync-pending flag.
 - B7, DERIVED. The fixture logs are the package model's acceptance check.
 
+- B8, DERIVED. Executable words use the public queue actions and the mock's
+  user-blocking timeout and flush budgets.
+
 ## Invariants
 
 INV-STARVE is Plan 5 and is prose-only here.
@@ -144,17 +171,18 @@ INV-ATOMIC is Plan 4 and is prose-only here.
 `SchedulerContract.tla` is the public contract. A library imports it and
 constrains its own steps with `Behavior(step)`, or calls `Schedule`, `Start`,
 `Continue`, `Cancel`, `Tick`, `SetHostYield`, `YieldToHost`, and `Finish`.
-The contract takes `MaxNow`, `MaxDelay`, and the finite task identity set
-`Ids` as constants. Its primary cfg explores clock 3, delays 0 through 1,
-and two model-value task ids. Its alternate cfg explores three
-interchangeable tasks at clock 1 with immediate eligibility (delay 0). `SchedulerContractAt1` still
-checks the clock invariant at 1.
+The contract takes `MaxDelay` and the finite task identity set `Ids` as
+constants. It does not impose a clock horizon on clients. The standalone
+`SchedulerContractChecked` wrapper adds `MaxNow` to its own tick and checks
+the bound. Its primary cfg explores clock 3, delays 0 through 1, and two
+model-value task ids. Its alternate cfg explores three interchangeable tasks
+at clock 1 with delay 0. `SchedulerContractAt1` checks the wrapper at 1.
 
 The standalone configurations permute task ids. The initial remembered id
 is unconstrained within that set, and equal expirations break by scheduling
 order, never by id. Scheduling compacts the live order ranks before
 appending a task, so repeated reuse does not create an unbounded counter.
-The library and package-refinement instances supply their own bounds and
+The library and package-refinement instances supply their own delay bounds and
 name the two ids for their respective fixture and slot mappings. They do
 not use the permutation.
 
@@ -208,6 +236,14 @@ mode is production. Equal expirations break by scheduling order (R-021).
 A callback may schedule the other task (R-022). The mock does not end a
 turn when a task continues; `Scheduler.js:220` on the pin does. The
 leaf's conformance is the mock, so that difference is not a host failure.
-Generated words use schedule, advance, yield, and cancel, through length
-4. A cancel before any schedule is invalid and is counted, not run. The
-published package must match the pinned mock.
+Generated words grade each mock directly against `SchedulerGenerated.tla`,
+which drives `SchedulerContract`'s queue actions. Neither mock supplies the
+expected result. `SchedulerGeneratedCases` fixes one tie and one expiry
+observation independently of the queue implementation. Separate mutations
+reverse the tie comparator and block expired starts under host yield.
+
+The kit compares the observed log after each input, not the flattened
+final log. A replay error fails the check and does not count as run.
+The 330 invalid inputs are disabled by the model. The expired-yield
+mutant runs its callback only during the final drain and fails this
+segment check in both builds. See R-023.

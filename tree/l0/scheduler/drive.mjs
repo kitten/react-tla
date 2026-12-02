@@ -15,6 +15,10 @@ const priorityLevel = {
 };
 
 export function replay(fixture, scheduler = require('scheduler/unstable_mock')) {
+  return replaySegments(fixture, scheduler).flat();
+}
+
+export function replaySegments(fixture, scheduler = require('scheduler/unstable_mock')) {
   scheduler.reset();
   const tasks = new Map();
   const log = [];
@@ -64,7 +68,7 @@ export function replay(fixture, scheduler = require('scheduler/unstable_mock')) 
       if (step.expect && segment.join() !== step.expect.join()) {
         throw new Error(`${fixture.id} ${step.op}: saw ${segment.join(',')}`);
       }
-      log.push(...segment);
+      log.push(segment);
     }
   }
   return log;

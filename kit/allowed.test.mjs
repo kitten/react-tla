@@ -58,3 +58,15 @@ test('only a declared, actually absent source capability permits a skip', async 
   const main = { ...skipped, source: 'main', id: skipped.id.replace('/release/', '/main/') };
   expect(assess(main, () => true).unexpected).toEqual([main.id]);
 });
+
+test('full grading reports malformed allow-list ids even when no check uses them', async () => {
+  const { evaluateAllowList } = await import('./allowed.mjs');
+  const variant = { source: 'main', mode: 'development', hostMode: 'mutation' };
+  const id = 'scheduler/expiry/main/develoment/mutation';
+  const entries = [{ id, reason: 'Known exception', citation: 'R-021' }];
+  const grade = (complete) => evaluateAllowList([], entries, new Set(['R-021']), {
+    variants: [variant], complete,
+  });
+  expect(grade(true)).toEqual({ unexpected: [`malformed-allow-list/${id}`], unused: [] });
+  expect(grade(false)).toEqual({ unexpected: [], unused: [] });
+});

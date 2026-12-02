@@ -22,6 +22,7 @@ function observation(event) {
     root: event.root,
     pending: event.pending === 1,
     log: typeof event.log === 'string' ? event.log.split('|').filter(Boolean) : [],
+    ...(event.walks ? { task1: event.task1, task2: event.task2, walks: event.walks } : {}),
   };
 }
 

@@ -13,8 +13,7 @@ const hostConfig = [
 ].join('\n');
 const blank = {
   op: 'begin', flag: false, className: 'none', size: 1, phase: 'idle',
-  pending: false, wantPending: false, full: false, wantFull: false, checkFull: false,
-  fallback: false, wantFallback: false,
+  level: '',
 };
 
 function record(step) {
@@ -27,86 +26,80 @@ function record(step) {
 }
 
 export function renderViews(trace) {
-  return trace.filter((event) => event.event === 'host:render-view').map((view) => ({
-    op: view.op,
-    pending: view.pending === 1,
-    full: view.log === '3,2,1' || view.log === '3,2,1,3,2,1',
-    fallback: view.fallback === 1,
-  }));
+  return trace.filter((event) => event.event === 'host:render-view').map(
+    ({ input, log, pending, published, fallback }) => ({ input, log, pending, published, fallback }),
+  );
 }
+
+export const renderOutsideBound = 'render-phase: two attempts and two pauses on a three-node chain, ending at the first unwind';
+
+const chain = [3, 2, 1];
 
 export function renderScript(views) {
   const steps = [];
-  let yielded = false;
-  let paused = false;
-  let pauses = 0;
-  let starts = 0;
-  let begun = 0;
-  const start = (className) => {
-    starts += 1;
-    begun = 0;
-    if (className !== 'sync' && !yielded) {
+  let attempt = 0;
+  let phase = 'idle';
+  let yieldEnabled = false;
+  const outside = () => ({ steps, outside: true, outsideBound: renderOutsideBound });
+  const open = (className) => {
+    if (className === 'd1' && !yieldEnabled) {
       steps.push({ op: 'set-yield', flag: true });
-      yielded = true;
+      yieldEnabled = true;
     }
-    steps.push({ op: 'start', className, size: 3 });
+    steps.push({ op: phase === 'paused' ? 'restart' : 'start', className, size: chain.length });
+    attempt += 1;
+    phase = 'open';
   };
-  const finishPaused = () => {
-    steps.push({ op: 'resume' });
-    while (begun < 3) {
-      steps.push({ op: 'begin' });
-      begun += 1;
-    }
+  const begin = (levels) => {
+    for (const level of levels) steps.push({ op: 'begin', level });
+  };
+  const finish = (levels) => {
+    begin(levels);
     steps.push({ op: 'complete' });
-    begun = 0;
+    phase = 'finished';
   };
+  let pauses = 0;
   for (const view of views) {
-    if (view.op === 'unwind') {
-      if (!paused) start('sync');
-      if (paused) steps.push({ op: 'unwind' });
-      else steps.push({ op: 'begin' }, { op: 'unwind' });
-      steps.push({ op: 'expect', phase: 'unwound', wantPending: false, checkFull: false, wantFallback: true,
-        pending: view.pending, full: view.full, fallback: view.fallback });
-      return { steps, outside: starts > 2, invalid: false };
+    if (phase === 'unwound') return outside();
+    if (!['slice', 'sync', 'flush', 'throw'].includes(view.input) ||
+        typeof view.log !== 'string' || ![view.pending, view.published, view.fallback].every(v => v === 0 || v === 1)) {
+      return { steps, invalid: true };
     }
-    if (view.op === 'begin' || view.op === 'restart') {
-      if (paused) finishPaused();
-      else {
-        start('sync');
-        while (begun < 3) {
-          steps.push({ op: 'begin' });
-          begun += 1;
-        }
-        steps.push({ op: 'complete' });
-        begun = 0;
-      }
-      steps.push({ op: 'expect', phase: 'finished', wantPending: false, wantFull: true, checkFull: !paused, wantFallback: false,
-        pending: view.pending, full: view.full, fallback: view.fallback });
-      paused = false;
-    } else if (view.op === 'yield') {
-      if (pauses >= 2) return { steps, outside: true, invalid: false };
-      if (!paused) {
-        start('d1');
-        steps.push({ op: 'begin' });
-        begun = 1;
-      } else {
-        steps.push({ op: 'resume' }, { op: 'begin' });
-        begun += 1;
-      }
-      pauses += 1;
+    const paused = phase === 'paused';
+    const { input, log, pending, published, fallback } = view;
+    const levels = log === '' ? [] : log.split(',');
+    if (fallback) {
+      if (attempt === 2) return outside();
+      if (input !== 'throw' || pending || !published || levels.length !== 2 * chain.length ||
+          !levels.slice(chain.length).every((level, i) => level === levels[i])) return { rejected: true };
+      open('sync');
+      begin(levels.slice(0, chain.length));
+      steps.push({ op: 'unwind' });
+      phase = 'unwound';
+    } else if (published && paused && !pending) {
+      if (input !== 'flush') return { rejected: true };
+      steps.push({ op: 'resume' });
+      finish(levels);
+    } else if (published) {
+      if (attempt === 2) return outside();
+      if (input !== 'sync' || pending !== Number(paused)) return { rejected: true };
+      open('sync');
+      finish(levels);
+    } else if (pending) {
+      if (pauses === 2 || (!paused && attempt === 2)) return outside();
+      if (input !== 'slice' || levels.length !== 1) return { rejected: true };
+      if (paused) steps.push({ op: 'resume' });
+      else open('d1');
+      begin(levels);
       steps.push({ op: 'yield' });
-      steps.push({ op: 'expect', phase: 'paused', wantPending: true, wantFull: false, checkFull: true, wantFallback: false,
-        pending: view.pending, full: view.full, fallback: view.fallback });
-      paused = true;
-    } else if (view.op === 'complete') {
-      if (!paused) continue;
-      finishPaused();
-      steps.push({ op: 'expect', phase: 'finished', wantPending: false, checkFull: false, wantFallback: false,
-        pending: view.pending, full: view.full, fallback: view.fallback });
-      paused = false;
-    } else return { steps: [], outside: false, invalid: true };
+      phase = 'paused';
+      pauses += 1;
+    } else if (input !== 'flush' || paused || levels.length) {
+      return { rejected: true };
+    }
+    steps.push({ op: 'expect', phase });
   }
-  return { steps, outside: starts > 2, invalid: false };
+  return { steps };
 }
 
 const cache = new Map();
@@ -121,9 +114,9 @@ export async function checkRenderTrace(views) {
 
 async function checkRenderViews(views) {
   const script = renderScript(views);
+  if (script.rejected) return { accepted: false };
   if (script.invalid) return { accepted: false, invalid: true };
-  if (script.outside) return { accepted: false, outside: true };
-  if (!script.steps.length) return { accepted: views.every((view) => view.op === 'complete' && !view.pending) };
+  if (!script.steps.length) return { accepted: false, invalid: true };
   const observation = [
     '---- MODULE RenderObservation ----',
     'EXTENDS Sequences',
@@ -142,5 +135,6 @@ async function checkRenderViews(views) {
   if (!accepted && result.status !== 'success') {
     throw new Error(`Render trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
+  if (accepted && script.outside) return { accepted: false, outside: true, outsideBound: script.outsideBound };
   return { accepted };
 }

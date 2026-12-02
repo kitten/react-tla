@@ -2,8 +2,8 @@
    An update puts a root on the schedule and ensures one microtask.
    Sync work flushes inside that microtask. A transition on the same root
    keeps one task. A gesture update schedules a task and is not flushed.
-   The next microtask from a discrete update on the other root renders the
-   gesture and does not leave that task. */
+   An unclaimed scheduling walk flushes gestures. A sync commit ensures
+   another walk in the same host drain, after the event claim resets. */
 
 type Root = "r1" | "r2";
 type Lane = "sync" | "gesture" | "concurrent" | "both" | "none";
@@ -14,6 +14,10 @@ const Limit = 6;
 let steps = 0;
 let microtasks = 0;
 let mint = 1;
+let eventClaimed = false;
+let gestureWalk = 0;
+let gesture1 = false;
+let gesture2 = false;
 let lane1: Lane = "none";
 let lane2: Lane = "none";
 let node1 = 0;
@@ -34,6 +38,7 @@ let continuedRoot: Root = "r1";
 const ensure = (pending: number) => (pending === 0 ? 1 : pending);
 
 const nextLane = (current: Lane, lane: Lane): Lane => {
+  if (lane === "gesture") return current;
   if (current === "none" || current === lane) return lane;
   if (
     (current === "sync" || current === "concurrent" || current === "both") &&
@@ -42,90 +47,70 @@ const nextLane = (current: Lane, lane: Lane): Lane => {
   return lane;
 };
 
-export const update = (root: Root, lane: Lane) => {
+export const update = (root: Root, lane: Lane, claimsTransition: boolean) => {
   if (callback !== "none" || steps >= Limit || lane === "none" || lane === "both") return;
   steps = steps + 1;
   microtasks = ensure(microtasks);
   continued = false;
+  eventClaimed = eventClaimed || claimsTransition;
   if (root === "r1") {
     lane1 = nextLane(lane1, lane);
+    gesture1 = gesture1 || lane === "gesture";
     scheduled1 = true;
     flushed1 = false;
     gestureRendered1 = false;
   } else {
     lane2 = nextLane(lane2, lane);
+    gesture2 = gesture2 || lane === "gesture";
     scheduled2 = true;
     flushed2 = false;
     gestureRendered2 = false;
   }
 };
 
+const hasSync = (lane: Lane) => lane === "sync" || lane === "both";
+
+const ordinaryAfter = (lane: Lane): Lane =>
+  lane === "sync" ? "none" : lane === "both" ? "concurrent" : lane;
+
 export const runMicrotask = () => {
   if (microtasks === 0 || callback !== "none" || steps >= Limit) return;
-  const otherSync1 = scheduled2 && lane2 === "sync";
-  const otherSync2 = scheduled1 && lane1 === "sync";
+  const syncFollowup = hasSync(lane1) || hasSync(lane2);
+  const gestureFirstWalk = !eventClaimed;
+  // A sync commit queues an unclaimed follow-up walk in the same drain.
+  const gesturePhase = gestureFirstWalk ? 1 : syncFollowup ? 2 : 0;
+  const render1 = scheduled1 && gesture1 && gesturePhase !== 0;
+  const render2 = scheduled2 && gesture2 && gesturePhase !== 0;
+  gestureWalk = render1 || render2 ? gesturePhase : 0;
   if (scheduled1) {
-    if (lane1 === "sync") {
-      lane1 = "none";
-      node1 = 0;
-      count1 = 0;
-      scheduled1 = false;
-      flushed1 = true;
-    } else if (lane1 === "gesture" && count1 > 0 && otherSync1) {
-      gestureRendered1 = true;
-      node1 = 0;
-      count1 = 0;
-      scheduled1 = false;
-      flushed1 = true;
-    } else if (lane1 === "both" || lane1 === "concurrent" || lane1 === "gesture") {
-      if (lane1 === "both") {
-        lane1 = "concurrent";
-        flushed1 = true;
-      } else {
-        flushed1 = false;
-      }
-      if (count1 === 0) {
-        node1 = mint;
-        count1 = 1;
-        mint = mint + 1;
-      }
-    } else {
-      node1 = 0;
-      count1 = 0;
-      scheduled1 = false;
-    }
+    const ordinary1 = ordinaryAfter(lane1);
+    const installs1 = (ordinary1 === "concurrent" || gesture1) && (count1 === 0 || lane1 === "sync");
+    const remains1 = ordinary1 !== "none" || (gesture1 && !render1);
+    flushed1 = hasSync(lane1);
+    lane1 = ordinary1;
+    gesture1 = gesture1 && !render1;
+    gestureRendered1 = gestureRendered1 || render1;
+    // Cleanup walks are included in the drain. A rendered gesture alone
+    // no longer owns a callback, even if the Scheduler mock is pending.
+    node1 = remains1 ? (installs1 ? mint : node1) : 0;
+    count1 = remains1 ? 1 : 0;
+    scheduled1 = remains1;
+    mint = installs1 ? mint + 1 : mint;
   }
   if (scheduled2) {
-    if (lane2 === "sync") {
-      lane2 = "none";
-      node2 = 0;
-      count2 = 0;
-      scheduled2 = false;
-      flushed2 = true;
-    } else if (lane2 === "gesture" && count2 > 0 && otherSync2) {
-      gestureRendered2 = true;
-      node2 = 0;
-      count2 = 0;
-      scheduled2 = false;
-      flushed2 = true;
-    } else if (lane2 === "both" || lane2 === "concurrent" || lane2 === "gesture") {
-      if (lane2 === "both") {
-        lane2 = "concurrent";
-        flushed2 = true;
-      } else {
-        flushed2 = false;
-      }
-      if (count2 === 0) {
-        node2 = mint;
-        count2 = 1;
-        mint = mint + 1;
-      }
-    } else {
-      node2 = 0;
-      count2 = 0;
-      scheduled2 = false;
-    }
+    const ordinary2 = ordinaryAfter(lane2);
+    const installs2 = (ordinary2 === "concurrent" || gesture2) && (count2 === 0 || lane2 === "sync");
+    const remains2 = ordinary2 !== "none" || (gesture2 && !render2);
+    flushed2 = hasSync(lane2);
+    lane2 = ordinary2;
+    gesture2 = gesture2 && !render2;
+    gestureRendered2 = gestureRendered2 || render2;
+    node2 = remains2 ? (installs2 ? mint : node2) : 0;
+    count2 = remains2 ? 1 : 0;
+    scheduled2 = remains2;
+    mint = installs2 ? mint + 1 : mint;
   }
+  eventClaimed = false;
   microtasks = 0;
   continued = false;
   steps = steps + 1;
@@ -156,12 +141,16 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       node1 = mint;
       count1 = 1;
       lane1 = "concurrent";
+      gesture1 = false;
+      gestureRendered1 = false;
       scheduled1 = true;
       flushed1 = false;
     } else {
       node2 = mint;
       count2 = 1;
       lane2 = "concurrent";
+      gesture2 = false;
+      gestureRendered2 = false;
       scheduled2 = true;
       flushed2 = false;
     }
@@ -170,14 +159,19 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
   }
   if (outcome === "sync" || outcome === "gesture") {
     microtasks = ensure(microtasks);
+    eventClaimed = outcome === "gesture";
     if (root === "r1") {
-      lane1 = outcome;
+      lane1 = outcome === "sync" ? "sync" : "none";
+      gesture1 = outcome === "gesture";
+      gestureRendered1 = false;
       node1 = 0;
       count1 = 0;
       scheduled1 = true;
       flushed1 = false;
     } else {
-      lane2 = outcome;
+      lane2 = outcome === "sync" ? "sync" : "none";
+      gesture2 = outcome === "gesture";
+      gestureRendered2 = false;
       node2 = 0;
       count2 = 0;
       scheduled2 = true;
@@ -187,11 +181,38 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
   }
   if (root === "r1") {
     lane1 = "none";
+    gesture1 = false;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
   } else {
     lane2 = "none";
+    gesture2 = false;
+    node2 = 0;
+    count2 = 0;
+    scheduled2 = false;
+  }
+};
+
+// A bounded host slice returns to the event loop, with or without a continuation.
+export const yieldCallback = (root: Root, retainsTask: boolean) => {
+  if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
+  const node = root === "r1" ? node1 : node2;
+  if (node === 0) return;
+  steps = steps + 1;
+  seen = node;
+  continued = retainsTask;
+  if (retainsTask) {
+    continuedRoot = root;
+  } else if (root === "r1") {
+    lane1 = "none";
+    gesture1 = false;
+    node1 = 0;
+    count1 = 0;
+    scheduled1 = false;
+  } else {
+    lane2 = "none";
+    gesture2 = false;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
@@ -210,7 +231,6 @@ const syncFlushClean = (flushed: boolean, lane: Lane, node: number, count: numbe
   if (!flushed) return true;
   if (lane === "none") return node === 0 && count === 0;
   if (lane === "concurrent") return count === 1 && node !== 0;
-  if (lane === "gesture") return node === 0 && count === 0;
   return false;
 };
 
@@ -226,12 +246,12 @@ export const IdleScheduleHasNoSyncWork = () =>
 
 /* @ref LLP 0013#b3 @source COMMENTED */
 export const OneConcurrentTask = () => {
-  const held = (scheduled: boolean, lane: Lane, count: number, node: number) =>
+  const held = (scheduled: boolean, lane: Lane, gesture: boolean, count: number, node: number) =>
     microtasks !== 0 || callback !== "none" || !scheduled ||
-    (lane !== "concurrent" && lane !== "gesture" && lane !== "both") ||
+    (!gesture && lane !== "concurrent" && lane !== "both") ||
     (count === 1 && node !== 0);
   return count1 <= 1 && count2 <= 1 &&
-    held(scheduled1, lane1, count1, node1) && held(scheduled2, lane2, count2, node2);
+    held(scheduled1, lane1, gesture1, count1, node1) && held(scheduled2, lane2, gesture2, count2, node2);
 };
 
 /* @ref LLP 0013#b4 @source COMMENTED */
@@ -241,6 +261,6 @@ export const ContinuationOnlyForSameNode = () =>
     ((continuedRoot === "r1" && node1 === seen) || (continuedRoot === "r2" && node2 === seen)));
 
 /* @ref LLP 0013#b7 @source COMMENTED */
-export const GestureDiscreteClearsTask = () =>
-  (!gestureRendered1 || (node1 === 0 && count1 === 0 && !scheduled1)) &&
-  (!gestureRendered2 || (node2 === 0 && count2 === 0 && !scheduled2));
+export const RenderedGestureClearsTask = () =>
+  (!gestureRendered1 || (!gesture1 && (lane1 !== "none" || (node1 === 0 && count1 === 0 && !scheduled1)))) &&
+  (!gestureRendered2 || (!gesture2 && (lane2 !== "none" || (node2 === 0 && count2 === 0 && !scheduled2))));

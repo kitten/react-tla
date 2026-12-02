@@ -47,7 +47,7 @@ export const unmount = () => {
 };
 
 export const retarget = (next: Kind) => {
-  if (!attached || kind === "imperative" || next === "imperative") return;
+  if (!attached || next === "imperative") return;
   if (next === kind && kind !== "callback") return;
   if (next === "callback" && registered >= Limit) return;
   ran = cleanup ? ran + 1 : ran;

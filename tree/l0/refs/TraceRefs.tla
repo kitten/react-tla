@@ -4,43 +4,24 @@ VARIABLE cursor
 
 TraceInit == Init /\ cursor = 0
 
-Observe(step) ==
-  CASE step.op = "mount" ->
-         /\ mount(step.kind)
-         /\ attached' = step.attached
-         /\ kind' = step.kind
-         /\ held' = step.held
-         /\ cleanup' = step.cleanup
-         /\ registered' = step.registered
-         /\ ran' = step.ran
-         /\ cursor' = cursor + 1
-    [] step.op = "unmount" ->
-         /\ unmount
-         /\ attached' = step.attached
-         /\ kind' = step.kind
-         /\ held' = step.held
-         /\ cleanup' = step.cleanup
-         /\ registered' = step.registered
-         /\ ran' = step.ran
-         /\ cursor' = cursor + 1
-    [] step.op = "retarget" ->
-         /\ retarget(step.kind)
-         /\ attached' = step.attached
-         /\ kind' = step.kind
-         /\ held' = step.held
-         /\ cleanup' = step.cleanup
-         /\ registered' = step.registered
-         /\ ran' = step.ran
-         /\ cursor' = cursor + 1
+Apply(step) ==
+  CASE step.op = "mount" -> mount(step.kind)
+    [] step.op = "unmount" -> unmount \/ (~attached /\ UNCHANGED vars)
+    [] step.op = "retarget" -> retarget(step.kind)
     [] step.op = "replaceHandle" ->
-         /\ replaceHandle(step.handle)
-         /\ attached' = step.attached
-         /\ kind' = step.kind
-         /\ held' = step.held
-         /\ cleanup' = step.cleanup
-         /\ registered' = step.registered
-         /\ ran' = step.ran
-         /\ cursor' = cursor + 1
+         IF kind # "imperative" \/ held = step.handle
+         THEN attached /\ UNCHANGED vars
+         ELSE replaceHandle(step.handle)
+
+Observe(step) ==
+  /\ Apply(step)
+  /\ attached' = step.attached
+  /\ kind' = step.kind
+  /\ held' = step.held
+  /\ cleanup' = step.cleanup
+  /\ registered' = step.registered
+  /\ ran' = step.ran
+  /\ cursor' = cursor + 1
 
 TraceNext ==
   IF cursor = Goal THEN UNCHANGED <<vars, cursor>>

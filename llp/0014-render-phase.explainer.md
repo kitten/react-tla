@@ -102,13 +102,29 @@ acceptance flag stays set. The scripts are a finished chain, a yield that
 resumes the same walk, a yield that restarts on another class, an unwind
 before complete, and a sync chain that finishes while the yield flag is
 set. The gate also replays the host fixtures and checks those views with `HostRender`.
-Acceptance is `NeverAccepted`. The script that expands a host op into
-model steps is a projection. A complete with no open walk adds no step.
-After unwind, later symbols are outside the walk. A third yield on a
-chain of three nodes is outside the model. A third walk is outside the
-model, including an unwind that would open one. The unwind observation is
-the fallback commit, which is how this host shows that the walk
-unwound. The planted-build check uses this same trace module.
+The host checker consumes observed component entries, scheduler work and
+host publication. The supplied priority and scheduler budget constrain the
+projection. Fixture command names do not select walk actions. Each logged
+node selects one begin, and `HostRender` checks its position against the
+model's cursor. Whole-tree publication selects complete, and completion
+requires all three begins in that attempt.
+
+A slice logs one node without publication and leaves scheduler work.
+A flush that publishes after a pause resumes the old cursor, so after
+`3` it must log exactly `2,1`. A sync publication after a pause uses
+`restart` instead and must log a fresh `3,2,1`. The sync window is
+observed before draining deferred work. Its root element supersedes the
+transition's element, so the later drain can consume a scheduler task
+without beginning another chain. An empty drain with no publication and
+no pending work adds no walk action.
+
+The throw fixture logs two failed walks before publishing the boundary
+fallback. The retry is collapsed into one model unwind, which does not
+record a chain. No observation following the first unwind is checked.
+A word with that suffix, a third attempt, or a third requested pause is
+reported outside the named host bound. Its admitted prefix must pass
+before it can be classified outside. It is not counted as an accepted
+trace. The fallback recovery protocol is not part of this chain model.
 
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WellTyped
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
@@ -132,7 +148,9 @@ TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
   unwinds without entering complete, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3456@f732f2ad70f3`
   reaches the root without a completed tree. A new class throws out the
-  open walk.
+  open walk. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2573@f732f2ad70f3`
+  and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2729@f732f2ad70f3`
+  distinguish reusing the stack from preparing a fresh one.
 - B6, COMMENTED (the inputs) and DERIVED (the class is not recomputed).
   `Source packages/scheduler/src/forks/Scheduler.js:193@f732f2ad70f3`
   starts an expired task and skips an unexpired one while the host yields.
@@ -196,7 +214,7 @@ variables, using the generated walk's bounds and string classes
 
 ## Rulings
 
-No new ruling. No backwards failure is recorded for this leaf.
+R-041 records the restarted-continuation model error.
 
 ## Verification and completion
 
@@ -205,11 +223,10 @@ Run TLC on `RenderPhase.cfg`, `RenderPhaseContract.cfg`,
 `RenderPhaseContract.tla` with `RenderPhaseContract.alt.cfg` as well.
 Run `node tree/l0/render-phase/checks.mjs`. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. Every checked property has a mutant in
-`renderPhase.mutants.mjs`. The host sees a chain log in outer-to-inner
-order, a one-yield pause that leaves scheduler work, and an error
-boundary after unwind. A per-node complete is not a separate host event:
-complete means the paused walk has finished. That observation is the same
-on the pinned build and on React 19.3.1, in development and production,
-on both hosts, because it is the component log and the mock scheduler.
-Generated words use begin, complete, yield, unwind, and restart through
-length 4. After unwind, later symbols are outside this walk.
+`renderPhase.mutants.mjs`. The host checker runs on the pinned build and on
+React 19.3.1, in development and production, with mutation and
+persistence hosts. Generated words use begin, complete, yield, unwind,
+and restart through length 4. The planted continuation-restart build
+re-enters node `3` after a pause. The `yield, complete` witness rejects
+its extra begin in both pinned bundles, while accepting the pin's
+`3` then `2,1`.

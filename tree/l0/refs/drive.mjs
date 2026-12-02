@@ -15,20 +15,21 @@ export function makeRefsFixture({ react, scheduler, reconciler }, host, root, em
   let objectRef = react.createRef();
   let callbackRef = null;
   let current = null;
+  let currentHandle = null;
   let registered = 0;
   let ran = 0;
 
   const imperativeRef = (value) => {
     if (value == null) {
       ran += 1;
-      current = null;
+      currentHandle = null;
       return undefined;
     }
     registered += 1;
-    current = value;
+    currentHandle = value;
     return () => {
       ran += 1;
-      current = null;
+      currentHandle = null;
     };
   };
 
@@ -45,6 +46,7 @@ export function makeRefsFixture({ react, scheduler, reconciler }, host, root, em
   }
 
   const makeCallback = () => (instance) => {
+    if (currentHandle != null || current != null) throw new Error('Callback attached before previous cleanup');
     registered += 1;
     current = instance;
     return () => {
@@ -69,7 +71,7 @@ export function makeRefsFixture({ react, scheduler, reconciler }, host, root, em
 
   const heldNow = () => {
     if (!attached || kind === 'none') return 'clear';
-    if (kind === 'imperative') return current ?? 'clear';
+    if (kind === 'imperative') return currentHandle ?? 'clear';
     const value = kind === 'object' ? objectRef.current : current;
     return value ? 'instance' : 'clear';
   };
@@ -97,7 +99,6 @@ export function makeRefsFixture({ react, scheduler, reconciler }, host, root, em
         if (attached) throw new Error('Mount while the instance is attached');
         kind = step.kind;
         handle = 'h1';
-        current = null;
         if (kind === 'object') objectRef = react.createRef();
         if (kind === 'callback') callbackRef = makeCallback();
         show = true;
@@ -107,29 +108,32 @@ export function makeRefsFixture({ react, scheduler, reconciler }, host, root, em
         return;
       }
       if (step.op === 'unmount') {
-        if (!attached) throw new Error('Unmount while the instance is detached');
         show = false;
         render();
-        const still = kind === 'object' ? objectRef.current : current;
         attached = false;
-        if (still != null) throw new Error('Ref points at a detached instance');
+        if (objectRef.current != null || current != null || currentHandle != null) throw new Error('Ref points at a detached instance');
         kind = 'none';
         snapshot(step);
         return;
       }
       if (step.op === 'retarget') {
-        if (!attached || kind === 'imperative' || step.kind === 'imperative') {
-          throw new Error('Retarget does not apply to an imperative ref');
-        }
+        if (!attached || step.kind === 'imperative') throw new Error('Retarget requires an attached instance and a host mode');
+        const oldKind = kind;
+        const oldObjectRef = objectRef;
         kind = step.kind;
         if (kind === 'object') objectRef = react.createRef();
         if (kind === 'callback') callbackRef = makeCallback();
         render();
+        if ((oldKind === 'object' && oldObjectRef.current != null) ||
+            (oldKind === 'imperative' && currentHandle != null) ||
+            (oldKind === 'callback' && kind !== 'callback' && current != null)) {
+          throw new Error('Retarget left the previous ref set');
+        }
         snapshot(step);
         return;
       }
       if (step.op === 'replaceHandle') {
-        if (!attached || kind !== 'imperative') throw new Error('Replace a handle only while it is attached');
+        if (!attached) throw new Error('Handle update requires an attached instance');
         handle = step.handle;
         render();
         snapshot(step);

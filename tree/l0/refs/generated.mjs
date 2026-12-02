@@ -1,0 +1,52 @@
+export const refAlphabet = ['mount', 'update', 'unmount', 'handle'];
+export const refWordBound = 4;
+export const refRegistrationBound = 3;
+
+export function refWordCase(word) {
+  const mountKind = word.includes('handle') ? 'imperative' : 'object';
+  let kind = null;
+  let handle = 'h1';
+  let registered = 0;
+  const steps = [];
+  for (const symbol of word) {
+    switch (symbol) {
+      case 'mount':
+        if (kind !== null) return { status: 'invalid' };
+        kind = mountKind;
+        handle = 'h1';
+        if (kind === 'imperative') registered += 1;
+        steps.push({ op: 'mount', kind });
+        break;
+      case 'update':
+        if (kind === null) return { status: 'invalid' };
+        kind = 'callback';
+        registered += 1;
+        steps.push({ op: 'retarget', kind });
+        break;
+      case 'unmount':
+        kind = null;
+        steps.push({ op: 'unmount' });
+        break;
+      case 'handle':
+        if (kind === null) return { status: 'invalid' };
+        if (kind === 'imperative' && handle !== 'h2') registered += 1;
+        handle = 'h2';
+        steps.push({ op: 'replaceHandle', handle });
+        break;
+      default:
+        throw new Error(`Unknown refs word symbol: ${symbol}`);
+    }
+  }
+  if (registered > refRegistrationBound) return { status: 'outside', fixture: { steps } };
+  return { status: 'runnable', fixture: { steps } };
+}
+
+export function refObservations(steps, trace) {
+  const commits = trace.filter(({ event }) => event === 'host:ref-commit');
+  if (commits.length !== steps.length) throw new Error('The ref trace length differs from the input');
+  return commits.map(({ attached, kind, held, cleanup, registered, ran }, index) => ({
+    op: steps[index].op,
+    handle: steps[index].handle ?? 'h1',
+    attached, kind, held, cleanup, registered, ran,
+  }));
+}

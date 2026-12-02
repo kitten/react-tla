@@ -14,9 +14,9 @@ SingleLanes == {"sync", "gesture", "concurrent"}
 Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
 
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
-          continuedRoot, steps
+          continuedRoot, eventClaimed, gestureWalk, steps
 
-vars == <<microtasks, mint, schedule, order, callback, seen, continued, continuedRoot>>
+vars == <<microtasks, mint, schedule, order, callback, seen, continued, continuedRoot, eventClaimed, gestureWalk>>
 
 \* Renaming roots also renames the entries of order, preserving each
 \* root's sweep position and the order of numeric task allocation.
@@ -25,17 +25,20 @@ RootSymmetry == Permutations(Roots)
 Ensure(pending) == IF pending = 0 THEN 1 ELSE pending
 
 NextLane(current, lane) ==
-  IF current = "none" \/ current = lane THEN lane
+  IF lane = "gesture" THEN current
+  ELSE IF current = "none" \/ current = lane THEN lane
   ELSE IF (current \in {"sync", "concurrent", "both"}) /\ (lane \in {"sync", "concurrent"})
        THEN "both"
        ELSE lane
 
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
-   flushed |-> FALSE, rendered |-> FALSE]
+   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE]
 
 Init ==
   /\ microtasks = 0
+  /\ eventClaimed = FALSE
+  /\ gestureWalk = 0
   /\ mint = 1
   /\ schedule = [root \in Roots |-> EmptyRoot]
   /\ order \in {o \in [1..Cardinality(Roots) -> Roots] : {o[i] : i \in DOMAIN o} = Roots}
@@ -44,48 +47,54 @@ Init ==
   /\ continued = FALSE
   /\ continuedRoot = order[1]
 
-Update(root, lane) ==
+Update(root, lane, claimsTransition) ==
   /\ callback = "none"
   /\ lane \in SingleLanes
+  /\ eventClaimed' = (eventClaimed \/ claimsTransition)
   /\ microtasks' = Ensure(microtasks)
   /\ continued' = FALSE
   /\ schedule' = [schedule EXCEPT ![root].lane = NextLane(@, lane),
+                                 ![root].gesture = (@ \/ lane = "gesture"),
                                  ![root].scheduled = TRUE,
                                  ![root].flushed = FALSE,
                                  ![root].rendered = FALSE]
-  /\ UNCHANGED <<order, mint, callback, seen, continuedRoot>>
+  /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk>>
 
-\* All roots see the same pre-state when deciding whether to flush a gesture.
-OtherPureSync(root) ==
-  \E other \in Roots \ {root} : schedule[other].scheduled /\ schedule[other].lane = "sync"
+HasSync(r) == r.lane \in {"sync", "both"}
 
 Allocates(root) ==
   LET r == schedule[root]
-  IN r.scheduled /\ r.count = 0 /\ r.lane \in {"both", "concurrent", "gesture"}
+  IN r.scheduled /\ (r.gesture \/ r.lane \in {"both", "concurrent"}) /\
+     (r.count = 0 \/ r.lane = "sync")
 
-Settle(root, id) ==
+Settle(root, id, flushGesture) ==
   LET r == schedule[root]
+      lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
+      renderNow == r.gesture /\ flushGesture
+      gesture == r.gesture /\ ~renderNow
+      keep == lane # "none" \/ gesture
   IN IF ~r.scheduled THEN r
-     ELSE IF r.lane = "sync" THEN [EmptyRoot EXCEPT !.flushed = TRUE, !.rendered = r.rendered]
-     ELSE IF r.lane = "gesture" /\ r.count > 0 /\ OtherPureSync(root) THEN
-       [EmptyRoot EXCEPT !.lane = r.lane, !.flushed = TRUE, !.rendered = TRUE]
-     ELSE IF r.lane \in {"both", "concurrent", "gesture"} THEN
-       [r EXCEPT !.lane = IF @ = "both" THEN "concurrent" ELSE @,
-                 !.node = IF Allocates(root) THEN id ELSE @,
-                 !.count = IF Allocates(root) THEN 1 ELSE @,
-                 !.flushed = r.lane = "both"]
-     ELSE [r EXCEPT !.node = 0, !.count = 0, !.scheduled = FALSE]
+     ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
+           flushed |-> HasSync(r), rendered |-> (r.rendered \/ renderNow),
+           node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
+           count |-> IF keep THEN 1 ELSE 0]
 
 RunMicrotask ==
   /\ microtasks # 0
   /\ callback = "none"
   /\ LET fresh == {i \in DOMAIN order : Allocates(order[i])}
+         syncFollowup == \E root \in Roots : HasSync(schedule[root])
      IN /\ schedule' =
              [root \in Roots |->
                Settle(root, mint + Cardinality({i \in fresh :
-                 \E j \in DOMAIN order : order[j] = root /\ i < j}))]
+                 \E j \in DOMAIN order : order[j] = root /\ i < j}), ~eventClaimed \/ syncFollowup)]
         /\ mint' = mint + Cardinality(fresh)
+        /\ gestureWalk' =
+              IF \E root \in Roots : schedule[root].gesture
+              THEN IF ~eventClaimed THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
+              ELSE 0
   /\ microtasks' = 0
+  /\ eventClaimed' = FALSE
   /\ continued' = FALSE
   /\ UNCHANGED <<order, callback, seen, continuedRoot>>
 
@@ -96,37 +105,53 @@ BeginCallback(root) ==
   /\ callback' = root
   /\ seen' = schedule[root].node
   /\ continued' = FALSE
-  /\ UNCHANGED <<order, microtasks, mint, schedule, continuedRoot>>
+  /\ UNCHANGED <<order, microtasks, mint, schedule, continuedRoot, eventClaimed, gestureWalk>>
 
 FinishCallback(root, outcome) ==
   /\ callback = root
   /\ outcome = "same" => schedule[root].node = seen
   /\ callback' = "none"
-  /\ UNCHANGED <<order, seen>>
+  /\ UNCHANGED <<order, seen, gestureWalk>>
   /\ IF outcome = "same" THEN
        /\ continued' = TRUE /\ continuedRoot' = root
-       /\ UNCHANGED <<microtasks, mint, schedule>>
+       /\ UNCHANGED <<microtasks, mint, schedule, eventClaimed>>
      ELSE
        /\ continued' = FALSE /\ UNCHANGED continuedRoot
        /\ CASE outcome = "fresh" ->
-                 /\ mint' = mint + 1 /\ UNCHANGED microtasks
+                 /\ mint' = mint + 1 /\ UNCHANGED <<microtasks, eventClaimed>>
                  /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent",
                         ![root].node = mint, ![root].count = 1,
-                        ![root].scheduled = TRUE, ![root].flushed = FALSE]
+                        ![root].scheduled = TRUE, ![root].flushed = FALSE,
+                        ![root].gesture = FALSE, ![root].rendered = FALSE]
             [] outcome \in {"sync", "gesture"} ->
                  /\ microtasks' = Ensure(microtasks) /\ UNCHANGED mint
-                 /\ schedule' = [schedule EXCEPT ![root].lane = outcome,
+                 /\ eventClaimed' = (outcome = "gesture")
+                 /\ schedule' = [schedule EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
+                        ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
                         ![root].node = 0, ![root].count = 0,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE]
             [] OTHER ->
-                 /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks>>
+                 /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks, eventClaimed>>
                  /\ schedule' = [schedule EXCEPT ![root].lane = "none",
-                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE]
+                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
+
+YieldCallback(root, retainsTask) ==
+  /\ microtasks = 0
+  /\ callback = "none"
+  /\ schedule[root].node # 0
+  /\ seen' = schedule[root].node
+  /\ continued' = retainsTask
+  /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED schedule
+     ELSE /\ UNCHANGED continuedRoot
+          /\ schedule' = [schedule EXCEPT ![root].lane = "none",
+                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
+  /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk>>
 
 ContractNext ==
-  \/ \E root \in Roots, lane \in SingleLanes : Update(root, lane)
+  \/ \E root \in Roots, lane \in SingleLanes, claimsTransition \in BOOLEAN : Update(root, lane, claimsTransition)
   \/ RunMicrotask
   \/ \E root \in Roots : BeginCallback(root)
+  \/ \E root \in Roots, retainsTask \in BOOLEAN : YieldCallback(root, retainsTask)
   \/ \E root \in Roots, outcome \in Outcomes : FinishCallback(root, outcome)
 
 Behavior(step) == Init /\ [][step]_vars
@@ -142,5 +167,7 @@ Spec == CheckInit /\ [][CheckNext]_<<vars, steps>>
 RenderedGestureLeavesNoTask ==
   \A root \in Roots :
     schedule[root].rendered =>
-      schedule[root].node = 0 /\ schedule[root].count = 0 /\ ~schedule[root].scheduled
+      ~schedule[root].gesture /\
+      (schedule[root].lane = "none" =>
+        schedule[root].node = 0 /\ schedule[root].count = 0 /\ ~schedule[root].scheduled)
 ====

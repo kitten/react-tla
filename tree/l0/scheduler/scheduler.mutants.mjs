@@ -96,7 +96,7 @@ export default [
   },
   {
     name: 'let the clock pass MaxNow',
-    file: 'SchedulerContract.tla',
+    file: 'SchedulerContractChecked.tla',
     module: 'SchedulerContractAt1.tla',
     find: 'now < MaxNow',
     replace: 'now <= MaxNow',
@@ -105,7 +105,7 @@ export default [
 
   {
     name: 'standalone: let the clock pass MaxNow',
-    file: 'SchedulerContract.tla',
+    file: 'SchedulerContractChecked.tla',
     find: 'now < MaxNow',
     replace: 'now <= MaxNow',
     property: 'WithinClockBound',
@@ -117,5 +117,45 @@ export default [
     replace: 'return (left === "t1" ? 1 : 2) < (right === "t1" ? 1 : 2);',
     module: 'SchedulerContractRefinement.tla',
     property: 'Refines',
+  },
+  {
+    name: 'run the later-scheduled tied task in the generated model',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerGeneratedCases.tla',
+    find: 'task[a].order < task[b].order',
+    replace: 'task[a].order > task[b].order',
+    property: 'TieOrder',
+  },
+  {
+    name: 'let a host yield block the expired task in the generated model',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerGeneratedCases.tla',
+    find: '~(hostYield /\\ now < task[id].expiration)',
+    replace: '~hostYield',
+    property: 'ExpiryOverridesYield',
+  },
+  {
+    name: 'reverse tie order in the checked contract',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractChecked.tla',
+    find: 'task[a].order < task[b].order',
+    replace: 'task[a].order > task[b].order',
+    property: 'StartsInTieOrder',
+  },
+  {
+    name: 'make expired starts disabled at a host yield',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractChecked.tla',
+    find: '~(hostYield /\\ now < task[id].expiration)',
+    replace: '~hostYield',
+    property: 'ExpiredStartIsEnabled',
+  },
+  {
+    name: 'let an invalid scheduler word cancel without a handle',
+    file: 'SchedulerGenerated.tla',
+    module: 'GeneratedSchedulerInput.tla',
+    find: 'IF scheduled = 0 THEN FALSE',
+    replace: 'IF scheduled = 0 THEN UNCHANGED C!vars',
+    property: 'NoInvalidWordCompletes',
   },
 ];

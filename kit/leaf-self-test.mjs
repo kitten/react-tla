@@ -1,14 +1,18 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
 import { makeLeafMutants } from '../mutants/react/leaves.mjs';
+import { gradeEffectGenerator, gradeSchedulerGenerator } from './leaves.mjs';
 import { run } from './run.mjs';
+import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
+import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
 import { checkTrace, project } from '../tree/l0/lanes/checks.mjs';
-import { fixtures as scheduleFixtures } from '../tree/l0/root-schedule/drive.mjs';
+import { fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
 import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
 import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
-import { checkCommitTrace, commitPhases } from '../tree/l0/commit-phase/host-trace.mjs';
+import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
@@ -17,6 +21,10 @@ const lane = laneFixtures.find(({ id }) => id === 'wrap-ten-lane-counter');
 const schedule = scheduleFixtures.find(({ id }) => id === 'sync-leaves-no-task');
 const task = schedulerFixtures.find(({ id }) => id === 'expired-ignores-yield');
 
+function requireObservation(error, expected) {
+  if (!error.message.split('\n').includes(`Error: ${expected}`)) throw error;
+}
+
 for (const { mode, bundle } of planted.lanes) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   let rejected = false;
@@ -24,7 +32,7 @@ for (const { mode, bundle } of planted.lanes) {
     const broken = await run({ ...variant, leaf: 'lanes', fixture: lane, mutatedBundle: bundle });
     rejected = !(await checkTrace(project(broken.trace))).accepted;
   } catch (error) {
-    if (/Unknown /.test(String(error?.message))) throw error;
+    requireObservation(error, 'Transition counter did not reach the requested position');
     rejected = true;
   }
   if (!rejected) throw new Error(`Lane mutant was accepted in ${mode}`);
@@ -54,6 +62,7 @@ for (const { mode, bundle } of planted.scheduler) {
     rejected = saw !== task.expected.join();
   } catch (error) {
     rejected = true;
+    if (error.message !== `${task.id} yield-now: saw `) throw error;
     saw = error.message;
   }
   if (!rejected) throw new Error(`Scheduler mutant was accepted in ${mode}`);
@@ -68,16 +77,7 @@ for (const { mode, bundle } of planted.scheduler) {
 
 const renderYield = { id: 'yield', steps: [{ op: 'yield' }] };
 const commitSync = { id: 'sync', steps: [{ op: 'begin', lane: 'sync' }] };
-const sameDeps = {
-  id: 'same-deps-quiet',
-  steps: [
-    { op: 'arrange', k0: 'layout', k1: 'none', k2: 'none' },
-    { op: 'mount', d0: 1, e0: 4 },
-    { op: 'passive' },
-    { op: 'update', d0: 1, e0: 0, e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 },
-    { op: 'passive' },
-  ],
-};
+const sameDeps = effectFixtures.find(({ id }) => id === 'same-deps');
 const detach = refFixtures.find(({ id }) => id === 'unmount-detaches');
 
 for (const { mode, bundle } of planted['render-phase']) {
@@ -94,9 +94,9 @@ for (const { mode, bundle } of planted['render-phase']) {
 for (const { mode, bundle } of planted['commit-phase']) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const broken = await run({ ...variant, leaf: 'commit-phase', fixture: commitSync, mutatedBundle: bundle });
-  if ((await checkCommitTrace(commitPhases(broken.trace))).accepted) throw new Error(`Commit mutant was accepted in ${mode}`);
+  if ((await checkCommitScript(commitSync.steps, broken.trace)).accepted) throw new Error(`Commit mutant was accepted in ${mode}`);
   const control = await run({ ...variant, leaf: 'commit-phase', fixture: commitSync });
-  if (!(await checkCommitTrace(commitPhases(control.trace))).accepted) {
+  if (!(await checkCommitScript(commitSync.steps, control.trace)).accepted) {
     throw new Error(`Commit control failed in ${mode}`);
   }
   console.log(`PASS commit-phase ${mode}: layout effects did not run, and the pin still runs them first`);
@@ -108,7 +108,7 @@ for (const { mode, bundle } of planted.effects) {
   try {
     await run({ ...variant, leaf: 'effects', fixture: sameDeps, mutatedBundle: bundle });
   } catch (error) {
-    if (/Unknown /.test(String(error?.message))) throw error;
+    requireObservation(error, 'Effect list 1,4,0,0,0,0 did not match the fixture');
     rejected = true;
   }
   if (!rejected) throw new Error(`Effects mutant was accepted in ${mode}`);
@@ -122,10 +122,106 @@ for (const { mode, bundle } of planted.refs) {
   try {
     await run({ ...variant, leaf: 'refs', fixture: detach, mutatedBundle: bundle });
   } catch (error) {
-    if (/Unknown /.test(String(error?.message))) throw error;
+    requireObservation(error, 'Ref points at a detached instance');
     rejected = true;
   }
   if (!rejected) throw new Error(`Refs mutant was accepted in ${mode}`);
   await run({ ...variant, leaf: 'refs', fixture: detach });
   console.log(`PASS refs ${mode}: detach left the instance, and the pin still clears it`);
+}
+
+for (const { mode, bundle } of planted['render-restarts']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'render-phase' };
+  const fixture = { id: 'yield-leaves-work', steps: [{ op: 'yield' }, { op: 'complete' }] };
+  const assess = async (mutatedBundle) => {
+    const { trace } = await run({ ...variant, fixture, mutatedBundle });
+    return checkRenderTrace(renderViews(trace));
+  };
+  assert.equal((await assess()).accepted, true);
+  const mutant = await assess(bundle);
+  assert.equal(mutant.outside ?? false, false);
+  assert.equal(mutant.accepted, false);
+  console.log(`PASS render restart mutant ${mode}: continuation reentered the outer component`);
+}
+
+for (const { mode, bundle } of planted['lanes-drop-deferred']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'lanes' };
+  const fixture = laneFixtures.find(({ id }) => id === 'sync-ahead-of-older-transition');
+  const assess = async (mutatedBundle) => (await checkTrace(
+    project((await run({ ...variant, fixture, mutatedBundle })).trace),
+  )).accepted;
+  assert.equal(await assess(), true);
+  assert.equal(await assess(bundle), false);
+  console.log(`PASS lost deferred lane mutant ${mode}: a sync commit dropped pending work`);
+}
+
+for (const { mode, bundle } of planted['context-no-pop']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'context' };
+  const fixture = contextFixtures.find(({ id }) => id === 'restore-outer-provider');
+  await run({ ...variant, fixture });
+  await assert.rejects(run({ ...variant, fixture, mutatedBundle: bundle }), (error) => {
+    requireObservation(error, 'Context readings 0,0,2 did not match the fixture');
+    return true;
+  });
+  console.log(`PASS context pop mutant ${mode}: the sibling read the inner provider`);
+}
+
+for (const { mode, bundle } of planted['gesture-flush']) {
+  const hostMode = 'mutation';
+  const fixture = scheduleFixtures.find(({ id }) => id === 'gesture-same-event-discrete');
+  const control = await observeGesture(mode, hostMode, fixture);
+  assert.equal((await checkScheduleTrace(fixture, control)).accepted, true);
+  let broken;
+  const old = process.env.RTLA_MUTATED_BUNDLE;
+  try {
+    process.env.RTLA_MUTATED_BUNDLE = bundle;
+    broken = await observeGesture(mode, hostMode, fixture);
+  } finally {
+    if (old === undefined) delete process.env.RTLA_MUTATED_BUNDLE;
+    else process.env.RTLA_MUTATED_BUNDLE = old;
+  }
+  assert.equal((await checkScheduleTrace(fixture, broken)).accepted, false);
+  console.log(`PASS gesture flush mutant ${mode}: the follow-up walk failed to render the gesture`);
+}
+
+for (const { mode, bundle } of planted.scheduler) {
+  const variant = { source: 'main', mode, hostMode: 'mutation' };
+  const witness = ['schedule', 'advance', 'yield-now'];
+  const pin = fileURLToPath(new URL(
+    `../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
+    import.meta.url,
+  ));
+  assert.equal((await gradeSchedulerGenerator(variant, require(pin), [witness])).status, 'PASS');
+  delete require.cache[require.resolve(bundle)];
+  const broken = await gradeSchedulerGenerator(variant, require(bundle), [witness]);
+  assert.equal(broken.status, 'FAIL');
+  const [failure] = broken.counterexamples;
+  assert.deepEqual(failure.sequence, witness);
+  assert.deepEqual(failure.expected, [[], [], ['t2'], []]);
+  assert.deepEqual(failure.observed, [[], [], [], ['t2']]);
+  console.log(`PASS scheduler generator ${mode}: the expired callback ran only during the final flush`);
+}
+
+for (const { mode, bundle } of planted['commit-passive']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation', leaf: 'commit-phase' };
+  const fixture = { id: 'transition-then-passive', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'flush' }] };
+  const assess = async (mutatedBundle) => {
+    const { trace } = await run({ ...variant, fixture, mutatedBundle });
+    return checkCommitScript(fixture.steps, trace);
+  };
+  assert.equal((await assess()).accepted, true);
+  assert.equal((await assess(bundle)).accepted, false);
+  console.log(`PASS commit completion mutant ${mode}: the passive effect did not run`);
+}
+
+for (const mutant of ['effects', 'effects-no-rerun']) {
+  for (const { mode, bundle } of planted[mutant]) {
+    const variant = { source: 'main', mode, hostMode: 'mutation' };
+    const words = [['mount', 'update']];
+    assert.equal((await gradeEffectGenerator(variant, { words })).status, 'PASS');
+    const broken = await gradeEffectGenerator(variant, { words, mutatedBundle: bundle });
+    assert.equal(broken.status, 'FAIL');
+    assert.equal(broken.counterexamples[0].finding, 'Effect lists do not match the model for this input');
+    console.log(`PASS ${mutant} generator ${mode}: the update produced the wrong effect list`);
+  }
 }

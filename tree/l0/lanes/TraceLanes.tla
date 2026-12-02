@@ -10,19 +10,18 @@ Claimed(item) ==
   (item.lane = "d1" /\ claimed'.d1 = nextId) \/ (item.lane = "d2" /\ claimed'.d2 = nextId)
 
 Observe(item) ==
-  CASE item.op = "request-sync" -> requestSync /\ item.stillPending \subseteq pending'
+  CASE item.op = "request-sync" -> requestSync /\ item.stillPending = pending'
     [] item.op = "request-transition" ->
-         requestTransition /\ Claimed(item) /\ item.stillPending \subseteq pending'
-    [] item.op = "suspend" -> suspend(item.lane) /\ item.stillPending \subseteq pending'
-    [] item.op = "ping" -> ping(item.lane) /\ item.stillPending \subseteq pending'
-    [] item.op = "expire" -> expire(item.lane) /\ item.stillPending \subseteq pending'
+         requestTransition /\ Claimed(item) /\ item.stillPending = pending'
+    [] item.op = "suspend" -> suspend(item.lane) /\ item.stillPending = pending'
+    [] item.op = "ping" -> ping(item.lane) /\ item.stillPending = pending'
+    [] item.op = "expire" -> expire(item.lane) /\ item.stillPending = pending'
     [] item.op = "blocked" ->
          /\ nextRoot = "none"
-         /\ item.stillPending \subseteq pending
+         /\ item.stillPending = pending
          /\ UNCHANGED vars
     [] item.op = "choose" ->
-         \E extra \in SUBSET {"d1", "d2"} :
-           choose(extra) /\ root' = item.root /\ item.stillPending = pending'
+         choose(item.extra) /\ root' = item.root /\ item.stillPending = pending'
 
 TraceNext ==
   IF cursor = Goal THEN UNCHANGED <<vars, cursor>>
@@ -37,6 +36,8 @@ WellTyped ==
     /\ Steps[i].lane \in {"", "sync", "d1", "d2"}
     /\ Steps[i].root \in {"", "sync", "d1", "d2"}
     /\ Steps[i].stillPending \subseteq {"sync", "d1", "d2"}
+    /\ Steps[i].extra \subseteq {"d1", "d2"} \ {Steps[i].root}
+    /\ (Steps[i].op # "choose" => Steps[i].extra = {})
     /\ (Steps[i].op = "request-sync" => Steps[i].lane = "")
     /\ (Steps[i].op = "request-transition" => Steps[i].lane \in {"d1", "d2"})
     /\ (Steps[i].op \in {"suspend", "ping"} => Steps[i].lane \in {"d1", "d2"})

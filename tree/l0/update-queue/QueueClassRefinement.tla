@@ -1,13 +1,13 @@
 ---- MODULE QueueClassRefinement ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1380, ReactFiberLane.js:782.
-\* UpdateQueueContract is unchanged. This checks that its class parameter
-\* agrees with ClassInclusion.
+\* Checks that the contract's class parameter agrees with ClassInclusion.
 EXTENDS ClassInclusion
 CONSTANTS MaxCalls, MaxId, Classes
+ASSUME MaxCalls \in Nat /\ MaxCalls >= 1
 VARIABLES requests, acknowledged, value, calculations, expected, checking
 
 ApplyRequest(current, request) == Append(current, request.id)
-Queue == INSTANCE UpdateQueueContract WITH MaxCalls <- MaxCalls, InitialValue <- <<>>, Apply <- ApplyRequest
+Queue == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- ApplyRequest
 
 Project(items) ==
   [i \in DOMAIN items |-> [id |-> items[i].id, classes |-> items[i].classes]]
@@ -16,6 +16,7 @@ Init == Queue!Init /\ expected = {} /\ checking = FALSE
 
 Submit(class) ==
   /\ Len(requests) < MaxId
+  /\ Len(requests) + 1 \in 1..MaxCalls
   /\ Queue!Submit([id |-> Len(requests) + 1], class, calculations)
   /\ checking' = FALSE
   /\ UNCHANGED expected

@@ -17,6 +17,7 @@ export async function drive(exchange, fixture) {
 
 export function makeLaneFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;
+  let setOtherValue;
   let suspender = null;
   let resolveSuspender = () => {};
   const raise = () => {};
@@ -24,9 +25,11 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
   function LaneApp() {
     const [value, set] = react.useState(0);
     setValue = set;
+    const [otherValue, setOther] = react.useState(0);
+    setOtherValue = setOther;
     react.useLayoutEffect(() => { scheduler.log('lane'); });
     if (suspender) throw suspender;
-    return react.createElement('lane-value', { value: String(value) });
+    return react.createElement('lane-value', { value: String(value + otherValue) });
   }
 
   const render = () => reconciler.updateContainer(react.createElement(LaneApp), root, null, null);
@@ -59,9 +62,9 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
   const noteTransition = (lane) => {
     transitionCursor = (transitionPosition(lane) + 1) % TRANSITION_POSITIONS;
   };
-  const transition = () => {
+  const transition = (set = setValue) => {
     const before = root.pendingLanes;
-    react.startTransition(() => setValue((value) => value + 1));
+    react.startTransition(() => set((value) => value + 1));
     const lane = claimedLane(before);
     if (lane) noteTransition(lane & -lane);
     return lane;
@@ -96,15 +99,20 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
     }
   }
 
+  const beforeRender = () => ({
+    before: root.pendingLanes,
+    entanglements: [...root.entanglements],
+  });
+
   return {
-    async step({ op, position }) {
+    async step({ op, position, independent }) {
       switch (op) {
         case 'seek':
           emit('lane-seek', { position });
           seek(position);
           break;
         case 'transition': {
-          const lane = transition();
+          const lane = transition(independent ? setOtherValue : setValue);
           host.drainMicrotasks();
           emit('lane-claim', { lane, kind: 'transition', ...snapshot() });
           break;
@@ -138,19 +146,19 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
           emit('lane-clock', { advanced: EXPIRATION_MS, ...snapshot() });
           break;
         case 'render': {
-          const before = snapshot();
+          const before = beforeRender();
           scheduler.unstable_flushAllWithoutAsserting();
           host.drainMicrotasks();
-          emit('lane-render', { before: before.pending, ...snapshot() });
+          emit('lane-render', { ...before, ...snapshot() });
           break;
         }
         case 'render-one': {
-          const before = snapshot();
+          const before = beforeRender();
           scheduler.unstable_clearLog();
           host.drainMicrotasks();
           scheduler.unstable_flushNumberOfYields(1);
           host.drainMicrotasks();
-          emit('lane-render', { before: before.pending, ...snapshot() });
+          emit('lane-render', { ...before, ...snapshot() });
           break;
         }
         case 'drain':

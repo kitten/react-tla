@@ -27,6 +27,10 @@ installed value. Updating a provider pushes its new value. An early bailout
 of a provider still pushes the value it already has, so a nested provider
 that does not itself change still hides the outer value.
 
+After the inner provider completes, a following sibling consumer still
+inside the outer provider reads the outer value, not the inner value or
+the default.
+
 TLA tree/l0/context/Context.tla#readsNearest
 TLA tree/l0/context/ContextContract.tla#ReadsNearest
 TLA tree/l0/context/ContextRefinement.tla#RefinesContextContract
@@ -160,12 +164,21 @@ and 2. INV-TEAR for stores, INV-STARVE, and INV-ATOMIC's R-003 qualification
 are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
-`nested-providers`, `consumer-outside-provider`, `inner-only`,
-`two-contexts`, `unchanged-value`, and `same-provider-consumers`.
+`nested-providers`, `restore-outer-provider`, `consumer-outside-provider`,
+`inner-only`, `two-contexts`, `unchanged-value`, and `same-provider-consumers`.
 `inner-only` is a chain of an outer provider, an inner provider, and a
 consumer under the inner one. An outer value change does not change that
-consumer. An inner value change does. Decided Q34: the algorithm and
-fixture bound stays three fibers. A four-fiber React witness waits for L2.
+consumer. An inner value change does.
+`restore-outer-provider` places a childless inner provider first and its
+consumer sibling second, both under the outer provider. The providers
+swap values across two commits. After the inner provider pops, the
+sibling reads 1 and then 2, the outer value in both commits. A leaked
+inner value would give 2 and then 1, and resetting to the default would
+give 0 both times. The model checks the sibling's nearest-provider reads,
+while the host replay exercises the push and pop.
+Decided Q34: the algorithm and fixture bound stays three fibers. A React
+tree with both an inner consumer and a following sibling consumer waits
+for L2.
 
 ## Rulings
 
@@ -182,4 +195,4 @@ build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.
 `ImplementedNearest` and `OracleNearest` are the same rule. They stay
 separate so a mutant can change the implementation and leave the oracle.
-There is no separate generator: the seven fixtures are the host traces.
+There is no separate generator: the eight fixtures are the host traces.

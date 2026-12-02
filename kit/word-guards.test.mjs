@@ -9,6 +9,8 @@ test('an excluded root-schedule word must be disabled by the scheduling actions'
 
 test('an excluded ref word must be disabled by the ref actions', async () => {
   const verify = (words) => verifyDisabledWords('refs', 'Refs', 'GeneratedRefsInput', words);
-  await expect(verify([['unmount'], ['mount', 'mount'], ['mount', 'update', 'handle']])).resolves.toBeUndefined();
+  await expect(verify([['update'], ['mount', 'mount'], ['handle']])).resolves.toBeUndefined();
+  await expect(verify([['unmount']])).rejects.toThrow(/invalid-word check: invariant-violation/);
+  await expect(verify([['mount', 'update', 'handle']])).rejects.toThrow(/invalid-word check: invariant-violation/);
   await expect(verify([['mount', 'handle', 'handle']])).rejects.toThrow(/invalid-word check: invariant-violation/);
 });

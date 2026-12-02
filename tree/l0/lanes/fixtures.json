@@ -9,7 +9,7 @@
       {"op": "render"}
     ],
     "trace": [
-      {"op": "request-transition", "lane": "d1"},
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1"]},
       {"op": "choose", "root": "d1", "stillPending": []}
     ]
   },
@@ -21,13 +21,32 @@
       {"op": "seek", "position": 0},
       {"op": "transition"},
       {"op": "sync"},
+      {"op": "render-one"},
       {"op": "render"}
     ],
     "trace": [
-      {"op": "request-transition", "lane": "d1"},
-      {"op": "request-sync"},
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1"]},
+      {"op": "request-sync", "stillPending": ["sync", "d1"]},
       {"op": "choose", "root": "sync", "stillPending": ["d1"]},
       {"op": "choose", "root": "d1", "stillPending": []}
+    ]
+  },
+  {
+    "id": "independent-deferred-stays-pending",
+    "sourceTag": "DERIVED",
+    "position": 0,
+    "steps": [
+      {"op": "seek", "position": 0},
+      {"op": "transition"},
+      {"op": "transition", "independent": true},
+      {"op": "render-one"},
+      {"op": "render"}
+    ],
+    "trace": [
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1"]},
+      {"op": "request-transition", "lane": "d2", "stillPending": ["d1", "d2"]},
+      {"op": "choose", "root": "d1", "stillPending": ["d2"]},
+      {"op": "choose", "root": "d2", "stillPending": []}
     ]
   },
   {
@@ -41,9 +60,9 @@
       {"op": "render"}
     ],
     "trace": [
-      {"op": "request-transition", "lane": "d2"},
-      {"op": "request-transition", "lane": "d1"},
-      {"op": "choose", "root": "d1", "stillPending": []}
+      {"op": "request-transition", "lane": "d2", "stillPending": ["d2"]},
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1", "d2"]},
+      {"op": "choose", "root": "d1", "stillPending": [], "extra": ["d2"]}
     ]
   },
   {
@@ -57,10 +76,10 @@
       {"op": "render"}
     ],
     "trace": [
-      {"op": "request-transition", "lane": "d1"},
-      {"op": "suspend", "lane": "d1"},
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1"]},
+      {"op": "suspend", "lane": "d1", "stillPending": ["d1"]},
       {"op": "blocked", "stillPending": ["d1"]},
-      {"op": "ping", "lane": "d1"},
+      {"op": "ping", "lane": "d1", "stillPending": ["d1"]},
       {"op": "choose", "root": "d1", "stillPending": []}
     ]
   },
@@ -76,10 +95,10 @@
       {"op": "render"}
     ],
     "trace": [
-      {"op": "request-transition", "lane": "d1"},
-      {"op": "request-transition", "lane": "d2"},
-      {"op": "expire", "lane": "d1"},
-      {"op": "choose", "root": "d1", "stillPending": []}
+      {"op": "request-transition", "lane": "d1", "stillPending": ["d1"]},
+      {"op": "request-transition", "lane": "d2", "stillPending": ["d1", "d2"]},
+      {"op": "expire", "lane": "d1", "stillPending": ["d1", "d2"]},
+      {"op": "choose", "root": "d1", "stillPending": [], "extra": ["d2"]}
     ]
   }
 ]

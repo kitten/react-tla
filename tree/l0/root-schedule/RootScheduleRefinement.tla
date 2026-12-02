@@ -7,9 +7,9 @@ ASSUME Slot1 # Slot2
 
 Slot(root) == IF root = "r1" THEN Slot1 ELSE Slot2
 
-RootState(lane, node, count, scheduled, flushed, rendered) ==
+RootState(lane, node, count, scheduled, flushed, rendered, gesture) ==
   [lane |-> lane, node |-> node, count |-> count, scheduled |-> scheduled,
-   flushed |-> flushed, rendered |-> rendered]
+   flushed |-> flushed, rendered |-> rendered, gesture |-> gesture]
 
 C == INSTANCE RootScheduleContract WITH
   Roots <- {Slot1, Slot2},
@@ -17,8 +17,8 @@ C == INSTANCE RootScheduleContract WITH
   order <- <<Slot1, Slot2>>,
   schedule <- [root \in {Slot1, Slot2} |->
     IF root = Slot1
-    THEN RootState(lane1, node1, count1, scheduled1, flushed1, gestureRendered1)
-    ELSE RootState(lane2, node2, count2, scheduled2, flushed2, gestureRendered2)],
+    THEN RootState(lane1, node1, count1, scheduled1, flushed1, gestureRendered1, gesture1)
+    ELSE RootState(lane2, node2, count2, scheduled2, flushed2, gestureRendered2, gesture2)],
   callback <- IF callback = "none" THEN "none" ELSE Slot(callback),
   continuedRoot <- Slot(continuedRoot)
 

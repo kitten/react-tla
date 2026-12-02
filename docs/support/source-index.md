@@ -106,3 +106,8 @@
 - `Source packages/react-reconciler/src/ReactFiberBeginWork.js:3793@f732f2ad70f3` — [Push a provider value on bailout](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberBeginWork.js#L3793)
 - `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:412@f732f2ad70f3` — [Sync work does not schedule a scheduler task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberRootScheduler.js#L412)
 - `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3` — [Scheduler callback for a root](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberRootScheduler.js#L483)
+
+- `Source packages/scheduler/src/forks/SchedulerMock.js:220@f732f2ad70f3` — [Run the task callback](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/scheduler/src/forks/SchedulerMock.js#L220)
+- `Source packages/scheduler/src/forks/SchedulerMock.js:342@f732f2ad70f3` — [Schedule a mock task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/scheduler/src/forks/SchedulerMock.js#L342)
+- `Source packages/scheduler/src/forks/SchedulerMock.js:385@f732f2ad70f3` — [Assign the scheduling counter](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/scheduler/src/forks/SchedulerMock.js#L385)
+- `Source packages/scheduler/src/SchedulerMinHeap.js:91@f732f2ad70f3` — [Break equal sort-index ties by task id](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/scheduler/src/SchedulerMinHeap.js#L91)

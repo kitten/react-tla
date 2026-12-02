@@ -133,9 +133,9 @@ export async function gestureTrace(mode, hostMode, fixture) {
   const trace = [];
   const setters = {};
   let mark = 0;
-  const view = (op, root) => {
+  const view = (op, root, walks) => {
     const pending = scheduler.unstable_hasPendingWork();
-    const log = scheduler.unstable_clearLog();
+    const log = walks.flatMap((walk) => walk.log);
     const calls = host.calls.slice(mark);
     mark = host.calls.length;
     trace.push({
@@ -145,13 +145,18 @@ export async function gestureTrace(mode, hostMode, fixture) {
       pending: pending ? 1 : 0,
       log: log.join('|'),
       gesture: calls.includes('startGestureTransition') ? 1 : 0,
+      task1: roots.r1.callbackNode !== null,
+      task2: roots.r2.callbackNode !== null,
+      walks,
       seq: trace.length,
     });
   };
   function GestureScreen() {
     const [text, setOptimistic] = react.useOptimistic('mounted');
-    setters.r1 = setOptimistic;
-    scheduler.log(`r1:${text}`);
+    const [ordinary, setOrdinary] = react.useState('mounted');
+    setters.gesture = setOptimistic;
+    setters.r1 = setOrdinary;
+    scheduler.log(`r1:${text}:${ordinary}`);
     return react.createElement('schedule-value', { id: 'r1', text });
   }
   function OtherScreen() {
@@ -193,15 +198,28 @@ export async function gestureTrace(mode, hostMode, fixture) {
     const root = step.root ?? 'r1';
     if (step.op === 'update' && step.lane === 'gesture') {
       react.unstable_startGestureTransition({ name: 'timeline' }, () => {
-        setters.r1('gesture');
+        setters.gesture('gesture');
       });
     } else if (step.op === 'update' && step.lane === 'sync') {
       withPriority(constants.DiscreteEventPriority, () => setters[root]('discrete'));
+    } else if (step.op === 'update' && (step.lane === 'default' || step.lane === 'blocking')) {
+      const priority = step.lane === 'default' ? constants.DefaultEventPriority : constants.ContinuousEventPriority;
+      withPriority(priority, () => setters[root](step.lane));
     } else if (step.op === 'update') {
       react.startTransition(() => setters[root]('transition'));
     } else if (step.op === 'microtask') {
-      host.drainMicrotasks();
-      view(step.op, root);
+      const walks = [];
+      let walkMark = host.calls.length;
+      host.drainMicrotasks(() => {
+        walks.push({
+          gesture: host.calls.slice(walkMark).includes('startGestureTransition'),
+          log: scheduler.unstable_clearLog(),
+          r1: { lanes: roots.r1.pendingLanes, task: roots.r1.callbackNode !== null },
+          r2: { lanes: roots.r2.pendingLanes, task: roots.r2.callbackNode !== null },
+        });
+        walkMark = host.calls.length;
+      });
+      view(step.op, root, walks);
     } else {
       throw new Error(`Unknown gesture fixture step: ${step.op}`);
     }

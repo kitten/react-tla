@@ -65,5 +65,65 @@
       {"op": "microtask"}
     ],
     "expect": {"pending": true, "rendered": true, "gesture": true}
+  },
+  {
+    "id": "gesture-same-event-discrete",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "update","root": "r2","lane": "sync"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "gesture-discrete-and-transition",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "microtask"},
+      {"op": "update","root": "r2","lane": "sync"},
+      {"op": "update","root": "r2","lane": "concurrent"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "gesture-default-walk",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "microtask"},
+      {"op": "update","root": "r2","lane": "default"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "gesture-continuous-walk",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "microtask"},
+      {"op": "update","root": "r2","lane": "blocking"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "gesture-same-root-discrete",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "microtask"},
+      {"op": "update","root": "r1","lane": "sync"},
+      {"op": "microtask"}
+    ]
+  },
+  {
+    "id": "gesture-transition-claim",
+    "gesture": true,
+    "steps": [
+      {"op": "update","root": "r1","lane": "gesture"},
+      {"op": "microtask"},
+      {"op": "update","root": "r2","lane": "concurrent"},
+      {"op": "microtask"}
+    ]
   }
 ]

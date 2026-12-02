@@ -7,7 +7,7 @@ const root = new URL('../', import.meta.url);
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
 const rulingId = /^R-\d+$/;
 const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
-const fixtureVariant = /(?:^|\/)(main|release)\/(development|production)\/(mutation|persistence)$/;
+const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
 export async function evaluateGate(checks, options) {
   const [allowed, rulings, decisions] = await Promise.all([
@@ -37,10 +37,15 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
   const used = new Set();
   const active = variants && new Set(variants.map(variantKey));
   if (!Array.isArray(allowed)) throw new Error('Expected an allow-list array');
+  const malformed = [];
   for (const { id, reason, citation, scope } of allowed) {
     if (typeof id !== 'string' || !id.trim() || exceptions.has(id) ||
         typeof reason !== 'string' || !reason.trim() || !citations.has(citation)) {
       throw new Error(`Invalid allow-list entry for ${id}`);
+    }
+    if (!rulingId.test(id) && !fixtureId.test(id)) {
+      if (complete) malformed.push(`malformed-allow-list/${id}`);
+      continue;
     }
     const scopes = new Map();
     if (rulingId.test(id)) {
@@ -61,7 +66,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     exceptions.set(id, { citation, scopes });
   }
 
-  const unexpected = [];
+  const unexpected = [...malformed];
   const unused = [];
   for (const check of checks) {
     const { id, status, ruling, counterexamples } = check;
@@ -101,7 +106,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
           }
         }
       } else if ((checks.some((check) => check.id === id) ||
-          (complete && active.has(id.match(fixtureVariant)?.[0]?.replace(/^\//, '')))) && !used.has(id)) {
+          (complete && active.has(id.match(fixtureId)?.[1]))) && !used.has(id)) {
         unused.push(id);
       }
     }

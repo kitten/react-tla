@@ -12,11 +12,14 @@ const hostConfig = [
   '',
 ].join('\n');
 
-function observation(steps) {
+export const commitOutsideBound = Object.freeze({ constant: 'MaxCommits', value: 2 });
+
+function observation(steps, endAt) {
   const body = steps.map((step) => JSON.stringify(step)).join(', ');
   return [
     '---- MODULE CommitObservation ----',
     `Steps == <<${body}>>`,
+    `EndAt == ${JSON.stringify(endAt)}`,
     '====',
     '',
   ].join('\n');
@@ -30,27 +33,84 @@ export function commitPhases(trace) {
 
 const cache = new Map();
 
-export async function checkCommitTrace(phases) {
-  const key = phases.join(',');
+export async function checkCommitTrace(phases, { endAt = 'passive' } = {}) {
+  if (!['mutation', 'reset', 'layout', 'passive'].includes(endAt)) {
+    throw new Error(`Unknown commit observation endpoint: ${endAt}`);
+  }
+  const key = JSON.stringify([endAt, phases]);
   if (cache.has(key)) return cache.get(key);
-  const result = await checkCommitPhases(phases);
+  const result = await checkCommitPhases(phases, endAt);
   cache.set(key, result);
   return result;
 }
 
-async function checkCommitPhases(phases) {
-  if (!phases.length) return { accepted: true };
+async function checkCommitPhases(phases, endAt) {
   const prepares = phases.filter((phase) => phase === 'prepare').length;
-  if (prepares > 2) return { accepted: false, outside: true };
+  if (prepares > commitOutsideBound.value) {
+    return { accepted: false, outside: true, outsideBound: commitOutsideBound };
+  }
   const result = await check({
     source: hostCommit,
     config: hostConfig,
     workers: 1,
-    loadModule: (name) => ({ CommitPhase: commitModel, CommitObservation: observation(phases) })[name],
+    loadModule: (name) => ({ CommitPhase: commitModel, CommitObservation: observation(phases, endAt) })[name],
   });
   const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-  if (!accepted && result.status !== 'success') {
+  if (!accepted && result.status !== 'success' && result.violation?.name !== 'WellTyped') {
     throw new Error(`Commit trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
   }
   return { accepted };
+}
+
+const throughLayout = ['prepare', 'snapshot', 'mutation', 'reset', 'layout'];
+const complete = [...throughLayout, 'passive'];
+
+function expectedSteps(steps) {
+  let pending = false;
+  let owed = false;
+  return steps.map(({ op, lane }) => {
+    const phases = [];
+    if (op === 'begin' && lane === 'concurrent') pending = true;
+    else if (op === 'begin' || op === 'again' || op === 'discrete') {
+      if (owed) phases.push('passive');
+      phases.push(...complete);
+      owed = false;
+    } else if (op === 'pause' && pending && !owed) {
+      phases.push(...throughLayout);
+      pending = false;
+      owed = true;
+    } else if (op !== 'flush' && op !== 'layout') {
+      throw new Error(`Unsupported commit script step: ${op}`);
+    }
+    // The fixture leaves the scheduler's mount yield in place for `layout`.
+    if (op === 'again' || op === 'flush') {
+      if (owed) phases.push('passive');
+      if (pending) phases.push(...complete);
+      pending = owed = false;
+    }
+    return phases;
+  });
+}
+
+export async function checkCommitScript(steps, trace) {
+  if (!steps.length) return { accepted: false };
+  const expected = expectedSteps(steps);
+  const script = expected.flat();
+  let index = 0;
+  let phases = [];
+  const ready = trace.findLastIndex((event) => event.event === 'host:commit-phase' && event.phase === 'ready');
+  if (ready < 0) return { accepted: false };
+  for (const event of trace.slice(ready + 1)) {
+    if (event.event === 'host:commit-phase') phases.push(event.phase);
+    if (event.event === 'host:commit-view') {
+      const observed = expected[index];
+      if (!observed || event.op !== steps[index].op || observed.length !== phases.length ||
+          !observed.every((phase, i) => phase === phases[i])) return { accepted: false };
+      index += 1;
+      phases = [];
+    }
+  }
+  if (index !== steps.length || phases.length) return { accepted: false };
+  if (!script.length) return { accepted: false, stutter: true };
+  return checkCommitTrace(script, { endAt: script.at(-1) });
 }

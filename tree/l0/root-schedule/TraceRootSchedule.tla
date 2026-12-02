@@ -19,7 +19,7 @@ Steps == <<
   S("expect", "r1", "none", "same", "concurrent"),
   S("reset", "r1", "none", "same", "concurrent"),
   S("update", "r1", "sync", "same", "both"),
-  S("update", "r2", "gesture", "same", "both"),
+  S("update", "r2", "concurrent", "same", "both"),
   S("microtask", "r1", "none", "same", "both"),
   S("expect", "r1", "none", "same", "both"),
   S("reset", "r1", "none", "same", "both"),
@@ -45,7 +45,12 @@ Steps == <<
   S("update", "r1", "sync", "same", "paired"),
   S("update", "r1", "concurrent", "same", "paired"),
   S("microtask", "r1", "none", "same", "paired"),
-  S("expect", "r1", "none", "same", "paired")
+  S("expect", "r1", "none", "same", "paired"),
+  S("reset", "r1", "none", "same", "gesture-followup"),
+  S("update", "r1", "gesture", "same", "gesture-followup"),
+  S("update", "r2", "sync", "same", "gesture-followup"),
+  S("microtask", "r2", "none", "same", "gesture-followup"),
+  S("expect", "r1", "none", "same", "gesture-followup")
 >>
 
 StepCount == Len(Steps)
@@ -62,28 +67,29 @@ Expect(kind) ==
               lane1 = "concurrent" /\ count2 = 0
          [] kind = "both" ->
               microtasks = 0 /\ flushed1 /\ ~scheduled1 /\ count1 = 0 /\ node1 = 0 /\
-              ~flushed2 /\ scheduled2 /\ lane2 = "gesture" /\ count2 = 1 /\ node2 # 0
+              ~flushed2 /\ scheduled2 /\ lane2 = "concurrent" /\ count2 = 1 /\ node2 # 0
          [] kind = "continued" ->
               continued /\ continuedRoot = "r1" /\ node1 = seen /\ seen # 0 /\ callback = "none"
          [] kind = "rescheduled" ->
               ~continued /\ node1 # seen /\ count1 = 1 /\ callback = "none"
          [] kind = "gesture-task" ->
-              microtasks = 0 /\ scheduled1 /\ ~flushed1 /\ lane1 = "gesture" /\
+              microtasks = 0 /\ scheduled1 /\ ~flushed1 /\ lane1 = "none" /\ gesture1 /\
               count1 = 1 /\ node1 # 0 /\ ~gestureRendered1 /\ ~scheduled2
          [] kind = "gesture-discrete" ->
-              microtasks = 0 /\ gestureRendered1 /\ ~scheduled1 /\ flushed1 /\
-              node1 = 0 /\ count1 = 0 /\ lane1 = "gesture" /\
+              microtasks = 0 /\ gestureRendered1 /\ ~scheduled1 /\ gestureWalk = 1 /\
+              node1 = 0 /\ count1 = 0 /\ ~gesture1 /\
               flushed2 /\ ~scheduled2 /\ lane2 = "none" /\ node2 = 0 /\ count2 = 0
+         [] kind = "gesture-followup" ->
+              gestureWalk = 2 /\ gestureRendered1 /\ ~scheduled1 /\ flushed2
          [] kind = "paired" ->
               microtasks = 0 /\ flushed1 /\ scheduled1 /\ lane1 = "concurrent" /\
               count1 = 1 /\ node1 # 0 /\ ~flushed2 /\ ~scheduled2
          [] OTHER -> FALSE
-  /\ UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
-                scheduled1, scheduled2, flushed1, flushed2, gestureRendered1, gestureRendered2,
-                callback, seen, continued, continuedRoot>>
+  /\ UNCHANGED vars
 
 Reset ==
   /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
+  /\ eventClaimed' = FALSE /\ gestureWalk' = 0 /\ gesture1' = FALSE /\ gesture2' = FALSE
   /\ lane1' = "none" /\ lane2' = "none"
   /\ node1' = 0 /\ node2' = 0
   /\ count1' = 0 /\ count2' = 0
@@ -95,7 +101,7 @@ Reset ==
   /\ ok' = TRUE
 
 Apply(step) ==
-  CASE step.op = "update" -> update(step.root, step.lane) /\ ok' = ok
+  CASE step.op = "update" -> update(step.root, step.lane, step.lane \in {"gesture", "concurrent"}) /\ ok' = ok
     [] step.op = "microtask" -> runMicrotask /\ ok' = ok
     [] step.op = "begin" -> beginCallback(step.root) /\ ok' = ok
     [] step.op = "finish" -> finishCallback(step.root, step.outcome) /\ ok' = ok
@@ -104,9 +110,7 @@ Apply(step) ==
 
 TraceNext ==
   IF cursor = StepCount
-  THEN UNCHANGED <<steps, microtasks, mint, lane1, lane2, node1, node2, count1, count2,
-                  scheduled1, scheduled2, flushed1, flushed2, gestureRendered1, gestureRendered2,
-                  callback, seen, continued, continuedRoot, cursor, ok>>
+  THEN UNCHANGED <<vars, cursor, ok>>
   ELSE /\ Apply(Steps[cursor + 1])
        /\ cursor' = cursor + 1
 

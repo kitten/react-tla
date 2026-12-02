@@ -3,9 +3,8 @@
 \* Equal expirations break by scheduling order. A callback may schedule another task.
 EXTENDS Integers, FiniteSets, TLC
 
-CONSTANTS MaxNow, MaxDelay, Ids
-ASSUME /\ MaxNow \in Nat /\ MaxNow >= 1
-       /\ MaxDelay \in Nat
+CONSTANTS MaxDelay, Ids
+ASSUME /\ MaxDelay \in Nat
        /\ IsFiniteSet(Ids) /\ Ids # {}
 
 \* The standalone model has no distinguished id, and queue order depends
@@ -70,7 +69,6 @@ Cancel(id) ==
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
 Tick ==
-  /\ now < MaxNow
   /\ \A other \in Ids : task[other].place # "running"
   /\ now' = now + 1
   /\ task' = [id \in Ids |->
@@ -120,19 +118,29 @@ Finish ==
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
-Next ==
+OtherSteps ==
   \/ \E id \in Ids, priority \in Priorities, delay \in Delays : Schedule(id, priority, delay)
   \/ \E id \in Ids : Cancel(id)
-  \/ Tick
   \/ \E flag \in BOOLEAN : SetHostYield(flag)
   \/ Start
   \/ YieldToHost
   \/ Continue
   \/ Finish
 
+Next == OtherSteps \/ Tick
+
 Behavior(step) == Init /\ [][step]_vars
 
 Spec == Init /\ [][Next]_vars
-(* @ref LLP 0012#b1 *)
-WithinClockBound == now <= MaxNow
+TieOrderedStarts ==
+  \A id \in Ids :
+    (task[id].place = "ready" /\ task'[id].place = "running") =>
+      \A other \in Ids :
+        (Live(other) /\ task[other].expiration = task[id].expiration) =>
+          task[id].order <= task[other].order
+
+ExpiredMayStart ==
+  (hostYield /\ (\A id \in Ids : task[id].place # "running") /\
+    (\E id \in Ids : Live(id) /\ task[id].expiration <= now)) =>
+      ENABLED Start
 ====

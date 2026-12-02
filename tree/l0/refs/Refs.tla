@@ -49,7 +49,7 @@ unmount ==
   /\ ran' = IF cleanup THEN ran + 1 ELSE ran
   /\ UNCHANGED <<registered>>
 retarget(next_1) ==
-  /\ (attached /\ (~(kind = "imperative"))) /\ (~(next_1 = "imperative"))
+  /\ attached /\ (~(next_1 = "imperative"))
   /\ ~((next_1 = kind) /\ (kind # "callback"))
   /\ ~((next_1 = "callback") /\ (registered >= Limit))
   /\ IF next_1 = "callback"

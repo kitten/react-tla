@@ -43,7 +43,6 @@ Detach ==
 
 Retarget(next) ==
   /\ attached
-  /\ mode \in HostModes
   /\ next \in HostModes
   /\ next # mode \/ mode = "callback"
   /\ mode' = next
