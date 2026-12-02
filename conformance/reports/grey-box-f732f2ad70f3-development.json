@@ -571,7 +571,12 @@
       "invalid": 0,
       "outside": 114,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 0,
+      "outsideBound": {
+        "constant": "DeferredClassCount",
+        "value": 2
+      }
     },
     {
       "id": "scheduler/higher-priority-first/main/development/mutation",
@@ -782,7 +787,8 @@
       "invalid": 264,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 264
     },
     {
       "id": "context/happy-path/main/development/mutation",
@@ -1089,7 +1095,8 @@
       "invalid": 322,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 322
     },
     {
       "id": "update-queue/generated/main/development/mutation",
@@ -1668,7 +1675,12 @@
       "invalid": 0,
       "outside": 114,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 0,
+      "outsideBound": {
+        "constant": "DeferredClassCount",
+        "value": 2
+      }
     },
     {
       "id": "scheduler/higher-priority-first/main/development/persistence",
@@ -1879,7 +1891,8 @@
       "invalid": 264,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 264
     },
     {
       "id": "context/happy-path/main/development/persistence",
@@ -2186,7 +2199,8 @@
       "invalid": 322,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 322
     },
     {
       "id": "update-queue/generated/main/development/persistence",

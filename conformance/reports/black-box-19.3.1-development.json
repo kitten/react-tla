@@ -559,6 +559,7 @@
       "mode": "development",
       "hostMode": "mutation",
       "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
@@ -569,6 +570,7 @@
       "mode": "development",
       "hostMode": "mutation",
       "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
@@ -585,7 +587,8 @@
       "invalid": 264,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 264
     },
     {
       "id": "context/happy-path/release/development/mutation",
@@ -892,7 +895,8 @@
       "invalid": 322,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 322
     },
     {
       "id": "update-queue/generated/release/development/mutation",
@@ -1463,6 +1467,7 @@
       "mode": "development",
       "hostMode": "persistence",
       "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
@@ -1473,6 +1478,7 @@
       "mode": "development",
       "hostMode": "persistence",
       "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
@@ -1489,7 +1495,8 @@
       "invalid": 264,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 264
     },
     {
       "id": "context/happy-path/release/development/persistence",
@@ -1796,7 +1803,8 @@
       "invalid": 322,
       "outside": 0,
       "mismatches": 0,
-      "counterexamples": []
+      "counterexamples": [],
+      "invalidChecked": 322
     },
     {
       "id": "update-queue/generated/release/development/persistence",
