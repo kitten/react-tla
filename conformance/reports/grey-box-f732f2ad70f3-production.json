@@ -1613,6 +1613,207 @@
       ]
     },
     {
+      "id": "root-schedule/gesture-suspends-transition-task/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-rerenders-after-same-root-update/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:mounted:discrete",
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-after-sync-drain/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/main/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -3740,6 +3941,207 @@
             "r1": {
               "lanes": 64,
               "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-suspends-transition-task/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-rerenders-after-same-root-update/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:mounted"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": true,
+            "log": [
+              "r1:mounted:discrete",
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "root-schedule/gesture-after-sync-drain/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": true
             },
             "r2": {
               "lanes": 0,
