@@ -567,9 +567,9 @@
       "status": "PASS",
       "bound": 4,
       "words": 781,
-      "ran": 313,
-      "invalid": 81,
-      "outside": 387,
+      "ran": 667,
+      "invalid": 0,
+      "outside": 114,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -742,6 +742,33 @@
       "status": "PASS"
     },
     {
+      "id": "root-schedule/sync-and-transition-one-root/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-schedules-task/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-other-root-renders/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "root-schedule/generated/main/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -750,9 +777,9 @@
       "hostMode": "mutation",
       "status": "PASS",
       "bound": 4,
-      "words": 121,
-      "ran": 15,
-      "invalid": 106,
+      "words": 341,
+      "ran": 77,
+      "invalid": 264,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": []
@@ -1637,9 +1664,9 @@
       "status": "PASS",
       "bound": 4,
       "words": 781,
-      "ran": 313,
-      "invalid": 81,
-      "outside": 387,
+      "ran": 667,
+      "invalid": 0,
+      "outside": 114,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1812,6 +1839,33 @@
       "status": "PASS"
     },
     {
+      "id": "root-schedule/sync-and-transition-one-root/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-schedules-task/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-other-root-renders/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "root-schedule/generated/main/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1820,9 +1874,9 @@
       "hostMode": "persistence",
       "status": "PASS",
       "bound": 4,
-      "words": 121,
-      "ran": 15,
-      "invalid": 106,
+      "words": 341,
+      "ran": 77,
+      "invalid": 264,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": []

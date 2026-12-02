@@ -543,6 +543,35 @@
       "status": "PASS"
     },
     {
+      "id": "root-schedule/sync-and-transition-one-root/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-schedules-task/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-other-root-renders/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/generated/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -551,9 +580,9 @@
       "hostMode": "mutation",
       "status": "PASS",
       "bound": 4,
-      "words": 121,
-      "ran": 15,
-      "invalid": 106,
+      "words": 341,
+      "ran": 77,
+      "invalid": 264,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": []
@@ -1418,6 +1447,35 @@
       "status": "PASS"
     },
     {
+      "id": "root-schedule/sync-and-transition-one-root/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "root-schedule/gesture-schedules-task/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/gesture-other-root-renders/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/generated/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1426,9 +1484,9 @@
       "hostMode": "persistence",
       "status": "PASS",
       "bound": 4,
-      "words": 121,
-      "ran": 15,
-      "invalid": 106,
+      "words": 341,
+      "ran": 77,
+      "invalid": 264,
       "outside": 0,
       "mismatches": 0,
       "counterexamples": []
