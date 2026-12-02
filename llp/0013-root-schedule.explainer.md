@@ -149,6 +149,9 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
   `processRootScheduleInMicrotask`. The original two-drain observation is
   in `tree/l0/root-schedule/gesture-replay.mjs`. The expanded stepped
   observations are in `tree/l0/root-schedule/drive.mjs`.
+- B7, DERIVED for the public contract invariant
+  `RenderedGestureLeavesNoTask`. It checks the resulting task state,
+  not the source comment about the claimed-walk cutoff.
 
 ## Boundary contract
 
