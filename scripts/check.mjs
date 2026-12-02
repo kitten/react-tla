@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { checkModule } from './checker.mjs';
+import { checkModuleAsync } from './checker.mjs';
 import { annotation, configuredSpecs, filesUnder, read, tlaPackage } from './specs.mjs';
 
 const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
@@ -26,6 +26,20 @@ function compileModel(sourcePath, output, cfg, verify = false) {
   writeFileSync(cfg, config);
 }
 
+async function pool(items, width, task) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      results[index] = await task(items[index]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(width, items.length) }, () => worker()));
+  return results;
+}
+
 try {
   const baseline = join(scratch, 'baseline');
   cpSync(tree, baseline, { recursive: true });
@@ -33,24 +47,30 @@ try {
   for (const file of filesUnder(tree).filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
   }
-  for (const { tla, cfg, source, name } of specs) {
-    const module = inCopy(tla, baseline);
-    const config = inCopy(cfg, baseline);
-    if (source !== tla) compileModel(inCopy(source, baseline), module, config, true);
-    const result = checkModule(basename(module), basename(config), dirname(module));
+  const prepared = specs.map((spec) => {
+    const module = inCopy(spec.tla, baseline);
+    const config = inCopy(spec.cfg, baseline);
+    if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
+    return { ...spec, module, config };
+  });
+  const modelResults = await pool(prepared, 4, ({ module, config }) =>
+    checkModuleAsync(basename(module), basename(config), dirname(module), 4));
+  prepared.forEach(({ name }, index) => {
+    const result = modelResults[index];
     if (result.status !== 0 || !result.output.includes('No error has been found')) {
       throw new Error(`${name}\n${result.output}`);
     }
     console.log(`PASS ${name}`);
-  }
+  });
 
   const covered = new Map(specs.map(({ tla }) => [tla, new Set()]));
-  let count = 0;
+  const mutants = [];
   for (const list of filesUnder(tree).filter((file) => file.endsWith('.mutants.mjs'))) {
-    const { default: mutants } = await import(pathToFileURL(list).href);
-    for (const { name, file, module, find, replace, property } of mutants) {
+    const { default: entries } = await import(pathToFileURL(list).href);
+    for (const { name, file, module, find, replace, property } of entries) {
       const folder = dirname(list);
-      const target = resolve(folder, file ?? basename(list).replace(/\.mutants\.mjs$/, '.ts'));
+      if (!file) throw new Error(`${relative(tree, list)}: mutant "${name}" names no file`);
+      const target = resolve(folder, file);
       const targetSpec = specs.find(({ source }) => source === target);
       const checked = module ? configured.get(resolve(folder, module)) : targetSpec;
       const section = checked?.properties.get(property);
@@ -59,7 +79,7 @@ try {
         throw new Error(`${name}: mutant target must be within tree/`);
       }
 
-      const copy = join(scratch, `mutant-${count++}`);
+      const copy = join(scratch, `mutant-${mutants.length}`);
       cpSync(baseline, copy, { recursive: true });
       const changed = inCopy(target, copy);
       const original = read(changed);
@@ -75,17 +95,23 @@ try {
       const moduleFile = inCopy(checked.tla, copy);
       const config = join(dirname(moduleFile), 'Mutant.cfg');
       writeFileSync(config, [...checked.rest, `${section} ${property}`, ''].join('\n'));
-      const result = checkModule(basename(moduleFile), basename(config), dirname(moduleFile));
-      const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
-      const unnamedViolation = section === 'PROPERTY' &&
-        /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
-      if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
-        throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
-      }
-      covered.get(checked.tla).add(property);
-      console.log(`PASS ${name} caught by ${property}`);
+      mutants.push({ name, property, section, checked, moduleFile, config });
     }
   }
+  const mutantResults = await pool(mutants, 4, ({ moduleFile, config }) =>
+    checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), 4));
+  mutants.forEach(({ name, property, section, checked }, index) => {
+    const result = mutantResults[index];
+    const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
+    const unnamedViolation = section === 'PROPERTY' &&
+      /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
+    if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
+      throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
+    }
+    covered.get(checked.tla).add(property);
+    console.log(`PASS ${name} caught by ${property}`);
+  });
+  const count = mutants.length;
 
   for (const { tla, source, name, properties } of specs) {
     for (const property of properties.keys()) {
