@@ -13,9 +13,9 @@ const require = createRequire(fileURLToPath(new URL('../harness/package.json', i
 const laneAlphabet = ['mark', 'ping', 'suspend', 'expire', 'select'];
 const schedulerAlphabet = ['schedule', 'advance', 'yield', 'cancel'];
 const scheduleAlphabet = ['schedule', 'flush', 'continue'];
-export const laneBound = 2;
-export const schedulerBound = 2;
-export const scheduleBound = 2;
+export const laneBound = 4;
+export const schedulerBound = 4;
+export const scheduleBound = 4;
 
 function pinnedScheduler(mode) {
   const file = fileURLToPath(new URL(

@@ -152,4 +152,4 @@ bit, on the pinned build and on React 19.3.1, in development and
 production, on both hosts. A gesture lane is not one of those fixtures.
 React 19.3.1 exports no gesture entry, so that path stays the grey-box
 probe in R-031. Generated words use schedule, flush, and continue,
-through length 2, and the published build must match the pin.
+through length 4, and the published build must match the pin.
