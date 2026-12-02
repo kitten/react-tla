@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest';
 import { evaluateGate } from './allowed.mjs';
 
+test('a run that did not include a check does not call its allow-list entry unused', async () => {
+  const variant = { source: 'main', mode: 'development', hostMode: 'mutation' };
+  const { unexpected } = await evaluateGate([], { variants: [variant] });
+  expect(unexpected).toEqual([]);
+});
+
 test('the known adjustment finding is the only allowed failure', async () => {
   const id = 'update-queue/retain-render-adjustments/main/production/mutation';
   const { unexpected } = await evaluateGate([

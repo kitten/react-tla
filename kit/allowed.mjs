@@ -86,16 +86,16 @@ export function evaluateAllowList(checks, allowed, citations, { variants } = {})
       if (scopes.size) {
         for (const [variant, witnesses] of scopes) {
           if (!active.has(variant)) continue;
+          const generated = checks.some((check) => check.id?.startsWith('update-queue/generated/') &&
+            variantKey(check) === variant);
+          if (!generated) continue;
           for (const key of witnesses) {
             const scoped = `${id}:${variant}:${key}`;
             if (!used.has(scoped)) unexpected.push(`unused-allow-list/${scoped}`);
           }
         }
-      } else {
-        const [, source, mode, hostMode] = fixtureVariant.exec(id) ?? [];
-        if ((!source || active.has(variantKey({ source, mode, hostMode }))) && !used.has(id)) {
-          unexpected.push(`unused-allow-list/${id}`);
-        }
+      } else if (checks.some((check) => check.id === id) && !used.has(id)) {
+        unexpected.push(`unused-allow-list/${id}`);
       }
     }
   }
