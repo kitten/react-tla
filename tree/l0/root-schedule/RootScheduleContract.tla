@@ -2,7 +2,7 @@
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea:
 \* ReactFiberRootScheduler.js:304, 412, 483.
 \* Public schedule: one microtask, a sync flush, one task per root.
-\* Gesture is in FlushLanes as Q32 option A, not a closed obligation.
+\* A gesture lane keeps one task (R-031). It is not a sync flush.
 \* ScheduleBoundary's heap is assumed, not reproduced.
 EXTENDS Integers
 
@@ -18,7 +18,8 @@ EXTENDS Integers
 Roots == {"r1", "r2"}
 Lanes == {"sync", "gesture", "concurrent", "none"}
 Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
-FlushLanes == {"sync", "gesture"}
+FlushLanes == {"sync"}
+TaskLanes == {"concurrent", "gesture"}
 
 VARIABLES microtasks, mint, lane1, lane2, node1, node2, count1, count2,
           scheduled1, scheduled2, flushed1, flushed2, callback, seen,
@@ -62,10 +63,10 @@ Process(scheduled, lane, node, count, flushed, id) ==
   ELSE IF lane \in FlushLanes THEN
     [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
      flushed |-> TRUE, mint |-> id]
-  ELSE IF lane = "concurrent" /\ count = 0 THEN
+  ELSE IF lane \in TaskLanes /\ count = 0 THEN
     [lane |-> lane, node |-> id, count |-> 1, scheduled |-> TRUE,
      flushed |-> FALSE, mint |-> id + 1]
-  ELSE IF lane = "concurrent" THEN
+  ELSE IF lane \in TaskLanes THEN
     [lane |-> lane, node |-> node, count |-> count, scheduled |-> TRUE,
      flushed |-> FALSE, mint |-> id]
   ELSE
@@ -114,7 +115,7 @@ FinishCallback(root, outcome) ==
                  /\ scheduled2' = TRUE /\ flushed2' = FALSE
                  /\ UNCHANGED <<lane1, node1, count1, scheduled1, flushed1>>
        /\ UNCHANGED <<microtasks, seen, continuedRoot>>
-     ELSE IF outcome \in FlushLanes THEN
+     ELSE IF outcome = "sync" \/ outcome = "gesture" THEN
        /\ continued' = FALSE /\ microtasks' = Ensure(microtasks)
        /\ IF root = "r1"
             THEN /\ lane1' = outcome /\ node1' = 0 /\ count1' = 0

@@ -96,10 +96,11 @@ Evidence, 2026-12-01 (Q31). Review 3 of Plan 2 found that two obligations of a l
 
 ## Plan 3 questions closed 2026-12-02
 
-Driver decisions. None of these reopens Q28–Q31. Q32 is not a choice of option: a host probe on main and 19.3.1 observes whether a gesture lane leaves a scheduler task after the microtask, and the model adopts that observation. A divergence from the source comment is a ruling.
+Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not a choice among the options written before it.
 
 | # | Decision | Effect |
 |---|---|---|
+| Q32 | The pinned build, development and production, leaves a gesture lane pending and installs one scheduler task after the microtask. The host gesture callback is not called. React 19.3.1 exports no gesture entry. The model adopts the observation. The flush comment that treats gesture as sync is R-031. | LLP 0013 B2. `FlushLanes` is sync only. |
 | Q33 | A. Sync is not suspended in the lanes leaf. Suspended sync belongs with suspense (Plan 5). | LLP 0011 B4. `LaneSelection` is not weakened. |
 | Q34 | A. The context leaf stays at three fibers. A four-fiber witness waits for L2. | LLP 0018. |
 | Q35 | A. The context contract states the value read. Skipping the consumer function belongs with render. | LLP 0018 B2. |

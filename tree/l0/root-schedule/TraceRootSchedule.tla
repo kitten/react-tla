@@ -45,8 +45,8 @@ Expect(kind) ==
               microtasks = 0 /\ scheduled1 /\ ~flushed1 /\ count1 = 1 /\ node1 # 0 /\
               lane1 = "concurrent" /\ count2 = 0
          [] kind = "both" ->
-              microtasks = 0 /\ flushed1 /\ flushed2 /\ count1 = 0 /\ count2 = 0 /\
-              ~scheduled1 /\ ~scheduled2
+              microtasks = 0 /\ flushed1 /\ ~scheduled1 /\ count1 = 0 /\ node1 = 0 /\
+              ~flushed2 /\ scheduled2 /\ lane2 = "gesture" /\ count2 = 1 /\ node2 # 0
          [] kind = "continued" ->
               continued /\ continuedRoot = "r1" /\ node1 = seen /\ seen # 0 /\ callback = "none"
          [] kind = "rescheduled" ->

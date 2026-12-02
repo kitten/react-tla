@@ -1,17 +1,10 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q33–Q45 are closed in `docs/decisions.md` (2026-12-02). Q32 stays open
-until the gesture host probe records what React does. New questions
+Q32–Q45 are closed in `docs/decisions.md` (2026-12-02). New questions
 start at Q46.
 
-## Q32 status
-
-Method decided, behaviour not yet recorded. Probe a gesture lane on pinned
-main and on React 19.3.1. Adopt the observation. Do not close this by
-picking A, B, or C in advance.
-
-## Q32
+## Q32 (closed)
 
 Does a gesture render leave a scheduler task after the scheduling microtask?
 
@@ -19,11 +12,11 @@ Does a gesture render leave a scheduler task after the scheduling microtask?
 
 | Option | Reading | Effect |
 |---|---|---|
-| A | Treat a gesture render like sync: the microtask flushes it and leaves no scheduler task | What `RootSchedule` does now |
+| A | Treat a gesture render like sync: the microtask flushes it and leaves no scheduler task | Rejected by the probe |
 | B | Flush the gesture render and also keep the scheduler task that line 427 schedules | Matches `scheduleTaskForRootDuringMicrotask` read on its own |
 | C | Leave gesture out of this leaf until the lanes leaf names it | Sync, one task per other root, and continuation stay |
 
-Recommendation: A, until a host trace shows a gesture task still queued after the microtask. Then switch to B. Sync flush, one concurrent task, and same-node continuation do not wait on this. No ruling id is used.
+Closed by the probe. The pinned build keeps the gesture lane and one scheduler task after the microtask. The host gesture callback is not called. React 19.3.1 has no public gesture entry. The model follows that observation. R-031 records the divergence from the flush comment.
 
 ## Q33 (closed)
 

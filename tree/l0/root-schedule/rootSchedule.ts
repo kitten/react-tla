@@ -1,6 +1,6 @@
 /* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberRootScheduler.js:304, 412, 483.
    An update puts a root on the schedule and ensures one microtask.
-   The microtask flushes sync and gesture work. Other work gets one task. */
+   The microtask flushes sync work. Gesture and other work each keep one task. */
 
 type Root = "r1" | "r2";
 type Lane = "sync" | "gesture" | "concurrent" | "none";
@@ -47,13 +47,13 @@ export const update = (root: Root, lane: Lane) => {
 export const runMicrotask = () => {
   if (microtasks === 0 || callback !== "none" || steps >= Limit) return;
   if (scheduled1) {
-    if (lane1 === "sync" || lane1 === "gesture") {
+    if (lane1 === "sync") {
       lane1 = "none";
       node1 = 0;
       count1 = 0;
       scheduled1 = false;
       flushed1 = true;
-    } else if (lane1 === "concurrent") {
+    } else if (lane1 === "concurrent" || lane1 === "gesture") {
       if (count1 === 0) {
         node1 = mint;
         count1 = 1;
@@ -67,13 +67,13 @@ export const runMicrotask = () => {
     }
   }
   if (scheduled2) {
-    if (lane2 === "sync" || lane2 === "gesture") {
+    if (lane2 === "sync") {
       lane2 = "none";
       node2 = 0;
       count2 = 0;
       scheduled2 = false;
       flushed2 = true;
-    } else if (lane2 === "concurrent") {
+    } else if (lane2 === "concurrent" || lane2 === "gesture") {
       if (count2 === 0) {
         node2 = mint;
         count2 = 1;
@@ -173,13 +173,13 @@ export const SyncFlushLeavesNoTask = () =>
 /* @ref LLP 0013#b2 @source COMMENTED */
 export const IdleScheduleHasNoSyncWork = () =>
   microtasks !== 0 ||
-  ((!scheduled1 || (lane1 !== "sync" && lane1 !== "gesture")) &&
-    (!scheduled2 || (lane2 !== "sync" && lane2 !== "gesture")));
+  ((!scheduled1 || lane1 !== "sync") && (!scheduled2 || lane2 !== "sync"));
 
 /* @ref LLP 0013#b3 @source COMMENTED */
 export const OneConcurrentTask = () => {
   const held = (scheduled: boolean, lane: Lane, count: number, node: number) =>
-    microtasks !== 0 || callback !== "none" || !scheduled || lane !== "concurrent" ||
+    microtasks !== 0 || callback !== "none" || !scheduled ||
+    (lane !== "concurrent" && lane !== "gesture") ||
     (count === 1 && node !== 0);
   return count1 <= 1 && count2 <= 1 &&
     held(scheduled1, lane1, count1, node1) && held(scheduled2, lane2, count2, node2);

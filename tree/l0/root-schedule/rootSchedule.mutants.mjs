@@ -7,8 +7,8 @@ export default [
   },
   {
     name: 'leave a scheduler task after flushing sync work',
-    find: 'if (lane1 === "sync" || lane1 === "gesture") {\n      lane1 = "none";\n      node1 = 0;',
-    replace: 'if (lane1 === "sync" || lane1 === "gesture") {\n      lane1 = "none";\n      node1 = mint;',
+    find: 'if (lane1 === "sync") {\n      lane1 = "none";\n      node1 = 0;',
+    replace: 'if (lane1 === "sync") {\n      lane1 = "none";\n      node1 = mint;',
     property: 'SyncFlushLeavesNoTask',
   },
   {
@@ -16,6 +16,13 @@ export default [
     find: 'if (scheduled2) {',
     replace: 'if (false && scheduled2) {',
     property: 'IdleScheduleHasNoSyncWork',
+  },
+  {
+    name: 'flush a gesture lane as though it were sync',
+    find: 'lane1 === "concurrent" || lane1 === "gesture"',
+    replace: 'lane1 === "concurrent"',
+    module: 'RootScheduleRefinement.tla',
+    property: 'RefinesScheduleContract',
   },
   {
     name: 'forget the task for a concurrent root',

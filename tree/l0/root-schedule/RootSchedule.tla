@@ -45,9 +45,9 @@ update(root, lane) ==
 runMicrotask ==
   /\ ((~(microtasks = 0)) /\ (~(callback # "none"))) /\ (~(steps >= Limit))
   /\ IF scheduled1
-     THEN IF (lane1 = "sync") \/ (lane1 = "gesture")
+     THEN IF lane1 = "sync"
           THEN IF scheduled2
-               THEN IF (lane2 = "sync") \/ (lane2 = "gesture")
+               THEN IF lane2 = "sync"
                     THEN /\ steps' = steps + 1
                          /\ microtasks' = 0
                          /\ lane1' = "none"
@@ -62,7 +62,7 @@ runMicrotask ==
                          /\ flushed2' = TRUE
                          /\ continued' = FALSE
                          /\ UNCHANGED <<mint, callback, seen, continuedRoot>>
-                    ELSE IF lane2 = "concurrent"
+                    ELSE IF (lane2 = "concurrent") \/ (lane2 = "gesture")
                          THEN IF count2 = 0
                               THEN /\ steps' = steps + 1
                                    /\ microtasks' = 0
@@ -108,10 +108,10 @@ runMicrotask ==
                     /\ flushed1' = TRUE
                     /\ continued' = FALSE
                     /\ UNCHANGED <<mint, lane2, node2, count2, scheduled2, flushed2, callback, seen, continuedRoot>>
-          ELSE IF lane1 = "concurrent"
+          ELSE IF (lane1 = "concurrent") \/ (lane1 = "gesture")
                THEN IF count1 = 0
                     THEN IF scheduled2
-                         THEN IF (lane2 = "sync") \/ (lane2 = "gesture")
+                         THEN IF lane2 = "sync"
                               THEN /\ steps' = steps + 1
                                    /\ microtasks' = 0
                                    /\ mint' = mint + 1
@@ -125,7 +125,7 @@ runMicrotask ==
                                    /\ flushed2' = TRUE
                                    /\ continued' = FALSE
                                    /\ UNCHANGED <<lane1, scheduled1, callback, seen, continuedRoot>>
-                              ELSE IF lane2 = "concurrent"
+                              ELSE IF (lane2 = "concurrent") \/ (lane2 = "gesture")
                                    THEN IF count2 = 0
                                         THEN /\ steps' = steps + 1
                                              /\ microtasks' = 0
@@ -167,7 +167,7 @@ runMicrotask ==
                               /\ continued' = FALSE
                               /\ UNCHANGED <<lane1, lane2, node2, count2, scheduled1, scheduled2, flushed2, callback, seen, continuedRoot>>
                     ELSE IF scheduled2
-                         THEN IF (lane2 = "sync") \/ (lane2 = "gesture")
+                         THEN IF lane2 = "sync"
                               THEN /\ steps' = steps + 1
                                    /\ microtasks' = 0
                                    /\ lane2' = "none"
@@ -178,7 +178,7 @@ runMicrotask ==
                                    /\ flushed2' = TRUE
                                    /\ continued' = FALSE
                                    /\ UNCHANGED <<mint, lane1, node1, count1, scheduled1, callback, seen, continuedRoot>>
-                              ELSE IF lane2 = "concurrent"
+                              ELSE IF (lane2 = "concurrent") \/ (lane2 = "gesture")
                                    THEN IF count2 = 0
                                         THEN /\ steps' = steps + 1
                                              /\ microtasks' = 0
@@ -209,7 +209,7 @@ runMicrotask ==
                               /\ continued' = FALSE
                               /\ UNCHANGED <<mint, lane1, lane2, node1, node2, count1, count2, scheduled1, scheduled2, flushed2, callback, seen, continuedRoot>>
                ELSE IF scheduled2
-                    THEN IF (lane2 = "sync") \/ (lane2 = "gesture")
+                    THEN IF lane2 = "sync"
                          THEN /\ steps' = steps + 1
                               /\ microtasks' = 0
                               /\ lane2' = "none"
@@ -222,7 +222,7 @@ runMicrotask ==
                               /\ flushed2' = TRUE
                               /\ continued' = FALSE
                               /\ UNCHANGED <<mint, lane1, flushed1, callback, seen, continuedRoot>>
-                         ELSE IF lane2 = "concurrent"
+                         ELSE IF (lane2 = "concurrent") \/ (lane2 = "gesture")
                               THEN IF count2 = 0
                                    THEN /\ steps' = steps + 1
                                         /\ microtasks' = 0
@@ -261,7 +261,7 @@ runMicrotask ==
                          /\ continued' = FALSE
                          /\ UNCHANGED <<mint, lane1, lane2, node2, count2, scheduled2, flushed1, flushed2, callback, seen, continuedRoot>>
      ELSE IF scheduled2
-          THEN IF (lane2 = "sync") \/ (lane2 = "gesture")
+          THEN IF lane2 = "sync"
                THEN /\ steps' = steps + 1
                     /\ microtasks' = 0
                     /\ lane2' = "none"
@@ -271,7 +271,7 @@ runMicrotask ==
                     /\ flushed2' = TRUE
                     /\ continued' = FALSE
                     /\ UNCHANGED <<mint, lane1, node1, count1, scheduled1, flushed1, callback, seen, continuedRoot>>
-               ELSE IF lane2 = "concurrent"
+               ELSE IF (lane2 = "concurrent") \/ (lane2 = "gesture")
                     THEN IF count2 = 0
                          THEN /\ steps' = steps + 1
                               /\ microtasks' = 0
@@ -392,17 +392,17 @@ OnePendingMicrotask ==
 SyncFlushLeavesNoTask ==
   ((~flushed1) \/ ((node1 = 0) /\ (count1 = 0))) /\ ((~flushed2) \/ ((node2 = 0) /\ (count2 = 0)))
 IdleScheduleHasNoSyncWork ==
-  (microtasks # 0) \/ (((~scheduled1) \/ ((lane1 # "sync") /\ (lane1 # "gesture"))) /\ ((~scheduled2) \/ ((lane2 # "sync") /\ (lane2 # "gesture"))))
+  (microtasks # 0) \/ (((~scheduled1) \/ (lane1 # "sync")) /\ ((~scheduled2) \/ (lane2 # "sync")))
 OneConcurrentTask ==
   (((count1 <= 1) /\ (count2 <= 1)) /\ (LET scheduled == scheduled1
       lane_1 == lane1
       count == count1
       node == node1
-  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled)) \/ (lane_1 # "concurrent")) \/ ((count = 1) /\ (node # 0)))) /\ (LET scheduled_1 == scheduled2
+  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled)) \/ ((lane_1 # "concurrent") /\ (lane_1 # "gesture"))) \/ ((count = 1) /\ (node # 0)))) /\ (LET scheduled_1 == scheduled2
       lane_2 == lane2
       count_1 == count2
       node_1 == node2
-  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled_1)) \/ (lane_2 # "concurrent")) \/ ((count_1 = 1) /\ (node_1 # 0)))
+  IN  ((((microtasks # 0) \/ (callback # "none")) \/ (~scheduled_1)) \/ ((lane_2 # "concurrent") /\ (lane_2 # "gesture"))) \/ ((count_1 = 1) /\ (node_1 # 0)))
 ContinuationOnlyForSameNode ==
   (~continued) \/ ((seen # 0) /\ (((continuedRoot = "r1") /\ (node1 = seen)) \/ ((continuedRoot = "r2") /\ (node2 = seen))))
 ====

@@ -196,3 +196,32 @@ The matcher now probes the hook's effective class set, while preserving
 the root observation separately. The existing Q28 contract already
 admits the supplied set. LLP 0010 B4 and `NeverAccepted` cover the
 corrected match. No exception was added.
+
+## R-031
+
+Lane, 2026-12-02 (Q32). UNDOCUMENTED.
+
+A gesture update on the pinned experimental build, development and
+production. Mount a concurrent root, then call
+`unstable_startGestureTransition` around `useOptimistic`. Before the
+scheduling microtask, `pendingLanes` is the gesture lane (64),
+`callbackNode` is null, and the mock scheduler reports no pending work.
+After that host microtask queue drains, `pendingLanes` is still 64,
+suspended, pinged, warm, and expired lanes are 0, `callbackNode` is
+set, `callbackPriority` is 64, and the mock reports pending work. The
+committed host value is unchanged, and the host `startGestureTransition`
+callback is not called. React 19.3.1 does not export
+`unstable_startGestureTransition`, so the published build has no public
+way to enter this lane. The observation is grey-box on the pin only.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`
+says a gesture render is flushed with sync work.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:412@f732f2ad70f3`
+schedules no task for sync work.
+`Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
+does not include the gesture lane in that test, so
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
+still installs a task. The schedule adopts the observation: the
+microtask flushes sync work only, and a gesture lane keeps one task.
+LLP 0013 B2 records that. No allow-list entry is required, because the
+model matches the replay.
