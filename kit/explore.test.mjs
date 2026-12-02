@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
+import { selectLeaves } from './changed.mjs';
 import { alphabet, bound, explore, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
 
 test('enumerates each word through the configured bound exactly once', () => {
@@ -83,8 +84,22 @@ test('sharded generation matches one checker', async () => {
   expect(sharded.evidence.mismatches).toBe(serial.evidence.mismatches);
 });
 
+test('per-change selects a changed leaf and its parent', () => {
+  expect(selectLeaves([])).toEqual([]);
+  expect(selectLeaves(['tree/l0/lanes/lanes.ts'])).toEqual(['lanes', 'update-queue']);
+  expect(selectLeaves(['kit/report.mjs'])).toEqual([]);
+});
+
+test('a clean per-change gate regenerates nothing', async () => {
+  const { report } = await import('./report.mjs');
+  const { reportDrift } = await import('./report-files.mjs');
+  const result = await report(['--strict', '--per-change'], { fullDefault: true, changed: [] });
+  expect(result.checks).toEqual([]);
+  expect(await reportDrift(result.reports, result.variants, result.scope)).toEqual([]);
+});
+
 test('report writes require the per-change strict gate', async () => {
   const { report } = await import('./report.mjs');
-  await expect(report(['--write-reports'])).rejects.toThrow(/requires the per-change --strict matrix/);
-  await expect(report(['--strict', '--scheduled', '--write-reports'])).rejects.toThrow(/requires the per-change --strict matrix/);
+  await expect(report(['--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
+  await expect(report(['--strict', '--scheduled', '--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
 });

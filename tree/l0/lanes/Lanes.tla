@@ -62,10 +62,10 @@ choose(extra) ==
   LET choice == nextRoot
   IN  /\ ~(choice = "none")
       /\ LET chosen == addDeferred({choice}, extra)
-         IN  /\ pending' = pending \ {choice}
-             /\ suspended' = suspended \ {choice}
-             /\ pinged' = pinged \ {choice}
-             /\ expired' = expired \ {choice}
+         IN  /\ pending' = pending \ chosen
+             /\ suspended' = suspended \ chosen
+             /\ pinged' = pinged \ chosen
+             /\ expired' = expired \ chosen
              /\ root' = choice
              /\ selected' = chosen
              /\ lanesChosen' = chosen

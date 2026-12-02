@@ -22,7 +22,7 @@ Observe(item) ==
          /\ UNCHANGED vars
     [] item.op = "choose" ->
          \E extra \in SUBSET {"d1", "d2"} :
-           choose(extra) /\ root' = item.root /\ item.stillPending \subseteq pending'
+           choose(extra) /\ root' = item.root /\ item.stillPending = pending'
 
 TraceNext ==
   IF cursor = Goal THEN UNCHANGED <<vars, cursor>>

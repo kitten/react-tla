@@ -2,7 +2,13 @@ export function makeHost(react, constants, emit, mode) {
   const container = { children: [] };
   const microtasks = [];
   let priority = constants.NoEventPriority;
+  let mutated = false;
   const persistence = mode === 'persistence';
+  const noteMutation = () => {
+    if (mutated) return;
+    mutated = true;
+    emit('commit-phase', { phase: 'mutation' });
+  };
   const append = (parent, child) => parent.children.push(child);
   const remove = (parent, child) => parent.children.splice(parent.children.indexOf(child), 1);
   const insert = (parent, child, before) => {
@@ -24,13 +30,16 @@ export function makeHost(react, constants, emit, mode) {
     shouldSetTextContent: () => false,
     createInstance: (type, props) => ({ type, props, children: [] }),
     createTextInstance: (text) => ({ text }),
-    appendInitialChild: append,
+      appendInitialChild: (parent, child) => { append(parent, child); noteMutation(); },
     finalizeInitialChildren: () => false,
     prepareForCommit() {
       emit('commit-start');
+      emit('commit-phase', { phase: 'prepare' });
+      mutated = false;
       return null;
     },
     resetAfterCommit() {
+      emit('commit-phase', { phase: 'reset' });
       emit('commit-end', { childCount: container.children.length });
       const child = container.children[0];
       if (child?.type === 'queue-value') emit('queue-publication', { value: child.props.value });
@@ -71,15 +80,15 @@ export function makeHost(react, constants, emit, mode) {
       createContainerChildSet: () => [],
       appendChildToContainerChildSet: (set, child) => set.push(child),
       finalizeContainerChildren() {},
-      replaceContainerChildren: (target, children) => { target.children = children; },
+      replaceContainerChildren: (target, children) => { target.children = children; noteMutation(); },
     } : {
-      appendChildToContainer: append,
-      appendChild: append,
+      appendChildToContainer: (parent, child) => { append(parent, child); noteMutation(); },
+      appendChild: (parent, child) => { append(parent, child); noteMutation(); },
       insertBefore: insert,
       insertInContainerBefore: insert,
       removeChild: remove,
       removeChildFromContainer: remove,
-      commitUpdate: (instance, _type, _oldProps, props) => { instance.props = props; },
+      commitUpdate: (instance, _type, _oldProps, props) => { instance.props = props; noteMutation(); },
       commitTextUpdate: (instance, _oldText, text) => { instance.text = text; },
       clearContainer: (target) => { target.children.length = 0; },
     }),

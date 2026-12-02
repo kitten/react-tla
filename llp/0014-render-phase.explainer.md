@@ -101,7 +101,7 @@ The scripts are well typed. Each expectation matches the walk, so the
 acceptance flag stays set. The scripts are a finished chain, a yield that
 resumes the same walk, a yield that restarts on another class, an unwind
 before complete, and a sync chain that finishes while the yield flag is
-set. Replaying them on a React build is not part of this leaf.
+set. The gate also replays the host fixtures and checks those views with `HostRender`.
 
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WellTyped
 TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted

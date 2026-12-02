@@ -60,6 +60,7 @@ export function project(events) {
   const suspended = new Set();
   const wasPinged = new Set();
   const classify = (lane) => laneClass(lane, classes);
+  const renders = [];
   for (const event of events) {
     if (event.event === 'host:lane-claim') {
       const lane = classify(event.lane);
@@ -87,16 +88,21 @@ export function project(events) {
         wasPinged.add(lane);
         steps.push({ op: 'ping', lane });
       }
+    } else if (event.event === 'react:render-start' && event.lanes && event.lanes !== 32) {
+      const lane = classify(event.lanes);
+      if (lane && renders.at(-1) !== lane) renders.push(lane);
     } else if (event.event === 'host:lane-render') {
-      const rendered = bits(event.before & ~event.pending);
-      if (rendered.length === 0) continue;
-      const root = rendered.map(classify).sort((left, right) => rank(left) - rank(right))[0];
-      steps.push({
-        op: 'choose',
-        root,
-        stillPending: bits(event.pending).map(classify).filter(Boolean),
+      const hostPending = bits(event.pending).map(classify).filter(Boolean);
+      renders.forEach((root, index) => {
+        const last = index === renders.length - 1;
+        steps.push({
+          op: 'choose',
+          root,
+          stillPending: last ? hostPending : hostPending.concat(renders.slice(index + 1)),
+        });
+        wasPinged.delete(root);
       });
-      wasPinged.delete(root);
+      renders.length = 0;
     }
   }
   return steps;
@@ -158,7 +164,8 @@ const wrap = fixtures.find(({ id }) => id === 'wrap-ten-lane-counter');
 const wrapEvents = [
   { event: 'host:lane-claim', lane: 1 << 17, kind: 'transition' },
   { event: 'host:lane-claim', lane: 1 << 8, kind: 'transition' },
-  { event: 'host:lane-render', before: (1 << 17) | (1 << 8), pending: 1 << 17 },
+  { event: 'react:render-start', lanes: 1 << 8 },
+  { event: 'host:lane-render', before: (1 << 17) | (1 << 8), pending: 0 },
 ];
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1))) {

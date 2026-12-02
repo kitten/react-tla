@@ -26,7 +26,8 @@
     "trace": [
       {"op": "request-transition", "lane": "d1"},
       {"op": "request-sync"},
-      {"op": "choose", "root": "sync", "stillPending": ["d1"]}
+      {"op": "choose", "root": "sync", "stillPending": ["d1"]},
+      {"op": "choose", "root": "d1", "stillPending": []}
     ]
   },
   {
@@ -42,7 +43,7 @@
     "trace": [
       {"op": "request-transition", "lane": "d2"},
       {"op": "request-transition", "lane": "d1"},
-      {"op": "choose", "root": "d1", "stillPending": ["d2"]}
+      {"op": "choose", "root": "d1", "stillPending": []}
     ]
   },
   {
@@ -78,7 +79,7 @@
       {"op": "request-transition", "lane": "d1"},
       {"op": "request-transition", "lane": "d2"},
       {"op": "expire", "lane": "d1"},
-      {"op": "choose", "root": "d1", "stillPending": ["d2"]}
+      {"op": "choose", "root": "d1", "stillPending": []}
     ]
   }
 ]

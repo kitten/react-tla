@@ -80,10 +80,10 @@ export const choose = (extra: Set<Deferred>) => {
   selected = chosen;
   entangled = addDeferred(new Set<Lane>(), extra);
   root = choice;
-  pending = pending.difference(new Set<Lane>([choice]));
-  suspended = suspended.difference(new Set<Lane>([choice]));
-  pinged = pinged.difference(new Set<Lane>([choice]));
-  expired = expired.difference(new Set<Lane>([choice]));
+  pending = pending.difference(chosen);
+  suspended = suspended.difference(chosen);
+  pinged = pinged.difference(chosen);
+  expired = expired.difference(chosen);
 };
 
 const lanes: Lane[] = ["sync", "d1", "d2"];

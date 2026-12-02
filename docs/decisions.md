@@ -4,7 +4,7 @@ Every open question from `../plan.md` (Q1-Q27, plus the follow-ups Q1a,
 Q2a-Q2d raised while answering them) was decided by Phil Pluckthun in a
 grilling session on 2026-12-01. Wording follows Phil's answers; the "Effect"
 column says where the decision is applied in `../plan.md` and `brief.md`.
-Q28, Q29, Q30 and Q31 were decided on 2026-12-01; new ones are numbered from Q32.
+Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided in later rounds and are recorded in the leaf LLPs and in docs/support/rulings.md.
 
 ## Target and observation
 

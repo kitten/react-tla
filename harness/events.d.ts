@@ -4,6 +4,7 @@ declare module '2g' {
   interface EventRegistry {
     'host:commit-start': { seq: number };
     'host:commit-end': { seq: number; childCount: number };
+    'host:commit-phase': { seq: number; phase: string };
     'host:queue-case': { seq: number; index: number };
     'host:queue-request': { seq: number; id: number; label: number; priority: string; kind: string };
     'host:queue-adjustment': { seq: number; id: number; label: number };

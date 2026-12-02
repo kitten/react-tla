@@ -20,7 +20,8 @@ export async function writeCommittedReports(reports) {
   }
 }
 
-export async function reportDrift(reports, variants) {
+export async function reportDrift(reports, variants, ids = null) {
+  const idSet = ids ? new Set(ids) : null;
   const drift = [];
   for (const report of reports) {
     const name = filename(report);
@@ -28,8 +29,10 @@ export async function reportDrift(reports, variants) {
     const { source, mode } = report.build;
     const hosts = new Set(variants.filter((variant) => variant.source === source && variant.mode === mode)
       .map(({ hostMode }) => hostMode));
-    const scoped = { ...expected, checks: expected.checks.filter(({ hostMode }) => hosts.has(hostMode)) };
-    if (!isDeepStrictEqual(stableReport(report), scoped)) drift.push(name);
+    const keep = ({ hostMode, id }) => hosts.has(hostMode) && (!idSet || idSet.has(id));
+    const scoped = { ...expected, checks: expected.checks.filter(keep) };
+    const live = idSet ? { ...report, checks: report.checks.filter(({ id }) => idSet.has(id)) } : report;
+    if (!isDeepStrictEqual(stableReport(live), scoped)) drift.push(name);
   }
   return drift;
 }

@@ -197,6 +197,19 @@ the root observation separately. The existing Q28 contract already
 admits the supplied set. LLP 0010 B4 and `NeverAccepted` cover the
 corrected match. No exception was added.
 
+## R-011
+
+Lane, 2026-12-02. MODEL-ERROR.
+
+On the pinned build, development, one render of an entangled hook queue
+clears every lane in that queue. `wrap-ten-lane-counter` renders lane 256
+and `pendingLanes` falls from 131328 to 0. `expired-not-starvation`
+renders lane 256 and `pendingLanes` falls from 768 to 0. The older lane
+does not stay pending. `choose` removes the root and the entangled set.
+A sync update and an older transition on separate renders still leave the
+transition pending until its own render (`sync-ahead-of-older-transition`,
+render lanes 2 then 256).
+
 ## R-031
 
 Lane, 2026-12-02 (Q32). UNDOCUMENTED.

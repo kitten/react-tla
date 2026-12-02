@@ -23,7 +23,7 @@ Select(rootChoice, entangled) ==
      \/ /\ Sync \notin pending /\ Cardinality(rootChoice) = 1 /\ rootChoice \subseteq pending
   /\ entangled \subseteq Deferred
   /\ selected' = rootChoice \cup entangled
-  /\ pending' = pending \ rootChoice
+  /\ pending' = pending \ (rootChoice \cup entangled)
 
 Next ==
   \/ \E class \in Classes : Request(class)

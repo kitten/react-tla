@@ -83,8 +83,8 @@ TLA tree/l0/effects/EffectsContract.tla#PassiveNotInLayout
 An arrange, mount, update, unmount, and passive trace is well typed. A
 behaviour that consumes the whole trace is witnessed by a counterexample to
 `NeverAccepted`. The committed observation is the happy path. The other
-fixtures are checked by the leaf's trace checker. Replaying those fixtures
-on a React build is not part of this leaf.
+fixtures are checked by the leaf's trace checker, and the gate replays
+them on React.
 
 List codes are 1, 2, and 3 for cleanup of the three effects, and 4, 5, and
 6 for setup. 0 is an empty slot at the end of the list.

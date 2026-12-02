@@ -1,7 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { selectLeaves } from './changed.mjs';
 import { release } from '../harness/load-react.mjs';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
@@ -26,24 +29,30 @@ async function pool(items, width, task) {
   return results;
 }
 
-export async function gradePair({ mode, hostMode, sources, strict, generate, scheduled }) {
+export async function gradePair({ mode, hostMode, sources, strict, generate, scheduled, leaves }) {
+  const chosen = leaves ? new Set(leaves) : null;
+  const want = (name) => !chosen || chosen.has(name);
   let pinned;
   const bySource = [];
   for (const source of sources) {
     const variant = { source, mode, hostMode };
     const produced = [];
-    const check = {
-      id: `empty-root/${source}/${mode}/${hostMode}`,
-      sourceTag: 'DERIVED', level: 'MUST', ...variant,
-    };
-    try {
-      const { version } = await run(variant);
-      produced.push({ ...check, version, status: 'PASS' });
-    } catch (error) {
-      produced.push({ ...check, status: 'FAIL', finding: error.message });
+    if (!chosen) {
+      const check = {
+        id: `empty-root/${source}/${mode}/${hostMode}`,
+        sourceTag: 'DERIVED', level: 'MUST', ...variant,
+      };
+      try {
+        const { version } = await run(variant);
+        produced.push({ ...check, version, status: 'PASS' });
+      } catch (error) {
+        produced.push({ ...check, status: 'FAIL', finding: error.message });
+      }
     }
-    for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict));
-    produced.push(...await gradeLeaves(variant));
+    if (want('update-queue')) {
+      for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict));
+    }
+    produced.push(...await gradeLeaves(variant, chosen));
     if (generate) {
       const limit = scheduled ? 5 : bound;
       if (source === 'release' && !pinned) {
@@ -83,7 +92,14 @@ function gradePairInWorker(data) {
   });
 }
 
-export async function report(args, { fullDefault = false } = {}) {
+function changedPaths() {
+  const cwd = fileURLToPath(root);
+  const tracked = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd, encoding: 'utf8' });
+  const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd, encoding: 'utf8' });
+  return [...tracked.split('\n'), ...untracked.split('\n')].filter(Boolean);
+}
+
+export async function report(args, { fullDefault = false, changed } = {}) {
   const { values } = parseArgs({
     args,
     options: {
@@ -105,7 +121,7 @@ export async function report(args, { fullDefault = false } = {}) {
     throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
   }
   if (values['write-reports'] && (!values.strict || values.scheduled || values['per-change'])) {
-    throw new Error('--write-reports requires the per-change --strict matrix');
+    throw new Error('--write-reports requires --strict and rejects --scheduled and --per-change');
   }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
   await import('../harness/generate-trace-types.mjs');
@@ -120,12 +136,14 @@ export async function report(args, { fullDefault = false } = {}) {
   })));
   const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
   const variants = pairs.flatMap(({ mode, hostMode }) => sources.map((source) => ({ source, mode, hostMode })));
+  const leaves = values['per-change'] ? selectLeaves(changed ?? changedPaths()) : null;
   const graded = await pool(pairs, Math.min(4, pairs.length), (pair) => gradePairInWorker({
     ...pair,
     sources,
     strict: values.strict,
     generate: values.strict && !values['per-change'],
     scheduled: values.scheduled,
+    leaves,
   }));
   graded.forEach((bySource, index) => {
     const { mode } = pairs[index];
@@ -138,7 +156,10 @@ export async function report(args, { fullDefault = false } = {}) {
   const generatedFailures = checks.filter((check) => check.id.startsWith('update-queue/generated/') &&
     check.status === 'FAIL');
   if (generatedFailures.length) await replayFailures(generatedFailures, makeTraceChecker({ seed }));
-  return { reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'] };
+  return {
+    reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'],
+    scope: values['per-change'] ? checks.map(({ id }) => id) : null,
+  };
 }
 
 export async function gradeFixture(variant, fixture, strict = true) {

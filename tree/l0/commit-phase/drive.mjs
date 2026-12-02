@@ -95,18 +95,34 @@ export function acceptCommit(views) {
 export function makeCommitFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;
   const log = [];
+  class Snap extends react.Component {
+    getSnapshotBeforeUpdate() {
+      emit('commit-phase', { phase: 'snapshot' });
+      return null;
+    }
+    componentDidUpdate() {}
+    render() { return this.props.children; }
+  }
   function Screen() {
     const [value, set] = react.useState(0);
     setValue = set;
-    react.useLayoutEffect(() => { log.push('layout'); });
-    react.useEffect(() => { log.push('passive'); });
-    return react.createElement('commit-mark', { value: String(value) });
+    react.useLayoutEffect(() => {
+      log.push('layout');
+      emit('commit-phase', { phase: 'layout' });
+      scheduler.log('layout');
+    });
+    react.useEffect(() => {
+      log.push('passive');
+      emit('commit-phase', { phase: 'passive' });
+    });
+    return react.createElement(Snap, null, react.createElement('commit-mark', { value: String(value) }));
   }
   reconciler.updateContainer(react.createElement(Screen), root, null, null);
   host.drainMicrotasks();
   scheduler.unstable_flushAllWithoutAsserting();
   host.drainMicrotasks();
   log.length = 0;
+  emit('commit-phase', { phase: 'ready' });
   const withPriority = (priority, run) => {
     const previous = host.config.getCurrentUpdatePriority();
     host.config.setCurrentUpdatePriority(priority);
@@ -133,6 +149,11 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
       if (op === 'layout') {
         scheduler.unstable_flushNumberOfYields(1);
         host.drainMicrotasks();
+        report(op);
+        return;
+      }
+      if (op === 'pause') {
+        scheduler.unstable_flushNumberOfYields(1);
         report(op);
         return;
       }

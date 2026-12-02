@@ -169,7 +169,7 @@ bound. Past two commits the model does not start another.
 ## Rulings
 
 No commit ruling is recorded. @ref LLP 0003#rulings is the process.
-Q39 is an open reading, not a ruling.
+Q39 is decided: this leaf may observe the gap between mutation and layout.
 
 ## Verification and completion
 
@@ -178,8 +178,12 @@ Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 with TLC. Run `pnpm check:pairing` and `pnpm check:llp-refs`. The
 exhaustive check is bounded to two commits and three nodes so it finishes
 in seconds. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
-and those TLC configs. Before-mutation versus mutation is not
-host-visible. The host sees a layout effect before the passive effect.
+and those TLC configs. The host trace is checked by `HostCommit`:
+`prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
+`resetAfterCommit`, the layout effect, then the passive effect. The
+model rejects a second prepare while the passive flush is still owed
+(B4, Q45). A sync commit runs layout and then passive before the
+microtask returns.
 A sync commit runs both before the microtask returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both

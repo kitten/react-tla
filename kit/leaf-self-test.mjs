@@ -5,7 +5,7 @@ import { run } from './run.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
 import { checkTrace, project } from '../tree/l0/lanes/checks.mjs';
 import { fixtures as scheduleFixtures } from '../tree/l0/root-schedule/drive.mjs';
-import { checkSchedule } from '../tree/l0/root-schedule/checks.mjs';
+import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
 import { acceptRender } from '../tree/l0/render-phase/drive.mjs';
 import { acceptCommit } from '../tree/l0/commit-phase/drive.mjs';
@@ -35,11 +35,11 @@ for (const { mode, bundle } of planted.lanes) {
 for (const { mode, bundle } of planted['root-schedule']) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const broken = await run({ ...variant, leaf: 'root-schedule', fixture: schedule, mutatedBundle: bundle });
-  if (checkSchedule(broken.trace, schedule).accepted) {
+  if (checkScheduleTrace(schedule, broken.trace).accepted) {
     throw new Error(`Root-schedule mutant was accepted in ${mode}`);
   }
   const control = await run({ ...variant, leaf: 'root-schedule', fixture: schedule });
-  if (!checkSchedule(control.trace, schedule).accepted) throw new Error(`Schedule control failed in ${mode}`);
+  if (!checkScheduleTrace(schedule, control.trace).accepted) throw new Error(`Schedule control failed in ${mode}`);
   console.log(`PASS root-schedule ${mode}: sync work kept a task, and the pin does not`);
 }
 
