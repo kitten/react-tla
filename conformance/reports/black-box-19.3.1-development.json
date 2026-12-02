@@ -466,6 +466,32 @@
       ]
     },
     {
+      "id": "scheduler/same-priority-scheduling-order/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/schedule-during-callback/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
       "id": "scheduler/generated/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -476,6 +502,7 @@
       "bound": 4,
       "words": 341,
       "ran": 186,
+      "invalid": 155,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -525,13 +552,15 @@
       "status": "PASS",
       "bound": 4,
       "words": 121,
-      "ran": 121,
+      "ran": 15,
+      "invalid": 106,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
     {
       "id": "context/happy-path/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -540,7 +569,7 @@
     },
     {
       "id": "context/nested-providers/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -549,7 +578,7 @@
     },
     {
       "id": "context/consumer-outside-provider/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -558,7 +587,7 @@
     },
     {
       "id": "context/inner-only/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -567,7 +596,7 @@
     },
     {
       "id": "context/two-contexts/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -576,7 +605,7 @@
     },
     {
       "id": "context/unchanged-value/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -629,7 +658,9 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 780,
+      "ran": 573,
+      "invalid": 0,
+      "outside": 207,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -661,6 +692,24 @@
       "status": "PASS"
     },
     {
+      "id": "commit-phase/passive-before-next-commit/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/passive-owed-before-next-commit/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "commit-phase/generated/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -670,13 +719,15 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 340,
+      "ran": 300,
+      "invalid": 0,
+      "outside": 40,
       "mismatches": 0,
       "counterexamples": []
     },
     {
       "id": "effects/happy-path/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -685,7 +736,7 @@
     },
     {
       "id": "effects/same-deps/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -694,7 +745,7 @@
     },
     {
       "id": "effects/changed-deps/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -703,7 +754,7 @@
     },
     {
       "id": "effects/unmount-cleanup/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -712,7 +763,7 @@
     },
     {
       "id": "effects/passive-not-in-layout/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -721,7 +772,7 @@
     },
     {
       "id": "effects/layout-order/release/development/mutation",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -739,6 +790,8 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
+      "invalid": 30,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -807,6 +860,8 @@
       "bound": 4,
       "words": 340,
       "ran": 18,
+      "invalid": 322,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1286,6 +1341,32 @@
       ]
     },
     {
+      "id": "scheduler/same-priority-scheduling-order/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t2",
+        "t1"
+      ]
+    },
+    {
+      "id": "scheduler/schedule-during-callback/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "log": [
+        "t1",
+        "t2"
+      ]
+    },
+    {
       "id": "scheduler/generated/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1296,6 +1377,7 @@
       "bound": 4,
       "words": 341,
       "ran": 186,
+      "invalid": 155,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1345,13 +1427,15 @@
       "status": "PASS",
       "bound": 4,
       "words": 121,
-      "ran": 121,
+      "ran": 15,
+      "invalid": 106,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
     {
       "id": "context/happy-path/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1360,7 +1444,7 @@
     },
     {
       "id": "context/nested-providers/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1369,7 +1453,7 @@
     },
     {
       "id": "context/consumer-outside-provider/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1378,7 +1462,7 @@
     },
     {
       "id": "context/inner-only/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1387,7 +1471,7 @@
     },
     {
       "id": "context/two-contexts/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1396,7 +1480,7 @@
     },
     {
       "id": "context/unchanged-value/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1449,7 +1533,9 @@
       "status": "PASS",
       "bound": 4,
       "words": 780,
-      "ran": 780,
+      "ran": 573,
+      "invalid": 0,
+      "outside": 207,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1481,6 +1567,24 @@
       "status": "PASS"
     },
     {
+      "id": "commit-phase/passive-before-next-commit/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "commit-phase/passive-owed-before-next-commit/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "commit-phase/generated/release/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -1490,13 +1594,15 @@
       "status": "PASS",
       "bound": 4,
       "words": 340,
-      "ran": 340,
+      "ran": 300,
+      "invalid": 0,
+      "outside": 40,
       "mismatches": 0,
       "counterexamples": []
     },
     {
       "id": "effects/happy-path/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1505,7 +1611,7 @@
     },
     {
       "id": "effects/same-deps/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1514,7 +1620,7 @@
     },
     {
       "id": "effects/changed-deps/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1523,7 +1629,7 @@
     },
     {
       "id": "effects/unmount-cleanup/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1532,7 +1638,7 @@
     },
     {
       "id": "effects/passive-not-in-layout/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1541,7 +1647,7 @@
     },
     {
       "id": "effects/layout-order/release/development/persistence",
-      "sourceTag": "DERIVED",
+      "sourceTag": "COMMENTED",
       "level": "MUST",
       "source": "release",
       "mode": "development",
@@ -1559,6 +1665,8 @@
       "bound": 4,
       "words": 340,
       "ran": 310,
+      "invalid": 30,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
@@ -1627,6 +1735,8 @@
       "bound": 4,
       "words": 340,
       "ran": 18,
+      "invalid": 322,
+      "outside": 0,
       "mismatches": 0,
       "counterexamples": []
     },
