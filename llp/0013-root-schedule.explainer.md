@@ -74,11 +74,9 @@ together with a transition on one root. It restates the scheduler
 assumptions in @ref LLP 0005#b5 and does not contain a heap, a clock, or
 an expiration. The algorithm refines that contract. Discharge is one way.
 The scheduler leaf has already checked its boundary. This leaf assumes
-those guarantees. Decided Q48: this contract has no numeric cap. Two
-roots stay the set `Roots`. No bound constant is introduced, because a
-step limit would bound a state space the contract leaves open. The
-algorithm's pause at six steps is only a checking limit. The refinement
-instance passes no bound.
+those guarantees. Under Q48, `Roots` is a constant set of root identities.
+The standalone check takes its depth from `MaxSteps`. The imported
+behavior has no step limit.
 
 TLA tree/l0/root-schedule/RootScheduleRefinement.tla#RefinesScheduleContract
 
@@ -112,6 +110,7 @@ never flushes it. The model records the cleared task, not a second
 scheduler task.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#GestureDiscreteClearsTask
+TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 
 ## Sources
 
@@ -174,8 +173,15 @@ The rule is the two gesture steps above. Decided m-11: one root can hold
 a sync update and a transition. The microtask flushes the sync update and
 leaves the transition's task.
 
-Decided Q48: `RootScheduleContract` has no numeric cap. Two roots stay.
-The six-step pause is not a contract constant.
+The primary contract config checks two root model values and six steps.
+The alternate checks three roots and seven steps. The contract keeps
+per-root state keyed by root and chooses a sweep order at initialization.
+Renaming roots in both the state and that order preserves sweep
+positions and numeric task allocation, so the standalone checks can
+use root symmetry. The two-slot refinement fixes the sweep order to
+match the algorithm and does not use symmetry. A gesture task clears
+when a different scheduled root has a pure sync lane in the microtask's
+pre-state.
 
 The four scheduler guarantees named in @ref LLP 0005#b5 are assumptions.
 `Behavior(step)` is the contract a library composes with.
@@ -189,8 +195,9 @@ closed by the first gesture observation.
 
 ## Verification and completion
 
-Check `RootSchedule`, `RootScheduleRefinement`, and `TraceRootSchedule`
-from `tree/l0/root-schedule`. Run `pnpm check:pairing` and
+Check `RootSchedule`, `RootScheduleContract` with both configs,
+`RootScheduleRefinement`, and `TraceRootSchedule` from
+`tree/l0/root-schedule`. Run `pnpm check:pairing` and
 `pnpm check:llp-refs`. Each behaviour property has a mutant. The sync,
 concurrent, two-root, continuation, and sync-plus-transition fixtures are
 host-visible through the scheduler mock's log and pending bit, on the
@@ -209,7 +216,10 @@ The length bound stays 4. On main, development, mutation, the grammar
 has 341 words, runs 77, and rejects 264. Each of the 77 was checked
 through `HostSchedule`.
 
-The grammar rejects five classes, and the model disables those steps:
+The gate checks all 264 exclusions with `GeneratedScheduleInput`.
+It starts from the post-mount scheduling state and fails if the model
+runs any excluded nonempty word to completion. The grammar rejects five
+classes:
 
 - The empty word.
 - A flush or a continue before any `schedule` or `transition`. `runMicrotask` is disabled when no microtask is pending. `beginCallback` is disabled when no task node exists, and only a microtask installs one.

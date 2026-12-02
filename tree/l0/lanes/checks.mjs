@@ -6,6 +6,14 @@ const assets = new URL('./', import.meta.url);
 const lanesModel = readFileSync(new URL('Lanes.tla', assets), 'utf8');
 const traceLanes = readFileSync(new URL('TraceLanes.tla', assets), 'utf8');
 const traceConfig = readFileSync(new URL('TraceLanes.trace.cfg', assets), 'utf8');
+const selectionConfig = readFileSync(new URL('LaneSelection.cfg', assets), 'utf8');
+export const deferredClassCount = Number(selectionConfig.match(/\bDeferredClassCount\s*=\s*(\d+)/)?.[1]);
+if (!Number.isSafeInteger(deferredClassCount) || deferredClassCount < 1) {
+  throw new Error('LaneSelection.cfg must supply a positive DeferredClassCount');
+}
+
+class DeferredClassOverflow extends Error {}
+
 const SYNC_LANE = 0b10;
 const TRANSITION_SHIFT = 8;
 const TRANSITION_POSITIONS = 10;
@@ -40,10 +48,12 @@ function transitionBits(events) {
     }
   }
   const ordered = [...found].sort((left, right) => left - right);
-  if (ordered.length > 2) {
-    if (maxLive > 2) throw new Error('The lane model has two deferred classes');
+  if (maxLive > deferredClassCount) throw new DeferredClassOverflow(
+    `Observed ${maxLive} live deferred classes, exceeding DeferredClassCount = ${deferredClassCount}`,
+  );
+  if (ordered.length > deferredClassCount) {
     const classes = reusedClasses(events, claimOrder, found);
-    if (!classes) throw new Error('The lane model has two deferred classes');
+    if (!classes) throw new Error('Cannot label an in-bound lane trace');
     return classes;
   }
   const classes = new Map();
@@ -193,7 +203,7 @@ export function observeLanes(events) {
     const steps = project(events);
     return { steps, outside: false, stutter: steps.length === 0 };
   } catch (error) {
-    if (/two deferred classes|Unexpected lane:/.test(String(error.message))) {
+    if (error instanceof DeferredClassOverflow) {
       return { steps: [], outside: true, stutter: false };
     }
     throw error;

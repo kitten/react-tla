@@ -1,37 +1,42 @@
 ---- MODULE RefsContract ----
-\* What a ref holds after commit. One instance, one ref.
-\* The handle names and the one-instance shape are the alphabet, not a numeric cap.
-\* attached: the instance is in the tree.
+\* What one ref holds after commit.
+\* currentInstance: the attached instance, or "clear" when detached.
 \* mode: object ref, callback ref, imperative handle, or no ref.
 \* held: clear, the instance, or a handle. owed: cleanups not yet run.
 \* The tree order of attaches is Plan 4. This module has no fiber fields.
 EXTENDS Integers
 
+CONSTANTS Instances, Handles, InitialHandle
+ASSUME /\ Instances # {}
+       /\ InitialHandle \in Handles
+       /\ Instances \cap Handles = {}
+       /\ "clear" \notin (Instances \cup Handles)
+
 Modes == {"object", "callback", "imperative", "none"}
 HostModes == {"object", "callback", "none"}
-Handles == {"h1", "h2"}
 
-VARIABLES attached, mode, held, owed
-vars == <<attached, mode, held, owed>>
+VARIABLES currentInstance, mode, held, owed
+vars == <<currentInstance, mode, held, owed>>
+attached == currentInstance # "clear"
 
 Init ==
-  /\ attached = FALSE
+  /\ currentInstance = "clear"
   /\ mode = "none"
   /\ held = "clear"
   /\ owed = 0
 
-Attach(next) ==
+Attach(instance, next) ==
   /\ ~attached
-  /\ attached' = TRUE
+  /\ currentInstance' = instance
   /\ mode' = next
-  /\ held' = IF next = "object" \/ next = "callback" THEN "instance"
-             ELSE IF next = "imperative" THEN "h1"
+  /\ held' = IF next = "object" \/ next = "callback" THEN instance
+             ELSE IF next = "imperative" THEN InitialHandle
              ELSE "clear"
   /\ owed' = IF next = "callback" \/ next = "imperative" THEN 1 ELSE 0
 
 Detach ==
   /\ attached
-  /\ attached' = FALSE
+  /\ currentInstance' = "clear"
   /\ mode' = "none"
   /\ held' = "clear"
   /\ owed' = 0
@@ -42,9 +47,9 @@ Retarget(next) ==
   /\ next \in HostModes
   /\ next # mode \/ mode = "callback"
   /\ mode' = next
-  /\ held' = IF next = "none" THEN "clear" ELSE "instance"
+  /\ held' = IF next = "none" THEN "clear" ELSE currentInstance
   /\ owed' = IF next = "callback" THEN 1 ELSE 0
-  /\ UNCHANGED attached
+  /\ UNCHANGED currentInstance
 
 ReplaceHandle(next) ==
   /\ attached
@@ -53,10 +58,10 @@ ReplaceHandle(next) ==
   /\ next # held
   /\ held' = next
   /\ owed' = 1
-  /\ UNCHANGED <<attached, mode>>
+  /\ UNCHANGED <<currentInstance, mode>>
 
 Next ==
-  \/ \E next \in Modes : Attach(next)
+  \/ \E instance \in Instances, next \in Modes : Attach(instance, next)
   \/ Detach
   \/ \E next \in HostModes : Retarget(next)
   \/ \E next \in Handles : ReplaceHandle(next)
@@ -65,15 +70,16 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0017#b1 @source DERIVED
 AttachesWhileMounted ==
-  (mode = "object" \/ mode = "callback") => held = "instance"
+  (mode = "object" \/ mode = "callback") =>
+    held \in Instances /\ held = currentInstance
 
 \* @ref LLP 0017#b2 @source DERIVED
 UnmountDetaches == ~attached => mode = "none"
 
 \* @ref LLP 0017#b3 @source DERIVED
 UpdateReplacesRef ==
-  /\ (mode = "object") => (held = "instance" /\ owed = 0)
-  /\ (mode = "callback") => (held = "instance" /\ owed = 1)
+  /\ (mode = "object") => (held = currentInstance /\ owed = 0)
+  /\ (mode = "callback") => (held = currentInstance /\ owed = 1)
   /\ (mode = "imperative") => (held \in Handles /\ owed = 1)
   /\ (mode = "none") => (held = "clear" /\ owed = 0)
 

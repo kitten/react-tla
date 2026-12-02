@@ -57,9 +57,11 @@ TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
 <a id="b5"></a>
 ### B5: Keep the input list through the commit
 
-The phases of one commit keep the list they were given. The list is a count
-and three node slots. Its length is at most 3. Node names are `n1`, `n2`,
-and `n3`, and a list does not repeat a name. Unused slots are `none`.
+The phases of one commit keep the ordered list they were given. The
+contract accepts up to `MaxTreeSize` distinct node IDs from `NodeIds`.
+The concrete fixture machine stores a count and three slots, padding
+unused slots with `none`. Refinement drops the padding and maps the
+fixture labels to model values in order.
 
 TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
 
@@ -68,9 +70,8 @@ TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
 
 `CommitPhaseContract` is the machine a library imports. `Begin`, `Mutate`,
 `Layout`, and `Flush` are its steps. `Behavior(step)` is the assumption.
-The algorithm refines that contract. `MaxCommits` is the checking bound.
-The checked value is `MaxCommits = 2`. At the bound the model pauses,
-which leaves the contract variables unchanged.
+The algorithm refines that contract at the primary bounds. At
+`MaxCommits` the model pauses, leaving the contract variables unchanged.
 
 TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
 
@@ -152,11 +153,16 @@ INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and c
 
 ## Model
 
-At most `MaxCommits` commits, and three nodes. `MaxCommits` is a CONSTANT,
-assumed in `Nat` and at least 1. The checked value is `MaxCommits = 2`.
-The node names are `n1`, `n2`, and `n3`. `begin` stores the list and, when
-the tree carries passive work, owes one flush. `mutate` enters mutation
-and does not run that flush. `layout` returns to idle and finishes the
+The public contract takes `MaxCommits`, `MaxTreeSize`, and `NodeIds` as
+CONSTANTS. The primary config checks two commits, a maximum tree size of
+three, and the model values `n1`, `n2`, and `n3`. The alternate checks
+the same properties with a maximum size of four and adds `n4`. Both
+contract configs permute only node IDs. Renaming preserves list order,
+which IDs are equal, and every phase transition and checked property.
+The refinement and fixture checks do not use symmetry.
+
+`begin` stores the list and owes one flush if the tree carries passive
+work. `mutate` enters mutation and does not run that flush. `layout` returns to idle and finishes the
 commit. `flush` clears the owed flush only from that idle state. `pause`
 is the stutter at `MaxCommits` finished commits.
 
@@ -179,10 +185,10 @@ Q39 is decided: this leaf may observe the gap between mutation and layout.
 
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 `CommitPhaseContract`, `CommitPhaseRefinement`, and `TraceCommitPhase`
-with TLC. Run `pnpm check:pairing` and `pnpm check:llp-refs`. The
-exhaustive check is bounded to `MaxCommits = 2` commits and three nodes so it finishes
-in seconds. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
-and those TLC configs. The host trace is checked by `HostCommit`:
+with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay
+and the primary configs. Also check `CommitPhaseContract.alt.cfg` and
+run `pnpm check:pairing` and `pnpm check:llp-refs`. The host trace is
+checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
 model rejects a second prepare while the passive flush is still owed

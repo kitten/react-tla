@@ -1,13 +1,27 @@
 ---- MODULE RootScheduleRefinement ----
-\* React f732f2ad70f3334c7631b4cf7da413b0471521ea:
-\* ReactFiberRootScheduler.js:304, 412, 483.
-\* The bounded schedule implements the public contract. The step bound is
-\* only a model limit. The task heap stays in ScheduleBoundary.
-\* Q48: RootScheduleContract has no numeric cap, so this instance passes
-\* no bound CONSTANT. Two roots stay the contract's Roots set.
+\* The bounded two-slot algorithm implements the public schedule.
 EXTENDS RootSchedule
-C == INSTANCE RootScheduleContract
+
+CONSTANTS Slot1, Slot2
+ASSUME Slot1 # Slot2
+
+Slot(root) == IF root = "r1" THEN Slot1 ELSE Slot2
+
+RootState(lane, node, count, scheduled, flushed, rendered) ==
+  [lane |-> lane, node |-> node, count |-> count, scheduled |-> scheduled,
+   flushed |-> flushed, rendered |-> rendered]
+
+C == INSTANCE RootScheduleContract WITH
+  Roots <- {Slot1, Slot2},
+  MaxSteps <- Limit,
+  order <- <<Slot1, Slot2>>,
+  schedule <- [root \in {Slot1, Slot2} |->
+    IF root = Slot1
+    THEN RootState(lane1, node1, count1, scheduled1, flushed1, gestureRendered1)
+    ELSE RootState(lane2, node2, count2, scheduled2, flushed2, gestureRendered2)],
+  callback <- IF callback = "none" THEN "none" ELSE Slot(callback),
+  continuedRoot <- Slot(continuedRoot)
 
 \* @ref LLP 0013#b5 @source DERIVED
-RefinesScheduleContract == C!Init /\ [][C!ContractNext]_C!vars
+RefinesScheduleContract == C!Behavior(C!ContractNext)
 ====

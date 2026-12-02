@@ -3,9 +3,6 @@
 \* Class vocabulary only. Lane bitmasks stay in the lanes leaf.
 EXTENDS Naturals, Sequences, FiniteSets
 
-MaxId == 3
-Classes == {"sync", "d1", "d2"}
-
 Through(items, boundary) == SelectSeq(items, LAMBDA item: item.id < boundary)
 
 \* A submitted request is included when its class meets the render selection,

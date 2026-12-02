@@ -25,7 +25,14 @@ export async function reportDrift(reports, variants, ids = null) {
   const drift = [];
   for (const report of reports) {
     const name = filename(report);
-    const expected = JSON.parse(await readFile(new URL(name, directory), 'utf8'));
+    const expected = await readFile(new URL(name, directory), 'utf8').then(JSON.parse, (error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (!expected) {
+      drift.push(name);
+      continue;
+    }
     const { source, mode } = report.build;
     const hosts = new Set(variants.filter((variant) => variant.source === source && variant.mode === mode)
       .map(({ hostMode }) => hostMode));

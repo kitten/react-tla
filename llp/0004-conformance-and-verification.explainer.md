@@ -42,7 +42,10 @@ definitions from the 2g event schema.
 Prose-only. The gate runs the kit with `--strict` and reads the resulting report.
 Every failing check needs an allow-list entry with its ID, a reason, and a
 citation to a recorded ruling or decided question. The report retains
-allowed failures for review.
+allowed failures for review. A fixture may report SKIP only when its
+declared prerequisite is missing on that build. The gate verifies the
+absence against the selected source and mode and reports the capability
+and reason. A skip cannot consume an allow-list entry.
 
 ## Sources
 
@@ -109,5 +112,10 @@ when that is shown to be sound.
 modules at once. Q48 is decided: each public contract takes its bounds
 as CONSTANTS, and the checked value is in that spec's cfg.
 
-Runtime measurements go to stdout. Only the full strict replay can
-write the committed reports. `--per-change` does not.
+`pnpm check:gate --write-reports` runs the full strict replay and writes
+reports only if there are no unexpected failures or unused exceptions.
+It does not measure drift against the files it writes. After committing
+them, `pnpm check:gate` reruns the same gate without writes and measures
+drift against the existing reports. The gate reports unexpected, unused,
+and drift separately, and prints queue totals per configuration.
+`--per-change` never writes reports.

@@ -28,6 +28,7 @@ TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
 TLA tree/l0/scheduler/SchedulerContractRefinement.tla#Refines
+TLA tree/l0/scheduler/SchedulerContract.tla#WithinClockBound
 TLA tree/l0/scheduler/SchedulerContractAt1.tla#ClockBound
 
 <a id="b2"></a>

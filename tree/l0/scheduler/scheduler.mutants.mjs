@@ -102,6 +102,14 @@ export default [
     replace: 'now <= MaxNow',
     property: 'ClockBound',
   },
+
+  {
+    name: 'standalone: let the clock pass MaxNow',
+    file: 'SchedulerContract.tla',
+    find: 'now < MaxNow',
+    replace: 'now <= MaxNow',
+    property: 'WithinClockBound',
+  },
   {
     name: 'break equal expirations by slot name',
     file: 'scheduler.ts',

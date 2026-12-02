@@ -2,7 +2,7 @@ export default [
   {
     name: 'attach an object ref to nothing',
     file: 'RefsContract.tla',
-    find: 'IF next = "object" \\/ next = "callback" THEN "instance"',
+    find: 'IF next = "object" \\/ next = "callback" THEN instance',
     replace: 'IF next = "object" \\/ next = "callback" THEN "clear"',
     property: 'AttachesWhileMounted',
   },
@@ -37,11 +37,11 @@ export default [
   /\\ next # held
   /\\ held' = next
   /\\ owed' = 1
-  /\\ UNCHANGED <<attached, mode>>`,
+  /\\ UNCHANGED <<currentInstance, mode>>`,
     replace: `ReplaceHandle(next) ==
   /\\ next \\in Handles
   /\\ held' = next
-  /\\ attached' = FALSE
+  /\\ currentInstance' = "clear"
   /\\ mode' = "none"
   /\\ owed' = 0`,
     property: 'HandleOnlyWhileAttached',
@@ -50,7 +50,7 @@ export default [
     name: 'point the ref at the instance after detach',
     file: 'RefsContract.tla',
     find: '/\\ held\' = "clear"',
-    replace: '/\\ held\' = "instance"',
+    replace: '/\\ held\' = currentInstance',
     property: 'DetachedNotCurrent',
   },
   {

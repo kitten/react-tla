@@ -1,93 +1,94 @@
 ---- MODULE ContextContract ----
 \* What a consumer reads. Nodes are providers, consumers, or plain ancestors.
-\* The default value is 0. One publish shows one value per provider.
-EXTENDS Integers
+\* One publish shows one value per provider.
+EXTENDS Integers, FiniteSets
 
-CONSTANT MaxFibers
-ASSUME MaxFibers \in Nat /\ MaxFibers >= 1
+CONSTANTS MaxFibers, Contexts, InitialContext, Values, DefaultValue
+ASSUME /\ MaxFibers \in Nat /\ MaxFibers >= 1
+       /\ IsFiniteSet(Contexts) /\ InitialContext \in Contexts
+       /\ IsFiniteSet(Values) /\ DefaultValue \in Values
 
 Ids == 1..MaxFibers
-Contexts == {"a", "b"}
+Roles == {"provider", "consumer", "plain"}
+NoParent == 0
 
 VARIABLES placed, kind, ctx, above, shown, earlier, reading, revised
 vars == <<placed, kind, ctx, above, shown, earlier, reading, revised>>
 
-ParentOf(p2, p3, id) ==
-  IF id = 1 THEN 0
-  ELSE IF id = 2 THEN IF p2 = 1 THEN 1 ELSE 0
-  ELSE IF p3 = 1 THEN 1 ELSE IF p3 = 2 THEN 2 ELSE 0
+ParentOf(parents, id) == parents[id]
 
-Ancestors(p2, p3, id) ==
-  LET parent == ParentOf(p2, p3, id)
-      grand == IF parent = 0 THEN 0 ELSE ParentOf(p2, p3, parent)
-  IN (IF parent = 0 THEN {} ELSE {parent}) \cup (IF grand = 0 THEN {} ELSE {grand})
+\* Each new id can link to any earlier id or have no parent.
+RECURSIVE ParentMaps(_)
+ParentMaps(n) ==
+  IF n = 0 THEN {[id \in {} |-> NoParent]}
+  ELSE UNION {{[id \in 1..n |-> IF id = n THEN p ELSE ParentOf(parents, id)]
+                : p \in NoParent..(n - 1)} : parents \in ParentMaps(n - 1)}
 
-ValueOf(id, n1, n2, n3) == IF id = 1 THEN n1 ELSE IF id = 2 THEN n2 ELSE n3
+RECURSIVE Ancestors(_, _)
+Ancestors(parents, id) ==
+  LET parent == ParentOf(parents, id)
+  IN IF parent = NoParent THEN {} ELSE {parent} \cup Ancestors(parents, parent)
 
 ImplementedNearest(id) ==
   LET wanted == ctx[id]
       matches == {p \in above[id] : kind[p] = "provider" /\ ctx[p] = wanted}
-  IN IF matches = {} THEN 0
+  IN IF matches = {} THEN NoParent
      ELSE CHOOSE p \in matches : \A q \in matches : above[q] \subseteq above[p] \* nearest
 
 OracleNearest(id) ==
   LET context == ctx[id]
       matches == {p \in above[id] : kind[p] = "provider" /\ ctx[p] = context}
-  IN IF matches = {} THEN 0
+  IN IF matches = {} THEN NoParent
      ELSE CHOOSE p \in matches : \A q \in matches : above[q] \subseteq above[p]
 
 Expected(id) ==
-  IF kind[id] # "consumer" THEN 0
-  ELSE IF OracleNearest(id) = 0 THEN 0 ELSE shown[OracleNearest(id)]
+  IF kind[id] # "consumer" THEN DefaultValue
+  ELSE IF OracleNearest(id) = NoParent THEN DefaultValue ELSE shown[OracleNearest(id)]
 
-Chosen(id, n1, n2, n3) ==
+Chosen(id, values) ==
   LET found == ImplementedNearest(id)
-  IN IF kind[id] # "consumer" THEN 0
-     ELSE IF found = 0 THEN 0 ELSE ValueOf(found, n1, n2, n3)
+  IN IF kind[id] # "consumer" THEN DefaultValue
+     ELSE IF found = NoParent THEN DefaultValue ELSE values[found]
 
-Moved(id, n1, n2, n3) ==
-  ImplementedNearest(id) # 0 /\ ValueOf(ImplementedNearest(id), n1, n2, n3) # shown[ImplementedNearest(id)]
+Moved(id, values) ==
+  LET found == ImplementedNearest(id)
+  IN found # NoParent /\ values[found] # shown[found]
 
-Flag(id, n1, n2, n3) == kind[id] = "consumer" /\ Moved(id, n1, n2, n3)
+Flag(id, values) == kind[id] = "consumer" /\ Moved(id, values)
 
-Foreign(id) ==
-  LET other == IF ctx[id] = "a" THEN "b" ELSE "a"
-      matches == {p \in above[id] : kind[p] = "provider" /\ ctx[p] = other}
-  IN IF matches = {} THEN 0
-     ELSE CHOOSE p \in matches : \A q \in matches : above[q] \subseteq above[p]
+ForeignProviders(id) ==
+  {p \in above[id] : kind[p] = "provider" /\ ctx[p] # ctx[id]}
 
 Init ==
   /\ placed = FALSE
   /\ kind = [id \in Ids |-> "plain"]
-  /\ ctx = [id \in Ids |-> "a"]
+  /\ ctx = [id \in Ids |-> InitialContext]
   /\ above = [id \in Ids |-> {}]
-  /\ shown = [id \in Ids |-> 0]
-  /\ earlier = [id \in Ids |-> 0]
-  /\ reading = [id \in Ids |-> 0]
+  /\ shown = [id \in Ids |-> DefaultValue]
+  /\ earlier = [id \in Ids |-> DefaultValue]
+  /\ reading = [id \in Ids |-> DefaultValue]
   /\ revised = [id \in Ids |-> FALSE]
 
-Place(r1, r2, r3, c1, c2, c3, p2, p3) ==
+Place(roles, contexts, parents) ==
   /\ ~placed
   /\ placed' = TRUE
-  /\ kind' = [id \in Ids |-> IF id = 1 THEN r1 ELSE IF id = 2 THEN r2 ELSE r3]
-  /\ ctx' = [id \in Ids |-> IF id = 1 THEN c1 ELSE IF id = 2 THEN c2 ELSE c3]
-  /\ above' = [id \in Ids |-> Ancestors(p2, p3, id)]
+  /\ kind' = roles
+  /\ ctx' = contexts
+  /\ above' = [id \in Ids |-> Ancestors(parents, id)]
   /\ UNCHANGED <<shown, earlier, reading, revised>>
 
-Publish(n1, n2, n3) ==
+Publish(values) ==
   /\ placed
-  /\ shown' = [id \in Ids |-> IF kind[id] = "provider" THEN ValueOf(id, n1, n2, n3) ELSE 0]
+  /\ shown' = [id \in Ids |-> IF kind[id] = "provider" THEN values[id] ELSE DefaultValue]
   /\ earlier' = shown
-  /\ reading' = [id \in Ids |-> Chosen(id, n1, n2, n3)]
-  /\ revised' = [id \in Ids |-> Flag(id, n1, n2, n3)]
+  /\ reading' = [id \in Ids |-> Chosen(id, values)]
+  /\ revised' = [id \in Ids |-> Flag(id, values)]
   /\ UNCHANGED <<placed, kind, ctx, above>>
 
 Next ==
-  \/ \E r1, r2, r3 \in {"provider", "consumer", "plain"} :
-       \E c1, c2, c3 \in Contexts :
-         \E p2 \in 0..1, p3 \in 0..2 :
-           Place(r1, r2, r3, c1, c2, c3, p2, p3)
-  \/ \E n1, n2, n3 \in 0..2 : Publish(n1, n2, n3)
+  \/ ~placed /\ \E roles \in [Ids -> Roles], contexts \in [Ids -> Contexts],
+                  parents \in ParentMaps(MaxFibers) : Place(roles, contexts, parents)
+  \/ placed /\ \E values \in [Ids -> Values] : Publish(values)
 
 Spec == Init /\ [][Next]_vars
 
@@ -98,14 +99,14 @@ ReadsNearest == \A id \in Ids : kind[id] # "consumer" \/ reading[id] = Expected(
 UnchangedKeepsReading ==
   \A id \in Ids :
     \/ kind[id] # "consumer"
-    \/ OracleNearest(id) # 0 /\ shown[OracleNearest(id)] # earlier[OracleNearest(id)]
+    \/ OracleNearest(id) # NoParent /\ shown[OracleNearest(id)] # earlier[OracleNearest(id)]
     \/ ~revised[id]
 
 \* @ref LLP 0018#b2 @source COMMENTED
 ChangedValueReachesConsumers ==
   \A id \in Ids :
     \/ kind[id] # "consumer"
-    \/ OracleNearest(id) = 0
+    \/ OracleNearest(id) = NoParent
     \/ shown[OracleNearest(id)] = earlier[OracleNearest(id)]
     \/ reading[id] = shown[OracleNearest(id)] /\ revised[id]
 
@@ -113,9 +114,7 @@ ChangedValueReachesConsumers ==
 ContextsDoNotInterfere ==
   \A id \in Ids :
     \/ kind[id] # "consumer"
-    \/ Foreign(id) = 0
-    \/ shown[Foreign(id)] = Expected(id)
-    \/ reading[id] = Expected(id)
+    \/ \A p \in ForeignProviders(id) : shown[p] = Expected(id) \/ reading[id] = Expected(id)
 
 \* @ref LLP 0018#b4 @invariant INV-TEAR @source DERIVED
 OneCommitOneValue ==

@@ -41,6 +41,20 @@ test('generated class requires its configuration, word and position, and stays u
   expect(assess([failure]).unexpected).toEqual([]);
   expect(assess([{ ...failure, hostMode: 'persistence' }]).unexpected).toContain(failure.id);
   expect(assess([{ ...failure, counterexamples: [{ ...witness, position: 0, ruling: 'R-011' }] }]).unexpected).toContain(failure.id);
-  expect(assess([{ ...failure, status: 'PASS' }]).unexpected[0]).toMatch(/^unused-allow-list\/R-011/);
+  expect(assess([{ ...failure, status: 'PASS' }]).unused[0]).toMatch(/^R-011:/);
   expect(() => assess([failure], [{ ...entry, scope: undefined }])).toThrow(/requires a scoped list/);
+});
+
+test('only a declared, actually absent source capability permits a skip', async () => {
+  const { gestureEntry, gestureSkipReason } = await import('./capabilities.mjs');
+  const { evaluateAllowList } = await import('./allowed.mjs');
+  const skipped = { id: 'root-schedule/gesture-schedules-task/release/development/mutation',
+    status: 'SKIP', source: 'release', mode: 'development', hostMode: 'mutation',
+    capability: gestureEntry, reason: gestureSkipReason };
+  const assess = (check, hasEntry) => evaluateAllowList([check], [], new Set(), { hasEntry });
+  expect(assess(skipped, () => false).unexpected).toEqual([]);
+  expect(assess(skipped, () => true).unexpected).toEqual([skipped.id]);
+  expect(assess({ ...skipped, capability: undefined }, () => false).unexpected).toEqual([skipped.id]);
+  const main = { ...skipped, source: 'main', id: skipped.id.replace('/release/', '/main/') };
+  expect(assess(main, () => true).unexpected).toEqual([main.id]);
 });

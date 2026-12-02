@@ -1,5 +1,12 @@
 export default [
   {
+    name: 'keep the task for a gesture rendered during the public microtask',
+    file: 'RootScheduleContract.tla',
+    find: '!.lane = r.lane, !.flushed = TRUE, !.rendered = TRUE',
+    replace: '!.lane = r.lane, !.node = r.node, !.count = 1, !.flushed = TRUE, !.rendered = TRUE',
+    property: 'RenderedGestureLeavesNoTask',
+  },
+  {
     name: 'schedule a second microtask for the same turn',
     file: 'rootSchedule.ts',
     find: 'pending === 0 ? 1 : pending',

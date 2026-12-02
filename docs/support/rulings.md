@@ -227,8 +227,11 @@ callback is not called. React 19.3.1 does not export
 `unstable_startGestureTransition`, so the published build has no public
 way to enter this lane. The observation is grey-box on the pin only.
 
-`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`
-says a gesture render is flushed with sync work.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:208@f732f2ad70f3`
+labels the branch that includes gesture renders as sync work: “This root
+has pending sync work. Flush it now.” That comment disagrees with the
+pinned behavior for the gesture’s own microtask, which leaves the lane
+pending and installs a task.
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:412@f732f2ad70f3`
 schedules no task for sync work.
 `Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`

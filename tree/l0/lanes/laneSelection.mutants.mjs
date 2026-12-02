@@ -1,9 +1,9 @@
 export default [
   {
-    name: 'render only the earliest deferred class',
+    name: 'render only one fixed deferred class',
     file: 'LaneSelection.tla',
     find: 'Cardinality(rootChoice) = 1',
-    replace: 'rootChoice = {"d1"}',
+    replace: 'rootChoice = {CHOOSE class \\in Deferred : TRUE}',
     property: 'LaterDeferredRemainsEligible',
   },
   {

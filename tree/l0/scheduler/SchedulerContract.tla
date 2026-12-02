@@ -133,4 +133,6 @@ Next ==
 Behavior(step) == Init /\ [][step]_vars
 
 Spec == Init /\ [][Next]_vars
+(* @ref LLP 0012#b1 *)
+WithinClockBound == now <= MaxNow
 ====

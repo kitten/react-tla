@@ -1,26 +1,24 @@
 ---- MODULE CommitPhaseContract ----
 \* Public commit machine. A library supplies a completed tree.
-\* The tree is a list of at most three node names. This module does not
-\* mention a host fiber, a lane, or an effect list.
+\* The tree is an ordered list of distinct node IDs. No host fibers, lanes, or effect lists.
 \* Before-mutation, then mutation, then layout. Layout finishes the commit.
 \* A passive flush is scheduled when the commit starts and runs only after layout.
-\* MaxCommits is the commit bound. The checked value is 2.
 \* Pause at MaxCommits is the bound's stutter.
-EXTENDS Integers
+EXTENDS Integers, Sequences, FiniteSets, TLC
 
-CONSTANT MaxCommits
+CONSTANTS MaxCommits, MaxTreeSize, NodeIds
 ASSUME MaxCommits \in Nat /\ MaxCommits >= 1
+ASSUME IsFiniteSet(NodeIds) /\ MaxTreeSize \in 0..Cardinality(NodeIds)
 
-Ids == {"n1", "n2", "n3", "none"}
+NodeSymmetry == Permutations(NodeIds)
 
-VARIABLES phase, commits, layouts, owed, passive, count, n0, n1, n2, finished
-vars == <<phase, commits, layouts, owed, passive, count, n0, n1, n2, finished>>
+VARIABLES phase, commits, layouts, owed, passive, tree, finished
+vars == <<phase, commits, layouts, owed, passive, tree, finished>>
 
-TreeOk(size, a, b, c) ==
-  \/ /\ size = 0 /\ a = "none" /\ b = "none" /\ c = "none"
-  \/ /\ size = 1 /\ a # "none" /\ b = "none" /\ c = "none"
-  \/ /\ size = 2 /\ a # "none" /\ b # "none" /\ c = "none" /\ a # b
-  \/ /\ size = 3 /\ a # "none" /\ b # "none" /\ c # "none" /\ a # b /\ a # c /\ b # c
+TreeOk(nodes) ==
+  /\ Len(nodes) <= MaxTreeSize
+  /\ \A i \in DOMAIN nodes : nodes[i] \in NodeIds
+  /\ \A i, j \in DOMAIN nodes : i # j => nodes[i] # nodes[j]
 
 Init ==
   /\ phase = "idle"
@@ -28,47 +26,41 @@ Init ==
   /\ layouts = 0
   /\ owed = 0
   /\ passive = FALSE
-  /\ count = 0
-  /\ n0 = "none"
-  /\ n1 = "none"
-  /\ n2 = "none"
+  /\ tree = <<>>
   /\ finished = TRUE
 
-Begin(size, a, b, c, hasPassive) ==
+Begin(nodes, hasPassive) ==
   /\ phase = "idle"
   /\ commits = layouts
   /\ commits < MaxCommits
   /\ owed = 0
-  /\ TreeOk(size, a, b, c)
+  /\ TreeOk(nodes)
   /\ phase' = "before-mutation"
   /\ commits' = commits + 1
   /\ finished' = FALSE
   /\ passive' = hasPassive
   /\ owed' = IF hasPassive THEN 1 ELSE 0
-  /\ count' = size
-  /\ n0' = a
-  /\ n1' = b
-  /\ n2' = c
+  /\ tree' = nodes
   /\ UNCHANGED <<layouts>>
 
 Mutate ==
   /\ phase = "before-mutation"
   /\ phase' = "mutation"
-  /\ UNCHANGED <<commits, layouts, owed, passive, count, n0, n1, n2, finished>>
+  /\ UNCHANGED <<commits, layouts, owed, passive, tree, finished>>
 
 Layout ==
   /\ phase = "mutation"
   /\ phase' = "idle"
   /\ layouts' = commits
   /\ finished' = TRUE
-  /\ UNCHANGED <<commits, owed, passive, count, n0, n1, n2>>
+  /\ UNCHANGED <<commits, owed, passive, tree>>
 
 Flush ==
   /\ phase = "idle"
   /\ commits = layouts
   /\ owed = 1
   /\ owed' = 0
-  /\ UNCHANGED <<phase, commits, layouts, passive, count, n0, n1, n2, finished>>
+  /\ UNCHANGED <<phase, commits, layouts, passive, tree, finished>>
 
 Pause ==
   /\ commits >= MaxCommits
@@ -77,8 +69,9 @@ Pause ==
   /\ UNCHANGED vars
 
 Next ==
-  \/ \E size \in 0..3, a, b, c \in Ids, hasPassive \in BOOLEAN :
-       Begin(size, a, b, c, hasPassive)
+  \/ \E size \in 0..MaxTreeSize :
+       \E nodes \in [1..size -> NodeIds], hasPassive \in BOOLEAN :
+         Begin(nodes, hasPassive)
   \/ Mutate
   \/ Layout
   \/ Flush

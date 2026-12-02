@@ -3,5 +3,5 @@
 EXTENDS SchedulerContract
 
 (* @ref LLP 0012#b1 *)
-ClockBound == now <= MaxNow
+ClockBound == WithinClockBound
 ====

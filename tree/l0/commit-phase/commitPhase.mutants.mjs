@@ -50,6 +50,14 @@ export default [
     property: 'RefinesCommitContract',
   },
   {
+    name: 'store the second node in the first tree slot',
+    file: 'commitPhase.ts',
+    find: '  n0 = a;\n',
+    replace: '  n0 = b;\n',
+    module: 'CommitPhaseRefinement.tla',
+    property: 'RefinesCommitContract',
+  },
+  {
     name: 'drop flush from the trace alphabet',
     file: 'TraceCommitPhase.tla',
     find: '{"begin", "mutate", "layout", "flush", "reset", "expect"}',

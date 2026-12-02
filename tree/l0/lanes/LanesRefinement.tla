@@ -3,7 +3,9 @@
 \* The algorithm's pending and selected classes are a LaneSelection behavior.
 EXTENDS Lanes
 
-Contract == INSTANCE LaneSelection WITH pending <- pending, selected <- selected
+Contract == INSTANCE LaneSelection
+  WITH Sync <- "sync", Deferred <- {"d1", "d2"}, DeferredClassCount <- 2,
+       pending <- pending, selected <- selected
 
 (* @ref LLP 0011#b9 @source DERIVED *)
 RefinesLaneSelection ==

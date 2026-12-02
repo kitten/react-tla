@@ -1,3 +1,4 @@
+import { permitsSkip } from './capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { alphabet, wordKey } from './explore.mjs';
 import { transitionPositions } from '../harness/transition-counter.mjs';
@@ -31,7 +32,7 @@ function witnessKey(witness) {
   return wordKey(witness);
 }
 
-export function evaluateAllowList(checks, allowed, citations, { variants } = {}) {
+export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry } = {}) {
   const exceptions = new Map();
   const used = new Set();
   const active = variants && new Set(variants.map(variantKey));
@@ -61,8 +62,13 @@ export function evaluateAllowList(checks, allowed, citations, { variants } = {})
   }
 
   const unexpected = [];
+  const unused = [];
   for (const check of checks) {
     const { id, status, ruling, counterexamples } = check;
+    if (status === 'SKIP') {
+      if (!permitsSkip(check, hasEntry)) unexpected.push(id);
+      continue;
+    }
     if (status !== 'FAIL') continue;
     if (id.startsWith('update-queue/generated/')) {
       const variant = variantKey(check);
@@ -88,16 +94,17 @@ export function evaluateAllowList(checks, allowed, citations, { variants } = {})
           if (!active.has(variant)) continue;
           const generated = checks.some((check) => check.id?.startsWith('update-queue/generated/') &&
             variantKey(check) === variant);
-          if (!generated) continue;
+          if (!complete && !generated) continue;
           for (const key of witnesses) {
             const scoped = `${id}:${variant}:${key}`;
-            if (!used.has(scoped)) unexpected.push(`unused-allow-list/${scoped}`);
+            if (!used.has(scoped)) unused.push(scoped);
           }
         }
-      } else if (checks.some((check) => check.id === id) && !used.has(id)) {
-        unexpected.push(`unused-allow-list/${id}`);
+      } else if ((checks.some((check) => check.id === id) ||
+          (complete && active.has(id.match(fixtureVariant)?.[0]?.replace(/^\//, '')))) && !used.has(id)) {
+        unused.push(id);
       }
     }
   }
-  return { unexpected };
+  return { unexpected, unused };
 }

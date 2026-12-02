@@ -144,15 +144,19 @@ B7, not a proof that the lane commits.
 
 ## Model
 
-`LaneSelection.tla` is the public selection contract. `ClassInclusion.tla`
-is the public inclusion contract. Neither module is changed.
+`LaneSelection.tla` is the public selection contract. Decided Q48: the
+configuration supplies the sync identity and deferred identity set, whose
+size must equal `DeferredClassCount`. The primary check keeps `sync`,
+`d1` and `d2` as model values with `DeferredClassCount = 2`. The alternate
+check adds `d3` with `DeferredClassCount = 3` and checks the same properties.
+`ClassInclusion.tla` is the public inclusion contract.
 `lanes.ts` is the algorithm: at most four updates and three symbolic
 lanes, `sync`, `d1` and `d2`. `d1` is the higher transition lane. The
 counter alternates `d1`, `d2`, then `d1`, which is the wrap of the
 ten-lane counter scaled to the two deferred classes on the seam. A third
-deferred lane pending at once would not map onto that contract. Words
-such as `mark/mark/mark` and `suspend/mark/suspend` hold three transition
-lanes pending, so they stay outside the model. `mark/mark/select/mark`
+deferred lane pending at once would not map onto the two-deferred-class
+refinement. Words such as `mark/mark/mark` and `suspend/mark/suspend` hold
+three transition lanes pending, so they stay outside the model. `mark/mark/select/mark`
 does not: select finishes the earlier lanes and the next claim reuses a
 class.
 
@@ -163,7 +167,8 @@ not computed from a work-loop policy. Prewarm and an in-progress render's
 interruption are not this leaf.
 
 `LanesRefinement.tla` instances `LaneSelection` on `pending` and
-`selected`. `TraceLanes.tla` checks one observed sequence. The driver
+`selected`, using the algorithm's string identities and two deferred
+classes. `TraceLanes.tla` checks one observed sequence. The driver
 seeks the real ten-position counter, then claims, suspends, pings, arms
 expiration and renders. Warm-up seeks are not part of the model trace.
 
@@ -173,16 +178,19 @@ No new ruling. B7 does not qualify INV-STARVE.
 
 ## Verification and completion
 
-Run TLC on `Lanes.cfg` and `LanesRefinement.cfg`. Run
-`node tree/l0/lanes/checks.mjs` for the committed traces. Run
-`pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
+Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
+`LanesRefinement.cfg`. Run `node tree/l0/lanes/checks.mjs` for the
+committed traces. Run `pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`. Host conformance reads
 lane masks on the fiber root. That is grey-box only, on the pinned
 build, in development and production, on both hosts. A lane mask is not
 a public API, so React 19.3.1 is not checked. Generated words use the
 alphabet mark, ping, suspend, expire, and select, through length 4.
-A word the driver cannot run is not a trace. Each trace that does run
-is accepted by the lane model. A render-start whose transition lane this
+A driver failure fails the gate and is not counted as an invalid word.
+The generator has no excluded inputs. Every in-bound word is checked by
+the lane model, including stutter. A word is outside only if the trace
+requires more simultaneous deferred classes than `DeferredClassCount`
+in `LaneSelection.cfg`. Other projection errors fail the gate. A render-start whose transition lane this
 root never claimed is the previous case's flush, not a third class and
 not a bit outside sync, `d1`, and `d2`. A word of only ping, expire, and
 select has no lane event; the empty projection is a stutter the model

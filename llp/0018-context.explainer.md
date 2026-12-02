@@ -7,9 +7,9 @@
 
 ## Intent and status
 
-Model what a consumer reads from a provider tree of at most three nodes.
-Keep that rule as a public contract a library can assume, in consumer and
-provider vocabulary. The contract does not name fiber fields.
+Model what a consumer reads from a bounded provider tree. The algorithm and
+its refinement check use three nodes. A library can instantiate the public
+contract at its own bounds. The contract does not name fiber fields.
 
 ## Behaviour
 
@@ -19,7 +19,7 @@ provider vocabulary. The contract does not name fiber fields.
 A consumer reads the value of the nearest provider of its context above
 it. A provider closer to the consumer hides an outer provider of the same
 context. A consumer with no provider of its context above it reads the
-default value. In this leaf the default is 0.
+default value. In the primary configuration the default is 0.
 
 Pushing a provider stores the previous current value and installs the
 provider's value. Popping restores the previous value. A read returns the
@@ -37,8 +37,8 @@ TLA tree/l0/context/ContextRefinement.tla#RefinesContextContract
 Publishing a new value makes every consumer whose nearest provider is that
 one read the new value. The consumer is revised for that commit. Publishing
 the same value again does not revise those consumers, and the value they
-read stays that value. Equality is Object.is. This leaf's values are 0, 1,
-and 2, where equality agrees with Object.is.
+read stays that value. Equality is Object.is. The primary configuration
+uses 0, 1, and 2, where model equality agrees with Object.is.
 
 The revised bit records that the value read in this commit differs from the
 provider's previous committed value. It does not claim that React skipped
@@ -141,23 +141,31 @@ value differs from its previous committed value. Propagation that schedules
 a consumer under an unchanged nested provider is not part of this model.
 Suspense, dehydrated fragments, host transitions, and lanes are not either.
 
-`ContextContract` is the assumption a library imports. Fiber ids are
-`1..MaxFibers`. `MaxFibers` is a CONSTANT, assumed in `Nat` and at least 1.
-The checked value is `MaxFibers = 3`. `Place` builds a tree of those ids
-and records the ancestors above each one. Parent links stay the shape for
-ids 1, 2, and 3. `Publish(n1, n2, n3)` replaces every provider value in one
-step and sets each consumer's reading from the nearest provider of its
-context. `ContextRefinement` shows each fiber step is a contract step.
-Contract ids 1, 2, and 3 are fibers 0, 1, and 2. INV-TEAR for stores,
-INV-STARVE, and INV-ATOMIC's R-003 qualification are other plans.
+`ContextContract` is the assumption a library imports. Decided Q48: the
+configuration sets `MaxFibers`, `Contexts`, `InitialContext`, `Values`, and
+`DefaultValue`. The initial context and default value must belong to their
+respective finite sets. For each id in `1..MaxFibers`, `Place` chooses no
+parent or a lower id as its parent and follows those links to collect all
+ancestors. `Publish(values)` takes one value per id, publishes the provider
+values together, and sets each consumer's reading from the nearest provider
+of its context.
+
+The primary configuration keeps all six three-node placements, contexts
+`a` and `b` (initially `a`), and values 0, 1, and 2 (default 0).
+`ContextContract.alt.cfg` checks four nodes with values 0 and 1, including
+placements with three ancestors. It checks the public contract only.
+`ContextRefinement` checks each step of the three-fiber algorithm against
+the primary contract bounds. Contract ids 1, 2, and 3 map to fibers 0, 1,
+and 2. INV-TEAR for stores, INV-STARVE, and INV-ATOMIC's R-003 qualification
+are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
 `nested-providers`, `consumer-outside-provider`, `inner-only`,
 `two-contexts`, `unchanged-value`, and `same-provider-consumers`.
 `inner-only` is a chain of an outer provider, an inner provider, and a
 consumer under the inner one. An outer value change does not change that
-consumer. An inner value change does. Decided Q34: the checked bound
-stays three fibers, `MaxFibers = 3`. A four-fiber witness waits for L2.
+consumer. An inner value change does. Decided Q34: the algorithm and
+fixture bound stays three fibers. A four-fiber React witness waits for L2.
 
 ## Rulings
 
@@ -165,10 +173,10 @@ No backwards failure is recorded for this leaf.
 
 ## Verification and completion
 
-Run TLC on `Context.cfg`, `ContextContract.cfg`, and `TraceContext.trace.cfg`
-from `tree/l0/context`. The trace configuration is accepted when
-`NeverAccepted` is violated and `WellTyped` holds. Run the fixture checker
-in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
+Run TLC on `Context.cfg`, `ContextContract.cfg`, `ContextContract.alt.cfg`,
+`ContextRefinement.cfg`, and `TraceContext.trace.cfg` from `tree/l0/context`.
+The trace configuration is accepted when `NeverAccepted` is violated and
+`WellTyped` holds. Run the fixture checker in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
 The rendered readings are host-visible. The fixtures run on the pinned
 build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.

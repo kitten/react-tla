@@ -18,7 +18,7 @@ export function selectLeaves(paths) {
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
-    if (path.startsWith('harness/') || path === 'kit/leaves.mjs') {
+    if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }
   }

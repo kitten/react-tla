@@ -1,11 +1,14 @@
 ---- MODULE LaneSelection ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberLane.js:177, 199, 720.
 \* The lanes leaf chooses the root class. Entanglement is an explicit extra set.
-EXTENDS FiniteSets
+EXTENDS Naturals, FiniteSets
 
-Classes == {"sync", "d1", "d2"}
-Sync == "sync"
-Deferred == Classes \ {Sync}
+CONSTANTS Sync, Deferred, DeferredClassCount
+ASSUME /\ DeferredClassCount \in Nat \ {0}
+       /\ Cardinality(Deferred) = DeferredClassCount
+       /\ Sync \notin Deferred
+
+Classes == {Sync} \cup Deferred
 
 VARIABLES pending, selected
 
@@ -32,10 +35,10 @@ Next ==
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 LaterDeferredRemainsEligible ==
-  pending # {"d1", "d2"} \/ ENABLED Select({"d2"}, {})
+  pending # Deferred \/ (\A class \in Deferred : ENABLED Select({class}, {}))
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 SyncRendersBeforeDeferred ==
-  Sync \notin pending \/ ~ENABLED Select({"d1"}, {})
+  Sync \notin pending \/ (\A class \in Deferred : ~ENABLED Select({class}, {}))
 
 ====

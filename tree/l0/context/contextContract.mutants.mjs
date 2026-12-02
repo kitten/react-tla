@@ -9,15 +9,15 @@ export default [
   {
     name: 'revise a consumer whose provider value did not change',
     file: 'ContextContract.tla',
-    find: 'Flag(id, n1, n2, n3) == kind[id] = "consumer" /\\ Moved(id, n1, n2, n3)',
-    replace: 'Flag(id, n1, n2, n3) == kind[id] = "consumer"',
+    find: 'Flag(id, values) == kind[id] = "consumer" /\\ Moved(id, values)',
+    replace: 'Flag(id, values) == kind[id] = "consumer"',
     property: 'UnchangedKeepsReading',
   },
   {
     name: 'leave revised false when the provider value changes',
     file: 'ContextContract.tla',
-    find: 'Flag(id, n1, n2, n3) == kind[id] = "consumer" /\\ Moved(id, n1, n2, n3)',
-    replace: 'Flag(id, n1, n2, n3) == kind[id] = "consumer" /\\ FALSE',
+    find: 'Flag(id, values) == kind[id] = "consumer" /\\ Moved(id, values)',
+    replace: 'Flag(id, values) == kind[id] = "consumer" /\\ FALSE',
     property: 'ChangedValueReachesConsumers',
   },
   {
@@ -30,8 +30,8 @@ export default [
   {
     name: 'split two consumers of one provider',
     file: 'ContextContract.tla',
-    find: 'ELSE IF found = 0 THEN 0 ELSE ValueOf(found, n1, n2, n3)',
-    replace: 'ELSE IF found = 0 THEN 0 ELSE IF id = 3 /\\ kind[2] = "consumer" /\\ ImplementedNearest(2) = found /\\ found # 0 THEN IF ValueOf(found, n1, n2, n3) = 1 THEN 2 ELSE 1 ELSE ValueOf(found, n1, n2, n3)',
+    find: 'ELSE IF found = NoParent THEN DefaultValue ELSE values[found]',
+    replace: 'ELSE IF found = NoParent THEN DefaultValue ELSE IF (\\E peer \\in Ids : peer < id /\\ kind[peer] = "consumer" /\\ ImplementedNearest(peer) = found) THEN CHOOSE other \\in Values : other # values[found] ELSE values[found]',
     property: 'OneCommitOneValue',
   },
 ];

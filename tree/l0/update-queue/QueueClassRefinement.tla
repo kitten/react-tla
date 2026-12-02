@@ -3,7 +3,7 @@
 \* UpdateQueueContract is unchanged. This checks that its class parameter
 \* agrees with ClassInclusion.
 EXTENDS ClassInclusion
-CONSTANT MaxCalls
+CONSTANTS MaxCalls, MaxId, Classes
 VARIABLES requests, acknowledged, value, calculations, expected, checking
 
 ApplyRequest(current, request) == Append(current, request.id)

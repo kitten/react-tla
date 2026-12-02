@@ -123,6 +123,9 @@ export async function report(args, { fullDefault = false, changed } = {}) {
   if (values['write-reports'] && (!values.strict || values.scheduled || values['per-change'])) {
     throw new Error('--write-reports requires --strict and rejects --scheduled and --per-change');
   }
+  if (values['write-reports'] && (sources.length !== 2 || modes.length !== 2 || hosts.length !== 2)) {
+    throw new Error('--write-reports requires both sources, modes and hosts');
+  }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
   await import('../harness/generate-trace-types.mjs');
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();

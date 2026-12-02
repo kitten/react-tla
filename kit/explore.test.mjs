@@ -98,8 +98,14 @@ test('a clean per-change gate regenerates nothing', async () => {
   expect(await reportDrift(result.reports, result.variants, result.scope)).toEqual([]);
 });
 
-test('report writes require the per-change strict gate', async () => {
+test('report writes require the full strict gate', async () => {
   const { report } = await import('./report.mjs');
   await expect(report(['--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
   await expect(report(['--strict', '--scheduled', '--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
+});
+
+test('report writes cannot replace a partial matrix', async () => {
+  const { report } = await import('./report.mjs');
+  await expect(report(['--strict', '--write-reports', '--source', 'main'], { fullDefault: true }))
+    .rejects.toThrow(/requires both sources, modes and hosts/);
 });

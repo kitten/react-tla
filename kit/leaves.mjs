@@ -1,9 +1,11 @@
+import { verifyDisabledWords } from './word-guards.mjs';
+import { gestureEntry, gestureSkipReason } from './capabilities.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
 import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
-import { checkTrace, observeLanes, project } from '../tree/l0/lanes/checks.mjs';
+import { checkTrace, deferredClassCount, observeLanes, project } from '../tree/l0/lanes/checks.mjs';
 import { fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
 import { project as projectSchedule } from '../tree/l0/root-schedule/checks.mjs';
 import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
@@ -171,7 +173,6 @@ async function gradeLaneGenerator(variant) {
   const failures = new Map();
   let ran = 0;
   let outside = 0;
-  let invalid = 0;
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index];
     const trace = traces[index];
@@ -188,7 +189,9 @@ async function gradeLaneGenerator(variant) {
     ran += 1;
     if (!(await laneAccepted(observed.steps))) failures.set(word.join('/'), { sequence: word, steps: observed.steps });
   }
-  return generatedCheck(id, variant, laneBound, words, ran, failures, 'A generated lane trace is not a model behaviour', { invalid, outside });
+  return generatedCheck(id, variant, laneBound, words, ran, failures, 'A generated lane trace is not a model behaviour', {
+    outside, invalidChecked: 0, outsideBound: { constant: 'DeferredClassCount', value: deferredClassCount },
+  });
 }
 
 function gradeScheduler(variant, fixture) {
@@ -267,7 +270,7 @@ async function gradeSchedule(variant, fixture) {
   if (fixture.gesture && variant.source !== 'main') {
     return check(id, variant, 'SKIP', {
       sourceTag,
-      reason: 'Release 19.3.1 has no gesture entry',
+      capability: gestureEntry, reason: gestureSkipReason,
     });
   }
   try {
@@ -333,7 +336,9 @@ async function gradeScheduleGenerator(variant) {
   const id = `root-schedule/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const words = [...sequences(scheduleBound, scheduleAlphabet)];
   const runnable = words.filter(scheduleGrammar);
-  const invalid = words.length - runnable.length;
+  const rejected = words.filter((word) => !scheduleGrammar(word));
+  const invalid = rejected.length;
+  await verifyDisabledWords('root-schedule', 'RootSchedule', 'GeneratedScheduleInput', rejected);
   const fixtures = runnable.map(scheduleSteps);
   const observed = await leafTraces(variant, 'root-schedule', fixtures);
   const failures = new Map();
@@ -350,7 +355,7 @@ async function gradeScheduleGenerator(variant) {
       failures.set(word.join('/'), { sequence: word });
     }
   }
-  return generatedCheck(id, variant, scheduleBound, words, ran, failures, 'A generated schedule trace is not a model behaviour', { invalid });
+  return generatedCheck(id, variant, scheduleBound, words, ran, failures, 'A generated schedule trace is not a model behaviour', { invalid, invalidChecked: invalid });
 }
 
 function splitCases(trace) {
@@ -394,6 +399,8 @@ function generatedCheck(id, variant, bound, words, ran, failures, finding, count
   const status = counterexamples.length === 0 && complete ? 'PASS' : 'FAIL';
   return check(id, variant, status, {
     bound, words: words.length, ran, invalid, outside, mismatches: counterexamples.length, counterexamples,
+    ...(counts.invalidChecked !== undefined ? { invalidChecked: counts.invalidChecked } : {}),
+    ...(counts.outsideBound ? { outsideBound: counts.outsideBound } : {}),
     ...(status === 'FAIL' ? { finding: complete ? finding : 'Generated cases were dropped' } : {}),
   });
 }
@@ -552,7 +559,9 @@ async function gradeRefGenerator(variant) {
   const alphabet = ['mount', 'update', 'unmount', 'handle'];
   const words = [...sequences(4, alphabet)].filter((word) => word.length > 0);
   const runnable = words.filter(refGrammar);
-  const invalid = words.length - runnable.length;
+  const rejected = words.filter((word) => !refGrammar(word));
+  const invalid = rejected.length;
+  await verifyDisabledWords('refs', 'Refs', 'GeneratedRefsInput', rejected);
   const fixtures = runnable.map(refSteps);
   const traces = await leafTraces(variant, 'refs', fixtures);
   const failures = new Map();
@@ -580,7 +589,7 @@ async function gradeRefGenerator(variant) {
     }
     if (!refCache.get(dedupedKey)) failures.set(word.join('/'), { sequence: word });
   }
-  return generatedCheck(id, variant, 4, words, ran, failures, 'A generated ref trace is not a model behaviour', { invalid });
+  return generatedCheck(id, variant, 4, words, ran, failures, 'A generated ref trace is not a model behaviour', { invalid, invalidChecked: invalid });
 }
 
 function refGrammar(word) {
