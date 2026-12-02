@@ -97,7 +97,7 @@ TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
   gives immediate work a timeout of -1, and
   `Source packages/scheduler/src/forks/Scheduler.js:380@f732f2ad70f3`
   adds that timeout to the start time. The checked numbers are the
-  order-preserving scale in Q36, option A, not those millisecond values.
+  order-preserving scale decided in Q36, not those millisecond values.
 - B2, DERIVED. The same schedule callback parks a delayed task until its
   start time.
   `Source packages/scheduler/src/forks/Scheduler.js:397@f732f2ad70f3`
@@ -148,7 +148,9 @@ gate.
 
 `scheduler.ts` is the package model, compiled to `Scheduler.tla`. Two tasks.
 Three tasks at this clock passed four million states in a minute and was
-still growing, so the checked bound is two. That bound is Q36, option A.
+still growing, so the checked bound is two. Decided Q36: that bound,
+with the abstract timeouts. The fixture replay uses the mock's real
+timeouts.
 The clock stops at 3. Delay is 0 or 1. Ready tasks are ordered
 by expiration, then id. Delayed tasks sit aside until a tick while no
 callback is in progress. Cancel nulls the callback; a later reap drops a

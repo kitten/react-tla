@@ -93,3 +93,25 @@ Evidence, 2026-12-01 (Q29). The alphabet named with the decision was an urgent s
 | Q31 | Phil, 2026-12-01, verbatim: "Q31: add the calculation action and contract variable to UpdateQueueContract". Option B of review 3 of Plan 2. The contract gains a calculation action and a contract variable so a library model cannot under-supply `prepared`. Update LLP 0010, the conformance and refinement checks, the generator and the strict gate in the same change. Option A (leave the record with the library model and only document the obligations) is rejected. | Plan 2 public contract and strict replay. |
 
 Evidence, 2026-12-01 (Q31). Review 3 of Plan 2 found that two obligations of a library model using `UpdateQueueContract` were not written down: class labels must be as fine as React's classes (R-008), and `prepared` must contain every calculation that was not published. The sequences are the same-component adjustments that may have contributed to a previously calculated value, including calculations that were never published. The contract could not check the second obligation. Option A kept that record with the library model. Option B, which Phil chose, moves it into the contract through a calculation action and a contract variable, so a library model cannot supply too little. The Plan 2 decision row above is the authoritative statement. This paragraph restores the evidence that row was shortened from. The contract is not reopened.
+
+## Plan 3 questions closed 2026-12-02
+
+Driver decisions. None of these reopens Q28–Q31. Q32 is not a choice of option: a host probe on main and 19.3.1 observes whether a gesture lane leaves a scheduler task after the microtask, and the model adopts that observation. A divergence from the source comment is a ruling.
+
+| # | Decision | Effect |
+|---|---|---|
+| Q33 | A. Sync is not suspended in the lanes leaf. Suspended sync belongs with suspense (Plan 5). | LLP 0011 B4. `LaneSelection` is not weakened. |
+| Q34 | A. The context leaf stays at three fibers. A four-fiber witness waits for L2. | LLP 0018. |
+| Q35 | A. The context contract states the value read. Skipping the consumer function belongs with render. | LLP 0018 B2. |
+| Q36 | A. Exhaustive scheduler checks use timeouts 0, 1, 3, 4, 9 and two tasks. Fixture replay uses the mock's real timeouts. | LLP 0012. |
+| Q37 | A. An expired deferred class still honors the yield flag. Expiration that must not yield is a Plan 5 hand-off with INV-STARVE. | LLP 0014 B6. |
+| Q38 | A. The render walk is a chain. Sibling order belongs with child reconciliation. | LLP 0014. |
+| Q39 | A. A commit may be observed before layout and is then not finished. View-transition animation stays out of this leaf. | LLP 0015. |
+| Q40 | A. This leaf's callback ref returns a cleanup. A null call is the same clear, not a second state. | LLP 0017 B4. |
+| Q41 | A. One attach on mount and one detach on unmount. StrictMode's extra cycle belongs with effects. A hidden subtree belongs with Plan 4. | LLP 0017 B6. |
+| Q42 | A. The effects leaf orders one component. Plan 4 reconciles children-before-parents with the deletion comment in the INV catalogue. | LLP 0016 B3. |
+| Q43 | A. One dependency in {0, 1, 2}, equality by identity. A missing deps list is a different input shape. | LLP 0016 B2. |
+| Q44 | A. Effect kinds stay layout and passive. Insertion belongs with mutation-before-layout in Plan 4. | LLP 0016 B5. |
+| Q45 | A. The effects leaf closes the passive list before the next update. An open passive flush belongs to commit-phase scheduling. | LLP 0016 and LLP 0015. |
+
+New questions start at Q46.

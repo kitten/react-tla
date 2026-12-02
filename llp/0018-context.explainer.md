@@ -29,6 +29,7 @@ that does not itself change still hides the outer value.
 
 TLA tree/l0/context/Context.tla#readsNearest
 TLA tree/l0/context/ContextContract.tla#ReadsNearest
+TLA tree/l0/context/ContextRefinement.tla#RefinesContextContract
 
 <a id="b2"></a>
 ### B2: A changed value reaches the consumers it covers
@@ -41,7 +42,7 @@ and 2, where equality agrees with Object.is.
 
 The revised bit records that the value read in this commit differs from the
 provider's previous committed value. It does not claim that React skipped
-calling the consumer. That split is Q35, option A. The propagation walk
+calling the consumer. Decided Q35: the skip belongs with render. The propagation walk
 that can schedule a consumer under a nested provider is not in this leaf.
 
 TLA tree/l0/context/Context.tla#changedValueReachesConsumers
@@ -143,9 +144,8 @@ Suspense, dehydrated fragments, host transitions, and lanes are not either.
 `ContextContract` is the assumption a library imports. `Place` builds a
 tree of at most three nodes and records the ancestors above each one.
 `Publish(n1, n2, n3)` replaces every provider value in one step and sets
-each consumer's reading from the nearest provider of its context. There is
-no refinement seam between the fiber model and the contract. Both are
-checked against these rules. INV-TEAR for stores, INV-STARVE, and
+each consumer's reading from the nearest provider of its context. `ContextRefinement` shows each fiber step is a contract step. Contract
+ids 1, 2 and 3 are fibers 0, 1 and 2. INV-TEAR for stores, INV-STARVE, and
 INV-ATOMIC's R-003 qualification are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
@@ -153,9 +153,8 @@ The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
 `two-contexts`, `unchanged-value`, and `same-provider-consumers`.
 `inner-only` is a chain of an outer provider, an inner provider, and a
 consumer under the inner one. An outer value change does not change that
-consumer. An inner value change does. Putting an outer consumer and an
-inner consumer of the same context in one tree takes four fibers. That
-bound is Q34, option A.
+consumer. An inner value change does. Decided Q34: the bound stays three
+fibers. A four-fiber witness waits for L2.
 
 ## Rulings
 

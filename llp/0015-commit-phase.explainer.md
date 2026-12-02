@@ -98,7 +98,8 @@ TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
   can hand those passes to a view transition as separate callbacks, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
-  otherwise runs them in one call. Observing the gap is Q39.
+  otherwise runs them in one call. Decided Q39: this leaf may observe
+  that gap, and the animation stays out.
   `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
   leaves view transitions enabled.
 - B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3721@f732f2ad70f3`
@@ -157,9 +158,10 @@ returns to idle and finishes the commit. `flush` clears the owed flush only
 from that idle state. `pause` is the stutter at two finished commits.
 
 A commit may be observed after mutation and before layout. That state is
-not finished, and the next commit does not start. The view-transition split
-that can defer layout is Q39, option A. This leaf does not model the
-animation.
+not finished, and the next commit does not start. Decided Q39: a
+view-transition animation stays out of this leaf. An open passive flush
+is this leaf's scheduling hand-off from Q45: the effects list closes
+before the next update, and this machine is where that flush is owed.
 
 The step bound is a checking limit. The contract's `Pause` is that same
 bound. Past two commits the model does not start another.

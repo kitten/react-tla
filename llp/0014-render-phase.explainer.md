@@ -77,8 +77,9 @@ TLA tree/l0/render-phase/RenderPhaseContract.tla#RestartDropsTheWalk
 The class stays the class the caller passed until the attempt changes.
 Sync does not pause, even when the yield flag is set. A deferred class
 pauses only through B3. This leaf does not run lane selection and does
-not order a task heap. An expired deferred class still honors the yield
-flag. That is Q37, option A.
+not order a task heap. Decided Q37: an expired deferred class still
+honors the yield flag. Expiration that must not yield is a Plan 5
+hand-off with INV-STARVE.
 
 TLA tree/l0/render-phase/RenderPhase.tla#syncDoesNotYield
 TLA tree/l0/render-phase/RenderPhase.tla#classIsAnInput
@@ -134,8 +135,9 @@ TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
   does not schedule a scheduler task for sync work, so this walk does not
   consult the yield flag for sync.
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1117@f732f2ad70f3`
-  also disables time slicing for expired work. This leaf does not. That
-  is Q37.
+  also disables time slicing for expired work. Decided Q37: this leaf
+  still honors the yield flag. Expiration that must not yield is a Plan 5
+  hand-off with INV-STARVE.
   `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberLane.js:199@f732f2ad70f3`,
   and
@@ -162,8 +164,9 @@ deferred walk when the flag is set. `Resume` continues it. `Unwind` and
 
 `renderPhase.ts` is the same walk, compiled to `RenderPhase.tla`. Two
 attempts. A third attempt is only a bound. The tree is a chain, so a
-yield cannot sit between one sibling's complete and the next. That shape
-is Q38, option A.
+yield cannot sit between one sibling's complete and the next. Decided
+Q38: the walk stays a chain. Sibling order belongs with child
+reconciliation.
 
 The class is `sync`, `d1`, or `d2`, supplied by the caller. Lane selection
 is assumed from @ref LLP 0005#b4: sync first, then one deferred class, and

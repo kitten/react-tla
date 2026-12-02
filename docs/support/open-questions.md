@@ -1,6 +1,15 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
+Q33–Q45 are closed in `docs/decisions.md` (2026-12-02). Q32 stays open
+until the gesture host probe records what React does. New questions
+start at Q46.
+
+## Q32 status
+
+Method decided, behaviour not yet recorded. Probe a gesture lane on pinned
+main and on React 19.3.1. Adopt the observation. Do not close this by
+picking A, B, or C in advance.
 
 ## Q32
 
@@ -16,7 +25,7 @@ Does a gesture render leave a scheduler task after the scheduling microtask?
 
 Recommendation: A, until a host trace shows a gesture task still queued after the microtask. Then switch to B. Sync flush, one concurrent task, and same-node continuation do not wait on this. No ruling id is used.
 
-## Q33
+## Q33 (closed)
 
 Should a suspended sync lane still force a sync root?
 
@@ -30,7 +39,7 @@ Should a suspended sync lane still force a sync root?
 
 Recommendation: A. The deferred skip-until-ping rule stays in the lanes leaf. Do not weaken `LaneSelection` for this.
 
-## Q34
+## Q34 (closed)
 
 Three fibers cannot hold an outer consumer and an inner consumer of the same context at once. That shape is an outer provider, an outer consumer, an inner provider, and an inner consumer.
 
@@ -42,7 +51,7 @@ Three fibers cannot hold an outer consumer and an inner consumer of the same con
 
 Recommendation: A. The leaf stayed at three fibers.
 
-## Q35
+## Q35 (closed)
 
 Does the context contract have to say that an unchanged value skips calling the consumer?
 
@@ -56,7 +65,7 @@ Does the context contract have to say that an unchanged value skips calling the 
 
 Recommendation: A. `revised` means the committed value changed. It does not mean React skipped the consumer function.
 
-## Q36
+## Q36 (closed)
 
 The scheduler package's real timeouts are -1, 250, 5000, 10000, and 2^30-1. Three tasks at clock 3 did not finish the exhaustive check in seconds.
 
@@ -68,7 +77,7 @@ The scheduler package's real timeouts are -1, 250, 5000, 10000, and 2^30-1. Thre
 
 Recommendation: A. That is the bound this leaf checks. The fixture replay still uses the published mock's real timeouts.
 
-## Q37
+## Q37 (closed)
 
 Does an expired deferred render ignore the yield flag?
 
@@ -82,7 +91,7 @@ Does an expired deferred render ignore the yield flag?
 
 Recommendation: A. The class and the flag are inputs, and INV-STARVE is Plan 5. The leaf follows A.
 
-## Q38
+## Q38 (closed)
 
 Can a yield sit between one child's complete and the next sibling?
 
@@ -96,7 +105,7 @@ A chain completes every parent in one complete step. A root with two children ca
 
 Recommendation: A. The fixtures fit on a chain. Sibling order belongs with child reconciliation. The leaf follows A.
 
-## Q39
+## Q39 (closed)
 
 `enableViewTransition` is true at this pin. `commitRoot` sets the status to the mutation phase and, when a view transition starts, hands mutation and layout to `startViewTransition` as separate callbacks (`ReactFiberWorkLoop.js:3849`). Otherwise it runs mutation, then layout, in one call (`ReactFiberWorkLoop.js:3866`). Can this leaf observe a commit after mutation and before layout?
 
@@ -108,7 +117,7 @@ Recommendation: A. The fixtures fit on a chain. Sibling order belongs with child
 
 Recommendation: A. A commit that has not reached layout is not finished, and the next commit waits for that layout. The leaf follows A.
 
-## Q40
+## Q40 (closed)
 
 Does a callback ref that returns no cleanup belong in this leaf? On detach, React calls that function with null when no cleanup function was stored (`ReactFiberCommitEffects.js:885`).
 
@@ -120,7 +129,7 @@ Does a callback ref that returns no cleanup belong in this leaf? On detach, Reac
 
 Recommendation: A. That is what the model checks.
 
-## Q41
+## Q41 (closed)
 
 Does this leaf include StrictMode's extra attach cycle or a hidden Activity subtree?
 
@@ -132,7 +141,7 @@ Does this leaf include StrictMode's extra attach cycle or a hidden Activity subt
 
 Recommendation: A. That is what the model checks.
 
-## Q42
+## Q42 (closed)
 
 For a live update, layout setup and layout cleanup walk children before the parent. Deletion runs the parent's layout cleanup before its children. The passive deletion comment says parent then child. The catalogue's INV-EFFECTS says children before parents within a phase.
 
@@ -144,7 +153,7 @@ For a live update, layout setup and layout cleanup walk children before the pare
 
 Recommendation: A. One component has no parent or child. Plan 4 has to reconcile the catalogue with the deletion comment. No ruling, because this leaf has no replayed counterexample.
 
-## Q43
+## Q43 (closed)
 
 `updateEffectImpl` skips the comparison when the deps array is null, so a missing list runs every time (`ReactFiberHooks.js:2659`). `areHookInputsEqual` compares elements with `Object.is` (`ReactFiberHooks.js:491`).
 
@@ -156,7 +165,7 @@ Recommendation: A. One component has no parent or child. Plan 4 has to reconcile
 
 Recommendation: A. The null-deps path is a different input shape.
 
-## Q44
+## Q44 (closed)
 
 Insertion is a third hook kind (`ReactHookEffectTags.js:18`, `mountInsertionEffect` at `ReactFiberHooks.js:2770`). It runs in the mutation phase, before layout.
 
@@ -168,7 +177,7 @@ Insertion is a third hook kind (`ReactHookEffectTags.js:18`, `mountInsertionEffe
 
 Recommendation: A. Insertion belongs with mutation-before-layout in Plan 4.
 
-## Q45
+## Q45 (closed)
 
 This leaf runs the passive list before the next update or unmount. A deletion before that flush can find no stored destroy, so the cleanup call is skipped (`ReactFiberCommitEffects.js:264`).
 

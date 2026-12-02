@@ -31,7 +31,7 @@ An update whose dependency is identical does not run cleanup or setup for
 that effect. The cleanup installed by the earlier setup stays installed.
 Deps in this leaf are 0, 1, and 2. Equality is identity, which agrees with
 Object.is for these values. An omitted dependency list, which never
-compares equal, is Q43, option A, and is not in this leaf.
+compares equal. Decided Q43: that missing list is not this leaf.
 
 TLA tree/l0/effects/Effects.tla#equalDepsSkip
 TLA tree/l0/effects/EffectsContract.tla#EqualDepsSkip
@@ -47,10 +47,12 @@ the layout list of the same commit.
 
 This is the one-component reading of cleanup before setup. Children before
 parents, and the full phase order across a tree, are Plan 4 (INV-EFFECTS).
-That split, including deletion order, is Q42, option A.
+Decided Q42: this leaf orders one component. Plan 4 reconciles
+children-before-parents with the deletion comment.
 
 TLA tree/l0/effects/Effects.tla#cleanupThenSetup
 TLA tree/l0/effects/EffectsContract.tla#CleanupThenSetup
+TLA tree/l0/effects/EffectsRefinement.tla#RefinesEffectsContract
 
 <a id="b4"></a>
 ### B4: Unmount runs cleanup
@@ -69,7 +71,8 @@ TLA tree/l0/effects/EffectsContract.tla#UnmountRunsCleanup
 The layout list contains only layout effects. The passive list contains
 only passive effects. A passive effect does not run while the layout list
 runs. Insertion effects are a third kind. This leaf does not model them.
-That split is Q44, option A.
+Decided Q44: kinds stay layout and passive. Insertion belongs with
+mutation-before-layout in Plan 4.
 
 TLA tree/l0/effects/Effects.tla#passiveNotInLayout
 TLA tree/l0/effects/EffectsContract.tla#PassiveNotInLayout
@@ -102,10 +105,11 @@ TLA tree/l0/effects/TraceEffects.tla#NeverAccepted
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:19@f732f2ad70f3`
   and
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:20@f732f2ad70f3`
-  are the layout and passive kinds. A missing deps list is Q43.
+  are the layout and passive kinds. Decided Q43: a missing deps list is a
+  different input shape.
   Insertion is
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:18@f732f2ad70f3`
-  and is Q44.
+  and is closed by Q44: this leaf does not model insertion.
 - B3, DERIVED. @ref LLP 0003#invariant-catalogue. One component's lists
   run cleanup before setup.
   `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:118@f732f2ad70f3`
@@ -129,7 +133,8 @@ dependency and runs setup. `update` compares dependencies by identity.
 `unmount` runs cleanup. Each of those three writes the layout list and
 clears the passive list. `passive` then writes the passive list. The next
 mount, update, or unmount waits until that passive list has run. Leaving
-the passive list pending is Q45, option A.
+the passive list pending is closed by Q45: an open flush belongs to
+commit-phase scheduling, recorded in LLP 0015.
 
 `installed` means setup has run and cleanup has not. Equal deps leave it
 set. Changed deps clear it and set it again. Unmount clears it. After the
@@ -137,8 +142,7 @@ passive list of an unmount, the component is gone, so deadlock checking is
 off for that end.
 
 `EffectsContract` is the assumption a library imports. It uses the same
-bound and the same lists. There is no refinement seam between the model
-and the contract. Both are checked against these rules. Children before
+bound and the same lists. `EffectsRefinement` shows each model step is a contract step. Children before
 parents, mutation before layout, layout before paint, and passive effects
 of commit N before commit N+1 are Plan 4 (INV-EFFECTS). This leaf does not
 implement INV-STARVE or the R-003 qualification of INV-ATOMIC.

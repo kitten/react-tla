@@ -49,9 +49,8 @@ TLA tree/l0/lanes/Lanes.tla#laterDeferredCanWin
 
 A pending lane that is suspended and not pinged is not the root. Ping
 makes it eligible again. Sync is not suspended here: on the class
-contract a pending sync class is still the root. Whether a suspended
-sync lane should leave that class pending is Q33. This leaf follows
-option A and does not suspend sync.
+contract a pending sync class is still the root. Decided Q33: sync is not suspended in this leaf. Suspended sync belongs
+with suspense (Plan 5). `LaneSelection` is not weakened.
 
 TLA tree/l0/lanes/Lanes.tla#suspendedNeedsPing
 
