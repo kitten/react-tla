@@ -19,3 +19,13 @@ request. The minimized replay is [R-002](rulings.md#r-002).
 The `useState` discussion of same-component setters and equality
 bailouts does not describe the contribution of adjustments from a
 calculated value that never published. See [R-003](rulings.md#r-003).
+
+## R-072
+
+Atomic publication does not isolate a layout cleanup invoked during
+mutation from intermediate host writes. See [R-072](rulings.md#r-072).
+
+## R-073
+
+The child-first live effect order does not apply within a deleted subtree.
+See [R-073](rulings.md#r-073).

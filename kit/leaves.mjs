@@ -1,3 +1,4 @@
+import { gradeCycle } from '../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
 import { gestureEntry, gestureSkipReason } from './capabilities.mjs';
 import { createRequire } from 'node:module';
@@ -105,6 +106,7 @@ export async function gradeLeaves(variant, leaves = null) {
     for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture));
     checks.push(await gradeEffectGenerator(variant));
   }
+  if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));
     checks.push(await gradeRefGenerator(variant));

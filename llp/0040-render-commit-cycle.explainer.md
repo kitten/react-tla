@@ -1,0 +1,172 @@
+# Render and commit cycle
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** L1 render phase, commit phase, effects
+**Date:** 2026-12-03
+
+## Intent and status
+
+Compose the ordinary, single-root publication cycle over a parent and
+optional child, with one lifetime per component identity. Cover mount,
+live updates, deletion, yield, resume and replacement of an attempt.
+The public contract describes the observable cycle over ordered chain
+snapshots. It does not assume the concrete two-component limit. This slice
+does not model error recovery, hidden trees, suspended commits, reentrancy,
+lane selection, update queue state or renderer-specific host operations.
+
+## Behaviour
+
+### B1: finish before offering work
+
+Render collects a proposal for the current attempt. Only completion makes
+it readable as a finished batch. A new attempt invalidates an unclaimed
+offer. A paused or unwound attempt does not publish and has no effect
+callbacks. Work-loop inputs such as the render class are supplied by the
+environment in this round.
+
+TLA tree/l1/render-commit/RenderCommit.tla#OfferIsComplete
+
+### B2: consume one batch through layout and passive
+
+Commit claims the finished snapshot once. It owns that immutable batch
+until layout and any owed passive work finish. The next commit cannot
+claim while passive is owed. A present identity mounts once, updates
+while live, or is removed. A removed identity cannot be reused in this
+slice. An effects action can consume a mount/update/unmount only in its
+leaf's corresponding open/settled stage. If there is no passive work,
+layout closes the unused child passive lists silently.
+
+TLA tree/l1/render-commit/RenderCommit.tla#ReadersOwnBatch
+TLA tree/l1/render-commit/RenderCommit.tla#EffectsReady
+
+### B3: publish one whole snapshot
+
+The public screen changes once at the end of mutation and matches the
+entire claimed snapshot. External reads between cycle steps and callback
+reads during layout setup or passive see whole snapshots. This is not
+isolation for code invoked inside the mutation window. In particular,
+mutation-mode layout cleanup can read a mixed host tree (R-072).
+Persistence swaps the child set and does not reproduce that particular
+mixed snapshot.
+
+Discard means no direct host publication or effect callbacks from the
+discarded attempt. It does not mean that no later attempt can inherit
+a render-phase adjustment through a subsequent setter, as in R-003.
+This slice does not model eager state or impose a provenance restriction
+on values supplied to a later attempt.
+
+TLA tree/l1/render-commit/RenderCommit.tla#AtomicAtPublication
+
+### B4: effect order follows the commit window and traversal
+
+Layout cleanups run in mutation, layout setups after mutation and before
+a paint opportunity. Insertion is an optional root callback marker in
+mutation, not another kind added to the Effects leaf. The model does not
+specify the insertion hook lifecycle or require every host mutation to
+precede insertion. Passive may run before or after a paint opportunity,
+but finishes before the next commit. Within a phase, cleanup precedes
+setup for a changed hook, and unmount cleanup precedes mount setup.
+Live traversal is child-first. Cleanups in a deleted subtree are
+parent-first (R-073). For this chain, a removed child cleans up before a
+retained parent.
+
+TLA tree/l1/render-commit/RenderCommit.tla#EffectsOrdered
+TLA tree/l1/render-commit/RenderCommit.tla#EffectWindows
+
+### B5: expose the cycle without fiber state
+
+Libraries can import the public actions and observe the whole published
+snapshot, phase window, ordered effect events of the latest mutation and
+its subsequent phases, and paint opportunities. Callers supply an ordered
+snapshot sequence with a fresh increasing positive attempt ID at Begin.
+Event node IDs are positions on a chain, with removals from its suffix.
+The library's environment supplies legitimate effect events and whether
+passive is owed. The public contract restricts their windows and traversal,
+but it does not decide whether any particular hook is dirty. No exploration
+budget guards imported actions. The public contract does not promise that
+a render commits or that a browser paints.
+
+TLA tree/l1/render-commit/RenderCommit.tla#RefinesPublicCycle
+
+### B6: replay the observed cycle to its endpoint
+
+Replay every reported snapshot and callback window against the composition.
+Retain callbacks even when dependencies are unchanged (the expected result
+is an empty batch). A yielded slice must leave the original tree and no
+callbacks. A paint slice in these transition fixtures ends with layout
+complete and passive still pending. The pinned build adds render and commit
+entry probes, plus profiling phase markers in development. The release
+uses host and hook observations only. Render callbacks identify component
+work. Unlogged host work is inferred from the ensuing full publication.
+Observe mutation-callback snapshots for the ruling, but do not grade them
+as published snapshots.
+
+TLA tree/l1/render-commit/TraceCycle.tla#NeverAccepted
+
+## Sources
+
+@ref LLP 0005#b2, @ref LLP 0014, @ref LLP 0015, @ref LLP 0016.
+`Source packages/react-reconciler/src/ReactFiberCommitEffects.js:119@f732f2ad70f3`
+describes layout cleanup before setup.
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3`
+places insertion and layout cleanup in mutation.
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:1661@f732f2ad70f3`
+runs deleted layout cleanup before recursing.
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3`
+states passive deletion traversal.
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4139@f732f2ad70f3`
+requests a paint opportunity after layout.
+
+## Boundary contract
+
+| Field | Owner | Reader | Writer | Clearer | Outside the window |
+|---|---|---|---|---|---|
+| Draft dependencies and chain values (`proposal`) | Render adapter | Render completion only | Start or restart captures the render input | Replaced on a new attempt | Commit and effects cannot read a draft |
+| Completed offer (`ready`) | Render until claim | Commit's Begin | Finish, after the whole render walk | Start/restart invalidates, or Claim transfers | Nonempty only for the current finished attempt |
+| Claimed offer (`active`) | Commit | Mutation and layout, including their per-component effect consumers; passive if owed | Claim copies the offer and empties `ready` | Release at layout if no passive, otherwise at passive flush | Immutable while owed or in commit; empty otherwise |
+| Callback lists | Effects instances | Phase-specific commit projection | Mount/update/unmount compute layout results; Passive computes passive results | Next mutation starts a new public log, and Release ends access to the previous batch by other attempts | No render step invokes a callback; only the relevant phase emits a list |
+
+`EffectListBoundary.tla` owns the offer/claim/release actions. Child
+internal slot state is not shared.
+
+## Invariants
+
+- INV-ATOMIC — TLA tree/l1/render-commit/RenderCommit.tla#AtomicAtPublication
+- INV-EFFECTS — TLA tree/l1/render-commit/RenderCommit.tla#EffectsOrdered and TLA tree/l1/render-commit/RenderCommit.tla#EffectWindows
+
+## Model
+
+`RenderCommit.tla` drives one RenderPhaseContract, one CommitPhaseContract
+and two EffectsContract instances. No algorithm leaf is instantiated.
+`RenderCommitContract.tla` hides attempts before claim and child slot
+state. The refinement maps the commit phase plus passive debt to its
+public window, and retains the already-published ticket after release.
+A checked paint action records the latest revision that reached a paint
+opportunity. It is not a browser render event.
+
+## Rulings
+
+[R-072](../docs/support/rulings.md#r-072) sets the publication boundary for
+atomicity. [R-073](../docs/support/rulings.md#r-073) distinguishes deletion
+from live traversal. [R-003](../docs/support/rulings.md#r-003) still qualifies
+discard. No conformance exception is needed here.
+
+## Verification and completion
+
+1. Run the existing RenderPhaseRefinement, CommitPhaseRefinement and
+   EffectsRefinement configs without changing the leaves.
+2. Discharge render's guarantee first. Initially the offer is empty. Only
+   Finish can fill it, and Prepare and Claim clear it. Changing the commit
+   window can only restrict those producer actions. Claim consumes the
+   resulting complete snapshot. C!Begin serializes batches and ensures
+   no older passive debt. That guarantee plus the effect lifecycle checks
+   establishes client readiness at mutation. Neither producer invariant
+   assumes an effect or publication result. The two effect readers can
+   then use the stable active batch until Release.
+3. Check RefinesPublicCycle in both configs.
+4. Check both invariants in both configs, including no-passive layout in
+   the alternate config. Named mutations cover the offer, reader window,
+   settlement, partial publication, effect order, early paint and
+   premature public log reset.
+5. Imports resolve to the checked L0 public contract files.

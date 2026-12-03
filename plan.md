@@ -108,8 +108,8 @@ meaningful when pieces interact.
 |---|---|---|
 | INV-RESUME | Interrupting and resuming a render (or discarding and restarting it) yields the same commit as an uninterrupted render of the same updates at the same lanes | L1 (work loop + update queue) |
 | INV-UPDATES | No update is lost or applied twice across yields, discards, restarts, and commits; the final state is every update in insertion order | L0 (update queue), again at L1-L2 |
-| INV-ATOMIC | A commit is atomic: no host-visible state reflects a partial tree; a discarded render has no host or effect side effects | L1 (render/commit), L3 (per host mode) |
-| INV-EFFECTS | Effect ordering is consistent: mutation before layout, layout before paint, cleanup before setup per effect, unmount cleanups before mount setups, passive effects of commit N before commit N+1, children before parents within a phase | L1 (commit + effects) |
+| INV-ATOMIC | A commit publishes a whole host snapshot. A discarded attempt makes no direct publication or effect calls. Mutation-window reads and later inherited render adjustments are qualified by R-072 and R-003. | L1 (render/commit), L3 (per host mode) |
+| INV-EFFECTS | Mutation before layout, layout before a paint opportunity, cleanup before setup, passive batches in commit order, and child-first live traversal with parent-first cleanup inside a deleted subtree (R-073). | L1 (commit + effects) |
 | INV-STARVE | Every pending update on an expiring lane eventually commits, under weak fairness of scheduler tasks and finitely many new updates; non-expiring lanes are stated conditionally | L1 (lanes + scheduler + work loop) |
 | INV-TEAR | Within one commit, all readers of one external store, and all consumers of one context provider, show the same version, for contract-keeping stores | L1 (uSES + work loop), L2 (context) |
 | INV-HOST | Host operations are well formed: each instance created once, inserted before use, removed once, never touched after detach; persistence-mode child sets replace the container whole | L3 |

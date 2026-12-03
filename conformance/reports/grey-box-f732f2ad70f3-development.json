@@ -139425,6 +139425,1541 @@
       "inactiveChecked": 30
     },
     {
+      "id": "render-commit/live-update/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/equal-dependencies/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/delete-subtree/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": []
+            }
+          ],
+          "after": [],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/delete-child-update-parent/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            }
+          ],
+          "after": [
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/passive-before-next-commit/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "paint",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "passive-effects-started",
+          "passive-effects-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/insertion-window/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "insertion",
+              "node": 1
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/resume-completed-tree/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-yielded"
+        ],
+        [
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "passive-effects-started",
+          "passive-effects-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/discard-partial-tree/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 7
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-yielded"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
       "id": "refs/happy-path/main/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -278955,6 +280490,1544 @@
       "counterexamples": [],
       "stutter": 30,
       "inactiveChecked": 30
+    },
+    {
+      "id": "render-commit/live-update/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/equal-dependencies/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/delete-subtree/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": []
+            }
+          ],
+          "after": [],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/delete-child-update-parent/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            }
+          ],
+          "after": [
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/passive-before-next-commit/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "paint",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "passive-effects-started",
+          "passive-effects-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/insertion-window/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "insertion",
+              "node": 1
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/resume-completed-tree/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-yielded"
+        ],
+        [
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "passive-effects-started",
+          "passive-effects-stopped"
+        ]
+      ]
+    },
+    {
+      "id": "render-commit/discard-partial-tree/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 7
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ],
+      "phases": [
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-yielded"
+        ],
+        [
+          "render-scheduled",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "layout-effects-started",
+          "layout-effects-stopped",
+          "passive-effects-started",
+          "passive-effects-stopped",
+          "commit-stopped",
+          "react:render-start",
+          "render-started",
+          "render-stopped",
+          "commit-started",
+          "react:commit",
+          "commit-stopped"
+        ]
+      ]
     },
     {
       "id": "refs/happy-path/main/development/persistence",

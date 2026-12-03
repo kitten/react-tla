@@ -2,15 +2,17 @@ export const leafParents = {
   lanes: ['update-queue'],
   scheduler: [],
   'root-schedule': ['scheduler'],
-  'render-phase': ['lanes'],
-  'commit-phase': ['render-phase'],
-  effects: ['commit-phase'],
+  'render-phase': ['lanes', 'render-commit'],
+  'commit-phase': ['render-phase', 'render-commit'],
+  effects: ['commit-phase', 'render-commit'],
+  'render-commit': ['render-phase', 'commit-phase', 'effects'],
   refs: ['commit-phase'],
   context: ['render-phase'],
   'update-queue': [],
 };
 
-const leafDirectories = Object.fromEntries(Object.keys(leafParents).map((leaf) => [`tree/l0/${leaf}/`, leaf]));
+const leafDirectories = Object.fromEntries(Object.keys(leafParents)
+  .map((leaf) => [`tree/${leaf === 'render-commit' ? 'l1' : 'l0'}/${leaf}/`, leaf]));
 
 export function selectLeaves(paths) {
   const found = new Set();

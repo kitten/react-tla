@@ -48,8 +48,8 @@ checking its own instances of these invariants.
 |---|---|
 | INV-RESUME | Interrupting and resuming or restarting yields the same commit as an uninterrupted render of the same updates at the same priority. |
 | INV-UPDATES | No lost or duplicated submitted requests across yields, discards, restarts or commits, with final results in submission order and render adjustments governed by R-002 and R-003. |
-| INV-ATOMIC | No partially committed host tree or discarded render side effects. |
-| INV-EFFECTS | Mutation before layout, layout before paint, cleanup before setup, passive effects in commit order, and children before parents within a phase. |
+| INV-ATOMIC | A commit publishes a whole host snapshot. A discarded attempt makes no direct publication or effect calls. Mutation-window reads and later inherited render adjustments are qualified by R-072 and R-003. |
+| INV-EFFECTS | Mutation before layout, layout before a paint opportunity, cleanup before setup, passive batches in commit order, and child-first live traversal with parent-first cleanup inside a deleted subtree (R-073). |
 | INV-STARVE | Expiring lanes eventually commit under weak task fairness and finitely many further updates. Treat non-expiring lanes conditionally. |
 | INV-TEAR | Readers in one commit see one version per notifying external store or context provider. |
 | INV-HOST | Host instance operations are well formed and persistence replacements are whole child sets. |

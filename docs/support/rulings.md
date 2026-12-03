@@ -726,3 +726,35 @@ On pinned React and on 19.3.1 an imperative handle can be replaced by a
 callback ref, an object ref, or no ref in one commit. The old handle
 is cleared in all three cases. The former Retarget guard excluded those
 steps. The contract and host trace now admit them. See LLP 0017.
+
+## R-072
+
+Plan 4 Codex, 2026-12-03 (Q4). INTENDED. INV-ATOMIC originally ruled out
+any partial host observation. In `render-commit/live-update`, a mounted
+two-node chain goes from `[0,0]` to `[1,1]`. The child's old layout
+cleanup reads `[0,1]` in mutation mode. In persistence it reads
+`[0,0]`. At host reset and both layout setups the tree is `[1,1]`.
+These observations agree in dev and prod on
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1. A single
+node cannot expose this mixed snapshot. `equal-dependencies` is the
+control with no cleanup callbacks. The separate writes and cleanup
+during mutation are intentional, not an externally published intermediate
+commit. `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3`.
+LLP 0040 B3 and `AtomicAtPublication` check the publication boundary.
+`publish only a prefix of the claimed tree` tests that boundary.
+
+## R-073
+
+Plan 4 Codex, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
+parent throughout a phase. In `render-commit/delete-subtree`, remove a
+mounted parent and one child in the same commit. The layout cleanup order
+is parent, child inside mutation and passive cleanup is also parent,
+child. This is the same on the pin and React 19.3.1, each in both modes
+and hosts. The two-node live-update control cleans child, parent. The
+mixed deletion/update control cleans the deleted child before the
+retained parent. Both layout
+(`Source packages/react-reconciler/src/ReactFiberCommitWork.js:1661@f732f2ad70f3`)
+and passive deletion
+(`Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3`)
+are explicitly pre-order. LLP 0040 B4 and `EffectsOrdered` distinguish
+the deleted subtree from the retained traversal.

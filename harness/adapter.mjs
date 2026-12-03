@@ -11,6 +11,7 @@ import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
+import { makeCycleFixture } from '../tree/l1/render-commit/drive.mjs';
 import { observe } from './observation.mjs';
 
 const [source, mode, hostMode] = process.argv.slice(2);
@@ -28,6 +29,7 @@ const leafMakers = {
   'root-schedule': makeScheduleFixture,
   context: makeContextFixture,
   'render-phase': makeRenderFixture,
+  'render-commit': makeCycleFixture,
   'commit-phase': makeCommitFixture,
   effects: makeEffectsFixture,
   refs: makeRefsFixture,

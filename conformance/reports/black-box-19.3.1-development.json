@@ -80101,6 +80101,1313 @@
       "inactiveChecked": 30
     },
     {
+      "id": "render-commit/live-update/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/equal-dependencies/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/delete-subtree/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": []
+            }
+          ],
+          "after": [],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/delete-child-update-parent/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            }
+          ],
+          "after": [
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/passive-before-next-commit/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "paint",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/insertion-window/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "insertion",
+              "node": 1
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/resume-completed-tree/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/discard-partial-tree/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 7
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
       "id": "refs/happy-path/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -160311,6 +161618,1314 @@
       "counterexamples": [],
       "stutter": 30,
       "inactiveChecked": 30
+    },
+    {
+      "id": "render-commit/live-update/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/equal-dependencies/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/delete-subtree/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": []
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": []
+            }
+          ],
+          "after": [],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/delete-child-update-parent/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1
+              ]
+            }
+          ],
+          "after": [
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/passive-before-next-commit/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "paint",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/insertion-window/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "insertion",
+              "node": 1
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/resume-completed-tree/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "paint",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            1,
+            1
+          ],
+          "log": [
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
+    },
+    {
+      "id": "render-commit/discard-partial-tree/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "sync",
+          "before": [],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 0
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 0
+            },
+            {
+              "type": "begin",
+              "screen": []
+            },
+            {
+              "type": "publish",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": false
+        },
+        {
+          "op": "slice",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 7
+            }
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "pending": true
+        },
+        {
+          "op": "sync",
+          "before": [
+            0,
+            0
+          ],
+          "log": [
+            {
+              "type": "render",
+              "node": 1,
+              "value": 1
+            },
+            {
+              "type": "render",
+              "node": 2,
+              "value": 1
+            },
+            {
+              "type": "begin",
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "layout-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "publish",
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "layout-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 2,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-clean",
+              "node": 1,
+              "value": 0,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 2,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            },
+            {
+              "type": "passive-setup",
+              "node": 1,
+              "value": 1,
+              "screen": [
+                1,
+                1
+              ]
+            }
+          ],
+          "after": [
+            1,
+            1
+          ],
+          "pending": false
+        }
+      ]
     },
     {
       "id": "refs/happy-path/release/development/persistence",

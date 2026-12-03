@@ -134,3 +134,11 @@
 - `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:108@f732f2ad70f3` — [A queued update marks the fiber lanes at once](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberConcurrentUpdates.js#L108)
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:3738@f732f2ad70f3` — [Drop an update that repeats the current state](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L3738)
 - `Source packages/scheduler/src/forks/SchedulerMock.js:252@f732f2ad70f3` — [Pop a finished task only while it is first in the queue](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/scheduler/src/forks/SchedulerMock.js#L252-L254)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:119@f732f2ad70f3` — [Layout cleanups are called before layout setups](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitEffects.js#L119)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1661@f732f2ad70f3` — [Layout cleanup precedes recursion into a deletion](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitWork.js#L1661)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3` — [Deleted passive effects run parent before child](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitWork.js#L5161)
+
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4139@f732f2ad70f3` — [Scheduler paint opportunity after layout](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4139)

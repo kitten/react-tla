@@ -3,6 +3,7 @@ export function makeHost(react, constants, emit, mode) {
   const microtasks = [];
   let priority = constants.NoEventPriority;
   let mutated = false;
+  let observeCommit;
   const persistence = mode === 'persistence';
   const noteMutation = () => {
     if (mutated) return;
@@ -33,12 +34,14 @@ export function makeHost(react, constants, emit, mode) {
       appendInitialChild: (parent, child) => { append(parent, child); noteMutation(); },
     finalizeInitialChildren: () => false,
     prepareForCommit() {
+      observeCommit?.('begin');
       emit('commit-start');
       emit('commit-phase', { phase: 'prepare' });
       mutated = false;
       return null;
     },
     resetAfterCommit() {
+      observeCommit?.('publish');
       emit('commit-phase', { phase: 'reset' });
       emit('commit-end', { childCount: container.children.length });
       const child = container.children[0];
@@ -95,6 +98,7 @@ export function makeHost(react, constants, emit, mode) {
   };
   return {
     config,
+    setCommitObserver(observer) { observeCommit = observer; },
     container,
     drainMicrotasks() {
       while (microtasks.length) microtasks.shift()();

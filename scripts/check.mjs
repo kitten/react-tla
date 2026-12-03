@@ -44,7 +44,7 @@ async function pool(items, width, task) {
 
 try {
   const baseline = join(scratch, 'baseline');
-  cpSync(tree, baseline, { recursive: true });
+  cpSync(tree, baseline, { recursive: true, verbatimSymlinks: true });
   const targets = new Set(specs.map(({ source }) => source));
   for (const file of filesUnder(tree).filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
@@ -88,7 +88,7 @@ try {
       }
 
       const copy = join(scratch, `mutant-${mutants.length}`);
-      cpSync(baseline, copy, { recursive: true });
+      cpSync(baseline, copy, { recursive: true, verbatimSymlinks: true });
       const changed = inCopy(target, copy);
       const original = read(changed);
       if (!find || original.split(find).length !== 2 || find === replace) {
