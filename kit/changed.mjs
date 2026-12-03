@@ -12,6 +12,7 @@ export const leafParents = {
   'external-store': [],
   suspense: [],
   transitions: [],
+  activity: [],
   'update-queue': ['concurrent-updates'],
 };
 

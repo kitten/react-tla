@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'activity-render-hidden-in-foreground': plant(
+      reconciler, 'react-reconciler',
+      /if \(0 !== \(renderLanes & 536870912\)\)/g,
+      'if (true)',
+      '.react/mutants/activity-render-hidden-in-foreground/',
+    ),
     'transitions-settle-before-group-drains': plant(
       reconciler, 'react-reconciler',
       /0 === --currentEntangledPendingCount/g,

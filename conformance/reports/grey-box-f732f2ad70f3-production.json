@@ -142934,6 +142934,708 @@
       }
     },
     {
+      "id": "activity/lifecycle/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "visible",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "increment",
+          "view": {
+            "shown": true,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            3
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "hide",
+          "view": {
+            "shown": false,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            3
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "hidden-increment",
+          "view": {
+            "shown": false,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            8
+          ],
+          "renders": [
+            32,
+            536870912
+          ],
+          "commits": [
+            32,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            8
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/prerender/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/nested/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "nested-hidden",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "inner-reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "outer-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "inner-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal-again",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/paired-reveal/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "ordinary-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 1
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            32
+          ],
+          "commits": [
+            32
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "transition-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [],
+          "commits": [],
+          "pending": []
+        },
+        {
+          "step": "urgent-reveal",
+          "view": {
+            "shown": true,
+            "inside": 1,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 1,
+              "outside": 1
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            1
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            256
+          ]
+        },
+        {
+          "step": "drain-visible",
+          "view": {
+            "shown": true,
+            "inside": 2,
+            "outside": 2
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 2,
+              "outside": 2
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            2
+          ],
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
+    },
+    {
       "id": "external-store/subscription-lifecycle/main/production/mutation",
       "source": "main",
       "mode": "production",
@@ -286523,6 +287225,708 @@
           ]
         ]
       }
+    },
+    {
+      "id": "activity/lifecycle/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "visible",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "increment",
+          "view": {
+            "shown": true,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            3
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "hide",
+          "view": {
+            "shown": false,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            3
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "hidden-increment",
+          "view": {
+            "shown": false,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            8
+          ],
+          "renders": [
+            32,
+            536870912
+          ],
+          "commits": [
+            32,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            8
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/prerender/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/nested/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "nested-hidden",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "inner-reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "outer-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "inner-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal-again",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            2,
+            536870912
+          ],
+          "commits": [
+            2,
+            536870912
+          ],
+          "pending": [
+            536870912,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/paired-reveal/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ],
+          "renders": [
+            536870912
+          ],
+          "commits": [
+            536870912
+          ],
+          "pending": [
+            0
+          ]
+        },
+        {
+          "step": "ordinary-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 1
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [
+            32
+          ],
+          "commits": [
+            32
+          ],
+          "pending": [
+            536870912
+          ]
+        },
+        {
+          "step": "transition-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [],
+          "layout": [],
+          "passive": [],
+          "rendered": [],
+          "renders": [],
+          "commits": [],
+          "pending": []
+        },
+        {
+          "step": "urgent-reveal",
+          "view": {
+            "shown": true,
+            "inside": 1,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 1,
+              "outside": 1
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            1
+          ],
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ],
+          "pending": [
+            256
+          ]
+        },
+        {
+          "step": "drain-visible",
+          "view": {
+            "shown": true,
+            "inside": 2,
+            "outside": 2
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 2,
+              "outside": 2
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            2
+          ],
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ],
+          "pending": [
+            0
+          ]
+        }
+      ]
     },
     {
       "id": "external-store/subscription-lifecycle/main/production/persistence",

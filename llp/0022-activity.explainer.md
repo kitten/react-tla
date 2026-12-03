@@ -1,0 +1,146 @@
+# Activity
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Activity, retained state, effect lifetimes and Offscreen scheduling
+**Date:** 2026-12-03
+
+## Intent and status
+
+This L0 leaf covers a concurrent Activity with stable child identity,
+non-suspending children and no Strict Mode effect replay. It separates
+what a library can observe from how React schedules the hidden work.
+It does not model removal, hydration, insertion effects, refs, effect
+dependencies changing while visible, Suspense or starvation.
+
+## Behaviour
+
+### B1: Visibility follows every enclosing Activity
+
+A child is shown only when all its enclosing boundaries are visible.
+Revealing the outer boundary alone does not expose an inner hidden child.
+A hidden child may already have rendered and still be absent from the
+visible output. The contract does not require it to have rendered.
+
+TLA tree/l0/activity/ActivityContract.tla#PublicDisplay
+
+### B2: Hiding disconnects effects without removing the child
+
+For one layout effect and one effect with stable dependencies, a visible
+edge sets up each once and a hidden edge cleans up each once. Initial
+hidden rendering does neither. The lists are separate and observed after
+the effects for that visibility change have drained. This makes no
+assertion about paint, inter-effect ordering, or the timing of passive
+cleanup relative to publication.
+
+TLA tree/l0/activity/ActivityContract.tla#PublicEffects
+
+### B3: Hiding and revealing do not reset state
+
+For the same child identity, a visibility change is not a state reset.
+The observed value is the prior value with the admitted updates applied
+in order. The explorer and replay represent those updates by integer
+increments. This does not say when a pending request must be admitted.
+
+TLA tree/l0/activity/ActivityContract.tla#PublicState
+
+### B4: A coordinated reveal does not expose a split pair
+
+For the fixture that sends the same two successive values to the inside
+and outside together, with the first outside value committed before
+an urgent reveal and the second pair still deferred, the revealed
+publication shows the first pair together. The later publication shows
+the second pair together. The public relation checks equality at each
+visible publication in this scenario. It permits disagreement while the
+inside is hidden. This is not a general guarantee that any two state
+updates are atomic, nor a proof of INV-TEAR for a library composition.
+
+TLA tree/l0/activity/ActivityContract.tla#PublicPair
+
+### B5: Hidden work can leave the foreground turn
+
+In this non-suspending case a hidden boundary encountered without
+OffscreenLane does not visit its children. It carries the skipped work
+and schedules another pass at OffscreenLane. The deferred pass may
+render and publish hidden host content without starting the effects.
+
+TLA tree/l0/activity/Activity.tla#HiddenDeferral
+
+TLA tree/l0/activity/Activity.tla#BackgroundResumes
+
+### B6: Distinguish carried work from still-tagged hidden updates
+
+On reveal, include the saved base lanes for work that is no longer
+tagged. A still-tagged update checks the root render selection, not
+the widened child selection, so a carried lane cannot prematurely
+admit a newer hidden update with the same lane. Completing a root lane
+clears that lane's hidden-update tag. The lane model tracks one
+representative pending update, not a hook queue or the root's scheduler.
+
+TLA tree/l0/activity/Activity.tla#RootAdmission
+
+TLA tree/l0/activity/Activity.tla#RecoverDeferred
+
+TLA tree/l0/activity/Activity.tla#ClearTagOnCompletion
+
+## Sources
+
+Tests on the React pin cover the behaviour and the scheduler distinction.
+
+- `Test Activity-test.js "mounts without layout effects when hidden"`
+- `Test Activity-test.js "defer passive effects when prerendering a new Activity tree"`
+- `Test Activity-test.js "passive effects are connected and disconnected when the visibility changes"`
+- `Test Activity-test.js "reveal an outer Activity boundary without revealing an inner one"`
+- `Test Activity-test.js "revealing a hidden tree at high priority does not cause tearing"`
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:686@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:758@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1369@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberLane.js:939@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberLane.js:1083@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2532@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:5026@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:280@f732f2ad70f3`
+
+## Invariants
+
+The properties paired above check visibility, stable effect lifetimes,
+retained values, the reveal witness and hidden-work lane admission.
+
+## Model
+
+INV-TEAR and INV-STARVE at L1 are not claimed here.
+
+`ActivityContract` has a last-observation variable for enumeration.
+A library may use the pure relations or `Allows(Event(kind, args))` in
+its own actions, without sharing that variable. `Offer` additionally
+records the observation for a caller that wants it. Q48 explorer bounds
+are constants set in the configurations. Only `Next` and its enumerators
+use those bounds. The alternate explores three-level nesting and
+three changes, with a different update alphabet. Replay binds all
+explorer bounds to zero and still checks real observations.
+
+`Activity` is a separate lane abstraction. The environment supplies a
+render selection, a dispatch or a lane completion. It does not promise
+that the scheduler will select a particular lane next. Later consumers
+can use the visibility, effect and retained state relations and combine
+the lane-admission model with their own queue or scheduler assumptions.
+
+## Rulings
+
+No new ruling or exception. The paired-reveal case follows the pinned
+test's ordering. It does not reopen R-001.
+
+## Verification and completion
+
+The model mutants cover exposing a descendant under a third hidden
+boundary, leaving effects attached, resetting a retained value,
+accepting a split visible pair, rendering hidden work in the foreground,
+retaining the saved lanes after an Offscreen pass, using carried lanes for a tagged update, forgetting carried work,
+and failing to clear the tag.
+
+Four scenarios replay lifecycle, initial prerender, nested visibility,
+and coordinated reveal on the main pin and release, in both builds and
+both hosts. Main additionally checks selected, committed and pending
+lanes at the relevant turns. The planted React mutant forces a foreground
+render into the hidden tree and is rejected by the initial-prerender
+case. The exact same-lane collision is checked in the lane model.

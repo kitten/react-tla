@@ -82853,6 +82853,507 @@
       }
     },
     {
+      "id": "activity/lifecycle/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "visible",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "increment",
+          "view": {
+            "shown": true,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            3
+          ]
+        },
+        {
+          "step": "hide",
+          "view": {
+            "shown": false,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            3
+          ]
+        },
+        {
+          "step": "hidden-increment",
+          "view": {
+            "shown": false,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            8
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/prerender/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/nested/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "nested-hidden",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "inner-reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "inner-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal-again",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/paired-reveal/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "ordinary-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 1
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "transition-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "urgent-reveal",
+          "view": {
+            "shown": true,
+            "inside": 1,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 1,
+              "outside": 1
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            1
+          ]
+        },
+        {
+          "step": "drain-visible",
+          "view": {
+            "shown": true,
+            "inside": 2,
+            "outside": 2
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 2,
+              "outside": 2
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            2
+          ]
+        }
+      ]
+    },
+    {
       "id": "external-store/subscription-lifecycle/release/production/mutation",
       "source": "release",
       "mode": "production",
@@ -166291,6 +166792,507 @@
           ]
         ]
       }
+    },
+    {
+      "id": "activity/lifecycle/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "visible",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "increment",
+          "view": {
+            "shown": true,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            3
+          ]
+        },
+        {
+          "step": "hide",
+          "view": {
+            "shown": false,
+            "inside": 3,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 3,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            3
+          ]
+        },
+        {
+          "step": "hidden-increment",
+          "view": {
+            "shown": false,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            8
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 8,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 8,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/prerender/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/nested/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "nested-hidden",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "inner-reveal",
+          "view": {
+            "shown": true,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [
+            "cleanup"
+          ],
+          "passive": [
+            "cleanup"
+          ],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "inner-hide",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "outer-reveal-again",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            },
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity/paired-reveal/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "hidden-mount",
+          "view": {
+            "shown": false,
+            "inside": null,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": null,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "drain-hidden",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 0
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 0
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            0
+          ]
+        },
+        {
+          "step": "ordinary-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": false,
+              "inside": 0,
+              "outside": 1
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "transition-pair",
+          "view": {
+            "shown": false,
+            "inside": 0,
+            "outside": 1
+          },
+          "publications": [],
+          "layout": [],
+          "passive": [],
+          "rendered": []
+        },
+        {
+          "step": "urgent-reveal",
+          "view": {
+            "shown": true,
+            "inside": 1,
+            "outside": 1
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 1,
+              "outside": 1
+            }
+          ],
+          "layout": [
+            "setup"
+          ],
+          "passive": [
+            "setup"
+          ],
+          "rendered": [
+            1
+          ]
+        },
+        {
+          "step": "drain-visible",
+          "view": {
+            "shown": true,
+            "inside": 2,
+            "outside": 2
+          },
+          "publications": [
+            {
+              "shown": true,
+              "inside": 2,
+              "outside": 2
+            }
+          ],
+          "layout": [],
+          "passive": [],
+          "rendered": [
+            2
+          ]
+        }
+      ]
     },
     {
       "id": "external-store/subscription-lifecycle/release/production/persistence",

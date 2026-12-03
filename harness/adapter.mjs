@@ -11,6 +11,7 @@ import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
 import { makeSuspenseFixture } from '../tree/l0/suspense/drive.mjs';
 import { makeTransitionsFixture } from '../tree/l0/transitions/drive.mjs';
+import { makeActivityFixture } from '../tree/l0/activity/drive.mjs';
 import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
@@ -41,6 +42,7 @@ const leafMakers = {
   'external-store': makeExternalStoreFixture,
   suspense: makeSuspenseFixture,
   transitions: makeTransitionsFixture,
+  activity: makeActivityFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);
 

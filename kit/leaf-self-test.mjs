@@ -1,3 +1,5 @@
+import { gradeActivity } from '../tree/l0/activity/conformance.mjs';
+import { fixtures as activityFixtures } from '../tree/l0/activity/drive.mjs';
 import { gradeTransitions } from '../tree/l0/transitions/conformance.mjs';
 import { fixtures as transitionsFixtures } from '../tree/l0/transitions/drive.mjs';
 import { gradeSuspense } from '../tree/l0/suspense/conformance.mjs';
@@ -408,5 +410,17 @@ for (const { mode, bundle } of planted['transitions-settle-before-group-drains']
     assert.equal(broken.status, 'FAIL');
     assert.match(broken.finding, /Overlapping completion did not use one counted scope/);
     console.log(`PASS transitions-settle-before-group-drains ${mode}/${hostMode}`);
+  }
+}
+
+for (const { mode, bundle } of planted['activity-render-hidden-in-foreground']) {
+  for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source: 'main', mode, hostMode };
+    const fixture = activityFixtures.find(({ id }) => id === 'prerender');
+    assert.equal((await gradeActivity(variant, fixture)).status, 'PASS');
+    const broken = await gradeActivity(variant, fixture, bundle);
+    assert.equal(broken.status, 'FAIL');
+    assert.match(broken.finding, /^Hidden mount rendered in the foreground turn/);
+    console.log(`PASS activity-render-hidden-in-foreground ${mode}/${hostMode}`);
   }
 }
