@@ -12,6 +12,8 @@ const source = [
   'function pingSuspendedRoot(root, wakeable, pingedLanes) {}',
   'function resolveRetryWakeable(boundaryFiber, wakeable) {}',
   'function updateReducerImpl(hook, current, reducer) {}',
+  'function entangleAsyncAction(transition, thenable) {}',
+  'function pingEngtangledActionScope() {}',
 ].join('\n');
 
 test('instruments the required function entries with their named parameters', () => {
@@ -19,6 +21,8 @@ test('instruments the required function entries with their named parameters', ()
   expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("queue-render", {hook, current, renderLanes});');
   expect(instrument(source)).toContain('"store-consistency-sample", {before: check, current: rtlaSnapshot}');
   expect(() => instrument(source.replace('objectIs(getSnapshot(), check)', 'true'))).toThrow('one store consistency comparison');
+  expect(instrument(source)).toContain('"transitions-join", {count: currentEntangledPendingCount, lane: currentEntangledLane}');
+  expect(instrument(source)).toContain('"transitions-settle", {count: currentEntangledPendingCount, lane: currentEntangledLane}');
   expect(instrument(source)).not.toContain('root-updated');
 });
 
