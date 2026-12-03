@@ -493,10 +493,10 @@ the unlinked task to `detached`.
 holds one ticket per queued callback with its priority and age,
 including cancelled callbacks that the mock has not popped. It runs
 each one-yield, until-paint or full observation as `OpenWindow`, one
-`RunTurn` per callback in queue order, `CloseWindow`, and the driver's
+turn per callback in queue order, `CloseWindow`, and the driver's
 drain. The ticket priority uses the fixture's update lane, so
 continuous work sorts first. A walk keeps a root's task only while
-its highest lane class is unchanged, as React compares lanes and not
+its highest lane priority is unchanged, as React compares lanes and not
 Scheduler priorities. A replaced task is cancelled but stays queued.
 The host sets `same` when the root's last non-gesture update is not a
 transition. The step's `root` field selects nothing.
@@ -504,7 +504,7 @@ At each observation the host also checks that its live detached
 tickets match the contract's `detached` count. The mock pending bit
 is a non-empty queue.
 
-The host also keeps the root list `rl` and, per root, the lane class
+The host also keeps the root list `rl` and, per root, the lane priority
 `cbp` at which React scheduled its task. The contract folds one drain
 into `RunMicrotask`. The host unfolds the queue effects of that drain
 from the contract's states before and after it. Walk 1 schedules by
@@ -516,11 +516,12 @@ walk 3 cancels it. The lane class comes from the contract operator
 `LaneClass`, which the host refines with its continuous bit and the
 render in progress. After a callback, the host schedules the root by
 the same rule. It also requires that the queue and the contract agree
-on whether the callback continues. Every contract state change is
-still a contract action. The host computes only the queue, the list,
-the dropped-update lanes (`lat`), the per-root `useState` hook queue
-(`hq`, `bs`, `comm`), and the turn parameters (`cut`, `preempt`, `same`
-and `requeue`).
+on whether the callback continues. Ordinary turns use `RunTurn`
+with the host inputs (`cut`, `preempt`, `same` and `requeue`).
+When a wrapped transition lane outranks the active lanes,
+`HostSchedule` uses the same `TurnResult` on the state with that
+render discarded. This host-only restart does not add a public
+contract action or take a value from the render log.
 
 The driver records an update that React drops as a no-op. A kept
 update marks the fiber's lanes at once, so the driver reads those
@@ -547,7 +548,19 @@ queue (`hq`), base state (`bs`), and committed value (`comm`). Each
 non-gesture update appends its lane and replacement value; transitions
 arriving while that root's render is in progress take the `"later"`
 lane, which merges back into `"tr"` when that render commits or is
-discarded. Every `drop` step requires the dropped value to match `comm`.
+discarded. The host assigns a rank from the ten-lane ring to each
+transition-claiming event, shared across both roots. The active
+transition keeps its lanes unless a higher-priority lane is selected.
+A wrap can select a lower-numbered lane and restart the render, taking
+all the pending transition lanes entangled by the hook. Pending default
+work still keeps the active transition selected. Callback replacement
+compares the selected transition rank, even though both callbacks have
+Normal Scheduler priority.
+`Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`
+`Source packages/react-reconciler/src/ReactFiberLane.js:344@f732f2ad70f3`
+`Source packages/react-reconciler/src/ReactFiberHooks.js:3900@f732f2ad70f3`
+
+Every `drop` step requires the dropped value to match `comm`.
 Each walk and window turn evaluates or commits the selected lanes against
 `hq` and checks the resulting sequence of rendered values (`vals`)
 against the observed log, including resumed unbegun renders, silent

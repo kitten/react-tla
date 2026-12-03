@@ -11,6 +11,7 @@ import replayMutants from './replay-mutants.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
 import { rr10SweepFamilies, rr10SweepWords } from './rr10-neighbourhood.mjs';
+import { rr11StaleValue, rr11SweepFamilies, rr11SweepWords } from './rr11-neighbourhood.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -43,7 +44,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10)-/.test(entry.id))) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10|rr11)-/.test(entry.id))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -398,6 +399,29 @@ for (const mode of modes) for (const hostMode of hosts) {
 test('every committed RR10 sweep word belongs to a family', () => {
   const family = new Set(rr10SweepFamilies());
   assert.deepEqual(rr10SweepWords.filter((word) => !family.has(word)), []);
+});
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`RR11 wrap restarts instead of resuming (${mode}, ${hostMode})`, async () => {
+    for (const [id, value] of [['rr11-before-wrap', 'transition1'], ['rr11-wrap', 'transition10']]) {
+      const fixture = fixtures.find((entry) => entry.id === id);
+      const trace = await observeGesture(mode, hostMode, fixture);
+      assert.equal(trace.at(-1).schedulerLog, `r2:${value}`);
+      assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true }, id);
+      // Both alternatives on each word are submitted values. The log cannot select
+      // whether the turn restarts. Reject the other value on either side.
+      const other = id === 'rr11-wrap' ? rr11StaleValue : { log: 'r2:transition9', schedulerLog: 'r2:transition9' };
+      const forged = [...trace.slice(0, -1), { ...trace.at(-1), ...other }];
+      const projected = scheduleScript(fixture, forged);
+      assert.equal(projected.invalid, false, id);
+      assert.deepEqual(await checkScheduleScript(projected, 'main'), { accepted: false }, id);
+    }
+  });
+}
+
+test('every committed RR11 sweep word belongs to a family', () => {
+  const family = new Set(rr11SweepFamilies());
+  assert.deepEqual(rr11SweepWords.filter((word) => !family.has(word)), []);
 });
 
 test('each replay rule of the contract and of the host queue has a mutant that rejects its witness', async () => {

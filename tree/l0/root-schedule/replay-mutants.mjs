@@ -251,8 +251,8 @@ export default [
     name: "default work during a render in progress replaces the task",
     target: "HostSchedule.tla",
     fixture: "rr9-w-cc2-1-d-1",
-    find: "ELSE IF w = r /\\ Transition(s[r]) THEN \"transition\"",
-    replace: "ELSE IF FALSE THEN \"transition\"",
+    find: "ELSE IF w = r /\\ Transition(s[r]) THEN RankClass[active]",
+    replace: "ELSE IF FALSE THEN RankClass[active]",
   },
   {
     name: "a walk keeps a task across a lane class change",
@@ -349,8 +349,8 @@ export default [
     name: "an idle callback schedules its root",
     target: "HostSchedule.tla",
     fixture: "rr8-m1-paint",
-    find: "st3 == IF silent THEN st0 ELSE Sched(st2, r, Class(res.schedule, res.wip, r, blk1))",
-    replace: "st3 == Sched(st2, r, Class(res.schedule, res.wip, r, blk1))",
+    find: "st3 == IF silent THEN st0 ELSE Sched(st2, r, Class(res.schedule, res.wip, r, blk1, after.hq))",
+    replace: "st3 == Sched(st2, r, Class(res.schedule, res.wip, r, blk1, after.hq))",
   },
   {
     name: "a kept update leaves an earlier dropped update of its lane live",
@@ -435,6 +435,13 @@ export default [
     fixture: "rr10-m1-two-transitions",
     find: "ELSE xs[CHOOSE i \\in hits : \\A j \\in hits : i >= j].val",
     replace: "ELSE xs[CHOOSE i \\in hits : \\A j \\in hits : i <= j].val",
+  },
+  {
+    name: "a wrapped transition never restarts work in progress",
+    target: "HostSchedule.tla",
+    fixture: "rr11-wrap",
+    find: 'TransitionRank(hq[r], {"later"}) < TransitionRank(hq[r], {"tr"})',
+    replace: "FALSE",
   },
   {
     name: "a later transition joins the unbegun render's lane in the hook queue",
