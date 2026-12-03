@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'suspense-drop-boundary-listener': plant(
+      reconciler, 'react-reconciler',
+      /attachContextPreservingListener\(wakeable, retry\);/g,
+      'void retry;',
+      '.react/mutants/suspense-drop-boundary-listener/',
+    ),
     'external-store-skip-review': plant(
       reconciler, 'react-reconciler',
       /!isRenderConsistentWithExternalStores\(forceSync\)/g,

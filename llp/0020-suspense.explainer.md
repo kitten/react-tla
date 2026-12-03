@@ -1,0 +1,116 @@
+# Suspense
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React reconciler and public Suspense boundary
+**Date:** 2026-12-03
+
+## Intent and status
+
+One client boundary with a fixed child identity and a fallback that can
+finish rendering. Model an ordinary update that may show fallback, including
+a synchronous update. Do not model nesting, hydration, errors, cancellation,
+timing policy, background rendering, or updates that intentionally keep
+already revealed content on screen.
+
+## Behaviour
+
+### B1: suspension does not publish
+
+A pending thenable thrown by the children blocks the current attempt. Neither
+this outcome nor settling the thenable publishes a new view. A new attempt
+can still suspend. TLA tree/l0/suspense/Suspense.tla#CaptureNotPublication.
+TLA tree/l0/suspense/SuspenseContract.tla#PublicWait.
+
+### B2: fallback replaces the visible children
+
+On a first suspension, a fallback can publish with no mounted primary
+content. If the same children had already mounted, publishing fallback
+hides them without discarding their identity. Their layout effects stop
+while hidden. The replay checks the layout lifecycle separately.
+TLA tree/l0/suspense/Suspense.tla#FirstFallbackHasNoPrimary.
+TLA tree/l0/suspense/Suspense.tla#FallbackHides.
+TLA tree/l0/suspense/SuspenseContract.tla#PublicFirstFallback.
+TLA tree/l0/suspense/SuspenseContract.tla#PublicRetainedFallback.
+
+### B3: the root listens before fallback publishes
+
+Capture registers a root ping while rendering, independently of publication.
+The pin deduplicates by thenable and render-lane set. The leaf abstracts a
+single such set. A matching notification delivers a ping. While the
+captured attempt is still pending it can request a new attempt even when
+there is no committed fallback.
+TLA tree/l0/suspense/Suspense.tla#PingDelivery.
+
+### B4: published fallback has its own retry path
+
+When the fallback publishes, the pin attaches a distinct listener for
+the boundary, deduplicated by thenable. Notification delivers the retry
+and requests another attempt. It does not imply that all inputs are now
+ready. The model represents notification and beginning the next attempt
+as separate actions.
+TLA tree/l0/suspense/Suspense.tla#RetryDelivery.
+TLA tree/l0/suspense/Suspense.tla#RequestedAfterSignal.
+
+### B5: only completed primary content can replace fallback
+
+A successful attempt publishes the primary and removes the fallback.
+Previously mounted children of the same identity become visible again
+and their layout effects restart. An earlier attempt that suspended
+before any primary mount does not provide state for the first reveal.
+TLA tree/l0/suspense/Suspense.tla#NoUnfinishedReveal.
+TLA tree/l0/suspense/SuspenseContract.tla#PublicReveal.
+
+## Sources
+
+- `Docs Suspense#caveats` for first mount, hiding and layout effects.
+- `Source packages/react-reconciler/src/ReactFiberThrow.js:257@f732f2ad70f3` for capture and retry-queue registration.
+- `Source packages/react-reconciler/src/ReactFiberSuspenseComponent.js:22@f732f2ad70f3` for the meaning of boundary state.
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:2566@f732f2ad70f3` for first fallback and updates to the primary/fallback pair.
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4916@f732f2ad70f3` for registration and root pings.
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1909@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:5145@f732f2ad70f3` for attachment and retry dispatch.
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2541@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:270@f732f2ad70f3` for mutation visibility and hidden persistence clones.
+
+## Invariants
+
+B1–B5 are local safety rules. No backwards invariant or starvation
+claim is discharged by this leaf.
+
+## Model
+
+`Suspense.tla` separates captured work from the published view. It has a
+root watch and a boundary watch for a pending dependency. A dependency
+settling before fallback can request rendering through the root watch
+alone. Publishing fallback installs the boundary watch. Successful
+rendering and its publication are one action at this boundary.
+
+`SuspenseContract.tla` is hand-written. Library models can apply
+`Wait`, `ShowFallback` and `ShowContent` to their own before and
+after views, or use `Allows` on projected events. They own the fact that
+an attempt finished and the decision to show fallback. Zero denotes
+no mounted content identity. The content and fallback views distinguish
+visible content from retained but hidden state. Neither the relations
+nor `Offer` cap caller inputs. `Identities` bounds only the standalone
+checker, and the alternate configuration exercises a larger alphabet.
+No timing or eventual-reveal guarantee is implied.
+
+## Rulings
+
+None. The pin's native promise jobs and the release's synchronous test
+thenable callbacks are normalized at the notification checkpoint. The
+leaf assumes neither delivery mechanism as a public promise.
+
+## Verification and completion
+
+The three fixtures check first mount, hiding and revealing existing
+content, and a retry that encounters a second dependency. Host
+observations replay through the public contract. The grey-box run also
+checks throw, root registration and ping, and the separate boundary retry
+at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Black-box observations use
+React 19.3.1, react-reconciler 0.34.0 and scheduler 0.28.0. Both sources
+run development and production with mutation and persistence hosts.
+
+The model mutants each check one named property in isolation, including
+an alternate-only check of a hard-coded identity bound. The planted
+`suspense-drop-boundary-listener` build keeps the root listener but is
+rejected for missing the separate boundary retry.

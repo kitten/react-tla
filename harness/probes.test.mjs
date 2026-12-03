@@ -7,6 +7,10 @@ const source = [
   'function commitRoot(root, lanes, updatedLanes) {}',
   'function isRenderConsistentWithExternalStores(finishedWork) { if (!objectIs(getSnapshot(), check)) return !1; }',
   'function checkIfSnapshotChanged(inst) {}',
+  'function throwException(root, returnFiber, sourceFiber, value, rootRenderLanes) {}',
+  'function attachPingListener(root, wakeable, lanes) {}',
+  'function pingSuspendedRoot(root, wakeable, pingedLanes) {}',
+  'function resolveRetryWakeable(boundaryFiber, wakeable) {}',
   'function updateReducerImpl(hook, current, reducer) {}',
 ].join('\n');
 

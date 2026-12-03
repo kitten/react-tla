@@ -5,5 +5,9 @@
   { "fn": "markRootUpdated", "event": "root-updated", "args": ["updateLane"], "optional": true },
   { "fn": "isRenderConsistentWithExternalStores", "event": "store-consistency", "args": [] },
   { "fn": "checkIfSnapshotChanged", "event": "store-snapshot-check", "args": [], "scope": ["value: inst.value"] },
-  { "fn": "updateReducerImpl", "event": "queue-render", "args": ["hook", "current"], "scope": ["renderLanes"] }
+  { "fn": "updateReducerImpl", "event": "queue-render", "args": ["hook", "current"], "scope": ["renderLanes"] },
+  { "fn": "throwException", "event": "suspense-throw", "args": ["value"], "scope": ["id: value?.rtlaSuspense"] },
+  { "fn": "attachPingListener", "event": "suspense-listen", "args": ["wakeable", "lanes"], "scope": ["id: wakeable.rtlaSuspense"] },
+  { "fn": "pingSuspendedRoot", "event": "suspense-ping", "args": ["wakeable"], "scope": ["id: wakeable.rtlaSuspense"] },
+  { "fn": "resolveRetryWakeable", "event": "suspense-retry", "args": ["wakeable"], "scope": ["id: wakeable.rtlaSuspense"] }
 ]

@@ -1,3 +1,5 @@
+import { gradeSuspense } from '../tree/l0/suspense/conformance.mjs';
+import { fixtures as suspenseFixtures } from '../tree/l0/suspense/drive.mjs';
 import { gradeExternalStore } from '../tree/l0/external-store/conformance.mjs';
 import { fixtures as storeFixtures } from '../tree/l0/external-store/drive.mjs';
 import { createRequire } from 'node:module';
@@ -378,5 +380,18 @@ for (const { mode, bundle } of planted['external-store-skip-review']) {
     assert.equal(broken.status, 'FAIL');
     assert.match(broken.finding, /Consistency review failed to discard the stale first attempt/);
     console.log(`PASS external-store-skip-review ${mode}/${hostMode}: mixed first mount did not pass`);
+  }
+}
+
+
+for (const { mode, bundle } of planted['suspense-drop-boundary-listener']) {
+  for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source: 'main', mode, hostMode };
+    const fixture = suspenseFixtures.find(({ id }) => id === 'first-mount');
+    assert.equal((await gradeSuspense(variant, fixture)).status, 'PASS');
+    const broken = await gradeSuspense(variant, fixture, bundle);
+    assert.equal(broken.status, 'FAIL');
+    assert.match(broken.finding, /^Missing or early boundary retry for a$/);
+    console.log(`PASS suspense-drop-boundary-listener ${mode}/${hostMode}: missing retry was rejected`);
   }
 }

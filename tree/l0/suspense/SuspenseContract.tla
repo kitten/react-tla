@@ -1,0 +1,47 @@
+---- MODULE SuspenseContract ----
+CONSTANT Identities
+VARIABLE observation
+
+Empty == [view |-> "empty", identity |-> 0]
+Content(id) == [view |-> "content", identity |-> id]
+Placeholder(before) == [view |-> "fallback", identity |-> before.identity]
+
+Event(kind, before, after, ready, identity) ==
+  [kind |-> kind, before |-> before, after |-> after,
+   ready |-> ready, identity |-> identity]
+
+Wait(before, after) == after = before
+ShowFallback(before, after) == after = Placeholder(before)
+ShowContent(before, after, ready, identity) ==
+  /\ ready
+  /\ before.identity \in {0, identity}
+  /\ after = Content(identity)
+
+Quiet(e) == e.kind \in {"suspend", "settle", "try"} => Wait(e.before, e.after)
+FirstFallback(e) == e.kind = "fallback" /\ e.before = Empty =>
+  ShowFallback(e.before, e.after)
+RetainedFallback(e) == e.kind = "fallback" /\ e.before # Empty =>
+  ShowFallback(e.before, e.after)
+Reveal(e) == e.kind = "content" => ShowContent(e.before, e.after, e.ready, e.identity)
+Allows(e) == Quiet(e) /\ FirstFallback(e) /\ RetainedFallback(e) /\ Reveal(e)
+
+Offer(e) == Allows(e) /\ observation' = e
+
+\* Standalone exploration only. Callers supply their own views and inputs.
+Init == observation = Event("idle", Empty, Empty, FALSE, 0)
+Screens == {Empty} \cup {Content(id) : id \in Identities}
+           \cup {Placeholder(s) : s \in {Empty} \cup {Content(id) : id \in Identities}}
+Next ==
+  \E before, after \in Screens, id \in Identities, ready \in BOOLEAN,
+     kind \in {"suspend", "settle", "try", "fallback", "content"} :
+    Offer(Event(kind, before, after, ready, id))
+
+\* @ref LLP 0020#b1
+PublicWait == Quiet(observation)
+\* @ref LLP 0020#b2
+PublicFirstFallback == FirstFallback(observation)
+\* @ref LLP 0020#b2
+PublicRetainedFallback == RetainedFallback(observation)
+\* @ref LLP 0020#b5
+PublicReveal == Reveal(observation)
+====
