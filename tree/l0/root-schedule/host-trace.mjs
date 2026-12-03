@@ -19,6 +19,7 @@ const blank = {
   transition1: false, transition2: false, sync1: false, sync2: false, gesture1: false, gesture2: false,
   gestureStarted: false, schedulerGesture: false, drainSaw: false,
   gestureStarts: 0, schedulerStarts: 0, events: [], untilPaint: false, sameTask: false,
+  ordered: false, selection: 'default', bail1: false, bail2: false,
 };
 
 function record(step) {
@@ -59,12 +60,19 @@ function microtaskRenders(log, gesture, texts, committed) {
   return { rendered1: roots.has('r1'), rendered2: roots.has('r2'), gestureCount };
 }
 
-function schedulerRenders(log, texts, latest, committed) {
+function schedulerRenders(log, texts, latest, committed, started = new Map()) {
   const events = [];
   const active = new Map(committed);
   const rendered = new Map();
   for (const entry of log ? log.split('|') : []) {
     if (entry === `r1:gesture:${active.get('r1') ?? 'mounted'}`) {
+      events.push('gesture');
+      continue;
+    }
+    // A started transition render can commit without logging again.
+    if (started.has('r1') && !rendered.has('r1') && entry === `r1:gesture:${started.get('r1')}`) {
+      active.set('r1', started.get('r1'));
+      rendered.set('r1', started.get('r1'));
       events.push('gesture');
       continue;
     }
@@ -88,6 +96,9 @@ function laneMask(lanes1, lanes2) {
   };
 }
 
+// A fixture on the gesture host may still contain no gesture update.
+export const onGestureHost = (fixture) => Boolean(fixture.gestureHost ?? fixture.gesture);
+
 export function scheduleScript(fixture, trace) {
   const views = trace.filter((event) => event.event === 'host:schedule-view');
   let view = 0;
@@ -96,8 +107,13 @@ export function scheduleScript(fixture, trace) {
   const latest = new Map();
   const invalid = { steps: [], invalid: true };
   const committed = new Map();
+  const started = new Map();
   let eagerBailout = false;
   const generated = fixture.id === 'generated';
+  const raw = onGestureHost(fixture);
+  // The last non-gesture update on each root. A transition render repeats a
+  // committed value when a later higher-priority update already committed it.
+  const lastLane = new Map();
   for (const step of fixture.steps) {
     const root = step.root ?? 'r1';
     if (step.op === 'update') {
@@ -109,24 +125,25 @@ export function scheduleScript(fixture, trace) {
         continue;
       }
       eagerBailout = false;
-      if (lane === 'sync') texts.set(root, fixture.gesture ? 'discrete' : root);
+      if (lane !== 'gesture') lastLane.set(root, lane);
+      if (lane === 'sync') texts.set(root, raw ? 'discrete' : root);
       if (lane === 'ordinary') texts.set(root, step.lane);
-      if (fixture.gesture && lane !== 'gesture') {
+      if (raw && lane !== 'gesture') {
         latest.set(root, lane === 'concurrent' ? step.text ?? 'transition' : texts.get(root));
       }
-      steps.push({ op: 'update', root, lane, claimsTransition });
+      steps.push({ op: 'update', root, lane, claimsTransition, ordered: raw, selection: step.lane });
       continue;
     }
 
     const seen = views[view++];
     if (!validView(seen, step.op, root)) return invalid;
     if (step.op === 'microtask') {
-      const renders = microtaskRenders(seen.log, fixture.gesture, texts, committed);
+      const renders = microtaskRenders(seen.log, raw, texts, committed);
       if (!renders) return invalid;
       let gestureWalk = 0;
       let lanes1 = seen.lanes1;
       let lanes2 = seen.lanes2;
-      if (fixture.gesture) {
+      if (raw) {
         if (!Array.isArray(seen.walks) || !seen.walks.length ||
             typeof seen.task1 !== 'boolean' || typeof seen.task2 !== 'boolean' ||
             !seen.walks.every((walk) => typeof walk?.gesture === 'boolean' &&
@@ -151,9 +168,9 @@ export function scheduleScript(fixture, trace) {
       if (inspectOrdinary && (!inspectTasks ||
           !Number.isInteger(lanes1) || !Number.isInteger(lanes2))) return invalid;
       steps.push({
-        op: 'microtask', eagerBailout, pending: seen.pending === 1,
+        op: 'microtask', eagerBailout, pending: seen.pending === 1, ordered: raw,
         rendered1: renders.rendered1, rendered2: renders.rendered2,
-        inspectGesture: Boolean(fixture.gesture), gestureWalk,
+        inspectGesture: raw, gestureWalk,
         inspectTasks, task1: seen.task1 ?? false, task2: seen.task2 ?? false,
         ...laneMask(lanes1, lanes2),
       });
@@ -164,7 +181,7 @@ export function scheduleScript(fixture, trace) {
         }
       }
       eagerBailout = false;
-    } else if (fixture.gesture && ['flush', 'slice'].includes(step.op)) {
+    } else if (raw && ['flush', 'slice'].includes(step.op)) {
       const { lanes1, lanes2, task1, task2, schedulerLog, drainLog, schedulerGesture } = seen;
       if (![lanes1, lanes2].every(Number.isInteger) ||
           typeof task1 !== 'boolean' || typeof task2 !== 'boolean' ||
@@ -173,19 +190,33 @@ export function scheduleScript(fixture, trace) {
           typeof schedulerLog !== 'string' || typeof drainLog !== 'string' ||
           [schedulerLog, drainLog].filter(Boolean).join('|') !== seen.log ||
           (step.op === 'slice' && typeof seen.sameTask !== 'boolean')) return invalid;
-      const renders = schedulerRenders(seen.log, texts, latest, committed);
+      const renders = schedulerRenders(seen.log, texts, latest, committed, started);
       if (!renders) return invalid;
       steps.push({
-        op: step.op, root, pending: seen.pending === 1, saw: seen.log !== '', task1, task2,
+        op: step.op, root, pending: seen.pending === 1, saw: seen.log !== '', task1, task2, ordered: true,
         gestureStarted: seen.gesture > 0, schedulerGesture: schedulerGesture > 0, drainSaw: drainLog !== '',
         gestureStarts: seen.gesture, schedulerStarts: schedulerGesture, events: renders.events,
         untilPaint: step.untilPaint === true, sameTask: seen.sameTask ?? false,
+        bail1: (lastLane.get('r1') ?? 'concurrent') !== 'concurrent',
+        bail2: (lastLane.get('r2') ?? 'concurrent') !== 'concurrent',
         ...laneMask(lanes1, lanes2),
       });
+      const transitionLeft = { r1: Boolean(lanes1 & ~106), r2: Boolean(lanes2 & ~106) };
       for (const [id, text] of renders.rendered) {
         texts.delete(id);
-        // A one-yield transition may have begun but not painted.
-        if (step.op === 'flush' || step.untilPaint || !seen.sameTask) committed.set(id, text);
+        // A transition render that yielded has not committed its value.
+        if (transitionLeft[id] && text.startsWith('transition')) started.set(id, text);
+        else {
+          committed.set(id, text);
+          started.delete(id);
+        }
+      }
+      // A started render can later commit without logging again.
+      for (const id of ['r1', 'r2']) {
+        if (started.has(id) && !transitionLeft[id]) {
+          committed.set(id, started.get(id));
+          started.delete(id);
+        }
       }
     } else if (generated && step.op === 'yield') {
       if (!['', 'r1:parent', 'r1:r1'].includes(seen.log)) return invalid;
@@ -213,7 +244,7 @@ export function checkScheduleTrace(fixture, trace, source = 'main') {
   return checkScheduleScript(scheduleScript(fixture, trace), source);
 }
 
-export async function checkScheduleScript(script, source, model = hostSchedule) {
+export async function checkScheduleScript(script, source, model = hostSchedule, contract = scheduleContract) {
   if (!['main', 'release'].includes(source)) throw new Error(`Unknown schedule source: ${source}`);
   if (script.invalid || !script.steps.length) return { accepted: false, invalid: true };
   const observation = [
@@ -227,7 +258,7 @@ export async function checkScheduleScript(script, source, model = hostSchedule) 
     source: model,
     config: hostConfig,
     workers: 1,
-    loadModule: (name) => ({ RootScheduleContract: scheduleContract, ScheduleObservation: observation })[name],
+    loadModule: (name) => ({ RootScheduleContract: contract, ScheduleObservation: observation })[name],
   });
   const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
   if (!accepted && result.status !== 'success') {

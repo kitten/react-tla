@@ -173,6 +173,47 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
 TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureDomainMatchesChannel
 TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureCallbackRequiresTask
 
+<a id="b8"></a>
+### B8: A Scheduler window runs callbacks in queue order
+
+One Scheduler run, as one host macrotask, runs queued callbacks back to
+back with no microtask checkpoint between them. The queue orders
+callbacks by priority, then age. A root's tracked task, a detached
+callback and a passive-effects callback are all callbacks in that
+queue. A callback that the root scheduler cancelled stays queued until
+the run reaches it and drops it.
+
+Each callback first flushes pending passive effects. It then selects
+the root's lanes again and does the root's work. Default and continuous
+work renders without yielding and commits. A gesture renders and
+suspends its commit. A transition render can yield after its first
+unit of work. That render stays in progress. A later default update
+does not interrupt it, but continuous, discrete and gesture work does.
+A render on another root discards it. When the render resumes, it
+commits without rendering the component again. A fresh render on a
+root whose gesture commit is suspended cancels that commit, but the
+gesture lane stays blocked until the next commit or update.
+
+Every commit, and every flush of passive effects, ends with a sync
+pass over the scheduled roots. That pass renders any root whose
+highest unblocked lane is the gesture lane. It does not cancel or
+unlink that root's task. If the run reaches that task, the task renders
+the pending transition, which restarts the suspended gesture commit.
+The task's own commit then renders the gesture again. A commit also
+clears its root's callback node without cancelling it. A transition
+commit queues a passive-effects callback. At the end of a callback,
+only its own root is scheduled again. A callback that finds no lane
+exits without scheduling.
+
+A one-yield run stops at the first yield point after it logs. A run to
+the next paint stops after the callback that committed. A full run
+stops when the queue is empty. After any of these runs, the driver
+drains the microtask that the run ensured. That walk cancels a task
+left by a sync pass and can render a gesture that is now eligible.
+
+This rule has no TLC property and is prose-only. `HostSchedule`
+replays every Scheduler window through the contract window actions.
+
 ## Sources
 
 - B1, B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:304@f732f2ad70f3`
@@ -224,6 +265,20 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureCallbackRequiresTask
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`.
   `Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:195@f732f2ad70f3`
   removes the lane only when no pending gesture remains.
+- B8, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:516@f732f2ad70f3`
+  flushes pending passive effects at the start of a Scheduler task, and
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:578@f732f2ad70f3`
+  does the same before a sync render.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1273@f732f2ad70f3`
+  ensures a walk when a render returns.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`
+  treats a gesture render as sync work in the pass after a commit.
+  `Source packages/react-reconciler/src/ReactFiberLane.js:344@f732f2ad70f3`
+  keeps a render in progress ahead of default work.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3756@f732f2ad70f3`
+  queues the passive-effects callback. The ordering is
+  @ref LLP 0005#b5. The other rules are OBSERVED in
+  `tree/l0/root-schedule/rr8-neighbourhood.mjs`.
 - B7, DERIVED for the transition from a tracked to a detached callback.
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
   clears the root reference in a commit with no passive effects without
@@ -271,33 +326,59 @@ flush only discrete work with no callback queued at all. The host
 check keeps the task and pending observations separate.
 
 In the contract, `gesture` tracks the active lane and `rendered` marks
-an active gesture whose commit is suspended. A root in that state is
-not on the root schedule and has no tracked callback, even with a
-co-pending transition. The `detached` count records callback
+an active gesture whose lane is blocked. Its commit is suspended, or
+`restarted` records that a later render cancelled that commit. After
+a walk, a root in the suspended state is not on the root schedule and
+has no tracked callback, even with a co-pending transition. Inside a
+Scheduler window, a sync pass can render the gesture and leave the
+root's task. The next walk cancels it. `RenderedGestureLeavesNoTask`
+states both cases. The `detached` count records callback
 multiplicity when the claimed cutoff flushes ordinary work without
 a sync lane. It does not depend on what other lane is currently
 pending and survives later updates and microtask drains. It models
 the detached turns relevant to these lane windows, not a second
 task heap with separate clocks or task identities.
 
-The scheduler mock has separate one-yield, until-paint and full-flush
-observations. `RunTrackedSlice` follows a non-gesture root with a
-tracked node. Rendering a transition at one yield is not a commit
-and can leave that same node pending. A higher-priority ordinary
-slice can replace the node for the remaining transition. When a
-detached task paints the transition, the tracked node can become
-detached instead, preserving the count. These partial actions do
-not empty the detached callbacks. Neither do the generic tracked
-finish or yield actions.
+B8 is in the contract as window actions. `OpenWindow` and
+`CloseWindow` bracket one Scheduler run. `RunTurn(root, kind, cut,
+preempt, same)` runs one callback of kind `tracked`, `detached` or
+`passive`, with the result given by `TurnResult`. `cut` stops a fresh
+transition render at its first yield. After a log in the same cut run,
+a concurrent render stops before its first unit, with no log and no
+progress, but it has already cancelled a suspended gesture commit.
+`preempt` says that continuous work, not default work, is pending
+ahead of a render in progress, because the contract merges the two in
+`ordinary`. The contract does not track values. `same` says that a
+transition render only repeats the committed state, because a later
+higher-priority update on that root already committed the final value.
+That render bails out at the component, has no yield point after its
+log, and its commit queues no passive-effects callback. The window
+variables are `slicing`, `passive` (passive effects not yet flushed)
+and `wip` (the root whose transition render is in progress). The
+contract has no queue: turns are enabled in any order. A detached
+turn that finds no lane consumes its callback in any run, partial or
+full. A commit by a callback other than the root's tracked task adds
+the unlinked task to `detached`.
 
-`RunGestureCallback` models a full scheduler flush and cleanup for
-one gesture root. It distinguishes which render sequences the task
-or tasks allow and leaves the gesture active without a tracked task.
-The host full-flush check folds the effects for both exercised roots,
-including the tracked transition on r2 after the r1 restart. A full
-flush visits and consumes the idle detached turns together when they
-find no eligible lane. `ConsumeIdleDetachedTask` folds that idle case
-without changing lane state. A partial slice is not this full drain.
+`HostSchedule` keeps the Scheduler queue for the observation. It
+holds one ticket per queued callback with its priority and age,
+including cancelled callbacks that the mock has not popped. It runs
+each one-yield, until-paint or full observation as `OpenWindow`, one
+`RunTurn` per callback in queue order, `CloseWindow`, and the driver's
+drain. The ticket priority uses the fixture's update lane, so
+continuous work sorts first. A walk keeps a root's task only while
+its highest lane class is unchanged, as React compares lanes and not
+Scheduler priorities. A replaced task is cancelled but stays queued.
+The host sets `same` when the root's last non-gesture update is not a
+transition. The step's `root` field selects nothing.
+At each observation the host also checks that its live detached
+tickets match the contract's `detached` count. The mock pending bit
+is a non-empty queue.
+
+`RunGestureCallback`, `RunTrackedSlice` and `ConsumeIdleDetachedTask`
+remain as folded windows that the two-slot algorithm implements and
+the refinement checks. The host replay does not use them, and the
+algorithm takes no window turns.
 An update on that root clears `rendered` and schedules the root
 without clearing `gesture`. A later drain can then render it again.
 The host fixtures keep the gesture active. Completion or cancellation
@@ -334,7 +415,8 @@ R-036 records same-root ordinary work blocking gesture selection in B7.
 R-037 records the suspended gesture commit suppressing the task for
 co-pending lanes. R-038 records the same-root update that restarts the
 suspended gesture render. R-039 records the escaped callback that
-can render a transition despite a null root task. R-040 records the
+can render a transition despite a null root task, and the tracked task
+that a sync pass in another callback leaves to restart the gesture. R-040 records the
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
 @ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
@@ -354,6 +436,9 @@ pinned build and on React 19.3.1, in development and production, on both
 hosts. The gesture fixtures run on the gesture host through `drive.mjs`,
 on the pinned build, in development and production. Release 19.3.1 has
 no gesture entry: those checks are skipped with that reason, not passed.
+A gesture-host fixture with no gesture update, such as
+`sweep-tracked-*`, is not marked `gesture` and also runs on 19.3.1
+with `ExperimentalCutoff = FALSE`.
 Setting the eager-transition probe makes the gesture microtask hang, so
 the replay and the driver leave it off. The host does not define
 `startViewTransition`.
@@ -414,6 +499,30 @@ callback based on the pending gesture lane alone fails
 `GestureCallbackRequiresTask`. The flush guards also have isolated
 negative controls, each removing one guard and showing it would
 otherwise accept the corresponding bad observation, including an empty flush with a runnable root task.
+
+The RR8 sweep observed 270 words of the review notation in all four
+pinned variants, twice, with no difference between variants or runs.
+It covers a window on a gesture root, an event after a paint stop,
+equal-priority tasks on both roots in both age orders, tracked ordinary
+work on a gesture root, idle and empty windows, and a transition
+render in progress. The model at 7a16f99 accepted 68 of them. The
+other 202 are committed as fixtures in
+`tree/l0/root-schedule/rr8-neighbourhood.mjs`, with 6 more named
+witnesses and controls, so 208 in all. All 270 replay through the
+window actions. The 25 fixtures with no gesture update also run on
+React 19.3.1 under `ExperimentalCutoff = FALSE`. The named witnesses
+have forged negatives that pass projection: one gesture start with the
+transition pending after `C gc+F` or `c+P gc+F`, a surviving idle
+detached callback, a missing task after the one-yield run on a
+suspended gesture root, default work preempting a render in progress,
+and a default commit whose sync pass renders no gesture. Each window
+rule of the contract has a mutant that one of these witnesses rejects.
+Five React plants change the pinned bundle at these rules: the sync
+pass cancels the task of the gesture it renders, an idle stale
+callback reschedules itself, a stale callback continues after its root
+got a new task, default work interrupts a render in progress, and a
+callback that is not the root's live task exits. HostSchedule rejects
+each planted trace in development and production.
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

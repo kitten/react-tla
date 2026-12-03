@@ -16,7 +16,9 @@ const transition2 = update('concurrent', 'r1', 'transition2');
 
 export const neighbourhoodFixtures = [];
 function add(id, steps) {
-  neighbourhoodFixtures.push({ id: `sweep-${id}`, gesture: true, steps });
+  neighbourhoodFixtures.push({
+    id: `sweep-${id}`, gestureHost: true, gesture: steps.some(({ lane }) => lane === 'gesture'), steps,
+  });
 }
 
 for (const [origin, initial] of [

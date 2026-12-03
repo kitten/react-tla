@@ -480,9 +480,35 @@ witness, in all four pinned variants. This isolates the untracked
 callback, rather than treating the null root node or a queued mock host
 callback as proof that it ran.
 
-The bug is the escaped callback restarting the suspended gesture commit
-without a new update, despite the suspension path cancelling tracked
-root tasks. The forward contract models the observed behavior. A
+A second trigger needs no unlinked callback. Schedule a transition on
+r2 and drain. Then, in one event, schedule a gesture and a transition
+on r1 and drain: r1 lanes 576, both roots have a tracked task, and r2's
+task is older. A full Scheduler flush logs
+`r2:transition0|r1:gesture:mounted|r1:mounted:transition1|r1:gesture:transition1`,
+starts the gesture twice and leaves r1 lanes 64. r2's commit ends with
+the sync pass at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`,
+which renders r1's gesture and suspends its commit. That pass does not
+cancel r1's tracked task, and no walk runs before the Scheduler reaches
+it. The task renders the transition, which restarts the suspended
+commit, and its own commit renders the gesture again. A passive-effects
+callback that a paint stop left queued gives the same result: after a
+transition, a run to the next paint, then gesture plus transition and a
+drain, the full flush logs
+`r1:gesture:transition0|r1:mounted:transition1|r1:gesture:transition1`.
+With all three updates in one event, r1's task is older and renders
+the gesture itself, so the flush starts it once and leaves 320. The
+cancel-before-clear plant leaves both two-start traces unchanged in
+all four pinned variants. In a partial run, the walk after the run
+cancels the task instead.
+
+The bug is a queued root callback restarting the suspended gesture
+commit without a new update. The suspension path at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+cancels a tracked task only when a walk or the root's own task end
+reaches it. It cannot cancel a task that a commit already unlinked,
+and the sync pass inside a Scheduler run does not reach the root's
+tracked task. The forward contract models the observed behavior. A
 [draft upstream report](react-bug-r039-draft.md) is local only.
 
 ## R-040
@@ -507,10 +533,12 @@ empty flush. The corrected contract records detachment when the claimed
 ordinary work commits without a sync lane and retains each runnable
 callback across drains and unrelated scheduler slices. The earlier
 fix still cleared detachment on a different task's terminal outcome
-and collapsed multiple detachments to one bit. The corrected model
-consumes callbacks individually and distinguishes a partial scheduler
-run from a full drain. It rejects the forged empty or single-gesture
-results in the new R-039 witnesses.
+and collapsed multiple detachments to one bit. The model at 7a16f99
+counted detached callbacks, but its folded flush and idle actions
+reset that count to 0 rather than consuming one callback per turn.
+It rejected the forged empty or single-gesture results in the R-039
+witnesses of that round. The Scheduler-window actions of LLP 0013 B8
+consume one callback per detached turn.
 
 ## R-021
 

@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
+import { onGestureHost } from './host-trace.mjs';
 import { neighbourhoodFixtures } from './neighbourhood.mjs';
+import { rr8Fixtures } from './rr8-neighbourhood.mjs';
 
 const gestureTaskOrders = [
   ['gesture', 'urgent', 'concurrent'], ['gesture', 'concurrent', 'urgent'],
@@ -25,6 +27,7 @@ export const fixtures = [
     }];
   })),
   ...neighbourhoodFixtures,
+  ...rr8Fixtures,
 ];
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
@@ -144,13 +147,13 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
   };
 }
 
-export async function gestureTrace(mode, hostMode, fixture) {
+export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
   if (process.env.NODE_ENV !== mode) {
     throw new Error(`NODE_ENV (${process.env.NODE_ENV}) must match mode (${mode})`);
   }
   let host = null;
   const containers = { r2: { children: [] } };
-  const build = loadReact('main', mode, (react, constants) => {
+  const build = loadReact(source, mode, (react, constants) => {
     host = makeGestureHost(react, constants, () => {}, hostMode);
     if (typeof host.config.startViewTransition === 'function') {
       throw new Error('gesture host must not define startViewTransition');
@@ -162,7 +165,7 @@ export async function gestureTrace(mode, hostMode, fixture) {
     return host.config;
   });
   const { react, reconciler, constants, scheduler } = build;
-  if (typeof react.unstable_startGestureTransition !== 'function') {
+  if (fixture.gesture && typeof react.unstable_startGestureTransition !== 'function') {
     throw new Error('Release 19.3.1 has no gesture entry');
   }
   const trace = [];
@@ -280,13 +283,13 @@ export async function gestureTrace(mode, hostMode, fixture) {
   return trace;
 }
 
-export function observeGesture(mode, hostMode, fixture) {
+export function observeGesture(mode, hostMode, fixture, source = 'main') {
   if (process.env.NODE_ENV === mode && process.env.RTLA_GESTURE_IN_PROCESS === '1') {
-    return gestureTrace(mode, hostMode, fixture);
+    return gestureTrace(mode, hostMode, fixture, source);
   }
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [
-      fileURLToPath(import.meta.url), 'gesture', mode, hostMode, fixture.id,
+      fileURLToPath(import.meta.url), 'gesture', mode, hostMode, fixture.id, source,
     ], {
       env: { ...process.env, NODE_ENV: mode, RTLA_GESTURE_IN_PROCESS: '1' },
     });
@@ -317,10 +320,12 @@ if (gestureMain && process.argv[2] === 'gesture') {
   const mode = process.argv[3];
   const hostMode = process.argv[4];
   const fixture = fixtures.find((item) => item.id === process.argv[5]);
+  const source = process.argv[6] ?? 'main';
   if ((mode !== 'development' && mode !== 'production') ||
-      (hostMode !== 'mutation' && hostMode !== 'persistence') || !fixture?.gesture) {
-    throw new Error('Usage: NODE_ENV=<mode> node drive.mjs gesture <development|production> <mutation|persistence> <fixture>');
+      (hostMode !== 'mutation' && hostMode !== 'persistence') || !onGestureHost(fixture ?? {}) ||
+      !['main', 'release'].includes(source)) {
+    throw new Error('Usage: NODE_ENV=<mode> node drive.mjs gesture <development|production> <mutation|persistence> <fixture> [main|release]');
   }
-  const trace = await gestureTrace(mode, hostMode, fixture);
+  const trace = await gestureTrace(mode, hostMode, fixture, source);
   process.stdout.write(`${JSON.stringify(trace)}\n`);
 }

@@ -300,6 +300,15 @@ for (const [mutant, fixtureId] of [
   ['schedule-cancel-detached-task', 'sweep-default-transition-paint'],
   ['schedule-cancel-detached-task', 'sweep-default-count-2-queued'],
   ['schedule-drop-gesture-callback', 'gesture-renders-in-scheduler-task'],
+  ['schedule-sync-gesture-cancels-task', 'rr8-m1-cross'],
+  ['schedule-sync-gesture-cancels-task', 'rr8-m1-paint'],
+  ['schedule-keep-idle-detached-callback', 'rr8-m2-paint'],
+  ['schedule-keep-idle-detached-callback', 'rr8-m2-yield'],
+  ['schedule-detached-continues-after-reschedule', 'rr8-m3-yield'],
+  ['schedule-default-interrupts-transition', 'rr8-m1-wip-yield'],
+  ['schedule-default-interrupts-transition', 'rr8-m1-wip-flush'],
+  ['schedule-stale-task-exits', 'rr8-m2-control'],
+  ['schedule-stale-task-exits', 'rr8-m3-control'],
 ]) {
   const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
   assert.ok(fixture, fixtureId);

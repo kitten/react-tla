@@ -40,7 +40,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture && !entry.id.startsWith('sweep-'))) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8)-/.test(entry.id))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -173,6 +173,96 @@ for (const mode of modes) for (const hostMode of hosts) {
   }, 10_000);
 }
 
+// Forged views for RR8 witnesses: each passes projection but not the model.
+const rr8Forged = [
+  // One gesture start and the transition still pending: r1's task did not run.
+  ['rr8-m1-cross', -1, { log: 'r2:transition0|r1:gesture:mounted', schedulerLog: 'r2:transition0|r1:gesture:mounted',
+    gesture: 1, schedulerGesture: 1, lanes1: 576 }],
+  ['rr8-m1-paint', -1, { log: 'r1:gesture:transition0', schedulerLog: 'r1:gesture:transition0',
+    gesture: 1, schedulerGesture: 1, lanes1: 576 }],
+  // The idle detached callback survived the partial run.
+  ['rr8-m2-paint', -1, { log: 'r1:mounted:transition1|r1:gesture:transition1',
+    schedulerLog: 'r1:mounted:transition1|r1:gesture:transition1', gesture: 1, schedulerGesture: 1, lanes1: 64 }],
+  ['rr8-m2-yield', -3, { pending: 1 }],
+  ['rr8-m2-idle-yield', -1, { pending: 1 }],
+  // The detached callback did not install a task for the started transition.
+  ['rr8-m3-yield', -3, { task1: false }],
+  ['rr8-m3-yield', -1, { log: 'r1:mounted:discrete|r1:gesture:discrete',
+    schedulerLog: 'r1:mounted:discrete|r1:gesture:discrete', gesture: 1, schedulerGesture: 1, lanes1: 64 }],
+  // Default work preempted the transition render in progress.
+  ['rr8-m1-wip-yield', -1, { lanes1: 256, task1: true, pending: 1 }],
+  ['rr8-m1-wip-flush', -1, { log: 'r1:mounted:default|r1:mounted:default',
+    schedulerLog: 'r1:mounted:default|r1:mounted:default' }],
+  // The default commit's sync pass did not render the gesture.
+  ['rr8-m2-ordinary-flush', -1, { log: 'r1:mounted:default', schedulerLog: 'r1:mounted:default',
+    gesture: 0, schedulerGesture: 0 }],
+];
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`RR8 scheduler windows and forged results (${mode}, ${hostMode})`, async () => {
+    const traces = new Map();
+    // The gate grades the rr8-w- sweep words; this test names the witnesses.
+    for (const fixture of fixtures.filter(({ id }) => id.startsWith('rr8-') && !id.startsWith('rr8-w-'))) {
+      const trace = await observeGesture(mode, hostMode, fixture);
+      traces.set(fixture.id, trace);
+      assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true }, fixture.id);
+    }
+    for (const [id, at, change] of rr8Forged) {
+      const fixture = fixtures.find((entry) => entry.id === id);
+      const views = traces.get(id).filter(({ event }) => event === 'host:schedule-view');
+      const index = views.length + at;
+      const forged = views.map((view, i) => (i === index ? { ...view, ...change } : view));
+      assert.notDeepEqual(forged[index], views[index], id);
+      assert.equal(scheduleScript(fixture, forged).invalid, false, `${id} ${at}`);
+      assert.deepEqual(await checkScheduleTrace(fixture, forged), { accepted: false }, `${id} ${at}`);
+    }
+    const flush = (id) => traces.get(id).at(-1);
+    assert.deepEqual([flush('rr8-m1-cross').schedulerGesture, flush('rr8-m1-cross').lanes1], [2, 64]);
+    assert.deepEqual([flush('rr8-m1-together').schedulerGesture, flush('rr8-m1-together').lanes1], [1, 320]);
+    assert.deepEqual([flush('rr8-m2-paint').log, flush('rr8-m2-paint').lanes1], ['', 1088]);
+    assert.deepEqual([flush('rr8-m2-control').lanes1, flush('rr8-m3-yield').lanes1, flush('rr8-m3-control').lanes1], [64, 320, 64]);
+  }, 20_000);
+}
+
+// Each Scheduler-window rule of the contract, broken alone, rejects a witness.
+const windowMutants = [
+  ['the sync pass cancels the task of the gesture it renders', 'rr8-m1-cross',
+    String.raw`THEN [st.schedule[root] EXCEPT !.rendered = TRUE, !.restarted = FALSE, !.flushed = FALSE]`,
+    String.raw`THEN [st.schedule[root] EXCEPT !.rendered = TRUE, !.restarted = FALSE, !.flushed = FALSE, !.node = 0, !.count = 0, !.scheduled = FALSE]`],
+  ['a commit skips the sync pass', 'rr8-m1-cross-paint',
+    String.raw`  IN SyncPass([st EXCEPT !.schedule[root] = done,`, String.raw`  IN ([st EXCEPT !.schedule[root] = done,`],
+  ['a turn does not flush pending passive effects first', 'rr8-m1-paint',
+    'st1 == FlushPassive(st0)', 'st1 == st0'],
+  ['an idle detached turn keeps its callback', 'rr8-m2-yield',
+    String.raw`THEN [worked EXCEPT !.schedule[root].detached = IF kind = "detached" THEN @ - 1 ELSE @]`,
+    String.raw`THEN [worked EXCEPT !.schedule[root].detached = @]`],
+  ['a fresh render keeps the suspended gesture commit', 'rr8-m3-yield',
+    String.raw`!.wip = root, !.schedule[root].restarted = r.rendered]`,
+    String.raw`!.wip = root, !.schedule[root].restarted = FALSE]`],
+  ['default work preempts a transition render in progress', 'rr8-m1-wip-yield',
+    'IF r.ordinary THEN ~preempt ELSE', 'IF r.ordinary THEN FALSE ELSE'],
+  ['a gesture does not preempt a transition render in progress', 'rr8-m1-wip-gesture',
+    String.raw`IF r.ordinary THEN ~preempt ELSE ~(r.gesture /\ ~r.rendered)`, 'IF r.ordinary THEN ~preempt ELSE TRUE'],
+  ['the walk keeps the task of a gesture the sync pass rendered', 'rr8-m1-cross-paint',
+    String.raw`IF r.rendered /\ ~r.restarted /\ r.node # 0`, 'IF FALSE'],
+  ['a render that repeats the committed state still yields', 'rr8-w-c-1-s-1',
+    String.raw`ELSE IF transition /\ cut /\ ~same`, String.raw`ELSE IF transition /\ cut`],
+  ['a concurrent render after a log in a one-yield run does not stall', 'rr8-w-dc-p-gc-1',
+    String.raw`stalled == cut /\ st1.events # <<>>`, 'stalled == FALSE'],
+];
+
+test('each Scheduler-window contract rule has a mutant that rejects its witness', async () => {
+  const contract = readFileSync(new URL('RootScheduleContract.tla', import.meta.url), 'utf8');
+  for (const [name, id, find, replace] of windowMutants) {
+    const fixture = fixtures.find((entry) => entry.id === id);
+    const script = scheduleScript(fixture, await observeGesture('development', 'mutation', fixture));
+    assert.equal(contract.split(find).length, 2, name);
+    assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: true }, name);
+    assert.deepEqual(await checkScheduleScript(script, 'main', undefined, contract.replace(find, replace)),
+      { accepted: false }, name);
+  }
+}, 20_000);
+
 test('each flush observation guard rejects a projected negative control', async () => {
   const model = readFileSync(new URL('HostSchedule.tla', import.meta.url), 'utf8');
   const fixture = fixtures.find(({ id }) => id === 'gesture-suspends-transition-task');
@@ -181,30 +271,36 @@ test('each flush observation guard rejects a projected negative control', async 
   const withFlush = (change) => scheduleScript(fixture, [...trace.slice(0, -1), { ...flush, ...change }]);
   const blocking = fixtures.find(({ id }) => id === 'gesture-same-root-default');
   const blockedTrace = await observeGesture('development', 'mutation', blocking);
-  // A task is alive but cannot use the gesture callback arm because ordinary
-  // work is ahead of the gesture. Falsely report an empty scheduler flush.
+  // A task is alive with ordinary work ahead of the gesture. Falsely report
+  // an empty scheduler flush that still reaches the real end state.
   const withScheduledRoot = scheduleScript(
     { ...blocking, steps: [...blocking.steps, { op: 'flush' }] },
-    [...blockedTrace, { ...flush, lanes1: 96 }],
+    [...blockedTrace, { ...flush, log: '', schedulerLog: '', gesture: 0, schedulerGesture: 0, lanes1: 64 }],
   );
-  const flushGuards = String.raw`/\ ok /\ ~step.pending /\ ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step)`;
+  // Each guard of the window check, removed alone, admits its negative control.
+  const guard = (text) => String.raw`                 /\ ${text}` + '\n';
   const tests = [
-    ['lane mask', withFlush({ lanes1: 64 }), flushGuards, flushGuards.replace(String.raw` /\ LaneMaskMatches(step)`, '')],
-    ['scheduled root', withScheduledRoot, 'ELSE /\\ ~Pending /\\ ~step.saw', 'ELSE /\\ ~step.saw'],
-    ['pending bit', withFlush({ pending: 1 }), flushGuards, flushGuards.replace(String.raw` /\ ~step.pending`, '')],
-    ['r1 task bit', withFlush({ task1: true }), flushGuards, flushGuards.replace(String.raw` /\ ~step.task1`, '')],
-    ['r2 task bit', withFlush({ task2: true }), flushGuards, flushGuards.replace(String.raw` /\ ~step.task2`, '')],
-    ['r1 sync bit', withFlush({ lanes1: 322 }), `C!HasSync(schedule'["r1"]) = step.sync1`, 'TRUE'],
-    ['r2 sync bit', withFlush({ lanes2: 2 }), `C!HasSync(schedule'["r2"]) = step.sync2`, 'TRUE'],
-    ['r1 gesture bit', withFlush({ lanes1: 256 }), `schedule'["r1"].gesture = step.gesture1`, 'TRUE'],
-    ['r2 gesture bit', withFlush({ lanes2: 64 }), `schedule'["r2"].gesture = step.gesture2`, 'TRUE'],
+    ['lane mask', withFlush({ lanes1: 64 }), guard('LanesMatch(schedule, step)')],
+    ['scheduled root', withScheduledRoot, ['step.events = events', 'step.schedulerStarts = Starts(wev)',
+      'step.gestureStarts = Starts(events)', 'step.saw = (events # <<>>)'].map(guard)],
+    ['pending bit', withFlush({ pending: 1 }), guard('(Len(q) # 0) = step.pending')],
+    ['r1 task bit', withFlush({ task1: true }), guard('(schedule["r1"].node # 0) = step.task1')],
+    ['r2 task bit', withFlush({ task2: true }), guard('(schedule["r2"].node # 0) = step.task2')],
+    ['r1 sync bit', withFlush({ lanes1: 322 }), String.raw`  /\ C!HasSync(s["r1"]) = step.sync1` + '\n'],
+    ['r2 sync bit', withFlush({ lanes2: 2 }), String.raw`  /\ C!HasSync(s["r2"]) = step.sync2` + '\n'],
+    ['r1 gesture bit', withFlush({ lanes1: 256 }), String.raw`  /\ s["r1"].gesture = step.gesture1` + '\n'],
+    ['r2 gesture bit', withFlush({ lanes2: 64 }), String.raw`  /\ s["r2"].gesture = step.gesture2` + '\n'],
   ];
   assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true });
-  for (const [label, script, find, replace] of tests) {
+  for (const [label, script, finds] of tests) {
     assert.equal(script.invalid, false, label);
     assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: false }, label);
-    assert.equal(model.split(find).length, 2, label);
-    assert.deepEqual(await checkScheduleScript(script, 'main', model.replace(find, replace)), { accepted: true }, label);
+    let changed = model;
+    for (const find of [finds].flat()) {
+      assert.equal(changed.split(find).length, 2, label);
+      changed = changed.replace(find, '');
+    }
+    assert.deepEqual(await checkScheduleScript(script, 'main', changed), { accepted: true }, label);
   }
 });
 
