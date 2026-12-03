@@ -480,7 +480,8 @@ witness, in all four pinned variants. This isolates the untracked
 callback, rather than treating the null root node or a queued mock host
 callback as proof that it ran.
 
-A second trigger needs no unlinked callback. Schedule a transition on
+A second trigger is a second code site with the same symptom. It
+needs its own fix and no unlinked callback. Schedule a transition on
 r2 and drain. Then, in one event, schedule a gesture and a transition
 on r1 and drain: r1 lanes 576, both roots have a tracked task, and r2's
 task is older. A full Scheduler flush logs
@@ -502,8 +503,14 @@ cancel-before-clear plant leaves both two-start traces unchanged in
 all four pinned variants. In a partial run, the walk after the run
 cancels the task instead.
 
+Three plants separate the two sites. `schedule-cancel-detached-task`
+and `schedule-stale-task-exits` change the first trigger to one gesture
+start and leave the second trigger at two starts.
+`schedule-sync-gesture-cancels-task` changes the second trigger to one
+start with lanes 576 and leaves the first trigger at two starts.
+
 The bug is a queued root callback restarting the suspended gesture
-commit without a new update. The suspension path at
+commit without a new update, at two sites. The suspension path at
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
 cancels a tracked task only when a walk or the root's own task end
 reaches it. It cannot cancel a task that a commit already unlinked,
@@ -539,6 +546,65 @@ reset that count to 0 rather than consuming one callback per turn.
 It rejected the forged empty or single-gesture results in the R-039
 witnesses of that round. The Scheduler-window actions of LLP 0013 B8
 consume one callback per detached turn.
+
+## R-043
+
+Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0013 B3 and B8,
+`RootScheduleContract.RenderedGestureLeavesNoTask` and
+`HostSchedule.NeverAccepted`. All observations are from a temporary
+clone at 9152db3 and from this tree, in development and production on
+both hosts. Words use the notation of
+`tree/l0/root-schedule/rr8-neighbourhood.mjs`.
+
+The model at 9152db3 excluded real behaviour in these cases:
+
+- A second transition during a transition render in progress.
+  `c+1 c+1` logs `r1:mounted:transition1` in the second run and leaves
+  lanes 512. The render in progress commits its own lane with no log.
+  The model held only the root of that render and committed every
+  transition lane. Pin and React 19.3.1.
+- An update on a root with a suspended gesture commit. After
+  `g+F C+1`, a default, gesture or transition update on r1 makes the
+  next run log `r2:transition0` again. Without that update the run
+  commits r2 with no log. The model kept r2's render. Pin only.
+- The order of the root list. `Cc+F` logs r2 before r1. The host model
+  walked r1 before r2. Pin and React 19.3.1.
+- A sync flush on a root with a task. `C c S+1` logs
+  `r1:mounted:transition1`: the walk cancelled r2's task, and the
+  follow-up walk scheduled a younger one. The model kept the task and
+  its age. Pin and React 19.3.1.
+- A default update during a render in progress. `c C+1 d+1` keeps r1's
+  task, so r1 commits before r2's task runs. The host model replaced
+  the task. Pin and React 19.3.1.
+- A claimed ordinary flush on a root with a tracked transition task.
+  `cC cB+1` runs the unlinked continuous callback first. The walk
+  replaced the transition task before the commit unlinked it. The host
+  model unlinked the old task with its age and priority. Pin only.
+- A walk that renders a gesture on a root that already has a task.
+  `g D+1` leaves the Scheduler with no pending work. The host model
+  added a cancelled callback. Pin only.
+
+The model at 9152db3 also broke its own invariant.
+`RenderedGestureLeavesNoTask` was false nine steps from the initial
+state, after the window turn of `gdc+1` and `YieldCallback` without a
+retained task. That action cleared `gesture` and left `rendered`. The
+config checked six steps. React leaves lanes 64 after `gdc+1 +1`: the
+gesture stays active and renders again. The contract now keeps the
+gesture in every callback outcome, and the config checks ten steps.
+
+Four more differences appeared while the model was corrected. A
+resumed commit ensures a walk (`C+1 +F gC+1`). Pending passive effects
+defer the first root of a sync flush by one pass (`c +P sS` logs r2
+before r1). A render that cancels a suspended gesture commit replaces
+the task that the sync pass left (`dc+P gcC+1 +1`). A render that
+yields before its first unit of work is in progress, so a default
+update does not interrupt it (`dc+P gc+1 d+1`).
+
+The gesture-host projection also rejected an update that React drops
+as a no-op (`D+1 D+1 dD`). The driver now records a dropped update
+and the projection skips it. A dropped update that a later commit
+re-queues is outside this leaf (Q53).
 
 ## R-021
 

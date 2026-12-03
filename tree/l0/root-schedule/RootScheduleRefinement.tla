@@ -9,7 +9,8 @@ Slot(root) == IF root = "r1" THEN Slot1 ELSE Slot2
 
 RootState(lane, node, count, scheduled, flushed, rendered, gesture, ordinary, detached) ==
   [lane |-> lane, node |-> node, count |-> count, scheduled |-> scheduled,
-   flushed |-> flushed, rendered |-> rendered, restarted |-> FALSE, gesture |-> gesture, ordinary |-> ordinary, detached |-> detached]
+   flushed |-> flushed, rendered |-> rendered, restarted |-> FALSE, gesture |-> gesture, ordinary |-> ordinary, detached |-> detached,
+   later |-> FALSE, unbegun |-> FALSE]
 
 C == INSTANCE RootScheduleContract WITH
   Roots <- {Slot1, Slot2},

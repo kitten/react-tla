@@ -73,7 +73,11 @@ With one prior ordinary commit, it starts the gesture once and leaves
 mask 576. With the cancellation diagnostic and two prior commits,
 it starts the gesture once and leaves mask 1088.
 
-## The same restart from the sync pass
+## A second site: the sync pass leaves the gesture root's task
+
+This is a second code site with the same symptom. It needs its own
+fix. A fix for the unlinked callback above does not change it, and a
+fix for this site does not change the unlinked callback.
 
 No unlinked callback is needed. On a second root r2, schedule a
 transition and drain. Then, in one event, schedule a gesture update and
@@ -99,15 +103,26 @@ diagnostic below leaves both two-start traces unchanged. From this
 repository the witnesses are the fixtures `rr8-m1-cross` and
 `rr8-m1-paint`.
 
+Three diagnostic copies separate the two sites, in development and
+production:
+
+| Diagnostic | First site, two drained gesture-plus-default events then a transition | Second site, `rr8-m1-cross` and `rr8-m1-paint` |
+|---|---|---|
+| Cancel the callback before the commit clears the node | 1 gesture start | 2 starts, unchanged |
+| A callback that is not the root's task exits | 1 gesture start | 2 starts, unchanged |
+| The sync pass cancels the task of the gesture it renders | 2 starts, unchanged | 1 start, lanes 576 |
+
 ## Expected behavior and isolation
 
 The suspended-commit scheduling path treats the root as having nothing
 to work on and cancels the tracked callback if one exists
 (`ReactFiberRootScheduler.js:389–408`). That path runs only in a walk or
-at the end of the root's own task, so it neither cancels a callback the
-ordinary commit already unlinked nor a tracked callback whose gesture a
-sync pass rendered inside the same Scheduler run. Neither callback
-should resume work on that root while the gesture commit is waiting.
+at the end of the root's own task. So there are two separate gaps. It
+does not cancel a callback that the ordinary commit already unlinked
+(first site). It does not cancel a tracked callback whose gesture a
+sync pass rendered inside the same Scheduler run (second site). Neither
+callback should resume work on that root while the gesture commit is
+waiting.
 
 The ordinary commit clears `root.callbackNode` without cancelling the
 already queued task (`ReactFiberWorkLoop.js:3754,3775`). The callback

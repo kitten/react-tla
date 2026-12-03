@@ -1,3 +1,4 @@
+// A guard below the alternate bound, for the depth probe in the tests.
 export const hardcodedContractDepth = {
   find: 'IF CanAdvance(steps) THEN ContractNext',
   replace: 'IF steps < 6 THEN ContractNext',
@@ -124,10 +125,11 @@ export default [
     property: 'ClaimedWalkRespectsCutoff',
   },
   {
-    name: 'stop the alternate root contract at the primary six-step bound',
+    name: 'run the alternate root contract to the primary ten-step bound',
     file: 'RootScheduleContract.tla',
     config: 'RootScheduleContract.alt.cfg',
-    ...hardcodedContractDepth,
+    find: hardcodedContractDepth.find,
+    replace: 'IF steps < 10 THEN ContractNext',
     property: 'ConfiguredStepBudget',
   },
   {
@@ -144,6 +146,56 @@ export default [
     find: 'node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
     replace: 'node |-> IF renderNow /\\ ~keep THEN id ELSE IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
     property: 'RenderedGestureLeavesNoTask',
+  },
+  {
+    // The defect at 9152db3. Its shortest violation has nine steps.
+    name: 'end the gesture in a finished slice and keep it rendered',
+    file: 'RootScheduleContract.tla',
+    find: '![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,\n                ![root].rendered = schedule[root].gesture, ![root].restarted = FALSE]\n  /\\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk, slicing, passive>>',
+    replace: '![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]\n  /\\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk, slicing, passive>>',
+    property: 'RenderedGestureLeavesNoTask',
+  },
+  {
+    name: 'keep the task of a root that flushes with a transition pending',
+    file: 'RootScheduleContract.tla',
+    find: '(r.count = 0 \\/ Flushes(r))',
+    replace: '(r.count = 0 \\/ r.lane = "sync")',
+    property: 'FlushReplacesTask',
+  },
+  {
+    name: 'mark a transition as later when no render is in progress',
+    file: 'RootScheduleContract.tla',
+    find: '![root].later = (@ \\/ (lane = "concurrent" /\\ wip = root /\\ ~discards))]',
+    replace: '![root].later = (@ \\/ lane = "concurrent")]',
+    property: 'RenderInProgressOwnsLaterTransition',
+  },
+  {
+    name: 'commit a later transition with the render in progress',
+    file: 'RootScheduleContract.tla',
+    find: '!.lane = IF ordinary \\/ r.later THEN @ ELSE "none",',
+    replace: '!.lane = IF ordinary THEN @ ELSE "none",',
+    property: 'ResumedCommitKeepsLaterTransition',
+  },
+  {
+    name: 'keep a render in progress on an update to a suspended gesture root',
+    file: 'RootScheduleContract.tla',
+    find: "/\\ wip' = IF discards THEN \"none\" ELSE wip",
+    replace: "/\\ wip' = wip",
+    property: 'SuspendedCommitUpdateDiscardsRender',
+  },
+  {
+    name: 'open a Scheduler window before the drain',
+    file: 'RootScheduleContract.tla',
+    find: "/\\ microtasks = 0 /\\ callback = \"none\" /\\ ~slicing\n  /\\ slicing' = TRUE",
+    replace: "/\\ callback = \"none\" /\\ ~slicing\n  /\\ slicing' = TRUE",
+    property: 'WindowStateIsSettled',
+  },
+  {
+    name: 'keep a render in progress when another root renders a gesture in its callback',
+    file: 'RootScheduleContract.tla',
+    find: 'THEN [Drop(st1) EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,',
+    replace: 'THEN [st1 EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,',
+    property: 'TurnRenderDiscardsOtherRender',
   },
   {
     name: 'schedule a second microtask for the same turn',

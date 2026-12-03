@@ -95,6 +95,13 @@ export function makeLeafMutants() {
       '$1!1',
       '.react/mutants/schedule-default-interrupts-transition/',
     ),
+    // RR9-M4a: an update puts its root at the head of the schedule list.
+    'schedule-prepend-root': plant(
+      reconciler, 'react-reconciler',
+      '(lastScheduledRoot = lastScheduledRoot.next = root)',
+      '((root.next = firstScheduledRoot), (firstScheduledRoot = root))',
+      '.react/mutants/schedule-prepend-root/',
+    ),
     // R-039: a callback that is not the root's live task exits at once.
     'schedule-stale-task-exits': plant(
       reconciler, 'react-reconciler',

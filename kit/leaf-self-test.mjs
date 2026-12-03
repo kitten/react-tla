@@ -309,6 +309,12 @@ for (const [mutant, fixtureId] of [
   ['schedule-default-interrupts-transition', 'rr8-m1-wip-flush'],
   ['schedule-stale-task-exits', 'rr8-m2-control'],
   ['schedule-stale-task-exits', 'rr8-m3-control'],
+  ['schedule-ignore-gesture-restart', 'rr9-m2-default-yield'],
+  ['schedule-ignore-gesture-restart', 'rr9-m2-default-flush'],
+  ['schedule-default-interrupts-transition', 'rr9-m4c-default-yield'],
+  ['schedule-default-interrupts-transition', 'rr9-m4c-default-flush'],
+  ['schedule-prepend-root', 'rr9-m4a-order-yield'],
+  ['schedule-prepend-root', 'rr9-m4a-order-flush'],
 ]) {
   const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
   assert.ok(fixture, fixtureId);

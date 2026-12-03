@@ -59,7 +59,14 @@ remains eligible and has not suspended its commit. The next lane class is an inp
 leaf does not choose lanes and does not keep a transition counter. A root
 that already has a task at that same class keeps the task.
 
+A root that flushes in a drain does not keep its task. A walk that
+selects sync lanes cancels the task. A claimed ordinary commit unlinks
+the task that its walk scheduled. The follow-up walk schedules a new
+task for the lanes that remain. That task is younger than the tasks
+that other roots already have.
+
 TLA tree/l0/root-schedule/RootSchedule.tla#OneConcurrentTask
+TLA tree/l0/root-schedule/RootScheduleContract.tla#FlushReplacesTask
 
 <a id="b4"></a>
 ### B4: A continuation requires the same task
@@ -190,9 +197,17 @@ suspends its commit. A transition render can yield after its first
 unit of work. That render stays in progress. A later default update
 does not interrupt it, but continuous, discrete and gesture work does.
 A render on another root discards it. When the render resumes, it
-commits without rendering the component again. A fresh render on a
-root whose gesture commit is suspended cancels that commit, but the
-gesture lane stays blocked until the next commit or update.
+commits without rendering the component again. The resumed render
+commits only the lanes it started with. A transition that arrives on
+that root after the render started has a later lane. It stays pending
+after the resumed commit, and the root gets a new task for it. If the
+render is discarded instead, the next render takes all the transition
+lanes together. A fresh render on a root whose gesture commit is
+suspended cancels that commit, but the gesture lane stays blocked
+until the next commit or update. An update on a root whose gesture
+commit is suspended resets the work in progress. That discards a
+render in progress on any root, and that root renders again from the
+start.
 
 Every commit, and every flush of passive effects, ends with a sync
 pass over the scheduled roots. That pass renders any root whose
@@ -211,8 +226,38 @@ stops when the queue is empty. After any of these runs, the driver
 drains the microtask that the run ensured. That walk cancels a task
 left by a sync pass and can render a gesture that is now eligible.
 
-This rule has no TLC property and is prose-only. `HostSchedule`
-replays every Scheduler window through the contract window actions.
+The root schedule is a list. An update appends its root. A callback
+that did work appends its root if a walk removed it before. A walk
+visits the roots in list order and removes a root that has no lanes
+to schedule. The tasks that one walk schedules therefore have the
+list order as their age, not a fixed root order. A walk keeps a
+root's task only while the highest lane is unchanged. A transition
+render in progress stays selected ahead of default work, so a default
+update keeps that task. The walk's flush also runs in list order and
+repeats while a root did work. If passive effects are pending, the
+first root to work only flushes them and renders one pass later. A
+task left by a sync pass has the gesture's lane. A render that cancels
+the suspended commit selects the transition lanes, so the walk at the
+end of that callback replaces the task with a younger one.
+
+A render that starts after a log in a one-yield run yields before its
+first unit of work. That render is in progress with no work done. When
+it resumes, it renders the component, with the lanes it started with.
+
+`RootScheduleContract` checks the five properties below at its step
+bound. `HostSchedule` replays every Scheduler window through the
+contract window actions. The queue order, the root list and task age
+are host rules. They are OBSERVED through that replay and have no TLC
+property. The two-slot algorithm takes no window turns, and the
+refinement maps `slicing`, `passive`, `wip`, `later` and `unbegun` to
+constants. `RefinesScheduleContract` therefore gives no coverage of
+this rule.
+
+TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderInProgressOwnsLaterTransition
+TLA tree/l0/root-schedule/RootScheduleContract.tla#ResumedCommitKeepsLaterTransition
+TLA tree/l0/root-schedule/RootScheduleContract.tla#SuspendedCommitUpdateDiscardsRender
+TLA tree/l0/root-schedule/RootScheduleContract.tla#TurnRenderDiscardsOtherRender
+TLA tree/l0/root-schedule/RootScheduleContract.tla#WindowStateIsSettled
 
 ## Sources
 
@@ -279,6 +324,48 @@ replays every Scheduler window through the contract window actions.
   queues the passive-effects callback. The ordering is
   @ref LLP 0005#b5. The other rules are OBSERVED in
   `tree/l0/root-schedule/rr8-neighbourhood.mjs`.
+- B8, COMMENTED for the later transition.
+  `Source packages/react-reconciler/src/ReactFiberLane.js:344@f732f2ad70f3`
+  returns the lanes of the render in progress when the next lanes do
+  not have a higher priority, so the resumed render does not include a
+  transition lane that arrived later.
+- B8, COMMENTED for the discarded render.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`
+  prepares a fresh stack with no lanes when an update arrives on a root
+  with a pending commit. The work in progress is one global, so this
+  also ends a render in progress on another root.
+- B3 and B8, COMMENTED for the root list and task age.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:123@f732f2ad70f3`
+  appends a root to the schedule list, and
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:260@f732f2ad70f3`
+  walks that list. A root is removed only there.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:424@f732f2ad70f3`
+  cancels the root's task when the walk selects sync lanes, and
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:433@f732f2ad70f3`
+  keeps a task only when the highest lane is unchanged.
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:581@f732f2ad70f3`
+  makes a sync render return after it flushed passive effects, so the
+  flush loop reaches that root again one pass later. The orders are
+  OBSERVED in `tree/l0/root-schedule/rr9-neighbourhood.mjs`.
+- B8, DERIVED for `RenderInProgressOwnsLaterTransition` and
+  `WindowStateIsSettled`, which state facts about the contract's own
+  variables. `ResumedCommitKeepsLaterTransition`,
+  `SuspendedCommitUpdateDiscardsRender` and
+  `TurnRenderDiscardsOtherRender` restate the COMMENTED rules above as
+  properties of the contract actions. No Scheduler order runs a gesture
+  callback while another root's render is in progress, so the last of
+  these has a model-check mutant and no fixture.
+- Model, COMMENTED for the dropped update.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3738@f732f2ad70f3`
+  drops an update that repeats the current state, and
+  `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:108@f732f2ad70f3`
+  marks the fiber's lanes at once for an update it keeps.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:1380@f732f2ad70f3`
+  skips a queued update whose lane a render does not include.
+- B3, COMMENTED for `FlushReplacesTask`. The sync branch at
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:424@f732f2ad70f3`
+  cancels the task. The claimed ordinary commit unlinks it at
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`.
 - B7, DERIVED for the transition from a tracked to a detached callback.
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
   clears the root reference in a commit with no passive effects without
@@ -339,6 +426,16 @@ pending and survives later updates and microtask drains. It models
 the detached turns relevant to these lane windows, not a second
 task heap with separate clocks or task identities.
 
+No callback outcome ends a gesture. `YieldCallback` without a retained
+task and the `idle` outcome of `FinishCallback` finish the root's other
+work. The gesture then renders and its commit is suspended, so they
+set `rendered` to `gesture` and leave no task. The `fresh` outcome
+keeps the gesture state it found. The `sync` and `gesture` outcomes
+are updates and clear `rendered` as `Update` does. Before this change
+these actions cleared `gesture` and left `rendered`, so
+`RenderedGestureLeavesNoTask` failed nine steps from the initial
+state. The six-step bound of that config did not reach it.
+
 B8 is in the contract as window actions. `OpenWindow` and
 `CloseWindow` bracket one Scheduler run. `RunTurn(root, kind, cut,
 preempt, same)` runs one callback of kind `tracked`, `detached` or
@@ -355,7 +452,16 @@ That render bails out at the component, has no yield point after its
 log, and its commit queues no passive-effects callback. The window
 variables are `slicing`, `passive` (passive effects not yet flushed)
 and `wip` (the root whose transition render is in progress). The
-contract has no queue: turns are enabled in any order. A detached
+root field `later` marks a transition that arrived on the `wip` root
+after that render started. A resumed commit keeps it pending. Every
+action that discards the render in progress clears `later`, because
+the next render takes all transition lanes together. `Update` discards
+the render in progress when its root has a suspended gesture commit.
+The root field `unbegun` marks a render in progress that yielded
+before its first unit of work. Its next turn logs the root. The
+parameter `same` applies only when no ordinary work is pending on the
+root, because pending work has not committed its value.
+The contract has no queue: turns are enabled in any order. A detached
 turn that finds no lane consumes its callback in any run, partial or
 full. A commit by a callback other than the root's tracked task adds
 the unlinked task to `detached`.
@@ -375,6 +481,35 @@ At each observation the host also checks that its live detached
 tickets match the contract's `detached` count. The mock pending bit
 is a non-empty queue.
 
+The host also keeps the root list `rl` and, per root, the lane class
+`cbp` at which React scheduled its task. The contract folds one drain
+into `RunMicrotask`. The host unfolds the queue effects of that drain
+from the contract's states before and after it. Walk 1 schedules by
+the lanes pending at the event, in list order. Its flush commits sync
+work and claimed ordinary work, and a claimed ordinary commit unlinks
+the task that walk 1 scheduled. Walk 2 schedules what remains. A
+gesture that renders after the flush has its task from walk 2, and
+walk 3 cancels it. The lane class comes from the contract operator
+`LaneClass`, which the host refines with its continuous bit and the
+render in progress. After a callback, the host schedules the root by
+the same rule. It also requires that the queue and the contract agree
+on whether the callback continues. Every contract state change is
+still a contract action. The host computes only the queue, the list
+and the two turn parameters.
+
+The driver records an update that React drops as a no-op. React
+drops an update that repeats the current state while the fiber has no
+pending lanes. A kept update marks the fiber's lanes at once, so the
+driver reads those lanes after each update call. The projection skips
+a dropped update. If React dropped every update of an event, no walk
+runs, and the replay checks that the schedule is unchanged. A dropped
+update stays in the hook queue with its lane. A later commit at other
+lanes skips it and makes that lane pending with no update call. That
+is a rebase in the update queue, which this leaf does not model. The
+driver marks such a trace `requeued`, and the projection reports it
+as outside this leaf instead of grading it. Q53 in
+`docs/support/open-questions.md` asks where that behaviour belongs.
+
 `RunGestureCallback`, `RunTrackedSlice` and `ConsumeIdleDetachedTask`
 remain as folded windows that the two-slot algorithm implements and
 the refinement checks. The host replay does not use them, and the
@@ -391,9 +526,12 @@ remaining work. The bounded generated fixture uses this action for
 `continue` when a task is installed. Either callback path requires
 the scheduling drain to finish before starting work.
 
-The primary contract config checks two root model values and six steps
-with the cutoff TRUE. The alternate checks three roots and seven steps
-with the cutoff FALSE. The contract keeps
+The primary contract config checks two root model values and ten steps
+with the cutoff TRUE. Ten steps reach a second Scheduler window after
+an update, a drain and a first window, which the window rules need.
+The shortest violation of `RenderedGestureLeavesNoTask` before the
+correction above had nine steps. The alternate checks three roots and
+seven steps with the cutoff FALSE. The contract keeps
 per-root state keyed by root and chooses a sweep order at initialization.
 Renaming roots in both the state and that order preserves sweep
 positions and numeric task allocation, so the standalone checks can
@@ -412,6 +550,8 @@ sync-only rule and R-033 superseded the explanation based on a pure sync
 update on the other root. R-034 records the experimental cutoff correction
 for claimed ordinary work. R-035 records B2's combined sync selection.
 R-036 records same-root ordinary work blocking gesture selection in B7.
+R-043 records the errors that the ninth review found in the window
+model and the host queue.
 R-037 records the suspended gesture commit suppressing the task for
 co-pending lanes. R-038 records the same-root update that restarts the
 suspended gesture render. R-039 records the escaped callback that
@@ -515,14 +655,42 @@ have forged negatives that pass projection: one gesture start with the
 transition pending after `C gc+F` or `c+P gc+F`, a surviving idle
 detached callback, a missing task after the one-yield run on a
 suspended gesture root, default work preempting a render in progress,
-and a default commit whose sync pass renders no gesture. Each window
-rule of the contract has a mutant that one of these witnesses rejects.
+and a default commit whose sync pass renders no gesture.
 Five React plants change the pinned bundle at these rules: the sync
 pass cancels the task of the gesture it renders, an idle stale
 callback reschedules itself, a stale callback continues after its root
 got a new task, default work interrupts a render in progress, and a
 callback that is not the root's live task exits. HostSchedule rejects
 each planted trace in development and production.
+
+The RR9 sweep observed 665 words in all four pinned variants, with no
+difference between variants. Its families are a second transition
+during a transition render in progress, an update on a root with a
+suspended gesture commit while r2 renders, an r2 update before an r1
+update in one event, a sync flush on a root that has a task, an
+update during a render in progress on either root, a claimed ordinary
+flush on a root with a tracked transition task, a gesture walk on a
+root that already has a task, and an update after a render that
+yielded before its first unit of work. The model at 9152db3 rejected
+291 of them. `rr9-neighbourhood.mjs` commits 322 fixtures: 40 named
+witnesses, 261 more family words that the model at 9152db3 rejected,
+and 21 minimal forms of rejected random words.
+The 238 fixtures with no gesture update also run on React 19.3.1
+under `ExperimentalCutoff = FALSE`. `rr9-n2-cutoff-paint` and
+`rr9-n2-cutoff-flush` separate the two values: each build's trace
+fails under the other value. The named witnesses have forged negatives
+that pass projection: a resumed commit that also takes the later
+transition, a render in progress that survives the update on the
+suspended gesture root, r1 scheduled before r2, a task that keeps its
+age across a sync flush, a task replaced by a default update, an extra
+cancelled callback, a dropped update that schedules its lane, and a
+walk after an event of dropped updates. `replay-mutants.mjs` lists 47
+single changes to the window rules of the contract and to the queue
+rules of `HostSchedule`. Each one rejects the replay of a named
+fixture. Three React plants are replayed against RR9 witnesses: an
+update that ignores a suspended commit, default work that interrupts
+a render in progress, and a root list that grows at its head.
+HostSchedule rejects each planted trace in development and production.
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

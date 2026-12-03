@@ -19,7 +19,7 @@ const blank = {
   transition1: false, transition2: false, sync1: false, sync2: false, gesture1: false, gesture2: false,
   gestureStarted: false, schedulerGesture: false, drainSaw: false,
   gestureStarts: 0, schedulerStarts: 0, events: [], untilPaint: false, sameTask: false,
-  ordered: false, selection: 'default', bail1: false, bail2: false,
+  ordered: false, selection: 'default', bail1: false, bail2: false, empty: false,
 };
 
 function record(step) {
@@ -37,14 +37,20 @@ function validView(seen, op, root) {
     (seen.pending === 0 || seen.pending === 1) && typeof seen.log === 'string';
 }
 
-function microtaskRenders(log, gesture, texts, committed) {
+function microtaskRenders(log, gesture, texts, committed, issued = new Map()) {
   const entries = log ? log.split('|') : [];
   const roots = new Set();
+  const events = [];
   let gestureCount = 0;
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
-    if (gesture && entry === `r1:gesture:${roots.has('r1') ? texts.get('r1') : committed.get('r1') ?? 'mounted'}`) {
+    // A gesture render shows the committed value. A render in progress can
+    // commit a transition with no log, so that value can be any transition
+    // of the root.
+    if (gesture && (entry === `r1:gesture:${roots.has('r1') ? texts.get('r1') : committed.get('r1') ?? 'mounted'}` ||
+        (!roots.has('r1') && entry.startsWith('r1:gesture:') && issued.get('r1')?.has(entry.slice(11))))) {
       gestureCount += 1;
+      events.push('gesture');
       continue;
     }
     const root = entry.slice(0, 2);
@@ -56,11 +62,12 @@ function microtaskRenders(log, gesture, texts, committed) {
       if (entry !== `${root}:parent` || entries[++i] !== `${root}:${text}`) return null;
     }
     roots.add(root);
+    events.push(root);
   }
-  return { rendered1: roots.has('r1'), rendered2: roots.has('r2'), gestureCount };
+  return { rendered1: roots.has('r1'), rendered2: roots.has('r2'), gestureCount, events };
 }
 
-function schedulerRenders(log, texts, latest, committed, started = new Map()) {
+function schedulerRenders(log, texts, latest, committed, started = new Map(), issued = new Map()) {
   const events = [];
   const active = new Map(committed);
   const rendered = new Map();
@@ -76,10 +83,20 @@ function schedulerRenders(log, texts, latest, committed, started = new Map()) {
       events.push('gesture');
       continue;
     }
+    if (!rendered.has('r1') && entry.startsWith('r1:gesture:') && issued.get('r1')?.has(entry.slice(11))) {
+      // The render in progress committed this transition with no log.
+      active.set('r1', entry.slice(11));
+      events.push('gesture');
+      continue;
+    }
     const root = entry.slice(0, 2);
     if (!['r1', 'r2'].includes(root)) return null;
-    const text = !rendered.has(root) && texts.has(root) ? texts.get(root) : latest.get(root);
-    if (text === undefined || entry !== (root === 'r1' ? `r1:mounted:${text}` : `r2:${text}`)) return null;
+    const expected = !rendered.has(root) && texts.has(root) ? texts.get(root) : latest.get(root);
+    const prefix = root === 'r1' ? 'r1:mounted:' : 'r2:';
+    const text = entry.startsWith(prefix) ? entry.slice(prefix.length) : undefined;
+    // A transition render in progress excludes later work on its root. It
+    // logs the value of one of that root's transitions.
+    if (text === undefined || (text !== expected && !issued.get(root)?.has(text))) return null;
     events.push(root);
     rendered.set(root, text);
     active.set(root, text);
@@ -106,6 +123,9 @@ export function scheduleScript(fixture, trace) {
   const texts = new Map();
   const latest = new Map();
   const invalid = { steps: [], invalid: true };
+  // The update queue re-queued a dropped update at a commit. That lane has
+  // no update call, so the trace is outside this leaf (LLP 0013).
+  if (views.some((seen) => seen.requeued)) return { ...invalid, outside: 'requeued-update' };
   const committed = new Map();
   const started = new Map();
   let eagerBailout = false;
@@ -114,11 +134,26 @@ export function scheduleScript(fixture, trace) {
   // The last non-gesture update on each root. A transition render repeats a
   // committed value when a later higher-priority update already committed it.
   const lastLane = new Map();
+  const issued = new Map();
+  // The position of an update in its event. The next view lists the
+  // positions of the updates that React dropped as no-ops.
+  let position = 0;
   for (const step of fixture.steps) {
     const root = step.root ?? 'r1';
     if (step.op === 'update') {
       const lane = ['blocking', 'default'].includes(step.lane) ? 'ordinary' : step.lane;
       const claimsTransition = lane === 'gesture' || lane === 'concurrent';
+      const noted = views[view]?.dropped;
+      if (noted !== undefined && (!raw || !Array.isArray(noted) || !noted.length ||
+          noted.some((at, index) => !Number.isInteger(at) || at < 0 || (index > 0 && at <= noted[index - 1])))) {
+        return invalid;
+      }
+      if (noted?.includes(position++)) {
+        // A dropped transition still claims the event's transition lane.
+        // No fixture has that case and the contract has no step for it.
+        if (claimsTransition) return invalid;
+        continue;
+      }
       // This fixture writes its root ID again, not a new state value.
       if (generated && lane === 'sync' && committed.get(root) === root) {
         eagerBailout = true;
@@ -131,14 +166,29 @@ export function scheduleScript(fixture, trace) {
       if (raw && lane !== 'gesture') {
         latest.set(root, lane === 'concurrent' ? step.text ?? 'transition' : texts.get(root));
       }
+      if (raw && lane === 'concurrent') {
+        issued.set(root, (issued.get(root) ?? new Set()).add(step.text ?? 'transition'));
+      }
       steps.push({ op: 'update', root, lane, claimsTransition, ordered: raw, selection: step.lane });
       continue;
     }
 
     const seen = views[view++];
     if (!validView(seen, step.op, root)) return invalid;
+    if (seen.dropped?.some((at) => at >= position)) return invalid;
+    position = 0;
+    if (raw && step.op === 'microtask' && Array.isArray(seen.walks) && !seen.walks.length) {
+      // React dropped every update of the event: no walk ran.
+      if (seen.log !== '' || seen.gesture !== 0 || typeof seen.task1 !== 'boolean' ||
+          typeof seen.task2 !== 'boolean' || ![seen.lanes1, seen.lanes2].every(Number.isInteger)) return invalid;
+      steps.push({
+        op: 'microtask', pending: seen.pending === 1, ordered: true, empty: true,
+        task1: seen.task1, task2: seen.task2, ...laneMask(seen.lanes1, seen.lanes2),
+      });
+      continue;
+    }
     if (step.op === 'microtask') {
-      const renders = microtaskRenders(seen.log, raw, texts, committed);
+      const renders = microtaskRenders(seen.log, raw, texts, committed, issued);
       if (!renders) return invalid;
       let gestureWalk = 0;
       let lanes1 = seen.lanes1;
@@ -170,7 +220,7 @@ export function scheduleScript(fixture, trace) {
       steps.push({
         op: 'microtask', eagerBailout, pending: seen.pending === 1, ordered: raw,
         rendered1: renders.rendered1, rendered2: renders.rendered2,
-        inspectGesture: raw, gestureWalk,
+        inspectGesture: raw, gestureWalk, ...(raw ? { events: renders.events } : {}),
         inspectTasks, task1: seen.task1 ?? false, task2: seen.task2 ?? false,
         ...laneMask(lanes1, lanes2),
       });
@@ -190,7 +240,7 @@ export function scheduleScript(fixture, trace) {
           typeof schedulerLog !== 'string' || typeof drainLog !== 'string' ||
           [schedulerLog, drainLog].filter(Boolean).join('|') !== seen.log ||
           (step.op === 'slice' && typeof seen.sameTask !== 'boolean')) return invalid;
-      const renders = schedulerRenders(seen.log, texts, latest, committed, started);
+      const renders = schedulerRenders(seen.log, texts, latest, committed, started, issued);
       if (!renders) return invalid;
       steps.push({
         op: step.op, root, pending: seen.pending === 1, saw: seen.log !== '', task1, task2, ordered: true,
@@ -202,8 +252,10 @@ export function scheduleScript(fixture, trace) {
         ...laneMask(lanes1, lanes2),
       });
       const transitionLeft = { r1: Boolean(lanes1 & ~106), r2: Boolean(lanes2 & ~106) };
+      const laneLeft = { r1: Boolean(lanes1 & 42), r2: Boolean(lanes2 & 42) };
       for (const [id, text] of renders.rendered) {
-        texts.delete(id);
+        // A render of the transition lanes alone leaves ordinary work pending.
+        if (!(transitionLeft[id] || laneLeft[id]) || texts.get(id) === text) texts.delete(id);
         // A transition render that yielded has not committed its value.
         if (transitionLeft[id] && text.startsWith('transition')) started.set(id, text);
         else {

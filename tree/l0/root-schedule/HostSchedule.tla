@@ -5,7 +5,7 @@ EXTENDS Integers, Sequences, FiniteSets, ScheduleObservation
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
           continuedRoot, eventClaimed, gestureWalk, slicing, passive, wip,
           steps, cursor, ok, mockPending,
-          q, hid, cb, cbp, blk, phase, wmode, wev, dev, wbefore
+          q, hid, cb, cbp, blk, rl, phase, wmode, wev, dev, wbefore
 
 C == INSTANCE RootScheduleContract WITH
   Roots <- {"r1", "r2"}, MaxSteps <- 0, ExperimentalCutoff <- Cutoff
@@ -14,14 +14,15 @@ C == INSTANCE RootScheduleContract WITH
 \* order, including cancelled callbacks that the mock has not popped yet.
 \* cb and cbp name the ticket and priority of each root's callback node.
 \* blk records continuous ordinary work, which the contract merges with
-\* default work. phase runs one Scheduler window as contract steps.
-Window == <<q, hid, cb, cbp, blk, phase, wmode, wev, dev, wbefore>>
+\* default work. rl is React's root schedule list in order. phase runs
+\* one Scheduler window as contract steps.
+Window == <<q, hid, cb, cbp, blk, rl, phase, wmode, wev, dev, wbefore>>
 HostVars == <<C!vars, steps, cursor, ok, mockPending, Window>>
 Roots2 == {"r1", "r2"}
 HostInit ==
   /\ C!Init /\ order = <<"r1", "r2">> /\ steps = 0 /\ cursor = 0 /\ ok = TRUE /\ mockPending = FALSE
   /\ q = <<>> /\ hid = 1 /\ cb = [r \in Roots2 |-> 0] /\ cbp = [r \in Roots2 |-> "none"]
-  /\ blk = [r \in Roots2 |-> FALSE] /\ phase = "idle" /\ wmode = "full"
+  /\ blk = [r \in Roots2 |-> FALSE] /\ rl = <<>> /\ phase = "idle" /\ wmode = "full"
   /\ wev = <<>> /\ dev = <<>> /\ wbefore = 0
 
 Pending == schedule["r1"].scheduled \/ schedule["r2"].scheduled
@@ -36,13 +37,6 @@ LaneMaskMatches(step) ==
   /\ C!HasSync(schedule'["r2"]) = step.sync2
   /\ schedule'["r1"].gesture = step.gesture1
   /\ schedule'["r2"].gesture = step.gesture2
-
-\* A walk can queue the host callback before rendering a gesture and then
-\* cancel the task during cleanup. Canceling a task leaves that callback queued.
-TransientGestureTask ==
-  \E root \in {"r1", "r2"} :
-    C!RendersGesture(schedule[root], gestureWalk') /\
-    (~C!HasSync(schedule[root]) \/ gestureWalk' = 2)
 
 LegacyApply(step) ==
   /\ CASE step.op = "update" ->
@@ -80,72 +74,106 @@ LegacyApply(step) ==
             /\ UNCHANGED C!vars
 
 \* ---- Scheduler windows on the gesture host ----
-Prio(s, r) == IF s[r].ordinary /\ blk[r] THEN 1 ELSE 2
-\* React reuses a root's task only for the same highest lane, so cbp holds
-\* that lane's class. Continuous and default lanes differ.
-Class(s, r, b) == IF s[r].ordinary /\ b THEN "continuous" ELSE C!LaneClass(s[r])
+\* The host keeps what the contract leaves free: the order of the root
+\* schedule list and the Scheduler queue. cbp is the lane class at which
+\* React scheduled each root's task (root.callbackPriority).
+PrioOf(cls) == IF cls = "continuous" THEN 1 ELSE 2
+Transition(x) == x.lane \in {"concurrent", "both"}
+\* The class of the lanes a walk selects. The contract merges continuous
+\* and default work; blk separates them. A transition render in progress
+\* stays selected ahead of default work (ReactFiberLane.js:344-347).
+Class(s, w, r, b) ==
+  LET c == C!LaneClass(s[r])
+  IN IF c # "ordinary" THEN c
+     ELSE IF b[r] THEN "continuous"
+     ELSE IF w = r /\ Transition(s[r]) THEN "transition"
+     ELSE "default"
 Ticket(id, r, kind, prio, live) == [id |-> id, root |-> r, kind |-> kind, prio |-> prio, live |-> live]
 Kill(xs, id) == [i \in DOMAIN xs |-> IF xs[i].id = id THEN [xs[i] EXCEPT !.live = FALSE] ELSE xs[i]]
 Unlink(xs, id) == [i \in DOMAIN xs |-> IF xs[i].id = id THEN [xs[i] EXCEPT !.kind = "detached"] ELSE xs[i]]
 Without(xs, id) == SelectSeq(xs, LAMBDA t : t.id # id)
-Live(xs, id) == \E i \in DOMAIN xs : xs[i].id = id /\ xs[i].live
 Starts(es) == Cardinality({i \in DOMAIN es : es[i] = "gesture"})
+Listed(xs, r) == \E i \in DOMAIN xs : xs[i] = r
 
-\* The contract's callback count and node agree with the host's queue.
-QueueAgrees(s, xs, ids) ==
+\* The contract's callback count and node agree with the host's queue,
+\* and the root list holds the scheduled roots.
+QueueAgrees(s, xs, ids, list) ==
   \A r \in Roots2 :
     /\ Cardinality({i \in DOMAIN xs : xs[i].root = r /\ xs[i].kind = "detached" /\ xs[i].live}) = s[r].detached
     /\ (s[r].node # 0) = (ids[r] # 0)
+    /\ s[r].scheduled => Listed(list, r)
 
-\* One walk, using the contract's before and after state. The claimed walk
-\* schedules a task per root; a claimed ordinary commit unlinks it; the
-\* follow-up walk schedules a task for the remaining lanes.
-WalkRoot(st, r, before, after, prio) ==
-  LET b == before[r].node
-      a == after[r].node
-      det == after[r].detached > before[r].detached
-  IN IF det
-     THEN IF b # 0 /\ Live(st.q, st.cb[r])
-          THEN [st EXCEPT !.q = Unlink(@, st.cb[r]), !.cb[r] = 0, !.cbp[r] = "none"]
-          ELSE [st EXCEPT !.q = Append(@, Ticket(st.hid, r, "detached", Prio(before, r), TRUE)),
-                          !.hid = @ + 1, !.cb[r] = 0, !.cbp[r] = "none"]
-     ELSE IF a # 0 /\ (a # b \/ st.cb[r] = 0 \/ st.cbp[r] # Class(after, r, blk[r]))
-     THEN [st EXCEPT !.q = Append(Kill(@, st.cb[r]), Ticket(st.hid, r, "tracked", prio, TRUE)),
-                     !.hid = @ + 1, !.cb[r] = st.hid, !.cbp[r] = Class(after, r, blk[r])]
-     ELSE IF a = 0
-     THEN [st EXCEPT !.q = Kill(@, st.cb[r]), !.cb[r] = 0, !.cbp[r] = "none"]
-     ELSE st
+\* scheduleTaskForRootDuringMicrotask (ReactFiberRootScheduler.js:354):
+\* no lanes or a suspended commit cancels the task; sync lanes cancel it
+\* and record the sync priority; the same class keeps it; another class
+\* cancels it and schedules a new, younger task.
+Sched(st, r, cls) ==
+  IF cls \in {"none", "sync"}
+  THEN [st EXCEPT !.q = Kill(@, st.cb[r]), !.cb[r] = 0, !.cbp[r] = cls]
+  ELSE IF st.cbp[r] = cls THEN st
+  ELSE [st EXCEPT !.q = Append(Kill(@, st.cb[r]), Ticket(st.hid, r, "tracked", PrioOf(cls), TRUE)),
+                  !.hid = @ + 1, !.cb[r] = st.hid, !.cbp[r] = cls]
 
-FollowUp(st, r, before, after, prio) ==
-  IF after[r].detached > before[r].detached /\ after[r].node # 0
-  THEN [st EXCEPT !.q = Append(@, Ticket(st.hid, r, "tracked", prio, TRUE)),
-                  !.hid = @ + 1, !.cb[r] = st.hid, !.cbp[r] = Class(after, r, blk[r])]
-  ELSE st
+\* A commit clears the root's callback node without cancelling the task
+\* (ReactFiberWorkLoop.js:3775).
+Unlinked(st, r) == [st EXCEPT !.q = Unlink(@, st.cb[r]), !.cb[r] = 0, !.cbp[r] = "none"]
 
-\* A walk can queue a task before rendering a gesture and cancel it in
-\* cleanup. The mock keeps the cancelled callback queued.
-Transient(st) ==
-  IF TransientGestureTask
-  THEN [st EXCEPT !.q = Append(@, Ticket(st.hid, "r1", "tracked", 2, FALSE)), !.hid = @ + 1]
-  ELSE st
+\* One walk visits the roots in list order (ReactFiberRootScheduler.js:260).
+WalkList(st, cls) ==
+  LET s1 == IF Len(rl) >= 1 THEN Sched(st, rl[1], cls[rl[1]]) ELSE st
+  IN IF Len(rl) >= 2 THEN Sched(s1, rl[2], cls[rl[2]]) ELSE s1
+FlushList(st, flushes) ==
+  LET s1 == IF Len(rl) >= 1 /\ flushes[rl[1]] THEN Unlinked(st, rl[1]) ELSE st
+  IN IF Len(rl) >= 2 /\ flushes[rl[2]] THEN Unlinked(s1, rl[2]) ELSE s1
 
+\* The contract folds one drain into RunMicrotask. The host unfolds the
+\* queue effects of its walks from the contract's states before and
+\* after. Walk 1 schedules by the lanes pending at the event. Its flush
+\* commits sync work, and claimed ordinary work, which unlinks the task
+\* walk 1 scheduled. Walk 2 schedules what remains. A gesture that
+\* renders after the flush has its task from walk 2, and walk 3 cancels
+\* it because the commit is suspended.
 WalkQueue ==
-  LET prio == [r \in Roots2 |-> IF schedule'[r].ordinary /\ blk[r] THEN 1 ELSE 2]
+  LET blk1 == [r \in Roots2 |-> blk[r] /\ schedule'[r].ordinary]
+      first == [r \in Roots2 |-> IF schedule[r].scheduled THEN Class(schedule, wip, r, blk) ELSE "none"]
+      flushes == [r \in Roots2 |-> schedule[r].scheduled /\ C!Flushes(schedule[r])]
+      last == [r \in Roots2 |-> IF schedule'[r].scheduled THEN Class(schedule', wip', r, blk1) ELSE "none"]
+      second == [r \in Roots2 |->
+        IF gestureWalk' = 2 /\ C!RendersGesture(schedule[r], 2) THEN "gesture" ELSE last[r]]
       st0 == [q |-> q, hid |-> hid, cb |-> cb, cbp |-> cbp]
-      st1 == WalkRoot(WalkRoot(st0, "r1", schedule, schedule', prio["r1"]), "r2", schedule, schedule', prio["r2"])
-      st2 == Transient(FollowUp(FollowUp(st1, "r1", schedule, schedule', prio["r1"]), "r2", schedule, schedule', prio["r2"]))
-  IN /\ q' = st2.q /\ hid' = st2.hid /\ cb' = st2.cb /\ cbp' = st2.cbp
-     /\ blk' = [r \in Roots2 |-> blk[r] /\ schedule'[r].ordinary]
+      st3 == WalkList(WalkList(FlushList(WalkList(st0, first), flushes), second), last)
+  IN /\ q' = st3.q /\ hid' = st3.hid /\ cb' = st3.cb /\ cbp' = st3.cbp
+     /\ blk' = blk1
+     /\ rl' = SelectSeq(rl, LAMBDA r : schedule'[r].scheduled)
 
+\* The flush loop visits the roots in list order and repeats while a root
+\* did work (ReactFiberRootScheduler.js:181-217). A root first flushes its
+\* sync work, or its claimed ordinary work, and renders its gesture in a
+\* later pass. A claimed walk renders gestures only after the flush. If
+\* passive effects are pending, the first root to work only flushes them
+\* and does its own work one pass later (ReactFiberRootScheduler.js:578-585).
+\* That changes the order only when the first root of the list works.
+WalkWork(r) ==
+  LET gest == gestureWalk' # 0 /\ C!RendersGesture(schedule[r], gestureWalk')
+  IN (IF schedule[r].scheduled /\ schedule'[r].flushed THEN <<r>> ELSE <<>>) \o
+     (IF gest /\ gestureWalk' = 1 THEN <<"gesture">> ELSE <<>>)
+WalkPart(r, pass, defers) ==
+  LET work == WalkWork(r)
+      at == IF defers THEN pass - 1 ELSE pass
+  IN IF at >= 1 /\ at <= Len(work) THEN <<work[at]>> ELSE <<>>
+WalkPass(pass) ==
+  LET first == Len(rl) >= 1 /\ WalkWork(rl[1]) # <<>>
+  IN (IF Len(rl) >= 1 THEN WalkPart(rl[1], pass, passive /\ first) ELSE <<>>) \o
+     (IF Len(rl) >= 2 THEN WalkPart(rl[2], pass, FALSE) ELSE <<>>)
 WalkEvents ==
-  SelectSeq(<<"r1", "r2">>, LAMBDA r : schedule[r].scheduled /\ schedule'[r].flushed) \o
-  (IF gestureWalk' # 0 THEN <<"gesture">> ELSE <<>>)
+  WalkPass(1) \o WalkPass(2) \o WalkPass(3) \o
+  (IF gestureWalk' = 2 THEN <<"gesture">> ELSE <<>>)
 
 LanesMatch(s, step) ==
   /\ s["r1"].ordinary = step.ordinary1
   /\ s["r2"].ordinary = step.ordinary2
-  /\ (s["r1"].lane \in {"concurrent", "both"}) = step.transition1
-  /\ (s["r2"].lane \in {"concurrent", "both"}) = step.transition2
+  /\ Transition(s["r1"]) = step.transition1
+  /\ Transition(s["r2"]) = step.transition2
   /\ C!HasSync(s["r1"]) = step.sync1
   /\ C!HasSync(s["r2"]) = step.sync2
   /\ s["r1"].gesture = step.gesture1
@@ -158,6 +186,12 @@ Earliest(xs) ==
 \* without running it. The host derives the contract's same parameter
 \* from the update order: the root's last non-gesture update is not a
 \* transition, so a higher-priority render already committed its value.
+\* A callback that finds no lane exits without scheduling. Otherwise a
+\* commit unlinks the root's task and queues the passive-effects
+\* callback, and the end of the callback schedules the root again
+\* (ReactFiberRootScheduler.js:483-575) and puts it on the root list.
+\* The callback continues only if the root still has the task it had
+\* when the callback started.
 Turn(step) ==
   LET i == Earliest(q)
       t == q[i]
@@ -165,26 +199,26 @@ Turn(step) ==
       cut == wmode = "one"
       same == IF r = "r1" THEN step.bail1 ELSE step.bail2
       res == C!TurnResult(r, t.kind, cut, blk[r], same)
-      b == schedule[r].node
-      a == res.schedule[r].node
-      unlinked == res.committed /\ b # 0 /\ t.kind # "tracked"
-      q1 == IF res.continues THEN q ELSE Without(q, t.id)
-      q2 == IF unlinked /\ Live(q1, cb[r]) THEN Unlink(q1, cb[r])
-            ELSE IF a = 0 \/ a # b THEN Kill(q1, cb[r]) ELSE q1
-      q3 == IF res.queued THEN Append(q2, Ticket(hid, r, "passive", 2, TRUE)) ELSE q2
-      h1 == IF Len(q3) > Len(q2) THEN hid + 1 ELSE hid
-      fresh == a # 0 /\ a # b
-      prio == IF res.schedule[r].ordinary /\ blk[r] THEN 1 ELSE 2
+      silent == t.kind = "passive" \/ res.idle
+      blk1 == [x \in Roots2 |-> blk[x] /\ res.schedule[x].ordinary]
+      st0 == [q |-> q, hid |-> hid, cb |-> cb, cbp |-> cbp]
+      st1 == IF res.committed THEN Unlinked(st0, r) ELSE st0
+      st2 == IF res.queued
+             THEN [st1 EXCEPT !.q = Append(@, Ticket(st1.hid, r, "passive", 2, TRUE)), !.hid = @ + 1]
+             ELSE st1
+      st3 == IF silent THEN st0 ELSE Sched(st2, r, Class(res.schedule, res.wip, r, blk1))
+      continues == ~silent /\ st3.cb[r] # 0 /\ st3.cb[r] = cb[r]
   IN IF ~t.live
-     THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, wev>>
+     THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, rl, wev, ok>>
           /\ phase' = IF Len(q) = 1 THEN "close" ELSE "run"
      ELSE /\ C!RunTurn(r, t.kind, cut, blk[r], same)
-          /\ q' = IF fresh THEN Append(q3, Ticket(h1, r, "tracked", prio, TRUE)) ELSE q3
-          /\ hid' = IF fresh THEN h1 + 1 ELSE h1
-          /\ cb' = [cb EXCEPT ![r] = IF fresh THEN h1 ELSE IF a = 0 \/ unlinked THEN 0 ELSE @]
-          /\ cbp' = [cbp EXCEPT ![r] = IF fresh THEN Class(res.schedule, r, blk[r]) ELSE IF a = 0 \/ unlinked THEN "none" ELSE @]
-          /\ blk' = [x \in Roots2 |-> blk[x] /\ res.schedule[x].ordinary]
+          /\ q' = IF continues THEN st3.q ELSE Without(st3.q, t.id)
+          /\ hid' = st3.hid /\ cb' = st3.cb /\ cbp' = st3.cbp
+          /\ blk' = blk1
+          /\ rl' = IF silent \/ Listed(rl, r) THEN rl ELSE Append(rl, r)
           /\ wev' = wev \o res.events
+          \* The contract and the queue agree on whether the callback continues.
+          /\ ok' = (ok /\ continues = res.continues)
           /\ phase' = IF Len(q') = 0 \/ (wmode = "one" /\ Len(wev') # 0) \/ (wmode = "paint" /\ res.committed)
                       THEN "close" ELSE "run"
 
@@ -192,19 +226,32 @@ OrderedApply(step) ==
   CASE phase = "idle" /\ step.op = "update" ->
          /\ C!Update(step.root, step.lane, step.claimsTransition) /\ ok' = ok
          /\ blk' = [blk EXCEPT ![step.root] = @ \/ step.selection = "blocking"]
+         \* An update appends its root to the root list (ReactFiberRootScheduler.js:123).
+         /\ rl' = IF Listed(rl, step.root) THEN rl ELSE Append(rl, step.root)
          /\ cursor' = cursor + 1
          /\ UNCHANGED <<q, hid, cb, cbp, phase, wmode, wev, dev, wbefore>>
-    [] phase = "idle" /\ step.op = "microtask" ->
+    [] phase = "idle" /\ step.op = "microtask" /\ step.empty ->
+         \* React dropped every update of the event, so no walk ran.
+         /\ microtasks = 0 /\ UNCHANGED <<C!vars, Window>>
+         /\ ok' =
+              /\ ok
+              /\ ~step.rendered1 /\ ~step.rendered2 /\ step.gestureWalk = 0
+              /\ (schedule["r1"].node # 0) = step.task1 /\ (schedule["r2"].node # 0) = step.task2
+              /\ LanesMatch(schedule, step)
+              /\ (Len(q) # 0) = step.pending
+         /\ cursor' = cursor + 1
+    [] phase = "idle" /\ step.op = "microtask" /\ ~step.empty ->
          /\ C!RunMicrotask /\ WalkQueue
          /\ ok' =
               /\ ok
               /\ step.rendered1 = (schedule["r1"].scheduled /\ schedule'["r1"].flushed)
               /\ step.rendered2 = (schedule["r2"].scheduled /\ schedule'["r2"].flushed)
+              /\ step.events = WalkEvents
               /\ (schedule'["r1"].node # 0) = step.task1 /\ (schedule'["r2"].node # 0) = step.task2
               /\ gestureWalk' = step.gestureWalk
               /\ LaneMaskMatches(step)
               /\ (Len(q') # 0) = step.pending
-              /\ QueueAgrees(schedule', q', cb')
+              /\ QueueAgrees(schedule', q', cb', rl')
          /\ cursor' = cursor + 1
          /\ UNCHANGED <<phase, wmode, wev, dev, wbefore>>
     [] phase = "idle" /\ step.op \in {"flush", "slice"} ->
@@ -212,15 +259,15 @@ OrderedApply(step) ==
          /\ phase' = IF Len(q) = 0 THEN "close" ELSE "run"
          /\ wmode' = IF step.op = "flush" THEN "full" ELSE IF step.untilPaint THEN "paint" ELSE "one"
          /\ wev' = <<>> /\ dev' = <<>> /\ wbefore' = cb[step.root]
-         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk>>
-    [] phase = "run" -> Turn(step) /\ UNCHANGED <<ok, cursor, wmode, dev, wbefore>>
+         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl>>
+    [] phase = "run" -> Turn(step) /\ UNCHANGED <<cursor, wmode, dev, wbefore>>
     [] phase = "close" ->
          /\ C!CloseWindow /\ phase' = "drain"
-         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, wmode, wev, dev, wbefore>>
+         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl, wmode, wev, dev, wbefore>>
     [] phase = "drain" ->
          /\ IF microtasks # 0
             THEN C!RunMicrotask /\ WalkQueue /\ dev' = WalkEvents
-            ELSE UNCHANGED <<C!vars, q, hid, cb, cbp, blk, dev>>
+            ELSE UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, dev>>
          /\ phase' = "check"
          /\ UNCHANGED <<ok, cursor, wmode, wev, wbefore>>
     [] phase = "check" ->
@@ -237,10 +284,10 @@ OrderedApply(step) ==
                  /\ (schedule["r1"].node # 0) = step.task1
                  /\ (schedule["r2"].node # 0) = step.task2
                  /\ (Len(q) # 0) = step.pending
-                 /\ QueueAgrees(schedule, q, cb)
+                 /\ QueueAgrees(schedule, q, cb, rl)
                  /\ (step.op = "slice" => step.sameTask = (wbefore # 0 /\ cb[r] = wbefore))
             /\ phase' = "idle" /\ cursor' = cursor + 1
-            /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, wmode, wev, dev, wbefore>>
+            /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, wmode, wev, dev, wbefore>>
 
 Apply(step) ==
   /\ UNCHANGED steps

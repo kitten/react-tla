@@ -1,8 +1,8 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q32–Q45 are closed in `docs/decisions.md` (2026-12-02). New questions
-start at Q46.
+Q32–Q51 are closed in `docs/decisions.md`. Q52 is not used. Q53 is
+open.
 
 ## Q32 (closed)
 
@@ -181,3 +181,19 @@ This leaf runs the passive list before the next update or unmount. A deletion be
 | C | Model delete-before-flush as a skipped passive setup and a skipped cleanup | Commit-phase scheduling in this leaf |
 
 Recommendation: A. An open passive flush is commit-phase scheduling for Plan 4.
+
+## Q53 (open)
+
+Where does a re-queued update belong?
+
+React drops an update that repeats the current state while the fiber has no pending lanes (`ReactFiberHooks.js:3738`). The dropped update stays in the hook queue with its lane. A later render at other lanes skips it (`ReactFiberHooks.js:1380`), and the commit makes that lane pending on the root with no update call. Observed on the pin and on React 19.3.1: after `CS+F`, a discrete update on r2 is dropped, a default update follows, and the Scheduler flush logs `r2:default|r2:default`. In random words of 1 to 4 events, about 1 word in 150 has this case.
+
+`RootScheduleContract` takes an update as its input. A lane that becomes pending at a commit is not an update, so the contract has no step for it. The driver marks such a trace, and the replay reports it as outside the leaf (`tree/l0/root-schedule/rr9-neighbourhood.mjs`, `rr9OutsideWords`).
+
+| Option | Reading | Effect |
+|---|---|---|
+| A | The re-queue is the update queue's skip and rebase. Model it when the update queue and the root schedule are composed | This leaf keeps the boundary. The traces stay outside it and are tested as such |
+| B | Add a dropped-update input and a re-queue at each commit to `RootScheduleContract` | New contract state per root and lane, and new events in every commit path of this leaf |
+| C | Make the driver write a new value in every update, so that React drops none | The fixtures no longer observe a dropped update at all |
+
+Recommendation: A. The rule that decides the re-queue is in the hook queue, not in the root scheduler. C hides real behaviour.

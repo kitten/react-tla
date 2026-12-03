@@ -95,7 +95,7 @@ export const runMicrotask = () => {
   gestureWalk = render1 || render2 ? gesturePhase : 0;
   if (scheduled1) {
     const ordinary1 = ordinaryAfter(lane1);
-    const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
+    const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || flush1);
     if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = detached1 + 1;
     flushed1 = flush1;
     ordinaryPending1 = keepOrdinary1;
@@ -111,7 +111,7 @@ export const runMicrotask = () => {
   }
   if (scheduled2) {
     const ordinary2 = ordinaryAfter(lane2);
-    const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
+    const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || flush2);
     if (eventClaimed && !hasSync(lane2) && ordinaryPending2) detached2 = detached2 + 1;
     flushed2 = flush2;
     ordinaryPending2 = keepOrdinary2;
@@ -228,8 +228,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       count1 = 1;
       ordinaryPending1 = false;
       lane1 = "concurrent";
-      gesture1 = false;
-      gestureRendered1 = false;
       scheduled1 = true;
       flushed1 = false;
     } else {
@@ -237,8 +235,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       count2 = 1;
       ordinaryPending2 = false;
       lane2 = "concurrent";
-      gesture2 = false;
-      gestureRendered2 = false;
       scheduled2 = true;
       flushed2 = false;
     }
@@ -251,7 +247,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     if (root === "r1") {
       ordinaryPending1 = false;
       lane1 = outcome === "sync" ? "sync" : "none";
-      gesture1 = outcome === "gesture";
+      gesture1 = gesture1 || outcome === "gesture";
       gestureRendered1 = false;
       node1 = 0;
       count1 = 0;
@@ -260,7 +256,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     } else {
       ordinaryPending2 = false;
       lane2 = outcome === "sync" ? "sync" : "none";
-      gesture2 = outcome === "gesture";
+      gesture2 = gesture2 || outcome === "gesture";
       gestureRendered2 = false;
       node2 = 0;
       count2 = 0;
@@ -272,14 +268,14 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
   if (root === "r1") {
     ordinaryPending1 = false;
     lane1 = "none";
-    gesture1 = false;
+    gestureRendered1 = gesture1;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
   } else {
     ordinaryPending2 = false;
     lane2 = "none";
-    gesture2 = false;
+    gestureRendered2 = gesture2;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
@@ -287,6 +283,8 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
 };
 
 // A bounded host slice returns to the event loop, with or without a continuation.
+// A slice that finishes the root's other work renders an active gesture, whose
+// commit is suspended. No callback outcome ends a gesture.
 export const yieldCallback = (root: Root, retainsTask: boolean) => {
   if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
   const node = root === "r1" ? node1 : node2;
@@ -299,14 +297,14 @@ export const yieldCallback = (root: Root, retainsTask: boolean) => {
   } else if (root === "r1") {
     ordinaryPending1 = false;
     lane1 = "none";
-    gesture1 = false;
+    gestureRendered1 = gesture1;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
   } else {
     ordinaryPending2 = false;
     lane2 = "none";
-    gesture2 = false;
+    gestureRendered2 = gesture2;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;

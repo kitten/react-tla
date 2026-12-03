@@ -5,7 +5,7 @@
 // the step root, which the window replay does not read.
 const lanes = { g: 'gesture', d: 'default', b: 'blocking', s: 'sync', c: 'concurrent' };
 
-export function fromWord(id, word) {
+export function fromWord(id, word, sweep = 'rr8') {
   let transitions = 0;
   const steps = word.split(' ').flatMap((event) => {
     const match = /^([gdbscDBSC]*)(?:\+([1PF])(?:@(r[12]))?)?$/.exec(event);
@@ -23,7 +23,7 @@ export function fromWord(id, word) {
     if (window === '1' || window === 'P') batch.push({ op: 'slice', root, ...(window === 'P' ? { untilPaint: true } : {}) });
     return batch;
   });
-  return { id: `rr8-${id}`, word, gestureHost: true, gesture: steps.some(({ lane }) => lane === 'gesture'), steps };
+  return { id: `${sweep}-${id}`, word, gestureHost: true, gesture: steps.some(({ lane }) => lane === 'gesture'), steps };
 }
 
 export const rr8Words = [

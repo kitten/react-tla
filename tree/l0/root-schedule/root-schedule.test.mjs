@@ -5,9 +5,11 @@ import { test } from 'vitest';
 
 import { run } from '../../../kit/run.mjs';
 import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
-import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
+import { claimedOrdinaryFixtures, fixtures, observeGesture, outsideFixtures } from './drive.mjs';
 import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-trace.mjs';
+import replayMutants from './replay-mutants.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
+import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -40,7 +42,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8)-/.test(entry.id))) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9)-/.test(entry.id))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -133,7 +135,7 @@ for (const mode of modes) for (const hostMode of hosts) {
       }
       assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, fixture.id);
     }
-  }, 10_000);
+  }, 30_000);
 }
 
 for (const mode of modes) for (const hostMode of hosts) {
@@ -170,7 +172,7 @@ for (const mode of modes) for (const hostMode of hosts) {
         assert.deepEqual([flush.schedulerLog, flush.schedulerGesture, flush.lanes1], ['r1:gesture:default', 1, 576]);
       }
     }
-  }, 10_000);
+  }, 30_000);
 }
 
 // Forged views for RR8 witnesses: each passes projection but not the model.
@@ -224,44 +226,118 @@ for (const mode of modes) for (const hostMode of hosts) {
   }, 20_000);
 }
 
-// Each Scheduler-window rule of the contract, broken alone, rejects a witness.
-const windowMutants = [
-  ['the sync pass cancels the task of the gesture it renders', 'rr8-m1-cross',
-    String.raw`THEN [st.schedule[root] EXCEPT !.rendered = TRUE, !.restarted = FALSE, !.flushed = FALSE]`,
-    String.raw`THEN [st.schedule[root] EXCEPT !.rendered = TRUE, !.restarted = FALSE, !.flushed = FALSE, !.node = 0, !.count = 0, !.scheduled = FALSE]`],
-  ['a commit skips the sync pass', 'rr8-m1-cross-paint',
-    String.raw`  IN SyncPass([st EXCEPT !.schedule[root] = done,`, String.raw`  IN ([st EXCEPT !.schedule[root] = done,`],
-  ['a turn does not flush pending passive effects first', 'rr8-m1-paint',
-    'st1 == FlushPassive(st0)', 'st1 == st0'],
-  ['an idle detached turn keeps its callback', 'rr8-m2-yield',
-    String.raw`THEN [worked EXCEPT !.schedule[root].detached = IF kind = "detached" THEN @ - 1 ELSE @]`,
-    String.raw`THEN [worked EXCEPT !.schedule[root].detached = @]`],
-  ['a fresh render keeps the suspended gesture commit', 'rr8-m3-yield',
-    String.raw`!.wip = root, !.schedule[root].restarted = r.rendered]`,
-    String.raw`!.wip = root, !.schedule[root].restarted = FALSE]`],
-  ['default work preempts a transition render in progress', 'rr8-m1-wip-yield',
-    'IF r.ordinary THEN ~preempt ELSE', 'IF r.ordinary THEN FALSE ELSE'],
-  ['a gesture does not preempt a transition render in progress', 'rr8-m1-wip-gesture',
-    String.raw`IF r.ordinary THEN ~preempt ELSE ~(r.gesture /\ ~r.rendered)`, 'IF r.ordinary THEN ~preempt ELSE TRUE'],
-  ['the walk keeps the task of a gesture the sync pass rendered', 'rr8-m1-cross-paint',
-    String.raw`IF r.rendered /\ ~r.restarted /\ r.node # 0`, 'IF FALSE'],
-  ['a render that repeats the committed state still yields', 'rr8-w-c-1-s-1',
-    String.raw`ELSE IF transition /\ cut /\ ~same`, String.raw`ELSE IF transition /\ cut`],
-  ['a concurrent render after a log in a one-yield run does not stall', 'rr8-w-dc-p-gc-1',
-    String.raw`stalled == cut /\ st1.events # <<>>`, 'stalled == FALSE'],
+// Forged views for RR9 witnesses: each passes projection but not the model.
+const rr9Forged = [
+  // The resumed commit also took the later transition.
+  ['rr9-m1-second-yield', -1, { log: '', schedulerLog: '', lanes1: 0, task1: false, pending: 0 }],
+  ['rr9-m1-second-flush', -1, { log: '', schedulerLog: '' }],
+  // r2's render in progress survived the update on r1 and committed with no log.
+  ['rr9-m2-default-yield', -1, { log: '', schedulerLog: '', lanes2: 0, task2: false }],
+  ['rr9-m2-gesture-flush', -1, { log: 'r1:gesture:mounted', schedulerLog: 'r1:gesture:mounted' }],
+  // Without the update, r2 rendered again from the start.
+  ['rr9-m2-control', -1, { log: 'r2:transition0', schedulerLog: 'r2:transition0', lanes2: 512, task2: true, pending: 1 }],
+  // The walk scheduled r1's task first.
+  ['rr9-m4a-order-yield', -1, { log: 'r1:mounted:transition1', schedulerLog: 'r1:mounted:transition1' }],
+  ['rr9-m4a-order-flush', -1, { log: 'r1:mounted:transition1|r2:transition0',
+    schedulerLog: 'r1:mounted:transition1|r2:transition0' }],
+  // r2's task kept its age across the sync flush.
+  ['rr9-m4b-sync-yield', -1, { log: 'r2:discrete', schedulerLog: 'r2:discrete', lanes2: 0, task2: false }],
+  ['rr9-m4b-sync-flush', -1, { log: 'r2:discrete|r1:mounted:transition1',
+    schedulerLog: 'r2:discrete|r1:mounted:transition1' }],
+  // The default update replaced r1's task, so r2's task ran before r1 committed.
+  ['rr9-m4c-default-yield', -1, { lanes1: 288, sameTask: true }],
+  // The gesture walk left an extra cancelled callback.
+  ['rr9-m4e-gesture-task-yield', -1, { pending: 1 }],
+  // The dropped update scheduled its lane.
+  ['rr9-n3-dropped-second', -1, { task2: true, walks: [{ gesture: false, log: [],
+    r1: { lanes: 32, task: true }, r2: { lanes: 32, task: true } }] }],
+  // A walk ran although React dropped every update.
+  ['rr9-n3-dropped-alone', -1, { pending: 1 }],
+  // The render that yielded before its first unit was not in progress.
+  ['rr9-x-unbegun-default-yield', -1, { log: 'r1:mounted:default|r1:gesture:default',
+    schedulerLog: 'r1:mounted:default|r1:gesture:default', gesture: 1, schedulerGesture: 1,
+    lanes1: 576, task1: false, sameTask: false }],
 ];
 
-test('each Scheduler-window contract rule has a mutant that rejects its witness', async () => {
-  const contract = readFileSync(new URL('RootScheduleContract.tla', import.meta.url), 'utf8');
-  for (const [name, id, find, replace] of windowMutants) {
-    const fixture = fixtures.find((entry) => entry.id === id);
-    const script = scheduleScript(fixture, await observeGesture('development', 'mutation', fixture));
-    assert.equal(contract.split(find).length, 2, name);
-    assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: true }, name);
-    assert.deepEqual(await checkScheduleScript(script, 'main', undefined, contract.replace(find, replace)),
-      { accepted: false }, name);
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`RR9 scheduler windows and forged results (${mode}, ${hostMode})`, async () => {
+    const traces = new Map();
+    // The gate grades the rr9-w- sweep words; this test names the witnesses.
+    for (const fixture of fixtures.filter(({ id }) => id.startsWith('rr9-') && !id.startsWith('rr9-w-'))) {
+      const trace = await observeGesture(mode, hostMode, fixture);
+      traces.set(fixture.id, trace);
+      assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true }, fixture.id);
+      if (!fixture.gesture) {
+        const release = await observeGesture(mode, hostMode, fixture, 'release');
+        assert.deepEqual(await checkScheduleTrace(fixture, release, 'release'), { accepted: true }, fixture.id);
+        // The builds differ on a claimed default update, and each trace fails under the other value.
+        if (fixture.id.startsWith('rr9-n2-')) {
+          assert.notEqual(release[0].log, trace[0].log, fixture.id);
+          assert.deepEqual(await checkScheduleTrace(fixture, release, 'main'), { accepted: false }, fixture.id);
+          assert.deepEqual(await checkScheduleTrace(fixture, trace, 'release'), { accepted: false }, fixture.id);
+        }
+      }
+    }
+    for (const [id, at, change] of rr9Forged) {
+      const fixture = fixtures.find((entry) => entry.id === id);
+      const views = traces.get(id).filter(({ event }) => event === 'host:schedule-view');
+      const index = views.length + at;
+      const forged = views.map((view, i) => (i === index ? { ...view, ...change } : view));
+      assert.notDeepEqual(forged[index], views[index], id);
+      assert.equal(scheduleScript(fixture, forged).invalid, false, `${id} ${at}`);
+      assert.deepEqual(await checkScheduleTrace(fixture, forged), { accepted: false }, `${id} ${at}`);
+    }
+    const last = (id) => traces.get(id).at(-1);
+    assert.deepEqual([last('rr9-m1-second-yield').log, last('rr9-m1-second-yield').lanes1], ['r1:mounted:transition1', 512]);
+    assert.deepEqual([last('rr9-m2-default-yield').log, last('rr9-m2-control').log], ['r2:transition0', '']);
+    assert.deepEqual([last('rr9-m4a-order-flush').log, last('rr9-m4b-sync-yield').log],
+      ['r2:transition0|r1:mounted:transition1', 'r1:mounted:transition1']);
+    assert.deepEqual(last('rr9-n3-dropped-second').dropped, [1]);
+    assert.deepEqual([last('rr9-n3-dropped-alone').dropped, last('rr9-n3-dropped-alone').walks], [[0], []]);
+    // A dropped update that the projection treats as kept does not replay.
+    const kept = traces.get('rr9-n3-dropped-second').map(({ dropped, ...view }) => view);
+    assert.deepEqual(await checkScheduleTrace(fixtures.find(({ id }) => id === 'rr9-n3-dropped-second'), kept),
+      { accepted: false });
+  }, 60_000);
+}
+
+test('a dropped update that a later commit re-queues is outside this leaf', async () => {
+  for (const fixture of outsideFixtures) {
+    for (const source of fixture.gesture ? ['main'] : ['main', 'release']) {
+      const trace = await observeGesture('development', 'mutation', fixture, source);
+      assert(trace.some((view) => view.dropped), fixture.id);
+      assert(trace.some((view) => view.requeued), fixture.id);
+      assert.deepEqual(scheduleScript(fixture, trace), { steps: [], invalid: true, outside: 'requeued-update' });
+      assert.deepEqual(await checkScheduleTrace(fixture, trace, source), { accepted: false, invalid: true });
+    }
   }
-}, 20_000);
+  // The default render skips the dropped discrete update, and the commit's sync pass renders again.
+  const trace = await observeGesture('development', 'mutation', outsideFixtures[0]);
+  assert.equal(trace.at(-1).schedulerLog, 'r2:default|r2:default');
+});
+
+test('every committed RR9 sweep word belongs to a family', () => {
+  const family = new Set(rr9SweepFamilies());
+  assert.deepEqual(rr9SweepWords.filter((word) => !family.has(word)), []);
+});
+
+test('each replay rule of the contract and of the host queue has a mutant that rejects its witness', async () => {
+  const sources = Object.fromEntries(['RootScheduleContract.tla', 'HostSchedule.tla']
+    .map((name) => [name, readFileSync(new URL(name, import.meta.url), 'utf8')]));
+  const scripts = new Map();
+  for (const { name, target, fixture: id, find, replace } of replayMutants) {
+    const fixture = fixtures.find((entry) => entry.id === id);
+    if (!scripts.has(id)) scripts.set(id, scheduleScript(fixture, await observeGesture('development', 'mutation', fixture)));
+    const script = scripts.get(id);
+    assert.equal(sources[target].split(find).length, 2, name);
+    const changed = sources[target].replace(find, () => replace);
+    assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: true }, name);
+    const mutant = target === 'HostSchedule.tla'
+      ? await checkScheduleScript(script, 'main', changed)
+      : await checkScheduleScript(script, 'main', undefined, changed);
+    assert.deepEqual(mutant, { accepted: false }, name);
+  }
+}, 60_000);
 
 test('each flush observation guard rejects a projected negative control', async () => {
   const model = readFileSync(new URL('HostSchedule.tla', import.meta.url), 'utf8');

@@ -36,6 +36,10 @@ vars == <<microtasks, mint, schedule, order, callback, seen, continued, continue
 \* slicing: a Scheduler window (one host macrotask) is open.
 \* passive: a transition commit left passive effects to flush.
 \* wip: the root whose transition render yielded and is still in progress.
+\* A root's later bit marks a transition that arrived after that render
+\* started. It has its own lane and the render in progress does not include it.
+\* A root's unbegun bit marks a render in progress that yielded before its
+\* first unit of work.
 WindowVars == <<slicing, passive, wip>>
 
 \* Renaming roots also renames the entries of order, preserving each
@@ -58,7 +62,13 @@ NextLane(current, lane) ==
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
    flushed |-> FALSE, rendered |-> FALSE, restarted |-> FALSE, gesture |-> FALSE,
-   ordinary |-> FALSE, detached |-> 0]
+   ordinary |-> FALSE, detached |-> 0, later |-> FALSE, unbegun |-> FALSE]
+
+\* Discarding the render in progress merges a later transition back into
+\* the root's transition lanes: the next render takes them together.
+Cleared(r) == [r EXCEPT !.later = FALSE, !.unbegun = FALSE]
+Merged(s, w) == IF w = "none" THEN s ELSE [s EXCEPT ![w] = Cleared(@)]
+Drop(st) == [st EXCEPT !.schedule = Merged(st.schedule, st.wip), !.wip = "none"]
 
 Init ==
   /\ microtasks = 0
@@ -82,14 +92,22 @@ Update(root, lane, claimsTransition) ==
   /\ eventClaimed' = (eventClaimed \/ claimsTransition)
   /\ microtasks' = Ensure(microtasks)
   /\ continued' = FALSE
-  /\ schedule' = [schedule EXCEPT ![root].lane = NextLane(@, lane),
-                                 ![root].ordinary = (@ \/ lane = "ordinary"),
-                                 ![root].gesture = (@ \/ lane = "gesture"),
-                                 ![root].scheduled = TRUE,
-                                 ![root].flushed = FALSE,
-                                 ![root].rendered = FALSE,
-                                 ![root].restarted = FALSE]
-  /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk, slicing, passive, wip>>
+  \* An update on a root whose gesture commit is suspended resets the
+  \* work in progress, which discards a render in progress on any root
+  \* (ReactFiberWorkLoop.js:976-986). A transition that arrives while this
+  \* root's transition render is in progress gets a later lane.
+  /\ LET discards == schedule[root].rendered /\ ~schedule[root].restarted
+         kept == IF discards THEN Merged(schedule, wip) ELSE schedule
+     IN /\ schedule' = [kept EXCEPT ![root].lane = NextLane(@, lane),
+                                    ![root].ordinary = (@ \/ lane = "ordinary"),
+                                    ![root].gesture = (@ \/ lane = "gesture"),
+                                    ![root].scheduled = TRUE,
+                                    ![root].flushed = FALSE,
+                                    ![root].rendered = FALSE,
+                                    ![root].restarted = FALSE,
+                                    ![root].later = (@ \/ (lane = "concurrent" /\ wip = root /\ ~discards))]
+        /\ wip' = IF discards THEN "none" ELSE wip
+  /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk, slicing, passive>>
 
 HasSync(r) == r.lane \in {"sync", "both"}
 ClaimedCutoff == FlushOrdinaryOnClaim /\ eventClaimed
@@ -102,10 +120,13 @@ OrdinaryAfter(r) == r.ordinary /\ ~Flushes(r)
 RendersGesture(r, gesturePhase) ==
   r.scheduled /\ r.gesture /\ ~r.rendered /\ ~OrdinaryAfter(r) /\ gesturePhase # 0
 
+\* A root that flushes in the drain loses its task: a sync walk cancels it
+\* (ReactFiberRootScheduler.js:419-427) and a claimed ordinary commit
+\* unlinks it. The follow-up walk schedules a new task for what remains.
 Allocates(root) ==
   LET r == schedule[root]
   IN r.scheduled /\ (r.gesture \/ r.ordinary \/ r.lane \in {"both", "concurrent"}) /\
-     (r.count = 0 \/ r.lane = "sync")
+     (r.count = 0 \/ Flushes(r))
 
 \* A claimed ordinary flush schedules a task before committing that work.
 \* The commit forgets that task without canceling it. This can precede
@@ -126,6 +147,7 @@ Settle(root, id, gesturePhase) ==
      THEN [r EXCEPT !.node = 0, !.count = 0, !.scheduled = FALSE]
      ELSE IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep, restarted |-> r.restarted,
+           later |-> r.later, unbegun |-> r.unbegun,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
            detached |-> r.detached + (IF DetachesOrdinaryTask(r) THEN 1 ELSE 0),
            node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
@@ -137,24 +159,23 @@ RunMicrotask ==
   /\ LET fresh == {i \in DOMAIN order : Allocates(order[i])}
          syncFollowup == \E root \in Roots : Flushes(schedule[root])
          gesturePhase == IF ~ClaimedCutoff THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
-     IN /\ schedule' =
+         gestures == \E root \in Roots : RendersGesture(schedule[root], gesturePhase)
+         \* A sync render first flushes passive effects and discards a
+         \* render in progress on any root.
+         renders == gestures \/
+                    \E root \in Roots : schedule[root].scheduled /\ Flushes(schedule[root])
+         settled ==
              [root \in Roots |->
                Settle(root, mint + Cardinality({i \in fresh :
                  \E j \in DOMAIN order : order[j] = root /\ i < j}), gesturePhase)]
+     IN /\ schedule' = IF renders THEN Merged(settled, wip) ELSE settled
         /\ mint' = mint + Cardinality(fresh)
-        /\ gestureWalk' =
-              IF \E root \in Roots : RendersGesture(schedule[root], gesturePhase)
-              THEN gesturePhase
-              ELSE 0
+        /\ gestureWalk' = IF gestures THEN gesturePhase ELSE 0
+        /\ passive' = (passive /\ ~renders)
+        /\ wip' = IF renders THEN "none" ELSE wip
   /\ microtasks' = 0
   /\ eventClaimed' = FALSE
   /\ continued' = FALSE
-  \* A sync render first flushes passive effects and discards a
-  \* render in progress on any root.
-  /\ LET renders == gestureWalk' # 0 \/
-                     \E root \in Roots : schedule[root].scheduled /\ Flushes(schedule[root])
-     IN /\ passive' = (passive /\ ~renders)
-        /\ wip' = IF renders THEN "none" ELSE wip
   /\ UNCHANGED <<order, callback, seen, continuedRoot, slicing>>
 
 TrackedGestureTask(root) ==
@@ -177,15 +198,16 @@ AfterGestureFlush(root) ==
       transition == GestureFlushRendersTransition(root)
   IN [r EXCEPT !.lane = IF transition THEN "none" ELSE @,
                !.node = 0, !.count = 0, !.scheduled = FALSE,
-               !.flushed = transition, !.rendered = TRUE, !.detached = 0]
+               !.flushed = transition, !.rendered = TRUE, !.restarted = FALSE, !.detached = 0]
 
 RunGestureCallback(root) ==
   /\ GestureTransitions
   /\ microtasks = 0 /\ callback = "none" /\ ~slicing
   /\ (TrackedGestureTask(root) \/ DetachedGestureTask(root))
-  /\ schedule' = [schedule EXCEPT ![root] = AfterGestureFlush(root)]
-  /\ continued' = FALSE /\ gestureWalk' = 0
-  /\ UNCHANGED <<microtasks, mint, order, callback, seen, continuedRoot, eventClaimed, slicing, passive, wip>>
+  \* A folded callback renders, so it discards a render in progress.
+  /\ schedule' = [Merged(schedule, wip) EXCEPT ![root] = Cleared(AfterGestureFlush(root))]
+  /\ continued' = FALSE /\ gestureWalk' = 0 /\ wip' = "none"
+  /\ UNCHANGED <<microtasks, mint, order, callback, seen, continuedRoot, eventClaimed, slicing, passive>>
 
 PlainTrackedTask(r) ==
   r.node # 0 /\ ~r.gesture /\ (r.ordinary \/ r.lane = "concurrent")
@@ -205,10 +227,10 @@ AfterTrackedSlice(r, id, untilPaint) ==
 RunTrackedSlice(root, untilPaint) ==
   /\ microtasks = 0 /\ callback = "none" /\ ~slicing
   /\ PlainTrackedTask(schedule[root])
-  /\ schedule' = [schedule EXCEPT ![root] = AfterTrackedSlice(@, mint, untilPaint)]
+  /\ schedule' = [Merged(schedule, wip) EXCEPT ![root] = Cleared(AfterTrackedSlice(schedule[root], mint, untilPaint))]
   /\ mint' = IF SliceReplacesTask(schedule[root]) THEN mint + 1 ELSE mint
-  /\ continued' = FALSE
-  /\ UNCHANGED <<microtasks, order, callback, seen, continuedRoot, eventClaimed, gestureWalk, slicing, passive, wip>>
+  /\ continued' = FALSE /\ wip' = "none"
+  /\ UNCHANGED <<microtasks, order, callback, seen, continuedRoot, eventClaimed, gestureWalk, slicing, passive>>
 
 \* The host's full flush folds all ordinary and transition slices of
 \* one non-gesture root, followed by any idle detached turns.
@@ -237,34 +259,41 @@ BeginCallback(root) ==
   /\ continued' = FALSE
   /\ UNCHANGED <<order, microtasks, mint, schedule, continuedRoot, eventClaimed, gestureWalk, slicing, passive, wip>>
 
+\* No callback outcome ends a gesture: its lane stays pending until the
+\* gesture completes, which is outside this contract. A callback that
+\* finishes the root's other work renders the gesture and suspends its
+\* commit (idle). A fresh task keeps the gesture state it found. An update
+\* made by the callback (sync, gesture) clears rendered as Update does.
+\* Any outcome but same ends a render in progress.
 FinishCallback(root, outcome) ==
   /\ callback = root
   /\ (GestureTransitions \/ outcome # "gesture")
   /\ outcome = "same" => schedule[root].node = seen
   /\ callback' = "none"
-  /\ UNCHANGED <<order, seen, gestureWalk, slicing, passive, wip>>
+  /\ UNCHANGED <<order, seen, gestureWalk, slicing, passive>>
   /\ IF outcome = "same" THEN
        /\ continued' = TRUE /\ continuedRoot' = root
-       /\ UNCHANGED <<microtasks, mint, schedule, eventClaimed>>
+       /\ UNCHANGED <<microtasks, mint, schedule, eventClaimed, wip>>
      ELSE
-       /\ continued' = FALSE /\ UNCHANGED continuedRoot
+       /\ continued' = FALSE /\ UNCHANGED continuedRoot /\ wip' = "none"
        /\ CASE outcome = "fresh" ->
                  /\ mint' = mint + 1 /\ UNCHANGED <<microtasks, eventClaimed>>
-                 /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
+                 /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
                         ![root].node = mint, ![root].count = 1,
-                        ![root].scheduled = TRUE, ![root].flushed = FALSE,
-                        ![root].gesture = FALSE, ![root].rendered = FALSE]
+                        ![root].scheduled = TRUE, ![root].flushed = FALSE]
             [] outcome \in {"sync", "gesture"} ->
                  /\ microtasks' = Ensure(microtasks) /\ UNCHANGED mint
                  /\ eventClaimed' = (outcome = "gesture")
-                 /\ schedule' = [schedule EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
-                        ![root].ordinary = FALSE, ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
+                 /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
+                        ![root].ordinary = FALSE, ![root].gesture = (@ \/ outcome = "gesture"),
+                        ![root].rendered = FALSE, ![root].restarted = FALSE,
                         ![root].node = 0, ![root].count = 0,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE]
             [] OTHER ->
                  /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks, eventClaimed>>
-                 /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
+                 /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
+                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,
+                        ![root].rendered = schedule[root].gesture, ![root].restarted = FALSE]
 
 YieldCallback(root, retainsTask) ==
   /\ microtasks = 0
@@ -272,11 +301,15 @@ YieldCallback(root, retainsTask) ==
   /\ schedule[root].node # 0
   /\ seen' = schedule[root].node
   /\ continued' = retainsTask
-  /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED schedule
-     ELSE /\ UNCHANGED continuedRoot
-          /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
-  /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk, slicing, passive, wip>>
+  /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED <<schedule, wip>>
+     ELSE /\ UNCHANGED continuedRoot /\ wip' = "none"
+          \* The slice finishes the root's other work. It then renders an
+          \* active gesture, whose commit is suspended. The gesture lane
+          \* stays pending.
+          /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
+                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,
+                ![root].rendered = schedule[root].gesture, ![root].restarted = FALSE]
+  /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk, slicing, passive>>
 
 \* ---- Scheduler windows ----
 \* One Scheduler run (one host macrotask) runs queued callbacks back to back
@@ -287,15 +320,16 @@ YieldCallback(root, retainsTask) ==
 \* sync pass at ReactFiberRootScheduler.js:204-205, which renders an eligible
 \* gesture on any scheduled root and leaves that root's task queued.
 
-\* The gesture lane is the highest unblocked lane: sync and ordinary lanes
-\* come first, and a transition lane comes after it.
-EligibleGesture(r) == r.gesture /\ ~r.rendered /\ ~r.ordinary /\ ~HasSync(r)
+\* The gesture lane is the highest unblocked lane: ordinary lanes come
+\* first, and a transition lane comes after it. No sync lane is pending
+\* inside a window, because the drain before the window flushed it.
+EligibleGesture(r) == r.gesture /\ ~r.rendered /\ ~r.ordinary
 
 \* The sync pass after a commit or a passive flush. A sync render first
-\* flushes passive effects and discards any render in progress.
+\* flushes passive effects. No render is in progress here: a commit
+\* discarded it, and passive effects are pending only after a commit.
 SyncPass(st) ==
   LET eligible == {root \in Roots : EligibleGesture(st.schedule[root])}
-      ordered == [i \in DOMAIN order |-> IF order[i] \in eligible THEN 1 ELSE 0]
       n == Cardinality(eligible)
   IN [st EXCEPT
        !.schedule = [root \in Roots |->
@@ -304,13 +338,16 @@ SyncPass(st) ==
          ELSE st.schedule[root]],
        !.events = @ \o [i \in 1..n |-> "gesture"],
        !.rendered = @ \/ n # 0,
-       !.passive = @ /\ n = 0,
-       !.wip = IF n # 0 THEN "none" ELSE @]
+       !.passive = @ /\ n = 0]
 
-\* The highest pending lane class. A walk keeps a root's task only if this
-\* class is unchanged (ReactFiberRootScheduler.js:427). A host uses it.
+\* The class of the lanes that a walk selects for a root. A walk keeps
+\* the root's task only if this class is unchanged
+\* (ReactFiberRootScheduler.js:427). A suspended commit and sync lanes
+\* leave no task (ReactFiberRootScheduler.js:399, 412). A host uses it.
 LaneClass(r) ==
-  IF r.ordinary THEN "ordinary"
+  IF r.rendered /\ ~r.restarted THEN "none"
+  ELSE IF HasSync(r) THEN "sync"
+  ELSE IF r.ordinary THEN "ordinary"
   ELSE IF r.gesture /\ ~r.rendered THEN "gesture"
   ELSE IF r.lane \in {"concurrent", "both"} THEN "transition"
   ELSE "none"
@@ -321,13 +358,16 @@ FlushPassive(st) ==
 \* Commit the selected lanes, then run the sync pass. A transition commit
 \* also clears a blocked gesture lane and queues a passive-effects callback
 \* (queued). The sync pass may flush those effects before it runs.
+\* A resumed render commits only the lanes it started with. A transition
+\* that arrived later stays pending (ReactFiberLane.js:331-349).
 CommitWork(st, root, ordinary, effects) ==
   LET r == st.schedule[root]
       done == [r EXCEPT !.ordinary = IF ordinary THEN FALSE ELSE @,
-                        !.lane = IF ordinary THEN @ ELSE "none",
+                        !.lane = IF ordinary \/ r.later THEN @ ELSE "none",
+                        !.later = FALSE, !.unbegun = FALSE,
                         !.rendered = FALSE, !.restarted = FALSE, !.flushed = FALSE]
-  IN SyncPass([st EXCEPT !.schedule[root] = done, !.committed = TRUE, !.queued = @ \/ (~ordinary /\ effects),
-                         !.passive = @ \/ (~ordinary /\ effects), !.wip = "none"])
+  IN SyncPass([Drop(st) EXCEPT !.schedule[root] = done, !.committed = TRUE, !.queued = @ \/ (~ordinary /\ effects),
+                               !.passive = @ \/ (~ordinary /\ effects)])
 
 \* kind is the callback that runs. cut stops a fresh transition render at
 \* its first yield, as a one-yield Scheduler run does. preempt selects
@@ -349,25 +389,33 @@ TurnResult(root, kind, cut, preempt, same) ==
                 IF r.ordinary THEN ~preempt ELSE ~(r.gesture /\ ~r.rendered)
       \* A concurrent render checks for a yield before its first unit. After
       \* a log in a cut run it starts, cancels a suspended gesture commit,
-      \* and yields with no new log or progress.
+      \* and yields with no new log or progress. That render is in progress
+      \* (unbegun). When it resumes it renders like a fresh render, but
+      \* with the lanes it started with. A log comes only from the passive
+      \* flush above, after which no render is in progress.
       stalled == cut /\ st1.events # <<>>
+      \* Ordinary work that is still pending has not committed its value.
+      repeats == same /\ ~r.ordinary
       worked ==
         IF kind = "passive" THEN st1
-        ELSE IF resume /\ stalled
-             THEN [st1 EXCEPT !.rendered = TRUE, !.yielded = TRUE]
-        ELSE IF resume THEN CommitWork(st1, root, FALSE, TRUE)
+        ELSE IF resume /\ r.unbegun /\ cut /\ ~repeats
+             THEN [st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE, !.yielded = TRUE,
+                              !.schedule[root].unbegun = FALSE]
+        ELSE IF resume /\ r.unbegun
+             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~repeats)
+        ELSE IF resume THEN CommitWork([st1 EXCEPT !.rendered = TRUE], root, FALSE, TRUE)
         ELSE IF r.ordinary
              THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, TRUE, TRUE)
         ELSE IF r.gesture /\ ~r.rendered
-             THEN [st1 EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE, !.wip = "none",
-                              !.schedule[root].rendered = TRUE, !.schedule[root].restarted = FALSE]
+             THEN [Drop(st1) EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,
+                                    !.schedule[root].rendered = TRUE, !.schedule[root].restarted = FALSE]
         ELSE IF transition /\ stalled
-             THEN [st1 EXCEPT !.rendered = TRUE, !.yielded = TRUE, !.wip = "none",
-                              !.schedule[root].restarted = r.rendered]
+             THEN [st1 EXCEPT !.rendered = TRUE, !.yielded = TRUE, !.wip = root,
+                              !.schedule[root].restarted = r.rendered, !.schedule[root].unbegun = TRUE]
         ELSE IF transition /\ cut /\ ~same
              \* A fresh render cancels a suspended gesture commit.
-             THEN [st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE, !.yielded = TRUE,
-                              !.wip = root, !.schedule[root].restarted = r.rendered]
+             THEN [Drop(st1) EXCEPT !.events = Append(@, root), !.rendered = TRUE, !.yielded = TRUE,
+                                    !.wip = root, !.schedule[root].restarted = r.rendered]
         ELSE IF transition
              THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~same)
         ELSE st1
@@ -375,7 +423,11 @@ TurnResult(root, kind, cut, preempt, same) ==
       w == worked.schedule[root]
       remains == w.ordinary \/ w.lane # "none" \/ (w.gesture /\ ~w.rendered)
       cancel == ~remains \/ (w.rendered /\ ~w.restarted)
-      fresh == ~cancel /\ (worked.committed \/ w.node = 0)
+      \* A task left by a sync pass has the gesture's lane class. A render
+      \* that cancels the suspended commit selects the transition lanes,
+      \* so the walk at the end of the callback replaces that task.
+      regraded == r.rendered /\ ~r.restarted /\ w.restarted
+      fresh == ~cancel /\ (worked.committed \/ w.node = 0 \/ regraded)
       node == IF cancel THEN 0 ELSE IF fresh THEN worked.mint ELSE w.node
       continues == ~worked.committed /\ ~cancel /\ ~fresh /\ r.node # 0
       rescheduled ==
@@ -477,4 +529,46 @@ RenderedGestureLeavesNoTask ==
       /\ (schedule[root].node = 0 \/ schedule[root].restarted \/ slicing \/ microtasks # 0)
       /\ (schedule[root].node = 0) = (schedule[root].count = 0)
       /\ (~schedule[root].restarted => (schedule[root].node = 0 \/ ~schedule[root].scheduled \/ slicing \/ microtasks # 0))
+\* A root that flushes in a drain does not keep its task.
+\* @ref LLP 0013#b3 @source COMMENTED
+FlushReplacesTask ==
+  \A root \in Roots :
+    (microtasks # 0 /\ callback = "none" /\ ~slicing /\ schedule[root].scheduled /\
+     schedule[root].node # 0 /\ Flushes(schedule[root])) =>
+      ENABLED (RunMicrotask /\ schedule'[root].node # schedule[root].node)
+\* Only the root whose render is in progress has a later transition, and
+\* that render has transition lanes.
+\* @ref LLP 0013#b8 @source DERIVED
+RenderInProgressOwnsLaterTransition ==
+  /\ (wip # "none" => schedule[wip].lane \in {"concurrent", "both"})
+  /\ \A root \in Roots : (schedule[root].later \/ schedule[root].unbegun) => wip = root
+\* A resumed render commits its own lanes. A later transition stays pending.
+\* @ref LLP 0013#b8 @source COMMENTED
+ResumedCommitKeepsLaterTransition ==
+  \A root \in Roots :
+    (slicing /\ callback = "none" /\ ~passive /\ wip = root /\ schedule[root].later /\
+     schedule[root].node # 0 /\ ~schedule[root].ordinary /\
+     ~(schedule[root].gesture /\ ~schedule[root].rendered)) =>
+      ENABLED (RunTurn(root, "tracked", FALSE, FALSE, FALSE) /\ schedule'[root].lane = "concurrent" /\
+               ~schedule'[root].later /\ wip' = "none")
+\* A window opens only after the drain, so no sync lane is pending in it.
+\* Passive effects are pending only after a commit, which leaves no render
+\* in progress. SyncPass and EligibleGesture rely on both facts.
+\* @ref LLP 0013#b8 @source DERIVED
+WindowStateIsSettled ==
+  /\ (slicing => \A root \in Roots : ~HasSync(schedule[root]))
+  /\ (passive => wip = "none")
+\* A callback that renders or commits discards a render in progress on another root.
+\* @ref LLP 0013#b8 @source COMMENTED
+TurnRenderDiscardsOtherRender ==
+  \A root \in Roots :
+    (slicing /\ callback = "none" /\ wip # "none" /\ wip # root /\ schedule[root].node # 0) =>
+      LET res == TurnResult(root, "tracked", FALSE, FALSE, FALSE)
+      IN (res.events # <<>> \/ res.committed) => res.wip = "none"
+\* An update on a root with a suspended gesture commit leaves no render in progress.
+\* @ref LLP 0013#b8 @source COMMENTED
+SuspendedCommitUpdateDiscardsRender ==
+  \A root \in Roots :
+    (callback = "none" /\ ~slicing /\ schedule[root].rendered /\ ~schedule[root].restarted) =>
+      ENABLED (Update(root, "ordinary", FALSE) /\ wip' = "none")
 ====
