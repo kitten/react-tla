@@ -97,9 +97,11 @@ Placement records a role for every ID from 1 through `MaxFibers`, with no
 extra IDs. The alternate configuration checks this against the configured
 bound independently of the implementation's `Ids` set. Before placement,
 the checked next-state relation must admit every role at every configured ID.
-Every configured ID can also appear with no ancestor, or with each lower
-ID as its sole ancestor. The placement check uses the resulting ancestor
-set, so it also catches a fourth fiber forced to have no parent.
+For each configured ID, every role must be reachable in combination with
+every subset of lower IDs as its ancestor chain. The lower-ID parent rule
+allows each subset by linking its members in increasing order. Checking
+roles and ancestry together rules out a fourth provider that can only be
+a root and a fourth fiber that cannot reach full depth.
 
 The alternate checks a reachable flat forest in which every fiber is a
 provider. In that forest, publishing any configured value vector must

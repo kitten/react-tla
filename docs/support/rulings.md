@@ -381,7 +381,9 @@ schedule gesture, discrete and transition updates on r1 in one event, then
 drain microtasks. Walk 1 renders discrete work, walk 2 renders the gesture,
 and walk 3 leaves r1 with lane mask 320 and no callback node. Further
 scheduler flushes and microtask drains do not render the transition.
-The former model retained a task whenever the transition stayed pending.
+The former model retained a root task whenever the transition stayed pending.
+This witness uses a discrete update. The ordinary claimed-cutoff path
+can leave an untracked callback despite the null root node (R-039, R-040).
 
 `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3635@f732f2ad70f3`
 schedules the gesture commit for completion later.
@@ -407,6 +409,62 @@ restarts a suspended commit on an update, and
 removes the gesture lane only when its last gesture completes. The plant
 that suppresses this restart fails
 `gesture-rerenders-after-same-root-update`.
+
+## R-039
+
+Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
+under Q4 by the Plan 3 coordinator. Affected rule and check are LLP 0013
+B7 and `HostSchedule.NeverAccepted`. The expected suspension boundary
+is COMMENTED. The scheduler replay and callback observations are OBSERVED.
+
+In one event, schedule gesture, default and transition updates on r1.
+After the microtask drain, the gesture commit is suspended,
+`pendingLanes = 320`, and `callbackNode = null`. A scheduler flush
+without any new update renders the pending transition and starts the
+gesture a second time. The witness logs
+`r1:mounted:transition|r1:gesture:transition` and leaves lane mask 64.
+In the local replay from a temporary clone, all six input orders for
+each of default and continuous priority reproduced the lane and gesture
+observations in development and production on both hosts. The final
+render value depends on the submission order. In the discrete controls,
+the scheduler flush does no work and leaves 320. React 19.3.1 has no
+gesture entry.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
+clears the callback node on the no-passive-effects commit path without
+cancelling the queued callback. The passive-effects path also clears
+the node at `:3754`. The task can enter at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
+without checking that it is still the root's task.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+treats a suspended commit as having nothing to schedule and cancels a
+tracked node, but cannot cancel one that the commit already unlinked.
+The cancel-before-clear plant preserves the first drain and makes the
+later flush empty with lane mask 320 in all four pinned variants. This
+isolates the untracked callback, rather than treating the null root
+node or a queued mock host callback as proof that it ran.
+
+The bug is the escaped callback restarting the suspended gesture commit
+without a new update, despite the suspension path cancelling tracked
+root tasks. The forward contract models the observed behavior. A
+[draft upstream report](react-bug-r039-draft.md) is local only.
+
+## R-040
+
+Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+
+The former model treated a null root callback as proof that there was
+no remaining scheduler task and could not represent either R-039 or a
+gesture rendered by its own tracked task. For the tracked case, queue a
+gesture on r1, drain the microtasks, then flush the scheduler. Real React
+logs `r1:gesture:mounted`, clears the root task, and retains lane 64.
+A later discrete update on r1 logs
+`r1:mounted:discrete|r1:gesture:discrete` in the first walk. The replay
+reproduced in development and production on both hosts. Dropping the
+scheduler's gesture callback leaves the first flush empty and fails
+the forward trace. The contract distinguishes both callback paths and
+keeps the discrete no-task control in R-037.
 
 ## R-021
 

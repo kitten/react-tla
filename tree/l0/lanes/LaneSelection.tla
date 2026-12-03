@@ -50,7 +50,9 @@ ConfiguredClassesCanBeRequested ==
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 PendingRootCanBeSelected ==
-  IF Sync \in pending THEN ENABLED Select({Sync}, {})
-  ELSE \A class \in pending : ENABLED Select({class}, {})
+  LET eligible == IF Sync \in pending THEN {Sync} ELSE pending
+  IN \A class \in eligible :
+       /\ ENABLED Select({class}, {})
+       /\ ENABLED (Next /\ pending' = pending \ {class} /\ selected' = {class})
 
 ====

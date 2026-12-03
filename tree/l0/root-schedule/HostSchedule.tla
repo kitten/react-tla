@@ -56,9 +56,17 @@ Apply(step) ==
                                  /\ (Pending' \/ mockPending) = step.pending
                             ELSE Pending' = step.pending
        [] step.op = "flush" ->
-            /\ UNCHANGED C!vars
-            /\ ok' = (ok /\ ~Pending /\ ~step.pending /\ ~step.saw /\
-                      ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step))
+            LET detached == C!DetachedGestureTask(step.root)
+                gestureTask == detached \/ C!TrackedGestureTask(step.root)
+            IN /\ IF gestureTask THEN C!RunGestureCallback(step.root) ELSE UNCHANGED C!vars
+               /\ ok' =
+                    /\ ok /\ ~step.pending /\ ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step)
+                    /\ IF gestureTask
+                       THEN /\ ~Pending'
+                            /\ step.gestureStarted /\ step.sawGesture
+                            /\ step.rendered1 = (detached /\ step.root = "r1")
+                            /\ step.rendered2 = (detached /\ step.root = "r2")
+                       ELSE /\ ~Pending /\ ~step.saw /\ ~step.gestureStarted
        [] step.op = "yield" ->
             IF schedule["r1"].node # 0
             THEN IF schedule["r1"].flushed

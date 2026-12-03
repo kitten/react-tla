@@ -290,6 +290,8 @@ for (const { mode, bundle } of planted['schedule-gesture-preempts-ordinary']) {
 for (const [mutant, fixtureId] of [
   ['schedule-task-during-gesture-commit', 'gesture-suspends-transition-task'],
   ['schedule-ignore-gesture-restart', 'gesture-rerenders-after-same-root-update'],
+  ['schedule-cancel-detached-task', 'gesture-ordinary-keeps-detached-transition-task'],
+  ['schedule-drop-gesture-callback', 'gesture-renders-in-scheduler-task'],
 ]) {
   const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
   assert.ok(fixture, fixtureId);

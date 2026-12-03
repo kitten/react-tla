@@ -37,8 +37,9 @@ If an earlier drain installed an ordinary task, the sync flush clears that
 root callback node even if the mock still has a host callback queued. A
 root that also has a transition ordinarily keeps that transition's one
 task after the sync flush. A gesture render suspends the commit and
-clears the root's task even if that transition lane is still pending
-(B7). A gesture update's own microtask does not flush the gesture: the
+clears the root's tracked task even if that transition lane is still
+pending. A claimed ordinary flush can leave a runnable callback no
+longer tracked by the root (B7). A gesture update's own microtask does not flush the gesture: the
 event claimed a transition lane, so the microtask sets the sync transition
 lanes to the default lane and the gesture branch is not reached. After
 that microtask the gesture lane is still pending, one task is installed,
@@ -51,9 +52,9 @@ TLA tree/l0/root-schedule/RootSchedule.tla#IdleScheduleHasNoSyncWork
 <a id="b3"></a>
 ### B3: One task for other work
 
-Eligible work that is not a sync flush schedules one callback for
-that root. A concurrent root keeps that one task, except during a
-suspended commit. A gesture root keeps its task while the gesture
+Eligible work that is not a sync flush schedules one tracked callback
+for that root. A concurrent root keeps that one tracked task, except
+during a suspended commit. A gesture root keeps its task while the gesture
 remains eligible and has not suspended its commit. The next lane class is an input. This
 leaf does not choose lanes and does not keep a transition counter. A root
 that already has a task at that same class keeps the task.
@@ -124,7 +125,10 @@ entry, and no graded build supports gestures without the cutoff. The
 pin, with TRUE, admits both actions. The contract checks the domain
 and reachability for both constant values. A release gesture replay
 is a declared capability skip, not evidence for a gesture rule under
-FALSE.
+FALSE. Q51 names the two capabilities separately. `GestureTransitions`
+guards gesture inputs and callbacks. `FlushOrdinaryOnClaim` controls
+the claimed ordinary flush. Both are derived operators equal to the one
+channel constant, not independently configurable inputs.
 
 A walk with the cutoff bypasses the gesture branch and flushes unblocked
 work at or above DefaultLane priority, including default and continuous
@@ -139,6 +143,16 @@ another lane on that root is pending, without flushing the mock
 scheduler. A later update on the same root restarts the suspended
 commit and can render that still-active gesture again. Rendering is
 not completion and does not consume its lane.
+
+There are two scheduler-flush paths while the gesture stays active.
+Its own tracked task can render the gesture, suspend its commit, and
+clear the task while the gesture lane stays pending. A claimed ordinary
+flush on the gesture root, with no sync lane, first schedules an
+ordinary callback. Its commit clears the root's reference without
+canceling that callback. When a follow-up walk suspends the gesture
+over a pending transition, the detached callback is still runnable.
+It can render that transition and the ensuing walk can render the
+gesture again. The discrete path installs no initial callback to detach.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
@@ -196,6 +210,13 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureDomainMatchesChannel
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`.
   `Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:195@f732f2ad70f3`
   removes the lane only when no pending gesture remains.
+- B7, DERIVED for the transition from a tracked to a detached callback.
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
+  clears the root reference in a commit with no passive effects without
+  canceling the callback. The scheduler task entry at
+  `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
+  recomputes lanes before rendering and does not require the callback
+  it entered through to remain the root's tracked callback.
 
 ## Boundary contract
 
@@ -237,8 +258,17 @@ check keeps the task and pending observations separate.
 
 In the contract, `gesture` tracks the active lane and `rendered` marks
 an active gesture whose commit is suspended. A root in that state is
-not scheduled and has no callback, even with a co-pending transition.
-An update on that root clears `rendered` and schedules the root
+not on the root schedule and has no tracked callback, even with a
+co-pending transition. The `detached` bit separately records a runnable
+residue in the observed case of claimed ordinary work flushed without
+a sync lane before that gesture suspension. It is not a second task
+heap and does not model unrelated detached callbacks.
+
+`RunGestureCallback` models the scheduler flush and ensuing cleanup
+drain for that root. A tracked gesture task renders the gesture.
+A detached task consumes the unblocked transition and a following
+walk renders the gesture again. Both leave the gesture active with
+no tracked task. An update on that root clears `rendered` and schedules the root
 without clearing `gesture`. A later drain can then render it again.
 The host fixtures keep the gesture active. Completion or cancellation
 of a gesture is outside their window.
@@ -260,7 +290,9 @@ use root symmetry. The two-slot refinement fixes the sweep order to
 match the algorithm and does not use symmetry.
 
 The four scheduler guarantees named in @ref LLP 0005#b5 are assumptions.
-`Behavior(step)` is the contract a library composes with.
+Use `Init /\ [][ContractNext]_vars` to compose the contract with a
+library. The refinement writes out that formula with the instance's
+operators and state tuple so Java TLC checks it directly.
 
 ## Rulings
 
@@ -271,7 +303,10 @@ for claimed ordinary work. R-035 records B2's combined sync selection.
 R-036 records same-root ordinary work blocking gesture selection in B7.
 R-037 records the suspended gesture commit suppressing the task for
 co-pending lanes. R-038 records the same-root update that restarts the
-suspended gesture render. B7 states the forward gesture rules.
+suspended gesture render. R-039 records the escaped callback that
+can render a transition despite a null root task. R-040 records the
+former model's omission of the two scheduler-flush paths. B7 states
+the forward gesture rules.
 @ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
 observation.
 
@@ -294,8 +329,8 @@ the replay and the driver leave it off. The host does not define
 `startViewTransition`.
 
 The stepped gesture evidence uses the pinned experimental build with
-no eager-transition probe and no view-transition host hook. Only the
-suspended-task witness probes the scheduler after its modeled drain:
+no eager-transition probe and no view-transition host hook. The
+scheduler-flush witnesses probe the scheduler after a modeled drain:
 
 | Fixture | Gesture render walk of final drain | Callback nodes after final drain |
 |---|---|---|
@@ -307,9 +342,19 @@ suspended-task witness probes the scheduler after its modeled drain:
 | Claimed default, gesture r1 and default r2 in one event | 2, after r2 default commits on walk 1 | Neither. Walk 3 clears r1 |
 | After gesture drain, default or continuous on r1, with or without discrete on r2 | None | Only r1. Lane masks 96 or 72 |
 | Gesture and default or continuous on r1 in one event | 2, after the ordinary commit on walk 1 | Neither. The gesture observes the ordinary value |
-| Gesture, discrete and transition on r1 in one event | 2, after the discrete commit on walk 1 | Neither. Lane mask 320 remains. A scheduler flush and microtask drain leave it unchanged |
+| Gesture, discrete and transition on r1 in any of the six orders in one event | 2, after the discrete commit on walk 1 | Neither. Lane mask 320 remains. A scheduler flush and microtask drain leave it unchanged |
+| Gesture, default or continuous, and transition on r1 in any of the six orders in one event | 2, after the ordinary commit on walk 1 | Neither after the first drain, at mask 320. The detached callback later renders the transition and gesture, leaving mask 64 |
+| Gesture on r1, drain, then flush the scheduler | None in the initial drain | Only r1 at the first drain, mask 64. Running its task renders the gesture and leaves mask 64 with neither callback. A later r1 discrete update renders the gesture again |
 | Gesture on r1 and discrete on r2, drain, then discrete on r1 | 1, after the discrete commit on r1 | Neither. The host gesture callback ran in both drains |
 | Discrete on r1, drain, then gesture on r1 | None | Only r1 at the second drain. The mock pending bit is 0 at the first drain and 1 at the second |
+
+The detached-callback flush logs both the ordinary view of r1 and the
+gesture view. They have the transition's value if its update came after
+the ordinary update and the ordinary value otherwise. HostSchedule checks
+the observed render and gesture events, the full projected lane categories,
+the root task bits, and the mock pending bit. Negative controls each
+remove one guard and show that it would otherwise accept the corresponding
+bad observation, including an empty flush with a runnable root task.
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

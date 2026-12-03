@@ -5,10 +5,26 @@ export const hardcodedContractDepth = {
 
 export default [
   {
+    name: 'cancel the runnable residue of the claimed ordinary flush',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);',
+    replace: 'detached1 = false;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'skip gesture rendering from its tracked scheduler task',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const tracked = node1 !== 0 && gesture1 && !ordinaryPending1 && !hasSync(lane1) && !gestureRendered1;',
+    replace: 'const tracked = false;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
     name: 'admit an external gesture update on the stable channel',
     file: 'RootScheduleContract.tla',
     config: 'RootScheduleContract.alt.cfg',
-    find: '(ExperimentalCutoff \\/ lane # "gesture")',
+    find: '(GestureTransitions \\/ lane # "gesture")',
     replace: 'TRUE',
     property: 'GestureDomainMatchesChannel',
   },
@@ -16,7 +32,7 @@ export default [
     name: 'admit a callback gesture update on the stable channel',
     file: 'RootScheduleContract.tla',
     config: 'RootScheduleContract.alt.cfg',
-    find: '(ExperimentalCutoff \\/ outcome # "gesture")',
+    find: '(GestureTransitions \\/ outcome # "gesture")',
     replace: 'TRUE',
     property: 'GestureDomainMatchesChannel',
   },
@@ -56,7 +72,7 @@ export default [
     name: 'apply the experimental cutoff on the stable channel',
     file: 'RootScheduleContract.tla',
     config: 'RootScheduleContract.alt.cfg',
-    find: 'ClaimedCutoff == ExperimentalCutoff /\\ eventClaimed',
+    find: 'ClaimedCutoff == FlushOrdinaryOnClaim /\\ eventClaimed',
     replace: 'ClaimedCutoff == eventClaimed',
     property: 'ClaimedWalkRespectsCutoff',
   },
@@ -144,8 +160,8 @@ export default [
   {
     name: 'drop microtask from the trace alphabet',
     file: 'TraceRootSchedule.tla',
-    find: '{"update", "microtask", "begin", "finish", "reset", "expect"}',
-    replace: '{"update", "begin", "finish", "reset", "expect"}',
+    find: '{"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback"}',
+    replace: '{"update", "begin", "finish", "reset", "expect", "gesture-callback"}',
     property: 'WellTyped',
   },
   {

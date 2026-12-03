@@ -6,7 +6,7 @@ import { test } from 'vitest';
 import { run } from '../../../kit/run.mjs';
 import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
 import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
-import { checkScheduleTrace } from './host-trace.mjs';
+import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-trace.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 
 const modes = ['development', 'production'];
@@ -21,6 +21,7 @@ const gestures = {
   'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
   'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
   'gesture-suspends-transition-task': { walk: 2, task1: false, task2: false, lanes1: 320 },
+  'gesture-renders-in-scheduler-task': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
   'gesture-rerenders-after-same-root-update': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
   'gesture-after-sync-drain': { walk: 0, task1: true, task2: false, lanes1: 64 },
   'gesture-transition-claim': { walk: 0, task1: true, task2: true },
@@ -35,7 +36,7 @@ const gestures = {
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
     for (const fixture of fixtures.filter((entry) => entry.gesture)) {
-      const expected = gestures[fixture.id];
+      const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
       assert.equal(final.walks.findIndex((walk) => walk.gesture) + 1, expected.walk, fixture.id);
@@ -73,6 +74,23 @@ for (const mode of modes) for (const hostMode of hosts) {
         const ranTask = trace.map((event) => event === probe ? { ...event, log: 'r1:mounted:transition' } : event);
         assert.deepEqual(await checkScheduleTrace(fixture, ranTask), { accepted: false });
       }
+      if (fixture.gestureTaskOrder) {
+        const priority = fixture.steps.find(({ lane }) => ['default', 'blocking', 'sync'].includes(lane)).lane;
+        const probe = trace.at(-1);
+        const finalValue = fixture.steps.filter(({ lane }) => lane && lane !== 'gesture').at(-1).lane;
+        const text = finalValue === 'concurrent' ? 'transition' : finalValue;
+        const detached = priority !== 'sync';
+        assert.deepEqual([probe.op, probe.log, probe.gesture, probe.pending, probe.task1, probe.lanes1],
+          ['flush', detached ? `r1:mounted:${text}|r1:gesture:${text}` : '',
+            Number(detached), 0, false, detached ? 64 : 320], fixture.id);
+      }
+      if (fixture.id === 'gesture-renders-in-scheduler-task') {
+        const [drain, flush] = trace;
+        assert.deepEqual([drain.log, drain.gesture, drain.pending, drain.task1, drain.walks.at(-1).r1.lanes],
+          ['', 0, 1, true, 64]);
+        assert.deepEqual([flush.op, flush.log, flush.gesture, flush.pending, flush.task1, flush.lanes1],
+          ['flush', 'r1:gesture:mounted', 1, 0, false, 64]);
+      }
       if (fixture.id === 'gesture-rerenders-after-same-root-update') {
         assert.deepEqual(trace.map((view) => view.gesture), [1, 1], fixture.id);
       }
@@ -85,6 +103,41 @@ for (const mode of modes) for (const hostMode of hosts) {
     }
   });
 }
+
+test('each flush observation guard rejects a projected negative control', async () => {
+  const model = readFileSync(new URL('HostSchedule.tla', import.meta.url), 'utf8');
+  const fixture = fixtures.find(({ id }) => id === 'gesture-suspends-transition-task');
+  const trace = await observeGesture('development', 'mutation', fixture);
+  const flush = trace.at(-1);
+  const withFlush = (change) => scheduleScript(fixture, [...trace.slice(0, -1), { ...flush, ...change }]);
+  const blocking = fixtures.find(({ id }) => id === 'gesture-same-root-default');
+  const blockedTrace = await observeGesture('development', 'mutation', blocking);
+  // A task is alive but cannot use the gesture callback arm because ordinary
+  // work is ahead of the gesture. Falsely report an empty scheduler flush.
+  const withScheduledRoot = scheduleScript(
+    { ...blocking, steps: [...blocking.steps, { op: 'flush' }] },
+    [...blockedTrace, { ...flush, lanes1: 96 }],
+  );
+  const flushGuards = String.raw`/\ ok /\ ~step.pending /\ ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step)`;
+  const tests = [
+    ['lane mask', withFlush({ lanes1: 64 }), flushGuards, flushGuards.replace(String.raw` /\ LaneMaskMatches(step)`, '')],
+    ['scheduled root', withScheduledRoot, 'ELSE /\\ ~Pending /\\ ~step.saw', 'ELSE /\\ ~step.saw'],
+    ['pending bit', withFlush({ pending: 1 }), flushGuards, flushGuards.replace(String.raw` /\ ~step.pending`, '')],
+    ['r1 task bit', withFlush({ task1: true }), flushGuards, flushGuards.replace(String.raw` /\ ~step.task1`, '')],
+    ['r2 task bit', withFlush({ task2: true }), flushGuards, flushGuards.replace(String.raw` /\ ~step.task2`, '')],
+    ['r1 sync bit', withFlush({ lanes1: 322 }), `C!HasSync(schedule'["r1"]) = step.sync1`, 'TRUE'],
+    ['r2 sync bit', withFlush({ lanes2: 2 }), `C!HasSync(schedule'["r2"]) = step.sync2`, 'TRUE'],
+    ['r1 gesture bit', withFlush({ lanes1: 256 }), `schedule'["r1"].gesture = step.gesture1`, 'TRUE'],
+    ['r2 gesture bit', withFlush({ lanes2: 64 }), `schedule'["r2"].gesture = step.gesture2`, 'TRUE'],
+  ];
+  assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true });
+  for (const [label, script, find, replace] of tests) {
+    assert.equal(script.invalid, false, label);
+    assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: false }, label);
+    assert.equal(model.split(find).length, 2, label);
+    assert.deepEqual(await checkScheduleScript(script, 'main', model.replace(find, replace)), { accepted: true }, label);
+  }
+});
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`claimed ordinary work differs from release (${mode}, ${hostMode})`, async () => {

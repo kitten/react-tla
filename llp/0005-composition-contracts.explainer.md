@@ -49,7 +49,8 @@ entangled set may be added to the selection. This module does not choose
 that set. Numeric lane masks are not part of the update queue. The checked
 next-state relation can add any configured class not already pending, even
 when more than two deferred classes are configured. A root class remains
-selectable when every configured class is pending.
+selectable when every configured class is pending, both through `Select`
+and through the imported `Next` relation.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred

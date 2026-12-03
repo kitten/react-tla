@@ -32,7 +32,9 @@ let flushed1 = false;
 let flushed2 = false;
 // A rendered active gesture is awaiting commit and owns no root task.
 let gestureRendered1 = false;
+let detached1 = false;
 let gestureRendered2 = false;
+let detached2 = false;
 let callback: Root | "none" = "none";
 let seen = 0;
 let continued = false;
@@ -94,6 +96,7 @@ export const runMicrotask = () => {
   if (scheduled1) {
     const ordinary1 = ordinaryAfter(lane1);
     const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
+    detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);
     flushed1 = flush1;
     ordinaryPending1 = keepOrdinary1;
     const remains1 = !render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1);
@@ -109,6 +112,7 @@ export const runMicrotask = () => {
   if (scheduled2) {
     const ordinary2 = ordinaryAfter(lane2);
     const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
+    detached2 = detached2 || (eventClaimed && !hasSync(lane2) && ordinaryPending2 && lane2 === "concurrent" && render2);
     flushed2 = flush2;
     ordinaryPending2 = keepOrdinary2;
     const remains2 = !render2 && (ordinary2 !== "none" || ordinaryPending2 || gesture2);
@@ -122,6 +126,36 @@ export const runMicrotask = () => {
   eventClaimed = false;
   microtasks = 0;
   continued = false;
+  steps = steps + 1;
+};
+
+export const runGestureCallback = (root: Root) => {
+  if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
+  if (root === "r1") {
+    const tracked = node1 !== 0 && gesture1 && !ordinaryPending1 && !hasSync(lane1) && !gestureRendered1;
+    const detached = detached1 && gestureRendered1 && gesture1 && lane1 === "concurrent";
+    if (!tracked && !detached) return;
+    if (detached) lane1 = "none";
+    node1 = 0;
+    count1 = 0;
+    scheduled1 = false;
+    flushed1 = detached;
+    gestureRendered1 = true;
+    detached1 = false;
+  } else {
+    const tracked = node2 !== 0 && gesture2 && !ordinaryPending2 && !hasSync(lane2) && !gestureRendered2;
+    const detached = detached2 && gestureRendered2 && gesture2 && lane2 === "concurrent";
+    if (!tracked && !detached) return;
+    if (detached) lane2 = "none";
+    node2 = 0;
+    count2 = 0;
+    scheduled2 = false;
+    flushed2 = detached;
+    gestureRendered2 = true;
+    detached2 = false;
+  }
+  continued = false;
+  gestureWalk = 0;
   steps = steps + 1;
 };
 
@@ -152,6 +186,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending1 = false;
       lane1 = "concurrent";
       gesture1 = false;
+      detached1 = false;
       gestureRendered1 = false;
       scheduled1 = true;
       flushed1 = false;
@@ -161,6 +196,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending2 = false;
       lane2 = "concurrent";
       gesture2 = false;
+      detached2 = false;
       gestureRendered2 = false;
       scheduled2 = true;
       flushed2 = false;
@@ -175,6 +211,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending1 = false;
       lane1 = outcome === "sync" ? "sync" : "none";
       gesture1 = outcome === "gesture";
+      detached1 = false;
       gestureRendered1 = false;
       node1 = 0;
       count1 = 0;
@@ -184,6 +221,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending2 = false;
       lane2 = outcome === "sync" ? "sync" : "none";
       gesture2 = outcome === "gesture";
+      detached2 = false;
       gestureRendered2 = false;
       node2 = 0;
       count2 = 0;
@@ -196,6 +234,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     ordinaryPending1 = false;
     lane1 = "none";
     gesture1 = false;
+    detached1 = false;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
@@ -203,6 +242,7 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     ordinaryPending2 = false;
     lane2 = "none";
     gesture2 = false;
+    detached2 = false;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
@@ -223,6 +263,7 @@ export const yieldCallback = (root: Root, retainsTask: boolean) => {
     ordinaryPending1 = false;
     lane1 = "none";
     gesture1 = false;
+    detached1 = false;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
@@ -230,6 +271,7 @@ export const yieldCallback = (root: Root, retainsTask: boolean) => {
     ordinaryPending2 = false;
     lane2 = "none";
     gesture2 = false;
+    detached2 = false;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;

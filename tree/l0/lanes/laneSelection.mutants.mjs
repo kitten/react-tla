@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'cap the Next Select branch at the primary three pending classes',
+    file: 'LaneSelection.tla',
+    config: 'LaneSelection.alt.cfg',
+    find: '       Select(rootChoice, entangled)\n',
+    replace: '       Cardinality(pending) <= 3 /\\ Select(rootChoice, entangled)\n',
+    property: 'PendingRootCanBeSelected',
+  },
+  {
     name: 'cap Select at the primary three pending classes',
     file: 'LaneSelection.tla',
     config: 'LaneSelection.alt.cfg',

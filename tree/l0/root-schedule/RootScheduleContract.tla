@@ -7,7 +7,9 @@
 \* FALSE grades React 19.3.1 (no claimed cutoff). Both values use the same
 \* schedule rules and are checked. Q50 excludes gesture updates and gesture
 \* callback outcomes under FALSE. React 19.3.1 has no gesture entry and no
-\* graded build supports gestures without the cutoff. See LLP 0013 B7.
+\* graded build supports gestures without the cutoff. Under Q51, the
+\* GestureTransitions and FlushOrdinaryOnClaim operators express the two
+\* capabilities separately, both derived from this one constant. See LLP 0013 B7.
 EXTENDS Integers, FiniteSets, TLC
 
 CONSTANTS Roots, MaxSteps, ExperimentalCutoff
@@ -19,6 +21,9 @@ ASSUME IsFiniteSet(Roots) /\ Roots # {} /\ MaxSteps \in Nat /\ ExperimentalCutof
 \* This contract has no queue, clock, or expiration.
 SingleLanes == {"sync", "gesture", "concurrent", "ordinary"}
 Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
+
+GestureTransitions == ExperimentalCutoff
+FlushOrdinaryOnClaim == ExperimentalCutoff
 
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
           continuedRoot, eventClaimed, gestureWalk, steps
@@ -42,7 +47,7 @@ NextLane(current, lane) ==
 \* remains pending until the gesture completes (outside this host window).
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
-   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE]
+   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE, detached |-> FALSE]
 
 Init ==
   /\ microtasks = 0
@@ -59,7 +64,7 @@ Init ==
 Update(root, lane, claimsTransition) ==
   /\ callback = "none"
   /\ lane \in SingleLanes
-  /\ (ExperimentalCutoff \/ lane # "gesture")
+  /\ (GestureTransitions \/ lane # "gesture")
   /\ eventClaimed' = (eventClaimed \/ claimsTransition)
   /\ microtasks' = Ensure(microtasks)
   /\ continued' = FALSE
@@ -72,7 +77,7 @@ Update(root, lane, claimsTransition) ==
   /\ UNCHANGED <<order, mint, callback, seen, continuedRoot, gestureWalk>>
 
 HasSync(r) == r.lane \in {"sync", "both"}
-ClaimedCutoff == ExperimentalCutoff /\ eventClaimed
+ClaimedCutoff == FlushOrdinaryOnClaim /\ eventClaimed
 Flushes(r) == HasSync(r) \/ (ClaimedCutoff /\ r.ordinary)
 
 \* Highest-priority selection combines sync, continuous and default lanes.
@@ -87,6 +92,13 @@ Allocates(root) ==
   IN r.scheduled /\ (r.gesture \/ r.ordinary \/ r.lane \in {"both", "concurrent"}) /\
      (r.count = 0 \/ r.lane = "sync")
 
+\* A claimed ordinary flush schedules a task before committing that work.
+\* The commit forgets that task without canceling it. Track its runnable
+\* residue in the window where a follow-up gesture suspends over a transition.
+DetachesForGesture(r, gesturePhase) ==
+  ClaimedCutoff /\ ~HasSync(r) /\ r.ordinary /\ r.lane = "concurrent" /\
+  RendersGesture(r, gesturePhase)
+
 Settle(root, id, gesturePhase) ==
   LET r == schedule[root]
       lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
@@ -97,6 +109,7 @@ Settle(root, id, gesturePhase) ==
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
+           detached |-> (r.detached \/ DetachesForGesture(r, gesturePhase)),
            node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
            count |-> IF keep THEN 1 ELSE 0]
 
@@ -120,6 +133,29 @@ RunMicrotask ==
   /\ continued' = FALSE
   /\ UNCHANGED <<order, callback, seen, continuedRoot>>
 
+TrackedGestureTask(root) ==
+  LET r == schedule[root]
+  IN r.node # 0 /\ r.gesture /\ ~r.ordinary /\ ~HasSync(r) /\ ~r.rendered
+
+DetachedGestureTask(root) ==
+  LET r == schedule[root]
+  IN r.detached /\ r.rendered /\ r.gesture /\ r.lane = "concurrent"
+
+\* One bounded scheduler flush on a gesture root. The detached callback
+\* renders the unblocked transition and the resulting walk renders the
+\* gesture again. A tracked gesture callback renders only the gesture.
+RunGestureCallback(root) ==
+  /\ GestureTransitions
+  /\ microtasks = 0 /\ callback = "none"
+  /\ TrackedGestureTask(root) \/ DetachedGestureTask(root)
+  /\ schedule' =
+       [schedule EXCEPT ![root].lane = IF DetachedGestureTask(root) THEN "none" ELSE @,
+                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,
+                        ![root].flushed = DetachedGestureTask(root), ![root].rendered = TRUE,
+                        ![root].detached = FALSE]
+  /\ continued' = FALSE /\ gestureWalk' = 0
+  /\ UNCHANGED <<microtasks, mint, order, callback, seen, continuedRoot, eventClaimed>>
+
 BeginCallback(root) ==
   /\ microtasks = 0
   /\ callback = "none"
@@ -131,7 +167,7 @@ BeginCallback(root) ==
 
 FinishCallback(root, outcome) ==
   /\ callback = root
-  /\ (ExperimentalCutoff \/ outcome # "gesture")
+  /\ (GestureTransitions \/ outcome # "gesture")
   /\ outcome = "same" => schedule[root].node = seen
   /\ callback' = "none"
   /\ UNCHANGED <<order, seen, gestureWalk>>
@@ -145,18 +181,18 @@ FinishCallback(root, outcome) ==
                  /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
                         ![root].node = mint, ![root].count = 1,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE,
-                        ![root].gesture = FALSE, ![root].rendered = FALSE]
+                        ![root].gesture = FALSE, ![root].rendered = FALSE, ![root].detached = FALSE]
             [] outcome \in {"sync", "gesture"} ->
                  /\ microtasks' = Ensure(microtasks) /\ UNCHANGED mint
                  /\ eventClaimed' = (outcome = "gesture")
                  /\ schedule' = [schedule EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
                         ![root].ordinary = FALSE, ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
                         ![root].node = 0, ![root].count = 0,
-                        ![root].scheduled = TRUE, ![root].flushed = FALSE]
+                        ![root].scheduled = TRUE, ![root].flushed = FALSE, ![root].detached = FALSE]
             [] OTHER ->
                  /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks, eventClaimed>>
                  /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
+                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE, ![root].detached = FALSE]
 
 YieldCallback(root, retainsTask) ==
   /\ microtasks = 0
@@ -167,12 +203,13 @@ YieldCallback(root, retainsTask) ==
   /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED schedule
      ELSE /\ UNCHANGED continuedRoot
           /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
+                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE, ![root].detached = FALSE]
   /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk>>
 
 ContractNext ==
   \/ \E root \in Roots, lane \in SingleLanes, claimsTransition \in BOOLEAN : Update(root, lane, claimsTransition)
   \/ RunMicrotask
+  \/ \E root \in Roots : RunGestureCallback(root)
   \/ \E root \in Roots : BeginCallback(root)
   \/ \E root \in Roots, retainsTask \in BOOLEAN : YieldCallback(root, retainsTask)
   \/ \E root \in Roots, outcome \in Outcomes : FinishCallback(root, outcome)

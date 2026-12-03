@@ -55,6 +55,18 @@ export function makeLeafMutants() {
       '$1false',
       '.react/mutants/schedule-ignore-gesture-restart/',
     ),
+    'schedule-cancel-detached-task': plant(
+      reconciler, 'react-reconciler',
+      /(function commitRoot\([\s\S]*?: \(\()root\.callbackNode = null(?=\), \(root\.callbackPriority = 0\)\);)/g,
+      (_, prefix) => prefix + 'null !== root.callbackNode && cancelCallback$1(root.callbackNode)), (root.callbackNode = null',
+      '.react/mutants/schedule-cancel-detached-task/',
+    ),
+    'schedule-drop-gesture-callback': plant(
+      reconciler, 'react-reconciler',
+      /(function performWorkOnRootViaSchedulerTask\(root, didTimeout\) \{[\s\S]*?)if \(0 === workInProgressRootRenderLanes\$jscomp\$0\) return null;/g,
+      (_, prefix) => prefix + 'if (0 === workInProgressRootRenderLanes$jscomp$0 || 64 === workInProgressRootRenderLanes$jscomp$0) return null;',
+      '.react/mutants/schedule-drop-gesture-callback/',
+    ),
     'root-schedule': plant(
       reconciler, 'react-reconciler',
       '0 === (suspendedLanes & 3) ||',

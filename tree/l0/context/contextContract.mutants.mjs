@@ -1,5 +1,21 @@
 export default [
   {
+    name: 'forbid a provider with a parent beyond the primary fiber bound',
+    file: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: 'Place(roles, contexts, parents) ==\n  /\\ ~placed',
+    replace: 'Place(roles, contexts, parents) ==\n  /\\ ~placed\n  /\\ \\A id \\in Ids : id <= 3 \\/ roles[id] # "provider" \\/ ParentOf(parents, id) = NoParent',
+    property: 'PlacementCoversConfiguredParents',
+  },
+  {
+    name: 'limit fibers beyond the primary bound to two ancestors',
+    file: 'ContextContract.tla',
+    config: 'ContextContract.alt.cfg',
+    find: 'Place(roles, contexts, parents) ==\n  /\\ ~placed',
+    replace: 'Place(roles, contexts, parents) ==\n  /\\ ~placed\n  /\\ \\A id \\in Ids : id <= 3 \\/ Cardinality(Ancestors(parents, id)) <= 2',
+    property: 'PlacementCoversConfiguredParents',
+  },
+  {
     name: 'force fibers beyond the primary bound to have no parent',
     file: 'ContextContract.tla',
     config: 'ContextContract.alt.cfg',

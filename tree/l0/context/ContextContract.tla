@@ -101,10 +101,11 @@ PlacementCoversConfiguredIds ==
 \* @ref LLP 0018#b6 @source DERIVED
 PlacementCoversConfiguredParents ==
   placed \/ (\A id \in 1..MaxFibers :
-    \A parent \in NoParent..(id - 1) :
-      LET expected == IF parent = NoParent THEN {} ELSE {parent}
-      IN ENABLED (Next /\ placed' /\
-           IF id \in DOMAIN above' THEN above'[id] = expected ELSE FALSE))
+    \A role \in Roles, ancestors \in SUBSET (1..(id - 1)) :
+      ENABLED (Next /\ placed' /\
+        IF id \in DOMAIN kind' \cap DOMAIN above'
+        THEN kind'[id] = role /\ above'[id] = ancestors
+        ELSE FALSE))
 
 \* @ref LLP 0018#b6 @source DERIVED
 ConfiguredProvidersCanPublish ==

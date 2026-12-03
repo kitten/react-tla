@@ -4,7 +4,26 @@ import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 
-export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
+const gestureTaskOrders = [
+  ['gesture', 'urgent', 'concurrent'], ['gesture', 'concurrent', 'urgent'],
+  ['urgent', 'gesture', 'concurrent'], ['urgent', 'concurrent', 'gesture'],
+  ['concurrent', 'gesture', 'urgent'], ['concurrent', 'urgent', 'gesture'],
+];
+
+export const fixtures = [
+  ...JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url))),
+  ...['default', 'blocking', 'sync'].flatMap((priority) => gestureTaskOrders.flatMap((order, index) => {
+    // The first sync order is already the discrete no-residue control.
+    if (priority === 'sync' && index === 0) return [];
+    const id = priority === 'default' && index === 0 ? 'gesture-ordinary-keeps-detached-transition-task'
+      : `gesture-${priority}-transition-flush-order-${index + 1}`;
+    return [{
+      id, gesture: true, gestureTaskOrder: true,
+      steps: [...order.map((lane) => ({ op: 'update', root: 'r1', lane: lane === 'urgent' ? priority : lane })),
+        { op: 'microtask' }, { op: 'flush' }],
+    }];
+  })),
+];
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
 );

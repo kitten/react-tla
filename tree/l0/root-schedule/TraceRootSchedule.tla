@@ -90,16 +90,30 @@ Steps == <<
   S("expect", "r1", "none", "same", "gesture-followup"),
   S("update", "r1", "sync", "same", "gesture-rerender"),
   S("microtask", "r1", "none", "same", "gesture-rerender"),
-  S("expect", "r1", "none", "same", "gesture-rerender")
+  S("expect", "r1", "none", "same", "gesture-rerender"),
+  S("reset", "r1", "none", "same", "detached-callback"),
+  S("update", "r1", "gesture", "same", "detached-callback"),
+  S("update", "r1", "ordinary", "same", "detached-callback"),
+  S("update", "r1", "concurrent", "same", "detached-callback"),
+  S("microtask", "r1", "none", "same", "detached-callback"),
+  S("expect", "r1", "none", "same", "detached-before"),
+  S("gesture-callback", "r1", "none", "same", "detached-callback"),
+  S("expect", "r1", "none", "same", "detached-after"),
+  S("reset", "r1", "none", "same", "tracked-callback"),
+  S("update", "r1", "gesture", "same", "tracked-callback"),
+  S("microtask", "r1", "none", "same", "tracked-callback"),
+  S("expect", "r1", "none", "same", "gesture-task"),
+  S("gesture-callback", "r1", "none", "same", "tracked-callback"),
+  S("expect", "r1", "none", "same", "tracked-after")
 >>
 
 StepCount == Len(Steps)
-Ops == {"update", "microtask", "begin", "finish", "reset", "expect"}
+Ops == {"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback"}
 
 TraceInit == Init /\ cursor = 0 /\ ok = TRUE
 
 Expect(kind) ==
-  /\ ok' =
+  /\ ok' = (ok /\ (
        CASE kind = "sync" ->
               microtasks = 0 /\ ~scheduled1 /\ flushed1 /\ count1 = 0 /\ node1 = 0 /\ ~flushed2
          [] kind = "concurrent" ->
@@ -139,13 +153,20 @@ Expect(kind) ==
               lane1 = "concurrent" /\ ~scheduled1 /\ node1 = 0 /\ count1 = 0
          [] kind = "gesture-rerender" ->
               flushed1 /\ gestureWalk = 1 /\ gestureRendered1 /\ gesture1 /\ ~scheduled1 /\ node1 = 0
-         [] OTHER -> FALSE
+         [] kind = "detached-before" ->
+              gesture1 /\ gestureRendered1 /\ detached1 /\ lane1 = "concurrent" /\ node1 = 0
+         [] kind = "detached-after" ->
+              gesture1 /\ gestureRendered1 /\ ~detached1 /\ lane1 = "none" /\ node1 = 0 /\ flushed1
+         [] kind = "tracked-after" ->
+              gesture1 /\ gestureRendered1 /\ ~detached1 /\ lane1 = "none" /\ node1 = 0 /\ ~flushed1
+         [] OTHER -> FALSE))
   /\ UNCHANGED vars
 
 Reset ==
   /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
   /\ eventClaimed' = FALSE /\ gestureWalk' = 0 /\ gesture1' = FALSE /\ gesture2' = FALSE
   /\ ordinaryPending1' = FALSE /\ ordinaryPending2' = FALSE
+  /\ detached1' = FALSE /\ detached2' = FALSE
   /\ lane1' = "none" /\ lane2' = "none"
   /\ node1' = 0 /\ node2' = 0
   /\ count1' = 0 /\ count2' = 0
@@ -159,6 +180,10 @@ Reset ==
 Apply(step) ==
   CASE step.op = "update" -> update(step.root, step.lane, step.lane \in {"gesture", "concurrent"}) /\ ok' = ok
     [] step.op = "microtask" -> runMicrotask /\ ok' = ok
+    [] step.op = "gesture-callback" ->
+         IF ENABLED runGestureCallback(step.root)
+         THEN runGestureCallback(step.root) /\ ok' = ok
+         ELSE UNCHANGED vars /\ ok' = FALSE
     [] step.op = "begin" -> beginCallback(step.root) /\ ok' = ok
     [] step.op = "finish" -> finishCallback(step.root, step.outcome) /\ ok' = ok
     [] step.op = "reset" -> Reset

@@ -17,6 +17,7 @@ const blank = {
   claimsTransition: false, inspectGesture: false, gestureWalk: 0,
   inspectTasks: false, task1: false, task2: false, ordinary1: false, ordinary2: false,
   transition1: false, transition2: false, sync1: false, sync2: false, gesture1: false, gesture2: false,
+  gestureStarted: false, sawGesture: false,
 };
 
 function record(step) {
@@ -70,6 +71,7 @@ export function scheduleScript(fixture, trace) {
   let view = 0;
   const steps = [];
   const texts = new Map();
+  const latest = new Map();
   const invalid = { steps: [], invalid: true };
   const committed = new Map();
   let eagerBailout = false;
@@ -87,6 +89,9 @@ export function scheduleScript(fixture, trace) {
       eagerBailout = false;
       if (lane === 'sync') texts.set(root, fixture.gesture ? 'discrete' : root);
       if (lane === 'ordinary') texts.set(root, step.lane);
+      if (fixture.gesture && lane !== 'gesture') {
+        latest.set(root, lane === 'concurrent' ? 'transition' : texts.get(root));
+      }
       steps.push({ op: 'update', root, lane, claimsTransition });
       continue;
     }
@@ -142,10 +147,18 @@ export function scheduleScript(fixture, trace) {
       if (![lanes1, lanes2].every(Number.isInteger) ||
           typeof task1 !== 'boolean' || typeof task2 !== 'boolean' ||
           ![0, 1].includes(seen.gesture)) return invalid;
+      // The deferred update rebases any later ordinary update in this
+      // fixture's state queue. Check the resulting text, not merely its lane.
+      const renders = microtaskRenders(seen.log, true, latest, committed);
+      if (!renders || renders.gestureCount > 1) return invalid;
       steps.push({
-        op: 'flush', pending: seen.pending === 1, saw: seen.log !== '' || seen.gesture !== 0, task1, task2,
+        op: 'flush', root, pending: seen.pending === 1, saw: seen.log !== '', task1, task2,
+        gestureStarted: seen.gesture === 1, sawGesture: renders.gestureCount === 1,
+        rendered1: renders.rendered1, rendered2: renders.rendered2,
         ...laneMask(lanes1, lanes2),
       });
+      if (renders.rendered1) committed.set('r1', latest.get('r1'));
+      if (renders.rendered2) committed.set('r2', latest.get('r2'));
     } else if (generated && step.op === 'yield') {
       if (!['', 'r1:parent', 'r1:r1'].includes(seen.log)) return invalid;
       steps.push({ op: 'yield', pending: seen.pending === 1, saw: seen.log !== '', resumed: seen.log === 'r1:r1' });
@@ -168,9 +181,12 @@ export function scheduleScript(fixture, trace) {
   return { steps, invalid: false };
 }
 
-export async function checkScheduleTrace(fixture, trace, source = 'main') {
+export function checkScheduleTrace(fixture, trace, source = 'main') {
+  return checkScheduleScript(scheduleScript(fixture, trace), source);
+}
+
+export async function checkScheduleScript(script, source, model = hostSchedule) {
   if (!['main', 'release'].includes(source)) throw new Error(`Unknown schedule source: ${source}`);
-  const script = scheduleScript(fixture, trace);
   if (script.invalid || !script.steps.length) return { accepted: false, invalid: true };
   const observation = [
     '---- MODULE ScheduleObservation ----',
@@ -180,7 +196,7 @@ export async function checkScheduleTrace(fixture, trace, source = 'main') {
     '',
   ].join('\n');
   const result = await check({
-    source: hostSchedule,
+    source: model,
     config: hostConfig,
     workers: 1,
     loadModule: (name) => ({ RootScheduleContract: scheduleContract, ScheduleObservation: observation })[name],
