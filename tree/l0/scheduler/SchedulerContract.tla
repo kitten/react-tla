@@ -10,7 +10,6 @@ ASSUME /\ MaxDelay \in Nat
 \* The standalone model has no distinguished id, and queue order depends
 \* on scheduling order rather than id. Clients that name ids do not use this.
 IdSymmetry == Permutations(Ids)
-Delays == 0..MaxDelay
 Priorities == {"immediate", "user-blocking", "normal", "low", "idle"}
 
 Timeout(priority) ==
@@ -46,7 +45,7 @@ Init ==
 
 Schedule(id, priority, delay) ==
   /\ task[id].place = "free"
-  /\ delay \in Delays
+  /\ delay \in Nat
   /\ LET startTime == now + delay
          taken == {other \in Ids : task[other].callback /\ task[other].place # "free"}
          Rank(other) == 1 + Cardinality({older \in taken : task[older].order < task[other].order})
@@ -118,8 +117,9 @@ Finish ==
   /\ checking' = FALSE
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
+\* MaxDelay bounds this enumeration, not calls to Schedule.
 OtherSteps ==
-  \/ \E id \in Ids, priority \in Priorities, delay \in Delays : Schedule(id, priority, delay)
+  \/ \E id \in Ids, priority \in Priorities, delay \in 0..MaxDelay : Schedule(id, priority, delay)
   \/ \E id \in Ids : Cancel(id)
   \/ \E flag \in BOOLEAN : SetHostYield(flag)
   \/ Start

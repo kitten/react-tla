@@ -58,12 +58,19 @@ TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
 ### B5: Keep the input list through the commit
 
 The phases of one commit keep the ordered list they were given. The
-contract accepts up to `MaxTreeSize` distinct node IDs from `NodeIds`.
+contract accepts ordered lists of distinct node IDs from `NodeIds`.
+Under Q48, `MaxTreeSize` bounds only the lengths enumerated in the checked
+relation. A separate caller check uses four IDs with a size bound of
+three. It checks that a direct call accepts all four distinct IDs,
+rejects foreign or repeated IDs, and leaves the checked enumeration
+within the size bound.
 The concrete fixture machine stores a count and three slots, padding
 unused slots with `none`. Refinement drops the padding and maps the
 fixture labels to model values in order.
 
 TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
+TLA tree/l0/commit-phase/CommitPhaseContractCaller.tla#CallerTreeAccepted
+TLA tree/l0/commit-phase/CommitPhaseContractCaller.tla#EnumeratedTreeWithinBound
 
 <a id="b6"></a>
 ### B6: Publish the phase machine

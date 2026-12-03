@@ -14,7 +14,6 @@ VARIABLES phase, commits, layouts, owed, passive, tree, finished
 vars == <<phase, commits, layouts, owed, passive, tree, finished>>
 
 TreeOk(nodes) ==
-  /\ Len(nodes) <= MaxTreeSize
   /\ \A i \in DOMAIN nodes : nodes[i] \in NodeIds
   /\ \A i, j \in DOMAIN nodes : i # j => nodes[i] # nodes[j]
 
@@ -59,6 +58,7 @@ Flush ==
   /\ owed' = 0
   /\ UNCHANGED <<phase, commits, layouts, passive, tree, finished>>
 
+\* MaxTreeSize bounds this enumeration, not calls to Begin.
 BeginAny ==
   \E size \in 0..MaxTreeSize :
     \E nodes \in [1..size -> NodeIds], hasPassive \in BOOLEAN :

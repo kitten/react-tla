@@ -35,6 +35,7 @@ const configs = [
   ['CommitPhase.tla', 'CommitPhase.cfg'],
   ['CommitPhaseContractChecked.tla', 'CommitPhaseContractChecked.cfg'],
   ['CommitPhaseContractChecked.tla', 'CommitPhaseContractChecked.alt.cfg'],
+  ['CommitPhaseContractCaller.tla', 'CommitPhaseContractCaller.cfg'],
   ['CommitPhaseRefinement.tla', 'CommitPhaseRefinement.cfg'],
   ['TraceCommitPhase.tla', 'TraceCommitPhase.cfg'],
 ];

@@ -24,10 +24,10 @@ ScheduledDelayWithinBound ==
          task'[id].start - now \in 0..MaxDelay]_vars
 
 (* @ref LLP 0012#b2 @source DERIVED *)
-OutOfDomainDelayDisabled ==
+CallerDelayDomain ==
   \A id \in Ids :
     /\ ~ENABLED Schedule(id, "normal", -1)
-    /\ ~ENABLED Schedule(id, "normal", MaxDelay + 1)
+    /\ (task[id].place = "free" => ENABLED Schedule(id, "normal", MaxDelay + 1))
 
 (* @ref LLP 0012#b2 @source DERIVED *)
 DelayedTasksWait ==

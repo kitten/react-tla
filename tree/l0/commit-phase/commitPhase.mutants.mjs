@@ -1,5 +1,37 @@
 export default [
   {
+    name: 'reject a caller tree above the enumeration cap',
+    file: 'CommitPhaseContract.tla',
+    find: 'TreeOk(nodes) ==\n',
+    replace: 'TreeOk(nodes) ==\n  /\\ Len(nodes) <= MaxTreeSize\n',
+    module: 'CommitPhaseContractCaller.tla',
+    property: 'CallerTreeAccepted',
+  },
+  {
+    name: 'accept a foreign caller node',
+    file: 'CommitPhaseContract.tla',
+    find: '  /\\ \\A i \\in DOMAIN nodes : nodes[i] \\in NodeIds\n',
+    replace: '',
+    module: 'CommitPhaseContractCaller.tla',
+    property: 'CallerTreeAccepted',
+  },
+  {
+    name: 'accept a duplicate caller node',
+    file: 'CommitPhaseContract.tla',
+    find: '  /\\ \\A i, j \\in DOMAIN nodes : i # j => nodes[i] # nodes[j]\n',
+    replace: '',
+    module: 'CommitPhaseContractCaller.tla',
+    property: 'CallerTreeAccepted',
+  },
+  {
+    name: 'enumerate a tree above the configured size',
+    file: 'CommitPhaseContract.tla',
+    find: 'size \\in 0..MaxTreeSize',
+    replace: 'size \\in 0..(MaxTreeSize + 1)',
+    module: 'CommitPhaseContractCaller.tla',
+    property: 'EnumeratedTreeWithinBound',
+  },
+  {
     name: 'finish a commit at its first phase',
     file: 'CommitPhaseContract.tla',
     find: '  /\\ finished\' = FALSE\n',

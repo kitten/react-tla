@@ -39,16 +39,16 @@ TLA tree/l0/scheduler/SchedulerContractAt1.tla#ClockBound
 A task with a positive delay waits until its start time. Until then it is
 not started. When the clock reaches that start time, and no callback is in
 progress, the task joins the ready heap under its original expiration.
-Public scheduling accepts delays only from 0 through the client's `MaxDelay`.
-`MaxDelay` is a domain parameter under Q48, not an exploration cap. Direct
-calls from a client cannot schedule outside that domain. The checked
-wrapper probes both boundaries with `-1` and `MaxDelay + 1`.
+Public scheduling accepts nonnegative integer delays on free tasks.
+Under Q48, `MaxDelay` bounds only the delays enumerated in the checked
+relation. The checked wrapper rejects `-1` and checks that a direct call
+on a free task accepts `MaxDelay + 1`.
 
 TLA tree/l0/scheduler/Scheduler.tla#DelayedWaits
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#DelayedTasksWait
 TLA tree/l0/scheduler/SchedulerContractLongDelay.tla#LongDelaysWait
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#ScheduledDelayWithinBound
-TLA tree/l0/scheduler/SchedulerContractChecked.tla#OutOfDomainDelayDisabled
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#CallerDelayDomain
 
 <a id="b3"></a>
 ### B3: Let expiration beat a host yield
