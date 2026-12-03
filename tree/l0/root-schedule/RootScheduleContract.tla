@@ -396,7 +396,9 @@ CommitWork(st, root, ordinary, effects, requeue) ==
 
 \* kind is the callback that runs. cut stops a fresh transition render at
 \* its first yield, as a one-yield Scheduler run does. preempt selects
-\* continuous work ahead of a transition render in progress. Default work
+\* higher-priority work ahead of a transition render in progress:
+\* continuous work or, without ordinary work, a later transition whose
+\* lane outranks the active lanes after wraparound. Default work
 \* does not preempt it (ReactFiberLane.js:344-347). same says that the
 \* transition render only repeats the committed state, because a later
 \* higher-priority update already committed it. That render bails out at
@@ -405,10 +407,12 @@ CommitWork(st, root, ordinary, effects, requeue) ==
 \* requeue gives the lanes that this callback's commit re-queues. againAt
 \* is the place in events of the render of a re-queued sync lane.
 TurnResult(root, kind, cut, preempt, same, requeue) ==
-  LET st0 == [schedule |-> schedule, mint |-> mint, passive |-> passive, wip |-> wip,
+  LET restart == preempt /\ kind # "passive" /\ wip = root /\
+                 schedule[root].later /\ ~schedule[root].ordinary
+      initial == [schedule |-> schedule, mint |-> mint, passive |-> passive, wip |-> wip,
               events |-> <<>>, rendered |-> FALSE, committed |-> FALSE, yielded |-> FALSE, queued |-> FALSE,
               againAt |-> 0]
-      st1 == FlushPassive(st0)
+      st1 == FlushPassive(IF restart THEN Drop(initial) ELSE initial)
       r == st1.schedule[root]
       transition == r.lane \in {"concurrent", "both"}
       \* Only a higher-priority lane interrupts the render in progress.

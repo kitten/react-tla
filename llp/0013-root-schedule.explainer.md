@@ -516,12 +516,13 @@ walk 3 cancels it. The lane class comes from the contract operator
 `LaneClass`, which the host refines with its continuous bit and the
 render in progress. After a callback, the host schedules the root by
 the same rule. It also requires that the queue and the contract agree
-on whether the callback continues. Ordinary turns use `RunTurn`
+on whether the callback continues. All turns use `RunTurn`
 with the host inputs (`cut`, `preempt`, `same` and `requeue`).
-When a wrapped transition lane outranks the active lanes,
-`HostSchedule` uses the same `TurnResult` on the state with that
-render discarded. This host-only restart does not add a public
-contract action or take a value from the render log.
+When a wrapped transition lane outranks the active lanes and no ordinary
+work is pending, the host selects `preempt` from the recorded lane ranks,
+not the render log. The public turn discards the active render, merges
+its later lanes, and selects work afresh within that turn. The replay
+checks that this restart projects to `ContractNext`.
 
 The driver records an update that React drops as a no-op. A kept
 update marks the fiber's lanes at once, so the driver reads those

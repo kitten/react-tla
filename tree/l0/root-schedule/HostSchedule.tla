@@ -10,10 +10,6 @@ VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
 C == INSTANCE RootScheduleContract WITH
   Roots <- {"r1", "r2"}, MaxSteps <- 0, ExperimentalCutoff <- Cutoff
 
-TurnState(s, w) == INSTANCE RootScheduleContract WITH
-  Roots <- {"r1", "r2"}, MaxSteps <- 0, ExperimentalCutoff <- Cutoff,
-  schedule <- s, wip <- w
-
 \* The host's Scheduler queue: one ticket per queued callback, in creation
 \* order, including cancelled callbacks that the mock has not popped yet.
 \* cb and cbp name the ticket and priority of each root's callback node.
@@ -295,10 +291,11 @@ Turn(step) ==
                  TransitionRank(hq[r], {"later"}) < TransitionRank(hq[r], {"tr"})
       selected == IF restart THEN C!Merged(schedule, wip) ELSE schedule
       activeWip == IF restart THEN "none" ELSE wip
-      plain == TurnState(selected, activeWip)!TurnResult(r, t.kind, cut, blk[r], same, "none")
+      preempt == IF schedule[r].ordinary THEN blk[r] ELSE restart
+      plain == C!TurnResult(r, t.kind, cut, preempt, same, "none")
       commits == plain.committed
       req == IF commits THEN Req(r) ELSE "none"
-      res == TurnState(selected, activeWip)!TurnResult(r, t.kind, cut, blk[r], same, req)
+      res == C!TurnResult(r, t.kind, cut, preempt, same, req)
       silent == t.kind = "passive" \/ res.idle
       \* Ordinary work that the commit left pending keeps its priority.
       \* Re-queued work has the priority of the dropped update.
@@ -383,14 +380,7 @@ Turn(step) ==
   IN IF ~t.live
      THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wev, wval, ok>>
           /\ phase' = IF Len(q) = 1 THEN "close" ELSE "run"
-     ELSE /\ IF restart
-             THEN /\ slicing /\ callback = "none" /\ C!TurnEnabled(r, t.kind)
-                  /\ (req = "none" \/ res.committed)
-                  /\ schedule' = res.schedule /\ mint' = res.mint /\ passive' = res.passive /\ wip' = res.wip
-                  /\ microtasks' = IF res.rendered THEN C!Ensure(microtasks) ELSE microtasks
-                  /\ continued' = FALSE /\ gestureWalk' = 0
-                  /\ UNCHANGED <<order, callback, seen, continuedRoot, eventClaimed, slicing>>
-             ELSE C!RunTurn(r, t.kind, cut, blk[r], same, req)
+     ELSE /\ C!RunTurn(r, t.kind, cut, preempt, same, req)
           \* The Scheduler pops a finished task only while it is still
           \* first in the queue. If the callback scheduled an earlier task,
           \* the finished one stays until a run reaches it.
@@ -403,7 +393,7 @@ Turn(step) ==
           /\ hq' = after.hq /\ bs' = after.bs /\ comm' = after.comm
           /\ wev' = wev \o events /\ wval' = wval \o vals
           \* The contract and the queue agree on whether the callback continues.
-          /\ ok' = (ok /\ continues = res.continues)
+          /\ ok' = (ok /\ continues = res.continues /\ (restart => C!ContractNext))
           /\ phase' = IF Len(q') = 0 \/ (wmode = "one" /\ Len(wev') # 0) \/ (wmode = "paint" /\ res.committed)
                       THEN "close" ELSE "run"
 

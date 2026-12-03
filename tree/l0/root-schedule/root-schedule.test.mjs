@@ -12,6 +12,7 @@ import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
 import { rr10SweepFamilies, rr10SweepWords } from './rr10-neighbourhood.mjs';
 import { rr11StaleValue, rr11SweepFamilies, rr11SweepWords } from './rr11-neighbourhood.mjs';
+import { rr12BeforeWrap, rr12SweepFamilies, rr12SweepWords } from './rr12-neighbourhood.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -44,7 +45,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10|rr11)-/.test(entry.id))) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10|rr11|rr12)-/.test(entry.id))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -419,9 +420,44 @@ for (const mode of modes) for (const hostMode of hosts) {
   });
 }
 
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`RR12 restart projects to ContractNext (${mode}, ${hostMode})`, async () => {
+    const contract = readFileSync(new URL('RootScheduleContract.tla', import.meta.url), 'utf8');
+    // Keep RunTurn available to the host, but remove the restart from the
+    // public relation. A trace must not pass on the strength of RunTurn alone.
+    const action = '       RunTurn(root, kind, cut, preempt, same, requeue)';
+    assert.equal(contract.split(action).length, 2);
+    const noRestart = contract.replace(action, () =>
+      String.raw`       /\ (~preempt \/ schedule[root].ordinary)` + '\n' + String.raw`       /\ ` + action.trimStart());
+    for (const source of ['main', 'release']) {
+      for (const [word, wraps] of [
+        ['c+F c+1 c c c c c c c c c +1', true],
+        [rr12BeforeWrap, false],
+      ]) {
+        const fixture = fixtures.find((entry) => entry.word === word);
+        const trace = await observeGesture(mode, hostMode, fixture, source);
+        const projected = scheduleScript(fixture, trace);
+        assert.equal(projected.invalid, false, word);
+        const { schedulerLog, pending, task1, lanes1 } = trace.at(-1);
+        assert.deepEqual([schedulerLog, pending, task1],
+          [`r1:mounted:${wraps ? 'transition10' : 'transition9'}`, 1, true], word);
+        assert.notEqual(lanes1, 0, word);
+        assert.deepEqual(await checkScheduleScript(projected, source), { accepted: true }, word);
+        assert.deepEqual(await checkScheduleScript(projected, source, undefined, noRestart),
+          { accepted: !wraps }, word);
+      }
+    }
+  });
+}
+
 test('every committed RR11 sweep word belongs to a family', () => {
   const family = new Set(rr11SweepFamilies());
   assert.deepEqual(rr11SweepWords.filter((word) => !family.has(word)), []);
+});
+
+test('every committed RR12 sweep word belongs to a family', () => {
+  const family = new Set(rr12SweepFamilies());
+  assert.deepEqual(rr12SweepWords.filter((word) => !family.has(word)), []);
 });
 
 test('each replay rule of the contract and of the host queue has a mutant that rejects its witness', async () => {

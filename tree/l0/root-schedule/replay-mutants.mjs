@@ -20,8 +20,8 @@ export default [
     name: "a turn does not flush pending passive effects first",
     target: "RootScheduleContract.tla",
     fixture: "rr8-m1-paint",
-    find: "st1 == FlushPassive(st0)",
-    replace: "st1 == st0",
+    find: "st1 == FlushPassive(IF restart THEN Drop(initial) ELSE initial)",
+    replace: "st1 == IF restart THEN Drop(initial) ELSE initial",
   },
   {
     name: "an idle detached turn keeps its callback",
