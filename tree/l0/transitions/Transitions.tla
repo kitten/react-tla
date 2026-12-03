@@ -3,6 +3,7 @@ EXTENDS Naturals, Sequences, FiniteSets
 CONSTANTS Values, Requests
 VARIABLES observation, track, scope, group, optimistic, deferred, actions
 Public == INSTANCE TransitionsContract
+  WITH MaxCallbackCount <- 0, MaxOptimisticLength <- 0, WaitingQueueLength <- 0
 Record(kind, args) == observation' = Public!Event(kind, args)
 
 Init ==

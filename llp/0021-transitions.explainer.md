@@ -116,9 +116,12 @@ result. No contract promises a publication, fairness, a deadline, or
 universal grouping of all transitions. Suspense visibility and
 scheduler progress remain separate decisions for future compositions.
 
-`Values` and `Requests` are explorer inputs only in the public module.
-Neither the relations nor `Offer` bound the caller. The alternate
-configuration exercises larger values and an additional request identity.
+`Values`, `Requests`, and the three sampling limits configure only the
+standalone explorer. The primary configuration samples callback counts
+from zero through two, optimistic sequences of length zero or one, and
+two-entry waiting queues. The alternate also samples two-change optimistic
+sequences, larger values, and an additional request identity. Neither the
+relations nor `Offer` impose these bounds on the caller.
 
 ## Rulings
 

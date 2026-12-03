@@ -1,6 +1,6 @@
 ---- MODULE TransitionsContract ----
 EXTENDS Naturals, Sequences
-CONSTANTS Values, Requests
+CONSTANTS Values, Requests, MaxCallbackCount, MaxOptimisticLength, WaitingQueueLength
 VARIABLE observation
 
 \* Each relation concerns an observed call or publication, not when it must happen.
@@ -55,18 +55,21 @@ Allows(e) ==
 Offer(e) == Allows(e) /\ observation' = e
 
 \* Standalone explorer only. None of the relations above quantifies over these samples.
+OptimisticSamples == UNION {[1..length -> Values] : length \in 0..MaxOptimisticLength}
+WaitingSamples == [1..WaitingQueueLength -> Requests]
+
 Init == observation = Event("idle", <<>>)
 Next ==
-  \/ \E calls \in 0..2, ret, wrapped, marked \in BOOLEAN :
+  \/ \E calls \in 0..MaxCallbackCount, ret, wrapped, marked \in BOOLEAN :
        Offer(Event("scope", <<calls, ret, wrapped, marked>>))
   \/ \E started, unfinished, shown \in SUBSET Requests :
        Offer(Event("pending", <<started, unfinished, shown>>))
-  \/ \E base, delta, shown \in Values, keep \in BOOLEAN :
-       Offer(Event("optimistic", <<base, IF keep THEN <<delta>> ELSE <<>>, shown>>))
+  \/ \E base, shown \in Values, changes \in OptimisticSamples :
+       Offer(Event("optimistic", <<base, changes, shown>>))
   \/ \E kind \in {"initial", "urgent", "background"}, prev, input, initial, shown \in Values :
        Offer(Event("deferred", <<kind, prev, input, initial, shown>>))
-  \/ \E a, b, request \in Requests, active \in BOOLEAN, result, previous \in Values :
-       Offer(Event("start", <<<<a, b>>, active, result, request, previous>>))
+  \/ \E waiting \in WaitingSamples, request \in Requests, active \in BOOLEAN, result, previous \in Values :
+       Offer(Event("start", <<waiting, active, result, request, previous>>))
   \/ \E busy, pending \in BOOLEAN, previous, result, shown \in Values :
        Offer(Event("action", <<busy, previous, result, pending, shown>>))
   \/ \E failed, startedAnother, publishedResult \in BOOLEAN :

@@ -22,7 +22,8 @@ export function checkObservations(events) {
       'Agrees ==', ...predicates, '====', '',
     ].join('\n'));
     writeFileSync(join(scratch, 'Replay.cfg'),
-      'CONSTANTS Values = {}\nRequests = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
+      'CONSTANTS Values = {}\nRequests = {}\nMaxCallbackCount = 0\nMaxOptimisticLength = 0\nWaitingQueueLength = 0\n' +
+      'INIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
     assert.ok(status === 0 && output.includes('No error has been found'), `Transitions contract replay failed:\n${output}`);
   } finally {
