@@ -867,6 +867,61 @@
       "reason": "Release 19.3.1 has no gesture entry"
     },
     {
+      "id": "root-schedule/detached-default-before-gesture/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-gesture-default-before-transition/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-continuous-before-gesture/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-gesture-continuous-before-transition/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-idle-turn-consumes-residue/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/gesture-ordinary-keeps-detached-transition-task/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -2439,6 +2494,61 @@
     },
     {
       "id": "root-schedule/gesture-renders-in-scheduler-task/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-default-before-gesture/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-gesture-default-before-transition/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-continuous-before-gesture/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-gesture-continuous-before-transition/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/detached-idle-turn-consumes-residue/release/production/persistence",
       "sourceTag": "OBSERVED",
       "level": "MUST",
       "source": "release",

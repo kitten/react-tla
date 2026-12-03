@@ -1887,6 +1887,547 @@
       ]
     },
     {
+      "id": "root-schedule/detached-default-before-gesture/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-gesture-default-before-transition/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-continuous-before-gesture/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-gesture-continuous-before-transition/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-idle-turn-consumes-residue/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/gesture-ordinary-keeps-detached-transition-task/main/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -5467,6 +6008,547 @@
           "schedulerLog": "r1:gesture:mounted",
           "drainLog": "",
           "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-default-before-gesture/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-gesture-default-before-transition/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-continuous-before-gesture/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-gesture-continuous-before-transition/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/detached-idle-turn-consumes-residue/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
         }
       ]
     },
