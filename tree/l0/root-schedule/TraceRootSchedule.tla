@@ -107,6 +107,29 @@ Steps == <<
   S("expect", "r1", "none", "same", "detached-before-transition"),
   S("idle-detached-turn", "r1", "none", "same", "idle-detached-turn"),
   S("expect", "r1", "none", "same", "detached-consumed"),
+  S("reset", "r1", "none", "same", "preserved-by-slice"),
+  S("update", "r1", "ordinary", "same", "preserved-by-slice"),
+  S("update", "r1", "concurrent", "same", "preserved-by-slice"),
+  S("microtask", "r1", "none", "same", "preserved-by-slice"),
+  S("update", "r1", "ordinary", "same", "preserved-by-slice"),
+  S("microtask", "r1", "none", "same", "preserved-by-slice"),
+  S("tracked-slice", "r1", "none", "same", "preserved-by-slice"),
+  S("expect", "r1", "none", "same", "detached-before-gesture"),
+  S("reset", "r1", "none", "same", "preserved-by-finish"),
+  S("update", "r1", "ordinary", "same", "preserved-by-finish"),
+  S("update", "r1", "concurrent", "same", "preserved-by-finish"),
+  S("microtask", "r1", "none", "same", "preserved-by-finish"),
+  S("begin", "r1", "none", "same", "preserved-by-finish"),
+  S("finish", "r1", "none", "idle", "preserved-by-finish"),
+  S("expect", "r1", "none", "same", "detached-after-tracked-finish"),
+  S("reset", "r1", "none", "same", "count-two"),
+  S("update", "r1", "gesture", "same", "count-two"),
+  S("update", "r1", "ordinary", "same", "count-two"),
+  S("microtask", "r1", "none", "same", "count-two"),
+  S("update", "r1", "gesture", "same", "count-two"),
+  S("update", "r1", "ordinary", "same", "count-two"),
+  S("microtask", "r1", "none", "same", "count-two"),
+  S("expect", "r1", "none", "same", "count-two"),
   S("reset", "r1", "none", "same", "detached-callback"),
   S("update", "r1", "gesture", "same", "detached-callback"),
   S("update", "r1", "ordinary", "same", "detached-callback"),
@@ -124,7 +147,7 @@ Steps == <<
 >>
 
 StepCount == Len(Steps)
-Ops == {"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}
+Ops == {"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn", "tracked-slice"}
 
 TraceInit == Init /\ cursor = 0 /\ ok = TRUE
 
@@ -170,17 +193,21 @@ Expect(kind) ==
          [] kind = "gesture-rerender" ->
               flushed1 /\ gestureWalk = 1 /\ gestureRendered1 /\ gesture1 /\ ~scheduled1 /\ node1 = 0
          [] kind = "detached-before-gesture" ->
-              detached1 /\ ~gesture1 /\ lane1 = "concurrent" /\ node1 # 0
+              detached1 > 0 /\ ~gesture1 /\ lane1 = "concurrent" /\ node1 # 0
+         [] kind = "detached-after-tracked-finish" ->
+              detached1 = 1 /\ ~gesture1 /\ lane1 = "none" /\ node1 = 0
+         [] kind = "count-two" ->
+              detached1 = 2 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
          [] kind = "detached-before-transition" ->
-              detached1 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
+              detached1 > 0 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
          [] kind = "detached-consumed" ->
-              ~detached1 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
+              detached1 = 0 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
          [] kind = "detached-before" ->
-              gesture1 /\ gestureRendered1 /\ detached1 /\ lane1 = "concurrent" /\ node1 = 0
+              gesture1 /\ gestureRendered1 /\ detached1 > 0 /\ lane1 = "concurrent" /\ node1 = 0
          [] kind = "detached-after" ->
-              gesture1 /\ gestureRendered1 /\ ~detached1 /\ lane1 = "none" /\ node1 = 0 /\ flushed1
+              gesture1 /\ gestureRendered1 /\ detached1 = 0 /\ lane1 = "none" /\ node1 = 0 /\ flushed1
          [] kind = "tracked-after" ->
-              gesture1 /\ gestureRendered1 /\ ~detached1 /\ lane1 = "none" /\ node1 = 0 /\ ~flushed1
+              gesture1 /\ gestureRendered1 /\ detached1 = 0 /\ lane1 = "none" /\ node1 = 0 /\ ~flushed1
          [] OTHER -> FALSE))
   /\ UNCHANGED vars
 
@@ -188,7 +215,7 @@ Reset ==
   /\ steps' = 0 /\ microtasks' = 0 /\ mint' = 1
   /\ eventClaimed' = FALSE /\ gestureWalk' = 0 /\ gesture1' = FALSE /\ gesture2' = FALSE
   /\ ordinaryPending1' = FALSE /\ ordinaryPending2' = FALSE
-  /\ detached1' = FALSE /\ detached2' = FALSE
+  /\ detached1' = 0 /\ detached2' = 0
   /\ lane1' = "none" /\ lane2' = "none"
   /\ node1' = 0 /\ node2' = 0
   /\ count1' = 0 /\ count2' = 0
@@ -206,6 +233,7 @@ Apply(step) ==
          IF ENABLED runGestureCallback(step.root)
          THEN runGestureCallback(step.root) /\ ok' = ok
          ELSE UNCHANGED vars /\ ok' = FALSE
+    [] step.op = "tracked-slice" -> runTrackedSlice(step.root, FALSE) /\ ok' = ok
     [] step.op = "idle-detached-turn" ->
          IF ENABLED consumeIdleDetachedTask(step.root)
          THEN consumeIdleDetachedTask(step.root) /\ ok' = ok

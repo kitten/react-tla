@@ -157,6 +157,16 @@ a task to render the gesture again in the same scheduler flush.
 If its scheduler turn finds no eligible lane, it exits without
 rendering. A discrete flush creates no detached callback.
 
+Only a turn of a detached callback consumes that callback. A partial
+scheduler slice can run a different, higher-priority task and leave
+the detached callback queued. A paint can instead run the detached
+callback, commit the transition, and detach the previously tracked
+node in its place. Separate ordinary commits can detach two callbacks.
+After a later transition makes a gesture eligible again, the first
+detached callback can render the gesture and the second can render
+the transition and restart the gesture. One detached callback cannot
+provide both turns.
+
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
@@ -263,22 +273,31 @@ check keeps the task and pending observations separate.
 In the contract, `gesture` tracks the active lane and `rendered` marks
 an active gesture whose commit is suspended. A root in that state is
 not on the root schedule and has no tracked callback, even with a
-co-pending transition. The `detached` bit records runnable residue
-whenever the claimed cutoff flushes ordinary work without a sync
-lane. It does not depend on what other lane is currently pending
-and survives a later update and microtask drain. The bit is not a
-second task heap or a count of distinct callbacks.
+co-pending transition. The `detached` count records callback
+multiplicity when the claimed cutoff flushes ordinary work without
+a sync lane. It does not depend on what other lane is currently
+pending and survives later updates and microtask drains. It models
+the detached turns relevant to these lane windows, not a second
+task heap with separate clocks or task identities.
 
-`RunGestureCallback` models the scheduler flush and ensuing cleanup
-drain for that root. A tracked gesture task renders the gesture.
-A detached task consumes the unblocked transition and the scheduler
-flush then renders the gesture again. Both leave the gesture active with
-no tracked task. If a detached task's turn finds nothing to render,
-`ConsumeIdleDetachedTask` clears the bit without changing the lanes.
-The generic begin, finish and yield actions represent a tracked task
-slice rather than a full drain of the scheduler's queue. A continuing
-slice does not stand for other callbacks running. Non-retaining
-outcomes clear the residue with the lane state they discard or replace.
+The scheduler mock has separate one-yield, until-paint and full-flush
+observations. `RunTrackedSlice` follows a non-gesture root with a
+tracked node. Rendering a transition at one yield is not a commit
+and can leave that same node pending. A higher-priority ordinary
+slice can replace the node for the remaining transition. When a
+detached task paints the transition, the tracked node can become
+detached instead, preserving the count. These partial actions do
+not empty the detached callbacks. Neither do the generic tracked
+finish or yield actions.
+
+`RunGestureCallback` models a full scheduler flush and cleanup for
+one gesture root. It distinguishes which render sequences the task
+or tasks allow and leaves the gesture active without a tracked task.
+The host full-flush check folds the effects for both exercised roots,
+including the tracked transition on r2 after the r1 restart. A full
+flush visits and consumes the idle detached turns together when they
+find no eligible lane. `ConsumeIdleDetachedTask` folds that idle case
+without changing lane state. A partial slice is not this full drain.
 An update on that root clears `rendered` and schedules the root
 without clearing `gesture`. A later drain can then render it again.
 The host fixtures keep the gesture active. Completion or cancellation
@@ -316,7 +335,7 @@ R-037 records the suspended gesture commit suppressing the task for
 co-pending lanes. R-038 records the same-root update that restarts the
 suspended gesture render. R-039 records the escaped callback that
 can render a transition despite a null root task. R-040 records the
-former model's omission of the two scheduler-flush paths. B7 states
+former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
 @ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
 observation.
@@ -371,7 +390,26 @@ log and gesture-start marker verify that neither witness delays the
 gesture until the following host microtask drain. A control that
 moves the tracked callback's gesture to that later drain fails.
 A forged empty flush after either two-drain witness passes projection
-but fails the model. A checked contract mutant that admits a gesture
+but fails the model.
+
+The RR7 neighborhood sweep covers 29 words across both pinned modes
+and hosts. It varies same-root and cross-root origin, a discrete
+control, one yield versus paint versus full flush, and one versus
+two prior claimed ordinary commits. The 116 replays include these
+contrasts:
+
+| Scheduler observation | What the following flush distinguishes |
+|---|---|
+| One continuous slice after a claimed default flush | Earlier detached work survives when the slice replaces the tracked r1 node for a pending transition, or finishes r1 while r2 still has a tracked task. The later r1 gesture drains at 320 or 576, then its detached flush reaches 64. In the cross-root case the same flush also runs the r2 transition |
+| One transition yield versus the next paint | The yield can render without committing, leaving lane 256 and the same root task. The paint clears the tracked node but can leave a different detached callback. Either can leave a callback for the later transition2/gesture flush. A full intervening flush leaves no such callback |
+| One versus two detached callbacks before the transition drain | One scheduler flush logs a single gesture and leaves mask 576. Two detached turns yield `r1:gesture:default|r1:mounted:transition|r1:gesture:transition`, two gesture starts and mask 64 |
+| A root with only a tracked default, continuous or transition update | Default and continuous finish in the scheduler slice. Transition can remain pending after one yield and finishes at paint or full flush. These scheduler renders do not require a gesture |
+
+The tracked/paint witnesses preserve exact phase logs, lane masks,
+task presence and replacement, and mock pending status. The
+two-callback witness also grades event order and the observed number
+of gesture starts, so a forged one-gesture ending fails after valid
+projection. A checked contract mutant that admits a gesture
 callback based on the pending gesture lane alone fails
 `GestureCallbackRequiresTask`. The flush guards also have isolated
 negative controls, each removing one guard and showing it would

@@ -295,6 +295,10 @@ for (const [mutant, fixtureId] of [
   ['schedule-cancel-detached-task', 'detached-continuous-before-gesture'],
   ['schedule-cancel-detached-task', 'detached-gesture-default-before-transition'],
   ['schedule-cancel-detached-task', 'detached-gesture-continuous-before-transition'],
+  ['schedule-cancel-detached-task', 'sweep-default-local-blocking-one'],
+  ['schedule-cancel-detached-task', 'sweep-default-cross-blocking-one'],
+  ['schedule-cancel-detached-task', 'sweep-default-transition-paint'],
+  ['schedule-cancel-detached-task', 'sweep-default-count-2-queued'],
   ['schedule-drop-gesture-callback', 'gesture-renders-in-scheduler-task'],
 ]) {
   const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
@@ -305,6 +309,12 @@ for (const [mutant, fixtureId] of [
     const broken = await observePlantedGesture(mode, hostMode, fixture, bundle);
     // A projection failure is not evidence that the contract rejects the plant.
     assert.deepEqual(await checkScheduleTrace(fixture, broken), { accepted: false });
+    if (fixtureId.startsWith('sweep-')) {
+      // Test the final observed failure independently of any earlier
+      // pending-bit or callback-identity difference in the planted trace.
+      const finalOnly = [...control.slice(0, -1), broken.at(-1)];
+      assert.deepEqual(await checkScheduleTrace(fixture, finalOnly), { accepted: false });
+    }
     console.log(`PASS ${mutant} ${fixtureId} ${mode}/${hostMode}: HostSchedule rejected the observed behavior`);
   }
 }

@@ -40,7 +40,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture)) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !entry.id.startsWith('sweep-'))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -132,6 +132,43 @@ for (const mode of modes) for (const hostMode of hosts) {
         assert.deepEqual(await checkScheduleTrace(fixture, phantomTask), { accepted: false });
       }
       assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, fixture.id);
+    }
+  }, 10_000);
+}
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`scheduler task lifetime and multiplicity sweep (${mode}, ${hostMode})`, async () => {
+    for (const fixture of fixtures.filter(({ id }) => id.startsWith('sweep-'))) {
+      const trace = await observeGesture(mode, hostMode, fixture);
+      assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true }, fixture.id);
+      const flush = trace.at(-1);
+      if (['sweep-default-local-blocking-one', 'sweep-default-cross-blocking-one',
+           'sweep-default-transition-paint'].includes(fixture.id)) {
+        const drain = trace.at(-2);
+        const before = drain.walks.at(-1).r1;
+        assert.equal(before.task, false);
+        assert.deepEqual([flush.schedulerGesture, flush.lanes1], [1, 64]);
+        const otherLog = fixture.id.includes('cross') ? 'r2:transition' : '';
+        const negative = [...trace.slice(0, -1), {
+          ...flush, log: otherLog, schedulerLog: otherLog,
+          gesture: 0, schedulerGesture: 0, lanes1: before.lanes,
+        }];
+        assert.equal(scheduleScript(fixture, negative).invalid, false, fixture.id);
+        assert.deepEqual(await checkScheduleTrace(fixture, negative), { accepted: false }, fixture.id);
+      }
+      if (fixture.id === 'sweep-default-count-2-queued') {
+        assert.deepEqual([flush.schedulerLog, flush.schedulerGesture, flush.lanes1],
+          ['r1:gesture:default|r1:mounted:transition|r1:gesture:transition', 2, 64]);
+        const negative = [...trace.slice(0, -1), {
+          ...flush, log: 'r1:gesture:default', schedulerLog: 'r1:gesture:default',
+          gesture: 1, schedulerGesture: 1, lanes1: 1088,
+        }];
+        assert.equal(scheduleScript(fixture, negative).invalid, false, fixture.id);
+        assert.deepEqual(await checkScheduleTrace(fixture, negative), { accepted: false }, fixture.id);
+      }
+      if (fixture.id === 'sweep-default-count-1-queued') {
+        assert.deepEqual([flush.schedulerLog, flush.schedulerGesture, flush.lanes1], ['r1:gesture:default', 1, 576]);
+      }
     }
   }, 10_000);
 }

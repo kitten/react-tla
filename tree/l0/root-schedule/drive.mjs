@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
+import { neighbourhoodFixtures } from './neighbourhood.mjs';
 
 const gestureTaskOrders = [
   ['gesture', 'urgent', 'concurrent'], ['gesture', 'concurrent', 'urgent'],
@@ -23,6 +24,7 @@ export const fixtures = [
         { op: 'microtask' }, { op: 'flush' }],
     }];
   })),
+  ...neighbourhoodFixtures,
 ];
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
@@ -177,7 +179,7 @@ export async function gestureTrace(mode, hostMode, fixture) {
       root,
       pending: pending ? 1 : 0,
       log: log.join('|'),
-      gesture: calls.includes('startGestureTransition') ? 1 : 0,
+      gesture: calls.filter((call) => call === 'startGestureTransition').length,
       task1: roots.r1.callbackNode !== null,
       task2: roots.r2.callbackNode !== null,
       ...(walks ? { walks } : {
@@ -242,7 +244,7 @@ export async function gestureTrace(mode, hostMode, fixture) {
       const priority = step.lane === 'default' ? constants.DefaultEventPriority : constants.ContinuousEventPriority;
       withPriority(priority, () => setters[root](step.lane));
     } else if (step.op === 'update') {
-      react.startTransition(() => setters[root]('transition'));
+      react.startTransition(() => setters[root](step.text ?? 'transition'));
     } else if (step.op === 'microtask') {
       const walks = [];
       let walkMark = host.calls.length;
@@ -256,16 +258,20 @@ export async function gestureTrace(mode, hostMode, fixture) {
         walkMark = host.calls.length;
       });
       view(step.op, root, walks);
-    } else if (step.op === 'flush') {
-      scheduler.unstable_flushAllWithoutAsserting();
+    } else if (step.op === 'flush' || step.op === 'slice') {
+      const before = roots[root].callbackNode;
+      if (step.op === 'flush') scheduler.unstable_flushAllWithoutAsserting();
+      else if (step.untilPaint) scheduler.unstable_flushUntilNextPaint();
+      else scheduler.unstable_flushNumberOfYields(1);
       const schedulerLog = scheduler.unstable_clearLog();
-      const schedulerGesture = host.calls.slice(mark).includes('startGestureTransition');
+      const schedulerGesture = host.calls.slice(mark).filter((call) => call === 'startGestureTransition').length;
       host.drainMicrotasks();
       const drainLog = scheduler.unstable_clearLog();
       view(step.op, root, null, [...schedulerLog, ...drainLog]);
       Object.assign(trace.at(-1), {
         schedulerLog: schedulerLog.join('|'), drainLog: drainLog.join('|'),
-        schedulerGesture: Number(schedulerGesture),
+        schedulerGesture,
+        ...(step.op === 'slice' ? { sameTask: before !== null && before === roots[root].callbackNode } : {}),
       });
     } else {
       throw new Error(`Unknown gesture fixture step: ${step.op}`);

@@ -47,7 +47,7 @@ NextLane(current, lane) ==
 \* remains pending until the gesture completes (outside this host window).
 EmptyRoot ==
   [lane |-> "none", node |-> 0, count |-> 0, scheduled |-> FALSE,
-   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE, detached |-> FALSE]
+   flushed |-> FALSE, rendered |-> FALSE, gesture |-> FALSE, ordinary |-> FALSE, detached |-> 0]
 
 Init ==
   /\ microtasks = 0
@@ -108,7 +108,7 @@ Settle(root, id, gesturePhase) ==
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
-           detached |-> (r.detached \/ DetachesOrdinaryTask(r)),
+           detached |-> r.detached + (IF DetachesOrdinaryTask(r) THEN 1 ELSE 0),
            node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
            count |-> IF keep THEN 1 ELSE 0]
 
@@ -138,32 +138,68 @@ TrackedGestureTask(root) ==
 
 DetachedGestureTask(root) ==
   LET r == schedule[root]
-  IN r.detached /\ r.rendered /\ r.gesture /\ r.lane = "concurrent"
+  IN r.detached > 0 /\ r.rendered /\ r.gesture /\ r.lane = "concurrent"
 
-\* One bounded scheduler flush on a gesture root. The detached callback
-\* renders the unblocked transition and schedules the gesture again
-\* during the same flush. A tracked gesture callback renders only the gesture.
+\* If gesture work is eligible, the first detached callback can render
+\* the gesture and cancel the tracked task. A second callback can then
+\* restart the suspended commit and render the pending transition.
+GestureFlushRendersTransition(root) ==
+  DetachedGestureTask(root) \/
+    (TrackedGestureTask(root) /\ schedule[root].detached >= 2 /\ schedule[root].lane = "concurrent")
+
+AfterGestureFlush(root) ==
+  LET r == schedule[root]
+      transition == GestureFlushRendersTransition(root)
+  IN [r EXCEPT !.lane = IF transition THEN "none" ELSE @,
+               !.node = 0, !.count = 0, !.scheduled = FALSE,
+               !.flushed = transition, !.rendered = TRUE, !.detached = 0]
+
 RunGestureCallback(root) ==
   /\ GestureTransitions
   /\ microtasks = 0 /\ callback = "none"
   /\ (TrackedGestureTask(root) \/ DetachedGestureTask(root))
-  /\ schedule' =
-       [schedule EXCEPT ![root].lane = IF DetachedGestureTask(root) THEN "none" ELSE @,
-                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,
-                        ![root].flushed = DetachedGestureTask(root), ![root].rendered = TRUE,
-                        ![root].detached = FALSE]
+  /\ schedule' = [schedule EXCEPT ![root] = AfterGestureFlush(root)]
   /\ continued' = FALSE /\ gestureWalk' = 0
   /\ UNCHANGED <<microtasks, mint, order, callback, seen, continuedRoot, eventClaimed>>
+
+PlainTrackedTask(r) ==
+  r.node # 0 /\ ~r.gesture /\ (r.ordinary \/ r.lane = "concurrent")
+
+SliceReplacesTask(r) == r.ordinary /\ r.lane = "concurrent"
+
+\* An ordinary slice can run a higher-priority tracked callback without
+\* touching older detached work. At a transition paint with residue, an
+\* older detached callback can run while the commit detaches the tracked
+\* node in its place. A pre-paint yield does not finish the transition.
+AfterTrackedSlice(r, id, untilPaint) ==
+  LET keep == r.lane = "concurrent" /\ (r.ordinary \/ ~untilPaint)
+  IN [r EXCEPT !.ordinary = FALSE, !.lane = IF keep THEN "concurrent" ELSE "none",
+               !.node = IF ~keep THEN 0 ELSE IF r.ordinary THEN id ELSE r.node,
+               !.count = IF keep THEN 1 ELSE 0, !.scheduled = keep, !.flushed = FALSE]
+
+RunTrackedSlice(root, untilPaint) ==
+  /\ microtasks = 0 /\ callback = "none"
+  /\ PlainTrackedTask(schedule[root])
+  /\ schedule' = [schedule EXCEPT ![root] = AfterTrackedSlice(@, mint, untilPaint)]
+  /\ mint' = IF SliceReplacesTask(schedule[root]) THEN mint + 1 ELSE mint
+  /\ continued' = FALSE
+  /\ UNCHANGED <<microtasks, order, callback, seen, continuedRoot, eventClaimed, gestureWalk>>
+
+\* The host's full flush folds all ordinary and transition slices of
+\* one non-gesture root, followed by any idle detached turns.
+AfterPlainFlush(r) ==
+  [r EXCEPT !.ordinary = FALSE, !.lane = "none", !.node = 0,
+            !.count = 0, !.scheduled = FALSE, !.flushed = FALSE, !.detached = 0]
 
 \* An already detached task may find no eligible lane at its scheduler turn.
 IdleDetachedTask(root) ==
   LET r == schedule[root]
-  IN r.detached /\ r.node = 0 /\ r.lane = "none" /\ ~r.ordinary /\ (~r.gesture \/ r.rendered)
+  IN r.detached > 0 /\ r.node = 0 /\ r.lane = "none" /\ ~r.ordinary /\ (~r.gesture \/ r.rendered)
 
 ConsumeIdleDetachedTask(root) ==
   /\ microtasks = 0 /\ callback = "none"
   /\ IdleDetachedTask(root)
-  /\ schedule' = [schedule EXCEPT ![root].detached = FALSE]
+  /\ schedule' = [schedule EXCEPT ![root].detached = 0]
   /\ UNCHANGED <<microtasks, mint, order, callback, seen, continued, continuedRoot,
                  eventClaimed, gestureWalk>>
 
@@ -192,18 +228,18 @@ FinishCallback(root, outcome) ==
                  /\ schedule' = [schedule EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
                         ![root].node = mint, ![root].count = 1,
                         ![root].scheduled = TRUE, ![root].flushed = FALSE,
-                        ![root].gesture = FALSE, ![root].rendered = FALSE, ![root].detached = FALSE]
+                        ![root].gesture = FALSE, ![root].rendered = FALSE]
             [] outcome \in {"sync", "gesture"} ->
                  /\ microtasks' = Ensure(microtasks) /\ UNCHANGED mint
                  /\ eventClaimed' = (outcome = "gesture")
                  /\ schedule' = [schedule EXCEPT ![root].lane = IF outcome = "sync" THEN "sync" ELSE "none",
                         ![root].ordinary = FALSE, ![root].gesture = (outcome = "gesture"), ![root].rendered = FALSE,
                         ![root].node = 0, ![root].count = 0,
-                        ![root].scheduled = TRUE, ![root].flushed = FALSE, ![root].detached = FALSE]
+                        ![root].scheduled = TRUE, ![root].flushed = FALSE]
             [] OTHER ->
                  /\ outcome = "idle" /\ UNCHANGED <<mint, microtasks, eventClaimed>>
                  /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE, ![root].detached = FALSE]
+                        ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
 
 YieldCallback(root, retainsTask) ==
   /\ microtasks = 0
@@ -214,13 +250,14 @@ YieldCallback(root, retainsTask) ==
   /\ IF retainsTask THEN continuedRoot' = root /\ UNCHANGED schedule
      ELSE /\ UNCHANGED continuedRoot
           /\ schedule' = [schedule EXCEPT ![root].lane = "none", ![root].ordinary = FALSE,
-                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE, ![root].detached = FALSE]
+                ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE, ![root].gesture = FALSE]
   /\ UNCHANGED <<order, microtasks, mint, callback, eventClaimed, gestureWalk>>
 
 ContractNext ==
   \/ \E root \in Roots, lane \in SingleLanes, claimsTransition \in BOOLEAN : Update(root, lane, claimsTransition)
   \/ RunMicrotask
   \/ \E root \in Roots : RunGestureCallback(root) \/ ConsumeIdleDetachedTask(root)
+  \/ \E root \in Roots, untilPaint \in BOOLEAN : RunTrackedSlice(root, untilPaint)
   \/ \E root \in Roots : BeginCallback(root)
   \/ \E root \in Roots, retainsTask \in BOOLEAN : YieldCallback(root, retainsTask)
   \/ \E root \in Roots, outcome \in Outcomes : FinishCallback(root, outcome)

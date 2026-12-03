@@ -443,6 +443,28 @@ and leaves 64. All four sequences reproduced in a fresh temporary
 clone in dev and prod on both hosts. No Scheduler flush occurred
 between either pair of drains.
 
+A partial Scheduler run is also not proof of consumption. In a fresh
+temporary clone, three sequences passed on dev and prod with both
+hosts. A one-yield run can execute a later continuous callback and
+leave the older detached callback queued. When the initial transition
+is on r2, the final full flush runs r1's detached work, then r2's
+tracked transition. Even a run to the next paint can execute the
+original detached task and leave the former tracked task queued after
+the transition commit unlinks it. Later r1 work then restarts the
+gesture despite r1 having no callback node. The cancel-before-clear
+plant makes those final r1 flushes empty.
+
+Separate ordinary commits can leave more than one detached callback.
+Two events of gesture plus default, each drained before a later
+transition event, leave lane mask 1088 with a tracked task. The final
+Scheduler flush logs
+`r1:gesture:default|r1:mounted:transition|r1:gesture:transition`,
+starts the host gesture twice, and leaves mask 64. With only one
+prior ordinary commit, the flush starts the gesture once and leaves
+mask 576. The cancel-before-clear plant in the two-commit case starts
+the gesture once and retains mask 1088. Both comparisons reproduce
+on dev and prod with both hosts.
+
 `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
 clears the callback node on the no-passive-effects commit path without
 cancelling the queued callback. The passive-effects path also clears
@@ -482,8 +504,13 @@ keeps the discrete no-task control in R-037. The earlier forward fix
 recorded a detached task only if the same drain suspended a gesture.
 That rejected the two-event R-039 witnesses and accepted a forged
 empty flush. The corrected contract records detachment when the claimed
-ordinary work commits without a sync lane, retains it across later
-drains until the Scheduler runs, and rejects the forged observations.
+ordinary work commits without a sync lane and retains each runnable
+callback across drains and unrelated scheduler slices. The earlier
+fix still cleared detachment on a different task's terminal outcome
+and collapsed multiple detachments to one bit. The corrected model
+consumes callbacks individually and distinguishes a partial scheduler
+run from a full drain. It rejects the forged empty or single-gesture
+results in the new R-039 witnesses.
 
 ## R-021
 

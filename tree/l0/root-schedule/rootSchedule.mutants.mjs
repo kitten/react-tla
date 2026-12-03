@@ -5,6 +5,30 @@ export const hardcodedContractDepth = {
 
 export default [
   {
+    name: 'erase detached callbacks when a higher-priority tracked slice runs',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'const replaces = ordinaryPending1 && lane1 === "concurrent";',
+    replace: 'const replaces = ordinaryPending1 && lane1 === "concurrent"; detached1 = 0;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'erase detached callbacks when the tracked callback finishes',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'if (outcome === "same" && (root === "r1" ? node1 !== seen : node2 !== seen)) return;',
+    replace: 'if (outcome === "same" && (root === "r1" ? node1 !== seen : node2 !== seen)) return; if (root === "r1") detached1 = 0;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'collapse two detached callbacks to one',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = detached1 + 1;',
+    replace: 'if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = 1;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
     name: 'start a gesture callback based on its lane alone',
     file: 'RootScheduleContract.tla',
     find: '  /\\ (TrackedGestureTask(root) \\/ DetachedGestureTask(root))',
@@ -15,24 +39,24 @@ export default [
     name: 'record detached work only if the gesture and transition arrived together',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);',
-    replace: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);',
+    find: 'if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = detached1 + 1;',
+    replace: 'if (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1) detached1 = detached1 + 1;',
     property: 'ScheduleTraceAccepted',
   },
   {
     name: 'carry detached work past its idle scheduler turn',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = false;',
-    replace: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = true;',
+    find: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = 0;',
+    replace: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = detached1;',
     property: 'ScheduleTraceAccepted',
   },
   {
     name: 'cancel the runnable residue of the claimed ordinary flush',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);',
-    replace: 'detached1 = false;',
+    find: 'if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = detached1 + 1;',
+    replace: 'detached1 = 0;',
     property: 'ScheduleTraceAccepted',
   },
   {
@@ -183,8 +207,8 @@ export default [
   {
     name: 'drop microtask from the trace alphabet',
     file: 'TraceRootSchedule.tla',
-    find: '{"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}',
-    replace: '{"update", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}',
+    find: '{"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn", "tracked-slice"}',
+    replace: '{"update", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn", "tracked-slice"}',
     property: 'WellTyped',
   },
   {

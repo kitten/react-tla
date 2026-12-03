@@ -53,6 +53,26 @@ sequence, a Scheduler flush between the two drains consumes the
 detached callback without rendering. The final flush then stays
 empty at mask 576, even without the diagnostic patch.
 
+## Partial runs and multiple queued callbacks
+
+Stopping after a different callback leaves the detached callback alive.
+For example, schedule default plus transition on r1 and drain, then
+schedule continuous work and drain. Run one Scheduler slice with
+`unstable_flushNumberOfYields(1)` to run the continuous callback.
+Queue gesture plus discrete and drain. The next full Scheduler flush
+still starts the gesture again, reducing r1's mask from 320 to 64.
+Running to the next paint after default plus transition also leaves
+a callback unlinked by the transition commit. That callback can
+render a later transition during the suspended gesture.
+
+Two drained gesture-plus-default events can leave two callbacks.
+After a later transition and drain, the full Scheduler flush logs
+`r1:gesture:default|r1:mounted:transition|r1:gesture:transition`,
+starts the gesture twice, and reduces the mask from 1088 to 64.
+With one prior ordinary commit, it starts the gesture once and leaves
+mask 576. With the cancellation diagnostic and two prior commits,
+it starts the gesture once and leaves mask 1088.
+
 ## Expected behavior and isolation
 
 The suspended-commit scheduling path treats the root as having nothing
@@ -67,5 +87,7 @@ entry does not verify that this task is still tracked before choosing
 lanes (`ReactFiberRootScheduler.js:483–570`). In a diagnostic copy,
 cancelling the previous callback before clearing the node in the
 no-passive-effects branch preserves the first drain and makes the
-subsequent flush empty. This is evidence for the cause, not a proposed
-general patch.
+subsequent flush empty in the single-detached-task witnesses. In the
+two-detached-task witness the tracked gesture can still render once,
+but the second gesture start disappears. This is evidence for the
+cause, not a proposed general patch.

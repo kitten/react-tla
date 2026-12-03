@@ -32,9 +32,9 @@ let flushed1 = false;
 let flushed2 = false;
 // A rendered active gesture is awaiting commit and owns no root task.
 let gestureRendered1 = false;
-let detached1 = false;
+let detached1 = 0;
 let gestureRendered2 = false;
-let detached2 = false;
+let detached2 = 0;
 let callback: Root | "none" = "none";
 let seen = 0;
 let continued = false;
@@ -96,7 +96,7 @@ export const runMicrotask = () => {
   if (scheduled1) {
     const ordinary1 = ordinaryAfter(lane1);
     const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
-    detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);
+    if (eventClaimed && !hasSync(lane1) && ordinaryPending1) detached1 = detached1 + 1;
     flushed1 = flush1;
     ordinaryPending1 = keepOrdinary1;
     const remains1 = !render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1);
@@ -112,7 +112,7 @@ export const runMicrotask = () => {
   if (scheduled2) {
     const ordinary2 = ordinaryAfter(lane2);
     const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
-    detached2 = detached2 || (eventClaimed && !hasSync(lane2) && ordinaryPending2);
+    if (eventClaimed && !hasSync(lane2) && ordinaryPending2) detached2 = detached2 + 1;
     flushed2 = flush2;
     ordinaryPending2 = keepOrdinary2;
     const remains2 = !render2 && (ordinary2 !== "none" || ordinaryPending2 || gesture2);
@@ -133,26 +133,28 @@ export const runGestureCallback = (root: Root) => {
   if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
   if (root === "r1") {
     const tracked = node1 !== 0 && gesture1 && !ordinaryPending1 && !hasSync(lane1) && !gestureRendered1;
-    const detached = detached1 && gestureRendered1 && gesture1 && lane1 === "concurrent";
+    const detached = detached1 > 0 && gestureRendered1 && gesture1 && lane1 === "concurrent";
     if (!tracked && !detached) return;
-    if (detached) lane1 = "none";
+    const transition = detached || (tracked && detached1 >= 2 && lane1 === "concurrent");
+    if (transition) lane1 = "none";
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
-    flushed1 = detached;
+    flushed1 = transition;
     gestureRendered1 = true;
-    detached1 = false;
+    detached1 = 0;
   } else {
     const tracked = node2 !== 0 && gesture2 && !ordinaryPending2 && !hasSync(lane2) && !gestureRendered2;
-    const detached = detached2 && gestureRendered2 && gesture2 && lane2 === "concurrent";
+    const detached = detached2 > 0 && gestureRendered2 && gesture2 && lane2 === "concurrent";
     if (!tracked && !detached) return;
-    if (detached) lane2 = "none";
+    const transition = detached || (tracked && detached2 >= 2 && lane2 === "concurrent");
+    if (transition) lane2 = "none";
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
-    flushed2 = detached;
+    flushed2 = transition;
     gestureRendered2 = true;
-    detached2 = false;
+    detached2 = 0;
   }
   continued = false;
   gestureWalk = 0;
@@ -162,12 +164,41 @@ export const runGestureCallback = (root: Root) => {
 export const consumeIdleDetachedTask = (root: Root) => {
   if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
   if (root === "r1") {
-    if (!detached1 || node1 !== 0 || lane1 !== "none" || ordinaryPending1 || (gesture1 && !gestureRendered1)) return;
-    detached1 = false;
+    if (detached1 === 0 || node1 !== 0 || lane1 !== "none" || ordinaryPending1 || (gesture1 && !gestureRendered1)) return;
+    detached1 = 0;
   } else {
-    if (!detached2 || node2 !== 0 || lane2 !== "none" || ordinaryPending2 || (gesture2 && !gestureRendered2)) return;
-    detached2 = false;
+    if (detached2 === 0 || node2 !== 0 || lane2 !== "none" || ordinaryPending2 || (gesture2 && !gestureRendered2)) return;
+    detached2 = 0;
   }
+  steps = steps + 1;
+};
+
+export const runTrackedSlice = (root: Root, untilPaint: boolean) => {
+  if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
+  if (root === "r1") {
+    if (node1 === 0 || gesture1 || (!ordinaryPending1 && lane1 !== "concurrent")) return;
+    const replaces = ordinaryPending1 && lane1 === "concurrent";
+    const keep = lane1 === "concurrent" && (ordinaryPending1 || !untilPaint);
+    node1 = keep ? (ordinaryPending1 ? mint : node1) : 0;
+    count1 = keep ? 1 : 0;
+    scheduled1 = keep;
+    lane1 = keep ? "concurrent" : "none";
+    ordinaryPending1 = false;
+    flushed1 = false;
+    if (replaces) mint = mint + 1;
+  } else {
+    if (node2 === 0 || gesture2 || (!ordinaryPending2 && lane2 !== "concurrent")) return;
+    const replaces = ordinaryPending2 && lane2 === "concurrent";
+    const keep = lane2 === "concurrent" && (ordinaryPending2 || !untilPaint);
+    node2 = keep ? (ordinaryPending2 ? mint : node2) : 0;
+    count2 = keep ? 1 : 0;
+    scheduled2 = keep;
+    lane2 = keep ? "concurrent" : "none";
+    ordinaryPending2 = false;
+    flushed2 = false;
+    if (replaces) mint = mint + 1;
+  }
+  continued = false;
   steps = steps + 1;
 };
 
@@ -198,7 +229,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending1 = false;
       lane1 = "concurrent";
       gesture1 = false;
-      detached1 = false;
       gestureRendered1 = false;
       scheduled1 = true;
       flushed1 = false;
@@ -208,7 +238,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending2 = false;
       lane2 = "concurrent";
       gesture2 = false;
-      detached2 = false;
       gestureRendered2 = false;
       scheduled2 = true;
       flushed2 = false;
@@ -223,7 +252,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending1 = false;
       lane1 = outcome === "sync" ? "sync" : "none";
       gesture1 = outcome === "gesture";
-      detached1 = false;
       gestureRendered1 = false;
       node1 = 0;
       count1 = 0;
@@ -233,7 +261,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
       ordinaryPending2 = false;
       lane2 = outcome === "sync" ? "sync" : "none";
       gesture2 = outcome === "gesture";
-      detached2 = false;
       gestureRendered2 = false;
       node2 = 0;
       count2 = 0;
@@ -246,7 +273,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     ordinaryPending1 = false;
     lane1 = "none";
     gesture1 = false;
-    detached1 = false;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
@@ -254,7 +280,6 @@ export const finishCallback = (root: Root, outcome: Outcome) => {
     ordinaryPending2 = false;
     lane2 = "none";
     gesture2 = false;
-    detached2 = false;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
@@ -275,7 +300,6 @@ export const yieldCallback = (root: Root, retainsTask: boolean) => {
     ordinaryPending1 = false;
     lane1 = "none";
     gesture1 = false;
-    detached1 = false;
     node1 = 0;
     count1 = 0;
     scheduled1 = false;
@@ -283,7 +307,6 @@ export const yieldCallback = (root: Root, retainsTask: boolean) => {
     ordinaryPending2 = false;
     lane2 = "none";
     gesture2 = false;
-    detached2 = false;
     node2 = 0;
     count2 = 0;
     scheduled2 = false;
