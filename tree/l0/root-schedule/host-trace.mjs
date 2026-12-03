@@ -37,9 +37,13 @@ function validView(seen, op, root) {
     (seen.pending === 0 || seen.pending === 1) && typeof seen.log === 'string';
 }
 
-function microtaskRenders(log, gesture, texts, committed, issued = new Map()) {
+function microtaskRenders(log, gesture, texts, committed, issued = new Map(), latest = new Map()) {
   const entries = log ? log.split('|') : [];
   const roots = new Set();
+  // A flush of re-queued work has no update of its own. It renders the
+  // committed value again: a pending transition is not part of it.
+  const shown = (root) => committed.get(root) ?? latest.get(root);
+  const again = new Set();
   const events = [];
   let gestureCount = 0;
   for (let i = 0; i < entries.length; i += 1) {
@@ -47,14 +51,21 @@ function microtaskRenders(log, gesture, texts, committed, issued = new Map()) {
     // A gesture render shows the committed value. A render in progress can
     // commit a transition with no log, so that value can be any transition
     // of the root.
-    if (gesture && (entry === `r1:gesture:${roots.has('r1') ? texts.get('r1') : committed.get('r1') ?? 'mounted'}` ||
+    if (gesture && (entry === `r1:gesture:${roots.has('r1') ? texts.get('r1') ?? shown('r1') : committed.get('r1') ?? 'mounted'}` ||
         (!roots.has('r1') && entry.startsWith('r1:gesture:') && issued.get('r1')?.has(entry.slice(11))))) {
       gestureCount += 1;
       events.push('gesture');
       continue;
     }
     const root = entry.slice(0, 2);
-    const text = texts.get(root);
+    const text = texts.get(root) ?? (gesture ? shown(root) : undefined);
+    // A flush that re-queues a dropped update renders its root once more.
+    if (gesture && roots.has(root) && text !== undefined && !again.has(root) &&
+        entry === (root === 'r1' ? `r1:mounted:${text}` : `r2:${text}`)) {
+      again.add(root);
+      events.push(root);
+      continue;
+    }
     if (text === undefined || roots.has(root)) return null;
     if (gesture) {
       if (entry !== (root === 'r1' ? `r1:mounted:${text}` : `r2:${text}`)) return null;
@@ -95,8 +106,10 @@ function schedulerRenders(log, texts, latest, committed, started = new Map(), is
     const prefix = root === 'r1' ? 'r1:mounted:' : 'r2:';
     const text = entry.startsWith(prefix) ? entry.slice(prefix.length) : undefined;
     // A transition render in progress excludes later work on its root. It
-    // logs the value of one of that root's transitions.
-    if (text === undefined || (text !== expected && !issued.get(root)?.has(text))) return null;
+    // logs the value of one of that root's transitions. A render of
+    // re-queued work has no update of its own and shows the committed value.
+    if (text === undefined ||
+        (text !== expected && text !== active.get(root) && !issued.get(root)?.has(text))) return null;
     events.push(root);
     rendered.set(root, text);
     active.set(root, text);
@@ -123,9 +136,6 @@ export function scheduleScript(fixture, trace) {
   const texts = new Map();
   const latest = new Map();
   const invalid = { steps: [], invalid: true };
-  // The update queue re-queued a dropped update at a commit. That lane has
-  // no update call, so the trace is outside this leaf (LLP 0013).
-  if (views.some((seen) => seen.requeued)) return { ...invalid, outside: 'requeued-update' };
   const committed = new Map();
   const started = new Map();
   let eagerBailout = false;
@@ -152,6 +162,9 @@ export function scheduleScript(fixture, trace) {
         // A dropped transition still claims the event's transition lane.
         // No fixture has that case and the contract has no step for it.
         if (claimsTransition) return invalid;
+        // The dropped update stays in the hook queue. The next commit on
+        // its root re-queues its lane.
+        steps.push({ op: 'drop', root, lane, ordered: true, selection: step.lane });
         continue;
       }
       // This fixture writes its root ID again, not a new state value.
@@ -188,7 +201,7 @@ export function scheduleScript(fixture, trace) {
       continue;
     }
     if (step.op === 'microtask') {
-      const renders = microtaskRenders(seen.log, raw, texts, committed, issued);
+      const renders = microtaskRenders(seen.log, raw, texts, committed, issued, latest);
       if (!renders) return invalid;
       let gestureWalk = 0;
       let lanes1 = seen.lanes1;
@@ -226,7 +239,7 @@ export function scheduleScript(fixture, trace) {
       });
       for (const id of ['r1', 'r2']) {
         if (renders[id === 'r1' ? 'rendered1' : 'rendered2']) {
-          committed.set(id, texts.get(id));
+          if (texts.has(id) || !raw) committed.set(id, texts.get(id));
           texts.delete(id);
         }
       }

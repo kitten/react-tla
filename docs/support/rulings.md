@@ -602,9 +602,25 @@ yields before its first unit of work is in progress, so a default
 update does not interrupt it (`dc+P gc+1 d+1`).
 
 The gesture-host projection also rejected an update that React drops
-as a no-op (`D+1 D+1 dD`). The driver now records a dropped update
-and the projection skips it. A dropped update that a later commit
-re-queues is outside this leaf (Q53).
+as a no-op (`D+1 D+1 dD`). The driver now records a dropped update.
+The dropped update stays in the hook queue with its lane. The next
+commit on its root that does not include that lane re-queues it, with
+no update call. After `CS+F`, a discrete update on r2 is dropped, a
+default update follows, and the Scheduler flush logs
+`r2:default|r2:default`: the default commit re-queued the sync lane and
+its sync pass rendered again. A flush in a walk always includes the
+sync lane, so it re-queues only ordinary work (`s s sgd` renders the
+default work once). The contract takes the re-queued lanes as an input
+of each commit, and the host supplies it from the dropped updates.
+Pin and React 19.3.1.
+
+The host queue also dropped a finished callback too early. The
+Scheduler pops a finished task only while it is first in the queue.
+After `B+1 B+1 B D+1`, the default callback re-queues continuous work
+and schedules its task, which sorts first. The finished default
+callback stays queued, so the Scheduler still reports pending work
+after the continuous task ran (`B+1 B+1 B D+1 +1`). Pin and React
+19.3.1.
 
 ## R-021
 

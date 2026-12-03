@@ -143,8 +143,8 @@ export default [
   {
     name: 'keep the task for a gesture rendered during the public microtask',
     file: 'RootScheduleContract.tla',
-    find: 'node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
-    replace: 'node |-> IF renderNow /\\ ~keep THEN id ELSE IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node',
+    find: 'node |-> IF ~keep THEN 0 ELSE IF Allocates(root, stays) THEN id ELSE r.node',
+    replace: 'node |-> IF renderNow /\\ ~keep THEN id ELSE IF ~keep THEN 0 ELSE IF Allocates(root, stays) THEN id ELSE r.node',
     property: 'RenderedGestureLeavesNoTask',
   },
   {
@@ -196,6 +196,13 @@ export default [
     find: 'THEN [Drop(st1) EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,',
     replace: 'THEN [st1 EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,',
     property: 'TurnRenderDiscardsOtherRender',
+  },
+  {
+    name: 'drop the ordinary work that a commit re-queues',
+    file: 'RootScheduleContract.tla',
+    find: '!.ordinary = IF again THEN FALSE ELSE IF requeue = "ordinary" THEN TRUE\n                                     ELSE IF ordinary THEN FALSE ELSE @,',
+    replace: '!.ordinary = IF again THEN FALSE ELSE IF ordinary THEN FALSE ELSE @,',
+    property: 'RequeuedOrdinaryWorkKeepsTask',
   },
   {
     name: 'schedule a second microtask for the same turn',

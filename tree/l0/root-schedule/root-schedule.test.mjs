@@ -5,7 +5,7 @@ import { test } from 'vitest';
 
 import { run } from '../../../kit/run.mjs';
 import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
-import { claimedOrdinaryFixtures, fixtures, observeGesture, outsideFixtures } from './drive.mjs';
+import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
 import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-trace.mjs';
 import replayMutants from './replay-mutants.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
@@ -253,6 +253,20 @@ const rr9Forged = [
     r1: { lanes: 32, task: true }, r2: { lanes: 32, task: true } }] }],
   // A walk ran although React dropped every update.
   ['rr9-n3-dropped-alone', -1, { pending: 1 }],
+  // The commit did not re-queue the dropped update.
+  ['rr9-n3-requeue-sync-pass', -1, { log: 'r2:default', schedulerLog: 'r2:default' }],
+  ['rr9-n3-requeue-continuous', -1, { lanes1: 0, task1: false, pending: 0 }],
+  // A claimed walk re-queued the dropped discrete update and rendered again.
+  ['rr9-n3-requeue-claimed-sync', -1, { log: 'r1:mounted:default|r1:mounted:default|r1:gesture:default', walks: [
+    { gesture: false, log: ['r1:mounted:default', 'r1:mounted:default'], r1: { lanes: 64, task: false }, r2: { lanes: 0, task: false } },
+    { gesture: true, log: ['r1:gesture:default'], r1: { lanes: 64, task: true }, r2: { lanes: 0, task: false } },
+    { gesture: false, log: [], r1: { lanes: 64, task: false }, r2: { lanes: 0, task: false } }] }],
+  // The re-queued lane rendered before the gesture, although its root flushed passive effects first.
+  ['rr9-n3-requeue-gesture-first', -1, { log: 'r2:transition1|r2:transition1|r1:gesture:mounted',
+    schedulerLog: 'r2:transition1|r2:transition1|r1:gesture:mounted' }],
+  ['rr9-n3-requeue-gesture-last', -1, {
+    log: 'r2:transition2|r1:gesture:mounted|r2:transition2|r1:mounted:transition1|r1:gesture:transition1',
+    schedulerLog: 'r2:transition2|r1:gesture:mounted|r2:transition2|r1:mounted:transition1|r1:gesture:transition1' }],
   // The render that yielded before its first unit was not in progress.
   ['rr9-x-unbegun-default-yield', -1, { log: 'r1:mounted:default|r1:gesture:default',
     schedulerLog: 'r1:mounted:default|r1:gesture:default', gesture: 1, schedulerGesture: 1,
@@ -294,27 +308,16 @@ for (const mode of modes) for (const hostMode of hosts) {
       ['r2:transition0|r1:mounted:transition1', 'r1:mounted:transition1']);
     assert.deepEqual(last('rr9-n3-dropped-second').dropped, [1]);
     assert.deepEqual([last('rr9-n3-dropped-alone').dropped, last('rr9-n3-dropped-alone').walks], [[0], []]);
+    // The default render skips the dropped discrete update, and the commit's sync pass renders again.
+    assert.equal(last('rr9-n3-requeue-sync-pass').schedulerLog, 'r2:default|r2:default');
+    assert.deepEqual([last('rr9-n3-requeue-continuous').lanes1, last('rr9-n3-requeue-continuous').task1], [8, true]);
+    assert.equal(last('rr9-n3-requeue-gesture-first').schedulerLog, 'r2:transition1|r1:gesture:mounted|r2:transition1');
     // A dropped update that the projection treats as kept does not replay.
     const kept = traces.get('rr9-n3-dropped-second').map(({ dropped, ...view }) => view);
     assert.deepEqual(await checkScheduleTrace(fixtures.find(({ id }) => id === 'rr9-n3-dropped-second'), kept),
       { accepted: false });
   }, 60_000);
 }
-
-test('a dropped update that a later commit re-queues is outside this leaf', async () => {
-  for (const fixture of outsideFixtures) {
-    for (const source of fixture.gesture ? ['main'] : ['main', 'release']) {
-      const trace = await observeGesture('development', 'mutation', fixture, source);
-      assert(trace.some((view) => view.dropped), fixture.id);
-      assert(trace.some((view) => view.requeued), fixture.id);
-      assert.deepEqual(scheduleScript(fixture, trace), { steps: [], invalid: true, outside: 'requeued-update' });
-      assert.deepEqual(await checkScheduleTrace(fixture, trace, source), { accepted: false, invalid: true });
-    }
-  }
-  // The default render skips the dropped discrete update, and the commit's sync pass renders again.
-  const trace = await observeGesture('development', 'mutation', outsideFixtures[0]);
-  assert.equal(trace.at(-1).schedulerLog, 'r2:default|r2:default');
-});
 
 test('every committed RR9 sweep word belongs to a family', () => {
   const family = new Set(rr9SweepFamilies());

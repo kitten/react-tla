@@ -22,6 +22,12 @@ ASSUME IsFiniteSet(Roots) /\ Roots # {} /\ MaxSteps \in Nat /\ ExperimentalCutof
 \* enabled in any order inside a window. A host orders them by priority,
 \* then age, as ScheduleBoundary assumes.
 SingleLanes == {"sync", "gesture", "concurrent", "ordinary"}
+\* The lanes that a commit re-queues on its root. React keeps an update that
+\* it dropped as a no-op in the hook queue. A commit that skips that update
+\* makes its lane pending with no update call (ReactFiberHooks.js:1380,
+\* 3738). This contract does not model the queue. A commit takes the
+\* re-queued lanes as an input, as it takes same for values.
+Requeues == {"none", "sync", "ordinary", "both"}
 Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
 TurnKinds == {"tracked", "detached", "passive"}
 
@@ -123,9 +129,9 @@ RendersGesture(r, gesturePhase) ==
 \* A root that flushes in the drain loses its task: a sync walk cancels it
 \* (ReactFiberRootScheduler.js:419-427) and a claimed ordinary commit
 \* unlinks it. The follow-up walk schedules a new task for what remains.
-Allocates(root) ==
+Allocates(root, stays) ==
   LET r == schedule[root]
-  IN r.scheduled /\ (r.gesture \/ r.ordinary \/ r.lane \in {"both", "concurrent"}) /\
+  IN r.scheduled /\ (r.gesture \/ r.ordinary \/ stays \/ r.lane \in {"both", "concurrent"}) /\
      (r.count = 0 \/ Flushes(r))
 
 \* A claimed ordinary flush schedules a task before committing that work.
@@ -134,12 +140,14 @@ Allocates(root) ==
 DetachesOrdinaryTask(r) ==
   ClaimedCutoff /\ ~HasSync(r) /\ r.ordinary
 
-Settle(root, id, gesturePhase) ==
+\* stays: the flush re-queued ordinary work that this walk does not flush.
+\* It blocks the gesture like any pending ordinary work.
+Settle(root, id, gesturePhase, stays) ==
   LET r == schedule[root]
       lane == IF r.lane = "sync" THEN "none" ELSE IF r.lane = "both" THEN "concurrent" ELSE r.lane
-      renderNow == RendersGesture(r, gesturePhase)
+      renderNow == RendersGesture(r, gesturePhase) /\ ~stays
       gesture == r.gesture
-      ordinary == OrdinaryAfter(r)
+      ordinary == OrdinaryAfter(r) \/ stays
       keep == ~renderNow /\ (lane # "none" \/ gesture \/ ordinary)
   IN \* A commit's sync pass can render the gesture and leave the task.
      \* The walk cancels it because the commit is suspended.
@@ -150,16 +158,24 @@ Settle(root, id, gesturePhase) ==
            later |-> r.later, unbegun |-> r.unbegun,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
            detached |-> r.detached + (IF DetachesOrdinaryTask(r) THEN 1 ELSE 0),
-           node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
+           node |-> IF ~keep THEN 0 ELSE IF Allocates(root, stays) THEN id ELSE r.node,
            count |-> IF keep THEN 1 ELSE 0]
 
-RunMicrotask ==
+\* requeue says whether each flushing root's commit re-queues ordinary
+\* work. A flush in a walk always includes the sync lane, so it re-queues
+\* no sync lane. A claimed walk flushes the re-queued ordinary work again.
+\* In an unclaimed walk that work stays pending.
+RunMicrotaskWith(requeue) ==
   /\ microtasks # 0
   /\ callback = "none" /\ ~slicing
-  /\ LET fresh == {i \in DOMAIN order : Allocates(order[i])}
+  /\ \A root \in Roots :
+       /\ requeue[root] \in {"none", "ordinary"}
+       /\ requeue[root] # "none" => (schedule[root].scheduled /\ Flushes(schedule[root]))
+  /\ LET stays == [root \in Roots |-> requeue[root] = "ordinary" /\ ~ClaimedCutoff]
+         fresh == {i \in DOMAIN order : Allocates(order[i], stays[order[i]])}
          syncFollowup == \E root \in Roots : Flushes(schedule[root])
          gesturePhase == IF ~ClaimedCutoff THEN 1 ELSE IF syncFollowup THEN 2 ELSE 0
-         gestures == \E root \in Roots : RendersGesture(schedule[root], gesturePhase)
+         gestures == \E root \in Roots : RendersGesture(schedule[root], gesturePhase) /\ ~stays[root]
          \* A sync render first flushes passive effects and discards a
          \* render in progress on any root.
          renders == gestures \/
@@ -167,7 +183,7 @@ RunMicrotask ==
          settled ==
              [root \in Roots |->
                Settle(root, mint + Cardinality({i \in fresh :
-                 \E j \in DOMAIN order : order[j] = root /\ i < j}), gesturePhase)]
+                 \E j \in DOMAIN order : order[j] = root /\ i < j}), gesturePhase, stays[root])]
      IN /\ schedule' = IF renders THEN Merged(settled, wip) ELSE settled
         /\ mint' = mint + Cardinality(fresh)
         /\ gestureWalk' = IF gestures THEN gesturePhase ELSE 0
@@ -177,6 +193,8 @@ RunMicrotask ==
   /\ eventClaimed' = FALSE
   /\ continued' = FALSE
   /\ UNCHANGED <<order, callback, seen, continuedRoot, slicing>>
+
+RunMicrotask == RunMicrotaskWith([root \in Roots |-> "none"])
 
 TrackedGestureTask(root) ==
   LET r == schedule[root]
@@ -360,14 +378,21 @@ FlushPassive(st) ==
 \* (queued). The sync pass may flush those effects before it runs.
 \* A resumed render commits only the lanes it started with. A transition
 \* that arrived later stays pending (ReactFiberLane.js:331-349).
-CommitWork(st, root, ordinary, effects) ==
+\* A re-queued sync lane renders again in the sync pass, with any ordinary
+\* work, and that render flushes passive effects. Re-queued ordinary work
+\* alone stays pending.
+CommitWork(st, root, ordinary, effects, requeue) ==
   LET r == st.schedule[root]
-      done == [r EXCEPT !.ordinary = IF ordinary THEN FALSE ELSE @,
+      again == requeue \in {"sync", "both"}
+      done == [r EXCEPT !.ordinary = IF again THEN FALSE ELSE IF requeue = "ordinary" THEN TRUE
+                                     ELSE IF ordinary THEN FALSE ELSE @,
                         !.lane = IF ordinary \/ r.later THEN @ ELSE "none",
                         !.later = FALSE, !.unbegun = FALSE,
                         !.rendered = FALSE, !.restarted = FALSE, !.flushed = FALSE]
   IN SyncPass([Drop(st) EXCEPT !.schedule[root] = done, !.committed = TRUE, !.queued = @ \/ (~ordinary /\ effects),
-                               !.passive = @ \/ (~ordinary /\ effects)])
+                               !.passive = (@ \/ (~ordinary /\ effects)) /\ ~again,
+                               !.events = IF again THEN Append(@, root) ELSE @,
+                               !.againAt = IF again THEN Len(st.events) + 1 ELSE @])
 
 \* kind is the callback that runs. cut stops a fresh transition render at
 \* its first yield, as a one-yield Scheduler run does. preempt selects
@@ -377,9 +402,12 @@ CommitWork(st, root, ordinary, effects) ==
 \* higher-priority update already committed it. That render bails out at
 \* the component, so it has no yield point after its log, and its commit
 \* has no passive effects. The contract does not track values.
-TurnResult(root, kind, cut, preempt, same) ==
+\* requeue gives the lanes that this callback's commit re-queues. againAt
+\* is the place in events of the render of a re-queued sync lane.
+TurnResult(root, kind, cut, preempt, same, requeue) ==
   LET st0 == [schedule |-> schedule, mint |-> mint, passive |-> passive, wip |-> wip,
-              events |-> <<>>, rendered |-> FALSE, committed |-> FALSE, yielded |-> FALSE, queued |-> FALSE]
+              events |-> <<>>, rendered |-> FALSE, committed |-> FALSE, yielded |-> FALSE, queued |-> FALSE,
+              againAt |-> 0]
       st1 == FlushPassive(st0)
       r == st1.schedule[root]
       transition == r.lane \in {"concurrent", "both"}
@@ -402,10 +430,10 @@ TurnResult(root, kind, cut, preempt, same) ==
              THEN [st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE, !.yielded = TRUE,
                               !.schedule[root].unbegun = FALSE]
         ELSE IF resume /\ r.unbegun
-             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~repeats)
-        ELSE IF resume THEN CommitWork([st1 EXCEPT !.rendered = TRUE], root, FALSE, TRUE)
+             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~repeats, requeue)
+        ELSE IF resume THEN CommitWork([st1 EXCEPT !.rendered = TRUE], root, FALSE, TRUE, requeue)
         ELSE IF r.ordinary
-             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, TRUE, TRUE)
+             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, TRUE, TRUE, requeue)
         ELSE IF r.gesture /\ ~r.rendered
              THEN [Drop(st1) EXCEPT !.events = Append(@, "gesture"), !.rendered = TRUE,
                                     !.schedule[root].rendered = TRUE, !.schedule[root].restarted = FALSE]
@@ -417,7 +445,7 @@ TurnResult(root, kind, cut, preempt, same) ==
              THEN [Drop(st1) EXCEPT !.events = Append(@, root), !.rendered = TRUE, !.yielded = TRUE,
                                     !.wip = root, !.schedule[root].restarted = r.rendered]
         ELSE IF transition
-             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~same)
+             THEN CommitWork([st1 EXCEPT !.events = Append(@, root), !.rendered = TRUE], root, FALSE, ~same, requeue)
         ELSE st1
       idle == kind # "passive" /\ ~resume /\ ~r.ordinary /\ ~(r.gesture /\ ~r.rendered) /\ ~transition
       w == worked.schedule[root]
@@ -460,11 +488,12 @@ TurnEnabled(root, kind) ==
     [] kind = "detached" -> schedule[root].detached > 0
     [] OTHER -> TRUE
 
-RunTurn(root, kind, cut, preempt, same) ==
+RunTurn(root, kind, cut, preempt, same, requeue) ==
   /\ slicing /\ callback = "none"
   /\ TurnEnabled(root, kind)
-  /\ LET res == TurnResult(root, kind, cut, preempt, same)
-     IN /\ schedule' = res.schedule
+  /\ LET res == TurnResult(root, kind, cut, preempt, same, requeue)
+     IN /\ (requeue = "none" \/ res.committed)
+        /\ schedule' = res.schedule
         /\ mint' = res.mint
         /\ passive' = res.passive
         /\ wip' = res.wip
@@ -474,14 +503,15 @@ RunTurn(root, kind, cut, preempt, same) ==
 
 ContractNext ==
   \/ \E root \in Roots, lane \in SingleLanes, claimsTransition \in BOOLEAN : Update(root, lane, claimsTransition)
-  \/ RunMicrotask
+  \/ \E requeue \in [Roots -> {"none", "ordinary"}] : RunMicrotaskWith(requeue)
   \/ \E root \in Roots : RunGestureCallback(root) \/ ConsumeIdleDetachedTask(root)
   \/ \E root \in Roots, untilPaint \in BOOLEAN : RunTrackedSlice(root, untilPaint)
   \/ \E root \in Roots : BeginCallback(root)
   \/ \E root \in Roots, retainsTask \in BOOLEAN : YieldCallback(root, retainsTask)
   \/ \E root \in Roots, outcome \in Outcomes : FinishCallback(root, outcome)
   \/ OpenWindow \/ CloseWindow
-  \/ \E root \in Roots, kind \in TurnKinds, cut, preempt, same \in BOOLEAN : RunTurn(root, kind, cut, preempt, same)
+  \/ \E root \in Roots, kind \in TurnKinds, cut, preempt, same \in BOOLEAN, requeue \in Requeues :
+       RunTurn(root, kind, cut, preempt, same, requeue)
 
 Behavior(step) == Init /\ [][step]_vars
 
@@ -549,7 +579,7 @@ ResumedCommitKeepsLaterTransition ==
     (slicing /\ callback = "none" /\ ~passive /\ wip = root /\ schedule[root].later /\
      schedule[root].node # 0 /\ ~schedule[root].ordinary /\
      ~(schedule[root].gesture /\ ~schedule[root].rendered)) =>
-      ENABLED (RunTurn(root, "tracked", FALSE, FALSE, FALSE) /\ schedule'[root].lane = "concurrent" /\
+      ENABLED (RunTurn(root, "tracked", FALSE, FALSE, FALSE, "none") /\ schedule'[root].lane = "concurrent" /\
                ~schedule'[root].later /\ wip' = "none")
 \* A window opens only after the drain, so no sync lane is pending in it.
 \* Passive effects are pending only after a commit, which leaves no render
@@ -563,8 +593,16 @@ WindowStateIsSettled ==
 TurnRenderDiscardsOtherRender ==
   \A root \in Roots :
     (slicing /\ callback = "none" /\ wip # "none" /\ wip # root /\ schedule[root].node # 0) =>
-      LET res == TurnResult(root, "tracked", FALSE, FALSE, FALSE)
+      LET res == TurnResult(root, "tracked", FALSE, FALSE, FALSE, "none")
       IN (res.events # <<>> \/ res.committed) => res.wip = "none"
+\* Ordinary work that a commit re-queues is pending after the callback, and
+\* the root has a task for it.
+\* @ref LLP 0013#b8 @source COMMENTED
+RequeuedOrdinaryWorkKeepsTask ==
+  \A root \in Roots :
+    (slicing /\ callback = "none" /\ schedule[root].node # 0) =>
+      LET res == TurnResult(root, "tracked", FALSE, FALSE, FALSE, "ordinary")
+      IN res.committed => (res.schedule[root].ordinary /\ res.schedule[root].node # 0)
 \* An update on a root with a suspended gesture commit leaves no render in progress.
 \* @ref LLP 0013#b8 @source COMMENTED
 SuspendedCommitUpdateDiscardsRender ==

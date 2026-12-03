@@ -6,7 +6,7 @@ import { makeGestureHost } from './gesture-host.mjs';
 import { onGestureHost } from './host-trace.mjs';
 import { neighbourhoodFixtures } from './neighbourhood.mjs';
 import { rr8Fixtures } from './rr8-neighbourhood.mjs';
-import { rr9Fixtures, rr9OutsideFixtures } from './rr9-neighbourhood.mjs';
+import { rr9Fixtures } from './rr9-neighbourhood.mjs';
 
 const gestureTaskOrders = [
   ['gesture', 'urgent', 'concurrent'], ['gesture', 'concurrent', 'urgent'],
@@ -31,8 +31,6 @@ export const fixtures = [
   ...rr8Fixtures,
   ...rr9Fixtures,
 ];
-// Observed, but outside this leaf: the gate does not grade these.
-export const outsideFixtures = rr9OutsideFixtures;
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
 );
@@ -174,7 +172,6 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
   }
   const trace = [];
   const setters = {};
-  let roots = null;
   let mark = 0;
   // React drops an update that repeats the current state when the fiber has
   // no pending lanes. An update it keeps marks the fiber at once
@@ -185,19 +182,7 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
     const fiber = roots[root].current.child;
     return (fiber.lanes | (fiber.alternate?.lanes ?? 0)) !== 0;
   };
-  // A dropped update stays in the hook queue with its lane. A later commit
-  // at other lanes skips it and makes that lane pending on the root, with
-  // no update call. This is a rebase in the update queue, outside this
-  // leaf. The view records it so that the replay does not grade it.
-  const laneBit = { sync: 2, blocking: 8, default: 32 };
-  const latent = { r1: 0, r2: 0 };
-  let requeued = false;
-  const noteRequeue = (root) => {
-    if (roots[root].pendingLanes & latent[root]) requeued = true;
-  };
   const view = (op, root, walks, flushLog) => {
-    noteRequeue('r1');
-    noteRequeue('r2');
     const pending = scheduler.unstable_hasPendingWork();
     const log = walks ? walks.flatMap((walk) => walk.log) : flushLog;
     const calls = host.calls.slice(mark);
@@ -217,7 +202,6 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
         lanes2: roots.r2.pendingLanes,
       }),
       ...(dropped.length ? { dropped } : {}),
-      ...(requeued ? { requeued } : {}),
       seq: trace.length,
     });
     updates = 0;
@@ -228,19 +212,17 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
     const [ordinary, setOrdinary] = react.useState('mounted');
     setters.gesture = setOptimistic;
     setters.r1 = setOrdinary;
-    if (roots) noteRequeue('r1');
     scheduler.log(`r1:${text}:${ordinary}`);
     return react.createElement('schedule-value', { id: 'r1', text });
   }
   function OtherScreen() {
     const [text, setText] = react.useState('mounted');
     setters.r2 = setText;
-    if (roots) noteRequeue('r2');
     scheduler.log(`r2:${text}`);
     return react.createElement('schedule-value', { id: 'r2', text });
   }
   const report = () => {};
-  roots = {
+  const roots = {
     r1: reconciler.createContainer(
       containers.r1, constants.ConcurrentRoot, null, false, null, '',
       report, report, report, report, null,
@@ -283,12 +265,7 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
       react.startTransition(() => setters[root](step.text ?? 'transition'));
     }
     if (step.op === 'update') {
-      const bit = laneBit[step.lane] ?? 0;
-      if (kept(root)) latent[root] &= ~bit;
-      else {
-        dropped.push(updates);
-        latent[root] |= bit;
-      }
+      if (!kept(root)) dropped.push(updates);
       updates += 1;
     } else if (step.op === 'microtask') {
       const walks = [];
@@ -361,7 +338,7 @@ const gestureMain = process.argv[1] && fileURLToPath(import.meta.url) === proces
 if (gestureMain && process.argv[2] === 'gesture') {
   const mode = process.argv[3];
   const hostMode = process.argv[4];
-  const fixture = [...fixtures, ...outsideFixtures].find((item) => item.id === process.argv[5]);
+  const fixture = fixtures.find((item) => item.id === process.argv[5]);
   const source = process.argv[6] ?? 'main';
   if ((mode !== 'development' && mode !== 'production') ||
       (hostMode !== 'mutation' && hostMode !== 'persistence') || !onGestureHost(fixture ?? {}) ||

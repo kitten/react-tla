@@ -27,6 +27,18 @@ export const rr9Words = [
   // RR9-m3: React drops an update that repeats the current state.
   ['n3-dropped-second', 'D+1 D+1 dD'], ['n3-dropped-first', 'cd+1 dD'], ['n3-dropped-alone', 'D+1 D+1 D'],
   ['n3-dropped-window', 'D+1 D+1 D+1'],
+  // A later commit skips the dropped update and re-queues its lane.
+  ['n3-requeue-sync-pass', 'CS+F S D+F'], ['n3-requeue-sync-yield', 'CS+F SD+1'],
+  ['n3-requeue-continuous', 'cb+F bd+1'], ['n3-requeue-default', 'cd+P db+F'],
+  ['n3-requeue-transition', 'C S +F SC+F'], ['n3-requeue-later', 'b+F b+1 b d+1'],
+  ['n3-requeue-walk', 'CB +F B cS'], ['n3-requeue-walk-stays', 'CB+F B S'],
+  ['n3-requeue-claimed-sync', 's s sgd'], ['n3-requeue-priority', 'cdC+P db+F'], ['n3-requeue-value', 'c d+F d c+P c'],
+  ['n3-requeue-gesture-first', 'CS+F S C g+F'], ['n3-requeue-gesture-last', 'CS+F S c C g+F'],
+  ['n3-requeue-passive', 'CS+F S C+P sS'], ['n3-requeue-kept', 'cd+P d cd+F'],
+  ['n3-requeue-continuous-priority', 'cb+F b c C+F'], ['n3-requeue-window-value', 'b+P b+1 bd+1 c+P'],
+  ['n3-requeue-again-value', 's s sbc+1'],
+  // The Scheduler pops a finished task only while it is first in its queue.
+  ['x-finished-task-stays', 'B+1 B+1 B D+1 +1'], ['x-finished-task-reached', 'B+1 B+1 B D+1 +1 +1'],
   // Found while fixing: a resumed commit ensures a walk, pending passive effects defer the
   // first root of a sync flush, and a restarted gesture commit replaces the gesture task.
   ['x-resume-walk-gesture', 'C+1 +F gC+1'], ['x-resume-walk-order', 'c+1 +1 Cc+1'],
@@ -90,6 +102,12 @@ export function rr9SweepFamilies() {
       for (const stop of ['+1', '+F']) words.add(`${prefix} ${update}${stop}`);
     }
   }
+  // A commit after an update that React dropped as a no-op.
+  for (const stale of ['CS+F S', 'cb+F b', 'D+1 D+1 D', 'cs+F s', 'cd+P d']) {
+    for (const next of ['D', 'd', 'B', 'b', 'C', 'c', 'S', 's', 'g', 'gD', 'C g', 'c C g']) {
+      for (const stop of ['+1', '+F']) words.add(`${stale}${next}${stop}`).add(`${stale} ${next}${stop}`);
+    }
+  }
   for (const [, word] of rr9Words) words.add(word);
   return [...words];
 }
@@ -132,7 +150,40 @@ export const rr9SweepWords = [
   'bc+P gc+1 b+F', 'bc+P gc+1 s+1', 'bc+P gc+1 s+F', 'bc+P gc+1 c+1', 'bc+P gc+1 g+1', 'dc+P gcC+1 +F',
   'dc+P gcC+1 d+1', 'dc+P gcC+1 d+F', 'dc+P gcC+1 b+F', 'dc+P gcC+1 s+1', 'dc+P gcC+1 s+F', 'dc+P gcC+1 c+1',
   'dc+P gcC+1 c+F', 'dc+P gcC+1 g+1', 'dc+P gcC+1 g+F', 'dc+P gcC+1 C+1', 'dc+P gcC+1 C+F',
-  'dc+P gcC+1 dc+1', 'dc+P gcC+1 dc+F',
+  'dc+P gcC+1 dc+1', 'dc+P gcC+1 dc+F', 'CS+F S D+1', 'CS+F SD+F', 'CS+F Sd+1', 'CS+F S d+1', 'CS+F Sd+F',
+  'CS+F S d+F', 'CS+F SB+1', 'CS+F S B+1', 'CS+F SB+F', 'CS+F S B+F', 'CS+F Sb+1', 'CS+F S b+1', 'CS+F Sb+F',
+  'CS+F S b+F', 'CS+F SC+1', 'CS+F S C+1', 'CS+F SC+F', 'CS+F S C+F', 'CS+F Sc+1', 'CS+F S c+1', 'CS+F Sc+F',
+  'CS+F S c+F', 'CS+F SS+1', 'CS+F S S+1', 'CS+F SS+F', 'CS+F S S+F', 'CS+F Ss+1', 'CS+F S s+1', 'CS+F Ss+F',
+  'CS+F S s+F', 'CS+F Sg+1', 'CS+F S g+1', 'CS+F Sg+F', 'CS+F S g+F', 'CS+F S gD+1', 'CS+F S gD+F',
+  'CS+F SC g+1', 'CS+F S C g+1', 'CS+F SC g+F', 'CS+F Sc C g+1', 'CS+F S c C g+1', 'CS+F Sc C g+F',
+  'cb+F bD+1', 'cb+F b D+1', 'cb+F bD+F', 'cb+F b D+F', 'cb+F b d+1', 'cb+F bd+F', 'cb+F b d+F', 'cb+F bB+1',
+  'cb+F b B+1', 'cb+F bB+F', 'cb+F b B+F', 'cb+F bb+1', 'cb+F b b+1', 'cb+F bb+F', 'cb+F b b+F', 'cb+F bC+1',
+  'cb+F b C+1', 'cb+F bC+F', 'cb+F b C+F', 'cb+F bc+1', 'cb+F b c+1', 'cb+F bc+F', 'cb+F b c+F', 'cb+F bS+1',
+  'cb+F b S+1', 'cb+F bS+F', 'cb+F b S+F', 'cb+F bs+1', 'cb+F b s+1', 'cb+F bs+F', 'cb+F b s+F', 'cb+F bg+1',
+  'cb+F b g+1', 'cb+F bg+F', 'cb+F b g+F', 'cb+F bgD+1', 'cb+F b gD+1', 'cb+F bgD+F', 'cb+F b gD+F',
+  'cb+F bC g+1', 'cb+F b C g+1', 'cb+F bC g+F', 'cb+F b C g+F', 'cb+F bc C g+1', 'cb+F b c C g+1',
+  'cb+F bc C g+F', 'cb+F b c C g+F', 'D+1 D+1 DD+1', 'D+1 D+1 D D+1', 'D+1 D+1 DD+F', 'D+1 D+1 D D+F',
+  'D+1 D+1 Dd+1', 'D+1 D+1 D d+1', 'D+1 D+1 Dd+F', 'D+1 D+1 D d+F', 'D+1 D+1 DB+1', 'D+1 D+1 D B+1',
+  'D+1 D+1 DB+F', 'D+1 D+1 D B+F', 'D+1 D+1 Db+1', 'D+1 D+1 D b+1', 'D+1 D+1 Db+F', 'D+1 D+1 D b+F',
+  'D+1 D+1 DC+1', 'D+1 D+1 D C+1', 'D+1 D+1 DC+F', 'D+1 D+1 D C+F', 'D+1 D+1 Dc+1', 'D+1 D+1 D c+1',
+  'D+1 D+1 Dc+F', 'D+1 D+1 D c+F', 'D+1 D+1 DS+1', 'D+1 D+1 D S+1', 'D+1 D+1 DS+F', 'D+1 D+1 D S+F',
+  'D+1 D+1 Ds+1', 'D+1 D+1 D s+1', 'D+1 D+1 Ds+F', 'D+1 D+1 D s+F', 'D+1 D+1 Dg+1', 'D+1 D+1 D g+1',
+  'D+1 D+1 Dg+F', 'D+1 D+1 D g+F', 'D+1 D+1 DgD+1', 'D+1 D+1 D gD+1', 'D+1 D+1 DgD+F', 'D+1 D+1 D gD+F',
+  'D+1 D+1 DC g+1', 'D+1 D+1 D C g+1', 'D+1 D+1 DC g+F', 'D+1 D+1 D C g+F', 'D+1 D+1 Dc C g+1',
+  'D+1 D+1 D c C g+1', 'D+1 D+1 Dc C g+F', 'D+1 D+1 D c C g+F', 'cs+F sD+1', 'cs+F s D+1', 'cs+F sD+F',
+  'cs+F s D+F', 'cs+F sd+1', 'cs+F s d+1', 'cs+F sd+F', 'cs+F s d+F', 'cs+F sB+1', 'cs+F s B+1', 'cs+F sB+F',
+  'cs+F s B+F', 'cs+F sb+1', 'cs+F s b+1', 'cs+F sb+F', 'cs+F s b+F', 'cs+F sC+1', 'cs+F s C+1', 'cs+F sC+F',
+  'cs+F s C+F', 'cs+F sc+1', 'cs+F s c+1', 'cs+F sc+F', 'cs+F s c+F', 'cs+F sS+1', 'cs+F s S+1', 'cs+F sS+F',
+  'cs+F s S+F', 'cs+F ss+1', 'cs+F s s+1', 'cs+F ss+F', 'cs+F s s+F', 'cs+F sg+1', 'cs+F s g+1', 'cs+F sg+F',
+  'cs+F s g+F', 'cs+F sgD+1', 'cs+F s gD+1', 'cs+F sgD+F', 'cs+F s gD+F', 'cs+F sC g+1', 'cs+F s C g+1',
+  'cs+F sC g+F', 'cs+F s C g+F', 'cs+F sc C g+1', 'cs+F s c C g+1', 'cs+F sc C g+F', 'cs+F s c C g+F',
+  'cd+P dD+1', 'cd+P d D+1', 'cd+P dD+F', 'cd+P d D+F', 'cd+P dd+1', 'cd+P d d+1', 'cd+P dd+F', 'cd+P d d+F',
+  'cd+P dB+1', 'cd+P d B+1', 'cd+P dB+F', 'cd+P d B+F', 'cd+P db+1', 'cd+P d b+1', 'cd+P d b+F', 'cd+P dC+1',
+  'cd+P d C+1', 'cd+P dC+F', 'cd+P d C+F', 'cd+P dc+1', 'cd+P d c+1', 'cd+P dc+F', 'cd+P d c+F', 'cd+P dS+1',
+  'cd+P d S+1', 'cd+P dS+F', 'cd+P d S+F', 'cd+P ds+1', 'cd+P d s+1', 'cd+P ds+F', 'cd+P d s+F', 'cd+P dg+1',
+  'cd+P d g+1', 'cd+P dg+F', 'cd+P d g+F', 'cd+P dgD+1', 'cd+P d gD+1', 'cd+P dgD+F', 'cd+P d gD+F',
+  'cd+P dC g+1', 'cd+P d C g+1', 'cd+P dC g+F', 'cd+P d C g+F', 'cd+P dc C g+1', 'cd+P d c C g+1',
+  'cd+P dc C g+F', 'cd+P d c C g+F',
 ];
 
 // Minimal forms of the random words that the model at 9152db3 did not
@@ -143,11 +194,6 @@ export const rr9RandomWords = [
   'CB+F Bc', 'cb+F bS', 'CB+F cB', 'Cc +F', 'Cc+P', 'cs+1 sD', 'cs+1 sS', 'dC Bc +1', 'Dd+P', 'gC S+1',
   's s s', 'S S S',
 ];
-
-// The update queue re-queues a dropped update when a later commit skips
-// it. The driver marks these traces and the replay does not grade them.
-export const rr9OutsideWords = ['CS+F S D+F', 'CS+F SD+1', 'cb+F bd+1', 'C S +F SC+F', 'b+F b+1 b d+1'];
-export const rr9OutsideFixtures = rr9OutsideWords.map((word) => fromWord(`o-${wordId(word)}`, word, 'rr9'));
 
 export const rr9Fixtures = [
   ...rr9Words.map(([id, word]) => fromWord(id, word, 'rr9')),
