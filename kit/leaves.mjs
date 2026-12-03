@@ -1,3 +1,4 @@
+import { gradeExternalStores } from '../tree/l0/external-store/conformance.mjs';
 import { gradeConcurrentUpdates } from '../tree/l1/concurrent-updates/conformance.mjs';
 import { gradeCycle } from '../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
@@ -109,6 +110,7 @@ export async function gradeLeaves(variant, leaves = null) {
   }
   if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant));
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
+  if (want('external-store')) checks.push(...await gradeExternalStores(variant));
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));
     checks.push(await gradeRefGenerator(variant));

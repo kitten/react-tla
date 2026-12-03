@@ -1,3 +1,5 @@
+import { gradeExternalStore } from '../tree/l0/external-store/conformance.mjs';
+import { fixtures as storeFixtures } from '../tree/l0/external-store/drive.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -365,4 +367,16 @@ for (const { mode, bundle } of planted['commit-eager-passive']) {
   assert.equal(broken.status, 'FAIL');
   assert.deepEqual(broken.counterexamples, [{ sequence: words[0] }]);
   console.log(`PASS eager passive ${mode}: passive ran inside the generated layout window`);
+}
+
+for (const { mode, bundle } of planted['external-store-skip-review']) {
+  for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source: 'main', mode, hostMode };
+    const fixture = storeFixtures.find(({ id }) => id === 'validate-new-readers');
+    assert.equal((await gradeExternalStore(variant, fixture)).status, 'PASS');
+    const broken = await gradeExternalStore(variant, fixture, bundle);
+    assert.equal(broken.status, 'FAIL');
+    assert.match(broken.finding, /Consistency review failed to discard the stale first attempt/);
+    console.log(`PASS external-store-skip-review ${mode}/${hostMode}: mixed first mount did not pass`);
+  }
 }

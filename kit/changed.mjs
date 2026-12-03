@@ -9,6 +9,7 @@ export const leafParents = {
   'render-commit': ['render-phase', 'commit-phase', 'effects'],
   refs: ['commit-phase'],
   context: ['render-phase'],
+  'external-store': [],
   'update-queue': ['concurrent-updates'],
 };
 

@@ -6,6 +6,7 @@ export function observe(source) {
   const host = events('host');
   const react = events('react');
   let muted = false;
+  let storeProbes = false;
   const emit = (log, name, fields = {}) => {
     if (!muted) log(name, { ...fields, seq: sequence++ });
   };
@@ -13,6 +14,7 @@ export function observe(source) {
   const valueCalls = new Map();
   if (source === 'main') {
     globalThis.__rtlaProbe = (name, fields) => {
+      if (name.startsWith('store-') && !storeProbes) return;
       if (name === 'queue-render') {
         if (muted) return;
         const { hook, current, renderLanes } = fields;
@@ -59,6 +61,7 @@ export function observe(source) {
     if (name === 'queue-request' && fields.kind === 'value') valueCalls.set(String(fields.label), fields.id);
     emit(host, name, fields);
   };
+  emitHost.enableStoreProbes = () => { storeProbes = true; };
   emitHost.suppress = (run) => {
     muted = true;
     try { run(); } finally { muted = false; }

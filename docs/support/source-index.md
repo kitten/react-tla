@@ -143,3 +143,7 @@
 
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4139@f732f2ad70f3` — [Scheduler paint opportunity after layout](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4139)
 - `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:90@f732f2ad70f3` — [Enqueue stages the ancestor walk](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberConcurrentUpdates.js#L90-L112)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1636@f732f2ad70f3` — [Client snapshot reads](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L1636-L1819)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1823@f732f2ad70f3` — [Review registration, subscription and refresh](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L1823-L1909)
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1175@f732f2ad70f3` — [Retry without yielding](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L1175-L1195)
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1664@f732f2ad70f3` — [Compare registered snapshots](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L1664-L1721)

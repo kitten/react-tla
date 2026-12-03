@@ -3,5 +3,7 @@
   { "fn": "performWorkOnRoot", "event": "render-start", "args": ["lanes", "forceSync"] },
   { "fn": "commitRoot", "event": "commit", "args": ["lanes", "updatedLanes"] },
   { "fn": "markRootUpdated", "event": "root-updated", "args": ["updateLane"], "optional": true },
+  { "fn": "isRenderConsistentWithExternalStores", "event": "store-consistency", "args": [] },
+  { "fn": "checkIfSnapshotChanged", "event": "store-snapshot-check", "args": [], "scope": ["value: inst.value"] },
   { "fn": "updateReducerImpl", "event": "queue-render", "args": ["hook", "current"], "scope": ["renderLanes"] }
 ]

@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'external-store-skip-review': plant(
+      reconciler, 'react-reconciler',
+      /!isRenderConsistentWithExternalStores\(forceSync\)/g,
+      'false',
+      '.react/mutants/external-store-skip-review/',
+    ),
     lanes: plant(
       reconciler, 'react-reconciler',
       'nextTransitionUpdateLane <<= 1',

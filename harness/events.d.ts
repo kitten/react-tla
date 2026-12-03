@@ -12,6 +12,10 @@ declare module '2g' {
     'host:queue-yield': { seq: number };
     'host:queue-drain': { seq: number; value: string };
     'host:queue-publication': { seq: number; value: string };
+    'host:external-store': { seq: number; step: string; op: string; payload: string };
+    'react:store-consistency': { seq: number };
+    'react:store-snapshot-check': { seq: number; value: number };
+    'react:store-consistency-sample': { seq: number; before: number; current: number };
     'react:queue-render': { seq: number; classes: number; base: string; queued: string };
     'react:update-scheduled': { seq: number; lane: number };
     'react:render-start': { seq: number; lanes: number; forceSync: boolean };

@@ -18,5 +18,9 @@ export function instrument(source) {
     const call = `globalThis.__rtlaProbe?.(${JSON.stringify(event)}, {${[...args, ...scope].join(', ')}});`;
     source = source.slice(0, offset) + call + source.slice(offset);
   }
-  return source;
+  const sample = 'if (!objectIs(getSnapshot(), check)) return !1;';
+  if (source.split(sample).length !== 2) throw new Error('Expected one store consistency comparison');
+  return source.replace(sample, `var rtlaSnapshot = getSnapshot();
+              globalThis.__rtlaProbe?.("store-consistency-sample", {before: check, current: rtlaSnapshot});
+              if (!objectIs(rtlaSnapshot, check)) return !1;`);
 }

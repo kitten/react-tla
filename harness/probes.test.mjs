@@ -5,12 +5,16 @@ const source = [
   'function markUpdateLaneFromFiberToRoot(fiber, update, lane) {}',
   'function performWorkOnRoot(root, lanes, forceSync) {}',
   'function commitRoot(root, lanes, updatedLanes) {}',
+  'function isRenderConsistentWithExternalStores(finishedWork) { if (!objectIs(getSnapshot(), check)) return !1; }',
+  'function checkIfSnapshotChanged(inst) {}',
   'function updateReducerImpl(hook, current, reducer) {}',
 ].join('\n');
 
 test('instruments the required function entries with their named parameters', () => {
   expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("render-start", {lanes, forceSync});');
   expect(instrument(source)).toContain('globalThis.__rtlaProbe?.("queue-render", {hook, current, renderLanes});');
+  expect(instrument(source)).toContain('"store-consistency-sample", {before: check, current: rtlaSnapshot}');
+  expect(() => instrument(source.replace('objectIs(getSnapshot(), check)', 'true'))).toThrow('one store consistency comparison');
   expect(instrument(source)).not.toContain('root-updated');
 });
 

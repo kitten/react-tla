@@ -9,6 +9,7 @@ import { makeContextFixture } from '../tree/l0/context/drive.mjs';
 import { makeRenderFixture } from '../tree/l0/render-phase/drive.mjs';
 import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
+import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
 import { makeCycleFixture } from '../tree/l1/render-commit/drive.mjs';
@@ -35,6 +36,7 @@ const leafMakers = {
   'commit-phase': makeCommitFixture,
   effects: makeEffectsFixture,
   refs: makeRefsFixture,
+  'external-store': makeExternalStoreFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);
 
