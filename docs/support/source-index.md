@@ -142,3 +142,4 @@
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3` — [Deleted passive effects run parent before child](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitWork.js#L5161)
 
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4139@f732f2ad70f3` — [Scheduler paint opportunity after layout](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4139)
+- `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:90@f732f2ad70f3` — [Enqueue stages the ancestor walk](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberConcurrentUpdates.js#L90-L112)

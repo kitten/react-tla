@@ -1,3 +1,4 @@
+import { gradeConcurrentUpdates } from '../tree/l1/concurrent-updates/conformance.mjs';
 import { gradeCycle } from '../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
 import { gestureEntry, gestureSkipReason } from './capabilities.mjs';
@@ -106,6 +107,7 @@ export async function gradeLeaves(variant, leaves = null) {
     for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture));
     checks.push(await gradeEffectGenerator(variant));
   }
+  if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant));
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));

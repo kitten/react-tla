@@ -86,7 +86,9 @@ test('sharded generation matches one checker', async () => {
 
 test('per-change selects a changed leaf and its parent', () => {
   expect(selectLeaves([])).toEqual([]);
-  expect(selectLeaves(['tree/l0/lanes/lanes.ts'])).toEqual(['lanes', 'update-queue']);
+  expect(selectLeaves(['tree/l0/lanes/lanes.ts'])).toEqual(['lanes', 'update-queue', 'concurrent-updates']);
+  expect(selectLeaves(['tree/l1/concurrent-updates/ConcurrentUpdates.tla']))
+    .toEqual(['concurrent-updates', 'update-queue', 'lanes', 'render-phase']);
   expect(selectLeaves(['kit/report.mjs'])).toEqual([]);
 });
 

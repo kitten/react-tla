@@ -758,3 +758,20 @@ and passive deletion
 (`Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3`)
 are explicitly pre-order. LLP 0040 B4 and `EffectsOrdered` distinguish
 the deleted subtree from the retained traversal.
+
+## R-074
+
+Plan 4 round 2, 2026-12-03 (Q4). INTENDED. Ancestor `childLanes` need
+not include a dispatch that is still staged, even when no WIP clear has
+happened. On pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, after the
+deferred dispatch in `concurrent-updates/resume-after-hook-drain`,
+`root.pendingLanes` and the hook fiber include lane 256, but the parent
+mask is 0 and both hook queue rings are empty. After one slice reads the
+hook, the root and parent still include 256 and the old current hook's
+base queue retains update 1. This holds in development and production,
+mutation and persistence. The release runs exercise the same observable
+yield, resume and commit without claiming internal field observations.
+`Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:90@f732f2ad70f3`
+explicitly defers ancestor propagation. LLP 0041 B1 and B2 model staging
+and propagation separately, without permitting a staged update to
+vanish from the root. No conformance exception or upstream filing.
