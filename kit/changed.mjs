@@ -11,6 +11,7 @@ export const leafParents = {
   context: ['render-phase'],
   'external-store': [],
   suspense: [],
+  transitions: [],
   'update-queue': ['concurrent-updates'],
 };
 

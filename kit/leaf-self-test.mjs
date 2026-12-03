@@ -1,3 +1,5 @@
+import { gradeTransitions } from '../tree/l0/transitions/conformance.mjs';
+import { fixtures as transitionsFixtures } from '../tree/l0/transitions/drive.mjs';
 import { gradeSuspense } from '../tree/l0/suspense/conformance.mjs';
 import { fixtures as suspenseFixtures } from '../tree/l0/suspense/drive.mjs';
 import { gradeExternalStore } from '../tree/l0/external-store/conformance.mjs';
@@ -393,5 +395,18 @@ for (const { mode, bundle } of planted['suspense-drop-boundary-listener']) {
     assert.equal(broken.status, 'FAIL');
     assert.match(broken.finding, /^Missing or early boundary retry for a$/);
     console.log(`PASS suspense-drop-boundary-listener ${mode}/${hostMode}: missing retry was rejected`);
+  }
+}
+
+
+for (const { mode, bundle } of planted['transitions-settle-before-group-drains']) {
+  for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source: 'main', mode, hostMode };
+    const fixture = transitionsFixtures.find(({ id }) => id === 'entanglement');
+    assert.equal((await gradeTransitions(variant, fixture)).status, 'PASS');
+    const broken = await gradeTransitions(variant, fixture, bundle);
+    assert.equal(broken.status, 'FAIL');
+    assert.match(broken.finding, /Overlapping completion did not use one counted scope/);
+    console.log(`PASS transitions-settle-before-group-drains ${mode}/${hostMode}`);
   }
 }

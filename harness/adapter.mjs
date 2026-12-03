@@ -10,6 +10,7 @@ import { makeRenderFixture } from '../tree/l0/render-phase/drive.mjs';
 import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
 import { makeSuspenseFixture } from '../tree/l0/suspense/drive.mjs';
+import { makeTransitionsFixture } from '../tree/l0/transitions/drive.mjs';
 import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
 import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
@@ -39,6 +40,7 @@ const leafMakers = {
   refs: makeRefsFixture,
   'external-store': makeExternalStoreFixture,
   suspense: makeSuspenseFixture,
+  transitions: makeTransitionsFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);
 
@@ -95,7 +97,8 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     case 'leaf-mount': {
       const maker = leafMakers[request.leaf];
       if (!build || mounted || !maker) throw new Error('Invalid leaf mount');
-      leafFixture = maker(build, host, createRoot(), emit);
+      leafFixture = maker(build, host, createRoot(host.container,
+        request.leaf === 'transitions' ? () => {} : raise), emit);
       mounted = true;
       reply({ op: 'mounted' });
       break;
@@ -154,9 +157,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 }
 
 
-function createRoot(container = host.container) {
+function createRoot(container = host.container, onCaughtError = raise) {
   const { reconciler, constants } = build;
   return reconciler.createContainer(
-    container, constants.ConcurrentRoot, null, false, null, '', raise, raise, raise, () => {}, null,
+    container, constants.ConcurrentRoot, null, false, null, '', raise, onCaughtError, raise, () => {}, null,
   );
 }

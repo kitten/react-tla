@@ -1,3 +1,4 @@
+import { gradeTransitionsFixtures } from '../tree/l0/transitions/conformance.mjs';
 import { gradeSuspenseFixtures } from '../tree/l0/suspense/conformance.mjs';
 import { gradeExternalStores } from '../tree/l0/external-store/conformance.mjs';
 import { gradeConcurrentUpdates } from '../tree/l1/concurrent-updates/conformance.mjs';
@@ -112,6 +113,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant));
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
+  if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));

@@ -5,3 +5,9 @@
 - `Docs useState#caveats` — [useState caveats](https://react.dev/reference/react/useState#caveats)
 - `Docs useState#storing-information-from-previous-renders` — [Updating state during render](https://react.dev/reference/react/useState#storing-information-from-previous-renders)
 - `Docs Suspense#caveats` — [Suspense caveats](https://react.dev/reference/react/Suspense#caveats)
+
+- `Docs startTransition#starttransition` — [Scope, return and the post-await caveat](https://react.dev/reference/react/startTransition#starttransition)
+- `Docs useTransition#starttransition` — [Pending Actions and overlapping Transitions](https://react.dev/reference/react/useTransition#starttransition)
+- `Docs useOptimistic#useoptimistic` — [Base value and optimistic reducer](https://react.dev/reference/react/useOptimistic#useoptimistic)
+- `Docs useDeferredValue#usedeferredvalue` — [Initial value, stale value and background rendering](https://react.dev/reference/react/useDeferredValue#usedeferredvalue)
+- `Docs useActionState#useactionstate` — [Action state, ordering and failure](https://react.dev/reference/react/useActionState#useactionstate)

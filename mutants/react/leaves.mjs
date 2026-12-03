@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'transitions-settle-before-group-drains': plant(
+      reconciler, 'react-reconciler',
+      /0 === --currentEntangledPendingCount/g,
+      '1 >= --currentEntangledPendingCount',
+      '.react/mutants/transitions-settle-before-group-drains/',
+    ),
     'suspense-drop-boundary-listener': plant(
       reconciler, 'react-reconciler',
       /attachContextPreservingListener\(wakeable, retry\);/g,

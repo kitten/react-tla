@@ -7,6 +7,7 @@ export function observe(source) {
   const react = events('react');
   let muted = false;
   let suspenseStep;
+  let transitionsStep;
   let storeProbes = false;
   const emit = (log, name, fields = {}) => {
     if (!muted) log(name, { ...fields, seq: sequence++ });
@@ -15,6 +16,10 @@ export function observe(source) {
   const valueCalls = new Map();
   if (source === 'main') {
     globalThis.__rtlaProbe = (name, fields) => {
+      if (name.startsWith('transitions-')) {
+        if (transitionsStep) emit(react, name, { step: transitionsStep, ...fields });
+        return;
+      }
       if (name.startsWith('store-') && !storeProbes) return;
       if (name.startsWith('suspense-')) {
         if (suspenseStep && fields.id) emit(react, name, {
@@ -68,6 +73,7 @@ export function observe(source) {
     if (name === 'queue-request' && fields.kind === 'value') valueCalls.set(String(fields.label), fields.id);
     emit(host, name, fields);
   };
+  emitHost.setTransitionsStep = step => { transitionsStep = step; };
   emitHost.setSuspenseStep = (step) => { suspenseStep = step; };
   emitHost.enableStoreProbes = () => { storeProbes = true; };
   emitHost.suppress = (run) => {

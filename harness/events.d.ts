@@ -13,6 +13,9 @@ declare module '2g' {
     'host:queue-drain': { seq: number; value: string };
     'host:queue-publication': { seq: number; value: string };
     'host:suspense': { seq: number; step: string; op: string; payload: string };
+    'react:transitions-join': { seq: number; step: string; count: number; lane: number };
+    'react:transitions-settle': { seq: number; step: string; count: number; lane: number };
+    'host:transitions': { seq: number; step: string; op: string; payload: string };
     'react:suspense-throw': { seq: number; step: string; id: string };
     'react:suspense-listen': { seq: number; step: string; id: string; lanes: number };
     'react:suspense-ping': { seq: number; step: string; id: string };

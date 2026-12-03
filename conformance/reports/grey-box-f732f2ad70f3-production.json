@@ -141870,6 +141870,1070 @@
       }
     },
     {
+      "id": "transitions/scope/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "global",
+            {
+              "value": 1,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-await",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-scope",
+            {
+              "value": 12,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 22,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "global",
+            {
+              "value": 1,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-scope",
+            {
+              "value": 12,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 22,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "global",
+            "callback",
+            "global"
+          ],
+          [
+            "global",
+            "returned",
+            {
+              "undefined": true
+            }
+          ],
+          [
+            "start-await",
+            "callback",
+            "async"
+          ],
+          [
+            "settle-scope",
+            "settle",
+            "scope"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "start-await",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-scope",
+            1,
+            512
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/entanglement/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "settle-a",
+            "settle",
+            "a"
+          ],
+          [
+            "settle-b",
+            "settle",
+            "b"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "start-a",
+            0,
+            0
+          ],
+          [
+            "join",
+            "start-b",
+            1,
+            256
+          ],
+          [
+            "settle",
+            "settle-a",
+            2,
+            256
+          ],
+          [
+            "settle",
+            "settle-b",
+            1,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/optimistic/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "optimistic",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 15,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "rebase",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 25,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-optimistic",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 20,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "optimistic",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 15,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "rebase",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 25,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-optimistic",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 20,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "settle-optimistic",
+            "settle",
+            "optimistic"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "optimistic",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-optimistic",
+            1,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/deferred/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "initial",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-one",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 2,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-two",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 3,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "deferred-three",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 4,
+              "deferred": 4,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-one",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 2,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-two",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 3,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "deferred-three",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 4,
+              "deferred": 4,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [],
+        "signals": []
+      }
+    },
+    {
+      "id": "transitions/actions/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-first",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-second",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 12,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-second",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 12,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "actions",
+            "action",
+            {
+              "previous": 0,
+              "id": 1
+            }
+          ],
+          [
+            "settle-first",
+            "settle",
+            1
+          ],
+          [
+            "settle-first",
+            "action",
+            {
+              "previous": 1,
+              "id": 2
+            }
+          ],
+          [
+            "settle-second",
+            "settle",
+            2
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "actions",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-first",
+            1,
+            256
+          ],
+          [
+            "join",
+            "settle-first",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-second",
+            1,
+            512
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/action-failure/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "reject-first",
+            {
+              "error": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "reject-first",
+            {
+              "error": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "actions",
+            "action",
+            {
+              "previous": 0,
+              "id": 1
+            }
+          ],
+          [
+            "reject-first",
+            "settle",
+            1
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "actions",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "reject-first",
+            1,
+            256
+          ]
+        ]
+      }
+    },
+    {
       "id": "external-store/subscription-lifecycle/main/production/mutation",
       "source": "main",
       "mode": "production",
@@ -284393,6 +285457,1070 @@
             "retry": "settle-b",
             "nextAttempt": "settle-b"
           }
+        ]
+      }
+    },
+    {
+      "id": "transitions/scope/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "global",
+            {
+              "value": 1,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-await",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-scope",
+            {
+              "value": 12,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 22,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "global",
+            {
+              "value": 1,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 11,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-scope",
+            {
+              "value": 12,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 22,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "global",
+            "callback",
+            "global"
+          ],
+          [
+            "global",
+            "returned",
+            {
+              "undefined": true
+            }
+          ],
+          [
+            "start-await",
+            "callback",
+            "async"
+          ],
+          [
+            "settle-scope",
+            "settle",
+            "scope"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "start-await",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-scope",
+            1,
+            512
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/entanglement/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-a",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "start-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": true,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "settle-a",
+            "settle",
+            "a"
+          ],
+          [
+            "settle-b",
+            "settle",
+            "b"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "start-a",
+            0,
+            0
+          ],
+          [
+            "join",
+            "start-b",
+            1,
+            256
+          ],
+          [
+            "settle",
+            "settle-a",
+            2,
+            256
+          ],
+          [
+            "settle",
+            "settle-b",
+            1,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/optimistic/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "optimistic",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 15,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "rebase",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 25,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-optimistic",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 20,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "optimistic",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 15,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "rebase",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 25,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": true,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "settle-optimistic",
+            {
+              "value": 0,
+              "base": 20,
+              "optimistic": 20,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "settle-optimistic",
+            "settle",
+            "optimistic"
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "optimistic",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-optimistic",
+            1,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/deferred/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "initial",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-one",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 2,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-two",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 3,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "deferred-three",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 4,
+              "deferred": 4,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 0,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-one",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 2,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "urgent-two",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "drain",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 3,
+              "deferred": 3,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "deferred-three",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 4,
+              "deferred": 4,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [],
+        "signals": []
+      }
+    },
+    {
+      "id": "transitions/actions/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-first",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-second",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 12,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "settle-second",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 12,
+              "actionPending": false,
+              "stable": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "actions",
+            "action",
+            {
+              "previous": 0,
+              "id": 1
+            }
+          ],
+          [
+            "settle-first",
+            "settle",
+            1
+          ],
+          [
+            "settle-first",
+            "action",
+            {
+              "previous": 1,
+              "id": 2
+            }
+          ],
+          [
+            "settle-second",
+            "settle",
+            2
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "actions",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-first",
+            1,
+            256
+          ],
+          [
+            "join",
+            "settle-first",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "settle-second",
+            1,
+            512
+          ]
+        ]
+      }
+    },
+    {
+      "id": "transitions/action-failure/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "reject-first",
+            {
+              "error": true
+            }
+          ]
+        ],
+        "publications": [
+          [
+            "mount",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": false,
+              "stable": true
+            }
+          ],
+          [
+            "actions",
+            {
+              "value": 0,
+              "base": 10,
+              "optimistic": 10,
+              "input": 1,
+              "deferred": 1,
+              "pendingA": false,
+              "pendingB": false,
+              "state": 0,
+              "actionPending": true,
+              "stable": true
+            }
+          ],
+          [
+            "reject-first",
+            {
+              "error": true
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "actions",
+            "action",
+            {
+              "previous": 0,
+              "id": 1
+            }
+          ],
+          [
+            "reject-first",
+            "settle",
+            1
+          ]
+        ],
+        "signals": [
+          [
+            "join",
+            "actions",
+            0,
+            0
+          ],
+          [
+            "settle",
+            "reject-first",
+            1,
+            256
+          ]
         ]
       }
     },
