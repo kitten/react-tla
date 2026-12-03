@@ -139425,6 +139425,818 @@
       "inactiveChecked": 30
     },
     {
+      "id": "concurrent-updates/entangled-deferred-lanes/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 768,
+            "parent": 0,
+            "hook": 768,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 768,
+            "parent": 0,
+            "hook": 768,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 768,
+            "parent": 768,
+            "hook": 768,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 512,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 768,
+            "parent": 768,
+            "hook": 768,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 512,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/uninterrupted/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/resume-after-hook-drain/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/sync-overtakes-unread-transition/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            2
+          ],
+          "reads": [
+            [
+              2
+            ]
+          ],
+          "publications": [
+            [
+              2
+            ]
+          ],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 0,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ]
+        },
+        {
+          "op": "drain",
+          "before": [
+            2
+          ],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 0,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/restart-after-hook-drain/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            3
+          ],
+          "reads": [
+            [
+              3
+            ]
+          ],
+          "publications": [
+            [
+              3
+            ]
+          ],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              },
+              {
+                "lane": 0,
+                "id": 3
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ]
+        },
+        {
+          "op": "drain",
+          "before": [
+            3
+          ],
+          "after": [
+            1,
+            2,
+            3
+          ],
+          "reads": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              },
+              {
+                "lane": 0,
+                "id": 3
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
       "id": "render-commit/live-update/main/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -280490,6 +281302,818 @@
       "counterexamples": [],
       "stutter": 30,
       "inactiveChecked": 30
+    },
+    {
+      "id": "concurrent-updates/entangled-deferred-lanes/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 768,
+            "parent": 0,
+            "hook": 768,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 768,
+            "parent": 0,
+            "hook": 768,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 768,
+            "parent": 768,
+            "hook": 768,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 512,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 768,
+            "parent": 768,
+            "hook": 768,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 512,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                768
+              ],
+              [
+                512,
+                768
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/uninterrupted/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/resume-after-hook-drain/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/sync-overtakes-unread-transition/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            2
+          ],
+          "reads": [
+            [
+              2
+            ]
+          ],
+          "publications": [
+            [
+              2
+            ]
+          ],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 0,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ]
+        },
+        {
+          "op": "drain",
+          "before": [
+            2
+          ],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 0,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/restart-after-hook-drain/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [],
+          "commits": []
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 0,
+            "hook": 256,
+            "pending": [],
+            "base": [],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            256
+          ],
+          "commits": []
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            3
+          ],
+          "reads": [
+            [
+              3
+            ]
+          ],
+          "publications": [
+            [
+              3
+            ]
+          ],
+          "more": true,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              },
+              {
+                "lane": 0,
+                "id": 3
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "renders": [
+            2
+          ],
+          "commits": [
+            2
+          ]
+        },
+        {
+          "op": "drain",
+          "before": [
+            3
+          ],
+          "after": [
+            1,
+            2,
+            3
+          ],
+          "reads": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "more": false,
+          "prior": {
+            "root": 256,
+            "parent": 256,
+            "hook": 256,
+            "pending": [],
+            "base": [
+              {
+                "lane": 256,
+                "id": 1
+              },
+              {
+                "lane": 256,
+                "id": 2
+              },
+              {
+                "lane": 0,
+                "id": 3
+              }
+            ],
+            "edges": [
+              [
+                256,
+                256
+              ]
+            ]
+          },
+          "lanes": {
+            "root": 0,
+            "parent": 0,
+            "hook": 0,
+            "pending": [],
+            "base": [],
+            "edges": []
+          },
+          "renders": [
+            256
+          ],
+          "commits": [
+            256
+          ]
+        }
+      ]
     },
     {
       "id": "render-commit/live-update/main/development/persistence",

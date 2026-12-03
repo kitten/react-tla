@@ -80101,6 +80101,280 @@
       "inactiveChecked": 30
     },
     {
+      "id": "concurrent-updates/entangled-deferred-lanes/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/uninterrupted/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/resume-after-hook-drain/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/sync-overtakes-unread-transition/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            2
+          ],
+          "reads": [
+            [
+              2
+            ]
+          ],
+          "publications": [
+            [
+              2
+            ]
+          ],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            2
+          ],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/restart-after-hook-drain/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            3
+          ],
+          "reads": [
+            [
+              3
+            ]
+          ],
+          "publications": [
+            [
+              3
+            ]
+          ],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            3
+          ],
+          "after": [
+            1,
+            2,
+            3
+          ],
+          "reads": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
       "id": "render-commit/live-update/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -161618,6 +161892,280 @@
       "counterexamples": [],
       "stutter": 30,
       "inactiveChecked": 30
+    },
+    {
+      "id": "concurrent-updates/entangled-deferred-lanes/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/uninterrupted/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/resume-after-hook-drain/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [],
+          "after": [
+            1
+          ],
+          "reads": [],
+          "publications": [
+            [
+              1
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/sync-overtakes-unread-transition/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            2
+          ],
+          "reads": [
+            [
+              2
+            ]
+          ],
+          "publications": [
+            [
+              2
+            ]
+          ],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            2
+          ],
+          "after": [
+            1,
+            2
+          ],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2
+            ]
+          ],
+          "more": false
+        }
+      ]
+    },
+    {
+      "id": "concurrent-updates/restart-after-hook-drain/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "op": "defer",
+          "before": [],
+          "after": [],
+          "reads": [],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "slice",
+          "before": [],
+          "after": [],
+          "reads": [
+            [
+              1,
+              2
+            ]
+          ],
+          "publications": [],
+          "more": true
+        },
+        {
+          "op": "sync",
+          "before": [],
+          "after": [
+            3
+          ],
+          "reads": [
+            [
+              3
+            ]
+          ],
+          "publications": [
+            [
+              3
+            ]
+          ],
+          "more": true
+        },
+        {
+          "op": "drain",
+          "before": [
+            3
+          ],
+          "after": [
+            1,
+            2,
+            3
+          ],
+          "reads": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "publications": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "more": false
+        }
+      ]
     },
     {
       "id": "render-commit/live-update/release/development/persistence",
