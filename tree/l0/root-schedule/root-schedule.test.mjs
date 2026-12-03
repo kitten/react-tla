@@ -71,7 +71,9 @@ for (const mode of modes) for (const hostMode of hosts) {
           [['r1:mounted:discrete'], ['r1:gesture:discrete'], []]);
         const probe = trace.at(-1);
         assert.deepEqual([probe.op, probe.log, probe.pending, probe.task1, probe.lanes1], ['flush', '', 0, false, 320]);
-        const ranTask = trace.map((event) => event === probe ? { ...event, log: 'r1:mounted:transition' } : event);
+        const ranTask = trace.map((event) => event === probe
+          ? { ...event, log: 'r1:mounted:transition', schedulerLog: 'r1:mounted:transition' }
+          : event);
         assert.deepEqual(await checkScheduleTrace(fixture, ranTask), { accepted: false });
       }
       if (fixture.gestureTaskOrder) {
@@ -88,8 +90,13 @@ for (const mode of modes) for (const hostMode of hosts) {
         const [drain, flush] = trace;
         assert.deepEqual([drain.log, drain.gesture, drain.pending, drain.task1, drain.walks.at(-1).r1.lanes],
           ['', 0, 1, true, 64]);
-        assert.deepEqual([flush.op, flush.log, flush.gesture, flush.pending, flush.task1, flush.lanes1],
-          ['flush', 'r1:gesture:mounted', 1, 0, false, 64]);
+        assert.deepEqual([flush.op, flush.schedulerLog, flush.schedulerGesture, flush.drainLog, flush.pending, flush.task1, flush.lanes1],
+          ['flush', 'r1:gesture:mounted', 1, '', 0, false, 64]);
+        const late = trace.map((event) => event === flush
+          ? { ...flush, schedulerLog: '', schedulerGesture: 0, drainLog: flush.schedulerLog }
+          : event);
+        assert.equal(scheduleScript(fixture, late).invalid, false);
+        assert.deepEqual(await checkScheduleTrace(fixture, late), { accepted: false });
       }
       if (fixture.id === 'gesture-rerenders-after-same-root-update') {
         assert.deepEqual(trace.map((view) => view.gesture), [1, 1], fixture.id);

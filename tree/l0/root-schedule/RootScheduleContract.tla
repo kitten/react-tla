@@ -142,8 +142,8 @@ DetachedGestureTask(root) ==
   IN r.detached /\ r.rendered /\ r.gesture /\ r.lane = "concurrent"
 
 \* One bounded scheduler flush on a gesture root. The detached callback
-\* renders the unblocked transition and the resulting walk renders the
-\* gesture again. A tracked gesture callback renders only the gesture.
+\* renders the unblocked transition and schedules the gesture again
+\* during the same flush. A tracked gesture callback renders only the gesture.
 RunGestureCallback(root) ==
   /\ GestureTransitions
   /\ microtasks = 0 /\ callback = "none"

@@ -151,8 +151,8 @@ flush on the gesture root, with no sync lane, first schedules an
 ordinary callback. Its commit clears the root's reference without
 canceling that callback. When a follow-up walk suspends the gesture
 over a pending transition, the detached callback is still runnable.
-It can render that transition and the ensuing walk can render the
-gesture again. The discrete path installs no initial callback to detach.
+It can render that transition and schedule a task to render the
+gesture again in the same scheduler flush. The discrete path installs no initial callback to detach.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
@@ -266,8 +266,8 @@ heap and does not model unrelated detached callbacks.
 
 `RunGestureCallback` models the scheduler flush and ensuing cleanup
 drain for that root. A tracked gesture task renders the gesture.
-A detached task consumes the unblocked transition and a following
-walk renders the gesture again. Both leave the gesture active with
+A detached task consumes the unblocked transition and the scheduler
+flush then renders the gesture again. Both leave the gesture active with
 no tracked task. An update on that root clears `rendered` and schedules the root
 without clearing `gesture`. A later drain can then render it again.
 The host fixtures keep the gesture active. Completion or cancellation
@@ -352,7 +352,11 @@ The detached-callback flush logs both the ordinary view of r1 and the
 gesture view. They have the transition's value if its update came after
 the ordinary update and the ordinary value otherwise. HostSchedule checks
 the observed render and gesture events, the full projected lane categories,
-the root task bits, and the mock pending bit. Negative controls each
+the root task bits, and the mock pending bit. A distinct scheduler
+log and gesture-start marker verify that neither witness delays the
+gesture until the following host microtask drain. A control that
+moves the tracked callback's gesture to that later drain fails.
+Negative controls each
 remove one guard and show that it would otherwise accept the corresponding
 bad observation, including an empty flush with a runnable root task.
 

@@ -63,10 +63,10 @@ Apply(step) ==
                     /\ ok /\ ~step.pending /\ ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step)
                     /\ IF gestureTask
                        THEN /\ ~Pending'
-                            /\ step.gestureStarted /\ step.sawGesture
+                            /\ step.gestureStarted /\ step.sawGesture /\ step.schedulerGesture /\ ~step.drainSaw
                             /\ step.rendered1 = (detached /\ step.root = "r1")
                             /\ step.rendered2 = (detached /\ step.root = "r2")
-                       ELSE /\ ~Pending /\ ~step.saw /\ ~step.gestureStarted
+                       ELSE /\ ~Pending /\ ~step.saw /\ ~step.gestureStarted /\ ~step.schedulerGesture
        [] step.op = "yield" ->
             IF schedule["r1"].node # 0
             THEN IF schedule["r1"].flushed

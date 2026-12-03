@@ -17,7 +17,7 @@ const blank = {
   claimsTransition: false, inspectGesture: false, gestureWalk: 0,
   inspectTasks: false, task1: false, task2: false, ordinary1: false, ordinary2: false,
   transition1: false, transition2: false, sync1: false, sync2: false, gesture1: false, gesture2: false,
-  gestureStarted: false, sawGesture: false,
+  gestureStarted: false, sawGesture: false, schedulerGesture: false, drainSaw: false,
 };
 
 function record(step) {
@@ -143,10 +143,12 @@ export function scheduleScript(fixture, trace) {
       }
       eagerBailout = false;
     } else if (fixture.gesture && step.op === 'flush') {
-      const { lanes1, lanes2, task1, task2 } = seen;
+      const { lanes1, lanes2, task1, task2, schedulerLog, drainLog, schedulerGesture } = seen;
       if (![lanes1, lanes2].every(Number.isInteger) ||
           typeof task1 !== 'boolean' || typeof task2 !== 'boolean' ||
-          ![0, 1].includes(seen.gesture)) return invalid;
+          ![0, 1].includes(seen.gesture) || ![0, 1].includes(schedulerGesture) ||
+          typeof schedulerLog !== 'string' || typeof drainLog !== 'string' ||
+          [schedulerLog, drainLog].filter(Boolean).join('|') !== seen.log) return invalid;
       // The deferred update rebases any later ordinary update in this
       // fixture's state queue. Check the resulting text, not merely its lane.
       const renders = microtaskRenders(seen.log, true, latest, committed);
@@ -154,6 +156,7 @@ export function scheduleScript(fixture, trace) {
       steps.push({
         op: 'flush', root, pending: seen.pending === 1, saw: seen.log !== '', task1, task2,
         gestureStarted: seen.gesture === 1, sawGesture: renders.gestureCount === 1,
+        schedulerGesture: schedulerGesture === 1, drainSaw: drainLog !== '',
         rendered1: renders.rendered1, rendered2: renders.rendered2,
         ...laneMask(lanes1, lanes2),
       });

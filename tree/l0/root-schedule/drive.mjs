@@ -258,8 +258,15 @@ export async function gestureTrace(mode, hostMode, fixture) {
       view(step.op, root, walks);
     } else if (step.op === 'flush') {
       scheduler.unstable_flushAllWithoutAsserting();
+      const schedulerLog = scheduler.unstable_clearLog();
+      const schedulerGesture = host.calls.slice(mark).includes('startGestureTransition');
       host.drainMicrotasks();
-      view(step.op, root, null, scheduler.unstable_clearLog());
+      const drainLog = scheduler.unstable_clearLog();
+      view(step.op, root, null, [...schedulerLog, ...drainLog]);
+      Object.assign(trace.at(-1), {
+        schedulerLog: schedulerLog.join('|'), drainLog: drainLog.join('|'),
+        schedulerGesture: Number(schedulerGesture),
+      });
     } else {
       throw new Error(`Unknown gesture fixture step: ${step.op}`);
     }
