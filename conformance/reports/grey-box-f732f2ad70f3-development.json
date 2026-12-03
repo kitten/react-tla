@@ -141772,6 +141772,246 @@
       ]
     },
     {
+      "id": "suspense/first-mount/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 3
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "settle-a",
+            "setup",
+            3
+          ]
+        ],
+        "publications": [
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 3
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-a",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense/hide-and-reveal/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "show",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ],
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "show",
+            "setup",
+            1
+          ],
+          [
+            "wait-a",
+            "cleanup",
+            1
+          ],
+          [
+            "settle-a",
+            "setup",
+            1
+          ]
+        ],
+        "publications": [
+          [
+            "show",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ],
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-a",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense/retry-suspends-again/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "wait-both",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "view": "content",
+              "identity": 5
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "settle-b",
+            "setup",
+            5
+          ]
+        ],
+        "publications": [
+          [
+            "wait-both",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "view": "content",
+              "identity": 5
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-both",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          },
+          {
+            "id": "b",
+            "capture": "settle-a",
+            "registrationLanes": 12582912,
+            "ping": "settle-b",
+            "retry": "settle-b",
+            "nextAttempt": "settle-b"
+          }
+        ]
+      }
+    },
+    {
       "id": "external-store/subscription-lifecycle/main/development/mutation",
       "source": "main",
       "mode": "development",
@@ -284201,6 +284441,246 @@
           "commit-stopped"
         ]
       ]
+    },
+    {
+      "id": "suspense/first-mount/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 3
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "settle-a",
+            "setup",
+            3
+          ]
+        ],
+        "publications": [
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 3
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-a",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense/hide-and-reveal/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "show",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ],
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "show",
+            "setup",
+            1
+          ],
+          [
+            "wait-a",
+            "cleanup",
+            1
+          ],
+          [
+            "settle-a",
+            "setup",
+            1
+          ]
+        ],
+        "publications": [
+          [
+            "show",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ],
+          [
+            "wait-a",
+            {
+              "view": "fallback",
+              "identity": 1
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "content",
+              "identity": 1
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-a",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense/retry-suspends-again/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "views": [
+          [
+            "wait-both",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-a",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "idle",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "view": "content",
+              "identity": 5
+            }
+          ]
+        ],
+        "layouts": [
+          [
+            "settle-b",
+            "setup",
+            5
+          ]
+        ],
+        "publications": [
+          [
+            "wait-both",
+            {
+              "view": "fallback",
+              "identity": 0
+            }
+          ],
+          [
+            "settle-b",
+            {
+              "view": "content",
+              "identity": 5
+            }
+          ]
+        ],
+        "signals": [
+          {
+            "id": "a",
+            "capture": "wait-both",
+            "registrationLanes": 2,
+            "ping": "settle-a",
+            "retry": "settle-a",
+            "nextAttempt": "settle-a"
+          },
+          {
+            "id": "b",
+            "capture": "settle-a",
+            "registrationLanes": 12582912,
+            "ping": "settle-b",
+            "retry": "settle-b",
+            "nextAttempt": "settle-b"
+          }
+        ]
+      }
     },
     {
       "id": "external-store/subscription-lifecycle/main/development/persistence",
