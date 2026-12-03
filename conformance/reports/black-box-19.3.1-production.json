@@ -40163,6 +40163,2028 @@
       ]
     },
     {
+      "id": "root-schedule/rr10-m1-two-transitions/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-m1-two-transitions-r2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r2:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r2:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-m1-two-flushes/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 512,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-two-later-yield/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1792,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 1536,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-two-later-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1792,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-chained-later-yield/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1536,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 1024,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-chained-later-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1536,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-default-yield/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-default-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-continuous-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 776,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-discard-by-turn/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r2:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r2:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r2:transition0",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r2:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-discard-by-walk/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-default-transition/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 288,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-claimed-default/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1824,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-claimed-transition/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1824,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-yield/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-paint/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-two-later-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-default-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-default-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-yield/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-flush/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-paint-walk/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-two-later-gesture-paint/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-two-later-gesture-walk/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r1-default-paint/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-d2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-c-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-c-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--p-g-d2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-d2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-c-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-c-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-1/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-f/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-bc-p-gc-1-d-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-d-f-d-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-b-f-b-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-s-f-s-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-d2-f-d2-c-1-c--1-g-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-d2-f-d2-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-s2-f-s2-c-1-c--1-g-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-d-f-d-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2s2-f-s2-c-1-c--1-g-p/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-cd-p-d-c-1-c--1-g-s2/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -80852,6 +82874,2028 @@
         ],
         []
       ]
+    },
+    {
+      "id": "root-schedule/rr10-m1-two-transitions/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-m1-two-transitions-r2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r2:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r2:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-m1-two-flushes/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 512,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-two-later-yield/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1792,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 1536,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-two-later-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1792,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-chained-later-yield/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1536,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 1024,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-chained-later-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1536,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-default-yield/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        },
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 512,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-default-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-continuous-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 776,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-discard-by-turn/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 768,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r2:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r2:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r2:transition0",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r2:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-later-discard-by-walk/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r2:discrete"
+            ],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-default-transition/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 288,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 800,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:transition1",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:transition1",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-claimed-default/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1824,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-cutoff-claimed-transition/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 768,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1824,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default|r1:mounted:transition2",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default|r1:mounted:transition2",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition0",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition0",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-yield/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-paint/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-two-later-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-later-default-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r2-default-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-yield/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-flush/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-gesture-paint-walk/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-two-later-gesture-paint/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-silent-commit-two-later-gesture-walk/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-val-unbegun-r1-default-paint/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-d2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-c-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--1-g-c-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c--p-g-d2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-d2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-c-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-c--1-g-c-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-gc2-1-c2-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-d2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-b2c2-p-gc2-1-c2-d2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-d2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-c2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-1/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-d2c2-p-c2g-1-c2-d2-f/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-bc-p-gc-1-d-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-d-f-d-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-b-f-b-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-s-f-s-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-d2-f-d2-c-1-c--1-g-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-d2-f-d2-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2-s2-f-s2-c-1-c--1-g-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c-1-c-d-f-d-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-c2s2-f-s2-c-1-c--1-g-p/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
+    },
+    {
+      "id": "root-schedule/rr10-w-cd-p-d-c-1-c--1-g-s2/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "SKIP",
+      "capability": "react.unstable_startGestureTransition",
+      "reason": "Release 19.3.1 has no gesture entry"
     },
     {
       "id": "root-schedule/claimed-default-and-transition/release/production/persistence",
