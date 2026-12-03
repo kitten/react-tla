@@ -12,7 +12,9 @@ import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
 import { rr10SweepFamilies, rr10SweepWords } from './rr10-neighbourhood.mjs';
 import { rr11StaleValue, rr11SweepFamilies, rr11SweepWords } from './rr11-neighbourhood.mjs';
-import { rr12BeforeWrap, rr12SweepFamilies, rr12SweepWords } from './rr12-neighbourhood.mjs';
+import {
+  rr12AuditEdges, rr12AuditFamily, rr12AuditNeighbours, rr12BeforeWrap, rr12SweepFamilies, rr12SweepWords,
+} from './rr12-neighbourhood.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -458,6 +460,14 @@ test('every committed RR11 sweep word belongs to a family', () => {
 test('every committed RR12 sweep word belongs to a family', () => {
   const family = new Set(rr12SweepFamilies());
   assert.deepEqual(rr12SweepWords.filter((word) => !family.has(word)), []);
+});
+
+test('RR12 audit witnesses are fixtures in the widened family', () => {
+  const family = new Set(rr12AuditFamily());
+  const words = [...rr12AuditEdges, ...rr12AuditNeighbours];
+  const fixtureWords = new Set(fixtures.map(({ word }) => word));
+  assert.equal(rr12AuditEdges.length, 12);
+  assert.deepEqual(words.filter((word) => !family.has(word) || !fixtureWords.has(word)), []);
 });
 
 test('each replay rule of the contract and of the host queue has a mutant that rejects its witness', async () => {
