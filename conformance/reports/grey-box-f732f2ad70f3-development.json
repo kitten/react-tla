@@ -3601,6 +3601,2751 @@
       ]
     },
     {
+      "id": "root-schedule/sweep-default-local-blocking-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-local-blocking-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-local-blocking-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r2:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 832,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 832,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 832,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2|r1:gesture:transition2",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2|r1:gesture:transition2",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2|r1:gesture:transition2",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2|r1:gesture:transition2",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-1-queued/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-1-drained/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-2-queued/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default|r1:mounted:transition|r1:gesture:transition",
+          "gesture": 2,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default|r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 2
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-2-drained/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 1088,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-1-queued/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-1-drained/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-2-queued/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking|r1:mounted:transition|r1:gesture:transition",
+          "gesture": 2,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking|r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 2
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-2-drained/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 1088,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-one/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-paint/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-full/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
       "id": "root-schedule/claimed-default-and-transition/main/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
@@ -7720,6 +10465,2751 @@
           "lanes1": 320,
           "lanes2": 0,
           "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-local-blocking-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-local-blocking-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:discrete|r1:gesture:discrete",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:discrete|r1:gesture:discrete",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-local-blocking-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition|r1:gesture:transition|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": true,
+          "lanes1": 0,
+          "lanes2": 256,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-cross-blocking-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 0,
+              "task": false
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 256,
+              "task": true
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r2:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r2:transition",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 320,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 320,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 320,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-discrete-local-blocking-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 264,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking|r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking|r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 832,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 832,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 832,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2|r1:gesture:transition2",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2|r1:gesture:transition2",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition2|r1:gesture:transition2",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition2|r1:gesture:transition2",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-transition-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 256,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:discrete"
+            ],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-1-queued/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-1-drained/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-2-queued/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default|r1:mounted:transition|r1:gesture:transition",
+          "gesture": 2,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default|r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 2
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-default-count-2-drained/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:default"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:default",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 1088,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:default",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-1-queued/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-1-drained/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 576,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 576,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-2-queued/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking|r1:mounted:transition|r1:gesture:transition",
+          "gesture": 2,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking|r1:mounted:transition|r1:gesture:transition",
+          "drainLog": "",
+          "schedulerGesture": 2
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-blocking-count-2-drained/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [
+              "r1:mounted:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": true,
+            "log": [
+              "r1:gesture:blocking"
+            ],
+            "r1": {
+              "lanes": 64,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          },
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 64,
+              "task": false
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ],
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 1088,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 64,
+          "lanes2": 0,
+          "schedulerLog": "",
+          "drainLog": "",
+          "schedulerGesture": 0
+        },
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:gesture:blocking",
+          "gesture": 1,
+          "task1": false,
+          "task2": false,
+          "lanes1": 1088,
+          "lanes2": 0,
+          "schedulerLog": "r1:gesture:blocking",
+          "drainLog": "",
+          "schedulerGesture": 1
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-default-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 32,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:default",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:default",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-blocking-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 8,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:blocking",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:blocking",
+          "drainLog": "",
+          "schedulerGesture": 0
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-one/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": true,
+          "task2": false,
+          "lanes1": 256,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": true
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-paint/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "slices": [
+        {
+          "op": "slice",
+          "root": "r1",
+          "pending": 1,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
+          "drainLog": "",
+          "schedulerGesture": 0,
+          "sameTask": false
+        }
+      ]
+    },
+    {
+      "id": "root-schedule/sweep-tracked-concurrent-full/main/development/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "walks": [
+        [
+          {
+            "gesture": false,
+            "log": [],
+            "r1": {
+              "lanes": 256,
+              "task": true
+            },
+            "r2": {
+              "lanes": 0,
+              "task": false
+            }
+          }
+        ]
+      ],
+      "flushes": [
+        {
+          "op": "flush",
+          "root": "r1",
+          "pending": 0,
+          "log": "r1:mounted:transition",
+          "gesture": 0,
+          "task1": false,
+          "task2": false,
+          "lanes1": 0,
+          "lanes2": 0,
+          "schedulerLog": "r1:mounted:transition",
           "drainLog": "",
           "schedulerGesture": 0
         }
