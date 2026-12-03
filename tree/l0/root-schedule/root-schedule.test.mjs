@@ -10,6 +10,7 @@ import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-
 import replayMutants from './replay-mutants.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
 import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
+import { rr10SweepFamilies, rr10SweepWords } from './rr10-neighbourhood.mjs';
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
@@ -42,7 +43,7 @@ const gestures = {
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
-    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9)-/.test(entry.id))) {
+    for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10)-/.test(entry.id))) {
       const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
@@ -324,6 +325,81 @@ test('every committed RR9 sweep word belongs to a family', () => {
   assert.deepEqual(rr9SweepWords.filter((word) => !family.has(word)), []);
 });
 
+// Forged lost-value and stale-value views for RR10 witnesses: each passes
+// projection syntax but is rejected by HostSchedule's exact hook-queue model.
+const rr10Forged = [
+  // RR10-M1 named lost-later-transition words (tested on both main and release).
+  ['rr10-m1-two-transitions', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0', lanes1: 0 }],
+  ['rr10-m1-two-transitions-r2', -1, { log: 'r2:transition0', schedulerLog: 'r2:transition0', lanes2: 0 }],
+  ['rr9-m1-second-flush', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0', lanes1: 0 }],
+  ['rr9-m1-second-other-root', -1, { log: 'r2:transition0', schedulerLog: 'r2:transition0', lanes2: 0 }],
+  ['rr9-m1-second-other-root', -1, { log: 'r2:transition0', schedulerLog: 'r2:transition0', lanes2: 512 }],
+  ['rr10-m1-two-flushes', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0', lanes1: 0 }],
+  ['rr9-m1-second-yield', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0' }],
+  // Multi-transition batching: losing transition2 to transition1 or transition0.
+  ['rr10-val-two-later-flush', -1, { log: 'r1:mounted:transition1', schedulerLog: 'r1:mounted:transition1' }],
+  ['rr10-val-later-discard-by-turn', -1, { log: 'r1:mounted:blocking|r2:transition0',
+    schedulerLog: 'r1:mounted:blocking|r2:transition0' }],
+  ['rr10-val-later-discard-by-walk', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0' }],
+  // Unbegun r2 render with later transition: wrongly taking transition2 first or dropping transition2.
+  ['rr10-val-unbegun-r2-later-yield', -1, { log: 'r2:transition2', schedulerLog: 'r2:transition2' }],
+  ['rr10-val-unbegun-r2-later-flush', -1, { log: 'r2:transition1|r2:transition1',
+    schedulerLog: 'r2:transition1|r2:transition1' }],
+  ['rr10-val-unbegun-r2-later-flush', -1, { log: 'r2:transition2|r2:transition2',
+    schedulerLog: 'r2:transition2|r2:transition2' }],
+  // Silent resumed commit followed by gesture: wrong committed value in window or walk.
+  ['rr9-x-gesture-after-silent-commit', -1, { log: 'r1:gesture:mounted', schedulerLog: 'r1:gesture:mounted' }],
+  ['rr9-x-gesture-after-silent-commit', -1, { log: 'r1:gesture:transition1', schedulerLog: 'r1:gesture:transition1' }],
+  ['rr9-x-gesture-walk-after-silent-commit', -1, { log: 'r1:gesture:mounted|r2:discrete', walks: [
+    { gesture: true, log: ['r1:gesture:mounted', 'r2:discrete'], r1: { lanes: 576, task: false }, r2: { lanes: 0, task: false } },
+    { gesture: false, log: [], r1: { lanes: 576, task: false }, r2: { lanes: 0, task: false } }] }],
+  ['rr9-x-gesture-walk-after-silent-commit', -1, { log: 'r1:gesture:transition1|r2:discrete', walks: [
+    { gesture: true, log: ['r1:gesture:transition1', 'r2:discrete'], r1: { lanes: 576, task: false }, r2: { lanes: 0, task: false } },
+    { gesture: false, log: [], r1: { lanes: 576, task: false }, r2: { lanes: 0, task: false } }] }],
+  // Unbegun r1 render with pending default: wrongly logging stale transition0.
+  ['rr9-x-unbegun-default-yield', -1, { log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0' }],
+  // Re-queued walk flush: wrongly logging stale default instead of committed transition1.
+  ['rr9-n3-requeue-value', -1, { log: 'r1:mounted:default', walks: [
+    { gesture: false, log: ['r1:mounted:default'], r1: { lanes: 1024, task: true }, r2: { lanes: 0, task: false } },
+    { gesture: false, log: [], r1: { lanes: 1024, task: true }, r2: { lanes: 0, task: false } }] }],
+];
+
+for (const mode of modes) for (const hostMode of hosts) {
+  test(`RR10 value checks and forged lost-value results (${mode}, ${hostMode})`, async () => {
+    const traces = { main: new Map(), release: new Map() };
+    for (const fixture of fixtures.filter(({ id }) => id.startsWith('rr10-') && !id.startsWith('rr10-w-'))) {
+      const trace = await observeGesture(mode, hostMode, fixture, 'main');
+      traces.main.set(fixture.id, trace);
+      assert.deepEqual(await checkScheduleTrace(fixture, trace, 'main'), { accepted: true }, fixture.id);
+      if (!fixture.gesture) {
+        const release = await observeGesture(mode, hostMode, fixture, 'release');
+        traces.release.set(fixture.id, release);
+        assert.deepEqual(await checkScheduleTrace(fixture, release, 'release'), { accepted: true }, fixture.id);
+      }
+    }
+    for (const [id, at, change] of rr10Forged) {
+      const fixture = fixtures.find((entry) => entry.id === id);
+      for (const source of fixture.gesture ? ['main'] : ['main', 'release']) {
+        const trace = traces[source].get(id) ?? await observeGesture(mode, hostMode, fixture, source);
+        traces[source].set(id, trace);
+        const views = trace.filter(({ event }) => event === 'host:schedule-view');
+        const index = views.length + at;
+        const forged = views.map((view, i) => (i === index ? { ...view, ...change } : view));
+        assert.notDeepEqual(forged[index], views[index], `${source} ${id}`);
+        assert.equal(scheduleScript(fixture, forged).invalid, false, `${source} ${id} ${at}`);
+        assert.deepEqual(await checkScheduleTrace(fixture, forged, source), { accepted: false }, `${source} ${id} ${at}`);
+      }
+    }
+    assert.equal(traces.main.get('rr10-val-unbegun-r2-later-yield').at(-1).log, 'r2:transition1');
+    assert.equal(traces.main.get('rr10-val-unbegun-r2-later-flush').at(-1).log, 'r2:transition1|r2:transition2');
+  }, 60_000);
+}
+
+test('every committed RR10 sweep word belongs to a family', () => {
+  const family = new Set(rr10SweepFamilies());
+  assert.deepEqual(rr10SweepWords.filter((word) => !family.has(word)), []);
+});
+
 test('each replay rule of the contract and of the host queue has a mutant that rejects its witness', async () => {
   const sources = Object.fromEntries(['RootScheduleContract.tla', 'HostSchedule.tla']
     .map((name) => [name, readFileSync(new URL(name, import.meta.url), 'utf8')]));
@@ -356,12 +432,22 @@ test('each flush observation guard rejects a projected negative control', async 
     { ...blocking, steps: [...blocking.steps, { op: 'flush' }] },
     [...blockedTrace, { ...flush, log: '', schedulerLog: '', gesture: 0, schedulerGesture: 0, lanes1: 64 }],
   );
+  // A flush that logs a stale earlier transition value passes projection and
+  // matches every non-value guard, so only step.vals = vals rejects it.
+  const twoTrans = fixtures.find(({ id }) => id === 'rr10-m1-two-transitions');
+  const twoTransTrace = await observeGesture('development', 'mutation', twoTrans);
+  const withStaleValue = scheduleScript(twoTrans, [
+    ...twoTransTrace.slice(0, -1),
+    { ...twoTransTrace.at(-1), log: 'r1:mounted:transition0', schedulerLog: 'r1:mounted:transition0' },
+  ]);
   // Each guard of the window check, removed alone, admits its negative control.
   const guard = (text) => String.raw`                 /\ ${text}` + '\n';
   const tests = [
     ['lane mask', withFlush({ lanes1: 64 }), guard('LanesMatch(schedule, step)')],
-    ['scheduled root', withScheduledRoot, ['step.events = events', 'step.schedulerStarts = Starts(wev)',
-      'step.gestureStarts = Starts(events)', 'step.saw = (events # <<>>)'].map(guard)],
+    ['scheduled root', withScheduledRoot, ['step.events = events', 'step.vals = vals',
+      'step.schedulerStarts = Starts(wev)', 'step.gestureStarts = Starts(events)',
+      'step.saw = (events # <<>>)'].map(guard)],
+    ['rendered values', withStaleValue, guard('step.vals = vals')],
     ['pending bit', withFlush({ pending: 1 }), guard('(Len(q) # 0) = step.pending')],
     ['r1 task bit', withFlush({ task1: true }), guard('(schedule["r1"].node # 0) = step.task1')],
     ['r2 task bit', withFlush({ task2: true }), guard('(schedule["r2"].node # 0) = step.task2')],

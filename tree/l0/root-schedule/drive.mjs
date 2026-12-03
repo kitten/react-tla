@@ -7,6 +7,7 @@ import { onGestureHost } from './host-trace.mjs';
 import { neighbourhoodFixtures } from './neighbourhood.mjs';
 import { rr8Fixtures } from './rr8-neighbourhood.mjs';
 import { rr9Fixtures } from './rr9-neighbourhood.mjs';
+import { rr10Fixtures } from './rr10-neighbourhood.mjs';
 
 const gestureTaskOrders = [
   ['gesture', 'urgent', 'concurrent'], ['gesture', 'concurrent', 'urgent'],
@@ -30,6 +31,7 @@ export const fixtures = [
   ...neighbourhoodFixtures,
   ...rr8Fixtures,
   ...rr9Fixtures,
+  ...rr10Fixtures,
 ];
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),

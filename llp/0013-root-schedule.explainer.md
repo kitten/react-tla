@@ -370,8 +370,8 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RequeuedOrdinaryWorkKeepsTask
   `TurnRenderDiscardsOtherRender` and `RequeuedOrdinaryWorkKeepsTask`
   restate the COMMENTED rules above and below as properties of the
   contract actions. No Scheduler order runs a gesture
-  callback while another root's render is in progress, so the last of
-  these has a model-check mutant and no fixture.
+  callback while another root's render is in progress, so
+  `TurnRenderDiscardsOtherRender` has a model-check mutant and no fixture.
 - B8, COMMENTED for the dropped update and the re-queued lane.
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3738@f732f2ad70f3`
   drops an update that repeats the current state, and
@@ -461,7 +461,7 @@ state. The six-step bound of that config did not reach it.
 
 B8 is in the contract as window actions. `OpenWindow` and
 `CloseWindow` bracket one Scheduler run. `RunTurn(root, kind, cut,
-preempt, same)` runs one callback of kind `tracked`, `detached` or
+preempt, same, requeue)` runs one callback of kind `tracked`, `detached` or
 `passive`, with the result given by `TurnResult`. `cut` stops a fresh
 transition render at its first yield. After a log in the same cut run,
 a concurrent render stops before its first unit, with no log and no
@@ -517,8 +517,10 @@ walk 3 cancels it. The lane class comes from the contract operator
 render in progress. After a callback, the host schedules the root by
 the same rule. It also requires that the queue and the contract agree
 on whether the callback continues. Every contract state change is
-still a contract action. The host computes only the queue, the list
-and the two turn parameters.
+still a contract action. The host computes only the queue, the list,
+the dropped-update lanes (`lat`), the per-root `useState` hook queue
+(`hq`, `bs`, `comm`), and the turn parameters (`cut`, `preempt`, `same`
+and `requeue`).
 
 The driver records an update that React drops as a no-op. A kept
 update marks the fiber's lanes at once, so the driver reads those
@@ -537,6 +539,36 @@ pending work then. A kept update on the same lane clears it, because
 the two updates then render together. The next commit on the root
 re-queues every lane that is left and clears `lat`. Re-queued
 continuous work has the continuous priority.
+
+To check the rendered state value of every microtask walk and Scheduler
+window render without loosening the projection to accept arbitrary past
+transitions, `HostSchedule` also tracks each root's `useState` hook
+queue (`hq`), base state (`bs`), and committed value (`comm`). Each
+non-gesture update appends its lane and replacement value; transitions
+arriving while that root's render is in progress take the `"later"`
+lane, which merges back into `"tr"` when that render commits or is
+discarded. Every `drop` step requires the dropped value to match `comm`.
+Each walk and window turn evaluates or commits the selected lanes against
+`hq` and checks the resulting sequence of rendered values (`vals`)
+against the observed log, including resumed unbegun renders, silent
+resumed commits followed by a gesture render, and re-queued sync or
+ordinary renders.
+
+`RunGestureCallback`, `RunTrackedSlice` and `ConsumeIdleDetachedTask`
+remain as folded public contract actions that the two-slot algorithm
+implements and the refinement checks. The host replay does not use
+them, and the algorithm takes no window turns. An update on a gesture
+root clears `rendered` and schedules the root without clearing
+`gesture`, so a later drain can render it again; completion or
+cancellation of a gesture is outside the host window.
+
+`BeginCallback` and `FinishCallback` retain the split callback model.
+`YieldCallback` returns to the host after one slice and leaves no
+active callback, either retaining the same task or completing the
+remaining work. The bounded generated fixture uses `YieldCallback` for
+`continue` when a task is installed, and `continuation-same-node` uses
+`BeginCallback` and `FinishCallback`. Either callback path requires
+the scheduling drain to finish before starting work.
 
 The primary contract config checks two root model values and ten steps
 with the cutoff TRUE. Ten steps reach a second Scheduler window after
@@ -699,12 +731,35 @@ age across a sync flush, a task replaced by a default update, an extra
 cancelled callback, a dropped update that schedules its lane, a walk
 after an event of dropped updates, a commit that re-queues nothing, a
 claimed walk that re-queues a sync lane, and a re-queued lane on the
-wrong side of a gesture. `replay-mutants.mjs` lists 61 single changes to the window rules of the contract and to the queue
+wrong side of a gesture. `replay-mutants.mjs` lists 67 single changes to
+the window rules of the contract and to the queue and hook-queue value
 rules of `HostSchedule`. Each one rejects the replay of a named
 fixture. Three React plants are replayed against RR9 witnesses: an
 update that ignores a suspended commit, default work that interrupts
 a render in progress, and a root list that grows at its head.
 HostSchedule rejects each planted trace in development and production.
+
+The RR10 sweep widens around the host-trace projection and the
+later-transition value check across 643 family words: two or three
+transitions on either root with intervening stops and updates, silent
+resumed commits followed by a gesture in a window or walk, unbegun
+renders on either root followed by later transitions or ordinary work,
+and dropped updates interacting with later transitions. All 643 words
+replay on the pin and all 240 non-gesture words replay on React 19.3.1
+with exact hook-queue value checking in `HostSchedule`.
+`rr10-neighbourhood.mjs` commits 85 fixtures: 27 named witnesses
+(including `c c+F`, `C C+F`, `c+F c+F`, multi-transition batching and
+discard, `main` versus `release` cutoff value differences, unbegun `r2`
+renders where an older transition renders after a later transition is
+issued, and silent resumed commits followed by a gesture) and the 58
+other family words where real React renders a value that a naive
+`started.get(root)` tightening rejects. Forged lost-later-transition
+traces for `c c+F`, `C C+F`, `c+1 c+F`, `C+1 C+1`, `c+F c+F` and
+related value forgeries pass projection syntax and are rejected by
+`HostSchedule` across all four pinned variants (and all four React
+19.3.1 variants for non-gesture words), with an isolated flush-guard
+control proving `step.vals = vals` alone rejects a stale transition
+value.
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

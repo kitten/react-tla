@@ -5,7 +5,7 @@ EXTENDS Integers, Sequences, FiniteSets, ScheduleObservation
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
           continuedRoot, eventClaimed, gestureWalk, slicing, passive, wip,
           steps, cursor, ok, mockPending,
-          q, hid, cb, cbp, blk, rl, lat, phase, wmode, wev, dev, wbefore
+          q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore
 
 C == INSTANCE RootScheduleContract WITH
   Roots <- {"r1", "r2"}, MaxSteps <- 0, ExperimentalCutoff <- Cutoff
@@ -16,8 +16,10 @@ C == INSTANCE RootScheduleContract WITH
 \* blk records continuous ordinary work, which the contract merges with
 \* default work. rl is React's root schedule list in order. lat holds, per
 \* root, the lanes of the updates that React dropped and that no commit has
-\* reached yet. phase runs one Scheduler window as contract steps.
-Window == <<q, hid, cb, cbp, blk, rl, lat, phase, wmode, wev, dev, wbefore>>
+\* reached yet. hq, bs and comm track each root's useState hook queue,
+\* baseState and committed value so every rendered value is checked.
+\* phase runs one Scheduler window as contract steps.
+Window == <<q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
 HostVars == <<C!vars, steps, cursor, ok, mockPending, Window>>
 Roots2 == {"r1", "r2"}
 Dropped == {"sync", "default", "blocking"}
@@ -26,8 +28,9 @@ HostInit ==
   /\ C!Init /\ order = <<"r1", "r2">> /\ steps = 0 /\ cursor = 0 /\ ok = TRUE /\ mockPending = FALSE
   /\ q = <<>> /\ hid = 1 /\ cb = [r \in Roots2 |-> 0] /\ cbp = [r \in Roots2 |-> "none"]
   /\ blk = [r \in Roots2 |-> FALSE] /\ rl = <<>> /\ lat = [r \in Roots2 |-> NoneDropped]
+  /\ hq = [r \in Roots2 |-> <<>>] /\ bs = [r \in Roots2 |-> "mounted"] /\ comm = [r \in Roots2 |-> "mounted"]
   /\ phase = "idle" /\ wmode = "full"
-  /\ wev = <<>> /\ dev = <<>> /\ wbefore = 0
+  /\ wev = <<>> /\ wval = <<>> /\ dev = <<>> /\ dval = <<>> /\ wbefore = 0
 
 Pending == schedule["r1"].scheduled \/ schedule["r2"].scheduled
 AnyDetached == schedule["r1"].detached > 0 \/ schedule["r2"].detached > 0
@@ -142,6 +145,42 @@ DrainRequeue ==
 \* The gesture rendered in the step.
 Rendered(r) == schedule'[r].rendered /\ ~schedule[r].rendered
 
+\* The gesture host's per-root useState hook queue. Each non-gesture update
+\* appends a constant replacement with its lane. Transitions arriving while a
+\* render is in progress on that root get "later"; all other transitions get
+\* "tr". Discarding or committing wip merges "later" back into "tr".
+EvalQueue(base, xs, L) ==
+  LET hits == {i \in DOMAIN xs : xs[i].lane \in (L \cup {"none"})}
+  IN IF hits = {} THEN base ELSE xs[CHOOSE i \in hits : \A j \in hits : i >= j].val
+
+CommitQueue(base, xs, L) ==
+  LET skipped == {i \in DOMAIN xs : xs[i].lane \notin (L \cup {"none"})}
+      val == EvalQueue(base, xs, L)
+  IN IF skipped = {}
+     THEN [bs |-> val, hq |-> <<>>, val |-> val]
+     ELSE LET first == CHOOSE i \in skipped : \A j \in skipped : i <= j
+              prev == IF first = 1 THEN base ELSE xs[first - 1].val
+              tail == [i \in 1..(Len(xs) - first + 1) |->
+                         LET e == xs[first + i - 1]
+                         IN IF e.lane \in L THEN [e EXCEPT !.lane = "none"] ELSE e]
+          IN [bs |-> prev, hq |-> tail, val |-> val]
+
+MergeLater(xs) ==
+  [i \in DOMAIN xs |-> IF xs[i].lane = "later" THEN [xs[i] EXCEPT !.lane = "tr"] ELSE xs[i]]
+
+MergeWip(queues, w) ==
+  IF w = "none" THEN queues ELSE [queues EXCEPT ![w] = MergeLater(@)]
+
+OrdinaryLanes(r) ==
+  (IF blk[r] THEN {"blocking"} ELSE {}) \cup
+  (IF schedule[r].ordinary /\ ~lat[r]["default"] THEN {"default"} ELSE {})
+
+WalkFlush1(r) == CommitQueue(bs[r], hq[r], {"sync"} \cup OrdinaryLanes(r))
+WalkAgain(r) == DrainRequeue[r] # "none" /\ ~schedule'[r].ordinary
+WalkFlush2(r) ==
+  LET c1 == WalkFlush1(r)
+  IN CommitQueue(c1.bs, c1.hq, {"sync", "blocking", "default"})
+
 \* The contract folds one drain into RunMicrotask. The host unfolds the
 \* queue effects of its walks from the contract's states before and
 \* after. Walk 1 schedules by the lanes pending at the event. Its flush
@@ -161,10 +200,22 @@ WalkQueue ==
         IF gestureWalk' = 2 /\ Rendered(r) THEN "gesture" ELSE last[r]]
       st0 == [q |-> q, hid |-> hid, cb |-> cb, cbp |-> cbp]
       st3 == WalkList(WalkList(FlushList(WalkList(st0, first), flushes), second), last)
+      hq1 == [r \in Roots2 |->
+        IF ~Flushing(r) THEN hq[r]
+        ELSE IF WalkAgain(r) THEN WalkFlush2(r).hq ELSE WalkFlush1(r).hq]
+      bs1 == [r \in Roots2 |->
+        IF ~Flushing(r) THEN bs[r]
+        ELSE IF WalkAgain(r) THEN WalkFlush2(r).bs ELSE WalkFlush1(r).bs]
+      comm1 == [r \in Roots2 |->
+        IF ~Flushing(r) THEN comm[r]
+        ELSE IF WalkAgain(r) THEN WalkFlush2(r).val ELSE WalkFlush1(r).val]
   IN /\ q' = st3.q /\ hid' = st3.hid /\ cb' = st3.cb /\ cbp' = st3.cbp
      /\ blk' = blk1
      /\ rl' = SelectSeq(rl, LAMBDA r : schedule'[r].scheduled)
      /\ lat' = [r \in Roots2 |-> IF Flushing(r) THEN NoneDropped ELSE lat[r]]
+     /\ hq' = IF wip # "none" /\ wip' = "none" THEN MergeWip(hq1, wip) ELSE hq1
+     /\ bs' = bs1
+     /\ comm' = comm1
 
 \* The flush loop visits the roots in list order and repeats while a root
 \* did work (ReactFiberRootScheduler.js:181-217). A root first flushes its
@@ -174,22 +225,26 @@ WalkQueue ==
 \* and does its own work one pass later (ReactFiberRootScheduler.js:578-585).
 \* That changes the order only when the first root of the list works.
 \* A re-queued lane that the walk flushes renders its root again.
-WalkWork(r) ==
-  LET again == DrainRequeue[r] # "none" /\ ~schedule'[r].ordinary
-  IN (IF schedule[r].scheduled /\ schedule'[r].flushed THEN <<r>> ELSE <<>>) \o
-     (IF again THEN <<r>> ELSE <<>>) \o
-     (IF Rendered(r) /\ gestureWalk' = 1 THEN <<"gesture">> ELSE <<>>)
+WalkEntries(r) ==
+  LET again == WalkAgain(r)
+      c1 == WalkFlush1(r)
+      c2 == WalkFlush2(r)
+  IN (IF schedule[r].scheduled /\ schedule'[r].flushed THEN <<[ev |-> r, val |-> c1.val]>> ELSE <<>>) \o
+     (IF again THEN <<[ev |-> r, val |-> c2.val]>> ELSE <<>>) \o
+     (IF Rendered(r) /\ gestureWalk' = 1 THEN <<[ev |-> "gesture", val |-> comm'["r1"]]>> ELSE <<>>)
 WalkPart(r, pass, defers) ==
-  LET work == WalkWork(r)
+  LET work == WalkEntries(r)
       at == IF defers THEN pass - 1 ELSE pass
   IN IF at >= 1 /\ at <= Len(work) THEN <<work[at]>> ELSE <<>>
 WalkPass(pass) ==
-  LET first == Len(rl) >= 1 /\ WalkWork(rl[1]) # <<>>
+  LET first == Len(rl) >= 1 /\ WalkEntries(rl[1]) # <<>>
   IN (IF Len(rl) >= 1 THEN WalkPart(rl[1], pass, passive /\ first) ELSE <<>>) \o
      (IF Len(rl) >= 2 THEN WalkPart(rl[2], pass, FALSE) ELSE <<>>)
-WalkEvents ==
+WalkAll ==
   WalkPass(1) \o WalkPass(2) \o WalkPass(3) \o
-  (IF gestureWalk' = 2 THEN <<"gesture">> ELSE <<>>)
+  (IF gestureWalk' = 2 THEN <<[ev |-> "gesture", val |-> comm'["r1"]]>> ELSE <<>>)
+WalkEvents == [i \in DOMAIN WalkAll |-> WalkAll[i].ev]
+WalkVals == [i \in DOMAIN WalkAll |-> WalkAll[i].val]
 
 LanesMatch(s, step) ==
   /\ s["r1"].ordinary = step.ordinary1
@@ -249,8 +304,64 @@ Turn(step) ==
              ELSE st1
       st3 == IF silent THEN st0 ELSE Sched(st2, r, Class(res.schedule, res.wip, r, blk1))
       continues == ~silent /\ st3.cb[r] # 0 /\ st3.cb[r] = cb[r]
+      \* Mirror the active branch of TurnResult to track the hook queue and
+      \* compute the exact rendered value of each event in this turn.
+      st1Schedule == IF passive
+                     THEN [x \in Roots2 |->
+                            IF C!EligibleGesture(schedule[x])
+                            THEN [schedule[x] EXCEPT !.rendered = TRUE, !.restarted = FALSE, !.flushed = FALSE]
+                            ELSE schedule[x]]
+                     ELSE schedule
+      pVals == IF passive /\ C!EligibleGesture(schedule["r1"]) THEN <<comm["r1"]>> ELSE <<>>
+      sr == st1Schedule[r]
+      tr == Transition(sr)
+      resume == wip = r /\ tr /\ IF sr.ordinary THEN ~blk[r] ELSE ~(sr.gesture /\ ~sr.rendered)
+      stalled == cut /\ pVals # <<>>
+      repeats == same /\ ~sr.ordinary
+      hqD == MergeWip(hq, wip)
+      work ==
+        IF t.kind = "passive" THEN [hq |-> hq, bs |-> bs, comm |-> comm, vals |-> <<>>]
+        ELSE IF resume /\ sr.unbegun /\ cut /\ ~repeats
+             THEN [hq |-> hq, bs |-> bs, comm |-> comm, vals |-> <<EvalQueue(bs[r], hq[r], {"tr"})>>]
+        ELSE IF resume /\ sr.unbegun
+             THEN LET c1 == CommitQueue(bs[r], hq[r], {"tr"})
+                  IN [hq |-> [hq EXCEPT ![r] = MergeLater(c1.hq)], bs |-> [bs EXCEPT ![r] = c1.bs],
+                      comm |-> [comm EXCEPT ![r] = c1.val], vals |-> <<c1.val>>]
+        ELSE IF resume
+             THEN LET c1 == CommitQueue(bs[r], hq[r], {"tr"})
+                  IN [hq |-> [hq EXCEPT ![r] = MergeLater(c1.hq)], bs |-> [bs EXCEPT ![r] = c1.bs],
+                      comm |-> [comm EXCEPT ![r] = c1.val], vals |-> <<>>]
+        ELSE IF sr.ordinary
+             THEN LET c1 == CommitQueue(bs[r], hqD[r], OrdinaryLanes(r))
+                  IN [hq |-> [hqD EXCEPT ![r] = c1.hq], bs |-> [bs EXCEPT ![r] = c1.bs],
+                      comm |-> [comm EXCEPT ![r] = c1.val], vals |-> <<c1.val>>]
+        ELSE IF sr.gesture /\ ~sr.rendered
+             THEN [hq |-> hqD, bs |-> bs, comm |-> comm, vals |-> <<comm["r1"]>>]
+        ELSE IF tr /\ stalled
+             THEN [hq |-> hq, bs |-> bs, comm |-> comm, vals |-> <<>>]
+        ELSE IF tr /\ cut /\ ~same
+             THEN [hq |-> hqD, bs |-> bs, comm |-> comm, vals |-> <<EvalQueue(bs[r], hqD[r], {"tr"})>>]
+        ELSE IF tr
+             THEN LET c1 == CommitQueue(bs[r], hqD[r], {"tr"})
+                  IN [hq |-> [hqD EXCEPT ![r] = c1.hq], bs |-> [bs EXCEPT ![r] = c1.bs],
+                      comm |-> [comm EXCEPT ![r] = c1.val], vals |-> <<c1.val>>]
+        ELSE [hq |-> hq, bs |-> bs, comm |-> comm, vals |-> <<>>]
+      again == commits /\ req \in {"sync", "both"}
+      after ==
+        IF again
+        THEN LET c2 == CommitQueue(work.bs[r], work.hq[r], {"sync", "blocking", "default"})
+             IN [hq |-> [work.hq EXCEPT ![r] = c2.hq], bs |-> [work.bs EXCEPT ![r] = c2.bs],
+                 comm |-> [work.comm EXCEPT ![r] = c2.val], vals |-> <<c2.val>>]
+        ELSE [hq |-> work.hq, bs |-> work.bs, comm |-> work.comm, vals |-> <<>>]
+      postGestures == Len(res.events) - Len(pVals) - Len(work.vals) - Len(after.vals)
+      rawVals == pVals \o work.vals \o after.vals \o [k \in 1..postGestures |-> after.comm["r1"]]
+      vals == IF swap
+              THEN [k \in DOMAIN rawVals |->
+                     IF k = res.againAt THEN rawVals[k + 1]
+                     ELSE IF k = res.againAt + 1 THEN rawVals[res.againAt] ELSE rawVals[k]]
+              ELSE rawVals
   IN IF ~t.live
-     THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, rl, lat, wev, ok>>
+     THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wev, wval, ok>>
           /\ phase' = IF Len(q) = 1 THEN "close" ELSE "run"
      ELSE /\ C!RunTurn(r, t.kind, cut, blk[r], same, req)
           \* The Scheduler pops a finished task only while it is still
@@ -262,7 +373,8 @@ Turn(step) ==
           /\ blk' = blk1
           /\ rl' = IF silent \/ Listed(rl, r) THEN rl ELSE Append(rl, r)
           /\ lat' = IF commits THEN [lat EXCEPT ![r] = NoneDropped] ELSE lat
-          /\ wev' = wev \o events
+          /\ hq' = after.hq /\ bs' = after.bs /\ comm' = after.comm
+          /\ wev' = wev \o events /\ wval' = wval \o vals
           \* The contract and the queue agree on whether the callback continues.
           /\ ok' = (ok /\ continues = res.continues)
           /\ phase' = IF Len(q') = 0 \/ (wmode = "one" /\ Len(wev') # 0) \/ (wmode = "paint" /\ res.committed)
@@ -276,15 +388,22 @@ OrderedApply(step) ==
          /\ rl' = IF Listed(rl, step.root) THEN rl ELSE Append(rl, step.root)
          \* A kept update on the same lane makes an earlier dropped one harmless.
          /\ lat' = IF step.selection \in Dropped THEN [lat EXCEPT ![step.root][step.selection] = FALSE] ELSE lat
+         /\ LET hq0 == IF wip # "none" /\ wip' = "none" THEN MergeWip(hq, wip) ELSE hq
+                uLane == IF step.lane = "concurrent"
+                         THEN (IF wip' = step.root THEN "later" ELSE "tr")
+                         ELSE step.selection
+            IN hq' = IF step.lane = "gesture" THEN hq0
+                     ELSE [hq0 EXCEPT ![step.root] = Append(@, [lane |-> uLane, val |-> step.val])]
          /\ cursor' = cursor + 1
-         /\ UNCHANGED <<q, hid, cb, cbp, phase, wmode, wev, dev, wbefore>>
+         /\ UNCHANGED <<q, hid, cb, cbp, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
     [] phase = "idle" /\ step.op = "drop" ->
-         \* React drops an update only on a root with no pending work.
+         \* React drops an update only on a root with no pending work and matching value.
          /\ ok' = (ok /\ step.selection \in Dropped /\ C!LaneClass(schedule[step.root]) = "none" /\
-                   ~schedule[step.root].gesture)
+                   ~schedule[step.root].gesture /\ step.val = comm[step.root])
          /\ lat' = [lat EXCEPT ![step.root][step.selection] = TRUE]
+         /\ hq' = [hq EXCEPT ![step.root] = Append(@, [lane |-> step.selection, val |-> step.val])]
          /\ cursor' = cursor + 1
-         /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, phase, wmode, wev, dev, wbefore>>
+         /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
     [] phase = "idle" /\ step.op = "microtask" /\ step.empty ->
          \* React dropped every update of the event, so no walk ran.
          /\ microtasks = 0 /\ UNCHANGED <<C!vars, Window>>
@@ -302,35 +421,38 @@ OrderedApply(step) ==
               /\ step.rendered1 = (schedule["r1"].scheduled /\ schedule'["r1"].flushed)
               /\ step.rendered2 = (schedule["r2"].scheduled /\ schedule'["r2"].flushed)
               /\ step.events = WalkEvents
+              /\ step.vals = WalkVals
               /\ (schedule'["r1"].node # 0) = step.task1 /\ (schedule'["r2"].node # 0) = step.task2
               /\ gestureWalk' = step.gestureWalk
               /\ LaneMaskMatches(step)
               /\ (Len(q') # 0) = step.pending
               /\ QueueAgrees(schedule', q', cb', rl')
          /\ cursor' = cursor + 1
-         /\ UNCHANGED <<phase, wmode, wev, dev, wbefore>>
+         /\ UNCHANGED <<phase, wmode, wev, wval, dev, dval, wbefore>>
     [] phase = "idle" /\ step.op \in {"flush", "slice"} ->
          /\ C!OpenWindow
          /\ phase' = IF Len(q) = 0 THEN "close" ELSE "run"
          /\ wmode' = IF step.op = "flush" THEN "full" ELSE IF step.untilPaint THEN "paint" ELSE "one"
-         /\ wev' = <<>> /\ dev' = <<>> /\ wbefore' = cb[step.root]
-         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl, lat>>
-    [] phase = "run" -> Turn(step) /\ UNCHANGED <<cursor, wmode, dev, wbefore>>
+         /\ wev' = <<>> /\ wval' = <<>> /\ dev' = <<>> /\ dval' = <<>> /\ wbefore' = cb[step.root]
+         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm>>
+    [] phase = "run" -> Turn(step) /\ UNCHANGED <<cursor, wmode, dev, dval, wbefore>>
     [] phase = "close" ->
          /\ C!CloseWindow /\ phase' = "drain"
-         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl, lat, wmode, wev, dev, wbefore>>
+         /\ UNCHANGED <<ok, cursor, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wmode, wev, wval, dev, dval, wbefore>>
     [] phase = "drain" ->
          /\ IF microtasks # 0
-            THEN C!RunMicrotaskWith(DrainRequeue) /\ WalkQueue /\ dev' = WalkEvents
-            ELSE UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, dev>>
+            THEN C!RunMicrotaskWith(DrainRequeue) /\ WalkQueue /\ dev' = WalkEvents /\ dval' = WalkVals
+            ELSE UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, dev, dval>>
          /\ phase' = "check"
-         /\ UNCHANGED <<ok, cursor, wmode, wev, wbefore>>
+         /\ UNCHANGED <<ok, cursor, wmode, wev, wval, wbefore>>
     [] phase = "check" ->
          LET events == wev \o dev
+             vals == wval \o dval
              r == step.root
          IN /\ ok' =
                  /\ ok
                  /\ step.events = events
+                 /\ step.vals = vals
                  /\ step.drainSaw = (dev # <<>>)
                  /\ step.schedulerStarts = Starts(wev)
                  /\ step.gestureStarts = Starts(events)
@@ -342,7 +464,7 @@ OrderedApply(step) ==
                  /\ QueueAgrees(schedule, q, cb, rl)
                  /\ (step.op = "slice" => step.sameTask = (wbefore # 0 /\ cb[r] = wbefore))
             /\ phase' = "idle" /\ cursor' = cursor + 1
-            /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, wmode, wev, dev, wbefore>>
+            /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wmode, wev, wval, dev, dval, wbefore>>
 
 Apply(step) ==
   /\ UNCHANGED steps
