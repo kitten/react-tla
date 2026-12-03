@@ -291,6 +291,10 @@ for (const [mutant, fixtureId] of [
   ['schedule-task-during-gesture-commit', 'gesture-suspends-transition-task'],
   ['schedule-ignore-gesture-restart', 'gesture-rerenders-after-same-root-update'],
   ['schedule-cancel-detached-task', 'gesture-ordinary-keeps-detached-transition-task'],
+  ['schedule-cancel-detached-task', 'detached-default-before-gesture'],
+  ['schedule-cancel-detached-task', 'detached-continuous-before-gesture'],
+  ['schedule-cancel-detached-task', 'detached-gesture-default-before-transition'],
+  ['schedule-cancel-detached-task', 'detached-gesture-continuous-before-transition'],
   ['schedule-drop-gesture-callback', 'gesture-renders-in-scheduler-task'],
 ]) {
   const fixture = scheduleFixtures.find(({ id }) => id === fixtureId);
@@ -301,7 +305,7 @@ for (const [mutant, fixtureId] of [
     const broken = await observePlantedGesture(mode, hostMode, fixture, bundle);
     // A projection failure is not evidence that the contract rejects the plant.
     assert.deepEqual(await checkScheduleTrace(fixture, broken), { accepted: false });
-    console.log(`PASS ${mutant} ${mode}/${hostMode}: HostSchedule rejected the observed behavior`);
+    console.log(`PASS ${mutant} ${fixtureId} ${mode}/${hostMode}: HostSchedule rejected the observed behavior`);
   }
 }
 

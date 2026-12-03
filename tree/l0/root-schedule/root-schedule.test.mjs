@@ -21,6 +21,11 @@ const gestures = {
   'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
   'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
   'gesture-suspends-transition-task': { walk: 2, task1: false, task2: false, lanes1: 320 },
+  'detached-default-before-gesture': { walk: 2, task1: false, task2: false, lanes1: 320 },
+  'detached-continuous-before-gesture': { walk: 2, task1: false, task2: false, lanes1: 320 },
+  'detached-gesture-default-before-transition': { walk: 2, task1: false, task2: false, lanes1: 576 },
+  'detached-gesture-continuous-before-transition': { walk: 2, task1: false, task2: false, lanes1: 576 },
+  'detached-idle-turn-consumes-residue': { walk: 2, task1: false, task2: false, lanes1: 576 },
   'gesture-renders-in-scheduler-task': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
   'gesture-rerenders-after-same-root-update': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
   'gesture-after-sync-drain': { walk: 0, task1: true, task2: false, lanes1: 64 },
@@ -86,6 +91,26 @@ for (const mode of modes) for (const hostMode of hosts) {
           ['flush', detached ? `r1:mounted:${text}|r1:gesture:${text}` : '',
             Number(detached), 0, false, detached ? 64 : 320], fixture.id);
       }
+      if (fixture.id === 'detached-idle-turn-consumes-residue') {
+        assert.deepEqual(trace.filter(({ op }) => op === 'flush')
+          .map(({ schedulerLog, drainLog, schedulerGesture, task1, pending, lanes1 }) =>
+            [schedulerLog, drainLog, schedulerGesture, task1, pending, lanes1]),
+        [['', '', 0, false, 0, 64], ['', '', 0, false, 0, 576]]);
+      } else if (fixture.id.startsWith('detached-')) {
+        const [firstDrain, , flush] = trace;
+        const gestureFirst = fixture.id.startsWith('detached-gesture-');
+        assert.equal(firstDrain.walks.at(-1).r1.lanes, gestureFirst ? 64 : 256);
+        assert.equal(firstDrain.task1, !gestureFirst);
+        const text = gestureFirst ? 'transition' : 'discrete';
+        assert.deepEqual(
+          [flush.schedulerLog, flush.drainLog, flush.schedulerGesture, flush.task1, flush.pending, flush.lanes1],
+          [`r1:mounted:${text}|r1:gesture:${text}`, '', 1, false, 0, 64]);
+        const forgedEmpty = [...trace.slice(0, -1), {
+          ...flush, log: '', gesture: 0, schedulerLog: '', schedulerGesture: 0, lanes1: expected.lanes1,
+        }];
+        assert.equal(scheduleScript(fixture, forgedEmpty).invalid, false, fixture.id);
+        assert.deepEqual(await checkScheduleTrace(fixture, forgedEmpty), { accepted: false }, fixture.id);
+      }
       if (fixture.id === 'gesture-renders-in-scheduler-task') {
         const [drain, flush] = trace;
         assert.deepEqual([drain.log, drain.gesture, drain.pending, drain.task1, drain.walks.at(-1).r1.lanes],
@@ -108,7 +133,7 @@ for (const mode of modes) for (const hostMode of hosts) {
       }
       assert.equal((await checkScheduleTrace(fixture, trace)).accepted, true, fixture.id);
     }
-  });
+  }, 10_000);
 }
 
 test('each flush observation guard rejects a projected negative control', async () => {

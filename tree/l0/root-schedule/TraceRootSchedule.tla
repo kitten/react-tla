@@ -91,6 +91,22 @@ Steps == <<
   S("update", "r1", "sync", "same", "gesture-rerender"),
   S("microtask", "r1", "none", "same", "gesture-rerender"),
   S("expect", "r1", "none", "same", "gesture-rerender"),
+  S("reset", "r1", "none", "same", "detached-across-drains"),
+  S("update", "r1", "ordinary", "same", "detached-across-drains"),
+  S("update", "r1", "concurrent", "same", "detached-across-drains"),
+  S("microtask", "r1", "none", "same", "detached-across-drains"),
+  S("expect", "r1", "none", "same", "detached-before-gesture"),
+  S("update", "r1", "gesture", "same", "detached-across-drains"),
+  S("update", "r1", "sync", "same", "detached-across-drains"),
+  S("microtask", "r1", "none", "same", "detached-across-drains"),
+  S("expect", "r1", "none", "same", "detached-before"),
+  S("reset", "r1", "none", "same", "idle-detached-turn"),
+  S("update", "r1", "gesture", "same", "idle-detached-turn"),
+  S("update", "r1", "ordinary", "same", "idle-detached-turn"),
+  S("microtask", "r1", "none", "same", "idle-detached-turn"),
+  S("expect", "r1", "none", "same", "detached-before-transition"),
+  S("idle-detached-turn", "r1", "none", "same", "idle-detached-turn"),
+  S("expect", "r1", "none", "same", "detached-consumed"),
   S("reset", "r1", "none", "same", "detached-callback"),
   S("update", "r1", "gesture", "same", "detached-callback"),
   S("update", "r1", "ordinary", "same", "detached-callback"),
@@ -108,7 +124,7 @@ Steps == <<
 >>
 
 StepCount == Len(Steps)
-Ops == {"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback"}
+Ops == {"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}
 
 TraceInit == Init /\ cursor = 0 /\ ok = TRUE
 
@@ -153,6 +169,12 @@ Expect(kind) ==
               lane1 = "concurrent" /\ ~scheduled1 /\ node1 = 0 /\ count1 = 0
          [] kind = "gesture-rerender" ->
               flushed1 /\ gestureWalk = 1 /\ gestureRendered1 /\ gesture1 /\ ~scheduled1 /\ node1 = 0
+         [] kind = "detached-before-gesture" ->
+              detached1 /\ ~gesture1 /\ lane1 = "concurrent" /\ node1 # 0
+         [] kind = "detached-before-transition" ->
+              detached1 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
+         [] kind = "detached-consumed" ->
+              ~detached1 /\ gesture1 /\ gestureRendered1 /\ lane1 = "none" /\ node1 = 0
          [] kind = "detached-before" ->
               gesture1 /\ gestureRendered1 /\ detached1 /\ lane1 = "concurrent" /\ node1 = 0
          [] kind = "detached-after" ->
@@ -183,6 +205,10 @@ Apply(step) ==
     [] step.op = "gesture-callback" ->
          IF ENABLED runGestureCallback(step.root)
          THEN runGestureCallback(step.root) /\ ok' = ok
+         ELSE UNCHANGED vars /\ ok' = FALSE
+    [] step.op = "idle-detached-turn" ->
+         IF ENABLED consumeIdleDetachedTask(step.root)
+         THEN consumeIdleDetachedTask(step.root) /\ ok' = ok
          ELSE UNCHANGED vars /\ ok' = FALSE
     [] step.op = "begin" -> beginCallback(step.root) /\ ok' = ok
     [] step.op = "finish" -> finishCallback(step.root, step.outcome) /\ ok' = ok

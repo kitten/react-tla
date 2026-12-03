@@ -149,15 +149,19 @@ Its own tracked task can render the gesture, suspend its commit, and
 clear the task while the gesture lane stays pending. A claimed ordinary
 flush on the gesture root, with no sync lane, first schedules an
 ordinary callback. Its commit clears the root's reference without
-canceling that callback. When a follow-up walk suspends the gesture
-over a pending transition, the detached callback is still runnable.
-It can render that transition and schedule a task to render the
-gesture again in the same scheduler flush. The discrete path installs no initial callback to detach.
+canceling that callback. Detachment does not require a gesture or
+transition on that root during the ordinary flush. The callback can
+remain runnable across earlier microtask drains, then render a
+transition that is pending when the gesture suspends. It schedules
+a task to render the gesture again in the same scheduler flush.
+If its scheduler turn finds no eligible lane, it exits without
+rendering. A discrete flush creates no detached callback.
 
 TLA tree/l0/root-schedule/RootSchedule.tla#RenderedGestureClearsTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RenderedGestureLeavesNoTask
 TLA tree/l0/root-schedule/RootScheduleContract.tla#ClaimedWalkRespectsCutoff
 TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureDomainMatchesChannel
+TLA tree/l0/root-schedule/RootScheduleContract.tla#GestureCallbackRequiresTask
 
 ## Sources
 
@@ -259,16 +263,23 @@ check keeps the task and pending observations separate.
 In the contract, `gesture` tracks the active lane and `rendered` marks
 an active gesture whose commit is suspended. A root in that state is
 not on the root schedule and has no tracked callback, even with a
-co-pending transition. The `detached` bit separately records a runnable
-residue in the observed case of claimed ordinary work flushed without
-a sync lane before that gesture suspension. It is not a second task
-heap and does not model unrelated detached callbacks.
+co-pending transition. The `detached` bit records runnable residue
+whenever the claimed cutoff flushes ordinary work without a sync
+lane. It does not depend on what other lane is currently pending
+and survives a later update and microtask drain. The bit is not a
+second task heap or a count of distinct callbacks.
 
 `RunGestureCallback` models the scheduler flush and ensuing cleanup
 drain for that root. A tracked gesture task renders the gesture.
 A detached task consumes the unblocked transition and the scheduler
 flush then renders the gesture again. Both leave the gesture active with
-no tracked task. An update on that root clears `rendered` and schedules the root
+no tracked task. If a detached task's turn finds nothing to render,
+`ConsumeIdleDetachedTask` clears the bit without changing the lanes.
+The generic begin, finish and yield actions represent a tracked task
+slice rather than a full drain of the scheduler's queue. A continuing
+slice does not stand for other callbacks running. Non-retaining
+outcomes clear the residue with the lane state they discard or replace.
+An update on that root clears `rendered` and schedules the root
 without clearing `gesture`. A later drain can then render it again.
 The host fixtures keep the gesture active. Completion or cancellation
 of a gesture is outside their window.
@@ -345,6 +356,9 @@ scheduler-flush witnesses probe the scheduler after a modeled drain:
 | Gesture, discrete and transition on r1 in any of the six orders in one event | 2, after the discrete commit on walk 1 | Neither. Lane mask 320 remains. A scheduler flush and microtask drain leave it unchanged |
 | Gesture, default or continuous, and transition on r1 in any of the six orders in one event | 2, after the ordinary commit on walk 1 | Neither after the first drain, at mask 320. The detached callback later renders the transition and gesture, leaving mask 64 |
 | Gesture on r1, drain, then flush the scheduler | None in the initial drain | Only r1 at the first drain, mask 64. Running its task renders the gesture and leaves mask 64 with neither callback. A later r1 discrete update renders the gesture again |
+| Default or continuous plus transition on r1, drain, then gesture plus discrete on r1 | 2 in the second drain | Neither after the second drain, at mask 320. The detached callback from the first drain renders the transition and gesture during the scheduler flush, leaving mask 64 |
+| Gesture plus default or continuous on r1, drain, then discrete plus transition on r1 | 2 in each drain | Neither after the second drain, at mask 576. The detached callback predates that transition but can render it and the gesture, leaving mask 64 |
+| Gesture plus default on r1, drain, scheduler flush, then discrete plus transition on r1 | 2 in each drain | The intervening scheduler flush is empty at mask 64 and uses up the detached task. The final scheduler flush is also empty and leaves mask 576 |
 | Gesture on r1 and discrete on r2, drain, then discrete on r1 | 1, after the discrete commit on r1 | Neither. The host gesture callback ran in both drains |
 | Discrete on r1, drain, then gesture on r1 | None | Only r1 at the second drain. The mock pending bit is 0 at the first drain and 1 at the second |
 
@@ -356,9 +370,12 @@ the root task bits, and the mock pending bit. A distinct scheduler
 log and gesture-start marker verify that neither witness delays the
 gesture until the following host microtask drain. A control that
 moves the tracked callback's gesture to that later drain fails.
-Negative controls each
-remove one guard and show that it would otherwise accept the corresponding
-bad observation, including an empty flush with a runnable root task.
+A forged empty flush after either two-drain witness passes projection
+but fails the model. A checked contract mutant that admits a gesture
+callback based on the pending gesture lane alone fails
+`GestureCallbackRequiresTask`. The flush guards also have isolated
+negative controls, each removing one guard and showing it would
+otherwise accept the corresponding bad observation, including an empty flush with a runnable root task.
 
 The non-gesture witnesses run on the pin and React 19.3.1 in development
 and production on both hosts. Default or continuous plus discrete on

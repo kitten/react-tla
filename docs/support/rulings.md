@@ -382,8 +382,9 @@ drain microtasks. Walk 1 renders discrete work, walk 2 renders the gesture,
 and walk 3 leaves r1 with lane mask 320 and no callback node. Further
 scheduler flushes and microtask drains do not render the transition.
 The former model retained a root task whenever the transition stayed pending.
-This witness uses a discrete update. The ordinary claimed-cutoff path
-can leave an untracked callback despite the null root node (R-039, R-040).
+This witness uses a discrete update and no earlier claimed ordinary
+flush. A claimed ordinary commit can leave a runnable callback across
+later drains despite the null root node (R-039, R-040).
 
 `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3635@f732f2ad70f3`
 schedules the gesture commit for completion later.
@@ -430,6 +431,18 @@ render value depends on the submission order. In the discrete controls,
 the scheduler flush does no work and leaves 320. React 19.3.1 has no
 gesture entry.
 
+The ordinary commit and the suspended gesture need not share a drain.
+A default or continuous update with a transition, followed by a drain,
+then gesture plus discrete and another drain, leaves 320 and no root
+callback. The Scheduler flush logs
+`r1:mounted:discrete|r1:gesture:discrete` and leaves 64. Conversely,
+gesture plus default or continuous, a drain, then discrete plus
+transition and another drain leaves 576 and no root callback. The
+Scheduler flush logs `r1:mounted:transition|r1:gesture:transition`
+and leaves 64. All four sequences reproduced in a fresh temporary
+clone in dev and prod on both hosts. No Scheduler flush occurred
+between either pair of drains.
+
 `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
 clears the callback node on the no-passive-effects commit path without
 cancelling the queued callback. The passive-effects path also clears
@@ -439,10 +452,11 @@ without checking that it is still the root's task.
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
 treats a suspended commit as having nothing to schedule and cancels a
 tracked node, but cannot cancel one that the commit already unlinked.
-The cancel-before-clear plant preserves the first drain and makes the
-later flush empty with lane mask 320 in all four pinned variants. This
-isolates the untracked callback, rather than treating the null root
-node or a queued mock host callback as proof that it ran.
+The cancel-before-clear plant preserves the drain observations and makes
+the later flush empty, retaining lane mask 320 or 576 according to the
+witness, in all four pinned variants. This isolates the untracked
+callback, rather than treating the null root node or a queued mock host
+callback as proof that it ran.
 
 The bug is the escaped callback restarting the suspended gesture commit
 without a new update, despite the suspension path cancelling tracked
@@ -464,7 +478,12 @@ A later discrete update on r1 logs
 reproduced in development and production on both hosts. Dropping the
 scheduler's gesture callback leaves the first flush empty and fails
 the forward trace. The contract distinguishes both callback paths and
-keeps the discrete no-task control in R-037.
+keeps the discrete no-task control in R-037. The earlier forward fix
+recorded a detached task only if the same drain suspended a gesture.
+That rejected the two-event R-039 witnesses and accepted a forged
+empty flush. The corrected contract records detachment when the claimed
+ordinary work commits without a sync lane, retains it across later
+drains until the Scheduler runs, and rejects the forged observations.
 
 ## R-021
 

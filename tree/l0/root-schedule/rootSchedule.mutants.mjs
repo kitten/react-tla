@@ -5,10 +5,33 @@ export const hardcodedContractDepth = {
 
 export default [
   {
+    name: 'start a gesture callback based on its lane alone',
+    file: 'RootScheduleContract.tla',
+    find: '  /\\ (TrackedGestureTask(root) \\/ DetachedGestureTask(root))',
+    replace: '  /\\ schedule[root].gesture',
+    property: 'GestureCallbackRequiresTask',
+  },
+  {
+    name: 'record detached work only if the gesture and transition arrived together',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);',
+    replace: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
+    name: 'carry detached work past its idle scheduler turn',
+    file: 'rootSchedule.ts',
+    module: 'TraceRootSchedule.tla',
+    find: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = false;',
+    replace: '|| (gesture1 && !gestureRendered1)) return;\n    detached1 = true;',
+    property: 'ScheduleTraceAccepted',
+  },
+  {
     name: 'cancel the runnable residue of the claimed ordinary flush',
     file: 'rootSchedule.ts',
     module: 'TraceRootSchedule.tla',
-    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);',
+    find: 'detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);',
     replace: 'detached1 = false;',
     property: 'ScheduleTraceAccepted',
   },
@@ -160,8 +183,8 @@ export default [
   {
     name: 'drop microtask from the trace alphabet',
     file: 'TraceRootSchedule.tla',
-    find: '{"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback"}',
-    replace: '{"update", "begin", "finish", "reset", "expect", "gesture-callback"}',
+    find: '{"update", "microtask", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}',
+    replace: '{"update", "begin", "finish", "reset", "expect", "gesture-callback", "idle-detached-turn"}',
     property: 'WellTyped',
   },
   {

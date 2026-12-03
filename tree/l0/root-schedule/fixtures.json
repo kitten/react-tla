@@ -275,5 +275,71 @@
       {"op": "update", "root": "r1", "lane": "sync"},
       {"op": "microtask"}
     ]
+  },
+  {
+    "id": "detached-default-before-gesture",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "microtask"},
+      {"op": "flush"}
+    ]
+  },
+  {
+    "id": "detached-gesture-default-before-transition",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "microtask"},
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "flush"}
+    ]
+  },
+  {
+    "id": "detached-continuous-before-gesture",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "blocking"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "microtask"},
+      {"op": "flush"}
+    ]
+  },
+  {
+    "id": "detached-gesture-continuous-before-transition",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r1", "lane": "blocking"},
+      {"op": "microtask"},
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "flush"}
+    ]
+  },
+  {
+    "id": "detached-idle-turn-consumes-residue",
+    "gesture": true,
+    "steps": [
+      {"op": "update", "root": "r1", "lane": "gesture"},
+      {"op": "update", "root": "r1", "lane": "default"},
+      {"op": "microtask"},
+      {"op": "flush"},
+      {"op": "update", "root": "r1", "lane": "sync"},
+      {"op": "update", "root": "r1", "lane": "concurrent"},
+      {"op": "microtask"},
+      {"op": "flush"}
+    ]
   }
 ]

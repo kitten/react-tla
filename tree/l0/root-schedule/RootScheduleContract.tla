@@ -93,11 +93,10 @@ Allocates(root) ==
      (r.count = 0 \/ r.lane = "sync")
 
 \* A claimed ordinary flush schedules a task before committing that work.
-\* The commit forgets that task without canceling it. Track its runnable
-\* residue in the window where a follow-up gesture suspends over a transition.
-DetachesForGesture(r, gesturePhase) ==
-  ClaimedCutoff /\ ~HasSync(r) /\ r.ordinary /\ r.lane = "concurrent" /\
-  RendersGesture(r, gesturePhase)
+\* The commit forgets that task without canceling it. This can precede
+\* both the gesture and the transition the detached task later renders.
+DetachesOrdinaryTask(r) ==
+  ClaimedCutoff /\ ~HasSync(r) /\ r.ordinary
 
 Settle(root, id, gesturePhase) ==
   LET r == schedule[root]
@@ -109,7 +108,7 @@ Settle(root, id, gesturePhase) ==
   IN IF ~r.scheduled THEN r
      ELSE [lane |-> lane, gesture |-> gesture, scheduled |-> keep,
            ordinary |-> ordinary, flushed |-> Flushes(r), rendered |-> (r.rendered \/ renderNow),
-           detached |-> (r.detached \/ DetachesForGesture(r, gesturePhase)),
+           detached |-> (r.detached \/ DetachesOrdinaryTask(r)),
            node |-> IF ~keep THEN 0 ELSE IF Allocates(root) THEN id ELSE r.node,
            count |-> IF keep THEN 1 ELSE 0]
 
@@ -147,7 +146,7 @@ DetachedGestureTask(root) ==
 RunGestureCallback(root) ==
   /\ GestureTransitions
   /\ microtasks = 0 /\ callback = "none"
-  /\ TrackedGestureTask(root) \/ DetachedGestureTask(root)
+  /\ (TrackedGestureTask(root) \/ DetachedGestureTask(root))
   /\ schedule' =
        [schedule EXCEPT ![root].lane = IF DetachedGestureTask(root) THEN "none" ELSE @,
                         ![root].node = 0, ![root].count = 0, ![root].scheduled = FALSE,
@@ -155,6 +154,18 @@ RunGestureCallback(root) ==
                         ![root].detached = FALSE]
   /\ continued' = FALSE /\ gestureWalk' = 0
   /\ UNCHANGED <<microtasks, mint, order, callback, seen, continuedRoot, eventClaimed>>
+
+\* An already detached task may find no eligible lane at its scheduler turn.
+IdleDetachedTask(root) ==
+  LET r == schedule[root]
+  IN r.detached /\ r.node = 0 /\ r.lane = "none" /\ ~r.ordinary /\ (~r.gesture \/ r.rendered)
+
+ConsumeIdleDetachedTask(root) ==
+  /\ microtasks = 0 /\ callback = "none"
+  /\ IdleDetachedTask(root)
+  /\ schedule' = [schedule EXCEPT ![root].detached = FALSE]
+  /\ UNCHANGED <<microtasks, mint, order, callback, seen, continued, continuedRoot,
+                 eventClaimed, gestureWalk>>
 
 BeginCallback(root) ==
   /\ microtasks = 0
@@ -209,7 +220,7 @@ YieldCallback(root, retainsTask) ==
 ContractNext ==
   \/ \E root \in Roots, lane \in SingleLanes, claimsTransition \in BOOLEAN : Update(root, lane, claimsTransition)
   \/ RunMicrotask
-  \/ \E root \in Roots : RunGestureCallback(root)
+  \/ \E root \in Roots : RunGestureCallback(root) \/ ConsumeIdleDetachedTask(root)
   \/ \E root \in Roots : BeginCallback(root)
   \/ \E root \in Roots, retainsTask \in BOOLEAN : YieldCallback(root, retainsTask)
   \/ \E root \in Roots, outcome \in Outcomes : FinishCallback(root, outcome)
@@ -243,6 +254,12 @@ ClaimedWalkRespectsCutoff ==
     \A root \in Roots :
       (schedule[root].scheduled /\ schedule[root].ordinary /\ ~HasSync(schedule[root])) =>
         ENABLED (RunMicrotask /\ schedule'[root].flushed = ExperimentalCutoff)
+\* @ref LLP 0013#b7 @source DERIVED
+GestureCallbackRequiresTask ==
+  \A root \in Roots :
+    (ENABLED RunGestureCallback(root)) <=>
+      (GestureTransitions /\ microtasks = 0 /\ callback = "none" /\
+       (TrackedGestureTask(root) \/ DetachedGestureTask(root)))
 \* @ref LLP 0013#b7 @source DERIVED
 RenderedGestureLeavesNoTask ==
   \A root \in Roots :

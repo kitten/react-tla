@@ -58,7 +58,9 @@ Apply(step) ==
        [] step.op = "flush" ->
             LET detached == C!DetachedGestureTask(step.root)
                 gestureTask == detached \/ C!TrackedGestureTask(step.root)
-            IN /\ IF gestureTask THEN C!RunGestureCallback(step.root) ELSE UNCHANGED C!vars
+            IN /\ IF gestureTask THEN C!RunGestureCallback(step.root)
+                  ELSE IF C!IdleDetachedTask(step.root) THEN C!ConsumeIdleDetachedTask(step.root)
+                  ELSE UNCHANGED C!vars
                /\ ok' =
                     /\ ok /\ ~step.pending /\ ~step.task1 /\ ~step.task2 /\ LaneMaskMatches(step)
                     /\ IF gestureTask

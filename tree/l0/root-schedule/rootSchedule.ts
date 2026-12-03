@@ -96,7 +96,7 @@ export const runMicrotask = () => {
   if (scheduled1) {
     const ordinary1 = ordinaryAfter(lane1);
     const installs1 = (ordinary1 === "concurrent" || ordinaryPending1 || gesture1) && (count1 === 0 || lane1 === "sync");
-    detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1 && lane1 === "concurrent" && render1);
+    detached1 = detached1 || (eventClaimed && !hasSync(lane1) && ordinaryPending1);
     flushed1 = flush1;
     ordinaryPending1 = keepOrdinary1;
     const remains1 = !render1 && (ordinary1 !== "none" || ordinaryPending1 || gesture1);
@@ -112,7 +112,7 @@ export const runMicrotask = () => {
   if (scheduled2) {
     const ordinary2 = ordinaryAfter(lane2);
     const installs2 = (ordinary2 === "concurrent" || ordinaryPending2 || gesture2) && (count2 === 0 || lane2 === "sync");
-    detached2 = detached2 || (eventClaimed && !hasSync(lane2) && ordinaryPending2 && lane2 === "concurrent" && render2);
+    detached2 = detached2 || (eventClaimed && !hasSync(lane2) && ordinaryPending2);
     flushed2 = flush2;
     ordinaryPending2 = keepOrdinary2;
     const remains2 = !render2 && (ordinary2 !== "none" || ordinaryPending2 || gesture2);
@@ -156,6 +156,18 @@ export const runGestureCallback = (root: Root) => {
   }
   continued = false;
   gestureWalk = 0;
+  steps = steps + 1;
+};
+
+export const consumeIdleDetachedTask = (root: Root) => {
+  if (microtasks !== 0 || callback !== "none" || steps >= Limit) return;
+  if (root === "r1") {
+    if (!detached1 || node1 !== 0 || lane1 !== "none" || ordinaryPending1 || (gesture1 && !gestureRendered1)) return;
+    detached1 = false;
+  } else {
+    if (!detached2 || node2 !== 0 || lane2 !== "none" || ordinaryPending2 || (gesture2 && !gestureRendered2)) return;
+    detached2 = false;
+  }
   steps = steps + 1;
 };
 

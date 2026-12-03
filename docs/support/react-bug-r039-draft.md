@@ -36,7 +36,22 @@ The escaped callback renders the transition, interrupts the suspended
 gesture commit and starts the gesture again. With the transition update
 submitted last, the flush logs `r1:mounted:transition|r1:gesture:transition`
 and leaves only lane 64. The discrete-priority control leaves mask 320
-and produces no renders on the flush.
+and produces no renders on the flush, provided no earlier claimed
+ordinary flush has already left a runnable callback.
+
+The callback can survive later drains. On the same root, try either
+sequence without flushing the Scheduler between drains:
+
+| First event, then drain | Second event, then drain | Final Scheduler flush |
+|---|---|---|
+| Default or continuous plus transition | Gesture plus discrete | Mask 320 and null callback before the flush. Logs `r1:mounted:discrete|r1:gesture:discrete`, then mask 64. |
+| Gesture plus default or continuous | Discrete plus transition | Mask 576 and null callback before the flush. Logs `r1:mounted:transition|r1:gesture:transition`, then mask 64. |
+
+In both sequences the cancel-before-clear diagnostic makes the final
+flush empty and leaves the pre-flush mask unchanged. In the second
+sequence, a Scheduler flush between the two drains consumes the
+detached callback without rendering. The final flush then stays
+empty at mask 576, even without the diagnostic patch.
 
 ## Expected behavior and isolation
 
