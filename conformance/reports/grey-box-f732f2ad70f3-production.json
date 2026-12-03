@@ -141630,6 +141630,555 @@
       ]
     },
     {
+      "id": "external-store/subscription-lifecycle/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "bump",
+            0,
+            1,
+            0
+          ],
+          [
+            "bump",
+            1,
+            1,
+            0
+          ],
+          [
+            "replace",
+            0,
+            1,
+            0
+          ],
+          [
+            "replace",
+            1,
+            1,
+            0
+          ],
+          [
+            "bump",
+            0,
+            2,
+            0
+          ],
+          [
+            "bump",
+            1,
+            2,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          []
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            0
+          ],
+          [
+            "notify",
+            1,
+            0,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            1
+          ],
+          [
+            "notify",
+            1,
+            0,
+            1
+          ],
+          [
+            "unsubscribe",
+            0,
+            0
+          ],
+          [
+            "unsubscribe",
+            1,
+            0
+          ],
+          [
+            "subscribe",
+            0,
+            1
+          ],
+          [
+            "subscribe",
+            1,
+            1
+          ],
+          [
+            "notify",
+            0,
+            1,
+            2
+          ],
+          [
+            "notify",
+            1,
+            1,
+            2
+          ],
+          [
+            "unsubscribe",
+            0,
+            1
+          ],
+          [
+            "unsubscribe",
+            1,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            "notify",
+            0,
+            1
+          ],
+          [
+            "bump",
+            1,
+            1
+          ],
+          [
+            "bump",
+            2,
+            1
+          ],
+          [
+            "bump",
+            3,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2
+          ],
+          "reviews": 0,
+          "samples": [],
+          "sync": 4
+        }
+      }
+    },
+    {
+      "id": "external-store/notification-between-readers/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            0,
+            1,
+            0
+          ],
+          [
+            "flush",
+            1,
+            1,
+            0
+          ],
+          [
+            "flush",
+            0,
+            1,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            1
+          ],
+          [
+            "notify",
+            1,
+            0,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            "bump",
+            1,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          "reviews": 1,
+          "samples": [],
+          "sync": 2
+        }
+      }
+    },
+    {
+      "id": "external-store/silent-between-readers-r001/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "silent",
+            1,
+            0
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            1
+          ],
+          "reviews": 1,
+          "samples": [
+            {
+              "before": 1,
+              "current": 1
+            }
+          ],
+          "sync": 0
+        }
+      },
+      "ruling": "R-001"
+    },
+    {
+      "id": "external-store/validate-new-readers/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ],
+          [
+            "flush",
+            0,
+            1,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "silent",
+            1,
+            0
+          ]
+        ],
+        "internal": {
+          "checks": [
+            1,
+            1
+          ],
+          "reviews": 1,
+          "samples": [
+            {
+              "before": 0,
+              "current": 1
+            }
+          ],
+          "sync": 0
+        }
+      }
+    },
+    {
+      "id": "external-store/repair-before-subscribe/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount-gap",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount-gap",
+            1,
+            0,
+            0
+          ],
+          [
+            "mount-gap",
+            0,
+            1,
+            0
+          ],
+          [
+            "mount-gap",
+            1,
+            1,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "mount-gap",
+            1,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "reviews": 0,
+          "samples": [],
+          "sync": 2
+        }
+      }
+    },
+    {
       "id": "refs/happy-path/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -283366,6 +283915,555 @@
           "react:commit"
         ]
       ]
+    },
+    {
+      "id": "external-store/subscription-lifecycle/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "bump",
+            0,
+            1,
+            0
+          ],
+          [
+            "bump",
+            1,
+            1,
+            0
+          ],
+          [
+            "replace",
+            0,
+            1,
+            0
+          ],
+          [
+            "replace",
+            1,
+            1,
+            0
+          ],
+          [
+            "bump",
+            0,
+            2,
+            0
+          ],
+          [
+            "bump",
+            1,
+            2,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          []
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            0
+          ],
+          [
+            "notify",
+            1,
+            0,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            1
+          ],
+          [
+            "notify",
+            1,
+            0,
+            1
+          ],
+          [
+            "unsubscribe",
+            0,
+            0
+          ],
+          [
+            "unsubscribe",
+            1,
+            0
+          ],
+          [
+            "subscribe",
+            0,
+            1
+          ],
+          [
+            "subscribe",
+            1,
+            1
+          ],
+          [
+            "notify",
+            0,
+            1,
+            2
+          ],
+          [
+            "notify",
+            1,
+            1,
+            2
+          ],
+          [
+            "unsubscribe",
+            0,
+            1
+          ],
+          [
+            "unsubscribe",
+            1,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            "notify",
+            0,
+            1
+          ],
+          [
+            "bump",
+            1,
+            1
+          ],
+          [
+            "bump",
+            2,
+            1
+          ],
+          [
+            "bump",
+            3,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2
+          ],
+          "reviews": 0,
+          "samples": [],
+          "sync": 4
+        }
+      }
+    },
+    {
+      "id": "external-store/notification-between-readers/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            0,
+            1,
+            0
+          ],
+          [
+            "flush",
+            1,
+            1,
+            0
+          ],
+          [
+            "flush",
+            0,
+            1,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ],
+          [
+            "notify",
+            0,
+            0,
+            1
+          ],
+          [
+            "notify",
+            1,
+            0,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            "bump",
+            1,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          "reviews": 1,
+          "samples": [],
+          "sync": 2
+        }
+      }
+    },
+    {
+      "id": "external-store/silent-between-readers-r001/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount",
+            1,
+            0,
+            0
+          ],
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "silent",
+            1,
+            0
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            1
+          ],
+          "reviews": 1,
+          "samples": [
+            {
+              "before": 1,
+              "current": 1
+            }
+          ],
+          "sync": 0
+        }
+      },
+      "ruling": "R-001"
+    },
+    {
+      "id": "external-store/validate-new-readers/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "slice",
+            0,
+            0,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ],
+          [
+            "flush",
+            0,
+            1,
+            1
+          ],
+          [
+            "flush",
+            1,
+            1,
+            1
+          ]
+        ],
+        "publications": [
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "silent",
+            1,
+            0
+          ]
+        ],
+        "internal": {
+          "checks": [
+            1,
+            1
+          ],
+          "reviews": 1,
+          "samples": [
+            {
+              "before": 0,
+              "current": 1
+            }
+          ],
+          "sync": 0
+        }
+      }
+    },
+    {
+      "id": "external-store/repair-before-subscribe/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": {
+        "reads": [
+          [
+            "mount-gap",
+            0,
+            0,
+            0
+          ],
+          [
+            "mount-gap",
+            1,
+            0,
+            0
+          ],
+          [
+            "mount-gap",
+            0,
+            1,
+            0
+          ],
+          [
+            "mount-gap",
+            1,
+            1,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "listeners": [
+          [
+            "subscribe",
+            0,
+            0
+          ],
+          [
+            "subscribe",
+            1,
+            0
+          ]
+        ],
+        "writes": [
+          [
+            "mount-gap",
+            1,
+            1
+          ]
+        ],
+        "internal": {
+          "checks": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "reviews": 0,
+          "samples": [],
+          "sync": 2
+        }
+      }
     },
     {
       "id": "refs/happy-path/main/production/persistence",
