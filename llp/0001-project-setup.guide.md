@@ -29,7 +29,7 @@ the commit in [react.sha](../react.sha) under `.react/source`, applies the
 [profiling flag patch](../patches/0001-enable-scheduling-profiler.patch),
 and builds the targeted Node bundles for React, the reconciler and
 constants, and the scheduler and its mock. It also builds the pinned test
-renderer with host-call probes for LLP 0072. It prints the Rollup time.
+renderer and DOM client with host-call probes for LLPs 0072 and 0073. It prints the Rollup time.
 Corepack runs React's own Yarn 1 only inside that checkout.
 
 React's Closure plugin treats any Java stderr as a failure. On macOS the

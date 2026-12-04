@@ -88712,6 +88712,124 @@
       }
     },
     {
+      "id": "dom-host/ordered-edits/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots, identity, focus and effect reads as applicable. The published client embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          "<section><span data-n=\"0\">0</span><span data-n=\"1\">1</span><span data-n=\"2\">2</span></section>",
+          "<section><span data-n=\"3\">3</span><span data-n=\"4\">4</span><span data-n=\"5\">5</span></section>",
+          "<section><span data-n=\"6\">6</span><span data-n=\"5\">5</span><span data-n=\"4\">4</span></section>",
+          "<span data-n=\"7\">7</span><span data-n=\"8\">8</span>",
+          "<span data-n=\"9\">9</span><span data-n=\"8\">8</span><span data-n=\"7\">7</span>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "dom-host/direct-and-managed-text/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots, identity, focus and effect reads as applicable. The published client embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          "<div>inline</div>",
+          "<div>first<b>bold</b></div>",
+          "<div>next<b>bold</b></div>",
+          "<div>inline again</div>",
+          "<input>"
+        ]
+      }
+    },
+    {
+      "id": "dom-host/activity-visibility/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots, identity, focus and effect reads as applicable. The published client embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          "<div>before<span style=\"display: inline-block;\">element</span>always</div>",
+          "<div><span style=\"display: none;\">element</span>always</div>",
+          "<div>after<span style=\"display: inline-block;\">element</span>always</div>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "dom-host/commit-reads/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots, identity, focus and effect reads as applicable. The published client embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          "<div data-n=\"0\"><span data-n=\"0\">0</span></div>",
+          "<div data-n=\"1\"><span data-n=\"1\">1</span></div>"
+        ],
+        "reads": [
+          [
+            "setup",
+            0,
+            "<div data-n=\"0\"><span data-n=\"0\">0</span></div>"
+          ],
+          [
+            "cleanup",
+            0,
+            "<div data-n=\"0\"><span data-n=\"1\">1</span></div>"
+          ],
+          [
+            "setup",
+            1,
+            "<div data-n=\"1\"><span data-n=\"1\">1</span></div>"
+          ]
+        ]
+      }
+    },
+    {
       "id": "strict-mode/strict-both/release/development/mutation",
       "source": "release",
       "mode": "development",
