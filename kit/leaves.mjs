@@ -1,3 +1,4 @@
+import { gradeSuspenseTransitions } from '../tree/l1/suspense-transitions/conformance.mjs';
 import { gradeStoreWork } from '../tree/l1/external-stores/conformance.mjs';
 
 import { gradeEffectsRefs } from '../tree/l1/effects-refs/conformance.mjs';
@@ -120,6 +121,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('effects-refs')) checks.push(...await gradeEffectsRefs(variant));
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
+  if (want('suspense-transitions')) checks.push(...await gradeSuspenseTransitions(variant));
   if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));
   if (want('activity')) checks.push(...await gradeActivityFixtures(variant));
   if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));

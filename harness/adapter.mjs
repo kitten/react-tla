@@ -1,3 +1,4 @@
+import { makeSuspenseTransitionsFixture } from '../tree/l1/suspense-transitions/drive.mjs';
 import { makeEffectsRefsFixture } from '../tree/l1/effects-refs/drive.mjs';
 import { createInterface } from 'node:readline';
 import { flushEventLogger } from '2g';
@@ -45,6 +46,7 @@ const leafMakers = {
   refs: makeRefsFixture,
   'external-store': makeExternalStoreFixture,
   suspense: makeSuspenseFixture,
+  'suspense-transitions': makeSuspenseTransitionsFixture,
   transitions: makeTransitionsFixture,
   activity: makeActivityFixture,
   'strict-mode': makeStrictModeFixture,

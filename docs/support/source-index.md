@@ -188,3 +188,5 @@
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4192@f732f2ad70f3` — [Validate effects when there is no passive work](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4192-L4196)
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4738@f732f2ad70f3` — [Validate effects after passive work](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4738-L4751)
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:5296@f732f2ad70f3` — [Select newly placed strict descendants and cycle layout and passive effects](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L5296-L5385)
+
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2382@f732f2ad70f3` — [Preserve the previously revealed shell on a suspending transition](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberWorkLoop.js#L2382-L2440)

@@ -82474,6 +82474,1340 @@
       }
     },
     {
+      "id": "suspense-transitions/first/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "start",
+            "kind": "transition",
+            "value": 1,
+            "id": 5,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 5,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 5,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/urgent/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "urgent",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/transition/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "transition",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/deferred/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "deferred",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/optimistic/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "optimistic",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 15,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 15,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "preview",
+            "base": 20
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 20,
+              "optimistic": 20,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 20,
+              "optimistic": 20,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/async/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "async",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b",
+              "async-a",
+              "async-b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "async-a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "async-b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/action/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "action",
+            "value": 2,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b",
+              "action-one",
+              "action-two"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "action-one"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "action-two"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 2,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 2,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "transitions/scope/release/development/mutation",
       "source": "release",
       "mode": "development",
@@ -168219,6 +169553,1340 @@
               "identity": 5
             }
           ]
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/first/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "start",
+            "kind": "transition",
+            "value": 1,
+            "id": 5,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 0,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 5,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 5,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/urgent/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "urgent",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "fallback",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/transition/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "transition",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/deferred/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "deferred",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 1,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/optimistic/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "optimistic",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 15,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 15,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "preview",
+            "base": 20
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 20,
+              "optimistic": 25,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 20,
+              "optimistic": 20,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 20,
+              "optimistic": 20,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/async/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "async",
+            "value": 1,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b",
+              "async-a",
+              "async-b"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "async-a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "async-b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": true,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 1,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/action/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "mount",
+            "id": 1
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "start",
+            "kind": "action",
+            "value": 2,
+            "id": 1,
+            "blockers": [
+              "a",
+              "b",
+              "action-one",
+              "action-two"
+            ]
+          },
+          {
+            "op": "preview",
+            "base": 10
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "action-one"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "action-two"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "a"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "blocked"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "settle",
+            "token": "b"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 0,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": true
+            }
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 2,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "frame": {
+              "view": "content",
+              "identity": 1,
+              "value": 2,
+              "pending": false,
+              "input": 0,
+              "base": 10,
+              "optimistic": 10,
+              "actionPending": false
+            }
+          }
         ]
       }
     },

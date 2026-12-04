@@ -1,0 +1,165 @@
+# Suspense and transitions
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** client Suspense, transitions and render/commit
+**Date:** 2026-12-04
+
+## Intent and status
+
+One client root and one stable Suspense boundary. Compose the published
+boundary and hook observations of [Suspense](0020-suspense.explainer.md)
+and [transitions](0021-transitions.explainer.md) with the publication
+window of the [render/commit cycle](0040-render-commit-cycle.explainer.md).
+No hydration, keyed replacement, nested shell selection, errors, or
+scheduler fairness is modeled.
+
+## Behaviour
+
+### B1: signal and retry are separate from revealing content
+
+A blocked attempt may produce a fallback ticket; it cannot produce a
+result ticket. Each completion makes work eligible to retry, not ready
+to reveal. A retry can find another unresolved resource. Fallback either
+has no mounted primary or retains the old identity invisibly. Reveal
+requires the resource and Action blockers to be gone. Settling a blocker
+does not itself publish. The grey-box trace distinguishes a root ping
+from the boundary retries installed when fallback actually commits.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#SuspenseHandoff
+
+### B2: keep already revealed content for protected work
+
+On this stable revealed boundary, a blocked transition or deferred read
+does not admit a fallback. An urgent render can hide the primary. A
+transition that first introduces the boundary can show its fallback
+because there is no revealed primary to keep. This says nothing about
+falling back on newly introduced nested boundaries.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#ProtectRevealed
+
+### B3: action completion is not host publication
+
+The fixture observes immediate `startTransition` calls and their void
+return. The model begins at the handoff of already classified work.
+Overlapping async Actions contribute two independent completion tokens to
+one cohort. The cohort must drain before attempting primary content, and
+the content may still suspend. The previously published `isPending`
+marker does not clear simply because an Action or resource settles.
+
+An urgent deferred-value preview keeps the old value while publishing
+the new input. An optimistic preview folds the change over the latest
+base, including an urgent base change during suspension. The result
+drops that optimistic layer. The successful `useActionState` pair
+finishes serially, passes the first result to the second callback, and
+leaves the old state and pending flag visible while the completed result
+is blocked by primary content. Serial completion is distinct from
+promise resolution. Error routing and failure are not composed here and
+remain covered at the transitions leaf.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#TransitionHandoff
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#ActionOrder
+
+### B4: publish the admitted frame as a unit
+
+The render/commit ticket holds the complete observation, including
+visibility, identity and hook output. Only mutation publishes it.
+Capture, ping, and finishing layout cannot partially change it.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#Atomic
+
+### B5: expose a safety contract to callers
+
+The empty projection is the public initial frame. Every changed frame
+is a public publication, and other steps stutter. The caller supplies
+the work class and whether the publication completes the work. The
+contract preserves the primary identity, disallows a protected hide, and
+disallows publishing a new result before completion or keeping pending
+markers on the completed frame. This contract concerns observed
+publications and does not promise that the next one will occur.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#RefinesPublic
+
+### B6: replay observable boundaries
+
+Replay the selected host frame changes and quiet checkpoints in the
+composition. A repeated identical host frame stutters in the projection.
+On the pin also verify commit order, the lanes that retain the suspended
+work in these fixtures, and throw/listen/ping/retry order. The release
+checks make no assertions about internal lane allocation.
+
+TLA tree/l1/suspense-transitions/TraceSuspenseTransitions.tla#NeverAccepted
+
+## Sources
+
+`Docs Suspense#caveats`, `Docs startTransition#starttransition`,
+`Docs useTransition#starttransition`, `Docs useDeferredValue#usedeferredvalue`,
+`Docs useOptimistic#useoptimistic`, and `Docs useActionState#useactionstate`
+describe the public observations.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2382@f732f2ad70f3`
+describes shell retention. The ping and boundary retry paths are
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4916@f732f2ad70f3`
+and `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1909@f732f2ad70f3`.
+The Action cohort and serial queue come from
+`Source packages/react-reconciler/src/ReactFiberAsyncAction.js:71@f732f2ad70f3`
+and `Source packages/react-reconciler/src/ReactFiberHooks.js:2094@f732f2ad70f3`.
+
+## Boundary contract
+
+| Field | Owner | Reader | Writer | Clearer | Window and obligation |
+|---|---|---|---|---|---|
+| `work`, `target`, `intent` | Classified request | Suspense admission and transition previews | `Start` opens a closed slot | `Publish` closes the slot on result; target and intent become inactive | Dispatch at idle. Class and target stay fixed until a result publishes. |
+| `waiting` | Per-request completion ledger | Suspense readiness and Action order | `Open` enrolls the cohort and resource tokens | `Settle` removes only its token; `Close` resets an already drained set | Idle review only. No content result may be admitted while any token remains. |
+| `pinged` | Retry request latch | Suspense admission and capture | `Open` or `Settle` requests a try | `Consume` clears on try; `Close` resets | A signal makes a try eligible, not a publication. |
+| `base`, `ticketKind` | Preview and admission | Hook checks and publication | `Preview` updates base with its ticket; `Begin` records ticket provenance | Next `Begin` overwrites provenance; it is meaningful at mutation | No intervening write after admission and before mutation. |
+| `ticket`, `screen`, `window` | Render/commit | Transition and Suspense projections | `Begin` reserves, `Mutation` publishes | `Layout` returns to idle | Inherit the existing render/commit boundary. |
+
+For the non-circular discharge, first induct on the ledger. Opening fixes
+the request class and blockers. Only named completions remove blockers,
+and serial completion cannot overtake its predecessor. Taking a retry
+consumes eligibility without filling in content. This argument uses no
+assumption about any screen. Suspense then admits a result only from
+that drained ledger and admits a fallback only from an eligible blocked
+primary not protected by the current screen. Transition preview and
+completion candidates satisfy their hook relations without assuming
+that a candidate is published. While mutation is armed, dispatch,
+settle and later admissions cannot modify its inputs. Render/commit
+therefore publishes a whole, already checked candidate. This proof uses
+neither the public refinement nor INV-ATOMIC as an input.
+
+## Invariants
+
+INV-ATOMIC: TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#Atomic
+checks whole-frame publication and no direct publication by blocked work.
+
+The model does not contain an update queue, interruption/rebase of queue
+entries, effect traces, a store or a provider, or expiring lanes.
+There are no new claims for update ordering, effects, tearing or starvation. The optimistic base change in B3 is a hook observation,
+not an update-queue ordering proof.
+
+## Model
+
+`SuspenseTransitionBoundary.tla` is the shared-state interface.
+`SuspenseTransitions.tla` imports only the three child contracts. It
+checks the admitted candidates against the two leaf relations without
+using their predicates to filter candidates. The public frame and
+publication relation are in `SuspenseTransitionsContract.tla`.
+The .cfg files supply values, identities and the commit depth constraint
+for exploration only. The alternate changes all three. Trace replay
+uses empty alphabets and a zero commit budget to exercise the explicit
+actions without explorer restrictions.
+
+## Rulings
+
+None added.
+
+## Verification and completion
+
+Check the existing child refinements, the two composition configurations,
+and the named plants for premature reveal, an unprotected hide, premature
+pending clear, reordered Action completion, publication before mutation
+and a completed but still-pending frame. The strict reports cover seven
+fixtures under both development and production and both host modes.
+Grey-box React is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Black-box is React `19.3.1`, react-reconciler `0.34.0` and scheduler `0.28.0`.

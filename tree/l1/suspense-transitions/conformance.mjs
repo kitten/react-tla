@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { release } from '../../../harness/load-react.mjs';
+import { run } from '../../../kit/run.mjs';
+import { checkModule } from '../../../scripts/checker.mjs';
+
+const fixtures = {
+  first: 'first a b',
+  urgent: 'mount urgent a b',
+  transition: 'mount transition a b',
+  deferred: 'mount deferred a b',
+  optimistic: 'mount optimistic rebase a b',
+  async: 'mount async one two a b',
+  action: 'mount action one two a b',
+};
+
+const empty = { view: 'empty', identity: 0, value: 0, pending: false,
+  input: 0, base: 10, optimistic: 10, actionPending: false };
+function frame(nodes) {
+  if (!nodes.length) return empty;
+  const [primary, fallback] = nodes;
+  if (primary.type === 'fallback') {
+    assert.deepEqual(nodes, [{ type: 'fallback', hidden: false }]);
+    return { ...empty, view: 'fallback' };
+  }
+  const { type, hidden, ...fields } = primary;
+  assert.equal(type, 'primary');
+  assert.ok(Number.isInteger(fields.identity) && fields.identity > 0);
+  assert.deepEqual(nodes.slice(1), hidden ? [{ type: 'fallback', hidden: false }] : []);
+  return { view: hidden ? 'fallback' : 'content', ...fields };
+}
+
+const project = (kind, ops, observations) => {
+  const value = kind === 'action' ? 2 : 1;
+  const initial = kind === 'first' ? 'first' : kind;
+  const token = op => ['one', 'two'].includes(op)
+    ? (kind === 'action' ? 'action-' + op : op === 'one' ? 'async-a' : 'async-b') : op;
+  const blockers = ['a', 'b', ...(['async', 'action'].includes(kind) ? ['one', 'two'].map(token) : [])];
+  const id = frame(observations.at(-1).data).identity;
+  const steps = [];
+  const add = (op, fields = {}) => steps.push({ op, ...fields });
+  let shown = empty;
+  for (const op of ops) {
+    const events = observations.filter(e => e.step === op);
+    assert.equal(events.at(-1)?.op, 'view');
+    if (op === initial) add('start', { kind: kind === 'first' ? 'transition' : kind, value, id, blockers });
+    const callbackCount = op !== initial ? 0 : kind === 'async' ? 2
+      : ['first', 'transition', 'optimistic', 'action'].includes(kind) ? 1 : 0;
+    assert.deepEqual(events.filter(e => ['callback', 'returned'].includes(e.op)).map(e => [e.op, e.data]),
+      Array.from({ length: callbackCount }, () => [['callback', true], ['returned', true]]).flat());
+    assert.deepEqual(events.filter(e => e.op === 'action').map(e => e.data),
+      kind !== 'action' ? [] : op === 'action' ? [[0, 'one']] : op === 'one' ? [[1, 'two']] : []);
+    const settles = ['a', 'b', 'one', 'two'].includes(op);
+    assert.deepEqual(events.filter(e => e.op === 'settle').map(e => e.data), settles ? [op] : []);
+    assert.equal(events.filter(e => e.op === 'after-notify').length, Number(settles));
+    let blocked = false;
+    const throws = events.filter(e => e.op === 'throw');
+    const expectedThrow = op === 'a' ? 'b' : op === 'rebase' ||
+      (op === initial && !['action', 'async'].includes(kind)) || op === 'two' ? 'a' : null;
+    assert.equal(throws.length > 0, expectedThrow !== null);
+    for (const event of events) {
+      switch (event.op) {
+        case 'settle': add('settle', { token: token(op) }); break;
+        case 'throw':
+          assert.equal(event.data, expectedThrow);
+          if (!blocked && op !== 'rebase') add('blocked');
+          blocked = true;
+          break;
+        case 'publish': {
+          const next = frame(event.data);
+          if (JSON.stringify(next) === JSON.stringify(shown)) break;
+          if (op === 'mount') add('mount', { id });
+          else if (op === 'b') add('admit');
+          else if (next.view !== 'fallback') add('preview', { base: next.base });
+          add('publish', { frame: next });
+          add('layout');
+          shown = next;
+          break;
+        }
+        case 'view': case 'after-notify': add('view', { frame: frame(event.data) }); break;
+      }
+    }
+    const fallback = (kind === 'first' || kind === 'urgent') && op !== 'mount' && op !== 'b';
+    assert.equal(shown.view, fallback ? 'fallback' : 'content');
+    assert.equal(shown.value, op === 'b' ? value : 0);
+    const outstanding = op !== 'mount' && op !== 'b';
+    assert.equal(shown.pending, outstanding && ['transition', 'optimistic', 'async'].includes(kind));
+    assert.equal(shown.actionPending, outstanding && kind === 'action');
+    assert.equal(shown.input, Number(kind === 'deferred' && op !== 'mount'));
+    assert.equal(shown.base, kind === 'optimistic' && ['rebase', 'a', 'b'].includes(op) ? 20 : 10);
+  }
+  return steps;
+};
+
+function greyEvidence(kind, trace, observations) {
+  const of = name => trace.filter(e => e.event === 'react:' + name);
+  const commits = of('commit');
+  const roots = of('root');
+  const screens = observations.filter(e => e.op === 'publish');
+  const renders = of('render-start');
+  assert.equal(screens.length, commits.length);
+  assert.equal(screens.length, roots.length);
+  const work = commits.map((commit, i) => {
+    const render = renders.findLast(e => e.seq < commit.seq);
+    assert.ok((roots[i - 1]?.seq ?? -1) < render?.seq && render.lanes === commit.lanes);
+    assert.ok(commit.seq < screens[i].seq && screens[i].seq < roots[i].seq);
+    return { step: screens[i].step, lanes: commit.lanes, pending: roots[i].pendingLanes };
+  });
+  assert.equal(work.at(-1).pending, 0);
+  if (!['first', 'urgent'].includes(kind)) {
+    assert.deepEqual(work.map(x => x.lanes === 2), kind === 'optimistic'
+      ? [true, true, true, false] : [true, true, false]);
+    assert.ok(work.slice(1, -1).every(entry => entry.pending === work.at(-1).lanes));
+  }
+
+  const listens = of('suspense-listen');
+  const pings = of('suspense-ping');
+  const retries = of('suspense-retry');
+  for (const id of ['a', 'b']) {
+    const thrown = observations.find(e => e.op === 'throw' && e.data === id);
+    const settled = observations.find(e => e.op === 'settle' && e.data === id);
+    const listener = listens.find(e => e.id === id);
+    const ping = pings.find(e => e.id === id && e.seq > settled.seq);
+    const resumed = id === 'a' ? observations.find(e => e.op === 'throw' && e.data === 'b') : screens.at(-1);
+    assert.ok(thrown.seq < listener?.seq && listener.seq < settled.seq && settled.seq < ping?.seq &&
+      ping.seq < resumed.seq, 'throw, listen, settle and ping must precede resumed work');
+    if (['first', 'urgent'].includes(kind)) {
+      assert.ok(retries.some(e => e.id === id && settled.seq < e.seq && e.seq < resumed.seq));
+    } else {
+      assert.equal(listener.lanes, work.at(-1).lanes);
+      assert.ok(!retries.some(e => e.id === id));
+    }
+  }
+  return { work, listens: listens.map(({ step, id, lanes }) => ({ step, id, lanes })),
+    pinged: [...new Set(pings.map(e => e.id))], retried: [...new Set(retries.map(e => e.id))] };
+}
+
+const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
+  : typeof value === 'object' ? '[' + Object.entries(value).map(([key, v]) => key + ' |-> ' +
+    (key === 'blockers' ? '{' + v.map(tla).join(', ') + '}' : tla(v))).join(', ') + ']'
+  : typeof value === 'boolean' ? String(value).toUpperCase() : JSON.stringify(value);
+
+export function replay(steps) {
+  const scratch = mkdtempSync(join(tmpdir(), 'rtla-suspense-transitions-'));
+  try {
+    for (const name of ['SuspenseTransitions.tla', 'SuspenseTransitionsContract.tla',
+      'SuspenseTransitionBoundary.tla', 'SuspenseContract.tla', 'TransitionsContract.tla',
+      'RenderCommitContract.tla', 'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']) {
+      writeFileSync(join(scratch, name), readFileSync(new URL(name, import.meta.url)));
+    }
+    writeFileSync(join(scratch, 'SuspenseTransitionObservation.tla'),
+      '---- MODULE SuspenseTransitionObservation ----\nSteps == ' + tla(steps) + '\n====\n');
+    const { status, output } = checkModule('TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg', scratch);
+    assert.ok(status !== 0 && /Invariant NeverAccepted is violated/.test(output), output);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+export async function gradeSuspenseTransitions(variant) {
+  return Promise.all(Object.entries(fixtures).map(async ([kind, script]) => {
+    const { source, mode, hostMode } = variant;
+    const row = { id: ['suspense-transitions', kind, source, mode, hostMode].join('/'),
+      sourceTag: 'DERIVED', level: 'MUST', ...variant };
+    try {
+      const ops = script.split(' ');
+      const { trace, version } = await run({ ...variant, leaf: 'suspense-transitions',
+        fixture: { steps: ops.map(op => ({ op, kind })) } });
+      if (source === 'release') {
+        assert.equal(version, release.react);
+        assert.ok(!trace.some(e => e.event.startsWith('react:')));
+      }
+      const observations = trace.filter(e => e.event === 'host:suspense')
+        .map(({ seq, step, op, payload }) => ({ seq, step, op, data: JSON.parse(payload) }));
+      const steps = project(kind, ops, observations);
+      replay(steps);
+      const observed = { steps, ...(source === 'main' ? { internal: greyEvidence(kind, trace, observations) } : {}) };
+      return { ...row, status: 'PASS', observed };
+    } catch (error) {
+      return { ...row, status: 'FAIL', finding: error.message };
+    }
+  }));
+}
