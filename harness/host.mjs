@@ -1,4 +1,4 @@
-export function makeHost(react, constants, emit, mode) {
+export function makeHost(react, constants, emit, mode, { moveOnAppend = false } = {}) {
   const container = { children: [] };
   const microtasks = [];
   let priority = constants.NoEventPriority;
@@ -12,6 +12,11 @@ export function makeHost(react, constants, emit, mode) {
   };
   const append = (parent, child) => parent.children.push(child);
   const remove = (parent, child) => parent.children.splice(parent.children.indexOf(child), 1);
+  const appendCommitted = (parent, child) => {
+    if (moveOnAppend && parent.children.includes(child)) remove(parent, child);
+    append(parent, child);
+    noteMutation();
+  };
   const insert = (parent, child, before) => {
     if (parent.children.includes(child)) remove(parent, child);
     parent.children.splice(parent.children.indexOf(before), 0, child);
@@ -87,8 +92,8 @@ export function makeHost(react, constants, emit, mode) {
       finalizeContainerChildren() {},
       replaceContainerChildren: (target, children) => { target.children = children; noteMutation(); },
     } : {
-      appendChildToContainer: (parent, child) => { append(parent, child); noteMutation(); },
-      appendChild: (parent, child) => { append(parent, child); noteMutation(); },
+      appendChildToContainer: appendCommitted,
+      appendChild: appendCommitted,
       insertBefore: insert,
       insertInContainerBefore: insert,
       removeChild: remove,

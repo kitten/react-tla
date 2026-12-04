@@ -147550,6 +147550,1806 @@
       ]
     },
     {
+      "id": "child-reconcile/insert-at-each-position/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            1
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            2
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            3
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/rotate-and-reverse/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 1,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 2,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "d",
+              "old": 2,
+              "place": true
+            },
+            {
+              "key": "a",
+              "old": 1,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/delete-and-reintroduce/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [],
+          "ended": [
+            1,
+            3
+          ],
+          "placements": [
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "began": [],
+          "ended": [
+            4
+          ],
+          "placements": [
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              7
+            ]
+          ],
+          "began": [
+            5,
+            6,
+            7
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              7
+            ]
+          ],
+          "requested": [],
+          "visible": [],
+          "began": [],
+          "ended": [
+            5,
+            2,
+            6,
+            7
+          ],
+          "placements": []
+        },
+        {
+          "before": [],
+          "requested": [
+            [
+              "d",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              8
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              9
+            ]
+          ],
+          "began": [
+            8,
+            9
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/replace-kind-under-same-key/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "B"
+            ],
+            [
+              "c",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "B"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "began": [
+            4
+          ],
+          "ended": [
+            2
+          ],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "B"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "requested": [
+            [
+              "c",
+              "A"
+            ],
+            [
+              "a",
+              "B"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "B"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            5,
+            6
+          ],
+          "ended": [
+            1,
+            4
+          ],
+          "placements": [
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "B"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "requested": [
+            [
+              "c",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              7
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            7
+          ],
+          "ended": [
+            5
+          ],
+          "placements": [
+            {
+              "key": "c",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 3,
+              "place": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/mixed-edit/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "x",
+              "A"
+            ],
+            [
+              "e",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            5,
+            6
+          ],
+          "ended": [
+            1,
+            2
+          ],
+          "placements": [
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "x",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "e",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "requested": [
+            [
+              "e",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "B"
+            ],
+            [
+              "x",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "began": [
+            7
+          ],
+          "ended": [
+            3
+          ],
+          "placements": [
+            {
+              "key": "e",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 1,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "x",
+              "old": 3,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "requested": [
+            [
+              "e",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "B"
+            ],
+            [
+              "x",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "e",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "x",
+              "old": 4,
+              "place": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "strict-mode/strict-both/main/development/mutation",
       "source": "main",
       "mode": "development",
@@ -297570,6 +299370,1806 @@
           ],
           "pending": [
             0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/insert-at-each-position/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            1
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            2
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [
+            3
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/rotate-and-reverse/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 1,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 2,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "b",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "d",
+              "old": 2,
+              "place": true
+            },
+            {
+              "key": "a",
+              "old": 1,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/delete-and-reintroduce/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [],
+          "ended": [
+            1,
+            3
+          ],
+          "placements": [
+            {
+              "key": "b",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "began": [],
+          "ended": [
+            4
+          ],
+          "placements": [
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              7
+            ]
+          ],
+          "began": [
+            5,
+            6,
+            7
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              7
+            ]
+          ],
+          "requested": [],
+          "visible": [],
+          "began": [],
+          "ended": [
+            5,
+            2,
+            6,
+            7
+          ],
+          "placements": []
+        },
+        {
+          "before": [],
+          "requested": [
+            [
+              "d",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              8
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              9
+            ]
+          ],
+          "began": [
+            8,
+            9
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "d",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/replace-kind-under-same-key/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "B"
+            ],
+            [
+              "c",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "B"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "began": [
+            4
+          ],
+          "ended": [
+            2
+          ],
+          "placements": [
+            {
+              "key": "a",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "B"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ]
+          ],
+          "requested": [
+            [
+              "c",
+              "A"
+            ],
+            [
+              "a",
+              "B"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "B"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            5,
+            6
+          ],
+          "ended": [
+            1,
+            4
+          ],
+          "placements": [
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "B"
+              ],
+              5
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "requested": [
+            [
+              "c",
+              "A"
+            ],
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "a",
+                "A"
+              ],
+              7
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            7
+          ],
+          "ended": [
+            5
+          ],
+          "placements": [
+            {
+              "key": "c",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "a",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "b",
+              "old": 3,
+              "place": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child-reconcile/mixed-edit/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "before": [],
+          "requested": [
+            [
+              "a",
+              "A"
+            ],
+            [
+              "b",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "began": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "ended": [],
+          "placements": [
+            {
+              "key": "a",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "b",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 0,
+              "place": false
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "a",
+                "A"
+              ],
+              1
+            ],
+            [
+              [
+                "b",
+                "A"
+              ],
+              2
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ]
+          ],
+          "requested": [
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "A"
+            ],
+            [
+              "x",
+              "A"
+            ],
+            [
+              "e",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "began": [
+            5,
+            6
+          ],
+          "ended": [
+            1,
+            2
+          ],
+          "placements": [
+            {
+              "key": "d",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": true
+            },
+            {
+              "key": "x",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "e",
+              "old": 0,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "A"
+              ],
+              3
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ],
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ]
+          ],
+          "requested": [
+            [
+              "e",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "B"
+            ],
+            [
+              "x",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "began": [
+            7
+          ],
+          "ended": [
+            3
+          ],
+          "placements": [
+            {
+              "key": "e",
+              "old": 4,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 1,
+              "place": true
+            },
+            {
+              "key": "c",
+              "old": 0,
+              "place": true
+            },
+            {
+              "key": "x",
+              "old": 3,
+              "place": true
+            }
+          ]
+        },
+        {
+          "before": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "requested": [
+            [
+              "e",
+              "A"
+            ],
+            [
+              "d",
+              "A"
+            ],
+            [
+              "c",
+              "B"
+            ],
+            [
+              "x",
+              "A"
+            ]
+          ],
+          "visible": [
+            [
+              [
+                "e",
+                "A"
+              ],
+              6
+            ],
+            [
+              [
+                "d",
+                "A"
+              ],
+              4
+            ],
+            [
+              [
+                "c",
+                "B"
+              ],
+              7
+            ],
+            [
+              [
+                "x",
+                "A"
+              ],
+              5
+            ]
+          ],
+          "began": [],
+          "ended": [],
+          "placements": [
+            {
+              "key": "e",
+              "old": 1,
+              "place": false
+            },
+            {
+              "key": "d",
+              "old": 2,
+              "place": false
+            },
+            {
+              "key": "c",
+              "old": 3,
+              "place": false
+            },
+            {
+              "key": "x",
+              "old": 4,
+              "place": false
+            }
           ]
         }
       ]

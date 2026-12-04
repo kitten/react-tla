@@ -36,7 +36,8 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   }
 
   try {
-    const ready = await exchange({ op: 'hello', protocol: 1 }, 'ready');
+    const keyed = leaf === 'child-reconcile' ? { leaf } : {};
+    const ready = await exchange({ op: 'hello', protocol: 1, ...keyed }, 'ready');
     if (ready.protocol !== 1 || ready.source !== source ||
         ready.mode !== mode || ready.hostMode !== hostMode || !ready.version) {
       throw new Error('Adapter handshake did not identify the requested build');

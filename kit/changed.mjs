@@ -19,6 +19,7 @@ export const leafParents = {
   'suspense-transitions': ['suspense', 'transitions', 'render-commit'],
   transitions: [],
   activity: [],
+  'child-reconcile': [],
   'strict-mode': ['render-phase', 'effects'],
   'error-boundaries': [],
   'update-queue': ['concurrent-updates'],

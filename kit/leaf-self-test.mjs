@@ -1,3 +1,5 @@
+import { gradeChildReconcile } from '../tree/l0/child-reconcile/conformance.mjs';
+import { fixtures as childReconcileFixtures } from '../tree/l0/child-reconcile/drive.mjs';
 import { gradeStrictMode } from '../tree/l0/strict-mode/conformance.mjs';
 import { fixtures as strictModeFixtures } from '../tree/l0/strict-mode/drive.mjs';
 import { gradeErrorBoundaries } from '../tree/l0/error-boundaries/conformance.mjs';
@@ -454,4 +456,14 @@ for (const name of ['strict-mode-skip-second-call', 'strict-mode-skip-passive-cl
       console.log('PASS ' + name + ' ' + mode + '/' + hostMode);
     }
   }
+}
+
+for (const { mode, bundle } of planted['child-reconcile-skip-moves']) {
+  const variant = { source: 'main', mode, hostMode: 'mutation' };
+  const fixture = childReconcileFixtures.find(({ id }) => id === 'rotate-and-reverse');
+  assert.equal((await gradeChildReconcile(variant, fixture)).status, 'PASS');
+  const broken = await gradeChildReconcile(variant, fixture, bundle);
+  assert.equal(broken.status, 'FAIL');
+  assert.match(broken.finding, /Child-reconcile replay failed:[\s\S]*(?:Invariant CallerCanOffer is violated|invariant of CallerCanOffer is equal to FALSE)/);
+  console.log('PASS child-reconcile-skip-moves ' + mode + ': public replay rejected the stale order');
 }

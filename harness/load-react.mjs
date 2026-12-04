@@ -12,7 +12,7 @@ export const release = Object.fromEntries(
   ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
 );
 
-export function loadReact(source, mode, hostConfig) {
+export function loadReact(source, mode, hostConfig, { keyedChildren = false } = {}) {
   const build = new URL('.react/source/build/node_modules/', root);
   const main = source === 'main';
   if (main) {
@@ -45,7 +45,7 @@ export function loadReact(source, mode, hostConfig) {
       const bundle = new Module(filename);
       bundle.filename = filename;
       bundle.paths = Module._nodeModulePaths(dirname(filename));
-      bundle._compile(instrument(readFileSync(process.env.RTLA_MUTATED_BUNDLE || filename, 'utf8')), filename);
+      bundle._compile(instrument(readFileSync(process.env.RTLA_MUTATED_BUNDLE || filename, 'utf8'), { keyedChildren }), filename);
       factory = bundle.exports;
     } else {
       factory = require('react-reconciler');

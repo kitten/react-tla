@@ -2,7 +2,24 @@ import { readFileSync } from 'node:fs';
 
 const manifest = JSON.parse(readFileSync(new URL('./manifest.json', import.meta.url)));
 
-export function instrument(source) {
+export function instrument(source, { keyedChildren = false } = {}) {
+  if (keyedChildren) {
+    const head = 'function placeChild(newFiber, lastPlacedIndex, newIndex) {';
+    if (source.split(head).length !== 2) throw new Error('Expected one keyed placement function');
+    // Placement is bit 2 in both pinned bundles. Read it before commit clears it.
+    source = source.replace(head, `function placeChild(newFiber, lastPlacedIndex, newIndex) {
+      const next = rtlaPlaceChild(newFiber, lastPlacedIndex, newIndex);
+      if (newFiber.key !== null && newFiber.pendingProps.rtlaChild === true) {
+        globalThis.__rtlaProbe?.("child-placement", {
+          key: newFiber.key, index: newIndex + 1,
+          old: newFiber.alternate === null ? 0 : newFiber.alternate.index + 1,
+          place: (newFiber.flags & 2) !== 0,
+        });
+      }
+      return next;
+    }
+    function rtlaPlaceChild(newFiber, lastPlacedIndex, newIndex) {`);
+  }
   for (const { fn, event, args, optional, scope = [] } of manifest) {
     const head = new RegExp(String.raw`\bfunction ${fn}\s*\(([^)]*)\)\s*\{`, 'g');
     const matches = [...source.matchAll(head)];

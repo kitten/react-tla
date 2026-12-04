@@ -1,3 +1,4 @@
+import { makeChildReconcileFixture } from '../tree/l0/child-reconcile/drive.mjs';
 import { makeStarvationFixture } from '../tree/l1/lanes-scheduler-work-loop/drive.mjs';
 import { makeContextPropagationFixture } from '../tree/l1/context-propagation/drive.mjs';
 import { makeSuspenseTransitionsFixture } from '../tree/l1/suspense-transitions/drive.mjs';
@@ -38,6 +39,7 @@ let host, build, mounted, queue, leafFixture;
 const leafMakers = {
   'lanes-scheduler-work-loop': (build, host, root, emit) => makeStarvationFixture(build, host, root, emit, source === 'main'),
   lanes: makeLaneFixture,
+  'child-reconcile': makeChildReconcileFixture,
   'root-schedule': makeScheduleFixture,
   context: makeContextFixture,
   'context-propagation': makeContextPropagationFixture,
@@ -63,10 +65,11 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   switch (request.op) {
     case 'hello': {
       if (build || request.protocol !== 1) throw new Error('Invalid handshake');
+      const keyedChildren = request.leaf === 'child-reconcile';
       build = loadReact(source, mode, (react, constants) => {
-        host = makeHost(react, constants, emit, hostMode);
+        host = makeHost(react, constants, emit, hostMode, { moveOnAppend: keyedChildren });
         return host.config;
-      });
+      }, { keyedChildren });
       if (source === 'main') build.reconciler.injectIntoDevTools();
       reply({ op: 'ready', protocol: 1, source, mode, hostMode, version: build.react.version });
       break;

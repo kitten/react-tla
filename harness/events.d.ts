@@ -18,6 +18,7 @@ declare module '2g' {
     'host:transitions': { seq: number; step: string; op: string; payload: string };
     'host:effects-refs': { seq: number; payload: string };
     'host:strict-mode': { seq: number; step: string; op: string; payload: string };
+    'host:child-reconcile': { seq: number; step: number; op: string; payload: string };
     'host:error-boundaries': { seq: number; step: string; op: string; payload: string };
     'host:activity': { seq: number; step: string; op: string; payload: string };
     'react:suspense-throw': { seq: number; step: string; id: string };
@@ -31,6 +32,7 @@ declare module '2g' {
     'react:queue-render': { seq: number; classes: number; base: string; queued: string };
     'react:update-scheduled': { seq: number; lane: number };
     'react:render-start': { seq: number; lanes: number; forceSync: boolean };
+    'react:child-placement': { seq: number; key: string; index: number; old: number; place: boolean };
     'react:commit': { seq: number; lanes: number; updatedLanes: number };
     'react:root-updated': { seq: number; updateLane: number };
     'react:root': { seq: number; pendingLanes: number; suspendedLanes: number; pingedLanes: number };

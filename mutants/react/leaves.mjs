@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js', buil
 
 export function makeLeafMutants() {
   return {
+    'child-reconcile-skip-moves': plant(
+      reconciler, 'react-reconciler',
+      /(newIndex < lastPlacedIndex\s*\? )\(\(newFiber.flags \|= 2\), lastPlacedIndex\)/g,
+      '$1lastPlacedIndex',
+      '.react/mutants/child-reconcile-skip-moves/',
+    ),
     'strict-mode-skip-second-call': plant(
       reconciler, 'react-reconciler',
       /if \(nextRenderLanes\) \{\s*setIsStrictModeForDevtools\(!0\);/g,
