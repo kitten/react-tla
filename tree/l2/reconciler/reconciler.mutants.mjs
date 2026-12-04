@@ -1,0 +1,53 @@
+const composition = (name, property, find, replace, config) =>
+  ({ name, property, find, replace, file: 'Reconciler.tla', ...(config ? { config } : {}) });
+const contract = (name, property, find, replace, config, module) =>
+  ({ name, property, find, replace, file: 'ReconcilerContract.tla',
+    ...(config ? { config } : {}), ...(module ? { module } : {}) });
+
+export default [
+  composition('hard-code-primary-offer-count', 'ExplorerOffers',
+    '(Len(requests) < MaxOffers /', '(Len(requests) < 2 /', 'Reconciler.alt.cfg'),
+  contract('hard-code-primary-request-count', 'ExplorerOffers',
+    '(Len(requests) < MaxRequests /', '(Len(requests) < 1 /', 'ReconcilerContract.alt.cfg'),
+  composition('capture-past-submitted-prefix', 'Handoff',
+    'W!Capture(Len(submitted) + 1, Selected)', 'W!Capture(Len(submitted) + 2, Selected)'),
+  composition('extend-captured-prefix-on-resume', 'Frozen',
+    '/\\ W!Resume', '/\\ work.stage = "paused" /\\ work\' = [work EXCEPT !.stage = "running", !.cut = Len(submitted) + 2]'),
+  composition('deliver-context-to-wrong-provider', 'ChildAgreement',
+    'P!Publish(T!ContextFrame(Visible\'))', 'P!Publish([T!ContextFrame(Visible\') EXCEPT !.owners = <<2, 2>>])'),
+  composition('omit-ref-detach-at-publication', 'RefinesPublic',
+    "attached' = attached \\cap T!Names(Visible'.children)", 'UNCHANGED attached'),
+  composition('commit-with-stale-store-sample', 'ResumeEquivalent',
+    'ready /\\ ~Stale /\\ ~Preempted', 'ready /\\ ~Preempted'),
+  composition('append-acknowledgements-in-commit-order', 'UpdatesExactlyOnce',
+    'U!Publication(work.cut, {work.class})\n  /\\ W!Release',
+    "receipts' = Included /\\ UNCHANGED submitted\n  /\\ acknowledged' = acknowledged \\o Prefix(Eligible \\ receipts)\n  /\\ W!Release",
+    'Reconciler.alt.cfg'),
+  composition('clear-acknowledgements-in-layout', 'NoLostReceipt',
+    'UNCHANGED <<groups, uv>>\n\nPassive', "receipts' = {} /\\ UNCHANGED <<groups, submitted, acknowledged>>\n\nPassive"),
+  composition('publish-without-sealing', 'Atomic',
+    'work.stage = "sealed"\n  /\\ C!Mutation(ticket.effects.mutation)',
+    'work.stage = "running"\n  /\\ screen\' = Batch(Evaluate(Included, work.readings))\n  /\\ UNCHANGED <<window, ticket, events, painted>>'),
+  composition('omit-owed-passives', 'EffectsOrdered',
+    'C!Layout(ticket.effects.layout, Owes)', 'C!Layout(ticket.effects.layout, FALSE)'),
+  composition('run-passive-setup-at-idle-paint', 'EffectWindows',
+    'Paint == C!Paint /\\ UNCHANGED <<groups, uv, attached>>',
+    'Paint == window = "idle" /\\ painted < screen.id /\\ painted\' = screen.id ' +
+      '/\\ events\' = Append(events, C!Event(3, 1, "passive-setup")) ' +
+      '/\\ UNCHANGED <<screen, ticket, window, groups, uv, attached>>'),
+  composition('time-slice-even-after-expiry', 'Starvation',
+    'work.class \\in Deferred /\\ ~expired', 'work.class \\in Deferred'),
+  composition('second-consumer-reads-previous-context', 'Coherent',
+    'W!Read(Payload(Included).context, store)',
+    'W!Read(IF work.readings = <<>> THEN Payload(Included).context ELSE Visible.context, store)'),
+  composition('leave-deleted-ref-attached', 'LiveRefs',
+    "attached' = attached \\cap T!Names(Visible'.children)", 'UNCHANGED attached'),
+  contract('accept-conflicting-store-versions', 'PublicCoherence',
+    'Consistent(frame)\n  /\\ Only', 'TRUE\n  /\\ Only'),
+  contract('accept-reversed-sibling-order', 'PublicProjection',
+    'Descriptions(frame.children) = LastRequest(frame.applied).children', 'TRUE',
+    'ReconcilerContract.alt.cfg'),
+  contract('cap-caller-requests-at-explorer-bound', 'CallerEnabled',
+    "requests' = Append(requests, request)", "Len(requests) < MaxRequests /\\ requests' = Append(requests, request)",
+    undefined, 'ReconcilerCaller.tla'),
+];

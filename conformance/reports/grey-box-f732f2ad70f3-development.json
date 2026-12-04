@@ -149350,6 +149350,183 @@
       ]
     },
     {
+      "id": "reconciler/uninterrupted-move/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 3,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/resume-keyed-move/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 4,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/preempt-notify-replace-and-rebase/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 4,
+            "acknowledged": "1,3",
+            "siblings": "b:item#2 a:replacement#3",
+            "context": "2,2,2",
+            "store": "1,1",
+            "callbacks": "layout-clean@5.1 layout-clean@6.1 layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@5.1 passive-clean@6.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "detach#1 attach#3"
+          },
+          {
+            "step": 5,
+            "acknowledged": "1,2,3",
+            "siblings": "b:item#2 a:replacement#3",
+            "context": "2,2,2",
+            "store": "1,1",
+            "callbacks": "",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 2,
+            "pending": 256
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/wait-ping-and-move/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 5,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
       "id": "strict-mode/strict-both/main/development/mutation",
       "source": "main",
       "mode": "development",
@@ -301173,6 +301350,183 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reconciler/uninterrupted-move/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 3,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/resume-keyed-move/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 4,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/preempt-notify-replace-and-rebase/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 4,
+            "acknowledged": "1,3",
+            "siblings": "b:item#2 a:replacement#3",
+            "context": "2,2,2",
+            "store": "1,1",
+            "callbacks": "layout-clean@5.1 layout-clean@6.1 layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@5.1 passive-clean@6.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "detach#1 attach#3"
+          },
+          {
+            "step": 5,
+            "acknowledged": "1,2,3",
+            "siblings": "b:item#2 a:replacement#3",
+            "context": "2,2,2",
+            "store": "1,1",
+            "callbacks": "",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 2,
+            "pending": 256
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "reconciler/wait-ping-and-move/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "publications": [
+          {
+            "step": 1,
+            "acknowledged": "1",
+            "siblings": "a:item#1 b:item#2",
+            "context": "0,0,0",
+            "store": "0,0",
+            "callbacks": "layout-setup@6.1 layout-setup@5.1 layout-setup@4.1 layout-setup@3.1 passive-setup@6.1 passive-setup@5.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": "attach#1 attach#2"
+          },
+          {
+            "step": 5,
+            "acknowledged": "1,2",
+            "siblings": "b:item#2 a:item#1",
+            "context": "1,1,1",
+            "store": "0,0",
+            "callbacks": "layout-clean@4.1 layout-clean@3.1 layout-setup@4.1 layout-setup@3.1 passive-clean@4.1 passive-clean@3.1 passive-setup@4.1 passive-setup@3.1",
+            "refs": ""
+          }
+        ],
+        "commits": [
+          {
+            "lanes": 2,
+            "pending": 0
+          },
+          {
+            "lanes": 256,
+            "pending": 0
+          }
+        ]
+      }
     },
     {
       "id": "strict-mode/strict-both/main/development/persistence",

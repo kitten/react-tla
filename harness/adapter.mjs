@@ -1,3 +1,4 @@
+import { makeReconcilerFixture } from '../tree/l2/reconciler/drive.mjs';
 import { makeChildReconcileFixture } from '../tree/l0/child-reconcile/drive.mjs';
 import { makeStarvationFixture } from '../tree/l1/lanes-scheduler-work-loop/drive.mjs';
 import { makeContextPropagationFixture } from '../tree/l1/context-propagation/drive.mjs';
@@ -37,6 +38,7 @@ const reply = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 const raise = (error) => { throw error; };
 let host, build, mounted, queue, leafFixture;
 const leafMakers = {
+  reconciler: makeReconcilerFixture,
   'lanes-scheduler-work-loop': (build, host, root, emit) => makeStarvationFixture(build, host, root, emit, source === 'main'),
   lanes: makeLaneFixture,
   'child-reconcile': makeChildReconcileFixture,
@@ -65,7 +67,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   switch (request.op) {
     case 'hello': {
       if (build || request.protocol !== 1) throw new Error('Invalid handshake');
-      const keyedChildren = request.leaf === 'child-reconcile';
+      const keyedChildren = ['child-reconcile', 'reconciler'].includes(request.leaf);
       build = loadReact(source, mode, (react, constants) => {
         host = makeHost(react, constants, emit, hostMode, { moveOnAppend: keyedChildren });
         return host.config;

@@ -1,0 +1,242 @@
+# Reconciler composition
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** L2 reconciler, one root
+**Date:** 2026-12-04
+
+## Intent and status
+
+Compose the existing public contracts on one published tree and one
+in-progress attempt. This is the bounded L2 composition, not a Plan 6 exit
+review or a renderer contract.
+
+The checked tree has a fixed provider with two nested readers and an ordered
+keyed list under the same root. The model includes a removable two-node
+effect branch under one keyed lifetime. A background request may yield,
+be preempted, or wait behind a Suspense boundary that has already revealed
+content. The model does not cover first-mount or urgent fallback publication,
+hidden subtree effects, or arbitrary provider relocation. The individual
+child contracts retain those parts of their own scope. An input is a whole
+replacement of the requested sibling descriptions and provider value.
+Acknowledging requests in submission order is observable even when the last
+replacement leaves the same visible values.
+
+## Behaviour
+
+### B1: Public observations are complete and caller-sized
+
+A request is recorded in submission order. A publication exposes the
+requested sibling order and provider value of the latest acknowledged
+request, plus consistent context and store observations. It preserves a
+lifetime exactly when both key and kind match. Old refs are cleared before
+the new layout attachments. Setup does not precede publication. A paint
+opportunity does not precede the completion of layout. Passive callbacks
+for one frame finish before the next publication. The public contract has
+no scheduling, host-operation, or fiber representation. Examples and request
+counts limit only standalone enumeration. A direct caller can submit five
+descriptions and complete the publication with an empty sample alphabet and
+zero explorer requests.
+
+TLA tree/l2/reconciler/Reconciler.tla#RefinesPublic
+TLA tree/l2/reconciler/ReconcilerContract.tla#ExplorerOffers
+TLA tree/l2/reconciler/ReconcilerContract.tla#PublicCoherence
+TLA tree/l2/reconciler/ReconcilerContract.tla#PublicProjection
+TLA tree/l2/reconciler/ReconcilerCaller.tla#CallerEnabled
+
+### B2: Capture an immutable request prefix
+
+Dispatch appends one payload and one request receipt identity in the same
+action. Start freezes a prefix length and one selected class. A later
+dispatch cannot change that attempt's prefix. A sync dispatch preempts a
+background attempt. A stale or blocked attempt is released without advancing
+the receipt ledger. The next start can then capture a fresh prefix.
+
+TLA tree/l2/reconciler/Reconciler.tla#ExplorerOffers
+TLA tree/l2/reconciler/Reconciler.tla#Handoff
+TLA tree/l2/reconciler/Reconciler.tla#Frozen
+
+### B3: Discharge child assumptions at the handoffs
+
+The fixed discharge order is input and work, candidate evaluation, then
+publication and callbacks. First establish root input agreement and
+work-prefix stability from the append/capture/read actions alone (B2).
+Next read the captured provider value and the current store version at each
+reader. Accept the candidate only when both reads still match the current
+store and the selected work can complete. Construct ordered siblings and
+fresh lifetime names from the retained tree and the selected payload.
+This step does not assume a consumer action executed. It supplies the
+candidate, exact scope of work, and lifetime changes together. Finally,
+hand the same candidate and receipt delta to the render/commit, update,
+context, store, Suspense, progress, and ref interfaces. Layout and passive
+consume obligations fixed in that batch. No child needs to assume the
+success of a later consumer of its output. The feedback through the visible
+tree is a read of a previously published value, not mutual assumptions
+about the same step.
+
+The checked child agreement uses each child's public action with the
+projected prestate and poststate, including agreement between the two request
+and receipt views, increasing publication ids for context and store,
+fixed provider assignment, readiness for content, and per-lifetime ref
+publication and settlement. Child reconciliation consumes the observations
+derived from publication, not an edit script. The render/commit child
+validates effect traversal on the spine and the removable suffix, not the
+relative order of all keyed siblings.
+
+TLA tree/l2/reconciler/Reconciler.tla#ChildAgreement
+
+### B4: Resume is equivalent to uninterrupted evaluation
+
+The sealed batch, including its callback obligations, must equal a fresh
+evaluation of the same admitted prefix and class from the last visible
+tree and current qualified store snapshot. A stale snapshot cannot make
+it into an accepted batch. A restart does not inherit attempt-local reads.
+
+TLA tree/l2/reconciler/Reconciler.tla#ResumeEquivalent
+
+### B5: Acknowledgements survive interruption
+
+The published acknowledgement set and the receipt ledger agree. Set
+difference at a publication is exactly the eligible unacknowledged work.
+The visible application order is the submission order, not the
+order in which classes were serviced. With no outstanding work, the result
+acknowledges every request exactly once.
+
+TLA tree/l2/reconciler/Reconciler.tla#UpdatesExactlyOnce
+TLA tree/l2/reconciler/Reconciler.tla#NoLostReceipt
+
+### B6: Only a sealed attempt can publish
+
+Publication installs the complete batch in one step. Attempt-local work
+does not change visible output, callback history, or refs. A paint of the
+previously committed output can occur without publishing the attempt.
+R-072 and R-003 qualify what this means for mutation-window observers and
+inherited render adjustments. They are not additional host or hook models.
+
+TLA tree/l2/reconciler/Reconciler.tla#Atomic
+
+### B7: A batch owns its callbacks
+
+Mutation cleanup precedes layout setup. Layout precedes paint. Obligations
+are fixed with the candidate and the passive batch cannot be overtaken.
+Live effects run child first. The deleted branch cleans parent first,
+before the surviving spine in this tree. A batch where only receipts change
+does not rerun effects with unchanged dependencies.
+
+TLA tree/l2/reconciler/Reconciler.tla#EffectsOrdered
+TLA tree/l2/reconciler/Reconciler.tla#EffectWindows
+
+### B8: Runnable expiring work cannot yield forever
+
+The model abstracts the relevant deadline crossing to a monotone clock
+event during an outstanding expiring-work interval. Weak fairness of
+servicing and strong fairness of the eligible clock event prevent an
+expiring update from time-slicing forever. The temporal check assumes
+finitely many new requests, eventually ready content, and an eventually
+stable store snapshot. Non-expiring work progresses under the additional
+condition that yielding eventually stays disabled. R-075 excludes an
+unresolved wakeable. Readiness can change and a blocked render retains the
+previous publication.
+
+TLA tree/l2/reconciler/Reconciler.tla#Starvation
+
+### B9: Readers of each shared source agree
+
+Readings are acquired separately. The provider assignment is fixed by the
+tree and both consumers must show its admitted value. The subscription
+environment delivers store notification/version changes before sealing.
+The store reads published in the same frame must agree. Under R-001 and
+Q6, this does not require React to detect silent store changes.
+
+TLA tree/l2/reconciler/Reconciler.tla#Coherent
+
+### B10: Ref lifetimes follow the keyed tree
+
+Projection into the ref contract is per opaque lifetime. Publication
+removes old attachments before the new frame is visible. Layout attaches
+every newly active lifetime and keeps survivors attached. No detached
+lifetime remains in the settled ref view.
+
+TLA tree/l2/reconciler/Reconciler.tla#LiveRefs
+
+### B11: Replay observed interactions together
+
+Replay host publications, ref identity and actual callback logs on the
+same model actions. Allocation names are renamed only on first observation,
+never on reordering. Check the uninterrupted and resumed move against one
+another. Exercise a deferred render preempted by a sync update and a
+notifying store write, replacement at the same key, and late receipt
+acknowledgement without extra effects. Exercise a blocked transition and
+a later wakeup. Pinned grey-box runs also require the expected commit order,
+class split, and final drained root. Release runs use only host and
+public-facing observations, not internal lane or root records.
+
+TLA tree/l2/reconciler/TraceReconciler.tla#NeverAccepted
+
+## Sources
+
+The children and their refinement evidence are [LLP 0040](0040-render-commit-cycle.explainer.md)
+(render/commit), [LLP 0041](0041-concurrent-updates.explainer.md) (updates),
+[LLP 0042](0042-effects-refs.explainer.md) (refs),
+[LLP 0043](0043-external-stores.explainer.md) (store),
+[LLP 0044](0044-suspense-transitions.explainer.md) (Suspense/transition),
+[LLP 0045](0045-context-propagation.explainer.md) (context),
+[LLP 0046](0046-lanes-scheduler-work-loop.explainer.md) (progress),
+and [LLP 0025](0025-child-reconcile.explainer.md) (keyed children).
+The handoffs are DERIVED from these rules. The joint observations are
+against pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1,
+reconciler 0.34.0, Scheduler 0.28.0, in both build and host modes.
+
+## Boundary contract
+
+| Field group | Interface | Owner | Readers | Writers and clearers | Windows and invariant |
+|---|---|---|---|---|---|
+| Submitted payloads and matching work requests | RootTreeBoundary, ConcurrentUpdatesContract | Root input and update ledger | Capture, evaluator, progress | Root input appends payload and dispatch identity together. No clearer | Outside sealed mutation. Index and class agree, prefix never rewrites |
+| Active prefix, class and the two reader observations | RootWorkBoundary | One root attempt | Evaluator, update admission, publication | Start captures, readers append, pause/resume changes stage, seal freezes, discard/publication clears | No active batch is overwritten. Cut and class stay frozen until release |
+| Store version and readiness | RootTreeBoundary | Environment | Reader traversal and seal | Notifying change and readiness change only. Neither is cleared by publication | Outside sealed mutation. Seal checks current store equality and readiness |
+| Candidate, visible batch and callbacks | RenderCommitContract with RootTreeBoundary projection | Root publication | Context, store, Suspense, keyed children, refs, public observation | Seal creates ticket, mutation installs, layout and passive append, next mutation replaces callback batch | Screen is one complete candidate. Layout and passive consume only the current ticket. Ref read during mutation is qualified by R-072 |
+| Acknowledgements | ConcurrentUpdatesContract and StarvationContract projection | Update ledger | Root scheduling, future evaluation, public reader | Publication adds eligible ids, never clears | Until publication, attempts neither consume nor duplicate receipts |
+| Attachments | EffectsRefsContract per lifetime and RootTreeBoundary identity projection | Root layout | Ref clients and public observation | Publication clears retired ids, layout adds new ids | Between publication and layout only retained attachments may be present. Once settled they match the visible lifetime set |
+
+## Invariants
+
+- INV-RESUME — TLA tree/l2/reconciler/Reconciler.tla#ResumeEquivalent
+- INV-UPDATES — TLA tree/l2/reconciler/Reconciler.tla#UpdatesExactlyOnce, TLA tree/l2/reconciler/Reconciler.tla#NoLostReceipt
+- INV-ATOMIC — TLA tree/l2/reconciler/Reconciler.tla#Atomic
+- INV-EFFECTS — TLA tree/l2/reconciler/Reconciler.tla#EffectsOrdered, TLA tree/l2/reconciler/Reconciler.tla#EffectWindows
+- INV-STARVE — TLA tree/l2/reconciler/Reconciler.tla#Starvation
+- INV-TEAR — TLA tree/l2/reconciler/Reconciler.tla#Coherent
+- INV-REFS — TLA tree/l2/reconciler/Reconciler.tla#LiveRefs
+
+INV-HOST and INV-WIRE are out of scope (prose-only).
+
+## Model
+
+`Reconciler.tla` imports only the seven L1 public contract modules and the
+keyed-child public contract, plus the two hand-written boundary modules.
+The imports are relative symlinks to their single source. The sampled inputs
+allow overtaking, store version changes between reads, readiness changes,
+key moves, replacements, and deletion effects. The alternate configuration
+also exercises non-expiring work and longer request sequences. Fairness
+checks use an enumerated finite environment, not a constraint cutting off
+reachable successor steps. `ReconcilerContract.tla` is independent of every
+implementation module.
+
+## Rulings
+
+R-001, R-003, R-072, R-073, and R-075 apply as described above. R-002 remains
+the existing gate allowance. No new ruling, allow-list entry, or upstream
+filing is needed.
+
+## Verification and completion
+
+1. Run the eight original configured child refinement checks, without
+   replacing their interfaces or changing those models.
+2. Check `Handoff`, `Frozen`, and `ChildAgreement` in both L2 configurations.
+3. Check `RefinesPublic` in both configurations. Also check the public
+   explorer at two sizes and the independent zero-budget caller.
+4. Check all seven applicable invariant groups in both configurations,
+   named mutants, and seeded random simulation of the larger fixture.
+5. Inspect the contract-only imports and replay the mixed React fixtures in
+   the full strict gate. The checked modules and conformance rows are
+   round 2 evidence, not an exit verdict.

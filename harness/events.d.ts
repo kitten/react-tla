@@ -18,6 +18,7 @@ declare module '2g' {
     'host:transitions': { seq: number; step: string; op: string; payload: string };
     'host:effects-refs': { seq: number; payload: string };
     'host:strict-mode': { seq: number; step: string; op: string; payload: string };
+    'host:reconciler': { seq: number; step: number; op: string; data: string };
     'host:child-reconcile': { seq: number; step: number; op: string; payload: string };
     'host:error-boundaries': { seq: number; step: string; op: string; payload: string };
     'host:activity': { seq: number; step: string; op: string; payload: string };

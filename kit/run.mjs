@@ -36,7 +36,7 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   }
 
   try {
-    const keyed = leaf === 'child-reconcile' ? { leaf } : {};
+    const keyed = ['child-reconcile', 'reconciler'].includes(leaf) ? { leaf } : {};
     const ready = await exchange({ op: 'hello', protocol: 1, ...keyed }, 'ready');
     if (ready.protocol !== 1 || ready.source !== source ||
         ready.mode !== mode || ready.hostMode !== hostMode || !ready.version) {
