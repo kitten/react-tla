@@ -1,3 +1,4 @@
+import { gradeDOMResources } from '../tree/l3/dom/resources-conformance.mjs';
 import { gradeDOMHost } from '../tree/l3/dom/conformance.mjs';
 import { gradeTestHost } from '../tree/l3/test/conformance.mjs';
 import { gradeNoop } from '../tree/l3/noop/conformance.mjs';
@@ -137,6 +138,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('reconciler')) checks.push(...await gradeReconciler(variant));
   if (want('noop')) checks.push(...await gradeNoop(variant));
   if (want('test-renderer')) checks.push(...await gradeTestHost(variant));
+  if (want('dom-resources')) checks.push(...await gradeDOMResources(variant));
   if (want('dom-host')) checks.push(...await gradeDOMHost(variant));
   if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));

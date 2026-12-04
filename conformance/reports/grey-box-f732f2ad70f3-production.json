@@ -150922,6 +150922,875 @@
       }
     },
     {
+      "id": "dom-resources/shared-lifetime/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": ".local{}",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<style data-href=\"three\" data-precedence=\"base\">.sample{}</style>",
+              "<style data-href=\"two\" data-precedence=\"high\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          }
+        ],
+        "calls": [
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "lookup",
+            "script:/shared.js",
+            "script"
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "lookup",
+            "script:/shared.js",
+            "script"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "style:one",
+            ""
+          ],
+          [
+            "acquire",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "acquire",
+            "style:one",
+            ""
+          ],
+          [
+            "acquire",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "lookup",
+            "script:/shared.js",
+            "script"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:one",
+            ""
+          ],
+          [
+            "release",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:one",
+            ""
+          ],
+          [
+            "release",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "lookup",
+            "script:/shared.js",
+            "script"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "style:one",
+            ""
+          ],
+          [
+            "acquire",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "lookup",
+            "style:two",
+            "style"
+          ],
+          [
+            "lookup",
+            "style:three",
+            "style"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:one",
+            ""
+          ],
+          [
+            "release",
+            "script:/shared.js",
+            ""
+          ],
+          [
+            "acquire",
+            "style:one",
+            ""
+          ],
+          [
+            "acquire",
+            "style:two",
+            ""
+          ],
+          [
+            "acquire",
+            "style:three",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "style",
+            true
+          ],
+          [
+            "script",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "script",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "script",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "style",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/metadata/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<title>first</title>",
+              "<meta name=\"sample\" content=\"first\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>second</title>",
+              "<meta name=\"sample\" content=\"second\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": []
+          }
+        ],
+        "calls": [
+          [
+            "create",
+            "metadata:0",
+            "first"
+          ],
+          [
+            "create",
+            "metadata:1",
+            "first"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "second"
+          ],
+          [
+            "update",
+            "metadata:1",
+            "second"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "title",
+            true
+          ],
+          [
+            "meta",
+            true
+          ],
+          [
+            "meta",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/activity/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<title>visible</title>"
+            ]
+          },
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"display: none;\">.sample{}</style>"
+            ]
+          },
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"\">.sample{}</style>",
+              "<title style=\"\">visible</title>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"\">.sample{}</style>"
+            ]
+          }
+        ],
+        "reads": [
+          "visible",
+          ""
+        ],
+        "calls": [
+          [
+            "create",
+            "metadata:0",
+            "visible"
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "acquire",
+            "style:one",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "beginWait",
+            "",
+            ""
+          ],
+          [
+            "endWait",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:one",
+            "style"
+          ],
+          [
+            "beginWait",
+            "",
+            ""
+          ],
+          [
+            "endWait",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "visible"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "release",
+            "style:one",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "title",
+            true
+          ],
+          [
+            "style",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/stylesheet-wait/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "before",
+            "head": []
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "after",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          }
+        ],
+        "calls": [
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:/wait.css",
+            "stylesheet"
+          ],
+          [
+            "beginWait",
+            "",
+            ""
+          ],
+          [
+            "stage",
+            "style:/wait.css",
+            ""
+          ],
+          [
+            "install",
+            "style:/wait.css",
+            ""
+          ],
+          [
+            "endWait",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "style:/wait.css",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:/wait.css",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "link",
+            true
+          ],
+          [
+            "preload",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/stylesheet-cancel/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "before",
+            "head": []
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "replacement",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "replacement",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          }
+        ],
+        "calls": [
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:/wait.css",
+            "stylesheet"
+          ],
+          [
+            "beginWait",
+            "",
+            ""
+          ],
+          [
+            "stage",
+            "style:/wait.css",
+            ""
+          ],
+          [
+            "endWait",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "beginWait",
+            "",
+            ""
+          ],
+          [
+            "endWait",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "link",
+            true
+          ],
+          [
+            "preload",
+            false
+          ]
+        ]
+      }
+    },
+    {
       "id": "dom-host/ordered-edits/main/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

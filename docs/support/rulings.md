@@ -799,3 +799,22 @@ does not reassign it while the lane is suspended and unpinged.
 LLP 0046 B5 scopes the progress claim to runnable, completable work and
 makes the advancing-clock premise explicit. No upstream filing or gate
 allowance.
+
+## R-076
+
+Plan 7 DOM resources (Q4). INTENDED. Raw document head is not an atomic
+view of committed resource ownership and metadata placement. The
+`dom-resources/stylesheet-wait` fixture observes a preload hint and
+then an installed stylesheet while the previous body remains visible.
+The replacement body appears only after the stylesheet load event.
+`dom-resources/activity` reads an empty title in an earlier sibling's
+layout effect during reveal, then observes the same title node restored
+after layout. Both observations hold on the pin and react-dom 19.3.1 in
+development and production.
+`Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6858@f732f2ad70f3`
+installs pending links before resumption.
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:3301@f732f2ad70f3`
+explicitly reattaches metadata in layout. LLP 0074 B3 checks the whole
+settled projection and does not treat raw head observations as publication.
+This does not change LLP 0073's ordinary mutation window or add a gate
+allowance. No upstream filing.

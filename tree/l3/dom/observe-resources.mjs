@@ -1,0 +1,286 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import Module, { createRequire } from 'node:module';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const [source, mode, fixture, mutant] = process.argv.slice(2);
+const root = new URL('../../../', import.meta.url);
+const main = source === 'main';
+const published = createRequire(new URL('harness/package.json', root));
+const { dependencies } = published('./package.json');
+const { JSDOM } = published('jsdom');
+const { window } = new JSDOM('<!doctype html><div id="root"></div>');
+Object.assign(globalThis, { window, document: window.document,
+  matchMedia: query => ({ matches: query !== 'not all' }) });
+const container = document.getElementById('root');
+
+const require = main ? createRequire(new URL('.react/source/build/node_modules/react/package.json', root)) : published;
+if (main) {
+  const pin = readFileSync(new URL('react.sha', root), 'utf8');
+  for (const stamp of ['built', 'dom']) assert.equal(readFileSync(new URL(`.react/${stamp}.sha`, root), 'utf8'), pin);
+} else {
+  for (const name of ['react','react-dom','react-reconciler','scheduler']) {
+    assert.equal(require(name + '/package.json').version, dependencies[name]);
+  }
+}
+assert.equal(published('jsdom/package.json').version, dependencies.jsdom);
+const React = require('react');
+const { createElement: h, Activity, startTransition } = React;
+const { flushSync } = require('react-dom');
+let client;
+if (mutant) {
+  assert.ok(main);
+  const filename = fileURLToPath(new URL(`.react/source/build/node_modules/react-dom/cjs/react-dom-client.${mode}.js`, root));
+  const bundle = new Module(filename);
+  bundle.filename = filename;
+  bundle.paths = Module._nodeModulePaths(dirname(filename));
+  bundle._compile(readFileSync(mutant, 'utf8'), filename);
+  client = bundle.exports;
+} else client = require('react-dom/client');
+
+const resources = new Map(), nodes = new Map(), concrete = new Map();
+const steps = [], queries = [], snapshots = [], reads = [];
+const waiting = new Set();
+let phase = 'idle', waiter;
+const location = resource => !resource.instance ? 'absent'
+  : resource.instance.isConnected ? 'installed' : 'prepared';
+const readPayload = node => node.localName === 'meta' ? node.content : node.textContent;
+const inputPayload = (tag, props) => tag === 'meta' ? props.content ?? '' : props.children ?? '';
+function record(op, key = '', kind = '') {
+  steps.push({ call: { op, key, kind }, resources: [...resources].map(([key,r]) => ({
+    key, value: { kind: r.type, users: r.count, location: location(r) },
+  })), attached: [...nodes].filter(([,n]) => n.parentNode === document.head).map(([key,node]) => ({ key, value: readPayload(node) })) });
+}
+const settle = () => {
+  if (phase !== 'layout') return;
+  record('settle');
+  phase = 'idle';
+};
+function installations() {
+  // All the links in a batch can be inserted together between host calls.
+  // The suspension fixture projects a single matching stylesheet.
+  for (const key of waiting) {
+    if (location(resources.get(key)) === 'installed') {
+      waiting.delete(key);
+      record('install', key);
+    }
+  }
+}
+function remember(key, resource) {
+  const previous = concrete.get(key);
+  if (previous) assert.equal(resource.instance, previous, 'Resource identity changed');
+  if (resource.instance) concrete.set(key, resource.instance);
+}
+if (main) globalThis.__rtlaObserveDOMResources = (name, [a,b,c,d], result) => {
+  switch (name) {
+    case 'getResource': {
+      settle();
+      if (!result) return;
+      const key = result.type === 'void' ? 'void:' + resources.size
+        : (result.type === 'script' ? 'script:' + c.src : 'style:' + c.href);
+      assert.ok(!resources.has(key) || resources.get(key) === result, 'Lookup failed to intern a resource');
+      resources.set(key, result);
+      remember(key, result);
+      record('lookup', key, result.type);
+      break;
+    }
+    case 'createHoistableInstance': {
+      assert.ok(![...nodes.values()].includes(result));
+      const key = 'metadata:' + nodes.size;
+      nodes.set(key, result);
+      assert.equal(result.parentNode, null);
+      record('create', key, inputPayload(a, b));
+      break;
+    }
+    case 'prepareForCommit':
+      settle();
+      record('prepare');
+      phase = 'mutation';
+      break;
+    case 'resetAfterCommit':
+      record('reset');
+      phase = 'layout';
+      break;
+    case 'getHoistableRoot':
+      assert.equal(result, document);
+      break;
+    case 'prepareToCommitHoistables':
+      assert.equal(phase, 'mutation');
+      break;
+    case 'isHostHoistableType':
+      if (['style','script','title','meta','link'].includes(a))
+        queries.push([a, result]);
+      break;
+    case 'mountHoistable':
+    case 'unmountHoistable':
+    case 'commitUpdate': {
+      const node = name === 'mountHoistable' ? c : a;
+      const key = [...nodes].find(([,n]) => n === node)?.[0];
+      if (name === 'commitUpdate' && key === undefined) return;
+      assert.ok(key, 'Unknown hoisted node');
+      if (name === 'mountHoistable') assert.equal(node.parentNode, document.head);
+      if (name === 'unmountHoistable') assert.equal(node.parentNode, null);
+      record(name === 'mountHoistable' ? 'attach' : name === 'unmountHoistable' ? 'detach' : 'update', key, name === 'commitUpdate' ? inputPayload(b, d) : '');
+      break;
+    }
+    case 'acquireResource':
+    case 'releaseResource': {
+      const resource = name === 'acquireResource' ? b : a;
+      const key = [...resources].find(([,r]) => r === resource)?.[0];
+      assert.ok(key, 'Unknown shared resource');
+      remember(key, resource);
+      if (name === 'acquireResource') assert.equal(result, resource.instance);
+      record(name === 'acquireResource' ? 'acquire' : 'release', key);
+      break;
+    }
+    case 'mayResourceSuspendCommit':
+      assert.equal(result, a.type === 'stylesheet' && location(a) !== 'installed');
+      break;
+    case 'preloadResource':
+      queries.push(['preload', result]);
+      break;
+    case 'startSuspendingCommit':
+      settle();
+      assert.equal(waiter, undefined);
+      waiter = result;
+      record('beginWait');
+      break;
+    case 'suspendResource': {
+      assert.equal(a, waiter);
+      if (c.type !== 'stylesheet' || location(c) !== 'prepared') return;
+      const key = [...resources].find(([,r]) => r === c)?.[0];
+      assert.ok(key);
+      waiting.add(key);
+      remember(key, c);
+      record('stage', key);
+      break;
+    }
+    case 'waitForCommitToBeReady':
+    case 'ready':
+    case 'cancel':
+      assert.equal(a, waiter);
+      installations();
+      if (name === 'waitForCommitToBeReady' && result !== null) return;
+      waiting.clear();
+      waiter = undefined;
+      record('endWait');
+      break;
+  }
+};
+
+const renderer = client.createRoot(container);
+const head = () => [...document.head.children].map(n => n.outerHTML);
+const sample = () => {
+  if (main) { installations(); settle(); }
+  snapshots.push({ body: container.textContent, head: head() });
+};
+const render = element => { flushSync(() => renderer.render(element)); sample(); };
+const sleep = () => new Promise(resolve => setTimeout(resolve, 5));
+async function until(condition) {
+  for (let i = 0; i < 200; i++) {
+    if (condition()) return;
+    await sleep();
+  }
+  assert.fail('Timed out waiting for fixture milestone');
+}
+const inline = (key, href, precedence) => h('style', { key, href, precedence }, '.sample{}');
+const script = key => h('script', { key, src: '/shared.js', async: true });
+const sheet = (href, media) => h('link', { key: href, rel: 'stylesheet', href, precedence: 'high', media });
+const find = selector => document.head.querySelector(selector);
+switch (fixture) {
+  case 'shared-lifetime': {
+    const many = n => Array.from({ length: n }, (_, i) =>
+      [inline('s' + i, 'one', 'base'), script('j' + i)]).flat();
+    render(many(2));
+    const style = find('style[data-href=one]'), js = find('script[src="/shared.js"]');
+    assert.ok(style && js);
+    assert.equal(document.head.children.length, 2);
+    render(many(1));
+    render(null);
+    render(many(1));
+    assert.equal(find('style[data-href=one]'), style);
+    assert.equal(find('script[src="/shared.js"]'), js);
+    assert.ok(snapshots.every(s => s.head.length === 2));
+    render([inline('last', 'one', 'base'), inline('next', 'two', 'high'),
+      inline('group', 'three', 'base'), h('style', { key: 'ordinary' }, '.local{}')]);
+    assert.deepEqual([...document.head.querySelectorAll('style')].map(n => n.dataset.href), ['one','three','two']);
+    assert.equal(container.querySelector('style').textContent, '.local{}');
+    break;
+  }
+  case 'metadata': {
+    const metadata = title => [h('title', { key: 'title' }, title),
+      h('meta', { key: 'meta', name: 'sample', content: title }),
+      h('meta', { key: 'local', itemProp: 'name', content: 'local' })];
+    render(metadata('first'));
+    const title = find('title'), meta = find('meta');
+    assert.equal(document.title, 'first');
+    assert.ok(container.querySelector('meta[itemprop]'));
+    render(metadata('second'));
+    assert.equal(document.title, 'second');
+    assert.equal(find('title'), title);
+    assert.equal(find('meta'), meta);
+    assert.equal(meta.content, 'second');
+    render(null);
+    assert.equal(document.head.children.length, 0);
+    break;
+  }
+  case 'activity': {
+    function EarlierSibling() {
+      React.useLayoutEffect(() => { reads.push(document.title); }, []);
+      return null;
+    }
+    const tree = mode => h(Activity, { mode }, h(EarlierSibling), h('title', null, 'visible'),
+      inline('inline', 'one', 'base'), h('span', null, 'body'));
+    render(tree('visible'));
+    const title = find('title'), style = find('style');
+    assert.ok(title && style);
+    render(tree('hidden'));
+    assert.equal(title.parentNode, null);
+    assert.equal(find('style'), style);
+    render(tree('visible'));
+    assert.equal(find('title'), title);
+    assert.deepEqual(reads, ['visible','']);
+    assert.equal(find('style'), style);
+    render(null);
+    assert.equal(find('title'), null);
+    assert.equal(find('style'), style);
+    break;
+  }
+  case 'stylesheet-cancel':
+  case 'stylesheet-wait': {
+    render(h('span', null, 'before'));
+    startTransition(() => renderer.render([sheet('/wait.css'), h('span', { key: 'body' }, 'after')]));
+    const preload = () => find('link[rel=preload][href="/wait.css"]');
+    const link = () => find('link[rel=stylesheet][href="/wait.css"]');
+    await until(preload);
+    assert.equal(container.textContent, 'before');
+    assert.equal(link(), null);
+    sample();
+    if (fixture === 'stylesheet-cancel') {
+      render(h('span', null, 'replacement'));
+      preload().dispatchEvent(new window.Event('load'));
+      await sleep();
+      assert.equal(link(), null);
+      assert.equal(container.textContent, 'replacement');
+      sample();
+      break;
+    }
+    preload().dispatchEvent(new window.Event('load'));
+    await until(link);
+    assert.equal(container.textContent, 'before');
+    sample();
+    link().dispatchEvent(new window.Event('load'));
+    await until(() => container.textContent === 'after');
+    sample();
+    const loaded = link();
+    render(null);
+    assert.equal(link(), loaded);
+    break;
+  }
+  default: assert.fail(fixture);
+}
+console.log(JSON.stringify({ steps, queries, snapshots, reads }));
+window.close();
+// React's cancelled and settled resource timers may outlive this in-process DOM.
+process.exit(0);

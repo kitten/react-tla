@@ -1,0 +1,175 @@
+# DOM resources and hoistables
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** L3 DOM, resources and hoistables
+**Date:** 2026-12-04
+
+## Intent and status
+
+The reconciler uses the DOM host config through the renderer substitution in
+`ReactFiberConfig.js`. The absence of the resource capability selects the
+no-resources shim, not mutation or persistence as a resource fallback.
+This module is a separate projection beside the ordinary mutation contract
+in LLP 0073. Use LLP 0070 for commit vocabulary and LLP 0073 for the
+ordinary container tree, including content normalization. Neither module
+changes. This slice does not model singletons, hydration, server rendering,
+or React Native.
+
+## Behaviour
+
+### B1: A shared resource outlives its last owner
+
+Classification and root selection precede lookup. In the client's HTML
+path, qualified inline styles and precedence stylesheets share a style-key
+space, qualified async scripts use a separate space, and ordinary hoisted
+metadata has no shared resource handle. SVG and `itemProp` opt out. Link
+handlers, disabled stylesheets and unqualified scripts may opt out. The
+caller supplies the abstract cache identity for the selected scope and
+key, plus the kind chosen when that key first entered the cache. A void
+handle has ownership but never installs a node.
+
+Lookup can repeat without acquiring ownership. The first acquisition
+materializes and installs a non-void resource if needed, or reuses one
+already prepared or installed. Every acquisition adds one claim. Release
+requires a claim and consumes one. The final release does not detach,
+destroy or recycle the resource. A later user can acquire it again.
+Activity visibility is not deletion and does not release claims. The
+model tracks claims as a count, not individual consumers or ref callbacks.
+
+For a matching stylesheet, discovery can emit a preload hint before any
+commit. During a readiness attempt the host may prepare a detached node
+and later install it without an owner. An abandoned attempt can leave a
+hint or prepared node without publishing ownership. `beginWait`,
+`stage`, `install` and `endWait` project the readiness conversation.
+Completion or cancellation closes the attempt. Neither consumes nor
+adds a claim. Browser load, error, media matching and timeout determine
+when the caller can take the next projected step, not whether a previously
+installed node is owned. This is safety, not a guarantee of eventual
+readiness.
+
+TLA tree/l3/dom/DOMResourcesContract.tla#Lifetime
+TLA tree/l3/dom/DOMResourcesCaller.tla#BalanceAndRetention
+
+### B2: An individual hoistable can have several attachment intervals
+
+Allocate a fresh identity detached. Mount attaches that identity to its
+document head once per interval. Unmount ends the interval, not necessarily
+the object's lifetime. An Activity disappearance can detach it and reveal
+can attach it again. A property update can target a known detached
+instance while hidden. Permanent deletion ends ownership and forbids
+future use. The caller's `retire` denotes this loss of ownership after
+detach, or deletion while already detached. There is no separate
+resource-specific host callback for retirement. Neither visibility
+reattachment nor retirement is the ordinary subtree removal in LLP 0073.
+
+TLA tree/l3/dom/DOMResourcesContract.tla#Placement
+TLA tree/l3/dom/DOMResourcesCaller.tla#RejectInvalid
+
+### B3: Settle the whole ownership and metadata projection after layout
+
+Prepare opens mutation. Acquire, release, metadata updates and detach
+belong to mutation. Attach can occur in mutation or on reappearance in
+layout after the underlying mutation reset. Retain the previous stable
+snapshot until the post-layout boundary, then publish the entire
+ownership map and attached metadata payload projection together, including
+empty results. Raw head observations are not this snapshot. They can
+include preload hints, CSS inserted before mutation, and metadata not yet
+reattached in layout. LLPs 0070 and 0073 still govern ordinary mutation
+and R-072's cleanup reads. See R-076 for the resource boundary.
+
+TLA tree/l3/dom/DOMResourcesContract.tla#Settled
+TLA tree/l3/dom/DOMResourcesCaller.tla#Window
+
+### B4: Callers choose their own alphabets and bounds
+
+Instantiate with caller-selected `Keys`, `Values` and `MaxCalls`.
+Those constants only restrict the explorer. Compose via `Start`,
+`Allows`, `Offer` and `Snapshot`. A caller can use its own word,
+including names and payloads outside the explorer alphabets, even with
+both alphabets empty and a zero call budget.
+
+TLA tree/l3/dom/DOMResourcesCaller.tla#CallerIndependent
+
+### B5: Replay must consume every declared frame and end settled
+
+The pinned host-call word must be nonempty, include every projected
+frame, and leave no open mutation, layout, or readiness interval.
+Check actual resource kind, count and location, and actual attached
+metadata identity and projected text/content at every replayed step.
+Repeated frame keys are invalid. A private probe verifies concrete
+identity across reuse, independently of the model's cache key.
+Public fixture assertions test actual head markup and stable node identity
+in both sources.
+
+TLA tree/l3/dom/TraceDOMResources.tla#NeverAccepted
+
+## Sources
+
+- `Source packages/react-reconciler/src/ReactFiberConfig.js:12@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberConfigWithNoResources.js:17@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1983@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1465@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2089@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3079@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3301@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1572@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:460@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5096@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5631@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5945@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6325@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6552@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6653@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6765@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6858@f732f2ad70f3`
+
+## Invariants
+
+- INV-HOST ownership and installation TLA tree/l3/dom/DOMResourcesContract.tla#Lifetime
+- INV-HOST balanced reuse and retention TLA tree/l3/dom/DOMResourcesCaller.tla#BalanceAndRetention
+- INV-HOST metadata identity TLA tree/l3/dom/DOMResourcesContract.tla#Placement
+- INV-HOST invalid calls TLA tree/l3/dom/DOMResourcesCaller.tla#RejectInvalid
+- INV-ATOMIC settled projection TLA tree/l3/dom/DOMResourcesContract.tla#Settled
+- INV-ATOMIC commit corridor TLA tree/l3/dom/DOMResourcesCaller.tla#Window
+
+## Model
+
+The separate machine lives under `tree/l3/dom/`, alongside LLP 0073's
+mutation machine. The caller chooses a document/cache scope and serializes
+calls in this projection. Different concurrently pending roots, adoption
+of pre-existing nodes, cross-root/shadow-root aliasing, browser script
+execution, and CSS effects are outside the checked projection. The
+model does not infer resource class from arbitrary DOM props or promise
+that every speculative readiness attempt succeeds. Precedence order and
+head markup are tested directly in jsdom rather than modeled as ordinary
+container children. The contract snapshot tracks positive owner counts and
+attached metadata text/content, not a transaction over browser head reads.
+
+## Rulings
+
+Apply R-072 as in LLP 0073 for ordinary mutation. R-076 records the two
+resource-specific observations that delimit the projected publication.
+
+## Verification and completion
+
+The primary, alternate and zero-budget configurations check the named
+properties above. `dom-resources.mutants.mjs` maps each model property to
+a named perturbation. `resources-self-test.mjs` checks malformed replay
+controls and rebuilds pin bundles with `drop-resource-acquire-count`.
+This changes host ownership without changing the public head markup, so the
+pinned replay must reject in development and production.
+
+The strict gate runs five jsdom 26.1.0 fixtures per source and mode.
+Shared lifetime covers duplicate inline CSS and async script owners,
+last release, identity reuse, precedence grouping and an ordinary inline
+style control. Metadata covers allocation, update and removal with an
+`itemProp` opt-out control. Activity covers detach and layout reattachment
+of the same title, plus retained CSS. Stylesheet wait checks preload,
+pre-commit link insertion, deferred body publication and retention after
+release. Stylesheet cancel checks a replacement commit and a late preload
+event. Grey-box uses the exact pin. Black-box uses React 19.3.1 and
+react-dom 19.3.1 in both builds, with react-reconciler 0.34.0 and
+scheduler 0.28.0 installed and validated. The published DOM client
+embeds its reconciler and exposes neither resource counts nor host calls,
+so release rows check public behavior only. DOM has no persistence rows.

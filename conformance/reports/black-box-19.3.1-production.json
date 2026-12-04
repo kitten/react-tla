@@ -88712,6 +88712,249 @@
       }
     },
     {
+      "id": "dom-resources/shared-lifetime/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          },
+          {
+            "body": ".local{}",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<style data-href=\"three\" data-precedence=\"base\">.sample{}</style>",
+              "<style data-href=\"two\" data-precedence=\"high\">.sample{}</style>",
+              "<script src=\"/shared.js\" async=\"\"></script>"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/metadata/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<title>first</title>",
+              "<meta name=\"sample\" content=\"first\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>second</title>",
+              "<meta name=\"sample\" content=\"second\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/activity/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\">.sample{}</style>",
+              "<title>visible</title>"
+            ]
+          },
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"display: none;\">.sample{}</style>"
+            ]
+          },
+          {
+            "body": "body",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"\">.sample{}</style>",
+              "<title style=\"\">visible</title>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-href=\"one\" data-precedence=\"base\" style=\"\">.sample{}</style>"
+            ]
+          }
+        ],
+        "reads": [
+          "visible",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/stylesheet-wait/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "before",
+            "head": []
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "after",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<link rel=\"stylesheet\" href=\"/wait.css\" data-precedence=\"high\">",
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/stylesheet-cancel/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "before",
+            "head": []
+          },
+          {
+            "body": "before",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "replacement",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          },
+          {
+            "body": "replacement",
+            "head": [
+              "<link rel=\"preload\" as=\"style\" href=\"/wait.css\">"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "dom-host/ordered-edits/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

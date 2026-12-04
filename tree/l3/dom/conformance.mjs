@@ -16,7 +16,7 @@ const releaseDOM = createRequire(import.meta.url)('../../../harness/package.json
 const jsdomVersion = createRequire(import.meta.url)('../../../harness/package.json').dependencies.jsdom;
 export const fixtures = ['ordered-edits', 'direct-and-managed-text', 'activity-visibility', 'commit-reads'];
 
-const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
+export const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
   : typeof x === 'object' ? '[' + Object.entries(x).map(([k,v]) => k + ' |-> ' + tla(v)).join(', ') + ']'
   : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : JSON.stringify(x);
 
