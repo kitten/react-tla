@@ -129,8 +129,7 @@ WellFormed ==
 \* @ref LLP 0071#b2 @invariant INV-HOST
 Lifetime == [] [ /\ Known(host) \subseteq Known(host')
                  /\ host.retired \subseteq host'.retired
-                 /\ \A x \in Available(host) \ Available(host'):
-                      x \in Live(host) /\ x \notin Live(host') /\ x \in host'.retired
+                 /\ host'.retired \ host.retired = Live(host) \ Live(host')
                  /\ \A x \in Available(host) \ Live(host):
                       x \in Available(host') => host.nodes[x].value = host'.nodes[x].value
                  /\ \A x \in Available(host) \cap Available(host'):

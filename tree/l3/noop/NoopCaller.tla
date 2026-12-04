@@ -32,6 +32,6 @@ RejectInvalid ==
   /\ (position = 10 =>
        /\ ~Allows(mode,host,RemoveRoot("second"))
        /\ ~Allows(mode,host,PutRoot("second"))
-       /\ ~Allows(mode,host,Update("second"))
-       /\ ~Allows(mode,host,Create("second")))
+       /\ ~Allows(mode,host,Update("second")))
+  /\ (position = 11 => ~Allows(mode,host,Create("second")))
 ====

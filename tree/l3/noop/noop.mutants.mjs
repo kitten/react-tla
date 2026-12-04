@@ -27,7 +27,7 @@ export default [
     name: 'replace-only-first-child',
     file: 'NoopContract.tla', config: 'NoopContract.alt.cfg', property: 'WholeReplacement',
     find: '!.roots = s.pending',
-    replace: '!.roots = SubSeq(s.pending,1,1)',
+    replace: '!.roots = IF s.pending = <<>> THEN <<>> ELSE <<Head(s.pending)>>',
   },
   {
     name: 'recycle-a-removed-object-id',
