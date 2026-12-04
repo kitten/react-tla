@@ -149385,6 +149385,341 @@
       }
     },
     {
+      "id": "noop/mount-move-replace-remove/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "create",
+          "create",
+          "initial",
+          "initial",
+          "initial",
+          "prepare",
+          "clear",
+          "insert",
+          "reset",
+          "prepare",
+          "update",
+          "insert",
+          "update",
+          "insert",
+          "update",
+          "update",
+          "reset",
+          "create",
+          "create",
+          "prepare",
+          "remove",
+          "remove",
+          "insert",
+          "insert",
+          "update",
+          "update",
+          "reset",
+          "prepare",
+          "remove",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "A",
+                  []
+                ],
+                [
+                  "item",
+                  "B",
+                  []
+                ],
+                [
+                  "item",
+                  "C",
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "C",
+                  []
+                ],
+                [
+                  "item",
+                  "A2",
+                  []
+                ],
+                [
+                  "item",
+                  "B",
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "D",
+                  []
+                ],
+                [
+                  "other",
+                  "new",
+                  []
+                ],
+                [
+                  "item",
+                  "C",
+                  []
+                ]
+              ]
+            ]
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "noop/top-level-and-text/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "create",
+          "initial",
+          "prepare",
+          "clear",
+          "insert",
+          "insert",
+          "reset",
+          "prepare",
+          "update",
+          "update",
+          "insert",
+          "update",
+          "reset",
+          "prepare",
+          "remove",
+          "remove",
+          "reset",
+          "create",
+          "prepare",
+          "clear",
+          "insert",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "item",
+              "A",
+              []
+            ],
+            [
+              "label",
+              null,
+              [
+                "old"
+              ]
+            ]
+          ],
+          [
+            [
+              "label",
+              null,
+              [
+                "new"
+              ]
+            ],
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [],
+          [
+            [
+              "item",
+              "fresh",
+              []
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "noop/mutation-window-and-discard/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "initial",
+          "prepare",
+          "clear",
+          "insert",
+          "reset",
+          "create",
+          "create",
+          "discard",
+          "prepare",
+          "update",
+          "update",
+          "reset",
+          "prepare",
+          "remove",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "parent",
+              0,
+              [
+                [
+                  "child",
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "parent",
+              1,
+              [
+                [
+                  "child",
+                  1,
+                  []
+                ]
+              ]
+            ]
+          ],
+          []
+        ],
+        "reads": [
+          [
+            "setup",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "cleanup",
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            "setup",
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            "cleanup",
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
       "id": "strict-mode/strict-both/main/production/mutation",
       "source": "main",
       "mode": "production",
@@ -300979,6 +301314,377 @@
             "lanes": 256,
             "pending": 0
           }
+        ]
+      }
+    },
+    {
+      "id": "noop/mount-move-replace-remove/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "create",
+          "create",
+          "initial",
+          "initial",
+          "initial",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "clone",
+          "clone",
+          "clone",
+          "clone",
+          "initial",
+          "initial",
+          "initial",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "create",
+          "create",
+          "clone",
+          "clone",
+          "initial",
+          "initial",
+          "initial",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "seal",
+          "prepare",
+          "replace",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "A",
+                  []
+                ],
+                [
+                  "item",
+                  "B",
+                  []
+                ],
+                [
+                  "item",
+                  "C",
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "C",
+                  []
+                ],
+                [
+                  "item",
+                  "A2",
+                  []
+                ],
+                [
+                  "item",
+                  "B",
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "box",
+              null,
+              [
+                [
+                  "item",
+                  "D",
+                  []
+                ],
+                [
+                  "other",
+                  "new",
+                  []
+                ],
+                [
+                  "item",
+                  "C",
+                  []
+                ]
+              ]
+            ]
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "noop/top-level-and-text/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "create",
+          "initial",
+          "set",
+          "append",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "create",
+          "clone",
+          "initial",
+          "clone",
+          "set",
+          "append",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "create",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "item",
+              "A",
+              []
+            ],
+            [
+              "label",
+              null,
+              [
+                "old"
+              ]
+            ]
+          ],
+          [
+            [
+              "label",
+              null,
+              [
+                "new"
+              ]
+            ],
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [],
+          [
+            [
+              "item",
+              "fresh",
+              []
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "noop/mutation-window-and-discard/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "create",
+          "initial",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "create",
+          "create",
+          "set",
+          "clone",
+          "append",
+          "append",
+          "seal",
+          "discard",
+          "clone",
+          "clone",
+          "initial",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "seal",
+          "prepare",
+          "replace",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "parent",
+              0,
+              [
+                [
+                  "child",
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "parent",
+              1,
+              [
+                [
+                  "child",
+                  1,
+                  []
+                ]
+              ]
+            ]
+          ],
+          []
+        ],
+        "reads": [
+          [
+            "setup",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "cleanup",
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            "setup",
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            "cleanup",
+            [
+              1,
+              1
+            ]
+          ]
         ]
       }
     },
