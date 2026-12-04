@@ -16,7 +16,9 @@ Descriptions(xs) == [i \in DOMAIN xs |-> xs[i][1]]
 LastRequest(ids) == IF ids = {} THEN [children |-> <<>>, context |-> 0]
                     ELSE requests[CHOOSE last \in ids : \A i \in ids : i <= last]
 
+\* @ref LLP 0060#b1
 Request(request) ==
+  /\ Cardinality({request.children[i][1] : i \in DOMAIN request.children}) = Len(request.children)
   /\ requests' = Append(requests, request)
   /\ UNCHANGED <<visible, attached, phase, callbacks, painted, retired>>
 

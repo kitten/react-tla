@@ -2,7 +2,9 @@
 EXTENDS Integers, Sequences, FiniteSets
 VARIABLES requests, store, ready
 Init == requests = <<>> /\ store = 0 /\ ready = TRUE
+\* @ref LLP 0060#b3
 Submit(request) ==
+  /\ Cardinality({request.children[i][1] : i \in DOMAIN request.children}) = Len(request.children)
   /\ requests' = Append(requests, request)
   /\ UNCHANGED <<store, ready>>
 Notify(version) ==

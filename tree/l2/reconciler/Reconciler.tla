@@ -204,6 +204,11 @@ Handoff ==
 Frozen == [][W!Frozen]_vars
 
 \* @ref LLP 0060#b3
+RejectsDuplicateRootKeys ==
+  ~ENABLED T!Submit([class |-> Sync, context |-> 17,
+                     children |-> <<<<"a", "item">>, <<"a", "replacement">>>>])
+
+\* @ref LLP 0060#b3
 ChildAgreement ==
   /\ U!Init /\ C!Init /\ X!Init /\ P!Init /\ S!Init /\ F!Init
   /\ [][ /\ (requests' # requests => U!Dispatch(requests'[Len(requests')].class)

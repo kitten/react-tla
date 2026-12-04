@@ -26,7 +26,11 @@ replacement leaves the same visible values.
 
 ### B1: Public observations are complete and caller-sized
 
-A request is recorded in submission order. A publication exposes the
+A request is recorded in submission order only if its sibling keys are
+unique, as required by [LLP 0025](0025-child-reconcile.explainer.md).
+Two descriptions with the same key are rejected even when their kinds
+differ. This domain restriction does not depend on explorer bounds.
+A publication exposes the
 requested sibling order and provider value of the latest acknowledged
 request. Each publication has one context and one store observation per
 ordered reader position on the two-reader spine, even when the keyed list
@@ -54,6 +58,7 @@ TLA tree/l2/reconciler/ReconcilerContract.tla#ExplorerOffers
 TLA tree/l2/reconciler/ReconcilerContract.tla#PublicCoherence
 TLA tree/l2/reconciler/ReconcilerContract.tla#PublicProjection
 TLA tree/l2/reconciler/ReconcilerCaller.tla#CallerEnabled
+TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsDuplicateRequestKeys
 TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsMissingReads
 TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsRetiredToken
 
@@ -74,6 +79,8 @@ TLA tree/l2/reconciler/Reconciler.tla#Frozen
 The fixed discharge order is input and work, candidate evaluation, then
 publication and callbacks. First establish root input agreement and
 work-prefix stability from the append/capture/read actions alone (B2).
+Root submission enforces the same unique sibling-key domain as the public
+request, before a payload can be captured or passed to child reconciliation.
 Next read the captured provider value and the current store version at each
 reader. Accept the candidate only when both reads still match the current
 store and the selected work can complete. Construct ordered siblings and
@@ -96,6 +103,7 @@ derived from publication, not an edit script. The render/commit child
 validates effect traversal on the spine and the removable suffix, not the
 relative order of all keyed siblings.
 
+TLA tree/l2/reconciler/Reconciler.tla#RejectsDuplicateRootKeys
 TLA tree/l2/reconciler/Reconciler.tla#ChildAgreement
 
 ### B4: Resume is equivalent to uninterrupted evaluation

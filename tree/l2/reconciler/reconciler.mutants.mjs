@@ -4,7 +4,13 @@ const contract = (name, property, find, replace, config, module) =>
   ({ name, property, find, replace, file: 'ReconcilerContract.tla',
     ...(config ? { config } : {}), ...(module ? { module } : {}) });
 
+const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';
+
 export default [
+  contract('accept-duplicate-public-request-keys', 'RejectsDuplicateRequestKeys',
+    uniqueKeysGuard, '', undefined, 'ReconcilerCaller.tla'),
+  { name: 'accept-duplicate-root-input-keys', property: 'RejectsDuplicateRootKeys',
+    file: 'RootTreeBoundary.tla', module: 'Reconciler.tla', find: uniqueKeysGuard, replace: '' },
   composition('hard-code-primary-offer-count', 'ExplorerOffers',
     '(Len(requests) < MaxOffers /', '(Len(requests) < 2 /', 'Reconciler.alt.cfg'),
   contract('hard-code-primary-request-count', 'ExplorerOffers',

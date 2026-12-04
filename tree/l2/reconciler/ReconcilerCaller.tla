@@ -30,6 +30,10 @@ Next ==
 Init == P!Init
 
 \* @ref LLP 0060#b1
+RejectsDuplicateRequestKeys ==
+  ~ENABLED P!Request([context |-> 17, children |-> <<<<"a", "item">>, <<"a", "replacement">>>>])
+
+\* @ref LLP 0060#b1
 CallerEnabled ==
   (painted = 0 => ENABLED Next) /\
   (painted = 3 => visible = Frames[3] /\ attached = {"new-t"})
