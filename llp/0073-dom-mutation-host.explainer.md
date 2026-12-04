@@ -62,6 +62,11 @@ or absent anchor. Values are strings in the projected surface. The
 contract keeps ordered edges, identity history, completed construction,
 the live edit window and a settled snapshot. The explorer's identity
 alphabet, values and step budget do not restrict imported actions.
+Display arguments describe the projected write, not the raw React prop.
+The adapter trims display strings from props for finish, surface updates
+and reveal, matching React's style assignment and reveal. It reads
+`node.style.display` independently and without normalization for the
+observed frame. Replay still compares the two sides exactly.
 
 TLA tree/l3/dom/DOMHostCaller.tla#CallerIndependent
 
@@ -98,6 +103,7 @@ TLA tree/l3/dom/DOMHostContract.tla#Settled
 - `Source packages/react-reconciler/src/ReactFiberConfigWithNoPersistence.js:21@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:354@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3988@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/CSSPropertyOperations.js:68@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:420@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:530@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:690@f732f2ad70f3`
@@ -145,5 +151,8 @@ Four fixtures run in dev and prod under jsdom 26.1.0 against pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` and the published
 `react-dom@19.3.1` with React 19.3.1 and Scheduler 0.28.0. The release
 checks public DOM snapshots, identity, focus and effect reads as applicable.
+The Activity fixture supplies `' inline-block '` and checks the trimmed
+display on mount and reveal. At the pin this is also a positive replay
+control for both writes.
 It uses its embedded reconciler, not the separately resolved and verified
 `react-reconciler@0.34.0`. No release fixture replays private host calls.

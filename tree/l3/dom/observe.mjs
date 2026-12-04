@@ -51,6 +51,7 @@ const inline = node => [...node.childNodes].filter(n => !identities.has(n)).map(
   assert.equal(n.nodeType, 3, 'Unexpected unmanaged node inside an element');
   return n.data;
 }).join('');
+const projectedDisplay = props => (props.style?.display ?? '').trim();
 const frame = () => ({
   roots: children(container), ids: [...identities.values()],
   nodes: [...identities.keys()].map(node => node.nodeType === 3
@@ -62,7 +63,7 @@ if (main) globalThis.__rtlaObserveDOMHost = (name, [a,b,c,d], result) => {
   const call = { op: '', x: '', p: '', before: '', kind: '', label: '', value: '', direct: '', display: '', paint: false };
   const surface = (op, props, paint) => Object.assign(call, { op, x: id(a), kind: 'element',
     value: String(props['data-n'] ?? ''), direct: ['string','number','bigint'].includes(typeof props.children)
-      ? String(props.children) : '', display: props.style?.display ?? '', paint });
+      ? String(props.children) : '', display: projectedDisplay(props), paint });
   switch (name) {
     case 'createInstance':
     case 'createTextInstance':
@@ -99,7 +100,7 @@ if (main) globalThis.__rtlaObserveDOMHost = (name, [a,b,c,d], result) => {
       const text = name.includes('Text');
       const show = name.startsWith('unhide');
       Object.assign(call, { op: show ? 'show' : 'hide', x: id(a), kind: text ? 'text' : 'element',
-        value: show ? (text ? b : b.style?.display ?? '') : '' });
+        value: show ? (text ? b : projectedDisplay(b)) : '' });
       break;
     }
     case 'commitMount':
@@ -152,7 +153,7 @@ switch (fixture) {
   case 'activity-visibility': {
     const activity = (mode, child) => h(React.Activity, { mode }, child);
     const scene = (mode, text) => h('div', {}, activity(mode,text),
-      activity(mode,h('span', {style:{display:'inline-block'}}, 'element')), 'always');
+      activity(mode,h('span', {style:{display:' inline-block '}}, 'element')), 'always');
     render(scene('visible','before'));
     const [text, element] = container.firstChild.childNodes;
     render(scene('hidden','before'));
