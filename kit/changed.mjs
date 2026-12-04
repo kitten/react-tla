@@ -11,6 +11,8 @@ export const leafParents = {
   'effects-refs': ['effects', 'refs', 'commit-phase'],
   context: ['render-phase'],
   'external-store': [],
+  'external-stores': ['external-store', 'render-commit', 'concurrent-updates'],
+
   suspense: [],
   transitions: [],
   activity: [],
@@ -20,7 +22,7 @@ export const leafParents = {
 };
 
 const leafDirectories = Object.fromEntries(Object.keys(leafParents)
-  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs'].includes(leaf) ? 'l1' : 'l0'}/${leaf}/`, leaf]));
+  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores'].includes(leaf) ? 'l1' : 'l0'}/${leaf}/`, leaf]));
 
 export function selectLeaves(paths) {
   const found = new Set();

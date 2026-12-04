@@ -146329,6 +146329,485 @@
       }
     },
     {
+      "id": "external-stores/mounted-preemption/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "forceSync": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 1,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/first-mount-review/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "retry",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 0,
+          "reviews": 1,
+          "samples": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "external-stores/subscription-gap/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 0,
+              "forceSync": true
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 0,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/unchanged-and-changed-notifications/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "write",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 0,
+              "forceSync": true
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 0,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/two-notifying-writes/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "write",
+            "value": "2"
+          },
+          {
+            "op": "sync",
+            "value": "2"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "2",
+              "2"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "2"
+          },
+          {
+            "op": "read",
+            "value": "2"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "2",
+              "2"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "forceSync": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 4,
+          "reviews": 1,
+          "samples": []
+        }
+      }
+    },
+    {
       "id": "refs/happy-path/main/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -292764,6 +293243,485 @@
           "reviews": 0,
           "samples": [],
           "sync": 2
+        }
+      }
+    },
+    {
+      "id": "external-stores/mounted-preemption/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "forceSync": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 1,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/first-mount-review/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "read",
+            "value": "1"
+          },
+          {
+            "op": "retry",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 0,
+          "reviews": 1,
+          "samples": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "external-stores/subscription-gap/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 0,
+              "forceSync": true
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 0,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/unchanged-and-changed-notifications/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "write",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "sync",
+            "value": "1"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "1",
+              "1"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 0,
+              "forceSync": true
+            }
+          ],
+          "syncRequests": 2,
+          "reviews": 0,
+          "samples": []
+        }
+      }
+    },
+    {
+      "id": "external-stores/two-notifying-writes/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "0",
+              "0"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "subscribe"
+          },
+          {
+            "op": "dispatch",
+            "lane": "deferred"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "0"
+          },
+          {
+            "op": "write",
+            "value": "1"
+          },
+          {
+            "op": "write",
+            "value": "2"
+          },
+          {
+            "op": "sync",
+            "value": "2"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "2",
+              "2"
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "start",
+            "lane": "deferred"
+          },
+          {
+            "op": "read",
+            "value": "2"
+          },
+          {
+            "op": "read",
+            "value": "2"
+          },
+          {
+            "op": "accept"
+          },
+          {
+            "op": "publish",
+            "values": [
+              "2",
+              "2"
+            ]
+          },
+          {
+            "op": "layout"
+          }
+        ],
+        "internal": {
+          "work": [
+            {
+              "lanes": 32,
+              "pending": 0,
+              "forceSync": false
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "forceSync": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "forceSync": false
+            }
+          ],
+          "syncRequests": 4,
+          "reviews": 1,
+          "samples": []
         }
       }
     },

@@ -1,3 +1,5 @@
+import { gradeStoreWork } from '../tree/l1/external-stores/conformance.mjs';
+
 import { gradeEffectsRefs } from '../tree/l1/effects-refs/conformance.mjs';
 import { gradeStrictModeFixtures } from '../tree/l0/strict-mode/conformance.mjs';
 import { gradeErrorBoundariesFixtures } from '../tree/l0/error-boundaries/conformance.mjs';
@@ -123,6 +125,8 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));
+  if (want('external-stores')) checks.push(...await gradeStoreWork(variant));
+
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));
     checks.push(await gradeRefGenerator(variant));
