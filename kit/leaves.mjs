@@ -1,3 +1,4 @@
+import { gradeEffectsRefs } from '../tree/l1/effects-refs/conformance.mjs';
 import { gradeStrictModeFixtures } from '../tree/l0/strict-mode/conformance.mjs';
 import { gradeErrorBoundariesFixtures } from '../tree/l0/error-boundaries/conformance.mjs';
 import { gradeActivityFixtures } from '../tree/l0/activity/conformance.mjs';
@@ -114,6 +115,7 @@ export async function gradeLeaves(variant, leaves = null) {
     checks.push(await gradeEffectGenerator(variant));
   }
   if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant));
+  if (want('effects-refs')) checks.push(...await gradeEffectsRefs(variant));
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
   if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));

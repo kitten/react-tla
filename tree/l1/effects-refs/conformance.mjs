@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { check } from 'tla-ts';
+import { release } from '../../../harness/load-react.mjs';
+import { run } from '../../../kit/run.mjs';
+import { fixtures } from './drive.mjs';
+
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+const dependencies = Object.fromEntries([
+  'EffectsRefs', 'EffectsRefsContract', 'RefAttachmentBoundary',
+  'EffectsContract', 'RefsContract', 'CommitPhaseContract',
+].map(name => [name, read(name + '.tla')]));
+const model = read('TraceEffectsRefs.tla');
+const config = read('TraceEffectsRefs.trace.cfg');
+const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
+  : typeof value === 'object' ? '[' + Object.entries(value).map(([k, v]) => k + ' |-> ' + tla(v)).join(', ') + ']'
+    : JSON.stringify(value);
+
+const codes = { 'layout-clean': 1, 'layout-setup': 3, 'passive-clean': 2, 'passive-setup': 4 };
+function project(input, log) {
+  const begin = log[0];
+  const end = log.at(-1);
+  if (log.length === 1) {
+    assert.equal(end.op, 'end');
+    assert.equal(end.live, input.id);
+    return [{ op: 'observe', ...input, live: end.live, held: end.held, codes: [], values: [], callback: [] }];
+  }
+  const publish = log.find(e => e.op === 'publish');
+  assert.equal(begin.op, 'begin');
+  assert.equal(end.op, 'end');
+  assert.ok(publish);
+  const mutation = log.slice(1, log.indexOf(publish));
+  const afterPublish = log.slice(log.indexOf(publish) + 1, -1);
+  const passive = afterPublish.filter(e => e.op.startsWith('passive-'));
+  const layout = afterPublish.slice(0, afterPublish.length - passive.length);
+  assert.deepEqual(afterPublish, [...layout, ...passive]);
+  assert.ok(mutation.every(e => ['layout-clean', 'detach'].includes(e.op)));
+  assert.ok(layout.every(e => ['attach', 'layout-setup'].includes(e.op)));
+  assert.ok(passive.every(e => ['passive-clean', 'passive-setup'].includes(e.op)));
+  const setup = layout.find(e => e.op === 'layout-setup');
+  if (setup) assert.equal(layout.at(-1), setup, 'parent layout setup preceded child attach');
+  for (const e of [...layout, ...passive]) {
+    assert.deepEqual([e.live, e.held], [end.live, end.held]);
+  }
+  const { id, kind, dep } = input;
+  assert.equal(publish.live, id);
+  const fields = (op, { live, held }, effects = [], refs = []) => ({
+    op, id, kind, dep, live, held, codes: effects.map(e => codes[e.op]),
+    values: effects.map(e => e.value), callback: refs.map(e => e.value),
+  });
+  return [
+    fields('begin', begin),
+    fields('publish', publish, mutation.filter(e => e.op === 'layout-clean'), mutation.filter(e => e.op === 'detach')),
+    fields('layout', setup ?? end, layout.filter(e => e.op === 'layout-setup'), layout.filter(e => e.op === 'attach')),
+    fields('flush', end, passive),
+  ];
+}
+
+function internalEvidence(trace, marker, prior) {
+  const events = trace.filter(e => prior < e.seq && e.seq < marker.seq);
+  const render = events.filter(e => e.event === 'react:render-start');
+  const commit = events.filter(e => e.event === 'react:commit');
+  const root = events.filter(e => e.event === 'react:root');
+  const start = events.find(e => e.event === 'host:commit-start');
+  const end = events.find(e => e.event === 'host:commit-end');
+  assert.equal(render.length, 1);
+  assert.equal(commit.length, 1);
+  assert.equal(root.length, 1);
+  assert.ok(render[0].seq < commit[0].seq && commit[0].seq < root[0].seq);
+  if (JSON.parse(marker.payload).length > 1) {
+    assert.ok(commit[0].seq < start?.seq && start.seq < end?.seq && end.seq < root[0].seq);
+  } else assert.ok(!start && !end);
+  assert.equal(root[0].pendingLanes, 0);
+  return { renderLanes: render[0].lanes, commitLanes: commit[0].lanes, pending: root[0].pendingLanes };
+}
+
+export async function gradeEffectsRefs(variant) {
+  const rows = [];
+  for (const fixture of fixtures) {
+    const { source, mode, hostMode } = variant;
+    const row = { id: ['effects-refs', fixture.id, source, mode, hostMode].join('/'),
+      sourceTag: 'DERIVED', level: 'MUST', ...variant };
+    let observed;
+    try {
+      const { trace, version } = await run({ ...variant, leaf: 'effects-refs', fixture });
+      if (source === 'release') {
+        assert.equal(version, release.react);
+        assert.ok(!trace.some(e => e.event.startsWith('react:')));
+      }
+      const markers = trace.filter(e => e.event === 'host:effects-refs');
+      assert.equal(markers.length, fixture.steps.length);
+      observed = markers.map((marker, i) => ({
+        log: JSON.parse(marker.payload),
+        ...(source === 'main' ? { internal: internalEvidence(trace, marker, markers[i - 1]?.seq ?? -1) } : {}),
+      }));
+      for (const [i, { log }] of observed.entries()) {
+        if (log.length === 1) assert.deepEqual(fixture.steps[i], fixture.steps[i - 1],
+          'only an unchanged request may omit host publication');
+      }
+      const steps = observed.flatMap(({ log }, i) => project(fixture.steps[i], log));
+      const input = '---- MODULE RefObservation ----\nSteps == ' +
+        tla([{ ...steps[0], op: 'place' }, ...steps]) + '\n====\n';
+      const result = await check({
+        source: model, config, workers: 1,
+        loadModule: name => name === 'RefObservation' ? input : dependencies[name],
+      });
+      assert.ok(result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted',
+        'effects+refs trace did not reach its endpoint: ' + (result.failure?.message ?? result.status));
+      rows.push({ ...row, status: 'PASS', observed });
+    } catch (error) {
+      rows.push({ ...row, status: 'FAIL', finding: error.message, observed });
+    }
+  }
+  return rows;
+}

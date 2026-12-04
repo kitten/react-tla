@@ -80375,6 +80375,596 @@
       ]
     },
     {
+      "id": "effects-refs/object-lifetime/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/callback-lifetime/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "a",
+              "held": "a",
+              "value": "a"
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "detach",
+              "live": "a",
+              "held": "clear",
+              "value": "a"
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/replace-callback/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "a",
+              "held": "a",
+              "value": "a"
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "detach",
+              "live": "a",
+              "held": "clear",
+              "value": "a"
+            },
+            {
+              "op": "layout-clean",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "b",
+              "held": "b",
+              "value": "b"
+            },
+            {
+              "op": "layout-setup",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "detach",
+              "live": "b",
+              "held": "clear",
+              "value": "b"
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/replace-object/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "b",
+              "held": "b",
+              "value": "b"
+            },
+            {
+              "op": "end",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "detach",
+              "live": "b",
+              "held": "clear",
+              "value": "b"
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "render-commit/live-update/release/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -164985,6 +165575,596 @@
             ]
           ],
           "more": false
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/object-lifetime/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/callback-lifetime/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "a",
+              "held": "a",
+              "value": "a"
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "detach",
+              "live": "a",
+              "held": "clear",
+              "value": "a"
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/replace-callback/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "a",
+              "held": "a",
+              "value": "a"
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "detach",
+              "live": "a",
+              "held": "clear",
+              "value": "a"
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "b",
+              "held": "b",
+              "value": "b"
+            },
+            {
+              "op": "layout-setup",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "b",
+              "held": "b",
+              "value": 1
+            },
+            {
+              "op": "detach",
+              "live": "b",
+              "held": "clear",
+              "value": "b"
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "effects-refs/replace-object/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "attach",
+              "live": "b",
+              "held": "b",
+              "value": "b"
+            },
+            {
+              "op": "end",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "b",
+              "held": "b",
+              "value": 0
+            },
+            {
+              "op": "detach",
+              "live": "b",
+              "held": "clear",
+              "value": "b"
+            },
+            {
+              "op": "layout-clean",
+              "live": "b",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "publish",
+              "live": "a",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "layout-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "passive-clean",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "passive-setup",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "log": [
+            {
+              "op": "begin",
+              "live": "a",
+              "held": "a",
+              "value": 0
+            },
+            {
+              "op": "layout-clean",
+              "live": "a",
+              "held": "a",
+              "value": 1
+            },
+            {
+              "op": "publish",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            },
+            {
+              "op": "passive-clean",
+              "live": "clear",
+              "held": "clear",
+              "value": 1
+            },
+            {
+              "op": "end",
+              "live": "clear",
+              "held": "clear",
+              "value": 0
+            }
+          ]
         }
       ]
     },

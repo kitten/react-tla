@@ -1,3 +1,4 @@
+import { makeEffectsRefsFixture } from '../tree/l1/effects-refs/drive.mjs';
 import { createInterface } from 'node:readline';
 import { flushEventLogger } from '2g';
 import { loadReact } from './load-react.mjs';
@@ -40,6 +41,7 @@ const leafMakers = {
   'concurrent-updates': (build, host, root, emit) => makeConcurrentFixture(build, host, root, emit, source === 'main'),
   'commit-phase': makeCommitFixture,
   effects: makeEffectsFixture,
+  'effects-refs': makeEffectsRefsFixture,
   refs: makeRefsFixture,
   'external-store': makeExternalStoreFixture,
   suspense: makeSuspenseFixture,
