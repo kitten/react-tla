@@ -178323,7 +178323,7 @@
           "create",
           "create",
           "set",
-          "clone",
+          "cloneHidden",
           "append",
           "append",
           "seal",
@@ -178408,6 +178408,86 @@
               1,
               1
             ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "noop/activity-hide-reveal/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "hostArtifact": "Pinned source. react-noop-renderer is private and has no published release artifact.",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "cloneHidden",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset"
+        ],
+        "timeline": [
+          "prepare",
+          "reset",
+          "prepare",
+          "reset",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ]
+        ],
+        "visibility": [
+          [
+            "o1",
+            false
+          ],
+          [
+            "o2",
+            true
+          ],
+          [
+            "o1",
+            false
           ]
         ]
       }

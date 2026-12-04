@@ -37,7 +37,7 @@ export async function replay(hostMode, steps) {
 export async function gradeNoop(variant, mutatedBundle = '') {
   const { source, mode, hostMode } = variant;
   const rows = [];
-  for (const fixture of fixtures) {
+  for (const fixture of hostMode === 'persistence' ? [...fixtures, 'activity-hide-reveal'] : fixtures) {
     const row = { id: ['noop', fixture, source, mode, hostMode].join('/'),
       sourceTag: 'OBSERVED', level: 'MUST', ...variant, noopSource: pin,
       ...(source === 'release' ? { hostArtifact: 'Pinned source. react-noop-renderer is private and has no published release artifact.' } : {}) };
@@ -46,7 +46,7 @@ export async function gradeNoop(variant, mutatedBundle = '') {
         env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle },
         timeout: 15000,
       });
-      const { steps, timeline, endpoints, reads, version } = JSON.parse(stdout);
+      const { steps, timeline, endpoints, reads, visibility, version } = JSON.parse(stdout);
       const windows = timeline.filter(name => ['commit', 'prepare', 'reset'].includes(name));
       const expected = source === 'main' ? ['commit', 'prepare', 'reset'] : ['prepare', 'reset'];
       assert.deepEqual(windows, endpoints.flatMap(() => expected));
@@ -58,6 +58,7 @@ export async function gradeNoop(variant, mutatedBundle = '') {
       await replay(hostMode, steps);
       rows.push({ ...row, status: 'PASS', observed: {
         calls: steps.map(({ call }) => call.op), timeline, endpoints, ...(reads.length ? { reads } : {}),
+        ...(visibility.length ? { visibility } : {}),
       } });
     } catch (error) {
       rows.push({ ...row, status: 'FAIL', finding: error.stderr?.trim() || error.message });

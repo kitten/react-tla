@@ -32,12 +32,21 @@ TLA tree/l3/noop/NoopContract.tla#WellFormed
 Allocate a fresh object identity; text and instance allocation use the
 same rule. In persistence, allocating a clone gives a different object
 identity even when the renderer's logical ID is unchanged. A clone may
-reuse existing children without modifying the old tree; live values and
-edges never change in a persistence object. In mutation, value, text and
-visibility writes require a live target. Removing an edge retires every
-object that leaves the live tree. Those identities cannot be recreated,
-removed again, inserted, or used for writes. A no-op deletion
-notification is not a write to, or a reuse of, the object.
+reuse existing children without modifying the old tree; published values and
+edges never change in a persistence object. A hidden clone has its own
+identity and keeps its source and that source's subtree available without
+publishing the source. React appends the hidden copy without replacing
+the Fiber's stored object, so reveal can publish the original without
+allocating again. Only hidden clones retain their source. Replacement
+retires identities no longer reachable from the new roots through either
+child edges or hidden-source links. Discarding a candidate does not retire
+a published object or its retained source.
+
+In mutation, value, text and visibility writes require a live target.
+Removing an edge retires every object that leaves the live tree. Retired
+identities cannot be recreated, removed again, inserted, or used for
+writes. A no-op deletion notification is not a write to, or a reuse of,
+the object.
 
 TLA tree/l3/noop/NoopContract.tla#Lifetime
 TLA tree/l3/noop/NoopCaller.tla#RejectInvalid
@@ -61,8 +70,8 @@ caller-supplied set of fresh object identities and values. Reserve the
 empty string as the container identity and absent anchor. The stable
 view is `published` in the state returned by a call. `Modes`,
 `Objects`, `Values` and `MaxCalls` limit only the checked explorer.
-The direct caller exercises three objects, several commits and a
-removal even with all explorer alphabets empty and `MaxCalls = 0`.
+The direct caller exercises three objects, commits, removal,
+and hide, reveal and unmount even with all explorer alphabets empty and `MaxCalls = 0`.
 
 TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
 
@@ -87,6 +96,7 @@ TLA tree/l3/noop/TraceNoop.tla#NeverAccepted
 - `Source packages/react-noop-renderer/src/createReactNoop.js:610@f732f2ad70f3`
 - `Source packages/react-noop-renderer/src/createReactNoop.js:715@f732f2ad70f3`
 - `Source packages/react-noop-renderer/src/createReactNoop.js:912@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:358@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:423@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:619@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1317@f732f2ad70f3`
@@ -109,7 +119,7 @@ not tree edits. The real noop initial-finalization callback returns
 false, so there is no commit-time mount effect to model.
 
 The projection maps initial append, normal insertion, removal, clear,
-writes, clone, prepare/reset and the persistence set operations to
+writes, ordinary and hidden clone, prepare/reset and the persistence set operations to
 their matching actions. Discard is a projected cancellation, not a host
 callback. Fresh object identity is observed independently of the
 logical ID. Persistence replacement additionally checks that the
@@ -125,7 +135,9 @@ R-072 applies to cleanup reads. No new ruling or upstream filing.
 The primary explorer checks both modes. The alternate uses three objects
 instead of two and checks a different value alphabet and call budget in
 persistence mode. The direct caller tests disabling duplicate allocation,
-use before insertion, repeated removal and use after retirement.
+use before insertion, repeated removal and use after retirement. The
+persistence caller republishes the original after hiding, then unmounts
+while hidden and rejects reuse of the source and both hidden copies.
 
 Run `pnpm check` for the explorers, direct caller and the named model
 mutants in `noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
@@ -134,12 +146,15 @@ The replay self-test rejects corrupted frames and truncated, extended and
 empty words. A planted pinned reconciler passes a partial instead of a whole
 child set in both builds and is rejected by the real-host observation.
 
-The committed reports cover 24 rows over three fixtures, two builds and
-two modes for both the pin and the release stack. The pin
+The committed reports cover 28 rows. Three fixtures cover both modes,
+with an additional persistence fixture for Activity hide and reveal.
+Each runs in both builds at the pin and on the release stack. The pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` is grey-box with render/commit
 probes. The black-box rows use the uninstrumented published React 19.3.1,
 reconciler 0.34.0 and scheduler 0.28.0 with the private noop factory built
 from pinned source. There is no published noop release artifact. The
 observations check keyed moves, replacement, subtree retirement, text
 and remounting, a discarded render with allocation, and the R-072
-mutation versus persistence cleanup views.
+mutation versus persistence cleanup views. The Activity fixture checks
+that the host publishes the visible original, a distinct hidden clone,
+and the same visible original again without allocating on reveal.

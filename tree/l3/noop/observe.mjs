@@ -98,7 +98,7 @@ function wrap(config) {
     }
   } else {
     for (const name of ['cloneInstance', 'cloneHiddenInstance', 'cloneHiddenTextInstance']) {
-      observe(name, (x, old) => note('clone', fresh(x), id(old), '', payload(x), (x.children ?? []).map(id)));
+      observe(name, (x, old) => note(name === 'cloneInstance' ? 'clone' : 'cloneHidden', fresh(x), id(old), '', payload(x), (x.children ?? []).map(id)));
     }
     observe('createContainerChildSet', set => {
       if (pending) note('discard');
@@ -133,7 +133,7 @@ container = renderer.getOrCreateRootContainer(undefined, constants.ConcurrentRoo
 const h = React.createElement;
 const item = (key, prop, type = 'item') => h(type, { key, prop });
 const box = children => h('box', null, children);
-const endpoints = [], reads = [];
+const endpoints = [], reads = [], visibility = [];
 function render(element, expected) {
   renderer.flushSync(() => renderer.render(element));
   scheduler.unstable_flushAllWithoutAsserting();
@@ -186,7 +186,25 @@ if (fixture === 'mount-move-replace-remove') {
   render(tree(1), [['parent',1,[leaf(1,'child')]]]);
   assert.deepEqual(reads, [['setup',[0,0]], ['cleanup',mutation ? [0,1] : [0,0]], ['setup',[1,1]]]);
   render(null, []);
+} else if (fixture === 'activity-hide-reveal') {
+  const child = item('a', 'A');
+  let original;
+  for (const mode of ['visible', 'hidden', 'visible']) {
+    const start = steps.length;
+    render(h(React.Activity, {mode}, child), [leaf('A')]);
+    const [instance] = container.children;
+    assert.equal(instance.hidden, mode === 'hidden');
+    if (!original) original = instance;
+    else if (mode === 'hidden') assert.notEqual(instance, original);
+    else {
+      assert.equal(instance, original);
+      assert.ok(!steps.slice(start).some(({call}) => ['create', 'clone', 'cloneHidden'].includes(call.op)));
+    }
+    visibility.push([id(instance), instance.hidden]);
+  }
 } else throw new Error('Unknown fixture ' + fixture);
 assert.ok(steps.some(e => e.call.op === (mutation ? 'insert' : 'replace')));
-assert.ok(steps.some(e => e.call.op === 'remove' || e.call.op === 'replace' && !e.frame.length));
-console.log(JSON.stringify({ steps, timeline, endpoints, reads, version: React.version }));
+if (fixture !== 'activity-hide-reveal') {
+  assert.ok(steps.some(e => e.call.op === 'remove' || e.call.op === 'replace' && !e.frame.length));
+}
+console.log(JSON.stringify({ steps, timeline, endpoints, reads, visibility, version: React.version }));

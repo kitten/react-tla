@@ -301592,7 +301592,7 @@
           "create",
           "create",
           "set",
-          "clone",
+          "cloneHidden",
           "append",
           "append",
           "seal",
@@ -301684,6 +301684,91 @@
               1,
               1
             ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "noop/activity-hide-reveal/main/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "noopSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "calls": [
+          "create",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "cloneHidden",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset",
+          "set",
+          "append",
+          "seal",
+          "prepare",
+          "replace",
+          "reset"
+        ],
+        "timeline": [
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset",
+          "render-start",
+          "commit",
+          "prepare",
+          "reset"
+        ],
+        "endpoints": [
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ],
+          [
+            [
+              "item",
+              "A",
+              []
+            ]
+          ]
+        ],
+        "visibility": [
+          [
+            "o1",
+            false
+          ],
+          [
+            "o2",
+            true
+          ],
+          [
+            "o1",
+            false
           ]
         ]
       }

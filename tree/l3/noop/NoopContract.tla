@@ -21,8 +21,22 @@ Walk(nodes, xs, seen) ==
     <<x>> \o (IF x \in seen THEN <<>> ELSE Walk(nodes, nodes[x].children, seen \cup {x}))
           \o Walk(nodes, Tail(xs), seen)
 
-DomainMap(f, ids) == [x \in ids |-> f[x]]
-Image(nodes, roots) == [roots |-> roots, nodes |-> DomainMap(nodes, Items(Walk(nodes, roots, {})))]
+\* Hidden copies are published objects, but their sources remain available to reveal.
+RECURSIVE Reach(_, _, _)
+Reach(s, xs, seen) ==
+  IF xs = <<>> THEN seen
+  ELSE LET x == Head(xs) IN
+    IF x \in seen THEN Reach(s, Tail(xs), seen)
+    ELSE LET source == s.nodes[x].hiddenSource IN
+         Reach(s, s.nodes[x].children \o (IF source = "" THEN <<>> ELSE <<source>>)
+                  \o Tail(xs), seen \cup {x})
+
+Protected(s) == Reach(s, s.roots, {})
+
+Image(nodes, roots) ==
+  [roots |-> roots,
+   nodes |-> [x \in Items(Walk(nodes, roots, {})) |->
+               [value |-> nodes[x].value, children |-> nodes[x].children]]]
 Empty == [x \in {} |-> x]
 Start == [nodes |-> Empty, roots |-> <<>>, retired |-> {}, open |-> FALSE,
           pending |-> <<>>, stage |-> "none", published |-> Image(Empty, <<>>)]
@@ -35,14 +49,14 @@ Change(s, p, xs) == IF p = "" THEN [s EXCEPT !.roots = xs]
 Retire(s, ids) == [s EXCEPT !.retired = @ \cup ids]
 Owner(s, x) == {p \in Available(s) \cup {""}: x \in Items(Children(s, p))}
 
-New(s, x, v, xs) ==
+New(s, x, v, xs, source) ==
   [s EXCEPT !.nodes = [y \in DOMAIN @ \cup {x} |->
-                       IF y = x THEN [value |-> v, children |-> xs] ELSE s.nodes[y]]]
+                       IF y = x THEN [value |-> v, children |-> xs, hiddenSource |-> source] ELSE s.nodes[y]]]
 
 Reset(s) == [s EXCEPT !.open = FALSE, !.published = Image(s.nodes, s.roots)]
 Replace(s) ==
   LET next == [s EXCEPT !.roots = s.pending, !.pending = <<>>, !.stage = "none"]
-  IN Retire(next, Live(s) \ Live(next))
+  IN Retire(next, Protected(s) \ Protected(next))
 
 Call(op, x, p, b, v, xs) == [op |-> op, x |-> x, p |-> p, before |-> b, value |-> v, children |-> xs]
 C(op) == Call(op, "", "", "", "", <<>>)
@@ -52,13 +66,16 @@ C(op) == Call(op, "", "", "", "", <<>>)
 Allows(m, s, a) ==
   LET x == a.x p == a.p b == a.before xs == a.children
   IN CASE a.op = "create" -> ~s.open /\ x /= "" /\ x \notin Known(s)
-    [] a.op = "clone" -> m = "persistence" /\ ~s.open /\ p \in Live(s)
+    [] a.op \in {"clone","cloneHidden"} -> m = "persistence" /\ ~s.open
+                          /\ (IF a.op = "clone" THEN p \in Protected(s) ELSE p \in Available(s))
                           /\ x /= "" /\ x \notin Known(s)
                           /\ Items(xs) \subseteq Available(s)
                           /\ Unique(Walk(s.nodes, xs, {}))
-                          /\ Items(Walk(s.nodes, xs, {})) \subseteq Available(s)
+                          /\ Reach(s, xs, {}) \subseteq Available(s)
+                          /\ (a.op = "cloneHidden" =>
+                                xs = Children(s,p) /\ Reach(s, <<p>>, {}) \subseteq Available(s))
     [] a.op = "initial" ->
-         /\ ~s.open /\ p \in Available(s) \ (Live(s) \cup Items(Walk(s.nodes,s.pending,{})))
+         /\ ~s.open /\ p \in Available(s) \ (Protected(s) \cup Reach(s,s.pending,{}))
          /\ x \in Available(s)
          /\ x \notin Items(Children(s,p))
          /\ p \notin Items(Walk(s.nodes, <<x>>, {}))
@@ -80,7 +97,7 @@ Allows(m, s, a) ==
          /\ m = "persistence" /\ ~s.open /\ s.stage = "building"
          /\ x \in Available(s)
          /\ Unique(Walk(s.nodes, Append(s.pending,x), {}))
-         /\ Items(Walk(s.nodes, Append(s.pending,x), {})) \subseteq Available(s)
+         /\ Reach(s, Append(s.pending,x), {}) \subseteq Available(s)
     [] a.op = "seal" -> m = "persistence" /\ ~s.open /\ s.stage = "building"
     [] a.op = "discard" -> ~s.open
     [] a.op = "replace" -> m = "persistence" /\ s.open /\ s.stage = "sealed"
@@ -88,8 +105,9 @@ Allows(m, s, a) ==
 
 Result(s, a) ==
   LET x == a.x p == a.p IN
-  CASE a.op = "create" -> New(s,x,a.value,<<>>)
-    [] a.op = "clone" -> New(s,x,a.value,a.children)
+  CASE a.op = "create" -> New(s,x,a.value,<<>>,"")
+    [] a.op = "clone" -> New(s,x,a.value,a.children,"")
+    [] a.op = "cloneHidden" -> New(s,x,a.value,a.children,p)
     [] a.op = "initial" -> Change(s,p,Append(Children(s,p),x))
     [] a.op = "prepare" -> [s EXCEPT !.open = TRUE]
     [] a.op = "reset" -> Reset(s)
@@ -114,8 +132,8 @@ Actions ==
   \cup {Call(op,x,p,"","",<<>>): x \in Objects, p \in Objects \cup {""},
                                    op \in {"initial","remove"}}
   \cup {Call("insert",x,p,b,"",<<>>): x \in Objects, p,b \in Objects \cup {""}}
-  \cup {Call("clone",x,p,"",v,Children(host,p)):
-           x \in Objects, p \in Live(host), v \in Values}
+  \cup {Call(op,x,p,"",v,Children(host,p)): op \in {"clone","cloneHidden"},
+           x \in Objects, p \in Available(host), v \in Values}
 Next == calls < MaxCalls /\ \E a \in Actions:
   /\ Offer(mode,host,a,host') /\ UNCHANGED mode /\ calls' = calls+1
 Spec == Init /\ [][Next]_vars
@@ -123,19 +141,19 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0071#b1 @invariant INV-HOST
 WellFormed ==
   /\ Unique(Walk(host.nodes,host.roots,{}))
-  /\ Live(host) \cap host.retired = {}
+  /\ Protected(host) \cap host.retired = {}
   /\ (mode = "mutation" => \A x \in Available(host): Cardinality(Owner(host,x)) <= 1)
 
 \* @ref LLP 0071#b2 @invariant INV-HOST
 Lifetime == [] [ /\ Known(host) \subseteq Known(host')
                  /\ host.retired \subseteq host'.retired
-                 /\ host'.retired \ host.retired = Live(host) \ Live(host')
+                 /\ host'.retired \ host.retired = Protected(host) \ Protected(host')
                  /\ \A x \in Available(host) \ Live(host):
                       x \in Available(host') => host.nodes[x].value = host'.nodes[x].value
                  /\ \A x \in Available(host) \cap Available(host'):
                       mode = "persistence" =>
                         /\ host.nodes[x].value = host'.nodes[x].value
-                        /\ (x \in Live(host) => host.nodes[x] = host'.nodes[x])
+                        /\ (x \in Protected(host) => host.nodes[x] = host'.nodes[x])
               ]_vars
 
 \* @ref LLP 0070#b1 @invariant INV-ATOMIC

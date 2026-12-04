@@ -46,8 +46,9 @@ Unsupported mutation or persistence calls are not a fallback. For
 INV-HOST, a new object receives a fresh identity. Detached construction
 may assemble children before their subtree first becomes live. Live
 operations require an insertion into that tree. Same-parent moves do not
-detach a subtree. Removal retires the departing identities, and subsequent
-live operations cannot use them. A persistence child set is a tree
+detach a subtree. Removal that ends an object lifetime retires the
+identity, and subsequent live operations cannot use it. Absence from a
+published persistence tree need not end a lifetime. A persistence child set is a tree
 candidate, not a list of incremental splice instructions. Concrete
 lifetimes and grammar are checked in LLP 0071.
 

@@ -1,5 +1,17 @@
 export default [
   {
+    name: 'retire-original-when-hidden-clone-is-published',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: 'Retire(next, Protected(s) \\ Protected(next))',
+    replace: 'Retire(next, Live(s) \\ Live(next))',
+  },
+  {
+    name: 'keep-hidden-source-after-unmount',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'Retire(next, Protected(s) \\ Protected(next))',
+    replace: 'Retire(next, Live(s) \\ Protected(next))',
+  },
+  {
     name: 'duplicate-child-instead-of-moving-it',
     file: 'NoopContract.tla', property: 'WellFormed',
     find: 'LET ys == Without(xs, x)',
