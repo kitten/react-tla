@@ -11,6 +11,7 @@ import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
 import { makeSuspenseFixture } from '../tree/l0/suspense/drive.mjs';
 import { makeTransitionsFixture } from '../tree/l0/transitions/drive.mjs';
+import { makeErrorBoundariesFixture } from '../tree/l0/error-boundaries/drive.mjs';
 import { makeActivityFixture } from '../tree/l0/activity/drive.mjs';
 import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
@@ -43,6 +44,7 @@ const leafMakers = {
   suspense: makeSuspenseFixture,
   transitions: makeTransitionsFixture,
   activity: makeActivityFixture,
+  'error-boundaries': makeErrorBoundariesFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);
 
@@ -99,8 +101,11 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     case 'leaf-mount': {
       const maker = leafMakers[request.leaf];
       if (!build || mounted || !maker) throw new Error('Invalid leaf mount');
-      leafFixture = maker(build, host, createRoot(host.container,
-        request.leaf === 'transitions' ? () => {} : raise), emit);
+      const error = channel => (value, info) => leafFixture.error(channel, value, info);
+      const root = request.leaf === 'error-boundaries'
+        ? createRoot(host.container, error('caught'), error('uncaught'), error('recoverable'))
+        : createRoot(host.container, request.leaf === 'transitions' ? () => {} : raise);
+      leafFixture = maker(build, host, root, emit);
       mounted = true;
       reply({ op: 'mounted' });
       break;
@@ -159,9 +164,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 }
 
 
-function createRoot(container = host.container, onCaughtError = raise) {
+function createRoot(container = host.container, onCaughtError = raise, onUncaughtError = raise, onRecoverableError = raise) {
   const { reconciler, constants } = build;
   return reconciler.createContainer(
-    container, constants.ConcurrentRoot, null, false, null, '', raise, onCaughtError, raise, () => {}, null,
+    container, constants.ConcurrentRoot, null, false, null, '', onUncaughtError, onCaughtError, onRecoverableError, () => {}, null,
   );
 }

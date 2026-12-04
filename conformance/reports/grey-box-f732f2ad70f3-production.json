@@ -143636,6 +143636,345 @@
       ]
     },
     {
+      "id": "error-boundaries/nearest-and-reset/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "increment",
+          "view": [
+            "child",
+            9
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "fallback",
+            2
+          ],
+          "notification": [
+            "caught",
+            2
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                9
+              ],
+              [
+                32,
+                9
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "repair-input",
+          "view": [
+            "fallback",
+            2
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "replace-key",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/fallback-throws/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "fallback",
+            3
+          ],
+          "notification": [
+            "caught",
+            3
+          ],
+          "error": "fallback",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/uncaught-and-remount/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "empty",
+            0
+          ],
+          "notification": [
+            "uncaught",
+            0
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "replace-key",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/retry-recovers/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "transient",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [
+            "recoverable",
+            0
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "external-store/subscription-lifecycle/main/production/mutation",
       "source": "main",
       "mode": "production",
@@ -287925,6 +288264,345 @@
           "pending": [
             0
           ]
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/nearest-and-reset/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "increment",
+          "view": [
+            "child",
+            9
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "fallback",
+            2
+          ],
+          "notification": [
+            "caught",
+            2
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                9
+              ],
+              [
+                32,
+                9
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "repair-input",
+          "view": [
+            "fallback",
+            2
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "replace-key",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/fallback-throws/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "fallback",
+            3
+          ],
+          "notification": [
+            "caught",
+            3
+          ],
+          "error": "fallback",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/uncaught-and-remount/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "fail",
+          "view": [
+            "empty",
+            0
+          ],
+          "notification": [
+            "uncaught",
+            0
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child",
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "replace-key",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-boundaries/retry-recovers/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [],
+          "internal": {
+            "lanes": 2,
+            "forceSync": true,
+            "throws": [],
+            "commits": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "transient",
+          "view": [
+            "child",
+            7
+          ],
+          "notification": [
+            "recoverable",
+            0
+          ],
+          "error": "child",
+          "internal": {
+            "lanes": 32,
+            "forceSync": false,
+            "retryReads": [
+              [
+                32,
+                7
+              ],
+              [
+                32,
+                7
+              ]
+            ],
+            "throws": [
+              "child"
+            ],
+            "commits": [
+              32
+            ],
+            "pending": [
+              0
+            ]
+          }
         }
       ]
     },

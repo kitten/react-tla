@@ -1,3 +1,5 @@
+import { gradeErrorBoundaries } from '../tree/l0/error-boundaries/conformance.mjs';
+import { fixtures as errorBoundaryFixtures } from '../tree/l0/error-boundaries/drive.mjs';
 import { gradeActivity } from '../tree/l0/activity/conformance.mjs';
 import { fixtures as activityFixtures } from '../tree/l0/activity/drive.mjs';
 import { gradeTransitions } from '../tree/l0/transitions/conformance.mjs';
@@ -422,5 +424,18 @@ for (const { mode, bundle } of planted['activity-render-hidden-in-foreground']) 
     assert.equal(broken.status, 'FAIL');
     assert.match(broken.finding, /^Hidden mount rendered in the foreground turn/);
     console.log(`PASS activity-render-hidden-in-foreground ${mode}/${hostMode}`);
+  }
+}
+
+for (const { mode, bundle } of planted['error-boundaries-skip-class-capture']) {
+  for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source: 'main', mode, hostMode };
+    const full = errorBoundaryFixtures.find(({ id }) => id === 'nearest-and-reset');
+    const fixture = { ...full, steps: full.steps.slice(0, 3) };
+    assert.equal((await gradeErrorBoundaries(variant, fixture)).status, 'PASS');
+    const broken = await gradeErrorBoundaries(variant, fixture, bundle);
+    assert.equal(broken.status, 'FAIL');
+    assert.match(broken.finding, /Error-boundaries contract replay failed:[\s\S]*(?:Invariant Agrees is violated|invariant of Agrees is equal to FALSE)/);
+    console.log('PASS error-boundaries-skip-class-capture ' + mode + '/' + hostMode);
   }
 }

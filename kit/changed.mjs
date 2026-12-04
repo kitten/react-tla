@@ -13,6 +13,7 @@ export const leafParents = {
   suspense: [],
   transitions: [],
   activity: [],
+  'error-boundaries': [],
   'update-queue': ['concurrent-updates'],
 };
 

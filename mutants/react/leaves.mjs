@@ -25,6 +25,12 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'error-boundaries-skip-class-capture': plant(
+      reconciler, 'react-reconciler',
+      /0 === \(sourceFiber\.flags & 128\) &&/g,
+      '-1 === (sourceFiber.flags & 128) &&',
+      '.react/mutants/error-boundaries-skip-class-capture/',
+    ),
     'activity-render-hidden-in-foreground': plant(
       reconciler, 'react-reconciler',
       /if \(0 !== \(renderLanes & 536870912\)\)/g,
