@@ -818,3 +818,20 @@ explicitly reattaches metadata in layout. LLP 0074 B3 checks the whole
 settled projection and does not treat raw head observations as publication.
 This does not change LLP 0073's ordinary mutation window or add a gate
 allowance. No upstream filing.
+
+## R-077
+
+Plan 7 DOM singletons (Q4). INTENDED. Singleton release ends the
+association, not the document node's lifetime. An Activity hide releases
+its singleton, a reveal reacquires it in layout, and deleting a hidden
+singleton may release it again. A reveal may also update the attributes
+in mutation before the association is restored. An earlier sibling
+layout effect can read the cleared attribute during an unchanged reveal.
+The later settled state has the restored attribute on the same node.
+The raw read is not atomic publication. The public read holds on the pin
+and react-dom 19.3.1 in development and production, and the pin's host
+calls agree with LLP 0075.
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:3044@f732f2ad70f3`
+and
+`Source packages/react-reconciler/src/ReactFiberCommitWork.js:3253@f732f2ad70f3`
+supply the hide and reveal paths. No gate allowance or upstream filing.

@@ -3,7 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [file, mutant] = process.argv.slice(2);
 let source = readFileSync(file, 'utf8');
-if (mutant === 'drop-resource-acquire-count') {
+if (mutant === 'keep-singleton-binding-on-release') {
+  const find = '  detachDeletedInstance(instance);\n}\n\nfunction clearSingletonPreambleContribution';
+  assert.equal(source.split(find).length, 2);
+  source = source.replace(find, find.replace('  detachDeletedInstance(instance);\n', ''));
+} else if (mutant === 'drop-resource-acquire-count') {
   const find = '  resource.count++;';
   assert.equal(source.split(find).length, 2);
   source = source.replace(find, '');
@@ -19,7 +23,11 @@ const resources = new Set([
   'isHostHoistableType', 'mayResourceSuspendCommit', 'preloadResource',
   'startSuspendingCommit', 'suspendResource', 'waitForCommitToBeReady',
 ]);
-for (const name of [...resources,
+const singletons = new Set([
+  'isHostSingletonType', 'isSingletonScope', 'resolveSingletonInstance',
+  'acquireSingletonInstance', 'releaseSingletonInstance',
+]);
+for (const name of [...resources, ...singletons,
   'createInstance', 'createTextInstance', 'appendInitialChild', 'finalizeInitialChildren',
   'prepareForCommit', 'resetAfterCommit', 'appendChild', 'appendChildToContainer',
   'insertBefore', 'insertInContainerBefore', 'removeChild', 'removeChildFromContainer',
@@ -39,12 +47,16 @@ for (const name of [...resources,
 export function ${name}(...args: Array<any>): any {
   const result = original_${name}(...args);
   const observer = globalThis.__rtlaObserveDOMHost;
-  if (observer != null && ${!resources.has(name)}) {
+  if (observer != null && ${!resources.has(name) && !singletons.has(name)}) {
     observer('${name}', args, result);
   }
   const resourceObserver = globalThis.__rtlaObserveDOMResources;
   if (resourceObserver != null) {
     resourceObserver('${name}', args, result);
+  }
+  const singletonObserver = globalThis.__rtlaObserveDOMSingletons;
+  if (singletonObserver != null && ${singletons.has(name) || ['prepareForCommit', 'resetAfterCommit', 'commitUpdate'].includes(name)}) {
+    singletonObserver('${name}', args, result);
   }
   ${name === 'waitForCommitToBeReady' ? `if (resourceObserver != null && result != null) {
     return (commit: () => void) => {

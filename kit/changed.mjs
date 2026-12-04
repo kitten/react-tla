@@ -2,6 +2,7 @@ export const leafParents = {
   noop: [],
   'dom-host': [],
   'dom-resources': [],
+  'dom-singletons': [],
   'test-renderer': [],
   reconciler: ['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores',
     'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop', 'child-reconcile'],
@@ -31,7 +32,7 @@ export const leafParents = {
   'update-queue': ['concurrent-updates'],
 };
 
-const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf => leaf !== 'dom-resources')
+const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf => !['dom-resources', 'dom-singletons'].includes(leaf))
   .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : ['noop', 'test-renderer', 'dom-host'].includes(leaf) ? 'l3' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf === 'test-renderer' ? 'test' : leaf === 'dom-host' ? 'dom' : leaf}/`, leaf]));
 export function selectLeaves(paths) {
   const found = new Set();
@@ -42,6 +43,7 @@ export function selectLeaves(paths) {
     if (path.startsWith('tree/l3/dom/') || path === 'scripts/build-dom.sh') {
       found.add('dom-host');
       found.add('dom-resources');
+      found.add('dom-singletons');
     }
     if (path === 'scripts/build-test-renderer.sh') found.add('test-renderer');
     if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {

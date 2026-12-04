@@ -1,0 +1,50 @@
+---- MODULE DOMSingletonsCaller ----
+EXTENDS DOMSingletonsContract, Sequences
+VARIABLE pos
+K == "body"
+E(op) == Edit(op,K)
+C(op) == Control(op)
+V(op,v) == Call(op,K,v)
+Word == <<
+  E("resolve"), C("prepare"), C("reset"), V("acquire","first"), C("settle"),
+  E("outside"),
+  C("prepare"), V("update","second"), E("release"), C("reset"), C("settle"),
+  C("prepare"), E("unchanged"), V("update","while disconnected"), C("reset"),
+  V("acquire","third"), C("settle"),
+  C("prepare"), E("release"), E("release"), C("reset"), C("settle")>>
+Begin == Init /\ pos = 0
+Advance == pos < Len(Word)
+           /\ Offer(host,Word[pos+1],host')
+           /\ pos' = pos+1 /\ UNCHANGED calls
+CallerSpec == Begin /\ [][Advance]_<<host,calls,pos>>
+
+\* @ref LLP 0075#b1 @invariant INV-HOST
+Classification ==
+  /\ IsSingleton("html") /\ IsSingleton("head") /\ IsSingleton("body")
+  /\ ~IsSingleton("div")
+  /\ IsScope("head") /\ ~IsScope("html") /\ ~IsScope("body")
+  /\ ~Allows(host,Edit("resolve","div"))
+  /\ (pos = 0 => host.resolved = {} /\ host.nodes = Start.nodes)
+
+\* @ref LLP 0075#b2 @invariant INV-HOST
+Use ==
+  /\ (pos = 0 => ~Allows(host,E("release")) /\ ~Allows(host,E("update")))
+  /\ (pos = 2 => ~Allows(host,E("acquire")) /\ ~Allows(host,Edit("release","head"))
+                 /\ ~Allows(host,Edit("update","head")))
+  /\ (pos = 4 => host.acquired = {K} /\ ~Allows(host,E("acquire")))
+  /\ (pos = 8 => host.nodes[K].value = "second" /\ host.nodes[K].outside)
+  /\ (pos \in {9,11,13,20,22} => host.acquired = {} /\ host.nodes[K].value = "")
+  /\ (pos = 9 => host.nodes[K].outside)
+  /\ (pos = 14 => host.acquired = {} /\ host.nodes[K].value = "while disconnected")
+  /\ (pos = 16 => host.acquired = {K} /\ host.nodes[K].value = "third" /\ ~host.nodes[K].outside)
+
+\* @ref LLP 0075#b3 @invariant INV-ATOMIC
+Window ==
+  /\ (pos = 4 => host.published = Start.published /\ ~Allows(host,E("release")))
+  /\ (pos = 5 => ~Allows(host,E("release")) /\ ~Allows(host,E("update")))
+  /\ (pos \in 7..10 => host.published.nodes[K].value = "first" /\ host.published.acquired = {K})
+  /\ (pos \in 12..16 => host.published.nodes[K].value = "" /\ host.published.acquired = {})
+
+\* @ref LLP 0075#b4
+CallerIndependent == pos < Len(Word) => ENABLED Advance
+====
