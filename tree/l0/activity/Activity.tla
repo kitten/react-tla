@@ -41,6 +41,11 @@ HiddenDeferral ==
     => state.spawned /\ ~state.used /\ state.selected \subseteq state.base
 
 \* @ref LLP 0022#b5
+CarryDeferredBase ==
+  [][(state'.last = "render" /\ state'.hidden /\ "offscreen" \notin state'.selected)
+    => state.base \subseteq state'.base]_state
+
+\* @ref LLP 0022#b5
 BackgroundResumes ==
   state.last = "render" /\ state.hidden /\ "offscreen" \in state.selected
     => ~state.spawned /\ state.base = {}

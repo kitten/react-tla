@@ -9,6 +9,8 @@ const publicRule = (name, property, kind, config) => ({
 
 export default [
   local('render-hidden-with-foreground', 'HiddenDeferral', 'hidden /\\ "offscreen" \\notin selected', 'FALSE'),
+  local('drop-previous-base-on-deferral', 'CarryDeferredBase',
+    '!.base = IF deferred THEN carry ELSE {}', '!.base = IF deferred THEN selected ELSE {}'),
   local('retain-base-after-background-pass', 'BackgroundResumes',
     '!.base = IF deferred THEN carry ELSE {}', '!.base = carry'),
   local('admit-tagged-with-carried-lanes', 'RootAdmission', 'IF state.tagged THEN selected ELSE carry', 'carry'),

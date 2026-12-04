@@ -61,10 +61,14 @@ TLA tree/l0/activity/ActivityContract.tla#PublicPair
 
 In this non-suspending case a hidden boundary encountered without
 OffscreenLane does not visit its children. It carries the skipped work
-and schedules another pass at OffscreenLane. The deferred pass may
-render and publish hidden host content without starting the effects.
+and schedules another pass at OffscreenLane. Each foreground deferral
+keeps the previously saved base lanes as well as the current selection.
+The deferred pass may render and publish hidden host content without
+starting the effects.
 
 TLA tree/l0/activity/Activity.tla#HiddenDeferral
+
+TLA tree/l0/activity/Activity.tla#CarryDeferredBase
 
 TLA tree/l0/activity/Activity.tla#BackgroundResumes
 
@@ -135,8 +139,9 @@ test's ordering. It does not reopen R-001.
 The model mutants cover exposing a descendant under a third hidden
 boundary, leaving effects attached, resetting a retained value,
 accepting a split visible pair, rendering hidden work in the foreground,
-retaining the saved lanes after an Offscreen pass, using carried lanes for a tagged update, forgetting carried work,
-and failing to clear the tag.
+dropping previously saved lanes on another foreground deferral,
+retaining the saved lanes after an Offscreen pass, using carried lanes
+for a tagged update, forgetting carried work, and failing to clear the tag.
 
 Four scenarios replay lifecycle, initial prerender, nested visibility,
 and coordinated reveal on the main pin and release, in both builds and
