@@ -151064,6 +151064,1300 @@
       }
     },
     {
+      "id": "dom-singletons/lifetime/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "mount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "update",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "second"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "replace",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "third"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "third"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "third"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "unmount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              }
+            },
+            "children": []
+          }
+        ],
+        "reads": [
+          [
+            "first",
+            "first"
+          ],
+          [
+            "second",
+            "second"
+          ],
+          [
+            "third",
+            "third"
+          ]
+        ],
+        "calls": [
+          [
+            "resolve",
+            "head",
+            ""
+          ],
+          [
+            "resolve",
+            "body",
+            ""
+          ],
+          [
+            "resolve",
+            "html",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "html",
+            "first"
+          ],
+          [
+            "acquire",
+            "head",
+            "first"
+          ],
+          [
+            "acquire",
+            "body",
+            "first"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "outside",
+            "body",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "head",
+            "second"
+          ],
+          [
+            "update",
+            "body",
+            "second"
+          ],
+          [
+            "update",
+            "html",
+            "second"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "resolve",
+            "head",
+            ""
+          ],
+          [
+            "resolve",
+            "body",
+            ""
+          ],
+          [
+            "resolve",
+            "html",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "release",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "html",
+            "third"
+          ],
+          [
+            "acquire",
+            "head",
+            "third"
+          ],
+          [
+            "acquire",
+            "body",
+            "third"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "release",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "isHostSingletonType",
+            "html",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "head",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "body",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "noscript",
+            false
+          ],
+          [
+            "isHostSingletonType",
+            "main",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isHostSingletonType",
+            "html",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "head",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "body",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "noscript",
+            false
+          ],
+          [
+            "isHostSingletonType",
+            "main",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-singletons/owner-document/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "mount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "update",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "second"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "unmount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": ""
+              }
+            },
+            "children": []
+          }
+        ],
+        "reads": [
+          [
+            "first",
+            "first"
+          ],
+          [
+            "second",
+            "second"
+          ]
+        ],
+        "calls": [
+          [
+            "resolve",
+            "head",
+            ""
+          ],
+          [
+            "resolve",
+            "body",
+            ""
+          ],
+          [
+            "resolve",
+            "html",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "html",
+            "first"
+          ],
+          [
+            "acquire",
+            "head",
+            "first"
+          ],
+          [
+            "acquire",
+            "body",
+            "first"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "outside",
+            "body",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "head",
+            "second"
+          ],
+          [
+            "update",
+            "body",
+            "second"
+          ],
+          [
+            "update",
+            "html",
+            "second"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "release",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "isHostSingletonType",
+            "html",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "head",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "body",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "noscript",
+            false
+          ],
+          [
+            "isHostSingletonType",
+            "main",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-singletons/activity/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "visible",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shown"
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "hidden",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                "none"
+              ]
+            ]
+          },
+          {
+            "label": "revealed-unchanged",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shown"
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "hidden-for-update",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                "none"
+              ]
+            ]
+          },
+          {
+            "label": "revealed",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "new"
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "hidden-again",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "shell"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              }
+            },
+            "children": [
+              [
+                "body",
+                "body-child",
+                "none"
+              ]
+            ]
+          },
+          {
+            "label": "delete-while-hidden",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              }
+            },
+            "children": []
+          }
+        ],
+        "reads": [
+          [
+            "visible",
+            null
+          ],
+          [
+            "visible",
+            null
+          ],
+          [
+            "visible",
+            "new"
+          ]
+        ],
+        "calls": [
+          [
+            "resolve",
+            "head",
+            ""
+          ],
+          [
+            "resolve",
+            "body",
+            ""
+          ],
+          [
+            "resolve",
+            "html",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "html",
+            "shell"
+          ],
+          [
+            "acquire",
+            "head",
+            "shell"
+          ],
+          [
+            "acquire",
+            "body",
+            "shown"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "unchanged",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "unchanged",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "unchanged",
+            "head",
+            ""
+          ],
+          [
+            "unchanged",
+            "body",
+            ""
+          ],
+          [
+            "unchanged",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "body",
+            "shown"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "unchanged",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "unchanged",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "unchanged",
+            "head",
+            ""
+          ],
+          [
+            "update",
+            "body",
+            "new"
+          ],
+          [
+            "unchanged",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "body",
+            "new"
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "unchanged",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "unchanged",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "release",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "isHostSingletonType",
+            "html",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "head",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "body",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "main",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ]
+        ]
+      }
+    },
+    {
       "id": "dom-resources/shared-lifetime/main/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
