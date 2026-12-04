@@ -1,3 +1,4 @@
+import { gradeStrictModeFixtures } from '../tree/l0/strict-mode/conformance.mjs';
 import { gradeErrorBoundariesFixtures } from '../tree/l0/error-boundaries/conformance.mjs';
 import { gradeActivityFixtures } from '../tree/l0/activity/conformance.mjs';
 import { gradeTransitionsFixtures } from '../tree/l0/transitions/conformance.mjs';
@@ -117,6 +118,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
   if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));
   if (want('activity')) checks.push(...await gradeActivityFixtures(variant));
+  if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));
   if (want('refs')) {

@@ -16,3 +16,5 @@
 
 - `Test ReactIncrementalErrorHandling-test.internal.js "retries one more time before handling error"` — [ReactIncrementalErrorHandling-test.internal.js:370](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactIncrementalErrorHandling-test.internal.js#L370)
 - `Test ErrorBoundaryReconciliation-test.internal.js "getDerivedStateFromError can recover by rendering an element of the same type"` — [ErrorBoundaryReconciliation-test.internal.js:79](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ErrorBoundaryReconciliation-test.internal.js#L79)
+
+- `Test ReactStrictMode-test.internal.js "should include legacy + strict effects mode"` — [Strict subtree render and callback order](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/__tests__/ReactStrictMode-test.internal.js#L81-L104)

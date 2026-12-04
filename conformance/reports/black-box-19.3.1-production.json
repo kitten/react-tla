@@ -83354,6 +83354,524 @@
       ]
     },
     {
+      "id": "strict-mode/strict-both/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-layout/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-passive/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/ordinary-both/release/production/mutation",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "error-boundaries/nearest-and-reset/release/production/mutation",
       "source": "release",
       "mode": "production",
@@ -167446,6 +167964,524 @@
           "passive": [],
           "rendered": [
             2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-both/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-layout/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-passive/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/ordinary-both/release/production/persistence",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
           ]
         }
       ]

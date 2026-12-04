@@ -1,3 +1,5 @@
+import { gradeStrictMode } from '../tree/l0/strict-mode/conformance.mjs';
+import { fixtures as strictModeFixtures } from '../tree/l0/strict-mode/drive.mjs';
 import { gradeErrorBoundaries } from '../tree/l0/error-boundaries/conformance.mjs';
 import { fixtures as errorBoundaryFixtures } from '../tree/l0/error-boundaries/drive.mjs';
 import { gradeActivity } from '../tree/l0/activity/conformance.mjs';
@@ -437,5 +439,19 @@ for (const { mode, bundle } of planted['error-boundaries-skip-class-capture']) {
     assert.equal(broken.status, 'FAIL');
     assert.match(broken.finding, /Error-boundaries contract replay failed:[\s\S]*(?:Invariant Agrees is violated|invariant of Agrees is equal to FALSE)/);
     console.log('PASS error-boundaries-skip-class-capture ' + mode + '/' + hostMode);
+  }
+}
+
+for (const name of ['strict-mode-skip-second-call', 'strict-mode-skip-passive-cleanup']) {
+  for (const { mode, bundle } of planted[name]) {
+    for (const hostMode of ['mutation', 'persistence']) {
+      const variant = { source: 'main', mode, hostMode };
+      const fixture = strictModeFixtures.find(({ id }) => id === 'strict-both');
+      assert.equal((await gradeStrictMode(variant, fixture)).status, 'PASS');
+      const broken = await gradeStrictMode(variant, fixture, bundle);
+      assert.equal(broken.status, 'FAIL');
+      assert.match(broken.finding, /Strict Mode contract replay failed:[\s\S]*(?:Invariant EachOffered is violated|invariant of EachOffered is equal to FALSE)/);
+      console.log('PASS ' + name + ' ' + mode + '/' + hostMode);
+    }
   }
 }

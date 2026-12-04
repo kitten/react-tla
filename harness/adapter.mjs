@@ -11,6 +11,7 @@ import { makeCommitFixture } from '../tree/l0/commit-phase/drive.mjs';
 import { makeEffectsFixture } from '../tree/l0/effects/drive.mjs';
 import { makeSuspenseFixture } from '../tree/l0/suspense/drive.mjs';
 import { makeTransitionsFixture } from '../tree/l0/transitions/drive.mjs';
+import { makeStrictModeFixture } from '../tree/l0/strict-mode/drive.mjs';
 import { makeErrorBoundariesFixture } from '../tree/l0/error-boundaries/drive.mjs';
 import { makeActivityFixture } from '../tree/l0/activity/drive.mjs';
 import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
@@ -44,6 +45,7 @@ const leafMakers = {
   suspense: makeSuspenseFixture,
   transitions: makeTransitionsFixture,
   activity: makeActivityFixture,
+  'strict-mode': makeStrictModeFixture,
   'error-boundaries': makeErrorBoundariesFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);

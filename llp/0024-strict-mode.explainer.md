@@ -1,0 +1,100 @@
+# Strict Mode
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React development Strict Mode, render phase, effects
+**Date:** 2026-12-04
+
+## Intent and status
+
+This leaf modifies one successful, visible function component operation.
+It assumes the ordinary render and effect contracts in LLP 0014 and 0016.
+It covers an ordinary mount, update (including equal dependencies), and
+removal, with a fresh mount after removal. It does not cover errors,
+suspension, render-phase updates, class lifecycle methods, individual hook
+calculator invocation counts, ref callbacks, or Activity visibility.
+Production and non-strict development are controls.
+
+## Behaviour
+
+### B1: Repeat the call, not the publication
+
+For a pure component whose render completes in a single ordinary call,
+development Strict Mode calls the body twice in the same render, using the
+same current state. There is one publication of the resulting view. Removing
+the component publishes the removal without calling its body. Production
+does not add a call merely because the component is wrapped in Strict Mode.
+
+TLA tree/l0/strict-mode/StrictModeContract.tla#PublicRender
+
+TLA tree/l0/strict-mode/StrictMode.tla#RenderRefines
+
+### B2: Check freshly installed effects
+
+After ordinary setup, a fresh Strict Mode mount in development cleans up
+layout then passive effects, then sets up layout then passive effects again.
+Within each group, callbacks retain their ordinary order and identity.
+The extra cycle is absent on a retained update, actual removal, outside
+Strict Mode, and in production. An absent callback group contributes no
+events. The ordinary update and removal callbacks still follow LLP 0016.
+
+TLA tree/l0/strict-mode/StrictModeContract.tla#PublicEffects
+
+TLA tree/l0/strict-mode/StrictMode.tla#EffectsRefine
+
+### B3: Keep the extra cycle separate from ordinary publication
+
+In these host observations, rendering precedes any ordinary layout cleanup,
+which precedes publication. Ordinary layout setup and passive work follow
+publication. The extra cycle follows all ordinary callbacks and introduces
+no additional render or publication. It repeats callback lifetimes without
+resetting component state.
+
+TLA tree/l0/strict-mode/StrictModeContract.tla#PublicOrder
+
+TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
+
+## Sources
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:565@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4192@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4738@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:5296@f732f2ad70f3`
+- `Test ReactStrictMode-test.internal.js "should include legacy + strict effects mode"`
+
+## Invariants
+
+The paired properties check the completed render and callback observations.
+There is no progress assumption and no L1 invariant in this leaf.
+
+## Model
+
+The state machine uses the public render actions to begin and complete one
+walk. The extra body call leaves that walk unchanged. It uses the public
+effects actions for ordinary installation, dependency changes and removal.
+The validation cycle augments the ordinary callback lists without changing
+the underlying effect state.
+
+A caller constructs an observation with `Event`, tests it with `Allows`,
+or records it with `Offer`. The caller supplies the ordinary layout and
+passive lists, with events tagged as setup or cleanup and opaque identities
+that can include the captured value. The caller also supplies the distinction
+between a fresh mount and a retained update. `MaxEffects` and `Values` bound
+only the standalone explorer. They do not bound observations or caller
+actions. Both explorer configurations and the zero-bound replay exercise
+the same relation.
+
+## Rulings
+
+No new ruling or gate allowance. Q15 limits Strict Mode validation to
+development. Q48 keeps explorer bounds out of the caller relation.
+
+## Verification and completion
+
+The host fixtures cover combined, layout-only, passive-only, and ordinary
+effects across mount, state change, equal dependencies, removal, and fresh
+mount. The pin additionally checks that component calls occur inside one
+synchronous render with one commit. The release uses host observations only.
+Named model mutants challenge render multiplicity, effect replay, and ordering.
+Separate pinned bundle mutants skip the second body call and drop passive
+cleanup from the validation cycle.

@@ -6,10 +6,10 @@ const reconciler = new URL('.react/source/build/node_modules/react-reconciler/cj
 const scheduler = new URL('.react/source/build/node_modules/scheduler/cjs/', root);
 const modes = ['development', 'production'];
 
-function plant(sourceDir, name, find, replace, directory, extension = 'js') {
+function plant(sourceDir, name, find, replace, directory, extension = 'js', buildModes = modes) {
   const output = new URL(directory, root);
   mkdirSync(output, { recursive: true });
-  return modes.map((mode) => {
+  return buildModes.map((mode) => {
     const file = `${name}.${mode}.${extension}`;
     const original = readFileSync(new URL(`${name}.${mode}.js`, sourceDir), 'utf8');
     const matches = find instanceof RegExp ? [...original.matchAll(find)].length :
@@ -25,6 +25,18 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js') {
 
 export function makeLeafMutants() {
   return {
+    'strict-mode-skip-second-call': plant(
+      reconciler, 'react-reconciler',
+      /if \(nextRenderLanes\) \{\s*setIsStrictModeForDevtools\(!0\);/g,
+      'if (false) { setIsStrictModeForDevtools(!0);',
+      '.react/mutants/strict-mode-skip-second-call/', 'js', ['development'],
+    ),
+    'strict-mode-skip-passive-cleanup': plant(
+      reconciler, 'react-reconciler',
+      /(function doubleInvokeEffectsOnFiber\(root, fiber\) \{[^}]*?)disconnectPassiveEffect\(fiber\)/g,
+      '$1void fiber',
+      '.react/mutants/strict-mode-skip-passive-cleanup/', 'js', ['development'],
+    ),
     'error-boundaries-skip-class-capture': plant(
       reconciler, 'react-reconciler',
       /0 === \(sourceFiber\.flags & 128\) &&/g,

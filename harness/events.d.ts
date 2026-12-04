@@ -16,6 +16,7 @@ declare module '2g' {
     'react:transitions-join': { seq: number; step: string; count: number; lane: number };
     'react:transitions-settle': { seq: number; step: string; count: number; lane: number };
     'host:transitions': { seq: number; step: string; op: string; payload: string };
+    'host:strict-mode': { seq: number; step: string; op: string; payload: string };
     'host:error-boundaries': { seq: number; step: string; op: string; payload: string };
     'host:activity': { seq: number; step: string; op: string; payload: string };
     'react:suspense-throw': { seq: number; step: string; id: string };

@@ -143778,6 +143778,964 @@
       ]
     },
     {
+      "id": "strict-mode/strict-both/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-layout/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-passive/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/ordinary-both/main/development/mutation",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "error-boundaries/nearest-and-reset/main/development/mutation",
       "source": "main",
       "mode": "development",
@@ -288590,6 +289548,964 @@
           "pending": [
             0
           ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-both/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-layout/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/strict-passive/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/ordinary-both/main/development/persistence",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "update",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "cleanup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "publish",
+              8
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "same-deps",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "unmount",
+          "value": 0,
+          "trace": [
+            [
+              "cleanup",
+              [
+                "layout",
+                8
+              ]
+            ],
+            [
+              "publish",
+              0
+            ],
+            [
+              "cleanup",
+              [
+                "passive",
+                8
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
+        },
+        {
+          "step": "remount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              [
+                "layout",
+                7
+              ]
+            ],
+            [
+              "setup",
+              [
+                "passive",
+                7
+              ]
+            ]
+          ],
+          "internal": {
+            "renders": [
+              2
+            ],
+            "commits": [
+              2
+            ],
+            "profilePasses": [
+              2
+            ],
+            "pending": [
+              0
+            ]
+          }
         }
       ]
     },
