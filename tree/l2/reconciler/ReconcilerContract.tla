@@ -1,14 +1,14 @@
 ---- MODULE ReconcilerContract ----
 EXTENDS Integers, Sequences, FiniteSets
 CONSTANTS Examples, MaxRequests
-VARIABLES requests, visible, attached, phase, callbacks, painted
-vars == <<requests, visible, attached, phase, callbacks, painted>>
+VARIABLES requests, visible, attached, phase, callbacks, painted, retired
+vars == <<requests, visible, attached, phase, callbacks, painted, retired>>
 
 Empty == [id |-> 0, applied |-> {}, children |-> <<>>, context |-> 0,
           contextReads |-> <<>>, storeReads |-> <<>>]
 Init ==
   /\ requests = <<>> /\ visible = Empty /\ attached = {}
-  /\ phase = "settled" /\ callbacks = <<>> /\ painted = 0
+  /\ phase = "settled" /\ callbacks = <<>> /\ painted = 0 /\ retired = {}
 
 Members(xs) == {xs[i] : i \in DOMAIN xs}
 Names(xs) == {c[2] : c \in Members(xs)}
@@ -18,13 +18,17 @@ LastRequest(ids) == IF ids = {} THEN [children |-> <<>>, context |-> 0]
 
 Request(request) ==
   /\ requests' = Append(requests, request)
-  /\ UNCHANGED <<visible, attached, phase, callbacks, painted>>
+  /\ UNCHANGED <<visible, attached, phase, callbacks, painted, retired>>
 
 Continues(before, after) ==
   /\ Cardinality(Names(after)) = Len(after)
   /\ \A a \in Members(before), b \in Members(after) : (a[1] = b[1]) <=> (a[2] = b[2])
 
+\* The two ordered reader positions belong to the fixed spine, not the keyed list.
+ReaderSlots == 1..2
 Consistent(frame) ==
+  /\ DOMAIN frame.contextReads = ReaderSlots
+  /\ DOMAIN frame.storeReads = ReaderSlots
   /\ \A v \in Members(frame.contextReads) : v = frame.context
   /\ Cardinality(Members(frame.storeReads)) <= 1
 
@@ -38,9 +42,11 @@ Publication(frame, clean) ==
   /\ Descriptions(frame.children) = LastRequest(frame.applied).children
   /\ frame.context = LastRequest(frame.applied).context
   /\ Continues(visible.children, frame.children)
+  /\ Names(frame.children) \cap retired = {}
   /\ Consistent(frame)
   /\ Only(clean, {"layout-clean", "insertion"})
   /\ visible' = frame
+  /\ retired' = retired \cup (Names(visible.children) \ Names(frame.children))
   /\ attached' = attached \cap Names(frame.children)
   /\ phase' = "layout" /\ callbacks' = clean
   /\ UNCHANGED <<requests, painted>>
@@ -51,7 +57,7 @@ Layout(setups, owesPassive) ==
   /\ attached' = Names(visible.children)
   /\ phase' = IF owesPassive THEN "passive" ELSE "settled"
   /\ callbacks' = callbacks \o setups
-  /\ UNCHANGED <<requests, visible, painted>>
+  /\ UNCHANGED <<requests, visible, painted, retired>>
 
 Passive(log) ==
   /\ phase = "passive"
@@ -59,11 +65,11 @@ Passive(log) ==
   /\ \A i,j \in DOMAIN log :
        (i < j /\ log[i].kind = "passive-setup") => log[j].kind = "passive-setup"
   /\ callbacks' = callbacks \o log /\ phase' = "settled"
-  /\ UNCHANGED <<requests, visible, attached, painted>>
+  /\ UNCHANGED <<requests, visible, attached, painted, retired>>
 
 Paint ==
   /\ phase # "layout" /\ painted < visible.id
-  /\ painted' = visible.id /\ UNCHANGED <<requests, visible, attached, phase, callbacks>>
+  /\ painted' = visible.id /\ UNCHANGED <<requests, visible, attached, phase, callbacks, retired>>
 
 Behavior(step) == Init /\ [][step]_vars
 
@@ -91,7 +97,7 @@ ExplorerOffers ==
     \A e \in Examples : ENABLED (Next /\ requests' = Append(requests, e))
 
 \* @ref LLP 0060#b1
-PublicCoherence == Consistent(visible)
+PublicCoherence == visible.id = 0 \/ Consistent(visible)
 \* @ref LLP 0060#b1
 PublicProjection ==
   /\ Descriptions(visible.children) = LastRequest(visible.applied).children

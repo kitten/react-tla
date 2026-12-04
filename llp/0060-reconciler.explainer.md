@@ -28,21 +28,34 @@ replacement leaves the same visible values.
 
 A request is recorded in submission order. A publication exposes the
 requested sibling order and provider value of the latest acknowledged
-request, plus consistent context and store observations. It preserves a
-lifetime exactly when both key and kind match. Old refs are cleared before
+request. Each publication has one context and one store observation per
+ordered reader position on the two-reader spine, even when the keyed list
+is empty. Both context observations equal the published provider value and
+both store observations agree. Only the initial, unpublished frame has no
+readings. Reader positions are part of the interface, not an explorer bound.
+
+A key and kind retained from the adjacent frame keep their lifetime token.
+Publication retires every token removed from the visible frame, and no later
+publication can use a retired token. An empty frame and settlement do not
+erase retirement. The composition continues to mint new tokens from the
+publication generation and sibling position. Old refs are cleared before
 the new layout attachments. Setup does not precede publication. A paint
 opportunity does not precede the completion of layout. Passive callbacks
 for one frame finish before the next publication. The public contract has
 no scheduling, host-operation, or fiber representation. Examples and request
 counts limit only standalone enumeration. A direct caller can submit five
 descriptions and complete the publication with an empty sample alphabet and
-zero explorer requests.
+zero explorer requests. That caller rejects a publication with both reading
+vectors empty, then mounts `a` with token `t`, removes it and settles, and
+checks that remounting with `t` is rejected while a fresh token works.
 
 TLA tree/l2/reconciler/Reconciler.tla#RefinesPublic
 TLA tree/l2/reconciler/ReconcilerContract.tla#ExplorerOffers
 TLA tree/l2/reconciler/ReconcilerContract.tla#PublicCoherence
 TLA tree/l2/reconciler/ReconcilerContract.tla#PublicProjection
 TLA tree/l2/reconciler/ReconcilerCaller.tla#CallerEnabled
+TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsMissingReads
+TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsRetiredToken
 
 ### B2: Capture an immutable request prefix
 
@@ -196,6 +209,7 @@ reconciler 0.34.0, Scheduler 0.28.0, in both build and host modes.
 | Store version and readiness | RootTreeBoundary | Environment | Reader traversal and seal | Notifying change and readiness change only. Neither is cleared by publication | Outside sealed mutation. Seal checks current store equality and readiness |
 | Candidate, visible batch and callbacks | RenderCommitContract with RootTreeBoundary projection | Root publication | Context, store, Suspense, keyed children, refs, public observation | Seal creates ticket, mutation installs, layout and passive append, next mutation replaces callback batch | Screen is one complete candidate. Layout and passive consume only the current ticket. Ref read during mutation is qualified by R-072 |
 | Acknowledgements | ConcurrentUpdatesContract and StarvationContract projection | Update ledger | Root scheduling, future evaluation, public reader | Publication adds eligible ids, never clears | Until publication, attempts neither consume nor duplicate receipts |
+| Retired lifetime tokens | ReconcilerContract | Root publication | Public publication guard | Publication adds removed tokens. No clearer | Retired tokens never become visible again |
 | Attachments | EffectsRefsContract per lifetime and RootTreeBoundary identity projection | Root layout | Ref clients and public observation | Publication clears retired ids, layout adds new ids | Between publication and layout only retained attachments may be present. Once settled they match the visible lifetime set |
 
 ## Invariants
@@ -239,4 +253,4 @@ filing is needed.
    named mutants, and seeded random simulation of the larger fixture.
 5. Inspect the contract-only imports and replay the mixed React fixtures in
    the full strict gate. The checked modules and conformance rows are
-   round 2 evidence, not an exit verdict.
+   verification evidence, not an exit verdict.

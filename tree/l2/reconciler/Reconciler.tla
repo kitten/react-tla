@@ -3,7 +3,7 @@ EXTENDS Integers, Sequences, FiniteSets
 CONSTANTS Inputs, MaxOffers, MaxChanges, Versions
 VARIABLES requests, store, ready, work, changes, expired
 VARIABLES submitted, receipts, acknowledged
-VARIABLES screen, ticket, window, events, painted, attached
+VARIABLES screen, ticket, window, events, painted, attached, retired
 
 Sync == "sync"
 Deferred == {"transition", "idle"}
@@ -16,7 +16,7 @@ C == INSTANCE RenderCommitContract
 groups == <<requests, store, ready, work, changes, expired>>
 uv == <<submitted, receipts, acknowledged>>
 rv == <<screen, ticket, window, events, painted>>
-vars == <<groups, uv, rv, attached>>
+vars == <<groups, uv, rv, attached, retired>>
 PublicEmpty == [id |-> 0, applied |-> {}, children |-> <<>>, context |-> 0,
                  contextReads |-> <<>>, storeReads |-> <<>>]
 Visible == IF screen.id = 0 THEN PublicEmpty ELSE screen.values[1]
@@ -91,48 +91,48 @@ EffectsRef(name) == INSTANCE EffectsRefsContract WITH
 
 Init ==
   /\ T!Init /\ W!Init /\ U!Init /\ C!Init
-  /\ changes = 0 /\ expired = FALSE /\ attached = {}
+  /\ changes = 0 /\ expired = FALSE /\ attached = {} /\ retired = {}
 
 Offer(input) ==
   /\ window # "mutation"
   /\ T!Submit(input) /\ U!Dispatch(input.class)
-  /\ UNCHANGED <<store, ready, work, changes, expired, rv, attached>>
+  /\ UNCHANGED <<store, ready, work, changes, expired, rv, attached, retired>>
 
 Notify(version) ==
   /\ window # "mutation"
   /\ T!Notify(version) /\ changes' = changes + 1
-  /\ UNCHANGED <<work, expired, uv, rv, attached>>
+  /\ UNCHANGED <<work, expired, uv, rv, attached, retired>>
 
 Readiness(flag) ==
   /\ window # "mutation"
   /\ T!SetReady(flag) /\ changes' = changes + 1
-  /\ UNCHANGED <<work, expired, uv, rv, attached>>
+  /\ UNCHANGED <<work, expired, uv, rv, attached, retired>>
 
 Clock ==
   /\ ExpiringWaiting # {} /\ ~expired
   /\ expired' = TRUE
-  /\ UNCHANGED <<requests, store, ready, work, changes, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, work, changes, uv, rv, attached, retired>>
 
 Start ==
   /\ window = "idle" /\ ready /\ Waiting # {}
   /\ W!Capture(Len(submitted) + 1, Selected)
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached, retired>>
 
 Readers == Len(T!Owners)
 Read ==
   /\ Len(work.readings) < Readers
   /\ W!Read(Payload(Included).context, store)
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached, retired>>
 
 Yield ==
   /\ work.class \in Deferred /\ ~expired
   /\ Len(work.readings) \in 1..(Readers - 1)
   /\ W!Pause
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached, retired>>
 
 Resume ==
   /\ W!Resume
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached, retired>>
 
 Stale == \E value \in T!Member(work.readings) : value[2] # store
 Preempted == work.class # Sync /\ Selected = Sync
@@ -140,20 +140,21 @@ Discard ==
   /\ work.stage \in {"running", "paused"}
   /\ (~ready \/ Stale \/ Preempted)
   /\ W!Release
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, rv, attached, retired>>
 
 Seal ==
   /\ ready /\ ~Stale /\ ~Preempted
   /\ Len(work.readings) = Readers
   /\ W!Seal
   /\ C!Begin(Batch(Evaluate(Included, work.readings)))
-  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, attached>>
+  /\ UNCHANGED <<requests, store, ready, changes, expired, uv, attached, retired>>
 
 Publish ==
   /\ work.stage = "sealed"
   /\ C!Mutation(ticket.effects.mutation)
   /\ U!Publication(work.cut, {work.class})
   /\ W!Release
+  /\ retired' = retired \cup (T!Names(Visible.children) \ T!Names(Visible'.children))
   /\ attached' = attached \cap T!Names(Visible'.children)
   /\ expired' = (expired /\ ExpiringWaiting' # {})
   /\ UNCHANGED <<requests, store, ready, changes>>
@@ -161,13 +162,13 @@ Publish ==
 Layout ==
   /\ window = "layout" /\ C!Layout(ticket.effects.layout, Owes)
   /\ attached' = T!Names(Visible.children)
-  /\ UNCHANGED <<groups, uv>>
+  /\ UNCHANGED <<groups, uv, retired>>
 
 Passive ==
   /\ window = "passive" /\ C!Passive(ticket.effects.passive)
-  /\ UNCHANGED <<groups, uv, attached>>
+  /\ UNCHANGED <<groups, uv, attached, retired>>
 
-Paint == C!Paint /\ UNCHANGED <<groups, uv, attached>>
+Paint == C!Paint /\ UNCHANGED <<groups, uv, attached, retired>>
 
 Samples == {[class |-> "transition", children |-> <<<<"a", "item">>, <<"b", "item">>>>, context |-> 1],
             [class |-> "sync", children |-> <<<<"b", "item">>, <<"a", "replacement">>>>, context |-> 2]}
@@ -233,7 +234,7 @@ RefinesPublic ==
     \/ (screen' # screen /\ Public!Publication(Visible', ticket.effects.mutation))
     \/ (window = "layout" /\ Public!Layout(ticket.effects.layout, Owes))
     \/ (window = "passive" /\ Public!Passive(ticket.effects.passive))
-    \/ Public!Paint]_<<requests, Visible, attached, Phase, events, painted>>
+    \/ Public!Paint]_<<requests, Visible, attached, Phase, events, painted, retired>>
 
 \* @ref LLP 0060#b4 @invariant INV-RESUME
 ResumeEquivalent ==
