@@ -1,3 +1,4 @@
+import { makeStarvationFixture } from '../tree/l1/lanes-scheduler-work-loop/drive.mjs';
 import { makeContextPropagationFixture } from '../tree/l1/context-propagation/drive.mjs';
 import { makeSuspenseTransitionsFixture } from '../tree/l1/suspense-transitions/drive.mjs';
 import { makeEffectsRefsFixture } from '../tree/l1/effects-refs/drive.mjs';
@@ -35,6 +36,7 @@ const reply = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 const raise = (error) => { throw error; };
 let host, build, mounted, queue, leafFixture;
 const leafMakers = {
+  'lanes-scheduler-work-loop': (build, host, root, emit) => makeStarvationFixture(build, host, root, emit, source === 'main'),
   lanes: makeLaneFixture,
   'root-schedule': makeScheduleFixture,
   context: makeContextFixture,

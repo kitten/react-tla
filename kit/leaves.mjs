@@ -1,3 +1,4 @@
+import { gradeStarvation } from '../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
 import { gradeContextPropagation } from '../tree/l1/context-propagation/conformance.mjs';
 import { gradeSuspenseTransitions } from '../tree/l1/suspense-transitions/conformance.mjs';
 import { gradeStoreWork } from '../tree/l1/external-stores/conformance.mjs';
@@ -123,6 +124,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('render-commit')) checks.push(...await gradeCycle(variant));
   if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
   if (want('suspense-transitions')) checks.push(...await gradeSuspenseTransitions(variant));
+  if (want('lanes-scheduler-work-loop')) checks.push(...await gradeStarvation(variant));
   if (want('context-propagation')) checks.push(...await gradeContextPropagation(variant));
   if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));
   if (want('activity')) checks.push(...await gradeActivityFixtures(variant));

@@ -1,0 +1,1 @@
+../concurrent-updates/ConcurrentUpdatesContract.tla

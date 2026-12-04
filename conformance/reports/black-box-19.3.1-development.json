@@ -83808,6 +83808,609 @@
       }
     },
     {
+      "id": "lanes-scheduler-work-loop/young-transition/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          1
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/expired-old-task/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          10000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ],
+          []
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/expired-fresh-task/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              3
+            ],
+            "visible": [
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          4000,
+          2000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                2,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                "urgent",
+                2,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ],
+          []
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [],
+          [
+            "urgent"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/idle-after-time-advance/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "idle",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          100000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/blocked-until-ping/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "blocked",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          10000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ],
+              [
+                "blocked",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ],
+              [
+                "blocked",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred",
+            "blocked"
+          ],
+          [],
+          [
+            "blocked"
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            "blocked"
+          ]
+        ]
+      }
+    },
+    {
       "id": "context-propagation/resume-through-stable-provider/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -171502,6 +172105,609 @@
               "actionPending": false
             }
           }
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/young-transition/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          1
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/expired-old-task/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          10000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ],
+          []
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/expired-fresh-task/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "transition",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              3
+            ],
+            "visible": [
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          4000,
+          2000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                2,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                "urgent",
+                2,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ],
+          []
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [],
+          [
+            "urgent"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/idle-after-time-advance/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "idle",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "urgent",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              2
+            ],
+            "visible": [
+              2
+            ]
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1,
+              2
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          100000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [
+            [
+              [
+                "urgent",
+                1,
+                false
+              ],
+              [
+                "deferred",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred"
+          ],
+          [],
+          [
+            "deferred"
+          ],
+          [],
+          [
+            "urgent"
+          ],
+          [
+            "deferred"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "lanes-scheduler-work-loop/blocked-until-ping/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "blocked",
+            "gained": [],
+            "visible": []
+          },
+          {
+            "kind": "",
+            "gained": [
+              1
+            ],
+            "visible": [
+              1
+            ]
+          }
+        ],
+        "ageAdvancesMs": [
+          10000
+        ],
+        "publications": [
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ],
+              [
+                "blocked",
+                0,
+                false
+              ]
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            [
+              [
+                "urgent",
+                0,
+                false
+              ],
+              [
+                "deferred",
+                0,
+                false
+              ],
+              [
+                "blocked",
+                1,
+                false
+              ]
+            ]
+          ]
+        ],
+        "renders": [
+          [
+            "urgent",
+            "deferred",
+            "blocked"
+          ],
+          [],
+          [
+            "blocked"
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            "blocked"
+          ]
         ]
       }
     },
