@@ -17,6 +17,8 @@ const pins = createRequire(import.meta.url)('../../../harness/package.json').dep
 export const fixtures = {
   'shared-lifetime': ['lookup','acquire','release'],
   metadata: ['create','attach','update','detach'],
+  'scalar-metadata': ['create','attach','update','detach'],
+  'scalar-style': ['lookup','acquire','release'],
   activity: ['create','attach','acquire','detach','release'],
   'stylesheet-wait': ['beginWait','stage','install','endWait','acquire','release'],
   'stylesheet-cancel': ['beginWait','stage','endWait'],

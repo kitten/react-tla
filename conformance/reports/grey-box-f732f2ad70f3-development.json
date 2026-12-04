@@ -151499,6 +151499,382 @@
       }
     },
     {
+      "id": "dom-resources/scalar-metadata/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<title>10</title>",
+              "<meta name=\"scalar\" content=\"1\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>20</title>",
+              "<meta name=\"scalar\" content=\"2\" data-flag=\"false\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" content=\"9007199254740993\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" data-flag=\"false\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": []
+          }
+        ],
+        "calls": [
+          [
+            "create",
+            "metadata:0",
+            "10"
+          ],
+          [
+            "create",
+            "metadata:1",
+            "1"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "attach",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "20"
+          ],
+          [
+            "update",
+            "metadata:1",
+            "2"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "9007199254740995"
+          ],
+          [
+            "update",
+            "metadata:1",
+            "9007199254740993"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "9007199254740995"
+          ],
+          [
+            "update",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "metadata:0",
+            "9007199254740995"
+          ],
+          [
+            "update",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:0",
+            ""
+          ],
+          [
+            "detach",
+            "metadata:1",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "title",
+            true
+          ],
+          [
+            "meta",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/scalar-style/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          }
+        ],
+        "calls": [
+          [
+            "lookup",
+            "style:number",
+            "style"
+          ],
+          [
+            "lookup",
+            "style:bigint",
+            "style"
+          ],
+          [
+            "lookup",
+            "style:boolean",
+            "style"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "style:number",
+            ""
+          ],
+          [
+            "acquire",
+            "style:bigint",
+            ""
+          ],
+          [
+            "acquire",
+            "style:boolean",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "lookup",
+            "style:number",
+            "style"
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:bigint",
+            ""
+          ],
+          [
+            "release",
+            "style:boolean",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "style:number",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "style",
+            true
+          ],
+          [
+            "style",
+            true
+          ],
+          [
+            "style",
+            true
+          ]
+        ]
+      }
+    },
+    {
       "id": "dom-resources/activity/main/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

@@ -88809,6 +88809,111 @@
       }
     },
     {
+      "id": "dom-resources/scalar-metadata/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<title>10</title>",
+              "<meta name=\"scalar\" content=\"1\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>20</title>",
+              "<meta name=\"scalar\" content=\"2\" data-flag=\"false\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" content=\"9007199254740993\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" data-flag=\"false\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<title>9007199254740995</title>",
+              "<meta name=\"scalar\" data-flag=\"true\">"
+            ]
+          },
+          {
+            "body": "",
+            "head": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "dom-resources/scalar-style/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM snapshots and identity checks only. The published client exposes no host-call or ownership probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          },
+          {
+            "body": "",
+            "head": [
+              "<style data-flag=\"true\" data-href=\"number\" data-precedence=\"base\">12.5</style>",
+              "<style data-flag=\"false\" data-href=\"bigint\" data-precedence=\"base\">9007199254740993</style>",
+              "<style data-flag=\"true\" data-href=\"boolean\" data-precedence=\"base\"></style>"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "dom-resources/activity/release/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

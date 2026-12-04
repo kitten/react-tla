@@ -102,6 +102,19 @@ identity across reuse, independently of the model's cache key.
 Public fixture assertions test actual head markup and stable node identity
 in both sources.
 
+The observer projects payloads from input props, independently of the DOM
+frame. For `meta.content`, React writes string, number and bigint values
+as attribute text. Nullish and boolean values leave the attribute absent
+(the reflected `content` property reads as an empty string). Boolean
+`data-*` attributes instead stringify, but are checked in public markup,
+not in the model payload. Hoisted title text writes accept strings, numbers
+and bigints. A boolean child does not write text, so a title update retains
+the previous projected text. Inline style resource text and data attributes
+are also checked in public markup. Shared resources project cache identity,
+ownership and location, not markup. Coercion does not relax the
+string requirements for resource qualification and cache keys, and the
+contract's caller-selected payload alphabet is unchanged.
+
 TLA tree/l3/dom/TraceDOMResources.tla#NeverAccepted
 
 ## Sources
@@ -111,18 +124,22 @@ TLA tree/l3/dom/TraceDOMResources.tla#NeverAccepted
 - `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1983@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1465@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2089@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2194@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3079@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3301@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1572@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:460@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5096@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5631@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5845@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5945@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6325@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6552@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6653@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6765@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6858@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/DOMPropertyOperations.js:105@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:405@f732f2ad70f3`
 
 ## Invariants
 
@@ -160,11 +177,15 @@ controls and rebuilds pin bundles with `drop-resource-acquire-count`.
 This changes host ownership without changing the public head markup, so the
 pinned replay must reject in development and production.
 
-The strict gate runs five jsdom 26.1.0 fixtures per source and mode.
+The strict gate runs seven jsdom 26.1.0 fixtures per source and mode.
 Shared lifetime covers duplicate inline CSS and async script owners,
 last release, identity reuse, precedence grouping and an ordinary inline
 style control. Metadata covers allocation, update and removal with an
-`itemProp` opt-out control. Activity covers detach and layout reattachment
+`itemProp` opt-out control. Scalar metadata covers numeric mount and update,
+bigint writes, boolean attribute removal, retained title text and node
+identity through removal. Scalar style covers numeric and bigint text,
+omitted boolean text, boolean data attributes and retention of the first
+materialization on reuse. Activity covers detach and layout reattachment
 of the same title, plus retained CSS. Stylesheet wait checks preload,
 pre-commit link insertion, deferred body publication and retention after
 release. Stylesheet cancel checks a replacement commit and a late preload

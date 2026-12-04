@@ -40,13 +40,22 @@ if (mutant) {
 } else client = require('react-dom/client');
 
 const resources = new Map(), nodes = new Map(), concrete = new Map();
+const inputPayloads = new Map();
 const steps = [], queries = [], snapshots = [], reads = [];
 const waiting = new Set();
 let phase = 'idle', waiter;
 const location = resource => !resource.instance ? 'absent'
   : resource.instance.isConnected ? 'installed' : 'prepared';
 const readPayload = node => node.localName === 'meta' ? node.content : node.textContent;
-const inputPayload = (tag, props) => tag === 'meta' ? props.content ?? '' : props.children ?? '';
+// @ref LLP 0074#b5
+function inputPayload(tag, props, previous = '') {
+  if (tag === 'meta') {
+    const value = props.content;
+    return value == null || ['boolean','function','symbol'].includes(typeof value) ? '' : String(value);
+  }
+  const value = props.children;
+  return ['string','number','bigint'].includes(typeof value) ? String(value) : previous;
+}
 function record(op, key = '', kind = '') {
   steps.push({ call: { op, key, kind }, resources: [...resources].map(([key,r]) => ({
     key, value: { kind: r.type, users: r.count, location: location(r) },
@@ -90,7 +99,9 @@ if (main) globalThis.__rtlaObserveDOMResources = (name, [a,b,c,d], result) => {
       const key = 'metadata:' + nodes.size;
       nodes.set(key, result);
       assert.equal(result.parentNode, null);
-      record('create', key, inputPayload(a, b));
+      const payload = inputPayload(a, b);
+      inputPayloads.set(key, payload);
+      record('create', key, payload);
       break;
     }
     case 'prepareForCommit':
@@ -121,7 +132,11 @@ if (main) globalThis.__rtlaObserveDOMResources = (name, [a,b,c,d], result) => {
       assert.ok(key, 'Unknown hoisted node');
       if (name === 'mountHoistable') assert.equal(node.parentNode, document.head);
       if (name === 'unmountHoistable') assert.equal(node.parentNode, null);
-      record(name === 'mountHoistable' ? 'attach' : name === 'unmountHoistable' ? 'detach' : 'update', key, name === 'commitUpdate' ? inputPayload(b, d) : '');
+      if (name === 'commitUpdate') {
+        const payload = inputPayload(b, d, inputPayloads.get(key));
+        inputPayloads.set(key, payload);
+        record('update', key, payload);
+      } else record(name === 'mountHoistable' ? 'attach' : 'detach', key);
       break;
     }
     case 'acquireResource':
@@ -223,6 +238,55 @@ switch (fixture) {
     assert.equal(meta.content, 'second');
     render(null);
     assert.equal(document.head.children.length, 0);
+    break;
+  }
+  case 'scalar-metadata': {
+    const metadata = (content, title, flag) => [h('title', { key: 'title' }, title),
+      h('meta', { key: 'meta', name: 'scalar', content, 'data-flag': flag })];
+    render(metadata(1, 10, true));
+    const meta = find('meta'), title = find('title');
+    assert.equal(meta.getAttribute('content'), '1');
+    assert.equal(meta.dataset.flag, 'true');
+    assert.equal(title.textContent, '10');
+    for (const [content, child, flag, attribute, text] of [
+      [2, 20, false, '2', '20'],
+      [9007199254740993n, 9007199254740995n, true, '9007199254740993', '9007199254740995'],
+      [true, false, false, null, '9007199254740995'],
+      [null, true, true, null, '9007199254740995'],
+    ]) {
+      render(metadata(content, child, flag));
+      assert.equal(find('meta'), meta);
+      assert.equal(find('title'), title);
+      assert.equal(meta.getAttribute('content'), attribute);
+      assert.equal(meta.content, attribute ?? '');
+      assert.equal(meta.dataset.flag, flag ? 'true' : 'false');
+      assert.equal(title.textContent, text);
+    }
+    render(null);
+    assert.equal(meta.parentNode, null);
+    assert.equal(title.parentNode, null);
+    break;
+  }
+  case 'scalar-style': {
+    const style = (href, children, flag) => h('style', {
+      key: href, href, precedence: 'base', 'data-flag': flag,
+    }, children);
+    render([style('number', 12.5, true), style('bigint', 9007199254740993n, false),
+      style('boolean', true, true)]);
+    const styles = [...document.head.querySelectorAll('style')];
+    assert.deepEqual(styles.map(n => [n.dataset.href, n.textContent, n.dataset.flag]), [
+      ['number', '12.5', 'true'], ['bigint', '9007199254740993', 'false'], ['boolean', '', 'true'],
+    ]);
+    const assertRetained = () => {
+      assert.equal(document.head.children.length, styles.length);
+      for (const node of styles) assert.equal(find(`style[data-href="${node.dataset.href}"]`), node);
+    };
+    render([style('number', 42, false)]);
+    assertRetained();
+    assert.equal(styles[0].textContent, '12.5');
+    assert.equal(styles[0].dataset.flag, 'true');
+    render(null);
+    assertRetained();
     break;
   }
   case 'activity': {
