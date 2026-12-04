@@ -149862,6 +149862,1208 @@
       }
     },
     {
+      "id": "test-renderer/ordered-edits/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "testRendererSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 0
+                },
+                "children": [
+                  "0"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 1
+                },
+                "children": [
+                  "1"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 2
+                },
+                "children": [
+                  "2"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 3
+                },
+                "children": [
+                  "3"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 4
+                },
+                "children": [
+                  "4"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 5
+                },
+                "children": [
+                  "5"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 6
+                },
+                "children": [
+                  "6"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 5
+                },
+                "children": [
+                  "5"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 4
+                },
+                "children": [
+                  "4"
+                ]
+              }
+            ]
+          },
+          [
+            {
+              "type": "item",
+              "props": {
+                "n": 7
+              },
+              "children": [
+                "7"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 8
+              },
+              "children": [
+                "8"
+              ]
+            }
+          ],
+          [
+            {
+              "type": "item",
+              "props": {
+                "n": 9
+              },
+              "children": [
+                "9"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 8
+              },
+              "children": [
+                "8"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 7
+              },
+              "children": [
+                "7"
+              ]
+            }
+          ],
+          null
+        ],
+        "calls": [
+          [
+            "create",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o2",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o1",
+            "o2",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o3",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o4",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o3",
+            "o4",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o5",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o6",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o5",
+            "o6",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o7",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o2",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "initial",
+            "o4",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "initial",
+            "o6",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "clear",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o7",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o5",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "update",
+            "o6",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "insert",
+            "o2",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o2",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o3",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "insert",
+            "o4",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o4",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o7",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o8",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o9",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o8",
+            "o9",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o6",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o9",
+            "o7",
+            "o4",
+            ""
+          ],
+          [
+            "update",
+            "o4",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "insert",
+            "o2",
+            "o7",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o2",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o7",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o6",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o6",
+            "",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o10",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o11",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o10",
+            "o11",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o12",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o13",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o12",
+            "o13",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o7",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o11",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o13",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o9",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o4",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o4",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o2",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o2",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o7",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o7",
+            "",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o14",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o15",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o14",
+            "o15",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o15",
+            "",
+            "o13",
+            ""
+          ],
+          [
+            "update",
+            "o13",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "insert",
+            "o11",
+            "",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o11",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o15",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o13",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o11",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o15",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o13",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o13",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o11",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o11",
+            "",
+            "",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "id": "test-renderer/activity-visibility/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "testRendererSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "before",
+              {
+                "type": "inner",
+                "props": {},
+                "children": [
+                  "element"
+                ]
+              },
+              "always"
+            ]
+          },
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "always"
+            ]
+          },
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "after",
+              {
+                "type": "inner",
+                "props": {},
+                "children": [
+                  "element"
+                ]
+              },
+              "always"
+            ]
+          },
+          null
+        ],
+        "calls": [
+          [
+            "create",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o2",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o2",
+            "o3",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o4",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o5",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o1",
+            "o5",
+            "",
+            ""
+          ],
+          [
+            "initial",
+            "o3",
+            "o5",
+            "",
+            ""
+          ],
+          [
+            "initial",
+            "o4",
+            "o5",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "clear",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o5",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "hide",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "hide",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o5",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "show",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "update",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "show",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o5",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "remove",
+            "o5",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o3",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o3",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o5",
+            "",
+            "",
+            ""
+          ],
+          [
+            "deleted",
+            "o5",
+            "",
+            "",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "id": "test-renderer/commit-reads/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "testRendererSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "pair",
+            "props": {
+              "n": 0
+            },
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 0
+                },
+                "children": [
+                  "0"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "pair",
+            "props": {
+              "n": 1
+            },
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 1
+                },
+                "children": [
+                  "1"
+                ]
+              }
+            ]
+          }
+        ],
+        "reads": [
+          [
+            "setup",
+            0,
+            {
+              "type": "pair",
+              "props": {
+                "n": 0
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 0
+                  },
+                  "children": [
+                    "0"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "cleanup",
+            0,
+            {
+              "type": "pair",
+              "props": {
+                "n": 0
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 1
+                  },
+                  "children": [
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "setup",
+            1,
+            {
+              "type": "pair",
+              "props": {
+                "n": 1
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 1
+                  },
+                  "children": [
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "calls": [
+          [
+            "create",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "create",
+            "o2",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o1",
+            "o2",
+            "",
+            ""
+          ],
+          [
+            "create",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "initial",
+            "o2",
+            "o3",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "clear",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "insert",
+            "o3",
+            "",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "o1",
+            "",
+            "",
+            "text"
+          ],
+          [
+            "update",
+            "o2",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "update",
+            "o3",
+            "",
+            "",
+            "element"
+          ],
+          [
+            "reset",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ]
+      }
+    },
+    {
       "id": "strict-mode/strict-both/main/development/mutation",
       "source": "main",
       "mode": "development",

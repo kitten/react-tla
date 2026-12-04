@@ -1,5 +1,6 @@
 export const leafParents = {
   noop: [],
+  'test-renderer': [],
   reconciler: ['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores',
     'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop', 'child-reconcile'],
   'lanes-scheduler-work-loop': ['lanes', 'scheduler', 'render-commit', 'concurrent-updates'],
@@ -29,13 +30,14 @@ export const leafParents = {
 };
 
 const leafDirectories = Object.fromEntries(Object.keys(leafParents)
-  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : leaf === 'noop' ? 'l3' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf}/`, leaf]));
+  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : leaf === 'noop' || leaf === 'test-renderer' ? 'l3' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf === 'test-renderer' ? 'test' : leaf}/`, leaf]));
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
+    if (path === 'scripts/build-test-renderer.sh') found.add('test-renderer');
     if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }

@@ -88366,6 +88366,352 @@
       }
     },
     {
+      "id": "test-renderer/ordered-edits/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-test-renderer": "19.3.1"
+      },
+      "scope": "Public renderer snapshots and effect reads only. The published renderer embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 0
+                },
+                "children": [
+                  "0"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 1
+                },
+                "children": [
+                  "1"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 2
+                },
+                "children": [
+                  "2"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 3
+                },
+                "children": [
+                  "3"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 4
+                },
+                "children": [
+                  "4"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 5
+                },
+                "children": [
+                  "5"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "props": {},
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 6
+                },
+                "children": [
+                  "6"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 5
+                },
+                "children": [
+                  "5"
+                ]
+              },
+              {
+                "type": "item",
+                "props": {
+                  "n": 4
+                },
+                "children": [
+                  "4"
+                ]
+              }
+            ]
+          },
+          [
+            {
+              "type": "item",
+              "props": {
+                "n": 7
+              },
+              "children": [
+                "7"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 8
+              },
+              "children": [
+                "8"
+              ]
+            }
+          ],
+          [
+            {
+              "type": "item",
+              "props": {
+                "n": 9
+              },
+              "children": [
+                "9"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 8
+              },
+              "children": [
+                "8"
+              ]
+            },
+            {
+              "type": "item",
+              "props": {
+                "n": 7
+              },
+              "children": [
+                "7"
+              ]
+            }
+          ],
+          null
+        ]
+      }
+    },
+    {
+      "id": "test-renderer/activity-visibility/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-test-renderer": "19.3.1"
+      },
+      "scope": "Public renderer snapshots and effect reads only. The published renderer embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "before",
+              {
+                "type": "inner",
+                "props": {},
+                "children": [
+                  "element"
+                ]
+              },
+              "always"
+            ]
+          },
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "always"
+            ]
+          },
+          {
+            "type": "outer",
+            "props": {},
+            "children": [
+              "after",
+              {
+                "type": "inner",
+                "props": {},
+                "children": [
+                  "element"
+                ]
+              },
+              "always"
+            ]
+          },
+          null
+        ]
+      }
+    },
+    {
+      "id": "test-renderer/commit-reads/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-test-renderer": "19.3.1"
+      },
+      "scope": "Public renderer snapshots and effect reads only. The published renderer embeds its reconciler and exposes no host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "type": "pair",
+            "props": {
+              "n": 0
+            },
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 0
+                },
+                "children": [
+                  "0"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "pair",
+            "props": {
+              "n": 1
+            },
+            "children": [
+              {
+                "type": "item",
+                "props": {
+                  "n": 1
+                },
+                "children": [
+                  "1"
+                ]
+              }
+            ]
+          }
+        ],
+        "reads": [
+          [
+            "setup",
+            0,
+            {
+              "type": "pair",
+              "props": {
+                "n": 0
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 0
+                  },
+                  "children": [
+                    "0"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "cleanup",
+            0,
+            {
+              "type": "pair",
+              "props": {
+                "n": 0
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 1
+                  },
+                  "children": [
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "setup",
+            1,
+            {
+              "type": "pair",
+              "props": {
+                "n": 1
+              },
+              "children": [
+                {
+                  "type": "item",
+                  "props": {
+                    "n": 1
+                  },
+                  "children": [
+                    "1"
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    {
       "id": "strict-mode/strict-both/release/development/mutation",
       "source": "release",
       "mode": "development",

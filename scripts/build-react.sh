@@ -5,7 +5,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 pin=$(cat "$root/react.sha")
 checkout="$root/.react/source"
 mkdir -p "$checkout"
-rm -f "$root/.react/built.sha"
+rm -f "$root/.react/built.sha" "$root/.react/test-renderer.sha"
 cd "$checkout"
 
 if [ ! -d .git ]; then
@@ -34,3 +34,4 @@ fi
 targets=react/index,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
 time env RELEASE_CHANNEL=experimental node scripts/rollup/build.js "$targets" --type=NODE_DEV,NODE_PROD
 printf '%s\n' "$pin" > "$root/.react/built.sha"
+sh "$root/scripts/build-test-renderer.sh"
