@@ -1,3 +1,4 @@
+import { makeContextPropagationFixture } from '../tree/l1/context-propagation/drive.mjs';
 import { makeSuspenseTransitionsFixture } from '../tree/l1/suspense-transitions/drive.mjs';
 import { makeEffectsRefsFixture } from '../tree/l1/effects-refs/drive.mjs';
 import { createInterface } from 'node:readline';
@@ -37,6 +38,7 @@ const leafMakers = {
   lanes: makeLaneFixture,
   'root-schedule': makeScheduleFixture,
   context: makeContextFixture,
+  'context-propagation': makeContextPropagationFixture,
   'render-phase': makeRenderFixture,
   'render-commit': makeCycleFixture,
   'concurrent-updates': (build, host, root, emit) => makeConcurrentFixture(build, host, root, emit, source === 'main'),

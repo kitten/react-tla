@@ -144324,6 +144324,696 @@
       }
     },
     {
+      "id": "context-propagation/resume-through-stable-provider/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              0
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              0
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-and-rebase-same-provider/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 1,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-with-foreign-provider/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 2,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-with-shadowing-provider/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "shadow"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 2,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              2,
+              2
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "transitions/scope/main/development/mutation",
       "source": "main",
       "mode": "development",
@@ -292885,6 +293575,696 @@
             "b"
           ],
           "retried": []
+        }
+      }
+    },
+    {
+      "id": "context-propagation/resume-through-stable-provider/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              0
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              0
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-and-rebase-same-provider/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 1,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              2,
+              0
+            ],
+            "readings": [
+              2,
+              2,
+              2,
+              2
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-with-foreign-provider/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "foreign"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 2,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-propagation/preempt-with-shadowing-provider/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "op": "arrange",
+            "topology": "shadow"
+          },
+          {
+            "op": "mount"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "deferred",
+            "provider": 1,
+            "version": 1
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              0
+            ],
+            "readings": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "op": "offer",
+            "lane": "sync",
+            "provider": 2,
+            "version": 2
+          },
+          {
+            "op": "abort"
+          },
+          {
+            "op": "capture",
+            "lane": "sync"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              0,
+              2
+            ],
+            "readings": [
+              0,
+              0,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "capture",
+            "lane": "deferred"
+          },
+          {
+            "op": "admit"
+          },
+          {
+            "op": "publish",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "op": "layout"
+          },
+          {
+            "op": "view",
+            "providers": [
+              1,
+              2
+            ],
+            "readings": [
+              1,
+              1,
+              2,
+              2
+            ]
+          }
+        ],
+        "internal": {
+          "sliceLane": 256,
+          "commits": [
+            {
+              "lanes": 2,
+              "pending": 0,
+              "hostPublication": true
+            },
+            {
+              "lanes": 2,
+              "pending": 256,
+              "hostPublication": true
+            },
+            {
+              "lanes": 256,
+              "pending": 0,
+              "hostPublication": true
+            }
+          ]
         }
       }
     },
