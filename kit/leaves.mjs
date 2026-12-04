@@ -1,3 +1,4 @@
+import { gradeNoop } from '../tree/l3/noop/conformance.mjs';
 import { gradeReconciler } from '../tree/l2/reconciler/conformance.mjs';
 import { gradeChildReconcileFixtures } from '../tree/l0/child-reconcile/conformance.mjs';
 import { gradeStarvation } from '../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
@@ -132,6 +133,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('activity')) checks.push(...await gradeActivityFixtures(variant));
   if (want('child-reconcile')) checks.push(...await gradeChildReconcileFixtures(variant));
   if (want('reconciler')) checks.push(...await gradeReconciler(variant));
+  if (want('noop')) checks.push(...await gradeNoop(variant));
   if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));

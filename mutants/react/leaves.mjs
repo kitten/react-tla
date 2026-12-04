@@ -23,6 +23,16 @@ function plant(sourceDir, name, find, replace, directory, extension = 'js', buil
   });
 }
 
+export function makeNoopMutants() {
+  return plant(
+    reconciler, 'react-reconciler',
+    /(replaceContainerChildren,\s*flags,\s*)current(\s*\)|,)|\breplaceContainerChildren\(flags, current\)/g,
+    (match, prefix, suffix) => prefix ? prefix + 'current.slice(0, 1)' + suffix
+      : 'replaceContainerChildren(flags, current.slice(0, 1))',
+    '.react/mutants/noop-publish-child-set-prefix/',
+  );
+}
+
 export function makeLeafMutants() {
   return {
     'child-reconcile-skip-moves': plant(

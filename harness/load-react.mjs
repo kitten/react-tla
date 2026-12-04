@@ -12,7 +12,7 @@ export const release = Object.fromEntries(
   ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
 );
 
-export function loadReact(source, mode, hostConfig, { keyedChildren = false } = {}) {
+export function loadReact(source, mode, hostConfig, { keyedChildren = false, bind = (factory, config) => factory(config) } = {}) {
   const build = new URL('.react/source/build/node_modules/', root);
   const main = source === 'main';
   if (main) {
@@ -50,7 +50,7 @@ export function loadReact(source, mode, hostConfig, { keyedChildren = false } = 
     } else {
       factory = require('react-reconciler');
     }
-    return { react, scheduler, constants, reconciler: factory(hostConfig(react, constants)) };
+    return { react, scheduler, constants, reconciler: bind(factory, hostConfig(react, constants)) };
   } finally {
     Module._resolveFilename = originalResolve;
   }

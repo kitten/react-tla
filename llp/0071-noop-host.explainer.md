@@ -1,0 +1,145 @@
+# Noop host
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** L3 noop mutation and persistence
+**Date:** 2026-12-04
+
+## Intent and status
+
+Check the noop host in both modes as a standalone boundary. LLP 0070 states
+the shared rules. This model covers one ordinary container, nested ordered
+host objects, text and value changes, and one pending root child set at a
+time. It does not model portals, host-suspension subscriptions, feature
+forks, or the reconciler that generates the calls.
+
+## Behaviour
+
+### B1: Edges are ordered and have unique ownership in the live tree
+
+Create returns an empty object. Initial append assembles a detached
+parent before publication. During the mutation window, append and insert
+place a new object, or move an existing same-parent child without
+duplication. Insert-before requires a distinct existing sibling. Removing
+a child removes its subtree. Clear removes the whole container tree.
+No live tree may repeat an object, including by constructing a cycle.
+Mutation uses one owner per available child, even in preparation.
+
+TLA tree/l3/noop/NoopContract.tla#WellFormed
+
+### B2: An object has one lifetime
+
+Allocate a fresh object identity; text and instance allocation use the
+same rule. In persistence, allocating a clone gives a different object
+identity even when the renderer's logical ID is unchanged. A clone may
+reuse existing children without modifying the old tree; live values and
+edges never change in a persistence object. In mutation, value, text and
+visibility writes require a live target. Removing an edge retires every
+object that leaves the live tree. Those identities cannot be recreated,
+removed again, inserted, or used for writes. A no-op deletion
+notification is not a write to, or a reuse of, the object.
+
+TLA tree/l3/noop/NoopContract.tla#Lifetime
+TLA tree/l3/noop/NoopCaller.tla#RejectInvalid
+
+### B3: A persistence candidate replaces the container whole
+
+Outside the window, start an empty child set, append available children
+in order, and seal it. Appending does not edit live state. The sealed
+candidate is immutable, can be abandoned, and may contain retained
+subtrees. Inside the window, replace the container's children with the
+complete sealed set and consume it. Empty replacement removes all prior
+children. Discard clears the pending candidate without a live write.
+There is no persistence-mode in-place write.
+
+TLA tree/l3/noop/NoopContract.tla#WholeReplacement
+
+### B4: The contract is not limited by its example alphabet
+
+Import `Start`, `Call`, `Allows`, `Result` or `Offer` for any
+caller-supplied set of fresh object identities and values. Reserve the
+empty string as the container identity and absent anchor. The stable
+view is `published` in the state returned by a call. `Modes`,
+`Objects`, `Values` and `MaxCalls` limit only the checked explorer.
+The direct caller exercises three objects, several commits and a
+removal even with all explorer alphabets empty and `MaxCalls = 0`.
+
+TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
+
+### B5: Conformance requires a complete matching execution
+
+A nonempty host word must replay to a closed boundary. The frame read
+from noop after each projected call must match the exact modeled tree
+by identity, order, children and value, not just the end text.
+An incomplete or corrupt prefix is not success. The invariant
+`NeverAccepted` is deliberately refuted only by reaching that complete
+matching execution.
+
+TLA tree/l3/noop/TraceNoop.tla#NeverAccepted
+
+## Sources
+
+- `Source packages/react-noop-renderer/package.json:4@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:116@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:254@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:414@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:561@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:610@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:715@f732f2ad70f3`
+- `Source packages/react-noop-renderer/src/createReactNoop.js:912@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:423@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:619@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1317@f732f2ad70f3`
+
+## Invariants
+
+- INV-HOST shape TLA tree/l3/noop/NoopContract.tla#WellFormed
+- INV-HOST lifetime TLA tree/l3/noop/NoopContract.tla#Lifetime and TLA tree/l3/noop/NoopCaller.tla#RejectInvalid
+- INV-HOST INV-ATOMIC whole replacement TLA tree/l3/noop/NoopContract.tla#WholeReplacement
+
+## Model
+
+`NoopContract` is a hand-written functional state machine. The state
+contains an ordered tree, available and retired object identities, a commit
+window, a building or sealed child set and the last settled snapshot.
+Object payloads are opaque. The adapter combines kind, value, text and
+visibility in a payload. Context queries, initialization predicates,
+priority/scheduling, public instance retrieval and no-op cleanup are
+not tree edits. The real noop initial-finalization callback returns
+false, so there is no commit-time mount effect to model.
+
+The projection maps initial append, normal insertion, removal, clear,
+writes, clone, prepare/reset and the persistence set operations to
+their matching actions. Discard is a projected cancellation, not a host
+callback. Fresh object identity is observed independently of the
+logical ID. Persistence replacement additionally checks that the
+container adopts the actual finalized array. Stable snapshots are
+modeled at reset, not at the first in-window write.
+
+## Rulings
+
+R-072 applies to cleanup reads. No new ruling or upstream filing.
+
+## Verification and completion
+
+The primary explorer checks both modes. The alternate uses three objects
+instead of two and checks a different value alphabet and call budget in
+persistence mode. The direct caller tests disabling duplicate allocation,
+use before insertion, repeated removal and use after retirement.
+
+Run `pnpm check` for the explorers, direct caller and the named model
+mutants in `noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
+for the replay and planted-build checks.
+The replay self-test rejects corrupted frames and truncated, extended and
+empty words. A planted pinned reconciler passes a partial instead of a whole
+child set in both builds and is rejected by the real-host observation.
+
+The committed reports cover 24 rows over three fixtures, two builds and
+two modes for both the pin and the release stack. The pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` is grey-box with render/commit
+probes. The black-box rows use the uninstrumented published React 19.3.1,
+reconciler 0.34.0 and scheduler 0.28.0 with the private noop factory built
+from pinned source. There is no published noop release artifact. The
+observations check keyed moves, replacement, subtree retirement, text
+and remounting, a discarded render with allocation, and the R-072
+mutation versus persistence cleanup views.
