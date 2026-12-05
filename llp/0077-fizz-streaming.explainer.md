@@ -94,8 +94,9 @@ reaches an end or an opening failure. An incomplete prefix or an EOF
 with missing output is not a passing trace. The fixture decoder checks
 every observed publication and handoff in wire order, including multiple
 instructions in one script. Each must satisfy the address and
-one-disposition rules. A valid final instruction cannot hide an invalid
-earlier instruction.
+one-disposition rules. The decoder also requires each complete script to be
+valid JavaScript without executing it. A valid final instruction cannot hide
+an invalid earlier instruction or a malformed helper definition.
 
 TLA tree/l4/fizz/TraceFizzStream.tla#NeverAccepted
 
@@ -178,8 +179,9 @@ which is entered but does not emit the handoff. The same public replay
 rejects it in development and production.
 The separate `fizz-extra-misaddress-continuation` control inserts a
 publication naming a missing payload before the valid publication in
-the same script. The verifier rejects it on the pin and the release in
-both modes.
+the same script. The separate `fizz-malformed-helper-then-valid` control
+inserts a helper with a comma-only parameter list before that publication.
+The verifier rejects both controls on the pin and the release in both modes.
 
 Six real stream fixtures run in each build and mode. The grey-box
 observations compare the three boundary writers with the actual bytes.

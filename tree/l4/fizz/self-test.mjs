@@ -24,16 +24,24 @@ for (const mode of ['development','production']) {
     const observed = source === 'main' ? continued : await observeFizz({source,mode},resume);
     if (source === 'release') await verifyFizz(source,resume,observed);
     const publication = '$RC("B:0","S:0")';
-    let insertions = 0;
-    const observation = observed.observation.map(([kind,arg]) =>
-      kind === 'bytes' ? [kind,arg.replaceAll(publication, () => {
-        insertions++;
-        return '$RC("B:0","S:9");' + publication;
-      })] : [kind,arg]);
-    assert.equal(insertions,1,'Expected exactly one continuation publication to mutate');
-    await assert.rejects(verifyFizz(source,resume,{...observed,observation}),
+    const prepend = statement => {
+      let insertions = 0;
+      const observation = observed.observation.map(([kind,arg]) =>
+        kind === 'bytes' ? [kind,arg.replaceAll(publication, () => {
+          insertions++;
+          return statement + publication;
+        })] : [kind,arg]);
+      assert.equal(insertions,1,'Expected exactly one continuation publication to mutate');
+      return observation;
+    };
+    await assert.rejects(verifyFizz(source,resume,{...observed,observation:prepend('$RC("B:0","S:9");')}),
       /no matching preceding content/);
     console.log(`PASS fizz-extra-misaddress-continuation wire control (${source}, ${mode})`);
+
+    const malformed = prepend('$RC=function(,){};');
+    await assert.rejects(verifyFizz(source,resume,{...observed,observation:malformed}),SyntaxError);
+    assert.throws(() => projectFizz(resume,malformed),SyntaxError);
+    console.log(`PASS fizz-malformed-helper-then-valid wire control (${source}, ${mode})`);
   }
 
   if (process.argv[2]) {

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { Script } from 'node:vm';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { fixtures } from './fixtures.mjs';
 
@@ -48,6 +49,9 @@ function helperEnd(code, start) {
 }
 
 function* instructions(code) {
+  // A syntax error anywhere prevents the entire classic script from running.
+  // Parse without executing before projecting any wire instructions.
+  new Script(code);
   code = code.trim();
   assert.ok(code, 'Empty Fizz script');
   while (code) {
