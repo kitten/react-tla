@@ -28,7 +28,7 @@ Allows(s,a) ==
        [] a.op = "resolve" -> s.phase = "idle" /\ IsSingleton(k)
        [] a.op = "acquire" -> s.phase = "layout" /\ k \in s.resolved \ s.acquired
        [] a.op \in {"release", "update", "unchanged"} -> edit
-       [] a.op = "outside" -> s.phase = "idle" /\ k \in s.acquired
+       [] a.op = "outside" -> s.phase \in {"idle", "layout"} /\ k \in s.acquired
        [] OTHER -> FALSE
 
 Step(s,a) ==
@@ -43,7 +43,7 @@ Step(s,a) ==
     [] a.op = "update" -> [s EXCEPT !.nodes[k].value = a.value]
     [] a.op = "outside" ->
          LET t == [s EXCEPT !.nodes[k].outside = TRUE]
-         IN [t EXCEPT !.published = Snapshot(t)]
+         IN IF s.phase = "idle" THEN [t EXCEPT !.published = Snapshot(t)] ELSE t
     [] OTHER -> s
 
 Offer(s,a,t) == Allows(s,a) /\ t = Step(s,a)

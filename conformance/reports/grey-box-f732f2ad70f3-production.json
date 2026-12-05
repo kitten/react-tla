@@ -152216,6 +152216,303 @@
       }
     },
     {
+      "id": "dom-singletons/layout-write/main/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "mount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "first"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "update",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "second"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "unmount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": ""
+              }
+            },
+            "children": []
+          }
+        ],
+        "reads": [
+          [
+            "first",
+            "first"
+          ],
+          [
+            "second",
+            "second"
+          ]
+        ],
+        "calls": [
+          [
+            "resolve",
+            "head",
+            ""
+          ],
+          [
+            "resolve",
+            "body",
+            ""
+          ],
+          [
+            "resolve",
+            "html",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "acquire",
+            "html",
+            "first"
+          ],
+          [
+            "acquire",
+            "head",
+            "first"
+          ],
+          [
+            "acquire",
+            "body",
+            "first"
+          ],
+          [
+            "outside",
+            "body",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "update",
+            "head",
+            "second"
+          ],
+          [
+            "update",
+            "body",
+            "second"
+          ],
+          [
+            "update",
+            "html",
+            "second"
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ],
+          [
+            "prepare",
+            "",
+            ""
+          ],
+          [
+            "release",
+            "head",
+            ""
+          ],
+          [
+            "release",
+            "body",
+            ""
+          ],
+          [
+            "release",
+            "html",
+            ""
+          ],
+          [
+            "reset",
+            "",
+            ""
+          ],
+          [
+            "settle",
+            "",
+            ""
+          ]
+        ],
+        "queries": [
+          [
+            "isHostSingletonType",
+            "html",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "head",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "body",
+            true
+          ],
+          [
+            "isHostSingletonType",
+            "noscript",
+            false
+          ],
+          [
+            "isHostSingletonType",
+            "main",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "html",
+            false
+          ],
+          [
+            "isSingletonScope",
+            "head",
+            true
+          ],
+          [
+            "isSingletonScope",
+            "body",
+            false
+          ]
+        ]
+      }
+    },
+    {
       "id": "dom-resources/shared-lifetime/main/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

@@ -6,8 +6,7 @@ E(op) == Edit(op,K)
 C(op) == Control(op)
 V(op,v) == Call(op,K,v)
 Word == <<
-  E("resolve"), C("prepare"), C("reset"), V("acquire","first"), C("settle"),
-  E("outside"),
+  E("resolve"), C("prepare"), C("reset"), V("acquire","first"), E("outside"), C("settle"),
   C("prepare"), V("update","second"), E("release"), C("reset"), C("settle"),
   C("prepare"), E("unchanged"), V("update","while disconnected"), C("reset"),
   V("acquire","third"), C("settle"),
@@ -41,7 +40,9 @@ Use ==
 \* @ref LLP 0075#b3 @invariant INV-ATOMIC
 Window ==
   /\ (pos = 4 => host.published = Start.published /\ ~Allows(host,E("release")))
-  /\ (pos = 5 => ~Allows(host,E("release")) /\ ~Allows(host,E("update")))
+  /\ (pos = 5 => /\ host.nodes[K].outside /\ host.published = Start.published
+                 /\ ~Allows(host,E("release")) /\ ~Allows(host,E("update")))
+  /\ (pos = 6 => host.published = Snapshot(host) /\ host.published.nodes[K].outside)
   /\ (pos \in 7..10 => host.published.nodes[K].value = "first" /\ host.published.acquired = {K})
   /\ (pos \in 12..16 => host.published.nodes[K].value = "" /\ host.published.acquired = {})
 

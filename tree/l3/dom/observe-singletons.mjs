@@ -12,7 +12,9 @@ const { dependencies } = published('./package.json');
 const { JSDOM } = published('jsdom');
 const { window } = new JSDOM('<!doctype html><html data-before="old"><head data-before="old"><style>.external{color:red}</style></head><body data-before="old"><script></script></body></html>');
 const doc = window.document;
-const host = fixture === 'owner-document' ? new JSDOM('<!doctype html>').window : window;
+const writeInLayout = fixture === 'layout-write';
+const foreignDocument = fixture === 'owner-document' || writeInLayout;
+const host = foreignDocument ? new JSDOM('<!doctype html>').window : window;
 Object.assign(globalThis, { window: host, document: host.document });
 
 const require = main ? createRequire(new URL('.react/source/build/node_modules/react/package.json', root)) : published;
@@ -127,8 +129,15 @@ const unmount = () => {
 };
 const props = value => ({ 'data-managed': value });
 const child = (name, text) => h(name, { 'data-child': '' }, text);
+function writeOutside() {
+  nodes.body.setAttribute('data-outside', 'external');
+  if (main) call('outside', 'body');
+}
 function LayoutReader({ name }) {
-  useLayoutEffect(() => { reads.push([name, nodes.body.getAttribute('data-managed')]); }, [name]);
+  useLayoutEffect(() => {
+    reads.push([name, nodes.body.getAttribute('data-managed')]);
+    if (writeInLayout && name === 'first') writeOutside();
+  }, [name]);
   return null;
 }
 const tree = (value, key = 'a') => h('html', { ...props(value), key },
@@ -136,11 +145,10 @@ const tree = (value, key = 'a') => h('html', { ...props(value), key },
   h('body', props(value), child('main', 'body-child'), h(LayoutReader, { name: value })));
 const all = ['head', 'body'].map(kind => [kind, kind + '-child', '']);
 const empty = ['', '', ''];
-if (fixture === 'lifetime' || fixture === 'owner-document') {
+if (fixture === 'lifetime' || foreignDocument) {
   render(tree('first'));
-  snap('mount', ['first','first','first'], all);
-  nodes.body.setAttribute('data-outside', 'external');
-  if (main) call('outside', 'body');
+  snap('mount', ['first','first','first'], all, writeInLayout);
+  if (!writeInLayout) writeOutside();
   render(tree('second'));
   snap('update', ['second','second','second'], all, true);
   if (fixture === 'lifetime') {
@@ -148,11 +156,11 @@ if (fixture === 'lifetime' || fixture === 'owner-document') {
     snap('replace', ['third','third','third'], all);
   }
   unmount();
-  snap('unmount', empty, [], fixture === 'owner-document');
+  snap('unmount', empty, [], foreignDocument);
   assert.deepEqual(reads, fixture === 'lifetime'
     ? [['first','first'], ['second','second'], ['third','third']]
     : [['first','first'], ['second','second']]);
-  if (fixture === 'owner-document') assert.equal(host.document.documentElement.outerHTML, '<html><head></head><body></body></html>');
+  if (foreignDocument) assert.equal(host.document.documentElement.outerHTML, '<html><head></head><body></body></html>');
 } else if (fixture === 'activity') {
   function App({ mode, value }) {
     return h('html', props('shell'), h('head', props('shell')),

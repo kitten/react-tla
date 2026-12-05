@@ -14,7 +14,7 @@ const exec = promisify(execFile);
 const observe = fileURLToPath(new URL('./observe-singletons.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
-const fixtures = ['lifetime', 'owner-document', 'activity'];
+const fixtures = ['lifetime', 'owner-document', 'activity', 'layout-write'];
 
 export async function replaySingletons(steps) {
   const scratch = mkdtempSync(join(tmpdir(), 'rtla-dom-singletons-'));
@@ -61,6 +61,12 @@ export async function gradeDOMSingletons(variant) {
         assert.deepEqual(tags('release'), (fixture === 'lifetime' ? [...kinds,...kinds]
           : fixture === 'activity' ? [...kinds,'body','body','body'] : kinds).sort());
         assert.ok(calls.some(([op]) => op === 'update'));
+        if (fixture === 'layout-write') {
+          const write = calls.findIndex(([op]) => op === 'outside');
+          assert.ok(write > 0);
+          assert.deepEqual(calls.slice(write - 1, write + 2),
+            [['acquire','body','first'], ['outside','body',''], ['settle','','']]);
+        }
         assert.deepEqual(calls.filter(([op]) => ['prepare','reset','settle'].includes(op)).map(([op]) => op),
           snapshots.flatMap(() => ['prepare','reset','settle']));
         for (const [name,tag,result] of queries)

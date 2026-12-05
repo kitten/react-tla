@@ -89282,6 +89282,140 @@
       }
     },
     {
+      "id": "dom-singletons/layout-write/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0",
+        "react-dom": "19.3.1"
+      },
+      "scope": "Public DOM and effect observations only. The published client embeds its reconciler and exposes no host-call or binding probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "mount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "first"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "first"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "update",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": "second"
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": "second"
+              }
+            },
+            "children": [
+              [
+                "head",
+                "head-child",
+                ""
+              ],
+              [
+                "body",
+                "body-child",
+                ""
+              ]
+            ]
+          },
+          {
+            "label": "unmount",
+            "observed": {
+              "html": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "head": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": false,
+                "value": ""
+              },
+              "body": {
+                "attached": true,
+                "kept": true,
+                "before": false,
+                "outside": true,
+                "value": ""
+              }
+            },
+            "children": []
+          }
+        ],
+        "reads": [
+          [
+            "first",
+            "first"
+          ],
+          [
+            "second",
+            "second"
+          ]
+        ]
+      }
+    },
+    {
       "id": "dom-resources/shared-lifetime/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

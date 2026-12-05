@@ -53,7 +53,8 @@ only. Ordinary descendants still follow LLP 0073 and LLP 0074.
 
 The checked surface projects a nonempty string data attribute (empty
 string denotes absence), one initial unmanaged attribute and one disjoint
-imperative attribute added after acquisition. Release at the pin also
+imperative attribute added after acquisition, either during layout or
+between commits. Release at the pin also
 clears prop-backed state and React's installed click handler, and clears
 content when the departing props own raw HTML. Raw HTML explicitly
 replaces children and is not part of the ordinary-child preservation
@@ -71,8 +72,11 @@ or returning associations are acquired. Publish the complete singleton
 projection at settlement after layout. This is a logical snapshot of
 settled state, not a separate DOM API. Early sibling layout readers can see
 an unacquired node even though a later read sees it acquired. A layout
-reader below the singleton sees the acquisition. An external write between
-commits is a separate environment step, not part of a React commit.
+reader below the singleton sees the acquisition. A disjoint attribute write
+during layout after acquisition changes the live node without changing the
+published snapshot. The write is included at settlement and survives
+release. An external write between commits is a separate environment step
+that updates the live and published projections immediately.
 
 TLA tree/l3/dom/DOMSingletonsContract.tla#Settled
 TLA tree/l3/dom/DOMSingletonsCaller.tla#Window
@@ -146,7 +150,7 @@ lost node or child, incorrect attribute release, stale or premature
 publication and a budget guard on an imported call. The replay self-test
 also rejects malformed observations and a planted React build.
 
-The strict reports cover three jsdom fixtures in each of development
+The strict reports cover four jsdom fixtures in each of development
 and production at pin f732f2ad70f3334c7631b4cf7da413b0471521ea and
 react-dom 19.3.1 with React 19.3.1, react-reconciler 0.34.0 and scheduler
 0.28.0 installed. jsdom is 26.1.0. The release client embeds its
