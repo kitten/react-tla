@@ -1,5 +1,16 @@
 const file = 'FlightWireContract.tla';
+const ops = 'FlightWireOps.tla';
 export default [
+  { name: 'wire-ops-cannot-demand-root', file: ops,
+    find: "~s.demand /\\ s' = [s EXCEPT !.demand = TRUE]", replace: 'FALSE', property: 'CanFinish' },
+  { name: 'wire-ops-keeps-undefined-record-field', file: ops,
+    find: '{f \\in FieldKeys : r[f] # "$undefined"}', replace: 'FieldKeys', property: 'ProjectedRoundTrip' },
+  { name: 'wire-ops-drops-undefined-array-position', file: ops,
+    find: 'ReviveArray(a) == [j \\in 1..Len(a) |-> DecodeLeaf(a[j])]',
+    replace: 'ReviveArray(a) == <<>>', property: 'ProjectedRoundTrip' },
+  { name: 'wire-ops-close-overtakes-blocked-item', file: ops,
+    find: 'Len(s.items) = 2 /\\ Terminal \\in s.received /\\ ~s.closed',
+    replace: 'Terminal \\in s.received /\\ ~s.closed', property: 'DecodedNormalForm' },
   { name: 'wire-spends-extra-explorer-tick', file,
     find: "events' = events+1", replace: "events' = events+2", property: 'Exhaustive' },
   { name: 'wire-loses-dollar-prefix', file, config: 'FlightWireContract.alt.cfg',

@@ -31,7 +31,9 @@ may ignore backing-buffer identity. Shared ArrayBuffer storage between
 typed arrays or DataViews, or between a buffer and a view, need not
 survive. Q53 also omits ordinary record identity. Q54 expects a generic
 Error for Error data in production and retains development content subject
-to separately documented diagnostic transformations. None of these
+to separately documented diagnostic transformations. Q54 also permits
+plain records to lose own enumerable string-keyed fields set to
+`undefined`, not array positions. None of these
 qualifications changes the arrival-order requirement. Server output alone establishes neither
 claim. LLP 0093 defines the checked slice and the remaining general
 obligation. This overview rule is prose-only.

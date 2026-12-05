@@ -314,10 +314,12 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   documented diagnostic transformations such as filtered/reconstructed
   stacks and the no-message fallback. These qualifications do not erase
   enclosing fields or ordinary Error-valued versus non-Error-valued
-  distinctions. The own-field `undefined` discrepancy remains a
-  round-trip counterexample. General decoded-model convergence remains
-  unproved. The unrestricted final-tree reading also fails when layout
-  effects retain reveal history (R-088, open Q55). For byte streams, BYOB
+  distinctions. Q54 also allows omission of own enumerable
+  string-keyed fields with value `undefined` on plain records (R-087),
+  not removal of array positions. General decoded-model convergence and
+  full-grammar round-trip remain unproved. The unrestricted final-tree
+  reading also fails when layout effects retain reveal history
+  (R-088, open Q55). For byte streams, BYOB
   reads can split or merge chunks without changing their byte sequence.
 - **Server actions**: `processReply` (`ReactFlightReplyClient.js:201`),
   `decodeAction`/`decodeFormState` (`ReactFlightActionServer.js:107`, `:163`),

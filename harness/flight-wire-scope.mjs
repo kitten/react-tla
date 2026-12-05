@@ -210,6 +210,19 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
   assert.notEqual(undefinedField[0].wireBase64, undefinedField[1].wireBase64);
   assert.deepEqual(undefinedField.map(entry => entry.decoded), [[false, false], [false, false]]);
 
+  // Compare the authored projection to the actual decoded value while
+  // retaining the presence/encoding witness above.
+  const projectedUndefined = { record: { keep: 'pear' }, array: [undefined] };
+  const projectedBytes = await capture({
+    record: { drop: undefined, keep: 'pear' }, array: [undefined],
+  });
+  for (const split of [false, true]) {
+    const decoded = await consume(projectedBytes, split);
+    assert.deepEqual(decoded, projectedUndefined);
+    assert.equal(Object.hasOwn(decoded.record, 'drop'), false);
+    assert.equal(Object.hasOwn(decoded.array, 0), true);
+  }
+
   async function graphAndTrace(values) {
     const node = { label: '$pear' };
     node.self = node;

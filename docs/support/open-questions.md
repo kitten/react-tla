@@ -213,6 +213,8 @@ and context, layout effects can record that order in the final DOM.
 See [R-088](rulings.md#r-088).
 
 If the guarantee is about history-free rendering, define that domain
-explicitly and prove decoded-model convergence and the final-tree
-correspondence in it. If it includes React trees that retain reveal
-history, the unrestricted clause fails. No narrowing is applied here.
+explicitly and prove the final-tree correspondence from decoded-model
+convergence in it. Decoded-model convergence and full-grammar round-trip
+are independent obligations and do not await this ruling. If the guarantee
+includes React trees that retain reveal history, the unrestricted clause
+fails. No narrowing is applied here.

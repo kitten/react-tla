@@ -10,8 +10,7 @@
 Plan 9 round 3 composes the [server](0091-flight-server.explainer.md) and
 [client](0092-flight-client.explainer.md) leaves for successful strong
 thenable delivery over Q18. It distinguishes the full-grammar contract
-from the checked slice and records the remaining round-trip counterexample
-after Q52–Q54. No bundler lookup or server actions. The
+from the checked slice and records the round-trip qualifications under Q52–Q54. No bundler lookup or server actions. The
 unbundled registry package is a security placeholder, not a second binding.
 
 ## Behaviour
@@ -133,6 +132,36 @@ An empty development message becomes React's explicit no-message fallback
 nonempty messages or to collapse causes or aggregate entries. This rule is
 prose-only.
 
+### B9: Plain records need not preserve own undefined fields
+
+For value round-trip only, omit a plain record's own enumerable string-keyed
+field edges whose value is undefined. This does not omit the root undefined
+value, any array position, any defined field, or undefined values in
+dedicated containers. The byte parser's plain-record branch deletes such
+keys and the server explicitly mirrors that behaviour when building tee
+copies. The authored-versus-decoded projection does not apply when
+comparing two decoded results for arrival-order independence.
+
+TLA tree/l4/flight-wire/FlightWireOps.tla#ProjectedRoundTrip
+
+### B10: Retained operations initialize to a normal form in the ordered-stream slice
+
+This second model uses immutable logical operations, including a root
+outline, an outlined record target, and a stream with start, two items
+and close sharing one ID. The first item depends on the record target,
+the second is an independent array containing undefined. Publication
+and delivery respect the same-ID order. Demand, target initialization,
+stream drain, and transport end can interleave. Decode observes the
+retained target only after initialization. Stream drain can lag delivery
+but cannot let the array overtake the blocked item or let close bypass
+either item. The result is checked against an authored record whose
+defined field is retained and an authored array whose undefined position
+is retained. No sorting of decoded results is needed. All unfinished
+states have a next step. The model does not assert scheduler fairness.
+
+TLA tree/l4/flight-wire/FlightWireOps.tla#DecodedNormalForm
+TLA tree/l4/flight-wire/FlightWireOps.tla#CanFinish
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -164,6 +193,9 @@ the fixture, not a claimed implementation-wide simulation proof.
 - COMMENTED Error serialization and diagnostic reconstruction.
   `Source packages/react-server/src/ReactFlightServer.js:5470@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4259@f732f2ad70f3`.
+- COMMENTED deliberate mirroring of absent undefined record fields.
+  `Source packages/react-server/src/ReactFlightServer.js:3701@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3920@f732f2ad70f3`.
 - OBSERVED own-field deletion follows
   `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`.
 - OBSERVED real fallback, reveal and final value in [round 3 evidence](../docs/support/flight-wire-round-3.md).
@@ -260,6 +292,9 @@ after the configured server filter, not the raw stack string. Compare
 empty messages as the fixed no-message diagnostic, independently of
 encoding or decoding. No general waiver applies to Error metadata.
 
+Omit only the field edges specified in B9, on both sides of round-trip
+equivalence, without consulting the encoded rows.
+
 Then compare the resulting rooted graphs by their finite paths from
 the root. Require the same paths and the same constructor and local
 observations at each path, including outgoing labels. For every pair
@@ -334,12 +369,12 @@ ignoring other fields. The Q54 replay retains both positive and negative
 mode controls and checks development cause, aggregate entries, environment,
 stack filtering and the empty-message fallback.
 
-There is a separate counterexample in both modes. The plain records
-`{}` and `{fruit: undefined}` emit different model rows, but both decode
-without an own `fruit` field. The latter cannot round-trip under the field
-presence observation, and Q54 does not qualify it. R-087 records the
-discrepancy and the [local draft](../docs/support/flight-wire-undefined-field.md).
-This is independent of byte partitioning and the order of publication.
+The plain records `{}` and `{fruit: undefined}` emit different model
+rows but both decode without an own `fruit` field. This distinguishes
+encoding from decoded equality. R-087 classifies the loss under Q54 and
+B9 qualifies the authored-versus-decoded comparison. The
+[reconciled draft](../docs/support/flight-wire-undefined-field.md) retains
+the presence witness. The qualification is independent of delivery.
 
 ### Publication-schedule relation at the pin
 
@@ -397,6 +432,72 @@ frame in source order. The early-child synthetic replay is a separate
 test of the client and B2, not evidence that this producer emits a child
 before the root.
 
+### Decoded convergence before rendering
+
+Separate producer correspondence from consumer schedule independence.
+Within one serialization, immutable operation occurrences carry their
+payload and same-ID ordinal. Across producer executions, chunk IDs may
+be allocated differently and the number or placement of outlines can
+change. A bijection of allocated IDs is not a general correspondence
+proof. Compare eventual decoded observations at authored value paths,
+including identity where the contract retains it, rather than raw row
+sets. Equal authored settlements also do not fix the wall-clock order
+of their callbacks.
+
+For a finite successful acyclic fragment, suppose each initialized
+value has a fixed set of predecessor observations and a deterministic
+revival rule on them. Include ordered stream progress and terminal
+operations as predecessors, and keep stable handles for references.
+On any completing run, induct on predecessor rank. A predecessor-free
+value is revived from its own immutable payload. A dependent value can
+commit only after its predecessors, whose results are independent of
+the schedule by induction. Thus each result is the same function of
+the same payload and predecessor values. In particular a stream
+observation is a prefix of the ordered revived items until its terminal
+is available, then exactly the full sequence and terminal. For a byte
+stream use concatenated prefixes, not their enqueue boundaries. This
+proves a sufficient condition on a **fixed** operation graph, not that
+the full React decoder satisfies that condition or that all producer
+executions yield the same observations.
+
+The source basis for the acyclic fragment is retained model rows and
+initialization on demand (`ReactFlightClient.js:1014,1337`), outlined
+target initialization or suspension (`:2664–2750`), and the
+`previousBlockedChunk` chain that defers stream enqueue and close
+(`:3980–4073`). B10 checks one nontrivial dependency shape against an
+independent authored observation. Its transition system overapproximates
+cross-ID logical order for that shape. It does not assert that every
+checked order is a realizable Node publication. The transport and
+Suspense replays check actual React on their separate fixtures.
+
+For round-trip, the corresponding proof has a different premise. On
+a finite acyclic authored graph, assign each constructor an independent
+local observation rule. If serialization followed by revival of that
+constructor recreates its labels and local observations modulo Q52–Q54,
+and its children correspond at those labels, induction from leaves
+gives equality along every finite value path. Identity is a separate
+obligation even for this acyclic case. The reconstruction must preserve
+which retained paths share a node, not just recreate equal subtrees.
+For example, locally correct Map entries do not on their own establish
+that a reconstructed key denotes the same object reached elsewhere.
+The B10 record and array checks discharge these local rules only for
+their concrete scalar subgrammar. The existing constructor inventory
+specifies observations for additional local rules, not their proofs.
+
+To lift this argument, establish the abstraction of parser callbacks
+(including BYOB partial dispatch), initialization and terminal handling
+for each constructor, then show that producer-side changes in outlining
+and ID allocation preserve the resulting observable graph. In
+particular, ordinary induction on dependency rank does not cover
+cyclic outlines. A cycle-aware proof must account for partially
+initialized nodes and backpatching without treating unfinished objects
+as public results. Also open are the interaction of shared values and
+alias-preserving reconstruction across compound constructors, async
+iterator return and rejection, weak and ledger paths when enabled, and
+debug-channel dependencies and close. Representative round trips are
+controls for these obligations, not proofs for arbitrary nesting or
+publication. None of this requires a ruling on a renderer with history.
+
 ### Final tree under fixed render inputs
 
 For the bounded fixture the renderer's only final inputs are the
@@ -444,8 +545,9 @@ R-085 the development stack transformation and R-086 the empty-message
 fallback. For another identity-only difference or intentional, source-documented
 wire loss, match the pin and check the release black-box. Record the
 independent equivalence, public caveat and conformance control without a new
-question. Other discrepancies follow Q4, as in R-087. None of these changes
-the arrival-order conjunct. R-088 records the fixed-input stateful
+question. R-087 records deliberate omission of undefined plain-record
+fields. Other discrepancies follow the ordinary Q4 ruling method without
+stopping for a new question. None of these changes the arrival-order conjunct. R-088 records the fixed-input stateful
 renderer witness. R-089 records the byte-stream boundary projection.
 Earlier rulings are unchanged.
 
@@ -455,7 +557,7 @@ Run `pnpm check:flight-wire` after `pnpm build:react` and
 `pnpm build:flight`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). The bounded
-checks remain valid. R-087 refutes the residual full round-trip as written.
-R-088 refutes unrestricted final DOM convergence. General decoded-model
-convergence and a final-tree guarantee under a suitably defined render
-domain remain open.
+checks remain valid. Full-grammar round-trip and general decoded-model
+convergence remain open independently of Q55. R-088 refutes unrestricted
+final DOM convergence. Only the render domain and final-tree correspondence
+await Q55. The public final-tree clause is unchanged.

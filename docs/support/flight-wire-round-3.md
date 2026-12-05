@@ -134,10 +134,11 @@ React DOM and webpack Flight 19.3.1, reconciler 0.34.0 and scheduler
   sequence and read boundaries of a BYOB stream (R-089). The async
   iterator controls check single-shot and repeatable consumption and the
   return result. The earlier scalar and cyclic graph checks still run.
-- The own-undefined-field counterexample uses ordinary successful
-  Flight model frames. Both modes of both builds drop the field, beyond
-  the Q54 qualifications (R-087). The expected observation is a
-  discrepancy control, not a waived failure of the full property.
+- The own-undefined-field control uses ordinary successful Flight model
+  frames. Both modes of both builds drop the field. The follow-up
+  classifies this as an intentional, source-documented Q54 loss (R-087).
+  The control still distinguishes the encoded rows and checks actual
+  presence in the decoded values.
 - Two **independent live** server runs settle left then right and right
   then left. They emit the root before either settlement, preserve each
   actual publication order, commit both fallbacks and then independently
@@ -178,3 +179,34 @@ Use the existing Q53 focused runner with the Q54 paths. For the TLC
 cross-check, set `TLA_CHECKER` to `java -cp <TLC jar> tlc2.TLC`,
 run the focused runner with a separate output directory and repeat
 the replay. The Q54 `SHA256SUMS` covers these reports and check logs.
+The follow-up verified the archive without modifying it. SHA256 of
+`SHA256SUMS` is
+`bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.
+SHA256 of `observations.json` is
+`ad3fbaee592437aae65becf7d6030d26ceb8d748f0a00854fa06de3c57eb73a8`.
+
+## R-087 follow-up
+
+The original four-profile witness is unchanged. The new replay also
+checks a nested plain record with a defined field beside an undefined
+field and an array with an own undefined position. Whole-word and
+byte-at-a-time delivery both preserve the defined field and the array
+position while omitting the record field. The older two-live-schedule
+Suspense and history-sensitive controls still run.
+
+The new `FlightWireOps` config explores 1,236 distinct states on both
+tla-ts and TLC. Four mutants detect lost root demand, retention of an
+undefined record field, dropping an undefined array position, and
+stream close overtaking a blocked item. The existing 20-event,
+alternate alphabet and zero-budget caller configs and their six
+mutants still pass their respective positive and negative checks.
+The model covers a fixed acyclic operation graph. It is not an
+implementation refinement proof or a full-grammar round-trip proof.
+
+Follow-up logs, replay JSON (including loaded artifact hashes), and
+their `SHA256SUMS` are under `.react/flight-wire-scope/r087/`. The archived
+Q54 manifest and observations above remain the evidence for the original
+finding. See LLP 0093 for the schedule relation, the conditional decoded
+convergence argument, and the remaining independent proof obligations.
+Q55 still concerns the public final-tree guarantee, not R-087 or either
+decoded-value proof.

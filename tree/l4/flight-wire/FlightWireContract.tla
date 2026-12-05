@@ -16,6 +16,8 @@ Slots == 0..Branches
 \* The full round-trip contract does not promise shared backing buffers (Q52)
 \* or that a shared ordinary record remains shared (Q53).
 \* Q54 uses generic Error-as-data content in production, not in development.
+\* Q54 also permits omission of own enumerable string-keyed fields set to
+\* undefined on plain records (R-087), not array positions or values.
 \* This slice observes none of those qualifications. OrderIndependent is unchanged.
 Inputs == [Slots -> Atoms]
 

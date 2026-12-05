@@ -1,4 +1,4 @@
-# Draft only — Flight model drops an explicit undefined field
+# R-087 — Intentional omission of undefined record fields
 
 A plain record with one enumerable own field set to undefined successfully
 passes through webpack Node Flight, but the field is absent from the
@@ -15,10 +15,13 @@ deletes its field when the walked result is undefined
 (`ReactFlightClient.js:3243,6541–6554` at the pin). Arrays do not use that
 record-deletion branch.
 
-Expected subject to maintainer confirmation: preserve the own field when
-the server explicitly encoded the undefined value. The repository's value
-comparison tests presence separately from a property read. No public
-React guarantee of exact field presence is asserted here.
+This potential bug draft is superseded by the Q54 ruling. The pinned
+server documents that tee copies omit undefined properties to match
+the byte parser (`ReactFlightServer.js:3701–3709`) and explicitly mirrors
+the client's key deletion (`:3920`). Preserve the presence check as
+evidence of the loss. Compare round trips after projecting away only
+plain-record own enumerable string-keyed undefined fields. Keep array
+positions, including positions with value undefined. No upstream filing.
 
 Observed with whole-word and byte-at-a-time delivery on React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1, development

@@ -956,14 +956,19 @@ message cases on the pin and release. No arrival-order waiver.
 
 ## R-087
 
-Plan 9 round 3, Q4. UNDOCUMENTED own-field loss, ruled by the round 3
-implementer. Both modes and builds encode a present own `undefined` field
-and an absent field differently but decode both as absent. The client
-reviver at `ReactFlightClient.js:6541–6554` removes the field after the
-`$undefined` marker resolves. This establishes the mechanism, not a
-documented value-equivalence decision. Presence remains observable. See
-the [local potential React bug draft](flight-wire-undefined-field.md).
-No gate allowance or upstream filing.
+Plan 9 follow-up, Q54 standing instruction. INTENDED, source-documented
+plain-record own-field loss, reclassified by the implementation audit
+follow-up. Both modes and builds encode a present own `undefined` field
+and an absent field differently but decode both as absent.
+`ReactFlightServer.js:3701–3709` specifies that tee copies omit
+undefined properties to mirror byte parsing, and `:3920` explicitly
+documents the client deleting those keys. The plain-record branch of
+`ReactFlightClient.js:6541–6554` performs the deletion. Presence remains
+observable. Round-trip equivalence projects out only own enumerable
+string-keyed undefined fields of plain records. It does not project
+out array positions or qualify arrival-order equality. The
+[reconciled draft](flight-wire-undefined-field.md) links the executable
+control and archived four-profile evidence. No gate allowance or upstream filing.
 
 ## R-088
 
