@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { fixtures } from './fixtures.mjs';
+import { projectPair } from './wire.mjs';
 
 const exec = promisify(execFile);
 const observer = fileURLToPath(new URL('./observe.mjs',import.meta.url));
@@ -22,7 +23,8 @@ export async function observePair({source,mode}, id, mutant = '') {
 }
 
 const set = xs => '{' + xs.map(x => JSON.stringify(x)).join(', ') + '}';
-export async function replayPair(id, word) {
+export async function replayPair(id, observation) {
+  const word = projectPair(observation);
   const {postponed,different} = fixtures[id];
   const scratch = mkdtempSync(join(tmpdir(),'rtla-pair-'));
   try {

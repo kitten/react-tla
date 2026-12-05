@@ -142,8 +142,9 @@ function pipe(start) {
 }
 
 // Parse each complete fixture batch in the existing document. The detached
-// scripts are inert. Reinsert them as live classic scripts in stream order.
+// scripts are inert. Preserve the wire before running them in stream order.
 function ingest(bytes) {
+  word.push({side:'wire',bytes});
   assert.ok(bytes.length,'Expected another batch of real stream bytes');
   const template = document.createElement('template');
   template.innerHTML = bytes;
@@ -199,7 +200,6 @@ earlier = originalEarly.previousSibling;
 const address = originalFallback.previousSibling;
 assert.match(address.id,/^B:[0-9a-f]+$/);
 marker = address.previousSibling;
-send('opening',['late']);
 if (postponed) send('saved',['late']);
 event('receive','');
 event('attach','');
@@ -244,12 +244,7 @@ await live.done;
 const rest = live.bytes().slice(cursor);
 assert.ok(rest,'No continuation or handoff bytes');
 ingest(rest);
-if (serverLate) {
-  send('content',['late']);
-} else {
-  assert.equal(marker.data,'$!','No handoff received for waiting boundary');
-  send('handoff',['late']);
-}
+if (!serverLate) assert.equal(marker.data,'$!','No handoff received for waiting boundary');
 send('end');
 event('receive','');
 Object.defineProperty(document,'readyState',{value:'complete'});

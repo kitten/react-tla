@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { observePair, replayPair, verifyPair } from './conformance.mjs';
+import { projectPair } from './wire.mjs';
 
 const scratch = mkdtempSync(join(tmpdir(),'rtla-pair-mutant-'));
 try {
@@ -16,6 +17,38 @@ try {
     assert.equal(receives.length,2);
     assert.equal(await replayPair(fixture,control.word.filter(a => a !== receives[1])),false);
     console.log(`PASS pairing-truncate-delivery and pairing-drop-client-receipt (${mode})`);
+
+    for (const source of ['main','release']) {
+      const resume = 'resumed-selective';
+      const observed = await observePair({source,mode},resume);
+      await verifyPair(source,resume,observed);
+      const publication = '$RC("B:0","S:0")';
+      let insertions = 0;
+      const word = observed.word.map(event => event.side !== 'wire' ? event : {
+        ...event,bytes:event.bytes.replaceAll(publication,() => {
+          insertions++;
+          return '$RC("B:0","S:9");' + publication;
+        }),
+      });
+      assert.equal(insertions,1,'Expected one continuation publication to mutate');
+      const wrongAddress = /Publication has no matching preceding content/;
+      assert.throws(() => projectPair(word),wrongAddress);
+      await assert.rejects(replayPair(resume,word),wrongAddress);
+      await assert.rejects(verifyPair(source,resume,{...observed,word}),wrongAddress);
+      console.log(`PASS pairing-extra-misaddress-continuation (${source}, ${mode})`);
+
+      const abort = 'aborted-recovery';
+      const handedOff = await observePair({source,mode},abort);
+      await verifyPair(source,abort,handedOff);
+      const duplicate = handedOff.word.map(event => event.side !== 'wire' || !event.bytes.includes('$RX("B:0","paired-stop"') ? event : {
+        ...event,bytes:event.bytes.replace(/<\/script>$/,
+          ';$RX("B:0","paired-stop")</script>'),
+      });
+      assert.equal(projectPair(duplicate).filter(e => e.kind === 'handoff').length,2);
+      assert.equal(await replayPair(abort,duplicate),false);
+      await assert.rejects(verifyPair(source,abort,{...handedOff,word:duplicate}),/public contract/);
+      console.log(`PASS pairing-duplicate-handoff (${source}, ${mode})`);
+    }
 
     // Plant a seam fault in the pinned server bundle's emitted browser
     // runtime. It reveals the right nodes but labels them client-only.

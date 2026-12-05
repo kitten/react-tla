@@ -19,7 +19,8 @@ implements either side.
 
 Only sent output can be received, once and in order. The opening
 identifies waiting regions. A continuation uses the opening's original
-region identities. Server progress, postponement, abort and transport
+boundary addresses and each waiting region gets at most one disposition,
+content or handoff. Server progress, postponement, abort and transport
 end alone do not advance receipt.
 
 TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#ReceivedPrefix
@@ -72,10 +73,15 @@ TLA tree/l4/fizz-hydration/FizzHydrationCaller.tla#CallerProgress
 
 ### B7: The paired fixture must finish on both sides
 
-The observed word must be consumed in full. The stream must have ended,
-all output must have been received, and both regions must have settled
-and delivered the intended interactions. Transport end, a layout
-callback alone, and an accepted prefix are not sufficient evidence.
+The paired replay checks every observed Fizz instruction in stream order,
+including multiple instructions in a single script. Each instruction must
+use the opening's original boundary address, and a publication must name
+its preceding payload. Finding the expected node does not establish that
+the wire word is valid. The observed word must be consumed in full. The
+stream must have ended, all output must have been received, and both
+regions must have settled and delivered the intended interactions.
+Transport end, a layout callback alone, and an accepted prefix are not
+sufficient evidence.
 
 TLA tree/l4/fizz-hydration/TraceFizzHydration.tla#NeverAccepted
 
@@ -175,6 +181,11 @@ The 16 report rows cover the pin and published React in both modes.
 
 There are seven named model mutants. The replay additionally rejects
 `pairing-drop-client-receipt` and `pairing-truncate-delivery`.
+The wire check rejects `pairing-extra-misaddress-continuation`, which
+prepends a publication naming an absent payload to the valid publication
+in the same script. Both instructions in `pairing-duplicate-handoff` reach
+public replay, which rejects the second disposition. Both controls run
+on the pin and the release in development and production.
 `pairing-published-content-marked-client-only` plants a fault in the
 pinned bundle's browser runtime. It still publishes the same addressed
 content, but marks it client-only. The client wrongly replaces that
