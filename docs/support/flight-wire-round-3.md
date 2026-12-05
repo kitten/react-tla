@@ -64,3 +64,49 @@ The read-only gate across both sources, modes and hosts returned
 10,504 rows, with 8,376 passes, eight expected R-002 failures and
 2,120 skips. It reported zero unexpected failures, unused allowances
 or snapshot drift. The rows match the round 2 run excluding wall time.
+
+## Q53 scope check
+
+[Q53](../decisions.md) qualifies ordinary record identity in the
+round-trip comparison only. The historical
+[Q52 scope replay](flight-wire-scope.md) remains unchanged. Its
+record and backing witnesses still run, including the changed-field
+and changed-byte controls.
+
+The full round-trip now has a separate non-identity blocker. With
+`{ fruit: new Error("pear") }` and `{ fruit: new Error("plum") }`, no
+server error callback fires and the client fulfills the root. On the
+pin and React 19.3.1, production emits the same complete bytes for both
+values (`0:{"fruit":"$Z"}` followed by LF, hex
+`303a7b226672756974223a22245a227d0a`). In both delivery partitions
+the decoded `fruit` is an Error with the same generic message. In both
+development builds the decoded messages match the different inputs.
+The reports store the authored messages, bytes and public decoded
+observations in `scope.errorValues`. See [LLP 0093 B8](../../llp/0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
+for the left-inverse argument. This is Error as data, not a thrown
+exception, reordered operation or malformed frame.
+
+The Q53 replay still checks actual fallback, reveal, final observations,
+fragment sensitivity and complete end in all four runs. The focused
+checker retains the default and alternate configs, the zero-budget
+caller and six mutants. The configs again reached 10,912, 376 and 1,364
+distinct states with nothing left queued. These checks do not establish
+general legal-order convergence. The full repository checker and gate results above are
+the earlier round 3 baseline, not new Q53 results.
+
+Run the replay and focused checker from the repository root using the
+verified Q52 evidence as the source of the focused runner.
+
+```sh
+q53=.react/flight-wire-scope/q53
+mkdir -p "$q53/focused"
+pnpm check:flight-wire "$q53/replay" > "$q53/flight-wire.log" 2>&1
+sed 's@/q52/@/q53/@g' .react/flight-wire-scope/q52/focused-check.mjs > "$q53/focused-check.mjs"
+node "$q53/focused-check.mjs" > "$q53/focused.log" 2>&1
+pnpm check:llp-refs > "$q53/llp-refs.log" 2>&1
+pnpm check:pairing > "$q53/pairing.log" 2>&1
+pnpm test > "$q53/test.log" 2>&1
+```
+
+The raw reports and check logs are covered by
+`.react/flight-wire-scope/q53/SHA256SUMS`.

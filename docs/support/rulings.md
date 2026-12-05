@@ -908,12 +908,15 @@ upstream filing.
 
 ## R-083
 
-Plan 9 round 3 implementation audit, 2026-12-05 (Q4). OBSERVED
-serialization loss outside Q52. Two colon-bearing field names can name
+Phil Pluckthun, 2026-12-05 21:25 GMT (Q53). CONTRACT QUALIFICATION.
+Two colon-bearing field names can name
 the same ordinary object, but webpack Node serialises the object twice.
 A record with two distinct equal-looking objects gives identical bytes.
 Both decode with distinct objects. The pin skips path deduplication for
 these keys in `ReactFlightServer.js:5059–5092`. See the
-[wire scope replay](flight-wire-scope.md). This observation does not
-change the contract or grant another exception. No gate allowance or
+[wire scope replay](flight-wire-scope.md) for both modes of the pin
+and release and the changed-field control. Callers cannot assume a
+shared ordinary record remains shared. Only round-trip equivalence is
+qualified, not legal arrival-order independence. Follow the standing
+identity-only guidance in [Q53](../decisions.md). No gate allowance or
 upstream filing.

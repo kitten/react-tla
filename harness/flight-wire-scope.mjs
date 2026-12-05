@@ -4,7 +4,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 
 // Real webpack Node rows only, including in the counterexample.
-export async function checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest }) {
+export async function checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest, mode }) {
   async function capture(model) {
     const chunks = [];
     const errors = [];
@@ -87,6 +87,35 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
   }
   assert.equal(recordAlias[0].wireBase64, recordAlias[1].wireBase64);
   assert.notEqual(recordAlias[0].wireBase64, recordAlias[2].wireBase64);
+  assert.notDeepEqual(recordAlias[0].decoded, recordAlias[2].decoded);
+
+  const errorValues = [];
+  for (const message of ['pear', 'plum']) {
+    // Pass Error as data, not a thrown exception or rejected thenable.
+    const bytes = await capture({ fruit: new Error(message) });
+    const decoded = [];
+    for (const split of [false, true]) {
+      const { fruit } = await consume(bytes, split);
+      assert(fruit instanceof Error);
+      decoded.push({ name: fruit.name, message: fruit.message });
+    }
+    assert.deepEqual(decoded[0], decoded[1]);
+    assert.equal(decoded[0].name, 'Error');
+    if (mode === 'development') {
+      assert.equal(decoded[0].message, message);
+    } else {
+      assert.equal(bytes.toString('utf8'), '0:{"fruit":"$Z"}\n');
+      assert.match(decoded[0].message, /specific message is omitted in production/);
+    }
+    errorValues.push({ authoredMessage: message, decoded, wireBase64: bytes.toString('base64') });
+  }
+  if (mode === 'production') {
+    assert.equal(errorValues[0].wireBase64, errorValues[1].wireBase64);
+    assert.deepEqual(errorValues[0].decoded, errorValues[1].decoded);
+  } else {
+    assert.notEqual(errorValues[0].wireBase64, errorValues[1].wireBase64);
+    assert.notDeepEqual(errorValues[0].decoded, errorValues[1].decoded);
+  }
 
   async function graphAndTrace(values) {
     const node = { label: '$pear' };
@@ -125,5 +154,5 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
   }
   const traces = [await graphAndTrace(['first', 'second']), await graphAndTrace(['second', 'first'])];
   assert.notDeepEqual(traces[0].stream, traces[1].stream);
-  return { binary, recordAlias, traces };
+  return { binary, recordAlias, errorValues, traces };
 }

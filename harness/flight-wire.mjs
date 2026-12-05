@@ -309,6 +309,6 @@ if (pinned) {
 window.close();
 delete globalThis.__rtlaFlight;
 delete globalThis.__rtlaFlightClient;
-const scope = await checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest });
+const scope = await checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest, mode });
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
   ids, observations, rows, scope, debugBytes: Buffer.concat(debug).length, serverProbes }));

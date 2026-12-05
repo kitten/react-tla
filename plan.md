@@ -114,7 +114,7 @@ meaningful when pieces interact.
 | INV-TEAR | Within one commit, all readers of one external store, and all consumers of one context provider, show the same version, for contract-keeping stores | L1 (uSES + work loop), L2 (context) |
 | INV-HOST | Host operations are well formed: each instance created once, inserted before use, removed once, never touched after detach; persistence-mode child sets replace the container whole | L3 |
 | INV-REFS | Ref attach and detach are paired, and a ref never points at a detached instance after commit | L1 (refs + commit) |
-| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (Q52 allows ignoring backing-buffer identity only), and the final client tree is the same for every chunk arrival order the protocol allows | L4 (Flight) |
+| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (modulo Q52 backing-buffer identity and Q53 ordinary record identity), and the final client tree is the same for every chunk arrival order the protocol allows | L4 (Flight) |
 
 ### Source tags
 
@@ -304,12 +304,13 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   the client; INV-WIRE requires the same final tree for every allowed arrival
   order, like graphql-tla's incremental-delivery models. Round 3 checks
   the successful strong-reference slice in
-  [LLP 0093](llp/0093-flight-wire.explainer.md). The rest of the
-  serialisable grammar is outside that result. Shared ArrayBuffer storage
+  [LLP 0093](llp/0093-flight-wire.explainer.md). Callers cannot assume
+  that a shared ordinary record remains shared. Shared ArrayBuffer storage
   between typed arrays or DataViews, or between an explicit buffer and a
-  view, need not survive the round trip. Q52 does not waive ordinary
-  object identity or change the allowed-arrival-order requirement.
-  R-083 shows a remaining round-trip failure outside that exception.
+  view, need not survive the round trip either. These are round-trip
+  qualifications only. The allowed-arrival-order requirement is unchanged.
+  Production Error-as-data message loss blocks full-grammar round-trip
+  under this contract. General legal-order convergence remains unproved.
 - **Server actions**: `processReply` (`ReactFlightReplyClient.js:201`),
   `decodeAction`/`decodeFormState` (`ReactFlightActionServer.js:107`, `:163`),
   `ReactFlightReplyServer.js`; round-trip and progressive-enhancement

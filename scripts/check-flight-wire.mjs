@@ -22,6 +22,7 @@ try {
   let common;
   let values;
   let witness;
+  const errorByMode = new Map();
   function replay(name, words, reject = false) {
     const literal = a => JSON.stringify(a === '$🍐' ? '$pear' : a);
     const view = ({ root, label, branches, closed }) =>
@@ -80,6 +81,13 @@ try {
       witness ??= losses;
       assert.deepEqual(losses, witness);
       console.log(`PASS ${name} graph/stream controls and binary and record alias witnesses`);
+      // Development stacks can differ between builds. Compare public results
+      // in both modes and the complete colliding bytes in production.
+      const errors = scope.errorValues.map(({ wireBase64, ...value }) =>
+        mode === 'production' ? { wireBase64, ...value } : value);
+      if (errorByMode.has(mode)) assert.deepEqual(errors, errorByMode.get(mode));
+      else errorByMode.set(mode, errors);
+      console.log(`PASS ${name} Error-as-data message observation`);
       values ??= authored;
       assert.deepEqual(authored, values);
       const words = observations.map(({ name, steps, finalHTML }) => ({

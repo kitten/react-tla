@@ -10,7 +10,8 @@
 Plan 9 round 3 composes the [server](0091-flight-server.explainer.md) and
 [client](0092-flight-client.explainer.md) leaves for successful strong
 thenable delivery over Q18. The full-grammar audit below found a
-round-trip failure that Q52 does not waive. No bundler lookup or server actions. The
+non-identity round-trip failure after applying Q52 and Q53. No bundler
+lookup or server actions. The
 unbundled registry package is a security placeholder, not a second binding.
 
 ## Behaviour
@@ -105,12 +106,23 @@ bytes. Q52 allows this specific loss in the value comparison. Shared
 ArrayBuffer storage between typed arrays or DataViews, or between an
 explicit buffer and a view, need not survive. This rule is prose-only.
 
-### B7: Round-trip still requires ordinary object identity
+<a id="b7-round-trip-still-requires-ordinary-object-identity"></a>
 
-The server can encode an ordinary shared record twice when both field
-names contain a colon. The two decoded records compare distinct by
-identity even though the original fields point to the same object.
-Q52 does not waive this loss. This finding is prose-only.
+### B7: Ordinary records need not retain shared identity
+
+Callers cannot assume that a shared ordinary record remains shared.
+Colon-bearing field names cannot register the record in the server's
+path dedupe map. Without an existing entry each occurrence can be
+encoded inline and revived separately. Q53 permits this
+loss of identity, not a change to either record's fields or values.
+This rule is prose-only.
+
+### B8: Production Error data loses its authored message
+
+An Error passed as model data, rather than thrown, reconstructs as an
+Error but with a generic message in production. Differing authored
+messages can produce identical complete output. This is not a Q52
+or Q53 identity exception. This finding is prose-only.
 
 ## Boundary contract
 
@@ -177,11 +189,11 @@ not a closure that the client can invoke.
 | Null, boolean, number, undefined | JSON literals and markers for negative zero, infinities, NaN and undefined | SameValue for scalars, with property presence tested separately |
 | String, bigint, symbol | JSON string with dollar escape, or length-tagged text; decimal bigint marker; global symbol registry key | Code units, integer value, registry key |
 | Date | ISO marker for a valid Date | Timestamp |
-| Record and array | JSON fields and positions, references to outlined IDs or to paths from those IDs | Enumerable own string keys and their values, array length and positions, identity across paths |
-| Map and Set | Outlined ordered pairs or members, reconstructed as Map or Set | Ordered iteration, including identity of keys and members |
+| Record and array | JSON fields and positions, references to outlined IDs or to paths from those IDs | Enumerable own string keys and their values, array length and positions, array identity across paths. Q53 omits ordinary record identity |
+| Map and Set | Outlined ordered pairs or members, reconstructed as Map or Set | Ordered iteration with multiplicity, including identity of keys and members other than ordinary records |
 | FormData and Blob | Outlined entries or MIME type and byte chunks | Ordered FormData entries including repeated names, and Blob type and bytes |
 | Binary | ArrayBuffer `A`; Int8 `O`, Uint8 `o`, Uint8Clamped `U`, Int16 `S`, Uint16 `s`, Int32 `L`, Uint32 `l`, Float32 `G`, Float64 `g`, BigInt64 `M`, BigUint64 `m`, DataView `V` | Type and bytes, with the view-to-backing identity edge omitted under Q52 |
-| Error value | Development outlined error metadata, including supported cause and aggregate entries; production generic Error | Public error result, including message if required. Original production text is explicitly not sent |
+| Error value | Development outlined error metadata, including supported cause and aggregate entries; production generic Error | Public name and message. Original production text is explicitly not sent |
 | Iterable / iterator | Synchronous iterable materialized into an array or fragment; a self-iterator outlines a sequence | Yield order. Synchronous iterator return value is not encoded |
 | Thenable and lazy result | Strong promise handle or lazy chunk; feature-gated weak thenables can also stay pending across close | Eventual fulfillment value, rejection or permitted non-settlement, not the timestamp or native Promise brand |
 | ReadableStream | Object `R` or byte `r` start; model rows or byte `b` operations; close `C` or error | Ordered item trace or concatenated bytes for BYOB, and terminal outcome |
@@ -198,24 +210,37 @@ instances do not gain a by-value encoding. This is a constructor inventory,
 not a complete acceptance predicate for every host value or nesting.
 
 Define the observation on authored and received values independently
-of their wire bytes. Take the rooted labelled graph after server element
-evaluation, using the constructor observations in the table. For
-example the ith Map key and the ith array position are different edge
-labels. An equivalent result has a root-preserving bijection of reachable
-object nodes preserving constructor observations and labelled edges.
-It compares identity within each graph, not allocations across realms.
-Cycles terminate in this comparison by revisiting matched node pairs.
-A thenable outcome and the operation-indexed observations of a stream
-or iterator add edges to their settled or yielded values. Stream
-ordering is part of the value, not a choice of transport schedule.
+of the wire. Use the rooted labelled graph after server element
+evaluation, with the constructor observations above. An edge label
+distinguishes, for example, an own field from an array position or the
+ith Map key. Thenable outcomes and operation-indexed stream and
+iterator results add labelled edges. Order, multiplicity, termination
+and repeatability are value observations, not transport choices.
 
-Under Q52 omit the identity edge from a view to its backing buffer,
-and the alias effects that depend on it, before comparing the two
-graphs. Keep the view object itself, its constructor and byte window,
-and any explicit ArrayBuffer nodes and identity relations between
-ordinary value paths. Q52 does not license broader normalisations
-for any other constructor. In particular this relation is not defined
-by equal encodings or by two executions of the decoder.
+First remove the view-to-backing edge under Q52. Retain binary type and
+byte window, explicit buffer nodes and identity at explicit value paths.
+The erased edge is not usable to test sharing by equality or writes.
+Then compare the resulting rooted graphs by their finite paths from
+the root. Require the same paths and the same constructor and local
+observations at each path, including outgoing labels. For every pair
+of paths ending at objects other than ordinary record nodes, also
+require agreement on whether the two paths reach the same object.
+Here ordinary records are plain by-value record objects, not arrays
+or dedicated built-ins. Q53 removes the identity test for ordinary
+record nodes, not the edges that lead to or from them.
+
+These conditions are equality of observations and so define an
+equivalence relation, without consulting encodings or decoder results.
+Finite paths need not have a length bound. They observe cyclic values
+without requiring acyclicity or equating a cycle with a record missing
+a field. Equivalently, for a finite graph first compare matching labels
+and observations by revisiting pairs of already compared nodes. For
+any two such matched pairs, check whether their first nodes are the
+same exactly when their second nodes are the same, except for ordinary
+records.
+A shared record and two equal copies can agree, but an extra field, a
+changed value, or a change in sharing of a non-record descendant can
+still distinguish them.
 
 ### Concrete delivery and logical schedules
 
@@ -254,53 +279,61 @@ set of server-realizable publication schedules and complete cross-ID
 dependencies is unresolved. In the new stream control a different
 authored yield order is a different value, not an equivalent delivery.
 
-### Round-trip obstruction after Q52
+### Round-trip obstruction after Q53
 
-For B6, compare shared and independently backed views of bytes
-`[10, 255]`. The server allocates separate `A` and `V` rows and
-encodes no backing ID. On the client the `A` case clones a standalone
-buffer and the `V` case constructs a view from its own received byte
-payload. The two authored graphs have the same wire word and now
-compare equivalent under Q52.
+The [Q52 replay](../docs/support/flight-wire-scope.md) shows identical
+bytes for shared versus detached backing and for shared versus distinct
+ordinary records under colon-bearing keys. After Q52 and Q53 those
+pairs agree under the value comparison. Its changed-byte and
+changed-field controls remain distinct.
 
-For B7, compare two roots with fields `left:fruit` and `right:fruit`.
-Both fields contain records with `label: "pear"`. In S they reach
-the same record. In D they reach distinct records. At the pin, neither
-field can register the object in the path dedupe map, because its name
-contains a colon. With no existing entry, each occurrence is embedded
-inline. Model revival creates each inline record separately. The
-[wire scope replay](../docs/support/flight-wire-scope.md) observes the
-same complete wire word for S and D and two distinct decoded records.
-There are no backing edges in either graph. If decoding were a left
-inverse of encoding up to Q52 equivalence, equal encodings would
-force S and D to be equivalent by transitivity. They are not, so the
-full round-trip conjunct is false under the present contract.
+For B8 take two ordinary roots, each with an Error at `fruit`, with
+messages `pear` and `plum`. Both renders succeed without calling
+`onError`. At the pin `serializeErrorValue` emits only the marker
+`$Z` in production. The client handles it by constructing an Error
+with a generic message. The
+[Q53 replay](../docs/support/flight-wire-round-3.md#q53-scope-check)
+observes the same single complete model frame for both inputs on the
+pin and release in production, under whole-word and byte-at-a-time
+delivery. Development distinguishes the two messages.
+
+The authored roots differ at the same `fruit` path by a string
+observation on a dedicated constructor. Neither erased identity
+observation is involved. If decoding were a left inverse up to the
+stated equivalence, the same decoded value would have to be equivalent
+to both authored roots, making them equivalent by transitivity. They
+are not. Even with no row scheduling choices this refutes the full
+round-trip conjunct. Narrowing the accepted grammar or comparing only
+the production projection would change this contract.
 
 ### Remaining implementation correspondence
 
-A general encoding argument would need an accepted-value predicate
-per target and mode and a case for every reachable constructor,
-including nested occurrences. Existing-entry returns and client path
-lookups explain how a repeated ordinary object *can* retain identity,
-and the graph fixture exercises a self-cycle and outlined Map and
-Set edges. Neither establishes a bijection for all graphs. B7 already
-defeats that bijection. A repair would also have to show that cyclic
-dependencies, including across outlined conversions, fix up the same
-nodes, and that the implementation preserves each observation for
-other constructors or records additional authorised exceptions. The
-production Error branch, for example, does not send the original
-message.
+For logical publication schedules, the server's flush is not an
+arbitrary topological sort of value references. It drains separate
+queues by priority, preserves order within a queue and preserves
+marked atomic pairs across backpressure. The resulting byte words
+cannot be enlarged by just omitting reference edges. Stream operations
+share an ID and remain ordered relative to their controller start and
+terminal. Development's optional debug stream has a separate framing
+state but shares the response. With that channel configured, main
+end resolves ledger totals and close waits for both ends.
 
-The loss in B7 uses one ordinary successful response. It does not
-resolve final-tree convergence under legal logical delivery. That
-conjunct separately needs a source-derived set of legal schedules
-(including cross-ID initialization, per-channel prerequisites,
-operation order and end), correspondence from parser dispatch to
-client initialization and stream controller operations, and a
-convergence argument linking independently reached observations to
-the renderer under the same render inputs. LeafRefinement establishes
-that the bounded adapter offers satisfy the leaf relations. It is not
-a simulation of all React encoder, decoder or renderer steps.
+The client stores unresolved model text until initialization is
+needed, or initializes to notify listeners. Outlined references can
+block until target resolution, and cyclic lookup consults initializing
+chunks. Byte and model dispatch, blocked initialization, stream
+controller continuations and close therefore all affect admissibility
+or completion. Close cannot stand in for a missing strong dependency.
+A general proof would need to show that these transitions
+produce the same observation after independently realized legal
+schedules, including cross-ID and cross-channel dependencies. It
+would then need to relate that observation to final tree equality with
+the renderer, component definitions, initial state, props, context and
+other render inputs held fixed, without requiring matching intermediate
+Suspense commits. The selected fallback and reveal commits
+demonstrate this correspondence only for the fixture. Neither the
+Error counterexample nor the bounded leaf refinement decides general
+legal-order convergence.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` source locations for this
 argument and the inventory, in addition to the Sources above:
@@ -310,19 +343,24 @@ argument and the inventory, in addition to the Sources above:
   4346–4432 and 4496–4515 (compound outlines), 4433–4441 and 6518–6565
   (view allocation and framing), 4732–5358 (model dispatcher and
   deduplication, including 5059–5092 for the colon-key exception),
-  5470–5513 (Error).
+  5470–5513 (Error), 8001–8230 (flush queues and end).
 - `packages/react-client/src/ReactFlightClient.js` lines 766–802 and
   2664–2750 (blocked cycles and outlined paths), 2891–2973 and 3045–3260
   (structured values and markers), 3906–4256 (stream controllers),
+  4259–4276 (production Error reconstruction),
   5484–5515 and 5859–5990 (binary reconstruction), 6064–6088 and
-  6188–6330 (operation dispatch and framing), 6515–6557 (model revival).
+  6188–6330 (operation dispatch and framing), 6515–6557 (model revival),
+  6569 onward (response close).
 
 ## Rulings
 
 R-081 records the debug-sideband boundary. R-082 records the observed
 backing-buffer alias loss and the Q52 equivalence qualification. R-083
-records ordinary record alias loss outside that exception. The arrival
-order conjunct and earlier rulings are unchanged.
+records the Q53 ordinary record qualification. For another identity-only
+difference, match the pin and check release black-box, record an evidenced
+ruling and public caveat, and continue without a new question. This does
+not authorize overlooking non-identity differences or weakening the
+arrival-order conjunct. Earlier rulings are unchanged.
 
 ## Verification and completion
 
@@ -330,5 +368,5 @@ Run `pnpm check:flight-wire` after `pnpm build:react` and
 `pnpm build:flight`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). The bounded
-checks remain valid. The full round-trip is refuted by B7, and general
+checks remain valid. The full round-trip is refuted by B8, and general
 legal-order convergence is not proved.

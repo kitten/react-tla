@@ -1,8 +1,8 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q32–Q52 are closed in `docs/decisions.md`. New questions start at
-Q53.
+Q32–Q53 are closed in `docs/decisions.md`. New questions start at
+Q54.
 
 ## Q32 (closed)
 
@@ -187,4 +187,11 @@ Recommendation: A. An open passive flush is commit-phase scheduling for Plan 4.
 May INV-WIRE ignore the identity of a typed array or DataView's backing
 buffer? Yes. The [decision](../decisions.md) and R-082 record the one
 exception and its evidence. This does not change arrival-order
-independence or waive loss of ordinary object identity.
+independence. Q52 addressed backing identity only.
+
+## Q53 (closed)
+
+May INV-WIRE also ignore ordinary record identity? Yes. The
+[decision](../decisions.md) and [R-083](rulings.md#r-083) record the
+qualification and the standing guidance for identity-only differences.
+The arrival-order requirement is unchanged.
