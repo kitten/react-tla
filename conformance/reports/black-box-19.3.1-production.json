@@ -88712,6 +88712,314 @@
       }
     },
     {
+      "id": "fizz-hydration/live-selective/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "disposition": "content",
+        "snapshots": [
+          {
+            "label": "waiting",
+            "latePublished": false,
+            "early": "early:1",
+            "late": null,
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": true,
+            "layouts": [
+              "opening",
+              "early"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "late:0",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": true,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "interactive",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "late:1",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": true,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early",
+              "late"
+            ],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "fizz-hydration/resumed-selective/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "disposition": "content",
+        "snapshots": [
+          {
+            "label": "waiting",
+            "latePublished": false,
+            "early": "early:1",
+            "late": null,
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": true,
+            "layouts": [
+              "opening",
+              "early"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "late:0",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": true,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "interactive",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "late:1",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": true,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early",
+              "late"
+            ],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "fizz-hydration/streamed-mismatch/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "disposition": "content",
+        "snapshots": [
+          {
+            "label": "waiting",
+            "latePublished": false,
+            "early": "early:1",
+            "late": null,
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": true,
+            "layouts": [
+              "opening",
+              "early"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "different:0",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 1
+          },
+          {
+            "label": "interactive",
+            "latePublished": true,
+            "early": "early:1",
+            "late": "different:1",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early",
+              "late"
+            ],
+            "errors": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fizz-hydration/aborted-recovery/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "disposition": "handoff",
+        "snapshots": [
+          {
+            "label": "waiting",
+            "latePublished": false,
+            "early": "early:1",
+            "late": null,
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": true,
+            "layouts": [
+              "opening",
+              "early"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "latePublished": false,
+            "early": "early:1",
+            "late": "late:0",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early"
+            ],
+            "errors": 1
+          },
+          {
+            "label": "interactive",
+            "latePublished": false,
+            "early": "early:1",
+            "late": "late:1",
+            "earlyRetained": true,
+            "footerRetained": true,
+            "lateRetained": false,
+            "fallback": false,
+            "layouts": [
+              "opening",
+              "early",
+              "late"
+            ],
+            "clicks": [
+              "early",
+              "late"
+            ],
+            "errors": 1
+          }
+        ]
+      }
+    },
+    {
       "id": "fizz/inline/release/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",

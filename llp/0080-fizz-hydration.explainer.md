@@ -1,0 +1,182 @@
+# Fizz streaming paired with hydration
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** L4 server/client pairing, DOM hydration
+**Date:** 2026-12-05
+
+## Intent and status
+
+Plan 8 round 3 composes [Fizz streaming](0077-fizz-streaming.explainer.md)
+with [hydration and its DOM host](0076-hydration.explainer.md) for independent
+sibling Suspense regions. A library may assume the rules below without
+assuming when bytes arrive, when a region is selected, or how React
+implements either side.
+
+## Behaviour
+
+### B1: The client receives an ordered prefix
+
+Only sent output can be received, once and in order. The opening
+identifies waiting regions. A continuation uses the opening's original
+region identities. Server progress, postponement, abort and transport
+end alone do not advance receipt.
+
+TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#ReceivedPrefix
+
+### B2: Selection is distinct from eligibility
+
+The client attaches only after receiving the opening. It may select a
+waiting region, but the fallback is not reusable content and selection
+does not make it ready. A sibling with content can hydrate while another
+waits. A postponed region remains waiting until its disposition is
+received, including when the server has already resumed. A region can
+start an attempt with received content or a received handoff.
+
+TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Eligible
+
+### B3: The disposition and match determine what settles
+
+Matching content settles with its original identity. A structural or
+text mismatch replaces only the failing region. An explicit handoff
+also settles with client content, not an adoption of the fallback.
+Receiving content is not itself a successful hydration. Whether the
+expected content matches is a caller input.
+
+TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Origin
+
+### B4: Readiness and origin agree in the settled view
+
+Publish readiness and the origin of the corresponding content together
+at settlement. The contract samples settled post-layout snapshots.
+It does not make intermediate stream or host writes atomic.
+
+TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Settled
+
+### B5: Deliver only to a settled region
+
+An event delivered to the region observes its settled content,
+whether retained or replaced. Selection of a waiting region does not
+imply delivery or guarantee that a particular earlier event will be
+replayed.
+
+TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Interactive
+
+### B6: Explorer budgets do not govern callers
+
+The caller supplies the region set, the inputs and the action word.
+Even with empty explorer regions and zero budgets it can consume
+multiple chunks, select, recover and deliver repeated interactions.
+
+TLA tree/l4/fizz-hydration/FizzHydrationCaller.tla#CallerProgress
+
+### B7: The paired fixture must finish on both sides
+
+The observed word must be consumed in full. The stream must have ended,
+all output must have been received, and both regions must have settled
+and delivered the intended interactions. Transport end, a layout
+callback alone, and an accepted prefix are not sufficient evidence.
+
+TLA tree/l4/fizz-hydration/TraceFizzHydration.tla#NeverAccepted
+
+### B8: Scope
+
+Prose-only. This is the stable client tree and same server continuation
+case. The model excludes navigation, early root updates and their races
+with streaming, nested boundaries, parser scheduling, and attribute-only
+mismatches (see LLP 0076). It does not guarantee liveness without a
+consumer, available inputs and client scheduling. It does not model
+individual event replay policies or arbitrary effects of events.
+
+## Sources
+
+- B1–B2, Node begins the live and continuation streams.
+  `Source packages/react-dom/src/server/ReactDOMFizzServerNode.js:135@f732f2ad70f3`
+  `Source packages/react-dom/src/server/ReactDOMFizzServerNode.js:320@f732f2ad70f3`
+- B1–B3, the receiver reveals content at the designated boundary or
+  marks it for client rendering and notifies a waiting client.
+  `Source packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetShared.js:90@f732f2ad70f3`
+  `Source packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetShared.js:378@f732f2ad70f3`
+  `Source packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetShared.js:408@f732f2ad70f3`
+- B2–B3, client adoption, waiting and recovery.
+  `Source packages/react-dom/src/client/ReactDOMRoot.js:276@f732f2ad70f3`
+  `Source packages/react-reconciler/src/ReactFiberBeginWork.js:2791@f732f2ad70f3`
+  `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:385@f732f2ad70f3`
+- B4–B5, LLP 0076 B6–B7 and the discrete event path.
+  `Source packages/react-dom-bindings/src/events/ReactDOMEventListener.js:197@f732f2ad70f3`
+- B6–B8 are the exploration and observation boundaries for this composition.
+
+## Boundary contract
+
+| Shared field group | Owner | Readers | Writer or clearer and window | Obligation outside that window |
+|---|---|---|---|---|
+| Sent and received output, addressed region disposition | Server owns sent output. Receiver owns its received prefix. | Receiver reads sent output. Hydration reads received disposition. The server reads neither client field. | LLP 0077 appends opening, content and handoff. Receiver appends the next sent item when consumed. Neither clears the history. | Receipt is a prefix. A region's received disposition cannot be reassigned after content or handoff. |
+| Visible region and settled readiness | Hydrating client | Interaction and library observers | Before settlement the receiver makes received content available to hydrate. Hydration may retain it or replace its region during recovery and publishes the settled view. The server has no write to that view. | An already settled region cannot receive another disposition. Recovery must preserve sibling identities, and interaction sees a settled view. |
+
+The non-circular discharge is server → receipt → client. First, projection
+onto the server state either stutters or takes LLP 0077's `Offer`; it
+assumes nothing from the client. Its append-only and addressed guarantees
+supply `StreamReceipt` with a stable next item and a single disposition
+for each region. Starting from an empty prefix, a receipt extends it by
+exactly one item, while server append and client steps preserve it.
+Consequently an eligible region's disposition cannot change during a
+client attempt. With that assumption, client steps project to LLP 0076's
+`Offer` and other steps stutter on its state. The composition filters
+entry and outcomes, not the leaf's matching, host traversal or
+commit rules. Neither receipt nor the server depends on client progress.
+
+## Invariants
+
+- INV-HOST, receipt preserves announced addresses and order. TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#ReceivedPrefix
+- INV-HOST, unsettled stream output is not eligible content. TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Eligible
+- INV-HOST, admitted content retains identity on match and recovery is local. TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Origin
+- INV-ATOMIC, readiness and origin agree in the settled post-layout snapshot. TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Settled
+
+## Model
+
+The existing L4 branch layout puts this composition next to its server
+leaf, in `tree/l4/fizz-hydration/`. Import `FizzHydrationContract` and use
+`Initial`, `ServerAction`, `Consume`, `Attach`, `ClientAction` and
+`Offer(before, action, after)`. A caller can distinguish sent from
+received histories and inspect the settled view. Its content-origin
+entries are claims only for ready regions. The public relation does
+not consult `Boundaries`, `MaxChunks` or `MaxActions`.
+
+The standalone primary explores two regions and up to three chunks.
+The alternate uses one region and up to four chunks. Both bound external
+stream actions at two, as in LLP 0077. Receipt, attachment and the finite
+client milestones do not spend that budget. The explorer samples one
+delivery per region, without limiting the imported action. Java TLC 2.19
+finds 36,856 primary, 946 alternate and 20 zero-budget caller distinct
+states, with empty queues.
+
+## Rulings
+
+R-072 applies to the settled view. The existing DOM and hydration
+qualifications, including R-076–R-078, stand. No new ruling or allowance.
+
+## Verification and completion
+
+Four real stream fixtures cover live and resumed retention, text
+mismatch after streamed publication, and recovery after an explicit
+abort handoff. The harness feeds the opening bytes into the live jsdom
+document and attaches the client before allowing the server to continue.
+It parses complete fixture batches and runs the actual stream scripts in
+that same document. It controls document readiness until stream end.
+This is not a browser parser or network timing test.
+
+A waiting snapshot shows the inline sibling responding while the late
+region remains pending. The settled snapshots compare streamed node
+identity, sibling and footer retention, recovery diagnostics and layout
+readiness. A subsequent click must change the visible count. Pinned
+observations also check the server writer and the original boundary's
+host completion or recovery clear in the appropriate commit window.
+The 16 report rows cover the pin and published React in both modes.
+
+There are seven named model mutants. The replay additionally rejects
+`pairing-drop-client-receipt` and `pairing-truncate-delivery`.
+`pairing-published-content-marked-client-only` plants a fault in the
+pinned bundle's browser runtime. It still publishes the same addressed
+content, but marks it client-only. The client wrongly replaces that
+node and both the paired word and settled snapshot checks reject it.
+Reproduce with `pnpm exec node tree/l4/fizz-hydration/self-test.mjs`.

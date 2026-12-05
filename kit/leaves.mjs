@@ -1,3 +1,4 @@
+import { gradePairing } from '../tree/l4/fizz-hydration/conformance.mjs';
 import { gradeFizz } from '../tree/l4/fizz/conformance.mjs';
 import { gradeHydration } from '../tree/l3/dom/hydration-conformance.mjs';
 import { gradeDOMSingletons } from '../tree/l3/dom/singletons-conformance.mjs';
@@ -141,6 +142,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('reconciler')) checks.push(...await gradeReconciler(variant));
   if (want('noop')) checks.push(...await gradeNoop(variant));
   if (want('test-renderer')) checks.push(...await gradeTestHost(variant));
+  if (want('fizz-hydration')) checks.push(...await gradePairing(variant));
   if (want('fizz')) checks.push(...await gradeFizz(variant));
   if (want('hydration')) checks.push(...await gradeHydration(variant));
   if (want('dom-singletons')) checks.push(...await gradeDOMSingletons(variant));
