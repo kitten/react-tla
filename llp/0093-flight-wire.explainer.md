@@ -189,6 +189,18 @@ completed streams keep their authored item boundaries.
 TLA tree/l4/flight-wire/FlightWireProducer.tla#AuthoredPaths
 TLA tree/l4/flight-wire/FlightWireProducer.tla#ProducerProgress
 
+### B13: A nested strong reservation can forward after suspension
+
+A published strong reference keeps its reserved row ID. If a competing
+ordinary task registers the pending value first, retry fills the reserved
+row with a forward to that existing definition and leaves its address
+unchanged. The parent remains blocked until both the forward and its
+target are ready. The parent and a later use reach the same allocation.
+
+TLA tree/l4/flight-wire/FlightWireReservation.tla#StableReservation
+TLA tree/l4/flight-wire/FlightWireReservation.tla#OriginalReference
+TLA tree/l4/flight-wire/FlightWireReservation.tla#ReservationProgress
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -331,15 +343,28 @@ Here ordinary records are plain by-value record objects, not arrays
 or dedicated built-ins. Q53 removes the identity test for ordinary
 record nodes, not the edges that lead to or from them.
 
-These conditions are equality of observations and so define an
-equivalence relation, without consulting encodings or decoder results.
+R-090 under Q53 qualifies only a repeated successful top-level plain-array
+item of an object stream. When both compared paths end at item roots for
+the same authored array, and the authored walk has no independent ordinary
+model address for that array, the round trip need not preserve that pair's
+shared identity. Determine addressability from the authored visits and
+registration rules, not from a decoded alias split. A stream ID and item
+ordinal do not supply an ordinary model address. Item boundaries, order,
+content and completion still match, and all other identity comparisons
+still apply, including comparisons with distinct arrays and comparisons
+of descendants. An array with an independent ordinary-model address does
+not get this exception.
+
+The structural comparison uses equality of observations. The narrow
+R-090 waiver is a condition on the authored walk, not a general equivalence
+between arbitrary decoded graphs.
 Finite paths need not have a length bound. They observe cyclic values
 without requiring acyclicity or equating a cycle with a record missing
 a field. Equivalently, for a finite graph first compare matching labels
 and observations by revisiting pairs of already compared nodes. For
 any two such matched pairs, check whether their first nodes are the
-same exactly when their second nodes are the same, except for ordinary
-records.
+same exactly when their second nodes are the same, subject only to the
+ordinary-record and R-090 exceptions above.
 A shared record and two equal copies can agree, but an extra field, a
 changed value, or a change in sharing of a non-record descendant can
 still distinguish them.
@@ -698,9 +723,10 @@ not a model target for its items
 `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`).
-R-090 exhibits the limit: repeating an unanchored array at two item
-roots loses array identity within the acyclic decoder grammar. Do not
-apply the producer theorem to that walk or project away the alias.
+R-090 exhibits the limit of the anchored producer theorem. Repeating an
+unanchored array at two item roots loses that alias within the acyclic
+decoder grammar. This walk is outside the theorem and uses only the
+narrow public round-trip caveat above.
 
 **Replay and bounded checks.** The paired runs retry the same root
 twice before returning the data shell. Opposite successful fulfillment
@@ -715,6 +741,49 @@ cfg parameters with a zero-suspension alternate. They are a finite
 operational check of the path relation, not a state-by-state check of
 React's producer or a clock fairness proof. See the
 [producer evidence](../docs/support/flight-wire-producer.md).
+
+#### Nested strong forwarding
+
+For the checked B13 case, a keyless Fragment under an ordinary parent
+sets the implicit-slot flag before visiting its array child. The live
+fixture uses a one-shot non-enumerable thenable probe to suspend before
+array registration or traversal, with no change to the array's authored
+positions. The caught model is the array, not the Fragment, so
+`renderModel` reserves a strong row, hooks the wakeup and restores the
+parent context. The implicit slot prevents `createTaskWithID` from
+installing an early dedupe entry. A separate fulfillment row visits the
+array through its own colon-free `fruit` slot and registers that path
+while the original row is still pending
+(`Source packages/react-server/src/ReactFlightServer.js:2960@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
+
+The retry takes the same task ID. The destructive root visit returns the
+competing entry's reference, since it differs from the retry's own
+by-value ID. This string takes the terminal branch of
+`retryTaskWithRequest`, which emits it under the reserved ID and does
+not rewrite the dedupe map. A later visit still refers to the competing
+path. On the decoder, the parent's strong lookup blocks on the
+reserved row. When it arrives, its own strong lookup selects the
+competing row's initialized `fruit` slot. Both lookups use the model
+identity mapping, not construction of a new array. Completion of the
+forward wakes the original lookup and releases the parent
+(`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+
+This discharges B12's stable-reservation assumption for one nested
+strong suspension before a data walk, with a winning ordinary path
+registered before successful retry. It does not cover reservations
+that already own a dedupe entry, context-induced conversion, lazy
+references or cyclic paths. The bounded B13 checks distinguish
+producer registration and decoder installation and allow the latter
+on either side of forwarding. A finite number of pings can retry or
+consume the cfg suspension budget. After the budget is consumed,
+forwarding, installation, observation and later reuse are one-shot
+steps. The progress check excludes stranding under completing schedules,
+not infinite stuttering or a gate that never pings.
 
 #### First backpatch case and remaining obligations
 
@@ -811,7 +880,7 @@ question. R-087 records deliberate omission of undefined plain-record
 fields. Other discrepancies follow the ordinary Q4 ruling method without
 stopping for a new question. None of these changes the arrival-order conjunct. R-088 records the fixed-input stateful
 renderer witness. R-089 records the byte-stream boundary projection.
-R-090 records the unanchored stream-item array alias counterexample.
+R-090 qualifies only the unanchored stream-item array identity comparison under Q53.
 Earlier rulings are unchanged.
 
 ## Verification and completion

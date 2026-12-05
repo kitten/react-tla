@@ -29,7 +29,11 @@ must yield an equivalent value, and the final client tree must be independent
 of permitted chunk arrival order. Under Q52, the value comparison alone
 may ignore backing-buffer identity. Shared ArrayBuffer storage between
 typed arrays or DataViews, or between a buffer and a view, need not
-survive. Q53 also omits ordinary record identity. Q54 expects a generic
+survive. Q53 also omits ordinary record identity and permits repeated
+successful top-level plain-array items of an object stream to lose their
+shared identity if the authored walk has no independent ordinary-model
+address for the array (R-090). Item boundaries, order, content and
+completion, and all other identity comparisons still apply. Q54 expects a generic
 Error for Error data in production and retains development content subject
 to separately documented diagnostic transformations. Q54 also permits
 plain records to lose own enumerable string-keyed fields set to

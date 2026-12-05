@@ -305,7 +305,11 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   order, like graphql-tla's incremental-delivery models. Round 3 checks
   the successful strong-reference slice in
   [LLP 0093](llp/0093-flight-wire.explainer.md). Callers cannot assume
-  that a shared ordinary record remains shared. Shared ArrayBuffer storage
+  that a shared ordinary record remains shared. Under Q53 (R-090), repeated
+  successful top-level plain-array items of an object stream may lose only
+  their shared identity when the authored walk has no independent ordinary
+  model address for the array. Item boundaries, order, content, completion
+  and all other identity comparisons still apply. Shared ArrayBuffer storage
   between typed arrays or DataViews, or between an explicit buffer and a
   view, need not survive the round trip either. These are round-trip
   qualifications only. The allowed-arrival-order requirement is unchanged.

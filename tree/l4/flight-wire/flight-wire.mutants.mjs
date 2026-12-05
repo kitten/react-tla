@@ -1,7 +1,17 @@
 const file = 'FlightWireContract.tla';
 const ops = 'FlightWireOps.tla';
 const decoder = 'FlightWireDecoder.tla';
+const reservation = 'FlightWireReservation.tla';
 export default [
+  { name: 'reservation-overwrites-winning-address', file: reservation,
+    find: '!.forwarding = s.address]', replace: '!.forwarding = s.address, !.address = Root(s.reserved)]',
+    property: 'StableReservation' },
+  { name: 'reservation-decodes-forward-as-new-allocation', file: reservation, config: 'FlightWireReservation.alt.cfg',
+    find: '!.observed = s.forwarding', replace: '!.observed = Root(s.reserved)', property: 'OriginalReference' },
+  { name: 'reservation-strands-original-reference', file: reservation,
+    find: 'Next == Register \\/ Ping \\/ SuspendAgain \\/ Retry\n        \\/ InstallDefinition \\/ ResolveParent \\/ VisitLater',
+    replace: 'Next == Register \\/ Ping \\/ SuspendAgain \\/ Retry\n        \\/ InstallDefinition \\/ VisitLater',
+    property: 'ReservationProgress' },
   { name: 'producer-reallocates-shared-item', file: 'FlightWireProducer.tla',
     find: 'IF p = Item THEN Ref(s.anchor) ELSE Inline', replace: 'Inline',
     property: 'AuthoredPaths' },

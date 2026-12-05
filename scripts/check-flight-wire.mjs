@@ -85,10 +85,14 @@ try {
       assert.deepEqual(producer.runs.map(({ first, aliases }) => [first, aliases]),
         ['left', 'right'].map(first => [first, [[true, true, true, false], [true, true, true, false],
           [true, true, true, false], [false, false, false, true]]]));
-      assert.equal(producer.unanchored.alias, false);
+      assert.deepEqual(producer.repeatedItems.map(({ anchored, alias }) => [anchored, alias]),
+        [[false, false], [true, true]]);
+      assert.equal(producer.reservation.blockedBeforeRetry, true);
+      assert.equal(producer.reservation.completedBeforeTransportEnd, true);
+      assert.equal(producer.reservation.aliases, true);
       assert.equal(producer.selfCycle.backpatched, true);
       assert.equal(producer.longText.length, Buffer.byteLength('$🍐\n"'.repeat(300)));
-      console.log(`PASS ${name} paired producer placement, unanchored item control and self-cycle smoke test`);
+      console.log(`PASS ${name} paired producer placement, anchored/unanchored item controls, nested reservation and self-cycle smoke test`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

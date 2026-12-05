@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { Readable, Writable } from 'node:stream';
+import { PassThrough, Readable, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 
 export async function checkProducerPlacement({ renderToPipeableStream, createFromNodeStream, manifest, react }) {
@@ -111,21 +111,122 @@ export async function checkProducerPlacement({ renderToPipeableStream, createFro
   assert.equal(runs[1].firstID, runs[0].secondID);
   assert.equal(runs[0].itemID, runs[1].emptyID);
   assert.equal(runs[0].emptyID, runs[1].itemID);
-  // R-090. A fresh stream item's top-level array has no address to
-  // register: the stream ID names its handle, not that item occurrence.
-  const repeated = ['fig'];
-  const unanchored = produce({ items: new ReadableStream({ start(c) {
-    c.enqueue(repeated);
-    c.enqueue(repeated);
-    c.close();
-  } }) });
-  await unanchored.done;
-  const stream = (await decode(unanchored.buffers)).items.getReader();
-  const [a, b, end] = await Promise.all([stream.read(), stream.read(), stream.read()]);
-  assert.deepEqual([a, b, end], [
-    { value: repeated, done: false }, { value: repeated, done: false }, { value: undefined, done: true },
-  ]);
-  assert.notEqual(a.value, b.value);
+  const repeatedItems = [];
+  for (const anchored of [false, true]) {
+    const repeated = ['fig'];
+    const copy = ['fig'];
+    const last = ['plum'];
+    const expected = [repeated, repeated, copy, last];
+    const anchor = Promise.withResolvers();
+    const written = Promise.withResolvers();
+    let controller;
+    const items = new ReadableStream({ start(c) { controller = c; } });
+    const run = produce(anchored ? { anchor: anchor.promise, items } : { items }, chunks => {
+      if (/^[a-f0-9]+:{"fruit":\["fig"\]}$/m.test(Buffer.concat(chunks).toString())) written.resolve();
+    });
+    // This authored walk either visits an ordinary fulfillment slot before
+    // pumping any items, or has only the stream's top-level visits.
+    if (anchored) {
+      anchor.resolve({ fruit: repeated });
+      await written.promise;
+    }
+    for (const item of expected) controller.enqueue(item);
+    controller.close();
+    await run.done;
+    const result = await decode(run.buffers);
+    const reader = result.items.getReader();
+    const observed = [];
+    for (const value of expected) {
+      const item = await reader.read();
+      assert.deepEqual(item, { value, done: false });
+      observed.push(item.value);
+    }
+    assert.deepEqual(await reader.read(), { value: undefined, done: true });
+    const authored = [...expected];
+    if (anchored) {
+      const branch = await result.anchor;
+      assert.deepEqual(branch, { fruit: repeated });
+      observed.push(branch.fruit);
+      authored.push(repeated);
+    }
+    for (let i = 0; i < authored.length; i++) {
+      for (let j = i; j < authored.length; j++) {
+        // R-090 waives just this repeated, unaddressed item-root comparison.
+        if (!anchored && i === 0 && j === 1) continue;
+        assert.equal(observed[i] === observed[j], authored[i] === authored[j]);
+      }
+    }
+    // Pin the actual loss separately from the public comparison.
+    assert.equal(observed[0] === observed[1], anchored);
+    repeatedItems.push({ anchored, alias: observed[0] === observed[1], rows: Buffer.concat(run.buffers).toString() });
+  }
+
+  const retry = Promise.withResolvers();
+  const winner = Promise.withResolvers();
+  const later = Promise.withResolvers();
+  const shared = ['olive'];
+  let probes = 0;
+  // Suspend once during the thenable check on a data value, not on a node.
+  // The non-enumerable probe does not change any authored array position.
+  Object.defineProperty(shared, 'then', { get() {
+    if (++probes === 1) throw retry.promise;
+    return undefined;
+  } });
+  const transport = new PassThrough();
+  const decoded = createFromNodeStream(transport, manifest);
+  let rootSettled = false;
+  const rootResult = Promise.resolve(decoded);
+  rootResult.then(() => { rootSettled = true; }, () => { rootSettled = true; });
+  const shell = Promise.withResolvers();
+  const definition = Promise.withResolvers();
+  const forwarded = Promise.withResolvers();
+  const readRow = (wire, re) => wire.match(re)?.[1];
+  let reservedID;
+  let definitionID;
+  const reservationRun = produce({
+    nested: react.createElement(react.Fragment, null, shared), winner: winner.promise, later: later.promise,
+  }, chunks => {
+    transport.write(chunks.at(-1));
+    const wire = Buffer.concat(chunks).toString();
+    if (/^0:\{"nested":/m.test(wire)) shell.resolve(wire);
+    if (/^[a-f0-9]+:{"fruit":\["olive"\]}$/m.test(wire)) definition.resolve(wire);
+    if (reservedID && readRow(wire, new RegExp('^' + reservedID + ':(["\\[].*)$', 'm'))) forwarded.resolve(wire);
+  });
+  const shellWire = await shell.promise;
+  const rootRow = JSON.parse(readRow(shellWire, /^0:(.*)$/m));
+  reservedID = readRow(rootRow.nested, /^\$([a-f0-9]+)$/);
+  definitionID = readRow(rootRow.winner, /^\$@([a-f0-9]+)$/);
+  const laterID = readRow(rootRow.later, /^\$@([a-f0-9]+)$/);
+  assert.equal(new Set(['0', reservedID, definitionID, laterID]).size, 4);
+  assert(reservedID && definitionID && laterID, shellWire);
+  assert.equal(probes, 1);
+  winner.resolve({ fruit: shared });
+  const afterDefinition = await definition.promise;
+  const reservedPayload = new RegExp('^' + reservedID + ':(["\\[].*)$', 'm');
+  assert.equal(readRow(afterDefinition, reservedPayload), undefined);
+  assert.equal(readRow(afterDefinition, new RegExp('^' + definitionID + ':(\\{"fruit":.*)$', 'm')),
+    '{"fruit":["olive"]}');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(rootSettled, false);
+  retry.resolve();
+  const afterForward = await forwarded.promise;
+  assert.equal(readRow(afterForward, reservedPayload), JSON.stringify('$' + definitionID + ':fruit'));
+  const reservationResult = await rootResult;
+  assert.equal(reservationResult.nested, (await reservationResult.winner).fruit);
+  assert.deepEqual(reservationResult.nested, ['olive']);
+  later.resolve({ fruit: shared, copy: ['olive'] });
+  await reservationRun.done;
+  transport.end();
+  const afterRetry = await reservationResult.later;
+  assert.equal(afterRetry.fruit, reservationResult.nested);
+  assert.deepEqual(afterRetry.copy, reservationResult.nested);
+  assert.notEqual(afterRetry.copy, reservationResult.nested);
+  const reservationRows = Buffer.concat(reservationRun.buffers).toString().split('\n');
+  assert.deepEqual(reservationRows.filter(r => r.startsWith(reservedID + ':"')),
+    [reservedID + ':"$' + definitionID + ':fruit"']);
+  assert(reservationRows.includes(laterID + ':{"fruit":"$' + definitionID + ':fruit","copy":["olive"]}'));
+  const reservation = { reservedID, definitionID, laterID, rows: reservationRows, blockedBeforeRetry: true,
+    completedBeforeTransportEnd: true, aliases: true };
 
   // One benign backpatch smoke test, outside the acyclic theorem.
   const knot = [];
@@ -153,6 +254,6 @@ export async function checkProducerPlacement({ renderToPipeableStream, createFro
   assert.deepEqual(await decode(large.buffers), { text });
   assert.deepEqual(await decode(fragments), { text });
   const longText = { length, payloadSHA256: createHash('sha256').update(text).digest('hex') };
-  return { runs, longText, unanchored: { rows: Buffer.concat(unanchored.buffers).toString(), alias: false },
+  return { runs, longText, repeatedItems, reservation,
     selfCycle: { rows: Buffer.concat(cyclic.buffers).toString(), backpatched: true } };
 }

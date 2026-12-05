@@ -996,8 +996,7 @@ Object-stream item order and boundaries remain observable.
 
 ## R-090
 
-Plan 9 producer correspondence, Q4. CONTRACT COUNTEREXAMPLE, ruled by the
-producer implementation agent. Two ordered successful object-stream items
+Plan 9 producer correspondence. CONTRACT QUALIFICATION under standing Q53. Two ordered successful object-stream items
 that are the same authored array decode as distinct arrays with equal
 content on the pin and React 19.3.1, in both modes. Server
 `ReactFlightServer.js:1872–1970` allocates one stream task for all items,
@@ -1006,5 +1005,9 @@ existing parent entry. The stream item's synthetic parent has none. The
 source describes the reused row ID, not an intentional array-identity
 loss. The [paired producer replay](flight-wire-producer.md) supplies both
 the loss control and the preserved alias once the same array has an
-ordinary model address. No Q53 waiver for arrays, public equivalence
-change, arrival-order waiver, gate allowance or upstream filing.
+ordinary model address. Qualify only the shared-identity comparison between
+repeated successful top-level plain-array items of an object stream with
+no independent ordinary-model address in the authored walk. Do not infer
+eligibility from decoded results. Preserve item boundaries, order,
+content and completion, and all other identity comparisons. No
+arrival-order or final-tree change, gate allowance or upstream filing.
