@@ -861,3 +861,20 @@ and prod. The guard at
 returns before the abort transition for an already aborting or closed
 request. The pin probe now records the transition after the guard. LLP
 0091 B2 and B5 distinguish cancellation from a call that changes nothing.
+
+## R-080
+
+Plan 9 round 2, 2026-12-05 (Q4). INTENDED, ruled by the round 2
+implementer. Normal Node Flight end does not discard a complete model
+that has not yet initialized. An absent strong promise reference rejects
+with a connection-closed error, whether subscribed before end or first
+encountered during post-end root parsing. The fixtures
+`string-lazy-child`, `binary-missing-pending-child` and
+`string-missing-late-child` agree on the pin and React 19.3.1 in
+development and production. The missing cases use only a complete
+initial row from a real server render, then end the consumer transport
+before the separately captured child row. The rules for existing and
+later-allocated chunks are in
+`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
+No gate allowance or upstream filing.

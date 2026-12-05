@@ -1,0 +1,137 @@
+# Flight client consumption
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React Flight webpack Node client
+**Date:** 2026-12-05
+
+## Intent and status
+
+Plan 9 round 2 models one live response, the root thenable and individual
+model and error rows. It follows ordinary close without a debug channel
+or partial-stream mode. It does not compose the server and client models.
+
+## Behaviour
+
+### B1: A row is not a read
+
+The Node adapter creates a response and returns the thenable for slot zero.
+Getting the handle does not subscribe to it.
+A complete row can be retained before the caller subscribes. A read
+subscribes once in the model and observes a decoded payload, a server
+error digest or rejection for a missing row after close. End preserves
+received rows, including models not yet initialized. Absent strong
+references accessed after end reject too. Missing is not a server error.
+
+TLA tree/l4/flight-client/FlightClientContract.tla#ReadResults
+
+### B2: Binary fragments are not rows
+
+A newline-terminated model or error row can cross binary input boundaries.
+No prefix delivers a row. At the terminator the parser dispatches the
+row and resets for the next ID. The string entry is modelled only on
+intact textual rows, with no outstanding binary fragment. String input
+is not an arbitrary decoding of independently split byte buffers.
+
+TLA tree/l4/flight-client/FlightClient.tla#FramingSafety
+
+### B3: Initialization follows demand
+
+The root exists before input is read. A pending model with a listener
+initializes at delivery. A model without a listener retains its raw
+token until read. A model can unescape a string or expose a strong
+promise reference as a thenable. Exposing the reference does not read
+or wait for the separate result. An error row needs no model
+initialization. In non-partial mode, close rejects pending chunks
+without overwriting received models.
+
+TLA tree/l4/flight-client/FlightClient.tla#Lifecycle
+
+### B4: Compose at complete-row delivery
+
+The internal model refines the client relation after erasing binary
+prefixes and private chunk stages. The zero-budget example composes
+the relation with an independent inbox. It explores both arrival
+orders, and reads before or after the inbox closes.
+
+TLA tree/l4/flight-client/FlightClient.tla#PublicRefinement
+TLA tree/l4/flight-client/FlightClientCaller.tla#CallerProgress
+
+### B5: Replay checks outcomes along the way
+
+The replay checks projected public callbacks after each input checkpoint.
+The pin also checks parser entry, full-row dispatch, model resolution,
+initialization and string revival at the applicable checkpoint. Replay
+requires every next step to be enabled and requires an actual end.
+
+TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
+
+## Boundary contract
+
+Instantiate `FlightClientContract` and use `Initial` and
+`Offer(before, event, after)`. The transport supplies `Deliver(row)`
+and `End`. A library supplies `Read(0)` for the root thenable and
+`Read(i)` for a handle returned by the root. Observe `results` and
+`closed`. A server row has a slot and a payload token or error digest.
+A reference token names one nonzero slot and is inside an ordinary
+root object, not the returned thenable itself. Each slot has at most
+one row. Payload tokens represent validated fixture values, not JSON
+strings supplied to the model for parsing.
+
+The server contract's last output entry is the seam for a future adapter.
+That adapter must choose a client row representation from the server
+payload, correlate IDs and map terminal errors. Round 2 neither assumes
+that the two contracts agree nor supplies the adapter. In particular the
+server's cancellation record is not a client row.
+
+## Sources
+
+- COMMENTED response creation, Node input dispatch and root lookup.
+  `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:71@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3533@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`.
+- COMMENTED buffering and original string boundaries.
+  `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6353@f732f2ad70f3`.
+- COMMENTED pending listeners, initialization, string escapes and handles.
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`.
+- COMMENTED close and lookup distinguish unresolved from retained rows.
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
+
+## Invariants
+
+Read results, framing and lifecycle are bounded safety checks.
+No eventual delivery or wire-equivalence claim is made.
+
+## Model
+
+`MaxSlots`, `Values`, `Escaped`, and explorer-only `MaxEvents` are
+constants configured under Q48. Neither the public relation nor its
+alphabet consults `MaxEvents`. The internal parser abstracts one
+in-progress newline row as binary prefix, zero or more continuation
+pieces and final delimiter. `MaxPieces` bounds this exploration
+only. Batch dispatch projects to consecutive complete rows. Dispatch
+and any synchronous model initialization are one step. Close discards
+only the model's fragment bookkeeping, since there are no later inputs. The
+finite raw token retains the escape marker or the reference ID, and
+does not attempt to formalize JSON or UTF-8. The fixture checks the
+real captured wire strings and splits a multi-byte code point.
+
+Length-prefixed rows, malformed input, aliases and blocking outlined
+dependencies, repeated subscriptions, callback scheduling and reentrancy,
+transport errors other than end, GC, weak references, modules, profiling and debug
+semantics and server actions are outside the leaf. No conclusions are
+drawn about those paths.
+
+## Rulings
+
+R-080 distinguishes a retained model from an absent strong reference on
+normal end. No gate allowance.
+
+## Verification and completion
+
+Run `pnpm build:flight`, `pnpm check:flight-client` and `pnpm check`.
+See [round evidence](../docs/support/flight-client-round-2.md).

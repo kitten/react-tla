@@ -1,0 +1,89 @@
+---- MODULE FlightClient ----
+EXTENDS FlightClientContract
+CONSTANT MaxPieces
+ASSUME MaxPieces \in Nat /\ MaxPieces >= 2
+VARIABLES stages, buffered, pieces
+
+WorkInit == /\ Init
+            /\ stages = [i \in Slots |-> IF i = 0 THEN "pending" ELSE "absent"]
+            /\ buffered = Empty /\ pieces = 0
+
+Framing == UNCHANGED <<buffered, pieces>>
+Silent == UNCHANGED <<client, events, stages>>
+Prefix(r) ==
+  /\ ~client.closed /\ buffered = Empty /\ r \in Rows /\ client.rows[r.slot] = Empty
+  /\ buffered' = r /\ pieces' = 1 /\ Silent
+Continue ==
+  /\ ~client.closed /\ buffered # Empty /\ pieces < MaxPieces - 1
+  /\ buffered' = buffered /\ pieces' = pieces + 1 /\ Silent
+
+Ticks == events < MaxEvents /\ events' = events + 1
+\* The finite raw-token projection retains the escape marker and reference ID.
+Token(r) == IF r.kind = "escaped" THEN <<r.kind, <<"$", r.value>>, r.ref>>
+            ELSE <<r.kind, r.value, r.ref>>
+Parse(tok) ==
+  CASE tok[1] = "reference" -> Result("fulfilled", "", tok[3])
+    [] tok[1] = "escaped" -> Result("fulfilled", tok[2][2], 0)
+    [] tok[1] = "error" -> Result("rejected", tok[2], 0)
+    [] OTHER -> Result("fulfilled", tok[2], 0)
+IsError(r) == r.kind = "error"
+Stage(r) == IF IsError(r) THEN "rejected" ELSE "fulfilled"
+Populate(st, r) ==
+  IF r.kind = "reference" /\ st[r.ref] = "absent"
+  THEN [st EXCEPT ![r.ref] = IF client.closed THEN "rejected" ELSE "pending"]
+  ELSE st
+FinishRow(r) ==
+  LET i == r.slot IN
+  /\ ~client.closed /\ r \in Rows /\ client.rows[i] = Empty /\ Ticks
+  /\ IF IsError(r) \/ i \in client.reads
+     THEN /\ stages' = Populate([stages EXCEPT ![i] = Stage(r)], r)
+          /\ client' = [client EXCEPT !.rows[i] = r,
+                        !.results[i] = IF i \in client.reads THEN Parse(Token(r)) ELSE @]
+     ELSE /\ stages' = [stages EXCEPT ![i] = "resolved_model"]
+          /\ client' = [client EXCEPT !.rows[i] = r]
+BinaryLast ==
+  /\ buffered # Empty /\ FinishRow(buffered)
+  /\ buffered' = Empty /\ pieces' = 0
+StringRow(r) ==
+  /\ buffered = Empty /\ FinishRow(r) /\ Framing
+
+Observe(i) ==
+  LET r == client.rows[i] IN
+  /\ i \notin client.reads /\ Visible(client,i) /\ Ticks /\ Framing
+  /\ IF r # Empty
+     THEN /\ stages' = Populate([stages EXCEPT ![i] = Stage(r)],r)
+          /\ client' = [client EXCEPT !.reads = @ \cup {i}, !.results[i] = Parse(Token(r))]
+     ELSE /\ UNCHANGED stages
+          /\ client' = [client EXCEPT !.reads = @ \cup {i},
+                        !.results[i] = IF stages[i] = "rejected" THEN Missing ELSE Waiting]
+Close ==
+  /\ ~client.closed /\ Ticks
+  /\ buffered' = Empty /\ pieces' = 0
+  /\ stages' = [i \in Slots |-> IF stages[i] = "pending" THEN "rejected" ELSE stages[i]]
+  /\ client' = [client EXCEPT !.closed = TRUE,
+                !.results = [i \in Slots |->
+                  IF i \in client.reads /\ stages[i] = "pending" THEN Missing ELSE @[i]]]
+
+WorkNext ==
+  \/ Continue \/ BinaryLast \/ Close
+  \/ \E i \in Slots : Observe(i)
+  \/ \E r \in Rows : Prefix(r) \/ StringRow(r)
+WorkSpec == WorkInit /\ [][WorkNext]_<<client,events,stages,buffered,pieces>>
+
+\* @ref LLP 0092#b2
+FramingSafety ==
+  /\ (buffered = Empty) = (pieces = 0)
+  /\ buffered # Empty => (~client.closed /\ client.rows[buffered.slot] = Empty)
+
+\* @ref LLP 0092#b3
+Lifecycle ==
+  \A i \in Slots :
+    LET r == client.rows[i] IN
+    stages[i] =
+      IF r # Empty THEN IF IsError(r) \/ i \in client.reads THEN Stage(r) ELSE "resolved_model"
+      ELSE IF Visible(client,i) THEN IF client.closed THEN "rejected" ELSE "pending"
+      ELSE "absent"
+
+\* @ref LLP 0092#b4
+PublicRefinement == Spec
+====

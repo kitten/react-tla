@@ -1,0 +1,31 @@
+---- MODULE FlightClientCaller ----
+EXTENDS Naturals
+CONSTANTS SlotCount, Payloads, EscapedPayloads, ExplorerBudget
+VARIABLES response, budget, supplied, closed
+Flight == INSTANCE FlightClientContract WITH
+  MaxSlots <- SlotCount, Values <- Payloads, Escaped <- EscapedPayloads,
+  MaxEvents <- ExplorerBudget, client <- response, events <- budget
+Root == Flight!Row("reference",0,"",1)
+Child == Flight!Row("model",1,"child",0)
+Begin == response = Flight!Initial /\ budget = 0 /\ supplied = {} /\ closed = FALSE
+Feed(r) ==
+  /\ r \notin supplied /\ Flight!Offer(response, Flight!Deliver(r), response')
+  /\ supplied' = supplied \cup {r} /\ UNCHANGED closed
+Demand(i) ==
+  /\ Flight!Offer(response, Flight!Read(i), response')
+  /\ UNCHANGED <<supplied, closed>>
+Finish ==
+  /\ supplied = {Root, Child} /\ ~closed
+  /\ Flight!Offer(response, Flight!End, response')
+  /\ closed' = TRUE /\ UNCHANGED supplied
+Advance == UNCHANGED budget /\
+  (Feed(Root) \/ Feed(Child) \/ Demand(0) \/ Demand(1) \/ Finish)
+CallerSpec == Begin /\ [][Advance]_<<response,budget,supplied,closed>>
+
+\* @ref LLP 0092#b4
+CallerProgress ==
+  IF closed /\ response.reads = {0,1}
+  THEN /\ response.results[0] = Flight!Decoded(Root)
+       /\ response.results[1] = Flight!Decoded(Child)
+  ELSE ENABLED Advance
+====
