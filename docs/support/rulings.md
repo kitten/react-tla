@@ -920,3 +920,71 @@ shared ordinary record remains shared. Only round-trip equivalence is
 qualified, not legal arrival-order independence. Follow the standing
 identity-only guidance in [Q53](../decisions.md). No gate allowance or
 upstream filing.
+
+## R-084
+
+Phil Pluckthun, 2026-12-05 21:37 GMT (Q54). INTENDED production Error
+redaction. `ReactFlightServer.js:5470–5513` explicitly omits Error content
+to avoid leaks and does not call `onError` or register a digest for an
+Error value. `ReactFlightClient.js:3201–3215,4259–4275` reconstructs a generic
+Error. The [round 3 replay](flight-wire-round-3.md#q54-replay) checks distinct
+messages collapsing in production and staying distinct in development
+on both builds, and distinguishes an authored AggregateError from its
+generic production image. [LLP 0093 B8](../../llp/0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
+defines the mode-specific value observation. No arrival-order waiver.
+
+## R-085
+
+Plan 9 round 3, Q54 standing instruction. INTENDED development stack
+projection, ruled by the round 3 implementer. At the pin
+`ReactFlightServer.js:308–330,5470–5480` explicitly filters stack frames
+to save bandwidth and replay overhead. `ReactFlightClient.js:4923–4960`
+reconstructs diagnostic frames. Compare the filtered frame observation, not a
+byte-identical stack string. The [Q54 replay](flight-wire-round-3.md#q54-replay)
+keeps or drops the same named frame on the pin and release. Other supported
+Error content is still observed. No arrival-order waiver.
+
+## R-086
+
+Plan 9 round 3, Q54 standing instruction. INTENDED development no-message
+diagnostic, ruled by the round 3 implementer. The client expressly chooses
+the no-message diagnostic for empty Error and AggregateError messages at
+`ReactFlightClient.js:4323–4341`. Compare the authored empty message as that
+fixed diagnostic, not as redacted arbitrary text. The
+[Q54 replay](flight-wire-round-3.md#q54-replay) checks empty versus the nonempty
+message cases on the pin and release. No arrival-order waiver.
+
+## R-087
+
+Plan 9 round 3, Q4. UNDOCUMENTED own-field loss, ruled by the round 3
+implementer. Both modes and builds encode a present own `undefined` field
+and an absent field differently but decode both as absent. The client
+reviver at `ReactFlightClient.js:6541–6554` removes the field after the
+`$undefined` marker resolves. This establishes the mechanism, not a
+documented value-equivalence decision. Presence remains observable. See
+the [local potential React bug draft](flight-wire-undefined-field.md).
+No gate allowance or upstream filing.
+
+## R-088
+
+Plan 9 round 3, Q4. CONTRACT COUNTEREXAMPLE for unrestricted rendering,
+ruled by the round 3 implementer. Actual server publications for left-first
+and right-first settlement both decode the same authored positions, but a
+renderer with the same component definitions and empty initial state can
+store the order of Suspense reveals in layout effects and display it in the
+final tree. The [Q54 replay](flight-wire-round-3.md#q54-replay) grades both
+schedules on the pin and release. This is not a Flight protocol bug or an
+arrival-order waiver. The history-free fixture still converges. The
+public claim needs a render-domain decision if it is intended to cover
+both fixtures.
+
+## R-089
+
+Plan 9 round 3, Q54 standing instruction. INTENDED byte-stream slicing,
+ruled by the round 3 implementer. `ReactFlightServer.js:1878–1881`
+explicitly distinguishes byte streams, which may split or merge chunks,
+from object streams carrying Uint8Arrays. Observe concatenated bytes,
+BYOB support and terminal outcome, not byte-stream enqueue boundaries.
+The [Q54 replay](flight-wire-round-3.md#q54-replay) sends one four-byte
+enqueue and receives two BYOB reads without losing or reordering bytes.
+Object-stream item order and boundaries remain observable.

@@ -110,3 +110,71 @@ pnpm test > "$q53/test.log" 2>&1
 
 The raw reports and check logs are covered by
 `.react/flight-wire-scope/q53/SHA256SUMS`.
+
+## Q54 replay
+
+Q54's Error-as-data control runs against the grey-box pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` and the unmodified production
+and development release bundles. The release packages resolve to React,
+React DOM and webpack Flight 19.3.1, reconciler 0.34.0 and scheduler
+0.28.0. Each report records the actual loaded bundle hashes.
+
+- Production collapses `pear`, `plum` and a detailed AggregateError
+  to the same complete row and decoded generic Error, without firing
+  `onError` or adding a digest (R-084). Development distinguishes the
+  messages and keeps the detailed name, cause, aggregate entry and
+  environment, with separately controlled stack filtering and the explicit
+  empty-message fallback (R-085, R-086).
+- The expanded constructor controls include every typed-array tag,
+  ArrayBuffer and DataView, large multibyte text, FormData with a repeated
+  name, Blob, both synchronous iteration forms, server lazy evaluation
+  and a rendered host element. The element control delivers both real
+  development channels, preserving each channel's byte order. The
+  ReadableStream controls distinguish object item order from the byte
+  sequence and read boundaries of a BYOB stream (R-089). The async
+  iterator controls check single-shot and repeatable consumption and the
+  return result. The earlier scalar and cyclic graph checks still run.
+- The own-undefined-field counterexample uses ordinary successful
+  Flight model frames. Both modes of both builds drop the field, beyond
+  the Q54 qualifications (R-087). The expected observation is a
+  discrepancy control, not a waived failure of the full property.
+- Two **independent live** server runs settle left then right and right
+  then left. They emit the root before either settlement, preserve each
+  actual publication order, commit both fallbacks and then independently
+  reveal the first branch. The history-free final DOM is the same in
+  both. The history-sensitive fixed-input control commits final outputs
+  `1,2` and `2,1` (R-088). It records layout-effect commits in React
+  state, not bytes. The synthetic early-child replay is retained as a
+  separate parser test. Neither byte-at-a-time delivery nor synthetic
+  replay is used to establish the existence of two different server
+  schedules.
+
+The historical Q53 raw manifest was verified at SHA256
+`991924a9b7d524515f1558784b3c4faaa900029a2a47a18596a688b3c4ec82f5`.
+The Q54 evidence is under `.react/flight-wire-scope/q54/`. The
+`replay-final/` and `tlc-final/` directories contain real run JSON,
+bundle hashes, per-target traces, checker logs and both negative replay
+controls. Each checker accepted eight fixture traces at 66 distinct states
+each and rejected both controls. The focused model checks retain the
+20-event config, alternate alphabet and zero-budget caller (10,912,
+376 and 1,364 distinct states, respectively), alongside all six mutants.
+
+```sh
+q54=.react/flight-wire-scope/q54
+pnpm check:flight-wire "$q54/replay-final"
+node "$q54/focused-check.mjs"
+pnpm check:llp-refs
+pnpm check:pairing
+pnpm test
+pnpm check
+pnpm check:gate --mode both --host both
+pnpm check:flight "$q54/server-replay"
+pnpm check:flight-client "$q54/client-replay"
+pnpm check:self-test
+pnpm check:leaf-mutants
+```
+
+Use the existing Q53 focused runner with the Q54 paths. For the TLC
+cross-check, set `TLA_CHECKER` to `java -cp <TLC jar> tlc2.TLC`,
+run the focused runner with a separate output directory and repeat
+the replay. The Q54 `SHA256SUMS` covers these reports and check logs.

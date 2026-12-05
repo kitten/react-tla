@@ -4,30 +4,44 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 
 // Real webpack Node rows only, including in the counterexample.
-export async function checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest, mode }) {
-  async function capture(model) {
+export async function checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest, mode, serverReact, checkElement }) {
+  async function capture(model, filterStackFrame, withDebug = false) {
     const chunks = [];
     const errors = [];
     const sink = new Writable({ write(bytes, _, done) { chunks.push(Buffer.from(bytes)); done(); } });
-    const debugChannel = new Writable({ write(_, __, done) { done(); } });
+    const debug = [];
+    const debugChannel = new Writable({ write(bytes, _, done) {
+      if (withDebug) debug.push(Buffer.from(bytes));
+      done();
+    } });
     const end = finished(sink);
-    renderToPipeableStream(model, {}, { debugChannel, onError: error => errors.push(error) }).pipe(sink);
-    await end;
+    const debugEnd = withDebug && mode === 'development' ? finished(debugChannel) : undefined;
+    renderToPipeableStream(model, {}, { debugChannel, filterStackFrame, onError: error => errors.push(error) }).pipe(sink);
+    await Promise.all([end, debugEnd]);
     assert.deepEqual(errors, []);
-    return Buffer.concat(chunks);
+    const main = Buffer.concat(chunks);
+    return withDebug ? { main, debug: debugEnd ? Buffer.concat(debug) : null } : main;
   }
   async function consume(bytes, split) {
     const stream = new PassThrough();
-    const result = Promise.resolve(createFromNodeStream(stream, manifest));
-    // Keep byte order. Separate turns exercise incremental Node parser dispatch.
-    if (split) {
-      for (const byte of bytes) {
-        stream.write(Buffer.of(byte));
-        await setImmediate();
-      }
-      stream.end();
-    } else stream.end(bytes);
-    return result;
+    const debug = bytes.debug == null ? undefined : new PassThrough();
+    const result = Promise.resolve(createFromNodeStream(stream, manifest, { debugChannel: debug }));
+    async function deliver(channel, word) {
+      const end = finished(channel);
+      // Keep byte order. Separate turns exercise incremental Node parser dispatch.
+      if (split) {
+        for (const byte of word) {
+          channel.write(Buffer.of(byte));
+          await setImmediate();
+        }
+        channel.end();
+      } else channel.end(word);
+      await end;
+    }
+    const delivered = [deliver(stream, bytes.main ?? bytes)];
+    if (debug) delivered.push(deliver(debug, bytes.debug));
+    const [value] = await Promise.all([result, ...delivered]);
+    return value;
   }
 
   function binaryValue(backing, last = 255) {
@@ -97,6 +111,10 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
     for (const split of [false, true]) {
       const { fruit } = await consume(bytes, split);
       assert(fruit instanceof Error);
+      if (mode === 'production') {
+        assert.equal(Object.getPrototypeOf(fruit), Error.prototype);
+        assert(!Object.hasOwn(fruit, 'digest'));
+      }
       decoded.push({ name: fruit.name, message: fruit.message });
     }
     assert.deepEqual(decoded[0], decoded[1]);
@@ -116,6 +134,81 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
     assert.notEqual(errorValues[0].wireBase64, errorValues[1].wireBase64);
     assert.notDeepEqual(errorValues[0].decoded, errorValues[1].decoded);
   }
+
+  // Names, causes and aggregate entries are also content, not object identity.
+  const detailed = new AggregateError([new Error('inner')], 'aggregate', { cause: { fruit: 'pear' } });
+  detailed.name = 'HarvestError';
+  detailed.environmentName = 'Orchard';
+  const detailedBytes = await capture({ fruit: detailed });
+  const errorDetails = [];
+  for (const split of [false, true]) {
+    const { fruit } = await consume(detailedBytes, split);
+    assert(fruit instanceof Error);
+    if (mode === 'development') {
+      assert(fruit instanceof AggregateError);
+      assert(fruit.errors[0] instanceof Error);
+      const observation = {
+        name: fruit.name, message: fruit.message, cause: fruit.cause,
+        inner: fruit.errors.map(error => [error.name, error.message]),
+        environmentName: fruit.environmentName,
+      };
+      assert.deepEqual(observation, {
+        name: detailed.name, message: detailed.message, cause: detailed.cause,
+        inner: detailed.errors.map(error => [error.name, error.message]),
+        environmentName: detailed.environmentName,
+      });
+      errorDetails.push(observation);
+    } else {
+      assert.equal(Object.getPrototypeOf(fruit), Error.prototype);
+      assert.equal(fruit.name, 'Error');
+      assert.equal(fruit.message, errorValues[0].decoded[0].message);
+      assert(!('cause' in fruit) && !('errors' in fruit) && !('environmentName' in fruit));
+      assert(!Object.hasOwn(fruit, 'digest'));
+      assert.equal(detailedBytes.toString('base64'), errorValues[0].wireBase64);
+      errorDetails.push({ name: fruit.name, message: fruit.message });
+    }
+  }
+
+  function makeOrchardError() {
+    return new Error('pick');
+  }
+  const stackFilter = [];
+  for (const keep of [true, false]) {
+    const bytes = await capture({ fruit: makeOrchardError() }, () => keep);
+    const { fruit } = await consume(bytes, true);
+    assert(fruit instanceof Error);
+    const hasFrame = fruit.stack.includes('makeOrchardError');
+    assert.equal(hasFrame, keep && mode === 'development');
+    stackFilter.push({ keep, hasFrame });
+  }
+
+  const missing = {};
+  const present = { fruit: undefined };
+  const emptyErrorBytes = await capture({ fruit: new Error('') });
+  const emptyError = [];
+  for (const split of [false, true]) {
+    const { fruit } = await consume(emptyErrorBytes, split);
+    assert(fruit instanceof Error);
+    assert.equal(fruit.message, mode === 'development'
+      ? 'An error occurred in the Server Components render but no message was provided'
+      : errorValues[0].decoded[0].message);
+    emptyError.push(fruit.message);
+  }
+  const undefinedField = [];
+  for (const model of [missing, present]) {
+    const bytes = await capture(model);
+    const decoded = [];
+    for (const split of [false, true]) {
+      const result = await consume(bytes, split);
+      assert.equal(result.fruit, undefined);
+      decoded.push(Object.hasOwn(result, 'fruit'));
+    }
+    undefinedField.push({
+      authored: Object.hasOwn(model, 'fruit'), decoded, wireBase64: bytes.toString('base64'),
+    });
+  }
+  assert.notEqual(undefinedField[0].wireBase64, undefinedField[1].wireBase64);
+  assert.deepEqual(undefinedField.map(entry => entry.decoded), [[false, false], [false, false]]);
 
   async function graphAndTrace(values) {
     const node = { label: '$pear' };
@@ -152,7 +245,75 @@ export async function checkWireScope({ renderToPipeableStream, createFromNodeStr
     assert.deepEqual(await iterator.next(), { value: 'done', done: true });
     return { stream, iteratorReturn: 'done', bytes: bytes.length };
   }
+  const typed = [
+    Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array,
+    Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array,
+  ].map(Type => Type.of(Type.name.startsWith('Big') ? 10n : 10));
+  const bytesIn = [10, 255, 0, 42];
+  const blob = new Blob([Uint8Array.from(bytesIn)], { type: 'application/octet-stream' });
+  const form = new FormData();
+  form.append('fruit', 'pear');
+  form.append('fruit', 'plum');
+  const text = '$' + '🍐'.repeat(1024);
+  const constructors = [];
+  for (const split of [false, true]) {
+    const model = {
+      text, typed, blob, form, nil: null, bool: false, num: 42,
+      iterable: new URLSearchParams([['fruit', 'pear'], ['fruit', 'plum']]),
+      single: (function* () { yield 'pear'; yield 'plum'; })(),
+      bytes: new ReadableStream({ type: 'bytes', start(controller) {
+        controller.enqueue(Uint8Array.from(bytesIn));
+        controller.close();
+      } }),
+      repeatable: { async *[Symbol.asyncIterator]() { yield 'pear'; return 'done'; } },
+    };
+    const bytes = await capture(model);
+    const out = await consume(bytes, split);
+    assert.equal(out.text, text);
+    assert.deepEqual([out.nil, out.bool, out.num], [null, false, 42]);
+    assert.deepEqual(out.typed, typed);
+    assert(out.blob instanceof Blob && out.form instanceof FormData);
+    assert.equal(out.blob.type, blob.type);
+    assert.deepEqual([...new Uint8Array(await out.blob.arrayBuffer())], bytesIn);
+    assert.deepEqual([...out.form], [...form]);
+    assert.deepEqual(out.iterable, [...model.iterable]);
+    assert.equal(out.single[Symbol.iterator](), out.single);
+    assert.deepEqual([...out.single], ['pear', 'plum']);
+    const received = [];
+    const slices = [];
+    const reader = out.bytes.getReader({ mode: 'byob' });
+    for (;;) {
+      const result = await reader.read(new Uint8Array(2));
+      if (result.done) break;
+      received.push(...result.value);
+      slices.push(result.value.byteLength);
+    }
+    assert.deepEqual(received, bytesIn);
+    assert.deepEqual(slices, [2, 2]);
+    const first = out.repeatable[Symbol.asyncIterator]();
+    const second = out.repeatable[Symbol.asyncIterator]();
+    assert.notEqual(first, second);
+    for (const iterator of [first, second]) {
+      assert.deepEqual(await iterator.next(), { value: 'pear', done: false });
+      assert.deepEqual(await iterator.next(), { value: 'done', done: true });
+    }
+    constructors.push({ typed: out.typed.map(value => value.constructor.name), bytes: received, slices,
+      textLength: out.text.length, form: [...out.form], blobType: out.blob.type });
+  }
+  assert.deepEqual(constructors[0], constructors[1]);
+
+  function Fruit() {
+    return serverReact.createElement('span', { 'data-fruit': 'pear' }, '$pear');
+  }
+  const elements = [];
+  for (const split of [false, true]) {
+    const LazyFruit = serverReact.lazy(async () => ({ default: Fruit }));
+    const model = serverReact.createElement('section', null,
+      serverReact.createElement(LazyFruit, { key: 'fruit' }));
+    elements.push(await checkElement(await consume(await capture(model, undefined, true), split)));
+  }
+
   const traces = [await graphAndTrace(['first', 'second']), await graphAndTrace(['second', 'first'])];
   assert.notDeepEqual(traces[0].stream, traces[1].stream);
-  return { binary, recordAlias, errorValues, traces };
+  return { binary, recordAlias, errorValues, errorDetails, emptyError, stackFilter, undefinedField, constructors, elements, traces };
 }

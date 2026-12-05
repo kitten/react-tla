@@ -29,6 +29,9 @@ must yield an equivalent value, and the final client tree must be independent
 of permitted chunk arrival order. Under Q52, the value comparison alone
 may ignore backing-buffer identity. Shared ArrayBuffer storage between
 typed arrays or DataViews, or between a buffer and a view, need not
-survive. Server output alone establishes neither
+survive. Q53 also omits ordinary record identity. Q54 expects a generic
+Error for Error data in production and retains development content subject
+to separately documented diagnostic transformations. None of these
+qualifications changes the arrival-order requirement. Server output alone establishes neither
 claim. LLP 0093 defines the checked slice and the remaining general
 obligation. This overview rule is prose-only.

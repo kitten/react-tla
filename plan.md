@@ -114,7 +114,7 @@ meaningful when pieces interact.
 | INV-TEAR | Within one commit, all readers of one external store, and all consumers of one context provider, show the same version, for contract-keeping stores | L1 (uSES + work loop), L2 (context) |
 | INV-HOST | Host operations are well formed: each instance created once, inserted before use, removed once, never touched after detach; persistence-mode child sets replace the container whole | L3 |
 | INV-REFS | Ref attach and detach are paired, and a ref never points at a detached instance after commit | L1 (refs + commit) |
-| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (modulo Q52 backing-buffer identity and Q53 ordinary record identity), and the final client tree is the same for every chunk arrival order the protocol allows | L4 (Flight) |
+| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (using the mode-specific equivalence and explicit wire-loss rulings in LLP 0093), and the final client tree is the same for every chunk arrival order the protocol allows | L4 (Flight) |
 
 ### Source tags
 
@@ -309,8 +309,16 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   between typed arrays or DataViews, or between an explicit buffer and a
   view, need not survive the round trip either. These are round-trip
   qualifications only. The allowed-arrival-order requirement is unchanged.
-  Production Error-as-data message loss blocks full-grammar round-trip
-  under this contract. General legal-order convergence remains unproved.
+  In production, Error values decode as generic Errors, not their authored
+  content (Q54). In development, retain the Error content except for
+  documented diagnostic transformations such as filtered/reconstructed
+  stacks and the no-message fallback. These qualifications do not erase
+  enclosing fields or ordinary Error-valued versus non-Error-valued
+  distinctions. The own-field `undefined` discrepancy remains a
+  round-trip counterexample. General decoded-model convergence remains
+  unproved. The unrestricted final-tree reading also fails when layout
+  effects retain reveal history (R-088, open Q55). For byte streams, BYOB
+  reads can split or merge chunks without changing their byte sequence.
 - **Server actions**: `processReply` (`ReactFlightReplyClient.js:201`),
   `decodeAction`/`decodeFormState` (`ReactFlightActionServer.js:107`, `:163`),
   `ReactFlightReplyServer.js`; round-trip and progressive-enhancement

@@ -33,7 +33,7 @@ const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 const window = new JSDOM('<body></body>').window;
 globalThis.window = window;
 globalThis.document = window.document;
-const { createElement: h, use, Suspense } = load('react');
+const { createElement: h, use, useLayoutEffect, useState, Suspense } = load('react');
 const { createRoot } = load('react-dom/client');
 assert.equal(typeof use, 'function');
 assert(load('react').__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
@@ -141,6 +141,9 @@ async function start(name) {
   const container = document.createElement('div');
   document.body.append(container);
   const dom = createRoot(container);
+  const live = name.startsWith('live-');
+  const witnessContainer = live ? document.createElement('div') : null;
+  const witnessDOM = live ? createRoot(document.body.appendChild(witnessContainer)) : null;
   const probes = [];
   const steps = [];
   const delivered = new Set();
@@ -163,6 +166,19 @@ async function start(name) {
     return h('main', null, h('h1', null, model.label), ...[0, 1].map(i =>
       h(Suspense, { key: i, fallback: h('i', null, `pending-${i + 1}`) }, h(Branch, { i }))));
   }
+  // Same initial state and render inputs. A layout effect records the order
+  // in which the branches actually committed, not the byte delivery order.
+  function Revealed({ i, onReveal }) {
+    use(model.branches[i]);
+    useLayoutEffect(() => { onReveal(i); }, []);
+    return null;
+  }
+  function CommitHistory() {
+    const [history, setHistory] = useState([]);
+    return h('main', null, h('output', null, history.join(',')), ...[0, 1].map(i =>
+      h(Suspense, { key: i, fallback: null },
+        h(Revealed, { i, onReveal: position => setHistory(items => [...items, position + 1]) }))));
+  }
   const snapshot = () => ({
     root: model ? 'fulfilled' : 'waiting', label: model?.label ?? '',
     branches: pending.map((kind, i) => ({ kind, value: branchValues[i] })),
@@ -177,6 +193,11 @@ async function start(name) {
     const html = '<main><h1>' + authored[0] + '</h1>' + [1, 2].map(i => delivered.has(i) ?
       '<span>' + authored[i] + '</span>' : '<i>pending-' + i + '</i>').join('') + '</main>';
     await until(() => container.innerHTML === html, () => `${name}: expected ${html}, got ${container.innerHTML}`);
+    if (live) {
+      const expected = [...delivered].filter(i => i !== 0).join(',');
+      const actual = () => witnessContainer.querySelector('output')?.textContent;
+      await until(() => actual() === expected, () => `${name}: expected commit history ${expected}, got ${actual()}`);
+    }
   }
   root.then(value => {
     assert.equal(model, undefined);
@@ -187,6 +208,7 @@ async function start(name) {
     for (const branch of value.branches) assert.equal(typeof branch.then, 'function');
     model = value;
     dom.render(tree());
+    if (live) witnessDOM.render(h(CommitHistory));
   }, error => { rootError = error; });
   record('root');
   async function feed(i) {
@@ -273,18 +295,25 @@ async function start(name) {
     const finalHTML = container.innerHTML;
     dom.unmount();
     container.remove();
-    observations.push({ name, steps, finalHTML, probes });
+    const commitHistory = live ? witnessContainer.querySelector('output').textContent : null;
+    if (live) {
+      witnessDOM.unmount();
+      witnessContainer.remove();
+    }
+    observations.push({ name, steps, finalHTML, commitHistory, probes });
   }
   return { feed, end };
 }
 
-const live = await start('live-root-left-right');
+const reverse = process.argv[3] === 'reverse';
+const settleOrder = reverse ? [2, 1] : [1, 2];
+const live = await start(reverse ? 'live-root-right-left' : 'live-root-left-right');
 await live.feed(0);
-for (const i of [1, 2]) {
+for (const i of settleOrder) {
   deferred[i - 1].resolve(authored[i]);
   await until(() => data.has(ids[i]), () => `missing server child ${i}`);
   assert.equal(JSON.parse(data.get(ids[i]).body), (authored[i].startsWith('$') ? '$' : '') + authored[i]);
-  if (i === 1) assert(!data.has(ids[2]));
+  if (i === settleOrder[0]) assert(!data.has(ids[settleOrder[1]]));
   await live.feed(i);
 }
 await sinkEnd;
@@ -304,11 +333,26 @@ assert.equal(new Set(observations.map(o => o.finalHTML)).size, 1);
 if (pinned) {
   assert.deepEqual(serverProbes.filter(e => e[0] === 'new').map(e => e[1]), ids);
   assert.deepEqual(serverProbes.filter(e => e[0] === 'model').map(([, id, json]) => [id, JSON.parse(json)]),
-    ids.map(id => [id, JSON.parse(data.get(id).body)]));
+    [0, ...settleOrder].map(slot => [ids[slot], JSON.parse(data.get(ids[slot]).body)]));
 }
-window.close();
 delete globalThis.__rtlaFlight;
 delete globalThis.__rtlaFlightClient;
-const scope = await checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest, mode });
+async function checkElement(element) {
+  const container = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(container);
+  const expected = '<section><span data-fruit="pear">$pear</span></section>';
+  try {
+    root.render(h(Suspense, { fallback: 'loading' }, element));
+    await until(() => container.innerHTML === expected, () => `wire element: ${container.innerHTML}`);
+    return container.innerHTML;
+  } finally {
+    root.unmount();
+    container.remove();
+  }
+}
+const scope = await checkWireScope({
+  renderToPipeableStream, createFromNodeStream, manifest, mode, serverReact, checkElement,
+});
+window.close();
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, observations, rows, scope, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, debugBytes: Buffer.concat(debug).length, serverProbes }));

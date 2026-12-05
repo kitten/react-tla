@@ -1,8 +1,8 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q32–Q53 are closed in `docs/decisions.md`. New questions start at
-Q54.
+Q32–Q54 are closed in `docs/decisions.md`. New questions start at
+Q55.
 
 ## Q32 (closed)
 
@@ -195,3 +195,24 @@ May INV-WIRE also ignore ordinary record identity? Yes. The
 [decision](../decisions.md) and [R-083](rulings.md#r-083) record the
 qualification and the standing guidance for identity-only differences.
 The arrival-order requirement is unchanged.
+
+## Q54 (closed)
+
+Does round-trip equivalence include intentionally lost Error data? Production
+expects a generic Error rather than its redacted content. Development
+retains Error content subject to separately documented rulings. The
+[decision](../decisions.md) also covers further intentional, source-documented
+wire losses. The arrival-order requirement is unchanged.
+
+## Q55 (open)
+
+What is the render domain of INV-WIRE's final-tree guarantee? Two real
+webpack Node publications can reveal the same two fulfilled positions in
+opposite orders. With fixed component definitions, initial state, props
+and context, layout effects can record that order in the final DOM.
+See [R-088](rulings.md#r-088).
+
+If the guarantee is about history-free rendering, define that domain
+explicitly and prove decoded-model convergence and the final-tree
+correspondence in it. If it includes React trees that retain reveal
+history, the unrestricted clause fails. No narrowing is applied here.

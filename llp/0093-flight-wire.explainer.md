@@ -9,9 +9,9 @@
 
 Plan 9 round 3 composes the [server](0091-flight-server.explainer.md) and
 [client](0092-flight-client.explainer.md) leaves for successful strong
-thenable delivery over Q18. The full-grammar audit below found a
-non-identity round-trip failure after applying Q52 and Q53. No bundler
-lookup or server actions. The
+thenable delivery over Q18. It distinguishes the full-grammar contract
+from the checked slice and records the remaining round-trip counterexample
+after Q52–Q54. No bundler lookup or server actions. The
 unbundled registry package is a security placeholder, not a second binding.
 
 ## Behaviour
@@ -119,10 +119,19 @@ This rule is prose-only.
 
 ### B8: Production Error data loses its authored message
 
-An Error passed as model data, rather than thrown, reconstructs as an
-Error but with a generic message in production. Differing authored
-messages can produce identical complete output. This is not a Q52
-or Q53 identity exception. This finding is prose-only.
+An Error passed as model data, rather than thrown, reconstructs as a generic
+Error in production. Differing authored messages can produce identical
+complete output. The client must still produce an Error, not a record,
+string, null, rejection or missing field. An Error value has no production
+digest. This is a content projection, not an identity exception.
+
+Development keeps the supported Error content, including the name, message,
+cause and aggregate entries. React parses, filters and reconstructs the
+diagnostic stack rather than transporting its original string (R-085).
+An empty development message becomes React's explicit no-message fallback
+(R-086). These are separate qualifications, not permission to ignore
+nonempty messages or to collapse causes or aggregate entries. This rule is
+prose-only.
 
 ## Boundary contract
 
@@ -152,6 +161,11 @@ the fixture, not a claimed implementation-wide simulation proof.
   `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:71@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`.
+- COMMENTED Error serialization and diagnostic reconstruction.
+  `Source packages/react-server/src/ReactFlightServer.js:5470@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4259@f732f2ad70f3`.
+- OBSERVED own-field deletion follows
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`.
 - OBSERVED real fallback, reveal and final value in [round 3 evidence](../docs/support/flight-wire-round-3.md).
 
 ## Invariants
@@ -193,10 +207,10 @@ not a closure that the client can invoke.
 | Map and Set | Outlined ordered pairs or members, reconstructed as Map or Set | Ordered iteration with multiplicity, including identity of keys and members other than ordinary records |
 | FormData and Blob | Outlined entries or MIME type and byte chunks | Ordered FormData entries including repeated names, and Blob type and bytes |
 | Binary | ArrayBuffer `A`; Int8 `O`, Uint8 `o`, Uint8Clamped `U`, Int16 `S`, Uint16 `s`, Int32 `L`, Uint32 `l`, Float32 `G`, Float64 `g`, BigInt64 `M`, BigUint64 `m`, DataView `V` | Type and bytes, with the view-to-backing identity edge omitted under Q52 |
-| Error value | Development outlined error metadata, including supported cause and aggregate entries; production generic Error | Public name and message. Original production text is explicitly not sent |
+| Error value | Development `$Z<id>` outline or production bare `$Z` | Mode-specific Error content as in B8 |
 | Iterable / iterator | Synchronous iterable materialized into an array or fragment; a self-iterator outlines a sequence | Yield order. Synchronous iterator return value is not encoded |
 | Thenable and lazy result | Strong promise handle or lazy chunk; feature-gated weak thenables can also stay pending across close | Eventual fulfillment value, rejection or permitted non-settlement, not the timestamp or native Promise brand |
-| ReadableStream | Object `R` or byte `r` start; model rows or byte `b` operations; close `C` or error | Ordered item trace or concatenated bytes for BYOB, and terminal outcome |
+| ReadableStream | Object `R` or byte `r` start; model rows or byte `b` operations; close `C` or error | Ordered item trace, or concatenated bytes and BYOB support without enqueue boundaries (R-089), and terminal outcome |
 | Async iterable / iterator | Repeatable `X` or single-shot `x` start; model rows; close `C` optionally carrying the return model, or error | Ordered yields, final return or rejection, and repeatable versus single-shot reading |
 | React element | Element marker and positional model, including type, key and props; server-only element evaluation happens first | Client render tree with ordered children and keys under fixed render inputs |
 | Flight ledger data / total | Feature-gated outlined ledger data and total handles | Inventory only. Eventual ledger result and bookkeeping correspondence are not established |
@@ -209,6 +223,19 @@ respective value cases. Arbitrary functions, local symbols and class
 instances do not gain a by-value encoding. This is a constructor inventory,
 not a complete acceptance predicate for every host value or nesting.
 
+The executable coverage for this inventory includes scalar special values
+and large text, valid Date, simple/cyclic records and arrays, ordered Map/Set,
+FormData/Blob, the complete list of binary tags, mode-specific Error,
+synchronous iterable and iterator, strong thenable, host element and
+server lazy component, object and BYOB streams, and both async iterator
+forms. It is representative constructor coverage, not coverage of the
+cross-product of nesting, identity, dependency and failure paths.
+In particular the experimental `$w` weak status, ledgers, rejection
+paths and reference lookups are source-audited, not tested by this
+successful replay. The pin's `enableFlightWeakThenables`,
+`enableFlightLedgers` and `enableFlightObjectReferences` follow
+`__EXPERIMENTAL__` (`ReactFeatureFlags.js:85,96,99`).
+
 Define the observation on authored and received values independently
 of the wire. Use the rooted labelled graph after server element
 evaluation, with the constructor observations above. An edge label
@@ -220,6 +247,19 @@ and repeatability are value observations, not transport choices.
 First remove the view-to-backing edge under Q52. Retain binary type and
 byte window, explicit buffer nodes and identity at explicit value paths.
 The erased edge is not usable to test sharing by equality or writes.
+For production compare an Error-as-data node as a generic Error atom:
+omit its redacted name, message, stack, environment, subtype detail and
+cause or aggregate edges. This does not omit elsewhere-reachable values,
+change observations on enclosing data, or remove identity comparisons
+between paths ending at Error nodes. The harness separately requires the
+actual generic Error prototype and message and the absence of a digest.
+For development compare supported name, message, cause presence and
+value, aggregate entries and environment (use the request environment
+when no string environment was supplied). Compare diagnostic frames
+after the configured server filter, not the raw stack string. Compare
+empty messages as the fixed no-message diagnostic, independently of
+encoding or decoding. No general waiver applies to Error metadata.
+
 Then compare the resulting rooted graphs by their finite paths from
 the root. Require the same paths and the same constructor and local
 observations at each path, including outgoing labels. For every pair
@@ -273,13 +313,12 @@ dependencies are retained as in B2. A reference is not by itself a
 precedence edge between the reference's lexical occurrence and a distinct
 value row. Outlined path lookups do depend on initialization of their
 targets. This is a necessary discipline for comparing logical schedules,
-not a sufficient permission to permute every different-ID pair. For B2
-the relation is complete by construction. For general Q18, the exact
-set of server-realizable publication schedules and complete cross-ID
-dependencies is unresolved. In the new stream control a different
-authored yield order is a different value, not an equivalent delivery.
+not a sufficient permission to permute every different-ID pair. For B2 the abstract relation is complete by construction, not an
+enumeration of the pin's possible server outputs. In the stream control
+a different authored yield order is a different value, not an equivalent
+delivery.
 
-### Round-trip obstruction after Q53
+### Round-trip checks and counterexample
 
 The [Q52 replay](../docs/support/flight-wire-scope.md) shows identical
 bytes for shared versus detached backing and for shared versus distinct
@@ -287,53 +326,97 @@ ordinary records under colon-bearing keys. After Q52 and Q53 those
 pairs agree under the value comparison. Its changed-byte and
 changed-field controls remain distinct.
 
-For B8 take two ordinary roots, each with an Error at `fruit`, with
-messages `pear` and `plum`. Both renders succeed without calling
-`onError`. At the pin `serializeErrorValue` emits only the marker
-`$Z` in production. The client handles it by constructing an Error
-with a generic message. The
-[Q53 replay](../docs/support/flight-wire-round-3.md#q53-scope-check)
-observes the same single complete model frame for both inputs on the
-pin and release in production, under whole-word and byte-at-a-time
-delivery. Development distinguishes the two messages.
+The [historical Q53 replay](../docs/support/flight-wire-round-3.md#q53-scope-check)
+observed that `Error("pear")` and `Error("plum")` encoded as the same
+production word but kept different messages in development. B8 now
+makes that production loss intentional in the comparison, without
+ignoring other fields. The Q54 replay retains both positive and negative
+mode controls and checks development cause, aggregate entries, environment,
+stack filtering and the empty-message fallback.
 
-The authored roots differ at the same `fruit` path by a string
-observation on a dedicated constructor. Neither erased identity
-observation is involved. If decoding were a left inverse up to the
-stated equivalence, the same decoded value would have to be equivalent
-to both authored roots, making them equivalent by transitivity. They
-are not. Even with no row scheduling choices this refutes the full
-round-trip conjunct. Narrowing the accepted grammar or comparing only
-the production projection would change this contract.
+There is a separate counterexample in both modes. The plain records
+`{}` and `{fruit: undefined}` emit different model rows, but both decode
+without an own `fruit` field. The latter cannot round-trip under the field
+presence observation, and Q54 does not qualify it. R-087 records the
+discrepancy and the [local draft](../docs/support/flight-wire-undefined-field.md).
+This is independent of byte partitioning and the order of publication.
 
-### Remaining implementation correspondence
+### Publication-schedule relation at the pin
 
-For logical publication schedules, the server's flush is not an
-arbitrary topological sort of value references. It drains separate
-queues by priority, preserves order within a queue and preserves
-marked atomic pairs across backpressure. The resulting byte words
-cannot be enlarged by just omitting reference edges. Stream operations
-share an ID and remain ordered relative to their controller start and
-terminal. Development's optional debug stream has a separate framing
-state but shares the response. With that channel configured, main
-end resolves ledger totals and close waits for both ends.
+Use a witnessed execution relation rather than all permutations of decoded
+frames. For fixed authored inputs (including the values or outcomes of
+external settlements), a legal schedule has a producer execution and a
+consumer execution connected by ordered byte queues. These are the source
+transitions defining the relation:
 
-The client stores unresolved model text until initialization is
-needed, or initializes to notify listeners. Outlined references can
-block until target resolution, and cyclic lookup consults initializing
-chunks. Byte and model dispatch, blocked initialization, stream
-controller continuations and close therefore all affect admissibility
-or completion. Close cannot stand in for a missing strong dependency.
-A general proof would need to show that these transitions
-produce the same observation after independently realized legal
-schedules, including cross-ID and cross-channel dependencies. It
-would then need to relate that observation to final tree equality with
-the renderer, component definitions, initial state, props, context and
-other render inputs held fixed, without requiring matching intermediate
-Suspense commits. The selected fallback and reveal commits
-demonstrate this correspondence only for the fixture. Neither the
-Error counterexample nor the bounded leaf refinement decides general
-legal-order convergence.
+1. Request work and task retries allocate IDs and enqueue writes, using
+   `performWorkWithRequest`, `retryTaskWithRequest` and the serializers.
+   A continuation can run only when enabled by its settlement or stream
+   read. Within each ReadableStream or async iterator the controller start
+   precedes its progress writes, the next read follows the current
+   progress callback, and close/error terminates that sequence. No
+   arbitrary permutation of IDs is introduced at the bridge.
+2. At a flush, sample the actual request queues, including the writes
+   queued as consequences of other tasks. Write debug sideband first if
+   configured, and on main write imports, hints, feature-gated ledgers,
+   in-band debug, regular output and errors in the order visited by
+   `flushCompletedChunks`. Retain FIFO within each queue and atomic pairs
+   through backpressure. This is priority **per flush**, not a global
+   precedence between every row of each kind. In particular ledger
+   backpressure can suspend the flush before regular rows. This rule
+   preserves cross-ID producer dependencies without inventing them from
+   lexical reference order.
+3. A delivery consumes a nonempty prefix of the pending bytes of one
+   channel. The queues contain only previously written bytes. Frame state
+   is per channel, model state is shared. The parser can dispatch a
+   completed data operation or an in-order byte-stream prefix. It cannot
+   assemble a frame using bytes from both channels. Keep in-band
+   metadata in its source position. When configured, a debug channel can
+   supply a dependency in the shared response, so it is not an
+   independently discardable prelude.
+4. Run the client dispatch and initialization transitions induced by
+   callbacks and renderer demand. An outlined cross-ID path is evaluated
+   on its initialized target or deferred through the chunk's dependency
+   mechanism, including cycle handling. A stream's queued model items
+   and terminal continue after any blocked predecessor, not at whichever
+   referenced chunk settles first. The relation records these dependencies
+   rather than assuming that a row immediately yields a public value.
+5. Each channel may report end only after its producer closes it and its
+   pending bytes drain. Main end resolves ledger totals with a readable
+   debug channel configured, and response close waits for both ends.
+   Close handles unresolved chunks, not a synthetic successful model
+   publish. In a successful comparison require the observations under
+   test to complete. Do not classify a schedule as illegal just because
+   its observations differ.
+
+This operational relation gives a source witness criterion. It does
+not reduce general realizability to a static dependency graph or prove
+a client commuting theorem. The two live settlement orders meet the
+criterion by running the actual producer and shipping each captured
+frame in source order. The early-child synthetic replay is a separate
+test of the client and B2, not evidence that this producer emits a child
+before the root.
+
+### Final tree under fixed render inputs
+
+For the bounded fixture the renderer's only final inputs are the
+resolved label and the two slots by authored position. The heading
+uses the label, each boundary has a fixed key, and the branch's only
+operation is to read its thenable and return a span. Once both reads
+succeed, no fallback or prior reveal has any input edge to the final
+tree. This application-level argument and both real, independent
+publication schedules support the claimed final tree for the fixture.
+
+For general Q18, equality of decoded graph observations would still
+not imply unrestricted final React DOM tree equality. A second
+renderer in the replay uses identical component definitions and empty
+initial state in both runs, with no user events or varying props,
+context or environment. Each revealed branch appends its fixed
+position to state in a layout effect. The final output is `1,2` or
+`2,1` depending on the legal settlement and delivery. This is an actual
+React counterexample to the unrestricted tree reading, not merely a
+failure to prove it. A history-free rendering assumption would avoid
+this witness, but it is not part of the current public clause.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` source locations for this
 argument and the inventory, in addition to the Sources above:
@@ -356,11 +439,15 @@ argument and the inventory, in addition to the Sources above:
 
 R-081 records the debug-sideband boundary. R-082 records the observed
 backing-buffer alias loss and the Q52 equivalence qualification. R-083
-records the Q53 ordinary record qualification. For another identity-only
-difference, match the pin and check release black-box, record an evidenced
-ruling and public caveat, and continue without a new question. This does
-not authorize overlooking non-identity differences or weakening the
-arrival-order conjunct. Earlier rulings are unchanged.
+records the Q53 ordinary record qualification. R-084 records Q54 redaction,
+R-085 the development stack transformation and R-086 the empty-message
+fallback. For another identity-only difference or intentional, source-documented
+wire loss, match the pin and check the release black-box. Record the
+independent equivalence, public caveat and conformance control without a new
+question. Other discrepancies follow Q4, as in R-087. None of these changes
+the arrival-order conjunct. R-088 records the fixed-input stateful
+renderer witness. R-089 records the byte-stream boundary projection.
+Earlier rulings are unchanged.
 
 ## Verification and completion
 
@@ -368,5 +455,7 @@ Run `pnpm check:flight-wire` after `pnpm build:react` and
 `pnpm build:flight`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). The bounded
-checks remain valid. The full round-trip is refuted by B8, and general
-legal-order convergence is not proved.
+checks remain valid. R-087 refutes the residual full round-trip as written.
+R-088 refutes unrestricted final DOM convergence. General decoded-model
+convergence and a final-tree guarantee under a suitably defined render
+domain remain open.

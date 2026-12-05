@@ -15,7 +15,8 @@ Slots == 0..Branches
 \* Independent string-valued slots only. This is not the Q18 value graph.
 \* The full round-trip contract does not promise shared backing buffers (Q52)
 \* or that a shared ordinary record remains shared (Q53).
-\* Neither identity is observable in this slice. OrderIndependent is unchanged.
+\* Q54 uses generic Error-as-data content in production, not in development.
+\* This slice observes none of those qualifications. OrderIndependent is unchanged.
 Inputs == [Slots -> Atoms]
 
 \* Lexical abstraction of plain strings and Flight's doubled dollar prefix.

@@ -19,7 +19,7 @@ try {
     copyFileSync(join(base, file + '.tla'), join(scratch, file + '.tla'));
   }
   copyFileSync(join(base, 'TraceFlightWire.trace.cfg'), join(scratch, 'TraceFlightWire.cfg'));
-  let common;
+  const common = new Map();
   let values;
   let witness;
   const errorByMode = new Map();
@@ -67,9 +67,9 @@ try {
     console.log(`PASS ${name}`);
   }
   for (const target of targets) {
-    for (const mode of modes) {
-      const name = target + '-' + mode;
-      const run = spawnSync(process.execPath, ['harness/flight-wire.mjs', target], {
+    for (const mode of modes) for (const order of ['forward', 'reverse']) {
+      const name = target + '-' + mode + (order === 'forward' ? '' : '-reverse');
+      const run = spawnSync(process.execPath, ['harness/flight-wire.mjs', target, order], {
         encoding: 'utf8', env: { ...process.env, NODE_ENV: mode }, timeout: 20_000,
       });
       writeFileSync(join(report, name + '.json'), run.stdout ?? '');
@@ -77,28 +77,37 @@ try {
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
       const { authored, observations, scope } = JSON.parse(run.stdout);
-      const losses = { binary: scope.binary, recordAlias: scope.recordAlias };
+      const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
+        undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;
       assert.deepEqual(losses, witness);
       console.log(`PASS ${name} graph/stream controls and binary and record alias witnesses`);
       // Development stacks can differ between builds. Compare public results
       // in both modes and the complete colliding bytes in production.
-      const errors = scope.errorValues.map(({ wireBase64, ...value }) =>
+      const messages = scope.errorValues.map(({ wireBase64, ...value }) =>
         mode === 'production' ? { wireBase64, ...value } : value);
+      const errors = { messages, details: scope.errorDetails, empty: scope.emptyError, stack: scope.stackFilter };
       if (errorByMode.has(mode)) assert.deepEqual(errors, errorByMode.get(mode));
       else errorByMode.set(mode, errors);
-      console.log(`PASS ${name} Error-as-data message observation`);
+      console.log(`PASS ${name} Q54 Error-as-data observations`);
       values ??= authored;
       assert.deepEqual(authored, values);
-      const words = observations.map(({ name, steps, finalHTML }) => ({
-        name, steps: steps.map(({ stages, ...s }) => s), finalHTML,
+      const words = observations.map(({ name, steps, finalHTML, commitHistory }) => ({
+        name, steps: steps.map(({ stages, ...s }) => s), finalHTML, commitHistory,
       }));
-      common ??= words;
-      assert.deepEqual(words, common);
+      if (common.has(order)) assert.deepEqual(words, common.get(order));
+      else common.set(order, words);
+      if (order === 'reverse') {
+        const forward = common.get('forward')[0];
+        assert.equal(words[0].finalHTML, forward.finalHTML);
+        assert.notDeepEqual(words[0].steps, forward.steps);
+        assert.equal(forward.commitHistory, '1,2');
+        assert.equal(words[0].commitHistory, '2,1');
+      }
       replay(name, words);
     }
   }
-  const live = common[0];
+  const live = common.get('forward')[0];
   const steps = structuredClone(live.steps);
   const prefix = steps.find(s => s.slot === 1 && s.kind === 'fragment');
   prefix.branches[0] = { kind: 'fulfilled', value: values[1] };
