@@ -1,4 +1,8 @@
 ---- MODULE FlightClientContract ----
+\* @ref LLP 0092
+\* React pin f732f2ad70f3334c7631b4cf7da413b0471521ea
+\* packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js
+\* packages/react-client/src/ReactFlightClient.js
 EXTENDS Naturals
 CONSTANTS MaxSlots, Values, Escaped, MaxEvents
 ASSUME MaxSlots \in Nat /\ MaxSlots > 0 /\ MaxEvents \in Nat

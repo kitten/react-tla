@@ -5,6 +5,8 @@ let source = readFileSync(file, 'utf8');
 const probes = [
   [/export function createResponse\([\s\S]*?\): WeakResponse \{/, "'create'"],
   [/export function getRoot<T>\(weakResponse: WeakResponse\): Thenable<T> \{/, "'root'"],
+  [/const chunk = getChunk\(response, 0\);/,
+    "'stages', (id: number) => response._chunks.get(id)?.status ?? 'absent'"],
   [/export function processBinaryChunk\([\s\S]*?\): void \{/, "'binary', chunk.length"],
   [/export function processStringChunk\([\s\S]*?\): void \{/, "'string', chunk.length"],
   [/function processFullStringRow\([\s\S]*?\): void \{/, "'row', id, tag, row"],

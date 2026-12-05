@@ -12,21 +12,22 @@ const scratch = mkdtempSync(join(tmpdir(), 'flight-client-'));
 const names = ['binary-eager-escape', 'string-lazy-escape', 'binary-eager-child',
   'string-lazy-child', 'string-rejected-child', 'binary-missing-pending-child', 'string-missing-late-child'];
 const publicWord = word => word.filter(s => !['prefix', 'continue'].includes(s.kind))
-  .map(s => ['last', 'string'].includes(s.kind) ? { ...s, kind: 'row' } : s);
+  .map(({ stages, ...s }) => ['last', 'string'].includes(s.kind) ? { ...s, kind: 'row' } : s);
 const literal = s => JSON.stringify(s === '$🍐' ? 'ESCAPED' : s);
 const seq = items => '<<' + items.join(', ') + '>>';
-function encode({ kind, slot, row, results }) {
+function encode({ kind, slot, row, results, stages = [] }) {
   const event = row ? `Deliver(Row(${literal(row.kind)}, ${row.slot}, ${literal(row.value)}, ${row.ref}))`
     : kind === 'read' ? `Read(${slot})` : kind === 'end' ? 'End' : 'Event("fragment", Empty, 0)';
   return `Step(${literal(kind)}, ${event}, ${seq(results.map(r =>
-    `Result(${literal(r.kind)}, ${literal(r.value)}, ${r.ref})`))})`;
+    `Result(${literal(r.kind)}, ${literal(r.value)}, ${r.ref})`))}, ${seq(stages.map(literal))})`;
 }
 
-function replay(name, words, grey = false, reject = false) {
+function replay(name, fixtures, grey = false, reject = false) {
   const instance = readFileSync(join(model, 'TraceFlightClient.tla'), 'utf8')
     .replace(/^CONSTANTS Words, Grey\n/m, '')
-    .replace(/^Step\(kind, e, results\).*$/m, definition => definition + '\n'
-      + `Words == ${seq(words.map(word => seq(word.map(encode))))}\nGrey == ${grey ? 'TRUE' : 'FALSE'}`);
+    .replace(/^Fixture\(initialStages, steps\).*$/m, definition => definition + '\n'
+      + `Words == ${seq(fixtures.map(({ initialStages = [], word }) =>
+        `Fixture(${seq(initialStages.map(literal))}, ${seq(word.map(encode))})`))}\nGrey == ${grey ? 'TRUE' : 'FALSE'}`);
   writeFileSync(join(scratch, 'TraceFlightClient.tla'), instance);
   writeFileSync(join(report, name + '.tla.txt'), instance);
   const { status, output } = checkModule('TraceFlightClient.tla', 'TraceFlightClient.cfg', scratch);
@@ -38,7 +39,7 @@ function replay(name, words, grey = false, reject = false) {
     assert.equal(status, 0, output);
     assert.match(output, /No error has been found/);
   }
-  console.log(`PASS ${name} (${words.length} fixtures)`);
+  console.log(`PASS ${name} (${fixtures.length} fixtures)`);
 }
 
 try {
@@ -47,7 +48,7 @@ try {
   }
   copyFileSync(join(model, 'TraceFlightClient.trace.cfg'), join(scratch, 'TraceFlightClient.cfg'));
   let baseline;
-  let greyWord;
+  let pinned;
   for (const target of ['release', 'pin']) {
     for (const mode of ['development', 'production']) {
       const name = `${target}-${mode}`;
@@ -63,16 +64,23 @@ try {
       const words = fixtures.map(f => publicWord(f.word));
       baseline ??= words;
       assert.deepEqual(words, baseline);
-      replay(name + '-public', words);
+      replay(name + '-public', words.map(word => ({ word })));
       if (target === 'pin') {
-        greyWord = fixtures.map(f => f.word);
-        replay(name + '-work', greyWord, true);
+        pinned = fixtures;
+        replay(name + '-work', pinned, true);
       }
     }
   }
-  replay('reject-missing-end', [baseline[0].slice(0, -1)], false, true);
-  const premature = greyWord[0].map((step, i) => i === 1 ? { ...step, results: greyWord[0].at(-1).results } : step);
-  replay('reject-premature-result', [premature], true, true);
+  replay('reject-missing-end', [{ word: baseline[0].slice(0, -1) }], false, true);
+  const eager = pinned.find(f => f.name === 'binary-eager-escape');
+  const premature = eager.word.map((step, i) => i === 1 ? { ...step, results: eager.word.at(-1).results } : step);
+  replay('reject-premature-result', [{ ...eager, word: premature }], true, true);
+  const lazy = pinned.find(f => f.name === 'string-lazy-escape');
+  assert.equal(lazy.word[0].kind, 'string');
+  assert.equal(lazy.word[0].stages[0], 'resolved_model');
+  assert.equal(lazy.word[0].results[0].kind, 'waiting');
+  const earlyStage = [{ ...lazy.word[0], stages: ['fulfilled', lazy.word[0].stages[1]] }, ...lazy.word.slice(1)];
+  replay('reject-premature-stage', [{ ...lazy, word: earlyStage }], true, true);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

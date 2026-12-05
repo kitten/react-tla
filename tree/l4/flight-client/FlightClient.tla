@@ -1,21 +1,25 @@
 ---- MODULE FlightClient ----
+\* @ref LLP 0092
+\* React pin f732f2ad70f3334c7631b4cf7da413b0471521ea
+\* packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js
+\* packages/react-client/src/ReactFlightClient.js
 EXTENDS FlightClientContract
 CONSTANT MaxPieces
 ASSUME MaxPieces \in Nat /\ MaxPieces >= 2
-VARIABLES stages, buffered, pieces
+VARIABLES stages, buffered, pieces, bufferRows
 
 WorkInit == /\ Init
             /\ stages = [i \in Slots |-> IF i = 0 THEN "pending" ELSE "absent"]
-            /\ buffered = Empty /\ pieces = 0
+            /\ buffered = Empty /\ pieces = 0 /\ bufferRows = Initial.rows
 
-Framing == UNCHANGED <<buffered, pieces>>
+Framing == UNCHANGED <<buffered, pieces, bufferRows>>
 Silent == UNCHANGED <<client, events, stages>>
 Prefix(r) ==
   /\ ~client.closed /\ buffered = Empty /\ r \in Rows /\ client.rows[r.slot] = Empty
-  /\ buffered' = r /\ pieces' = 1 /\ Silent
+  /\ buffered' = r /\ pieces' = 1 /\ bufferRows' = client.rows /\ Silent
 Continue ==
   /\ ~client.closed /\ buffered # Empty /\ pieces < MaxPieces - 1
-  /\ buffered' = buffered /\ pieces' = pieces + 1 /\ Silent
+  /\ buffered' = buffered /\ pieces' = pieces + 1 /\ UNCHANGED bufferRows /\ Silent
 
 Ticks == events < MaxEvents /\ events' = events + 1
 \* The finite raw-token projection retains the escape marker and reference ID.
@@ -41,9 +45,10 @@ FinishRow(r) ==
                         !.results[i] = IF i \in client.reads THEN Parse(Token(r)) ELSE @]
      ELSE /\ stages' = [stages EXCEPT ![i] = "resolved_model"]
           /\ client' = [client EXCEPT !.rows[i] = r]
+ResetFraming == /\ buffered' = Empty /\ pieces' = 0 /\ bufferRows' = Initial.rows
 BinaryLast ==
   /\ buffered # Empty /\ FinishRow(buffered)
-  /\ buffered' = Empty /\ pieces' = 0
+  /\ ResetFraming
 StringRow(r) ==
   /\ buffered = Empty /\ FinishRow(r) /\ Framing
 
@@ -58,7 +63,7 @@ Observe(i) ==
                         !.results[i] = IF stages[i] = "rejected" THEN Missing ELSE Waiting]
 Close ==
   /\ ~client.closed /\ Ticks
-  /\ buffered' = Empty /\ pieces' = 0
+  /\ ResetFraming
   /\ stages' = [i \in Slots |-> IF stages[i] = "pending" THEN "rejected" ELSE stages[i]]
   /\ client' = [client EXCEPT !.closed = TRUE,
                 !.results = [i \in Slots |->
@@ -68,12 +73,14 @@ WorkNext ==
   \/ Continue \/ BinaryLast \/ Close
   \/ \E i \in Slots : Observe(i)
   \/ \E r \in Rows : Prefix(r) \/ StringRow(r)
-WorkSpec == WorkInit /\ [][WorkNext]_<<client,events,stages,buffered,pieces>>
+WorkSpec == WorkInit /\ [][WorkNext]_<<client,events,stages,buffered,pieces,bufferRows>>
 
 \* @ref LLP 0092#b2
 FramingSafety ==
   /\ (buffered = Empty) = (pieces = 0)
-  /\ buffered # Empty => (~client.closed /\ client.rows[buffered.slot] = Empty)
+  /\ buffered # Empty =>
+       /\ ~client.closed /\ client.rows[buffered.slot] = Empty
+       /\ client.rows = bufferRows
 
 \* @ref LLP 0092#b3
 Lifecycle ==

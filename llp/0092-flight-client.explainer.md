@@ -32,6 +32,8 @@ No prefix delivers a row. At the terminator the parser dispatches the
 row and resets for the next ID. The string entry is modelled only on
 intact textual rows, with no outstanding binary fragment. String input
 is not an arbitrary decoding of independently split byte buffers.
+While a binary row is buffered, the complete-row table cannot change,
+including at slots other than the buffered row's slot.
 
 TLA tree/l4/flight-client/FlightClient.tla#FramingSafety
 
@@ -61,8 +63,11 @@ TLA tree/l4/flight-client/FlightClientCaller.tla#CallerProgress
 
 The replay checks projected public callbacks after each input checkpoint.
 The pin also checks parser entry, full-row dispatch, model resolution,
-initialization and string revival at the applicable checkpoint. Replay
-requires every next step to be enabled and requires an actual end.
+initialization and string revival at the applicable checkpoint. The grey-box
+replay compares observed private chunk statuses to model stages before
+the first modeled input and after every step. It projects only the fixture's
+data chunks, not debug or metadata chunks. Replay requires every next step
+to be enabled and requires an actual end.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 
@@ -134,4 +139,5 @@ normal end. No gate allowance.
 ## Verification and completion
 
 Run `pnpm build:flight`, `pnpm check:flight-client` and `pnpm check`.
-See [round evidence](../docs/support/flight-client-round-2.md).
+See [round evidence](../docs/support/flight-client-round-2.md) and
+[audit regression evidence](../docs/support/flight-client-round-2-audit-fixes.md).

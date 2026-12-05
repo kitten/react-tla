@@ -101,7 +101,21 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
   const actual = [...expected];
   const stream = new PassThrough({ objectMode: true });
   let childHandle;
-  if (target === 'pin') globalThis.__rtlaFlightClient = (...e) => probes.push(e);
+  let chunkStage;
+  if (target === 'pin') globalThis.__rtlaFlightClient = (...e) => {
+    if (e[0] === 'stages') {
+      assert.equal(chunkStage, undefined);
+      chunkStage = e[1];
+    } else {
+      probes.push(e);
+    }
+  };
+  const stages = () => {
+    if (target !== 'pin') return undefined;
+    assert.equal(typeof chunkStage, 'function', 'missing pinned stage probe');
+    // Translate wire IDs to fixture slots without creating chunks by lookup.
+    return [chunkStage(data[0].id), child ? chunkStage(data[1].id) : 'absent'];
+  };
   function compareProbes(from, prefix) {
     assert.deepEqual(probes.slice(from), target === 'pin' ? prefix : [], name);
   }
@@ -115,6 +129,7 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
     // passed through unchanged. They are outside the model's result alphabet.
     for (const item of metadata) stream.write(strings ? item.line : Buffer.from(item.line));
     await setImmediate();
+    const initialStages = stages();
     const rootOutcome = child ? value('fulfilled', '', 1) : value('fulfilled', escaped);
     const childOutcome = missing ? value('missing') : reject ? value('rejected', digest) : value('fulfilled', 'child');
     const init = (slot) => [
@@ -135,7 +150,7 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
         if (i === 1 && (delivered.has(i) || closed)) expected[i] = childOutcome;
       }
       assert.deepEqual(actual, expected, `${name} after ${kind}`);
-      word.push({ kind, slot, row: logical, results: [...actual] });
+      word.push({ kind, slot, row: logical, results: [...actual], stages: stages() });
     }
     const demand = slot => step('read', {
       slot,
@@ -201,7 +216,7 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
       if (child) await demand(1);
     }
     assert.deepEqual(actual, [rootOutcome, child ? childOutcome : value('waiting')]);
-    console.log(JSON.stringify({ target, mode: process.env.NODE_ENV, name, provenance, rows, word, probes }));
+    console.log(JSON.stringify({ target, mode: process.env.NODE_ENV, name, provenance, rows, initialStages, word, probes }));
   } finally {
     delete globalThis.__rtlaFlightClient;
     stream.destroy();
