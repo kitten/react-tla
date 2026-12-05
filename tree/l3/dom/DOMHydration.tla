@@ -125,7 +125,8 @@ Step(tree,s,a,t) ==
           /\ a.result = (IF s.inHead THEN s.saved ELSE a.resume)
           /\ t = [s EXCEPT !.inHead = FALSE, !.saved = ""]
        [] a.op \in EnterOps ->
-          searching /\ exists /\ Start(n) /\ k \in s.bound \ (s.closed \cup s.recovered \cup s.traversed) /\ s.rootDone
+          searching /\ exists /\ Start(n) /\ s.rootDone
+          /\ k \in s.bound \ (s.closed \cup s.recovered \cup s.traversed \cup s.completed)
           /\ s.attempt.target = ""
           /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)

@@ -75,7 +75,9 @@ attempt matches and binds its marker and observes the skip past its paired
 end. Closing markers and ordinary comments do not require bindings.
 Reset discards unfinished traversal evidence. Binding does not itself
 make a region interactive. Container completion runs inside the mutation
-window and boundary completion follows reset. Recovery clears the failing
+window and boundary completion follows reset. A successful boundary
+traversal commits a no-longer-dehydrated boundary, so that marker cannot
+re-enter while its completion callback is pending. Recovery clears the failing
 range inside mutation. Clearing a boundary preserves
 the identities outside that range. The observed call result, binding
 presence and retained identities must match the model.
@@ -89,7 +91,9 @@ preserves the order of layout and event callbacks, including within a
 checkpoint. On pinned rows, each reported ready region needs both its
 layout observation and the corresponding host completion by the checkpoint
 and before delivery to that region. Reuse requires the container completion
-and reset, or the completion of the innermost enclosing boundary. A
+and reset, or the completion of the innermost enclosing boundary's committed
+attempt. The pinned replay rejects re-entry while that completion is pending,
+even if the callbacks and settled snapshot otherwise match. A
 replacement requires the corresponding recovery clear and reset. A layout
 callback can run before its boundary's completion and is not itself proof
 that the boundary has unblocked. Release rows check public order and
@@ -118,6 +122,9 @@ metadata cases do not assert a general rule for arbitrary injected markup.
 - `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:750@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:845@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberBeginWork.js:2791@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:939@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:1022@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3988@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1235@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4074@f732f2ad70f3`
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4427@f732f2ad70f3`
@@ -166,7 +173,8 @@ mutants are in `hydration.mutants.mjs`. The replay self-test rejects
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
 deleting the second boundary's child traversal, deleting container or
-boundary completion, moving boundary completion after delivery, and
+boundary completion, re-entering the first selective boundary immediately
+after reset and before completion, moving boundary completion after delivery, and
 reversing layout and delivery in a public-only row. The same self-test rejects
 the pinned React build with `reject-matching-hydration-text` in both modes.
 Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`

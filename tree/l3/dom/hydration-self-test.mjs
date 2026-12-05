@@ -45,6 +45,20 @@ async function rejectHost(name, fixture, observation) {
 for (const mode of ['development','production']) {
   const variant = {...development,mode};
   const observed = mode === 'development' ? selective : await observeHydration(variant,'selective');
+  const firstEntry = observed.calls.findLastIndex(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance'
+    && a.a === 'n2');
+  assert.ok(firstEntry >= 0);
+  const firstReset = observed.calls.findIndex((a,i) => i > firstEntry && a.op === 'resetAfterCommit');
+  assert.ok(firstReset > firstEntry);
+  assert.deepEqual(observed.calls.slice(firstReset+1,firstReset+4).map(a => [a.op,a.a,a.arg]), [
+    ['layout','','first'],
+    ['commitHydratedSuspenseInstance','n2',''],
+    ['click','','first'],
+  ]);
+  const reentered = structuredClone(observed);
+  reentered.calls.splice(firstReset+1,0,structuredClone(observed.calls[firstEntry]));
+  await rejectHost('hydration-reenters-before-boundary-completion ' + mode,'selective',reentered);
+
   const secondEntry = observed.calls.findIndex(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance'
     && observed.initial.some(n => n.id === a.result && n.kind === 'button'
       && observed.initial.some(child => child.parent === n.id && child.text === 'second')));
