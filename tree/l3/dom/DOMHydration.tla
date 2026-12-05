@@ -74,7 +74,7 @@ Covered(tree,attempt,k) ==
 
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
-   bound |-> {}, attempt |-> Attempt(""), traversed |-> {}, completed |-> {},
+   bound |-> {}, attempt |-> Attempt(""), traversed |-> {}, committed |-> {},
    closed |-> {}, cleared |-> {}, recovered |-> {}, saved |-> "", inHead |-> FALSE,
    rootDone |-> FALSE, mismatch |-> FALSE]
 
@@ -126,7 +126,7 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.inHead = FALSE, !.saved = ""]
        [] a.op \in EnterOps ->
           searching /\ exists /\ Start(n) /\ s.rootDone
-          /\ k \in s.bound \ (s.closed \cup s.recovered \cup s.traversed \cup s.completed)
+          /\ k \in s.bound \ (s.recovered \cup s.traversed \cup s.committed)
           /\ s.attempt.target = ""
           /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)
@@ -146,13 +146,13 @@ Step(tree,s,a,t) ==
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]
        [] a.op = "resetAfterCommit" ->
           writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
-                           !.completed = IF s.mismatch THEN {} ELSE s.traversed,
+                           !.committed = IF s.mismatch THEN @ ELSE @ \cup s.traversed,
                            !.traversed = {}, !.claims = {}, !.attempt = Attempt(""),
                            !.recovered = @ \cup s.cleared, !.cleared = {}]
        [] a.op = "commitHydratedContainer" ->
           writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch /\ t = [s EXCEPT !.rootDone = TRUE]
        [] a.op \in FinishOps ->
-          searching /\ exists /\ k \in s.completed \ s.closed /\ Start(n)
+          searching /\ exists /\ k \in s.committed \ s.closed /\ Start(n)
           /\ (n.text = "&") = (a.op = "commitHydratedActivityInstance")
           /\ t = [s EXCEPT !.closed = @ \cup {k}]
        [] a.op = "clearContainer" ->

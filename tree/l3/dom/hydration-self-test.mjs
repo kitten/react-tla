@@ -59,6 +59,17 @@ for (const mode of ['development','production']) {
   reentered.calls.splice(firstReset+1,0,structuredClone(observed.calls[firstEntry]));
   await rejectHost('hydration-reenters-before-boundary-completion ' + mode,'selective',reentered);
 
+  const firstPrepare = observed.calls.findIndex((a,i) => i > firstEntry && a.op === 'prepareForCommit');
+  assert.ok(firstPrepare > firstEntry && firstPrepare < firstReset);
+  const emptyCommit = structuredClone(observed);
+  emptyCommit.calls.splice(firstReset+1,0,...structuredClone([
+    observed.calls[firstPrepare], observed.calls[firstReset],
+  ]));
+  const repeated = structuredClone(emptyCommit);
+  repeated.calls.splice(firstReset+3,0,...structuredClone(observed.calls.slice(firstEntry,firstReset+1)));
+  await rejectHost('hydration-reenters-after-empty-commit ' + mode,'selective',repeated);
+  await verifyHydration('main','selective',emptyCommit);
+
   const secondEntry = observed.calls.findIndex(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance'
     && observed.initial.some(n => n.id === a.result && n.kind === 'button'
       && observed.initial.some(child => child.parent === n.id && child.text === 'second')));

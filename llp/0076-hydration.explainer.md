@@ -75,10 +75,11 @@ attempt matches and binds its marker and observes the skip past its paired
 end. Closing markers and ordinary comments do not require bindings.
 Reset discards unfinished traversal evidence. Binding does not itself
 make a region interactive. Container completion runs inside the mutation
-window and boundary completion follows reset. A successful boundary
-traversal commits a no-longer-dehydrated boundary, so that marker cannot
-re-enter while its completion callback is pending. Recovery clears the failing
-range inside mutation. Clearing a boundary preserves
+window and boundary completion follows reset. A successful reset records
+the traversed boundary as committed and no longer dehydrated. Later resets,
+including empty commits, preserve that commitment. The marker cannot be
+entered again, even while its separate completion callback is pending.
+Recovery clears the failing range inside mutation. Clearing a boundary preserves
 the identities outside that range. The observed call result, binding
 presence and retained identities must match the model.
 TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
@@ -92,8 +93,8 @@ checkpoint. On pinned rows, each reported ready region needs both its
 layout observation and the corresponding host completion by the checkpoint
 and before delivery to that region. Reuse requires the container completion
 and reset, or the completion of the innermost enclosing boundary's committed
-attempt. The pinned replay rejects re-entry while that completion is pending,
-even if the callbacks and settled snapshot otherwise match. A
+attempt. An intervening reset cannot let a second traversal of a committed
+marker borrow its original callback to justify settlement or event delivery. A
 replacement requires the corresponding recovery clear and reset. A layout
 callback can run before its boundary's completion and is not itself proof
 that the boundary has unblocked. Release rows check public order and
@@ -174,7 +175,8 @@ mutants are in `hydration.mutants.mjs`. The replay self-test rejects
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
 deleting the second boundary's child traversal, deleting container or
 boundary completion, re-entering the first selective boundary immediately
-after reset and before completion, moving boundary completion after delivery, and
+after reset and before completion, replaying its full attempt after an
+intervening empty commit, moving boundary completion after delivery, and
 reversing layout and delivery in a public-only row. The same self-test rejects
 the pinned React build with `reject-matching-hydration-text` in both modes.
 Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`
