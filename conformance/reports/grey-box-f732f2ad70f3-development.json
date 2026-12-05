@@ -151127,10 +151127,12 @@
                 "tail"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ],
@@ -151516,6 +151518,26 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
             "op": "snapshot",
             "a": "",
             "arg": "settled",
@@ -151566,10 +151588,12 @@
                 "same"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ],
@@ -151729,6 +151753,20 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
             "op": "snapshot",
             "a": "",
             "arg": "settled",
@@ -151779,10 +151817,12 @@
                 "client"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ],
@@ -151899,6 +151939,18 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
             "op": "snapshot",
             "a": "",
             "arg": "settled",
@@ -151947,10 +151999,12 @@
                 " tail"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ],
@@ -152104,6 +152158,18 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
             "op": "snapshot",
             "a": "",
             "arg": "settled",
@@ -152158,10 +152224,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "boundary"
+            "events": [
+              {
+                "op": "layout",
+                "name": "boundary"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ],
@@ -152465,6 +152533,20 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "boundary",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n5",
+              "n6"
+            ]
+          },
+          {
             "op": "snapshot",
             "a": "",
             "arg": "settled",
@@ -152569,10 +152651,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           },
           {
@@ -152651,10 +152735,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           },
           {
@@ -152733,12 +152819,19 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell",
-              "second"
-            ],
-            "clicks": [
-              "second"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              },
+              {
+                "op": "layout",
+                "name": "second"
+              },
+              {
+                "op": "click",
+                "name": "second"
+              }
             ],
             "errors": 0
           },
@@ -152818,14 +152911,27 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell",
-              "second",
-              "first"
-            ],
-            "clicks": [
-              "second",
-              "first"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              },
+              {
+                "op": "layout",
+                "name": "second"
+              },
+              {
+                "op": "click",
+                "name": "second"
+              },
+              {
+                "op": "layout",
+                "name": "first"
+              },
+              {
+                "op": "click",
+                "name": "first"
+              }
             ],
             "errors": 0
           }
@@ -153195,6 +153301,30 @@
             "op": "resetAfterCommit",
             "a": "root",
             "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
             "resume": "",
             "scope": false,
             "result": "",
@@ -153864,9 +153994,57 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "second",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
             "op": "commitHydratedSuspenseInstance",
             "a": "n7",
             "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "click",
+            "a": "",
+            "arg": "second",
             "resume": "",
             "scope": false,
             "result": "",
@@ -154200,9 +154378,57 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "first",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
             "op": "commitHydratedSuspenseInstance",
             "a": "n2",
             "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "click",
+            "a": "",
+            "arg": "first",
             "resume": "",
             "scope": false,
             "result": "",
@@ -154302,10 +154528,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "activity"
+            "events": [
+              {
+                "op": "layout",
+                "name": "activity"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ],
@@ -154743,6 +154971,24 @@
             ]
           },
           {
+            "op": "layout",
+            "a": "",
+            "arg": "activity",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
             "op": "commitHydratedActivityInstance",
             "a": "n1",
             "arg": "",
@@ -154839,10 +155085,12 @@
                 "body"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ],
@@ -155307,6 +155555,25 @@
             "op": "resetAfterCommit",
             "a": "root",
             "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "layout",
+            "a": "",
+            "arg": "shell",
             "resume": "",
             "scope": false,
             "result": "",

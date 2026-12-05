@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { gradeHydration, observeHydration, publicWord, replayDOM, replayPublic } from './hydration-conformance.mjs';
+import { gradeHydration, observeHydration, publicWord, replayDOM, replayPublic, verifyHydration } from './hydration-conformance.mjs';
 
 const development = {source:'main',mode:'development',hostMode:'mutation'};
 const selective = await observeHydration(development,'selective');
@@ -13,8 +13,8 @@ function plant(find, replacement) {
   };
 }
 
-assert.ok(await replayDOM(selective));
-assert.equal(await replayDOM(selective, plant('ELSE EndIndex(tree,i+1,parent,depth-1)', 'ELSE i')), false);
+assert.ok(await replayDOM('selective',selective));
+assert.equal(await replayDOM('selective',selective, plant('ELSE EndIndex(tree,i+1,parent,depth-1)', 'ELSE i')), false);
 console.log('PASS hydration-skip-stops-at-inner-end');
 
 const early = structuredClone(selective);
@@ -22,12 +22,12 @@ const commitAt = early.calls.findIndex(a => a.op === 'commitHydratedSuspenseInst
 const [finish] = early.calls.splice(commitAt,1);
 const prepareAt = early.calls.findLastIndex((a,i) => i < commitAt && a.op === 'prepareForCommit');
 early.calls.splice(prepareAt,0,finish);
-assert.equal(await replayDOM(early),false);
+assert.equal(await replayDOM('selective',early),false);
 console.log('PASS hydration-unblocks-before-mutation');
 
-assert.ok(await replayDOM(recovery));
+assert.ok(await replayDOM('boundary',recovery));
 const missingClear = {...recovery,calls:recovery.calls.filter(a => a.op !== 'clearSuspenseBoundaryFromContainer')};
-assert.equal(await replayDOM(missingClear),false);
+assert.equal(await replayDOM('boundary',missingClear),false);
 console.log('PASS hydration-recovery-omits-boundary-clear');
 
 const publicRecovery = publicWord('boundary', recovery);
@@ -35,6 +35,58 @@ assert.ok(await replayPublic(publicRecovery));
 assert.equal(await replayPublic(publicRecovery,
   plant('!.published = [visible |-> next, ready |-> ready]','!.published = s.published')), false);
 console.log('PASS hydration-replay-publishes-stale-frame');
+
+async function rejectHost(name, fixture, observation) {
+  assert.equal(await replayDOM(fixture,observation),false);
+  await assert.rejects(verifyHydration('main',fixture,observation), /completion evidence/);
+  console.log('PASS ' + name);
+}
+
+for (const mode of ['development','production']) {
+  const variant = {...development,mode};
+  const observed = mode === 'development' ? selective : await observeHydration(variant,'selective');
+  const secondEntry = observed.calls.findIndex(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance'
+    && observed.initial.some(n => n.id === a.result && n.kind === 'button'
+      && observed.initial.some(child => child.parent === n.id && child.text === 'second')));
+  assert.ok(secondEntry >= 0);
+  const target = observed.calls[secondEntry].a;
+  const after = observed.calls.findIndex((a,i) => i > secondEntry
+    && a.op === 'getNextHydratableInstanceAfterSuspenseInstance' && a.a === target);
+  // Keep entry and the after-boundary lookup, but none of the intervening calls.
+  assert.equal(after - secondEntry - 1,8);
+  const skipped = structuredClone(observed);
+  skipped.calls.splice(secondEntry+1,8);
+  await rejectHost('hydration-skips-second-boundary-children ' + mode,'selective',skipped);
+
+  const at = observed.calls.findIndex(a => a.op === 'commitHydratedSuspenseInstance' && a.a === target);
+  assert.ok(at >= 0);
+  const missingBoundary = structuredClone(observed);
+  missingBoundary.calls.splice(at,1);
+  await rejectHost('hydration-omits-boundary-completion ' + mode,'selective',missingBoundary);
+
+  const lateBoundary = structuredClone(observed);
+  const [completion] = lateBoundary.calls.splice(at,1);
+  const click = lateBoundary.calls.findIndex(a => a.op === 'click' && a.arg === 'second');
+  assert.ok(click >= at);
+  lateBoundary.calls.splice(click+1,0,completion);
+  await rejectHost('hydration-completes-after-delivery ' + mode,'selective',lateBoundary);
+
+  const missingRoot = await observeHydration(variant,'match');
+  const rootAt = missingRoot.calls.findIndex(a => a.op === 'commitHydratedContainer');
+  assert.ok(rootAt >= 0);
+  missingRoot.calls.splice(rootAt,1);
+  await rejectHost('hydration-omits-container-completion ' + mode,'match',missingRoot);
+
+  const reversed = await observeHydration({...variant,source:'release'},'selective');
+  for (const {events} of reversed.snapshots) {
+    const i = events.findIndex(e => e.op === 'layout' && e.name === 'second');
+    if (i < 0) continue;
+    assert.deepEqual(events[i+1],{op:'click',name:'second'});
+    [events[i],events[i+1]] = [events[i+1],events[i]];
+  }
+  await assert.rejects(verifyHydration('release','selective',reversed), /Settled public observation rejected/);
+  console.log('PASS hydration-public-delivery-before-layout ' + mode);
+}
 
 const [mutantDirectory] = process.argv.slice(2);
 assert.ok(mutantDirectory,'Pass the output directory from scripts/build-dom.sh reject-matching-hydration-text');

@@ -55,9 +55,27 @@ Candidate(tree,id,a) ==
        IF MatchKind(n,a) THEN id
        ELSE IF MaySkip(n,a) THEN Candidate(tree,Sibling(tree,id),a) ELSE ""
 
+Attempt(k) == [target |-> k, bound |-> {}, children |-> {}, advanced |-> {}, deferred |-> {}]
+
+InRange(tree,i,k) == i > Index(tree,k) /\ i < EndOf(tree,k)
+
+Covered(tree,attempt,k) ==
+  LET nested == {j \in attempt.deferred \cap attempt.bound :
+                   InRange(tree,Index(tree,j),k) /\ EndOf(tree,j) \in 1..(EndOf(tree,k)-1)}
+  IN /\ EndOf(tree,k) > 0
+     /\ \A i \in Indices(tree) :
+          LET n == tree[i] IN
+          (InRange(tree,i,k) /\ Eligible(n) /\ ~End(n)) =>
+            \/ \E j \in nested : InRange(tree,i,j)
+            \/ n.id \in nested
+            \/ /\ ~Start(n)
+               /\ n.id \in attempt.bound \cap attempt.advanced
+               /\ (IsElement(n) => n.id \in attempt.children)
+
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
-   bound |-> {}, entered |-> {}, traversed |-> {}, completed |-> {}, closed |-> {}, saved |-> "", inHead |-> FALSE,
+   bound |-> {}, attempt |-> Attempt(""), traversed |-> {}, completed |-> {},
+   closed |-> {}, cleared |-> {}, recovered |-> {}, saved |-> "", inHead |-> FALSE,
    rootDone |-> FALSE, mismatch |-> FALSE]
 
 Body(tree) ==
@@ -88,9 +106,11 @@ Step(tree,s,a,t) ==
   IN /\ CASE a.op = "getFirstHydratableChildWithinContainer" ->
           searching /\ k = "root" /\ ~s.rootDone /\ a.result = Child(tree,Body(tree)) /\ t = s
        [] a.op = "getFirstHydratableChild" ->
-          searching /\ exists /\ k \in s.claims /\ a.result = Child(tree,k) /\ t = s
+          searching /\ exists /\ k \in s.claims /\ a.result = Child(tree,k)
+          /\ t = [s EXCEPT !.attempt.children = @ \cup {k}]
        [] a.op = "getNextHydratableSibling" ->
-          searching /\ exists /\ a.result = Sibling(tree,k) /\ t = s
+          searching /\ exists /\ a.result = Sibling(tree,k)
+          /\ t = [s EXCEPT !.attempt.advanced = @ \cup {k}]
        [] a.op \in CanOps ->
           searching /\ exists /\ a.result = Candidate(tree,k,a)
           /\ t = IF a.result = "" THEN [s EXCEPT !.mismatch = TRUE]
@@ -105,23 +125,29 @@ Step(tree,s,a,t) ==
           /\ a.result = (IF s.inHead THEN s.saved ELSE a.resume)
           /\ t = [s EXCEPT !.inHead = FALSE, !.saved = ""]
        [] a.op \in EnterOps ->
-          searching /\ exists /\ Start(n) /\ k \in s.bound \ s.closed /\ s.rootDone
+          searching /\ exists /\ Start(n) /\ k \in s.bound \ (s.closed \cup s.recovered \cup s.traversed) /\ s.rootDone
+          /\ s.attempt.target = ""
           /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)
-          /\ t = [s EXCEPT !.entered = @ \cup {k}]
+          /\ t = [s EXCEPT !.attempt = Attempt(k), !.claims = {}]
        [] a.op \in AfterOps ->
-          searching /\ exists /\ k \in s.claims /\ Start(n)
+          searching /\ exists /\ (k \in s.claims \/ k = s.attempt.target) /\ Start(n)
           /\ (n.text = "&") = (a.op = "getNextHydratableInstanceAfterActivityInstance")
           /\ a.result = (IF ending = 0 THEN "" ELSE Sibling(tree,tree[ending].id))
-          /\ t = IF k \in s.entered THEN [s EXCEPT !.traversed = @ \cup {k}] ELSE s
+          /\ IF k = s.attempt.target
+             THEN /\ ~s.mismatch /\ Covered(tree,s.attempt,k)
+                  /\ t = [s EXCEPT !.traversed = @ \cup {k}, !.attempt = Attempt("")]
+             ELSE t = [s EXCEPT !.attempt.deferred = @ \cup {k}]
        [] a.op \in {"hydrateInstance","hydrateTextInstance","hydrateSuspenseInstance","hydrateActivityInstance"} ->
           searching /\ exists /\ k \in s.claims /\ a.bound /\ BindKind(n,a)
           /\ (a.op = "hydrateTextInstance" => a.result = (IF n.text = a.arg THEN "" ELSE "false"))
-          /\ t = [s EXCEPT !.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
+          /\ t = [s EXCEPT !.bound = @ \cup {k}, !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]
        [] a.op = "resetAfterCommit" ->
           writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
-                           !.completed = s.traversed, !.traversed = {}]
+                           !.completed = IF s.mismatch THEN {} ELSE s.traversed,
+                           !.traversed = {}, !.claims = {}, !.attempt = Attempt(""),
+                           !.recovered = @ \cup s.cleared, !.cleared = {}]
        [] a.op = "commitHydratedContainer" ->
           writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch /\ t = [s EXCEPT !.rootDone = TRUE]
        [] a.op \in FinishOps ->
@@ -130,14 +156,14 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.closed = @ \cup {k}]
        [] a.op = "clearContainer" ->
           writing /\ s.mismatch /\ k = "root"
-          /\ t = [s EXCEPT !.live = {"root"}, !.claims = {}, !.bound = {}]
+          /\ t = [s EXCEPT !.live = {"root"}, !.claims = {}, !.bound = {}, !.cleared = @ \cup {"root"}]
        [] a.op \in ClearOps ->
-          writing /\ s.mismatch /\ exists /\ k \in s.entered /\ ending > 0
+          writing /\ s.mismatch /\ exists /\ k = s.attempt.target /\ ending > 0
           /\ LET removed == {tree[i].id : i \in Index(tree,k)..ending}
              IN t = [s EXCEPT !.live = @ \ removed, !.claims = @ \ removed, !.bound = @ \ removed,
-                              !.closed = @ \cup {k}]
+                              !.cleared = @ \cup {k}]
        [] mutation -> writing /\ t = s
-       [] a.op = "snapshot" -> searching /\ ~s.inHead /\ t = s
+       [] a.op \in {"layout","click","snapshot"} -> searching /\ ~s.inHead /\ t = s
        [] OTHER -> FALSE
      /\ t.live = {a.retained[i] : i \in 1..Len(a.retained)}
 ====

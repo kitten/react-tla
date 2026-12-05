@@ -66,10 +66,17 @@ ranges and the saved body position while visiting head. It records which
 nodes have been matched and bound, which boundaries have been entered and
 finished, and the commit phase and surviving server identities. Traversal
 ignores ordinary comments, stops at closing markers, and skips an entire
-nested range when leaving a boundary. Binding uses a previously matched
-node, and does not itself make it interactive. Container completion runs
-inside the mutation window and boundary completion follows reset. Recovery
-clears the failing range inside mutation. Clearing a boundary preserves
+nested range when leaving a boundary. An entered boundary cannot complete
+on the strength of the after-boundary lookup alone. In these fixtures, each
+eligible element or text in its range must be matched and bound in the
+current attempt, with the corresponding sibling lookup and, for elements,
+the child lookup. A nested boundary may defer its interior only if this
+attempt matches and binds its marker and observes the skip past its paired
+end. Closing markers and ordinary comments do not require bindings.
+Reset discards unfinished traversal evidence. Binding does not itself
+make a region interactive. Container completion runs inside the mutation
+window and boundary completion follows reset. Recovery clears the failing
+range inside mutation. Clearing a boundary preserves
 the identities outside that range. The observed call result, binding
 presence and retained identities must match the model.
 TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
@@ -77,7 +84,16 @@ TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
 ### B7: Check settled observations
 
 The library projection replays independently observed node identity, layout
-readiness and delivered events at the settled checkpoints. A rejected
+readiness and delivered events at the settled checkpoints. The replay
+preserves the order of layout and event callbacks, including within a
+checkpoint. On pinned rows, each reported ready region needs both its
+layout observation and the corresponding host completion by the checkpoint
+and before delivery to that region. Reuse requires the container completion
+and reset, or the completion of the innermost enclosing boundary. A
+replacement requires the corresponding recovery clear and reset. A layout
+callback can run before its boundary's completion and is not itself proof
+that the boundary has unblocked. Release rows check public order and
+settled identities without private completion evidence. A rejected
 observation must not be mistaken for a completed trace.
 TLA tree/l0/hydration/TraceHydration.tla#NeverAccepted
 
@@ -148,7 +164,10 @@ runs on all 32 rows and the host-call replay runs on the 16 pinned rows.
 Reports name the pin or release dependencies. The seven standalone model
 mutants are in `hydration.mutants.mjs`. The replay self-test rejects
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
-and `hydration-replay-publishes-stale-frame`. The same self-test rejects
+and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
+deleting the second boundary's child traversal, deleting container or
+boundary completion, moving boundary completion after delivery, and
+reversing layout and delivery in a public-only row. The same self-test rejects
 the pinned React build with `reject-matching-hydration-text` in both modes.
 Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`
 and run `pnpm exec node tree/l3/dom/hydration-self-test.mjs <output-directory>`.

@@ -88781,10 +88781,12 @@
                 "tail"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ]
@@ -88824,10 +88826,12 @@
                 "same"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ]
@@ -88873,10 +88877,12 @@
                 "client"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ]
@@ -88922,10 +88928,12 @@
                 " tail"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ]
@@ -88977,10 +88985,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "boundary"
+            "events": [
+              {
+                "op": "layout",
+                "name": "boundary"
+              }
             ],
-            "clicks": [],
             "errors": 1
           }
         ]
@@ -89080,10 +89090,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           },
           {
@@ -89162,10 +89174,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           },
           {
@@ -89244,12 +89258,19 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell",
-              "second"
-            ],
-            "clicks": [
-              "second"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              },
+              {
+                "op": "layout",
+                "name": "second"
+              },
+              {
+                "op": "click",
+                "name": "second"
+              }
             ],
             "errors": 0
           },
@@ -89329,14 +89350,27 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "shell",
-              "second",
-              "first"
-            ],
-            "clicks": [
-              "second",
-              "first"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              },
+              {
+                "op": "layout",
+                "name": "second"
+              },
+              {
+                "op": "click",
+                "name": "second"
+              },
+              {
+                "op": "layout",
+                "name": "first"
+              },
+              {
+                "op": "click",
+                "name": "first"
+              }
             ],
             "errors": 0
           }
@@ -89401,10 +89435,12 @@
                 "keep"
               ]
             ],
-            "layouts": [
-              "activity"
+            "events": [
+              {
+                "op": "layout",
+                "name": "activity"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ]
@@ -89474,10 +89510,12 @@
                 "body"
               ]
             ],
-            "layouts": [
-              "shell"
+            "events": [
+              {
+                "op": "layout",
+                "name": "shell"
+              }
             ],
-            "clicks": [],
             "errors": 0
           }
         ]

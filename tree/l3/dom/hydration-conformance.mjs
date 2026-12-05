@@ -42,23 +42,49 @@ async function replay(module, model, observation, definitions, mutate = s => s) 
   }
 }
 
-export const replayDOM = ({initial,calls}, mutate) =>
-  replay('TraceDOMHydration', './DOMHydration.tla', 'DOMHydrationObservation', { Tree:initial, Calls:calls }, mutate);
-
-// Layout observations supply readiness. Identity in each independently read frame supplies reuse/replacement.
-export function publicWord(fixture, {initial,snapshots}) {
+function regions(fixture, initial) {
   const byKind = kind => initial.find(n => n.kind === kind).id;
-  const isSelective = fixture === 'selective';
-  const registration = isSelective ? {shell:byKind('footer'), first:byKind('button'),
-    second:initial.filter(n => n.kind === 'button')[1].id}
-    : fixture === 'boundary' ? {boundary:byKind('em')}
-    : fixture === 'activity' ? {activity:byKind('strong')}
-    : {shell:byKind(({match:'section',attributes:'p',root:'section',text:'section',document:'main'})[fixture])};
+  if (fixture === 'selective') return {shell:byKind('footer'), first:byKind('button'),
+    second:initial.filter(n => n.kind === 'button')[1].id};
+  if (fixture === 'boundary') return {boundary:byKind('em')};
+  if (fixture === 'activity') return {activity:byKind('strong')};
+  return {shell:byKind(({match:'section',attributes:'p',root:'section',text:'section',document:'main'})[fixture])};
+}
+
+const retainedIn = (snap,id) => snap.frame.some(([actual]) => actual === id);
+
+function witnesses(fixture, initial, settled) {
+  const stack = [];
+  const owner = new Map();
+  for (const {id,kind,text,parent} of initial) {
+    if (kind === '!' && ['/$','/&'].includes(text)) {
+      const opening = stack.pop();
+      assert.equal(opening?.parent,parent);
+      assert.equal(text,opening.text === '&' ? '/&' : '/$');
+    } else {
+      owner.set(id,stack.at(-1)?.id ?? 'root');
+      if (kind === '!' && ['$','$!','$?','$~','&'].includes(text)) stack.push({id,text,parent});
+    }
+  }
+  assert.equal(stack.length,0);
+  return Object.fromEntries(Object.entries(regions(fixture,initial)).map(([r,id]) =>
+    [r,{target:owner.get(id), replaced:!retainedIn(settled,id)}]));
+}
+
+export const replayDOM = (fixture, {initial,calls,snapshots}, mutate) =>
+  replay('TraceDOMHydration', './DOMHydration.tla', 'DOMHydrationObservation', {
+    Tree:initial, Calls:calls, Witnesses:witnesses(fixture,initial,snapshots.at(-1)),
+  }, mutate);
+
+// Replay callbacks in observation order using the independently read settled frame.
+export function publicWord(fixture, {initial,snapshots}) {
+  const registration = regions(fixture,initial);
   const InitialFrame = Object.fromEntries(Object.keys(registration).map(r => [r,'server']));
   let current = InitialFrame;
   let delivered = [];
   const ready = new Set();
   const Word = [];
+  let previous = [];
   const push = (op, region, frame = current) =>
     Word.push({ request:{op,region}, frame, ready:[...ready], delivered:[...delivered] });
   for (const snap of snapshots) {
@@ -69,21 +95,25 @@ export function publicWord(fixture, {initial,snapshots}) {
     }
     if (snap.label === 'selected') push('select','second');
     const frame = Object.fromEntries(Object.entries(registration)
-      .map(([r,id]) => [r,snap.frame.some(([actual]) => actual === id) ? 'server' : 'client']));
-    for (const r of snap.layouts.filter(r => !ready.has(r))) {
+      .map(([r,id]) => [r,retainedIn(snap,id) ? 'server' : 'client']));
+    assert.deepEqual(snap.events.slice(0,previous.length),previous);
+    for (const {op,name:r} of snap.events.slice(previous.length)) {
       assert.ok(Object.hasOwn(registration,r));
-      push('begin',r);
-      push(frame[r] === 'server' ? 'reuse' : 'replace',r);
-      current = {...current,[r]:frame[r]};
-      ready.add(r);
-      push('settle',r);
+      if (op === 'click') {
+        delivered = [...delivered,r];
+        push('deliver',r);
+      } else {
+        assert.equal(op,'layout');
+        assert.ok(!ready.has(r));
+        push('begin',r);
+        push(frame[r] === 'server' ? 'reuse' : 'replace',r);
+        current = {...current,[r]:frame[r]};
+        ready.add(r);
+        push('settle',r);
+      }
     }
+    previous = snap.events;
     assert.deepEqual(current,frame,'A region changed without becoming ready');
-    for (const r of snap.clicks.slice(delivered.length)) {
-      delivered = [...delivered,r];
-      push('deliver',r);
-    }
-    assert.deepEqual(delivered,snap.clicks);
   }
   assert.equal(ready.size,Object.keys(registration).length);
   return { InitialFrame, Word };
@@ -95,6 +125,23 @@ export const replayPublic = (definitions, mutate) => {
   return replay(dir + 'TraceHydration', dir + 'HydrationContract.tla', 'HydrationObservation', definitions, mutate);
 };
 
+export async function verifyHydration(source, fixture, observation) {
+  const {calls,snapshots} = observation;
+  if (source === 'main') {
+    assert.ok(calls.some(a => a.op === 'getFirstHydratableChildWithinContainer'));
+    const checkpoints = [];
+    let previous = 0;
+    for (const {label,events} of snapshots) {
+      checkpoints.push(...events.slice(previous).map(({op,name}) => [op,name]), ['snapshot',label]);
+      previous = events.length;
+    }
+    assert.deepEqual(calls.filter(a => ['layout','click','snapshot'].includes(a.op))
+      .map(a => [a.op,a.arg]), checkpoints, 'Host and public observations disagree on callback order');
+    assert.ok(await replayDOM(fixture,observation), 'DOM host word, completion evidence or retained identities rejected');
+  } else assert.equal(calls.length,0);
+  assert.ok(await replayPublic(publicWord(fixture,observation)), 'Settled public observation rejected');
+}
+
 export async function gradeHydration(variant, selected = fixtures, mutant = '') {
   const {source,mode,hostMode} = variant;
   if (hostMode !== 'mutation') return [];
@@ -105,11 +152,7 @@ export async function gradeHydration(variant, selected = fixtures, mutant = '') 
     try {
       const observation = await observeHydration(variant,fixture,mutant);
       const {calls,snapshots} = observation;
-      assert.ok(await replayPublic(publicWord(fixture,observation)), 'Settled public observation rejected');
-      if (source === 'main') {
-        assert.ok(calls.some(a => a.op === 'getFirstHydratableChildWithinContainer'));
-        assert.ok(await replayDOM(observation), 'DOM host word or retained identities rejected');
-      } else assert.equal(calls.length,0);
+      await verifyHydration(source,fixture,observation);
       return {...row,status:'PASS',observed:{snapshots,
         ...(source === 'main' ? {calls} : {})}};
     } catch (error) {

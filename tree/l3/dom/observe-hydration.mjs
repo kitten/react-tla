@@ -91,7 +91,15 @@ if (main) globalThis.__rtlaObserveDOMHydration = (op, [a,b,c,d], result) => {
   });
 };
 
-const errors = [], layouts = [], clicks = [], snapshots = [];
+const errors = [], layouts = [], clicks = [], events = [], snapshots = [];
+function recordEvent(op, name) {
+  events.push({op, name});
+  recordCheckpoint(op, name);
+}
+function recordCheckpoint(op, arg) {
+  calls.push({op, a:'', arg, resume:'', scope:false, result:'', bound:false,
+    retained: originalIds.filter(([node]) => node.isConnected).map(([, id]) => id)});
+}
 const tick = () => new Promise(resolve => setImmediate(resolve));
 async function until(test, label) {
   for (let i = 0; i < 100 && !test(); i++) await tick();
@@ -99,6 +107,7 @@ async function until(test, label) {
 }
 function layout(name, node) {
   layouts.push(name);
+  recordEvent('layout', name);
   assert.ok(node?.isConnected, name + ' was not connected in layout');
 }
 function Marker({name, selector}) {
@@ -112,7 +121,7 @@ let open = false, releaseFirst;
 const pending = new Promise(resolve => { releaseFirst = resolve; });
 function Button({name}) {
   if (name === 'first' && !open) throw pending;
-  return h('button', {onClick: () => clicks.push(name)}, name, mark(name, 'button'));
+  return h('button', {onClick: () => { clicks.push(name); recordEvent('click', name); }}, name, mark(name, 'button'));
 }
 const fixtures = {
   match: () => h('section', null, 'hello', ' world', h('b', null, 'tail'), mark('shell','section')),
@@ -141,8 +150,8 @@ function snapshot(label) {
   const frame = [];
   scan(container, frame);
   snapshots.push({ label, frame: frame.map(n => [n.id,n.parent,n.kind,n.text]),
-    layouts: [...layouts], clicks: [...clicks], errors: errors.length });
-  calls.push({op:'snapshot', a:'', arg:label, resume:'', scope:false, result:'', bound:false, retained: originalIds.filter(([node]) => node.isConnected).map(([, id]) => id)});
+    events: [...events], errors: errors.length });
+  recordCheckpoint('snapshot', label);
 }
 const renderer = client.hydrateRoot(container, h(App), {
   onRecoverableError: e => errors.push(e),
