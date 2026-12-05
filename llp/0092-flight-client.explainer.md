@@ -109,7 +109,8 @@ server's cancellation record is not a client row.
 ## Invariants
 
 Read results, framing and lifecycle are bounded safety checks.
-No eventual delivery or wire-equivalence claim is made.
+The leaf makes no eventual delivery or wire-equivalence claim.
+[LLP 0093](0093-flight-wire.explainer.md) composes the successful slice.
 
 ## Model
 

@@ -64,9 +64,11 @@ TLA tree/l4/flight-server/FlightServerCaller.tla#CallerProgress
 ### B5: Traces must reach the actual end
 
 Release replay checks the response relation. The pinned build also checks
-creation, attempts, suspension, pings, prepared outcomes and cancellation
-against the implementation model. A replay that gets stuck before the
-observed end is rejected, even though a general model may stutter.
+creation, attempts, suspension, pings and prepared outcomes against the
+implementation model. Abort fixtures check the projected cancellation
+outcome, not a one-to-one simulation of every cancellation callback. A
+replay that gets stuck before the observed end is rejected, even though
+a general model may stutter.
 
 TLA tree/l4/flight-server/TraceFlightServer.tla#Replay
 
@@ -98,7 +100,7 @@ that an unwritable destination drains.
 ## Invariants
 
 Delivery and outstanding-task accounting are bounded safety checks.
-Wire invariants belong to the later composition.
+The successful wire slice is checked in [LLP 0093](0093-flight-wire.explainer.md).
 
 ## Model
 

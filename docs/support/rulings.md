@@ -878,3 +878,15 @@ later-allocated chunks are in
 `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
 and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
 No gate allowance or upstream filing.
+
+## R-081
+
+Plan 9 round 3, 2026-12-05 (Q4). INTENDED fixture boundary, ruled by the
+round 3 implementer. Development async instrumentation can emit debug
+dependencies between data rows. Treating every debug row as an
+independent prelude is not an admissibility rule. The controlled fixture
+uses the webpack Node write-only debug channel for optional sideband
+bytes and retains each main-stream debug attachment with its original
+same-ID model row. The main stream still passes through the real client.
+The successful value fragment does not claim equivalence for profiler
+or debug metadata. No gate allowance or upstream filing.

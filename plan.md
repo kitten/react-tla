@@ -302,7 +302,10 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   `parseModelString`, `:546` `getRoot`).
 - **Streaming and Suspense**: references to chunks not yet arrived suspend on
   the client; INV-WIRE requires the same final tree for every allowed arrival
-  order, like graphql-tla's incremental-delivery models.
+  order, like graphql-tla's incremental-delivery models. Round 3 checks
+  the successful strong-reference slice in
+  [LLP 0093](llp/0093-flight-wire.explainer.md). The rest of the
+  serialisable grammar is outside that result.
 - **Server actions**: `processReply` (`ReactFlightReplyClient.js:201`),
   `decodeAction`/`decodeFormState` (`ReactFlightActionServer.js:107`, `:163`),
   `ReactFlightReplyServer.js`; round-trip and progressive-enhancement

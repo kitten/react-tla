@@ -11,7 +11,7 @@ Plan 9 builds bottom-up in this order:
 
 1. [Server serialisation](0091-flight-server.explainer.md) (round 1).
 2. [Client consumption and response resolution](0092-flight-client.explainer.md) (round 2).
-3. Wire, streaming and Suspense across the client/server boundary.
+3. [Wire, streaming and Suspense](0093-flight-wire.explainer.md) across the boundary.
 4. Server actions, replies and progressive enhancement.
 
 Q18 selects the webpack Node transport with an empty stub manifest for
@@ -22,9 +22,10 @@ Round 1 uses a controlled sink in place of the client.
 
 ## Behaviour
 
-### B1: Wire composition is deferred
+### B1: Wire composition covers the successful strong-reference slice
 
 The wire round must check INV-WIRE. Decoding an encoded serialisable value
 must yield an equivalent value, and the final client tree must be independent
 of permitted chunk arrival order. Server output alone establishes neither
-claim. This obligation is prose-only until the wire model exists.
+claim. LLP 0093 defines the checked slice and the remaining general
+obligation. This overview rule is prose-only.

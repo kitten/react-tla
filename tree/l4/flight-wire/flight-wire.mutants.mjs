@@ -1,0 +1,20 @@
+const file = 'FlightWireContract.tla';
+export default [
+  { name: 'wire-spends-extra-explorer-tick', file,
+    find: "events' = events+1", replace: "events' = events+2", property: 'Exhaustive' },
+  { name: 'wire-loses-dollar-prefix', file, config: 'FlightWireContract.alt.cfg',
+    find: 'THEN bytes[2] ELSE bytes[1]', replace: 'THEN bytes[1] ELSE bytes[1]', property: 'RoundTrip' },
+  { name: 'wire-uses-arrival-order-for-tree', file,
+    find: 'ELSE s.send.clients[i].results[1].value',
+    replace: 'ELSE s.send.clients[SelectSeq(s.send.arrival, LAMBDA j : j # 0)[i]].results[1].value',
+    property: 'OrderIndependent' },
+  { name: 'wire-eagerly-reads-unrequested-branch', file,
+    find: '!.send.clients[i] = Delivered(cs[i],ChildFor(i,s))',
+    replace: '!.send.clients[i] = Read(Delivered(cs[i],ChildFor(i,s)),1)', property: 'LeafRefinement' },
+  { name: 'wire-caller-cannot-demand-branch-two', file, module: 'FlightWireCaller.tla',
+    find: 'Client!Visible(s.send.clients[i],1) /\\ 1 \\notin s.send.clients[i].reads',
+    replace: 'i = 1 /\\ Client!Visible(s.send.clients[i],1) /\\ 1 \\notin s.send.clients[i].reads',
+    property: 'Caller' },
+  { name: 'wire-cannot-close', file,
+    find: 'Ids(s.send.arrival) = Slots /\\ ~s.send.ended', replace: 'FALSE', property: 'Progress' },
+];

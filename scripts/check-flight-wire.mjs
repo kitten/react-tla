@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { checkModule } from './checker.mjs';
+
+const report = resolve(process.argv[2] ?? '.react/flight-r3/replay');
+mkdirSync(report, { recursive: true });
+const base = 'tree/l4/flight-wire';
+const scratch = mkdtempSync(join(tmpdir(), 'flight-wire-'));
+const seq = xs => '<<' + xs.join(', ') + '>>';
+const modes = ['development', 'production'];
+const targets = ['pin', 'release'];
+const flag = b => b ? 'TRUE' : 'FALSE';
+
+try {
+  for (const file of ['FlightWireContract', 'FlightServerContract', 'FlightClientContract']) {
+    copyFileSync(join(base, file + '.tla'), join(scratch, file + '.tla'));
+  }
+  copyFileSync(join(base, 'TraceFlightWire.trace.cfg'), join(scratch, 'TraceFlightWire.cfg'));
+  let common;
+  let values;
+  function replay(name, words, reject = false) {
+    const literal = a => JSON.stringify(a === '$🍐' ? '$pear' : a);
+    const view = ({ root, label, branches, closed }) =>
+      `View(${literal(root)}, ${literal(label)}, ${seq(branches.map(({ kind, value }) =>
+        `Result(${literal(kind)}, ${literal(value)})`))}, ${flag(closed)})`;
+    const step = (kind, slot, seen, v) =>
+      `Step(${literal(kind)}, ${slot}, ${flag(seen)}, ${seen ? view(v) : 'FALSE'})`;
+    const render = ({ name, steps }) => {
+      const live = name.startsWith('live-');
+      const hidden = (kind, slot) => step(kind, slot, false);
+      const published = new Set(live ? [] : [0, 1, 2]);
+      const word = [hidden('reserve', 1), hidden('reserve', 2),
+        ...[...published].map(i => hidden('publish', i))];
+      for (const s of steps) {
+        if (s.kind === 'fragment' && !published.has(s.slot)) {
+          published.add(s.slot);
+          word.push(hidden('publish', s.slot));
+        }
+        word.push(step(s.kind, s.slot, true, s));
+      }
+      return seq(word);
+    };
+    const source = readFileSync(join(base, 'TraceFlightWire.tla'), 'utf8')
+      .replace('CONSTANTS Width, Tokens, Escapes, Budget, InputTokens, Words', 'CONSTANTS Width, Budget')
+      .replace(/^VARIABLES .+$/m, vars => [
+        vars, 'Tokens == {' + values.map(literal).join(', ') + '}',
+        'Escapes == {' + values.filter(v => v.startsWith('$')).map(literal).join(', ') + '}',
+        'InputTokens == ' + seq(values.map(literal)),
+      ].join('\n'))
+      .replace('\nInit ==', '\nWords == {' + words.map(render).join(',\n') + '}\nInit ==');
+    writeFileSync(join(scratch, 'TraceFlightWire.tla'), source);
+    writeFileSync(join(report, name + '.tla.txt'), source);
+    const { status, output } = checkModule('TraceFlightWire.tla', 'TraceFlightWire.cfg', scratch);
+    writeFileSync(join(report, name + '.log'), output);
+    if (reject) {
+      assert.notEqual(status, 0, output);
+      assert.match(output, /Invariant Replay is violated/);
+    } else {
+      assert.equal(status, 0, output);
+      assert.match(output, /No error has been found/);
+    }
+    console.log(`PASS ${name}`);
+  }
+  for (const target of targets) {
+    for (const mode of modes) {
+      const name = target + '-' + mode;
+      const run = spawnSync(process.execPath, ['harness/flight-wire.mjs', target], {
+        encoding: 'utf8', env: { ...process.env, NODE_ENV: mode }, timeout: 20_000,
+      });
+      writeFileSync(join(report, name + '.json'), run.stdout ?? '');
+      writeFileSync(join(report, name + '.err'), run.stderr ?? '');
+      if (run.error) throw run.error;
+      assert.equal(run.status, 0, run.stderr);
+      const { authored, observations } = JSON.parse(run.stdout);
+      values ??= authored;
+      assert.deepEqual(authored, values);
+      const words = observations.map(({ name, steps, finalHTML }) => ({
+        name, steps: steps.map(({ stages, ...s }) => s), finalHTML,
+      }));
+      common ??= words;
+      assert.deepEqual(words, common);
+      replay(name, words);
+    }
+  }
+  const live = common[0];
+  const steps = structuredClone(live.steps);
+  const prefix = steps.find(s => s.slot === 1 && s.kind === 'fragment');
+  prefix.branches[0] = { kind: 'fulfilled', value: values[1] };
+  replay('reject-early-prefix-result', [{ ...live, steps }], true);
+  replay('reject-missing-end', [{ ...live, steps: live.steps.slice(0, -1) }], true);
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
