@@ -88712,6 +88712,268 @@
       }
     },
     {
+      "id": "fizz/inline/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "opening",
+            "regions": []
+          },
+          {
+            "kind": "end",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "all-ready"
+        ]
+      }
+    },
+    {
+      "id": "fizz/opening-waits/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "opening-ready",
+            "regions": []
+          },
+          {
+            "kind": "opening",
+            "regions": []
+          },
+          {
+            "kind": "end",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "all-ready"
+        ]
+      }
+    },
+    {
+      "id": "fizz/reverse-release/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "opening",
+            "regions": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "available",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "content",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "available",
+            "regions": [
+              "a"
+            ]
+          },
+          {
+            "kind": "content",
+            "regions": [
+              "a"
+            ]
+          },
+          {
+            "kind": "end",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "all-ready"
+        ]
+      }
+    },
+    {
+      "id": "fizz/abort-after-release/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "opening",
+            "regions": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "available",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "content",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "abort",
+            "regions": []
+          },
+          {
+            "kind": "handoff",
+            "regions": [
+              "a"
+            ]
+          },
+          {
+            "kind": "end",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "error",
+          "all-ready"
+        ]
+      }
+    },
+    {
+      "id": "fizz/abort-opening/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "abort",
+            "regions": []
+          },
+          {
+            "kind": "failure",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "fizz/postpone-and-continue/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "status": "PASS",
+      "observed": {
+        "word": [
+          {
+            "kind": "pause",
+            "regions": []
+          },
+          {
+            "kind": "opening",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "saved",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "continue",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "content",
+            "regions": [
+              "b"
+            ]
+          },
+          {
+            "kind": "end",
+            "regions": []
+          }
+        ],
+        "milestones": [
+          "error",
+          "all-ready"
+        ]
+      }
+    },
+    {
       "id": "hydration/match/release/production/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
