@@ -151064,6 +151064,4287 @@
       }
     },
     {
+      "id": "hydration/match/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "!",
+                "noise"
+              ],
+              [
+                "n3",
+                "n1",
+                "input",
+                ""
+              ],
+              [
+                "n4",
+                "n1",
+                "#",
+                "hello"
+              ],
+              [
+                "n5",
+                "n1",
+                "!",
+                " "
+              ],
+              [
+                "n6",
+                "n1",
+                "#",
+                " world"
+              ],
+              [
+                "n7",
+                "n1",
+                "b",
+                ""
+              ],
+              [
+                "n8",
+                "n7",
+                "#",
+                "tail"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n1",
+            "arg": "section",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n3",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n3",
+            "arg": "hello",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n4",
+            "arg": "hello",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n6",
+            "arg": " world",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n6",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n6",
+            "arg": " world",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n7",
+            "arg": "b",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n8",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n7",
+            "arg": "b",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n1",
+            "arg": "section",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/attributes/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "p",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "#",
+                "same"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n1",
+            "arg": "p",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n2",
+            "arg": "same",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n2",
+            "arg": "same",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n1",
+            "arg": "p",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/root/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n4",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n5",
+                "n4",
+                "b",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "client"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n1",
+            "arg": "section",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n2",
+            "arg": "b",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3"
+            ]
+          },
+          {
+            "op": "clearContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "appendChildToContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/text/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n5",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "client"
+              ],
+              [
+                "n7",
+                "n5",
+                "#",
+                " tail"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n1",
+            "arg": "section",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n2",
+            "arg": "client",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n2",
+            "arg": "client",
+            "resume": "",
+            "scope": false,
+            "result": "false",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4"
+            ]
+          },
+          {
+            "op": "clearContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "appendChildToContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/boundary/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n7",
+                "root",
+                "b",
+                ""
+              ],
+              [
+                "n8",
+                "n7",
+                "#",
+                "client"
+              ],
+              [
+                "n5",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "boundary"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n5",
+            "arg": "footer",
+            "resume": "",
+            "scope": true,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n5",
+            "arg": "footer",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n2",
+            "arg": "b",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "clearSuspenseBoundaryFromContainer",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n5",
+              "n6"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/selective/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "shell",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          },
+          {
+            "label": "blocked",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          },
+          {
+            "label": "selected",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell",
+              "second"
+            ],
+            "clicks": [
+              "second"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell",
+              "second",
+              "first"
+            ],
+            "clicks": [
+              "second",
+              "first"
+            ],
+            "errors": 0
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n6",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": true,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n10",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n11",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n11",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n11",
+            "arg": "footer",
+            "resume": "",
+            "scope": true,
+            "result": "n11",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n11",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n12",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n11",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n11",
+            "arg": "footer",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "shell",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n6",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "commitHydratedSuspenseInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "blocked",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n8",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n8",
+            "arg": "button",
+            "resume": "",
+            "scope": false,
+            "result": "n8",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n8",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n9",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n9",
+            "arg": "second",
+            "resume": "",
+            "scope": false,
+            "result": "n9",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n9",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n9",
+            "arg": "second",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n8",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n8",
+            "arg": "button",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n10",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n11",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n11",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "commitHydratedSuspenseInstance",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "selected",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n3",
+            "arg": "button",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n3",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n4",
+            "arg": "first",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n4",
+            "arg": "first",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n3",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n3",
+            "arg": "button",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "commitHydratedSuspenseInstance",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/activity/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "&"
+              ],
+              [
+                "n2",
+                "root",
+                "strong",
+                ""
+              ],
+              [
+                "n3",
+                "n2",
+                "#",
+                "inside"
+              ],
+              [
+                "n4",
+                "root",
+                "!",
+                "/&"
+              ],
+              [
+                "n5",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "activity"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": true,
+            "result": "n1",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n5",
+            "arg": "footer",
+            "resume": "",
+            "scope": true,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n5",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n5",
+            "arg": "footer",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n2",
+            "arg": "strong",
+            "resume": "",
+            "scope": false,
+            "result": "n2",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n3",
+            "arg": "inside",
+            "resume": "",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n3",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n3",
+            "arg": "inside",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n2",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n2",
+            "arg": "strong",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "getNextHydratableInstanceAfterActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n5",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "commitHydratedActivityInstance",
+            "a": "n1",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/document/main/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "reactDOMSource": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "html",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "head",
+                ""
+              ],
+              [
+                "n3",
+                "n2",
+                "meta",
+                ""
+              ],
+              [
+                "n4",
+                "n2",
+                "noscript",
+                ""
+              ],
+              [
+                "n5",
+                "n1",
+                "body",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "main",
+                ""
+              ],
+              [
+                "n7",
+                "n6",
+                "#",
+                "body"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ],
+        "calls": [
+          {
+            "op": "getFirstHydratableChildWithinContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSingleton",
+            "a": "n1",
+            "arg": "html",
+            "resume": "n6",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSingleton",
+            "a": "n2",
+            "arg": "head",
+            "resume": "n6",
+            "scope": false,
+            "result": "n3",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n3",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n3",
+            "arg": "noscript",
+            "resume": "",
+            "scope": true,
+            "result": "n4",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n4",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n4",
+            "arg": "noscript",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSiblingAfterSingleton",
+            "a": "",
+            "arg": "head",
+            "resume": "",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n2",
+            "arg": "head",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChildWithinSingleton",
+            "a": "n5",
+            "arg": "body",
+            "resume": "n6",
+            "scope": false,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "canHydrateInstance",
+            "a": "n6",
+            "arg": "main",
+            "resume": "",
+            "scope": true,
+            "result": "n6",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getFirstHydratableChild",
+            "a": "n6",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "canHydrateTextInstance",
+            "a": "n7",
+            "arg": "body",
+            "resume": "",
+            "scope": false,
+            "result": "n7",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n7",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateTextInstance",
+            "a": "n7",
+            "arg": "body",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSibling",
+            "a": "n6",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n6",
+            "arg": "main",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSiblingAfterSingleton",
+            "a": "",
+            "arg": "body",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n5",
+            "arg": "body",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "getNextHydratableSiblingAfterSingleton",
+            "a": "",
+            "arg": "html",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "hydrateInstance",
+            "a": "n1",
+            "arg": "html",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": true,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "prepareForCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "commitHydratedContainer",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "resetAfterCommit",
+            "a": "root",
+            "arg": "",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          },
+          {
+            "op": "snapshot",
+            "a": "",
+            "arg": "settled",
+            "resume": "",
+            "scope": false,
+            "result": "",
+            "bound": false,
+            "retained": [
+              "root",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "dom-singletons/lifetime/main/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",

@@ -88712,6 +88712,778 @@
       }
     },
     {
+      "id": "hydration/match/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "!",
+                "noise"
+              ],
+              [
+                "n3",
+                "n1",
+                "input",
+                ""
+              ],
+              [
+                "n4",
+                "n1",
+                "#",
+                "hello"
+              ],
+              [
+                "n5",
+                "n1",
+                "!",
+                " "
+              ],
+              [
+                "n6",
+                "n1",
+                "#",
+                " world"
+              ],
+              [
+                "n7",
+                "n1",
+                "b",
+                ""
+              ],
+              [
+                "n8",
+                "n7",
+                "#",
+                "tail"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/attributes/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "p",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "#",
+                "same"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/root/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n4",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n5",
+                "n4",
+                "b",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "client"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/text/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n5",
+                "root",
+                "section",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "client"
+              ],
+              [
+                "n7",
+                "n5",
+                "#",
+                " tail"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/boundary/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n7",
+                "root",
+                "b",
+                ""
+              ],
+              [
+                "n8",
+                "n7",
+                "#",
+                "client"
+              ],
+              [
+                "n5",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "boundary"
+            ],
+            "clicks": [],
+            "errors": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/selective/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "shell",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          },
+          {
+            "label": "blocked",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          },
+          {
+            "label": "selected",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell",
+              "second"
+            ],
+            "clicks": [
+              "second"
+            ],
+            "errors": 0
+          },
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n2",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n3",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n4",
+                "n3",
+                "#",
+                "first"
+              ],
+              [
+                "n5",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n6",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n7",
+                "root",
+                "!",
+                "$"
+              ],
+              [
+                "n8",
+                "root",
+                "button",
+                ""
+              ],
+              [
+                "n9",
+                "n8",
+                "#",
+                "second"
+              ],
+              [
+                "n10",
+                "root",
+                "!",
+                "/$"
+              ],
+              [
+                "n11",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n12",
+                "n11",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "shell",
+              "second",
+              "first"
+            ],
+            "clicks": [
+              "second",
+              "first"
+            ],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/activity/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "!",
+                "&"
+              ],
+              [
+                "n2",
+                "root",
+                "strong",
+                ""
+              ],
+              [
+                "n3",
+                "n2",
+                "#",
+                "inside"
+              ],
+              [
+                "n4",
+                "root",
+                "!",
+                "/&"
+              ],
+              [
+                "n5",
+                "root",
+                "footer",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "#",
+                "keep"
+              ]
+            ],
+            "layouts": [
+              "activity"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hydration/document/release/development/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "jsdom": "26.1.0",
+      "release": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-reconciler": "0.34.0",
+        "scheduler": "0.28.0"
+      },
+      "scope": "Public identities, layout, errors and events. No private host-call probe.",
+      "status": "PASS",
+      "observed": {
+        "snapshots": [
+          {
+            "label": "settled",
+            "frame": [
+              [
+                "n1",
+                "root",
+                "html",
+                ""
+              ],
+              [
+                "n2",
+                "n1",
+                "head",
+                ""
+              ],
+              [
+                "n3",
+                "n2",
+                "meta",
+                ""
+              ],
+              [
+                "n4",
+                "n2",
+                "noscript",
+                ""
+              ],
+              [
+                "n5",
+                "n1",
+                "body",
+                ""
+              ],
+              [
+                "n6",
+                "n5",
+                "main",
+                ""
+              ],
+              [
+                "n7",
+                "n6",
+                "#",
+                "body"
+              ]
+            ],
+            "layouts": [
+              "shell"
+            ],
+            "clicks": [],
+            "errors": 0
+          }
+        ]
+      }
+    },
+    {
       "id": "dom-singletons/lifetime/release/development/mutation",
       "sourceTag": "OBSERVED",
       "level": "MUST",
