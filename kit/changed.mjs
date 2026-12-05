@@ -1,6 +1,7 @@
 export const leafParents = {
   noop: [],
   hydration: [],
+  fizz: [],
   'dom-host': [],
   'dom-resources': [],
   'dom-singletons': [],
@@ -34,7 +35,7 @@ export const leafParents = {
 };
 
 const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf => !['dom-resources', 'dom-singletons'].includes(leaf))
-  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : ['noop', 'test-renderer', 'dom-host'].includes(leaf) ? 'l3' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf === 'test-renderer' ? 'test' : leaf === 'dom-host' ? 'dom' : leaf}/`, leaf]));
+  .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : ['noop', 'test-renderer', 'dom-host'].includes(leaf) ? 'l3' : leaf === 'fizz' ? 'l4' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf === 'test-renderer' ? 'test' : leaf === 'dom-host' ? 'dom' : leaf}/`, leaf]));
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
@@ -47,6 +48,7 @@ export function selectLeaves(paths) {
       found.add('dom-singletons');
       found.add('hydration');
     }
+    if (path === 'scripts/build-fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
     if (path === 'scripts/build-test-renderer.sh') found.add('test-renderer');
     if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {
       for (const leaf of Object.keys(leafParents)) found.add(leaf);

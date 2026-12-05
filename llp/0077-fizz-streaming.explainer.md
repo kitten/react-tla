@@ -1,0 +1,185 @@
+# Fizz streaming
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Fizz, Node server output
+**Date:** 2026-12-05
+
+## Intent and status
+
+Plan 8 round 2 specifies the server output stream for independent sibling
+Suspense boundaries. The opening part of the response is called the shell
+in the Node API. A library may assume this contract about the order of
+server output without assuming when a write happens or when a client uses
+it. This streaming leaf includes its output obligations. There is no
+separate Fizz host-config LLP.
+
+## Behaviour
+
+### B1: Output is append-only and addressed
+
+A logical opening chunk comes first. It includes finished regions inline
+or announces a fallback and the address of a separately delivered region.
+A later content or handoff chunk uses an announced address at most once.
+No further publication replaces previously written bytes. Siblings may
+complete out of document order. The opening itself retains document order
+and DOM output carries content before the instruction to publish it, as
+checked by the fixture decoder.
+
+TLA tree/l4/fizz/FizzStreamContract.tla#Addressed
+TLA tree/l4/fizz/FizzStreamContract.tla#AppendOnly
+
+### B2: Only available content can be published
+
+While waiting for a region, the opening can contain its fallback, not
+its finished content. Waiting for the opening itself is different.
+The opening cannot be sent until ready. Once a region becomes available,
+it can be published to its own address independently of other regions.
+Availability is an environment input, not a guarantee that React will
+finish evaluating arbitrary user code.
+
+TLA tree/l4/fizz/FizzStreamContract.tla#AvailableContent
+TLA tree/l4/fizz/FizzStreamContract.tla#ReadyOpening
+
+### B3: A prelude can end with a continuation
+
+Stopping a prerender with a ready opening and unfinished regions can
+produce a prelude and a continuation. The prelude can contain both inline
+content and fallbacks. After its end, work still belongs to the original
+addresses. There is no output until the caller continues. Continuing
+against the same tree preserves the opening and all outstanding addresses
+and can publish newly available content at those addresses. The fixture
+consumes the prelude before serializing the returned opaque continuation
+and uses it to start a second server stream. It neither evaluates content
+instructions nor calls hydration.
+
+TLA tree/l4/fizz/FizzStreamContract.tla#SavedWork
+TLA tree/l4/fizz/FizzStreamCaller.tla#Continuation
+
+### B4: Aborting a live render is not postponing it
+
+If the opening is still blocked, abort can fail without output. After
+the opening has been sent, abort hands off remaining unavailable regions
+rather than publishing their unfinished content. Existing output and
+already available content are not invalidated. The fixture aborts after
+one sibling publishes and then resolves the abandoned sibling after
+the stream ends. A handoff is an output disposition, not evidence
+that a client rendered.
+
+TLA tree/l4/fizz/FizzStreamContract.tla#AbortDisposition
+
+### B5: End of output is separate from readiness
+
+The final normal end requires an opening and no outstanding region.
+Successful server completion means every region was published and no
+abort was needed. A live stream that aborts after the opening can reach
+normal transport EOF with handoffs, but that is not successful server
+completion. Neither outcome can emit more output. A readiness callback
+alone proves neither EOF nor delivery of content.
+
+TLA tree/l4/fizz/FizzStreamContract.tla#Completion
+
+### B6: Bounds belong to the explorer
+
+The public relation accepts caller-supplied regions and events without
+consulting the standalone explorer's bounds. The zero-budget caller
+opens, saves, continues, publishes in reverse order, and ends.
+
+TLA tree/l4/fizz/FizzStreamCaller.tla#CallerProgress
+
+### B7: Conformance requires a whole stream word
+
+A trace is accepted only when the public relation consumes all of it and
+reaches an end or an opening failure. An incomplete prefix or an EOF
+with missing output is not a passing trace.
+
+TLA tree/l4/fizz/TraceFizzStream.tla#NeverAccepted
+
+### B8: Transport and client scope
+
+Prose-only. Logical chunks are not Node writes, network packets, or
+browser paints. The sink can split or coalesce them. Scheduling,
+backpressure mechanics, nested and partially emitted regions, changes
+to the tree supplied at continuation, postponed openings, abort racing
+with opening delivery, resource ordering, and client consumption are
+outside this relation. There is no claim of eventual output without
+availability and a consumer.
+
+## Sources
+
+- Read the current thenable. `Source packages/react-server/src/ReactFizzHooks.js:842@f732f2ad70f3`
+- Read fulfilled, rejected or pending state. `Source packages/react-server/src/ReactFizzThenable.js:44@f732f2ad70f3`
+- Order output and close after pending work drains. `Source packages/react-server/src/ReactFizzServer.js:6334@f732f2ad70f3`
+- Distinguish readiness callbacks. `Source packages/react-server/src/ReactFizzServer.js:5236@f732f2ad70f3`
+- Choose failure, postponed work or handoff. `Source packages/react-server/src/ReactFizzServer.js:4937@f732f2ad70f3`
+- Abort an active render. `Source packages/react-server/src/ReactFizzServer.js:6722@f732f2ad70f3`
+- Capture postponed work for continuation. `Source packages/react-server/src/ReactFizzServer.js:6816@f732f2ad70f3`
+- Start a pipeable render. `Source packages/react-dom/src/server/ReactDOMFizzServerNode.js:135@f732f2ad70f3`
+- Start a continuation stream. `Source packages/react-dom/src/server/ReactDOMFizzServerNode.js:299@f732f2ad70f3`
+- Return prelude and continuation. `Source packages/react-dom/src/server/ReactDOMFizzStaticNode.js:118@f732f2ad70f3`
+- Write completed or waiting boundary opening. `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:4684@f732f2ad70f3`
+- Write content publication instruction. `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:5007@f732f2ad70f3`
+- Write handoff instruction. `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:5158@f732f2ad70f3`
+- Alternate host output operations, not the DOM wire format. `Source packages/react-server/src/forks/ReactFizzConfig.noop.js:70@f732f2ad70f3`
+
+## Invariants
+
+- INV-HOST, stream instance addresses and one disposition per announced address. TLA tree/l4/fizz/FizzStreamContract.tla#Addressed
+- INV-HOST, output is an append-only sequence. TLA tree/l4/fizz/FizzStreamContract.tla#AppendOnly
+
+Prose-only. INV-ATOMIC is not a stream invariant. This leaf never publishes a
+settled client tree. A handoff records a server obligation only.
+
+## Model
+
+`Initial` takes the mode, caller's set of regions, the subset already
+available, and whether the opening is initially ready.
+`Offer(before, event, after)` is the public relation. The stream keeps
+its phase, readiness, abort and pause status, abandoned, shown and
+outstanding regions, and ordered output history. `opening` lists
+announced addresses, `content` and `handoff` each identify one region,
+`saved` lists outstanding regions, and `continue` supplies the subset of
+saved regions now available. The model retains the saved obligations
+itself. Other signals carry no region except `available`, which names
+one newly available region. `Terminal` and `Successful` separate
+finished transport from successful server rendering.
+
+`Boundaries`, `MaxChunks` and `MaxActions` are constants. The primary
+configuration explores two regions, up to three logical chunks and two
+external events. The alternate explores three regions and up to four
+logical chunks at the same event bound. Writing and final end are output
+events, not external requests. The caller configuration sets all explorer
+budgets to zero and supplies different regions through its own initial state.
+
+Plan 7's host contracts and LLP 0076's L0 and L3 hydration surfaces
+remain assumptions for any later client. This leaf assumes no particular
+client traversal, recovery or settlement and does not substitute for any
+of those contracts.
+
+## Rulings
+
+No new rulings or gate allowances.
+
+## Verification and completion
+
+The named model mutants cover the checked rules by repeating content,
+overwriting the opening, publishing unavailable content or an unready opening, saving ready
+unwritten content, forgetting outstanding regions on continuation,
+abandoning already available content, closing with work outstanding,
+and charging imported events against the explorer budget. The trace
+control `fizz-omit-abort-handoff` removes a required output, and
+`fizz-misaddress-continuation` sends content to the wrong region or names
+a missing payload. The former is also planted in the pinned DOM writer,
+which is entered but does not emit the handoff. The same public replay
+rejects it in development and production.
+
+Six real stream fixtures run in each build and mode. The grey-box
+observations compare the three boundary writers with the actual bytes.
+The release observations use the public Node APIs only. The grade does
+not depend on the unused client host mode. Reproduce replay controls with
+`node tree/l4/fizz/self-test.mjs`. To include the planted build, pass an
+existing output directory to `sh scripts/build-fizz.sh`, then pass that
+same directory to the self-test.
+
+The later server/client pairing must account for how stream output changes
+what can be claimed, recovered or made interactive. It is not started here.

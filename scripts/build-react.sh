@@ -36,3 +36,4 @@ time env RELEASE_CHANNEL=experimental node scripts/rollup/build.js "$targets" --
 printf '%s\n' "$pin" > "$root/.react/built.sha"
 sh "$root/scripts/build-test-renderer.sh"
 sh "$root/scripts/build-dom.sh"
+sh "$root/scripts/build-fizz.sh"
