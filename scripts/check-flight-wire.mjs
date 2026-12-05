@@ -76,7 +76,12 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered } = JSON.parse(run.stdout);
+      assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
+        [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
+      [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
+        [blocked, split, blocked ? [] : [0, 1, 2], [0, 1, 2], true, true]));
+      console.log(`PASS ${name} ordered object-stream prefix and close under both row orders and fragmentations`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

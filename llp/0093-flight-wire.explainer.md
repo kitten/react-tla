@@ -162,6 +162,20 @@ states have a next step. The model does not assert scheduler fairness.
 TLA tree/l4/flight-wire/FlightWireOps.tla#DecodedNormalForm
 TLA tree/l4/flight-wire/FlightWireOps.tla#CanFinish
 
+### B11: Committed paths and object-stream prefixes refine a fixed acyclic graph
+
+Whole rows can be retained before initialization. A committed model or
+item has the fixed observation of its initialized dependencies. Opening
+an object stream exposes a stable handle, not its eventual contents.
+Enqueues extend only the producer-ordinal prefix. The controller closes
+after the last enqueue. Transport end records delivery completion and
+cannot stand in for stream close. Neither bounded fixture can strand work
+before the root, stream and transport are complete.
+
+TLA tree/l4/flight-wire/FlightWireDecoder.tla#InitializedPaths
+TLA tree/l4/flight-wire/FlightWireDecoder.tla#OrderedPrefix
+TLA tree/l4/flight-wire/FlightWireDecoder.tla#NoStrandedWork
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -444,59 +458,170 @@ including identity where the contract retains it, rather than raw row
 sets. Equal authored settlements also do not fix the wall-clock order
 of their callbacks.
 
-For a finite successful acyclic fragment, suppose each initialized
-value has a fixed set of predecessor observations and a deterministic
-revival rule on them. Include ordered stream progress and terminal
-operations as predecessors, and keep stable handles for references.
-On any completing run, induct on predecessor rank. A predecessor-free
-value is revived from its own immutable payload. A dependent value can
-commit only after its predecessors, whose results are independent of
-the schedule by induction. Thus each result is the same function of
-the same payload and predecessor values. In particular a stream
-observation is a prefix of the ordered revived items until its terminal
-is available, then exactly the full sequence and terminal. For a byte
-stream use concatenated prefixes, not their enqueue boundaries. This
-proves a sufficient condition on a **fixed** operation graph, not that
-the full React decoder satisfies that condition or that all producer
-executions yield the same observations.
+#### Fixed graph and observation
 
-The source basis for the acyclic fragment is retained model rows and
-initialization on demand (`ReactFlightClient.js:1014,1337`), outlined
-target initialization or suspension (`:2664–2750`), and the
-`previousBlockedChunk` chain that defers stream enqueue and close
-(`:3980–4073`). B10 checks one nontrivial dependency shape against an
-independent authored observation. Its transition system overapproximates
-cross-ID logical order for that shape. It does not assert that every
-checked order is a realizable Node publication. The transport and
-Suspense replays check actual React on their separate fixtures.
+Fix a finite set of row occurrences with immutable payloads, one model
+row per ordinary Flight ID, and one sequence per object-stream ID
+(start, zero or more items, close). Each item is a distinct occurrence,
+not another ordinary model at that ID. The root is a model occurrence.
+Take JSON scalars, escaped strings and inline number/BigInt/undefined
+tokens, plain data records and dense arrays, strong by-value outlines,
+and references to object-stream handles. Record keys exclude the reserved
+prototype key removed by the reviver. Outlined paths are fixed own
+field or array index paths in the initialized target, and never traverse
+stream internals. No user mutation, cancellation or effectful observation
+intervenes. An outline in an ordinary record field must return a defined
+value. The immediate reviver deletes an undefined field, whereas the
+delayed callback writes its resolved slot. R-087's authored-field
+projection does not justify equating these decoder operations. Inline
+undefined follows the reviver rule, and arrays retain their positions.
 
-For round-trip, the corresponding proof has a different premise. On
-a finite acyclic authored graph, assign each constructor an independent
-local observation rule. If serialization followed by revival of that
-constructor recreates its labels and local observations modulo Q52–Q54,
-and its children correspond at those labels, induction from leaves
-gives equality along every finite value path. Identity is a separate
-obligation even for this acyclic case. The reconstruction must preserve
-which retained paths share a node, not just recreate equal subtrees.
-For example, locally correct Map entries do not on their own establish
-that a reconstructed key denotes the same object reached elsewhere.
-The B10 record and array checks discharge these local rules only for
-their concrete scalar subgrammar. The existing constructor inventory
-specifies observations for additional local rules, not their proofs.
+Models and items have value dependencies on each outline target or
+referenced stream start, including references in nested slots. Structural
+recursion is confined to the row's finite JSON tree. Add effect edges
+between consecutive stream occurrences from start through close. A
+handle depends on start, not on items or close. Require the union of value
+and effect edges to be acyclic. This imposes no numerical bound on rows,
+streams, items, nesting or path length. Row delivery respects each
+stream's ordinal order separately. Abstract cross-ID delivery order
+overapproximates Node publication, not TCP byte reordering.
 
-To lift this argument, establish the abstraction of parser callbacks
-(including BYOB partial dispatch), initialization and terminal handling
-for each constructor, then show that producer-side changes in outlining
-and ID allocation preserve the resulting observable graph. In
-particular, ordinary induction on dependency rank does not cover
-cyclic outlines. A cycle-aware proof must account for partially
-initialized nodes and backpatching without treating unfinished objects
-as public results. Also open are the interaction of shared values and
-alias-preserving reconstruction across compound constructors, async
-iterator return and rejection, weak and ledger paths when enabled, and
-debug-channel dependencies and close. Representative round trips are
-controls for these obligations, not proofs for arbitrary nesting or
-publication. None of this requires a ruling on a renderer with history.
+Observe fulfilled root and demanded values, with successful ordered
+items and end of each designated stream under complete non-mutating
+reads. Retain scalar semantics (including negative zero and NaN), own
+field presence and array positions. Each inline container has a row
+occurrence and syntax position as its allocation site. An outline
+refers to the existing target or selected site/handle rather than
+cloning it. Compare retained aliases by this site correspondence across
+responses, not cross-response pointer equality. Ignore callback times
+and reveal history. This does not promise preservation of authored
+identity by the encoder.
+
+#### Node decoder simulation
+
+Use Buffer input on the selected webpack Node binding, retained response,
+normal end, and no separate debug channel. Development metadata is
+stuttering only when it is inert for this observation and its
+dependencies. Metadata which can block a value needs a separate proof.
+
+| Concrete transition | Abstract effect |
+|---|---|
+| Node data callback, partial row | Save parser state and bytes, stuttering on operations. At newline dispatch one complete occurrence, even when a callback supplies more rows. |
+| Ordinary model dispatch | Receive the occurrence. Retain a resolved model, or begin initialization when a pending demand exists. |
+| Root demand or outline lookup | Mark a model needed. Start parsing a retained row. An initialized outline reads the fixed own path. A pending or blocked target registers a slot and path and increments the dependency count. |
+| Initialization or reference wakeup | Private parse work and placeholders stutter. A wakeup reads the initialized path, fills the slot and decrements the count. Commit the model only on initialization completion. |
+| Stream start and item dispatch | Receive start and commit the handle. Receive each item. If already behind a blocked tail, its pending chunk is resolved by the predecessor's listener. Commit an item at controller enqueue, not item dispatch. |
+| Stream stop row | Receive close. The closed flag latches the request, but with a blocked tail the real close is a listener on it. Commit at controller close. Reads may still drain earlier enqueues. |
+| Node transport end | Mark ended after all rows dispatch. No demanded wire ID is missing. Queued item chunks belong to the controller chain rather than the response ID table. The controller ignores the global end error after accepting its own close row. End does not produce a successful stream terminal. |
+
+The Node callback and byte state machine are in
+`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:71@f732f2ad70f3`
+and `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`.
+Induct over consumed bytes of a fixed valid newline-framed word. The
+stored ID/tag phase and buffered payload summarize its unfinished row.
+At a boundary, the string decoder reads buffered UTF-8 slices and the
+final payload before dispatch, so even splitting a code point does not
+change the row word
+(`Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`).
+This is not a claim about arbitrarily splitting JS strings or about
+identical scheduling opportunities within one versus several callbacks.
+The BYOB path can enqueue partial rows and is outside this simulation.
+
+Retained rows and the slot walker follow
+`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`.
+The immediate and deferred outline walkers read the same own slots in
+this grammar, without elements, lazy wrappers or constructor maps
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+Each slot is resolved by its local revival or its registered callback.
+Distinct deferred writes commute. A parse begun early may block, but
+other operations cannot see its provisional data, since there is no
+cycle. The handler completes at zero dependencies
+(`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+Stream callbacks register enqueue before the successor or terminal
+listener on the same tail. The wake loop runs those listeners in list
+order (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3980@f732f2ad70f3`).
+Transport end takes the distinct normal-end path in
+`Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`
+and `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`.
+A single callback can realize several abstract steps, for example
+receive a retained target, commit it, and enqueue waiting items in
+order before returning.
+
+#### Dependency-rank induction
+
+Define each occurrence's normal observation in topological order.
+A start allocates its handle. A model or item evaluates finite local
+syntax, reviving literals and replacing outlines with initialized path
+selections. A close has the successful terminal observation. The
+initialized-path invariant says that any committed value equals this
+evaluation and all its value predecessors have committed. The
+stream-prefix invariant says that enqueues are an initial segment of
+the normal items, and that a committed close implies the full segment.
+
+Both invariants hold initially. Receive, demand and private work cannot
+publish a value or extend a prefix. At a commit, take rank zero for an
+occurrence without predecessors and one plus the maximum predecessor
+rank otherwise. All input values have committed and have their normal
+observations by induction. Local token, container and path evaluation is
+deterministic on these inputs, so the commitment satisfies the path
+invariant. At an enqueue, the preceding effect has committed and no
+successor can have enqueued without this occurrence. The append extends
+the prefix by exactly one normal item. Close needs the last effect,
+including start for an empty stream, and preserves the full prefix.
+Transport end changes neither invariant. Thus any two legal completing
+schedules of the fixed graph agree, including retained aliases. With all
+rows supplied and enabled work serviced, the least-rank outstanding
+dependency of a demanded root or stream effect can make progress. This
+is not a fairness claim about Node or a comparison of stuttering runs.
+
+B11's TLA configs instantiate these rules with an independent second
+item (seven occurrences) and an alternate with a separate outlined
+target for the second item (eight occurrences). There is no explorer budget in this driver. The B4 public,
+alternate and zero-budget checks are separate. Replaying real rows
+exercises the simulation cases, not the induction, and is not a proof
+about the release bundle's internals.
+
+#### Limited producer correspondence and remaining obligations
+
+For inline scalar-record-array trees without reuse, custom serialization
+or long-string rows, the server's scalar escapes invert the decoder's
+rules. Structural induction retains ordered array slots and own record
+fields modulo R-087. The successful object-stream pump emits start,
+serializes an item before requesting the next and emits close on done.
+When all items use the inline subgrammar this gives ordered content and
+end without depending on byte callback boundaries
+(`Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`).
+
+For by-value outlines, substitution preserves a reference site's
+value when its fully initialized target path represents the authored
+child. The server can reuse a written reference or extend the parent's
+path. A stream task can also outline a suspended item
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`).
+The replay demonstrates path reuse and preserved identity against one
+Promise's fulfillment. General correspondence needs a producer
+invariant relating authored positions to inline definitions or valid
+outline targets across retries, task-ID changes, deduplication and
+outline placement. It must preserve the equivalence classes of paths
+whose identity the contract retains. The fixed graph result does not
+supply this invariant or show that all producer graphs are in scope.
+
+Next prove a cyclic initialization and backpatch simulation across
+strongly connected components. Identify which internal references may
+see provisional values and what completion ensures about all public
+paths. Separately extend local rules and cross-constructor identity
+(Map keys, Set members, elements, promises, long text, binary views and
+Errors under existing Q52–Q54). Extend ordered terminals to byte streams
+with partial dispatch and async iterator return and rejection. Account
+for weak references, ledger and debug dependencies when enabled. Then
+compose those decoder and producer results for full-grammar round-trip
+and general decoded-model convergence. None of these needs Q55.
 
 ### Final tree under fixed render inputs
 
@@ -556,8 +681,8 @@ Earlier rulings are unchanged.
 Run `pnpm check:flight-wire` after `pnpm build:react` and
 `pnpm build:flight`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
-and the [scope replay](../docs/support/flight-wire-scope.md). The bounded
-checks remain valid. Full-grammar round-trip and general decoded-model
+and the [scope replay](../docs/support/flight-wire-scope.md). See also
+[ordered decoder evidence](../docs/support/flight-wire-decoder.md). Full-grammar round-trip and general decoded-model
 convergence remain open independently of Q55. R-088 refutes unrestricted
 final DOM convergence. Only the render domain and final-tree correspondence
 await Q55. The public final-tree clause is unchanged.

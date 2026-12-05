@@ -9,6 +9,7 @@ import { setImmediate, setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { compileFunction } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
 
 const target = process.argv[2];
@@ -353,6 +354,7 @@ async function checkElement(element) {
 const scope = await checkWireScope({
   renderToPipeableStream, createFromNodeStream, manifest, mode, serverReact, checkElement,
 });
+const ordered = await checkOrderedObjectStream({ renderToPipeableStream, createFromNodeStream, manifest });
 window.close();
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, settleOrder, observations, rows, scope, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, ordered, debugBytes: Buffer.concat(debug).length, serverProbes }));

@@ -1,6 +1,18 @@
 const file = 'FlightWireContract.tla';
 const ops = 'FlightWireOps.tla';
+const decoder = 'FlightWireDecoder.tla';
 export default [
+  { name: 'decoder-path-uses-uninitialized-target', file: decoder,
+    find: 'Values(i) \\subseteq s.completed\n  /\\ LET', replace: '(i = First \\/ Values(i) \\subseteq s.completed)\n  /\\ LET', property: 'InitializedPaths' },
+  { name: 'decoder-independent-item-bypasses-tail', file: decoder,
+    find: 'ELSE Effects(i) \\subseteq s.completed', replace: 'ELSE (i = Second \\/ Effects(i) \\subseteq s.completed)',
+    property: 'OrderedPrefix' },
+  { name: 'decoder-close-bypasses-tail', file: decoder,
+    find: 'ELSE Effects(i) \\subseteq s.completed', replace: 'ELSE (i = Close \\/ Effects(i) \\subseteq s.completed)',
+    property: 'OrderedPrefix' },
+  { name: 'decoder-alt-loses-demand-propagation', file: decoder, config: 'FlightWireDecoder.alt.cfg',
+    find: '(i = Root \\/ \\E j \\in Ops : Active(j) /\\ i \\in Values(j))', replace: 'i = Root',
+    property: 'NoStrandedWork' },
   { name: 'wire-ops-cannot-demand-root', file: ops,
     find: "~s.demand /\\ s' = [s EXCEPT !.demand = TRUE]", replace: 'FALSE', property: 'CanFinish' },
   { name: 'wire-ops-keeps-undefined-record-field', file: ops,
