@@ -60,7 +60,7 @@ export function publicWord(fixture, {initial,snapshots}) {
   const ready = new Set();
   const Word = [];
   const push = (op, region, frame = current) =>
-    Word.push({ request:{op,region}, frame, delivered:[...delivered] });
+    Word.push({ request:{op,region}, frame, ready:[...ready], delivered:[...delivered] });
   for (const snap of snapshots) {
     if (snap.label === 'blocked') {
       push('select','first');
@@ -75,8 +75,8 @@ export function publicWord(fixture, {initial,snapshots}) {
       push('begin',r);
       push(frame[r] === 'server' ? 'reuse' : 'replace',r);
       current = {...current,[r]:frame[r]};
-      push('settle',r);
       ready.add(r);
+      push('settle',r);
     }
     assert.deepEqual(current,frame,'A region changed without becoming ready');
     for (const r of snap.clicks.slice(delivered.length)) {

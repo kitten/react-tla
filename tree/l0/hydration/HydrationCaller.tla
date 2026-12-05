@@ -21,7 +21,7 @@ Recovery == /\ (pos = 9 => view.visible["later"] = "server")
 \* @ref LLP 0076#b4
 Selection ==
   /\ (pos \in 1..9 => "later" \in view.wanted /\ "later" \notin view.ready)
-  /\ (pos = 3 => view.working = "" /\ view.published["later"] = "server")
+  /\ (pos = 3 => view.working = "" /\ view.published.visible["later"] = "server")
   /\ (pos = 7 => view.delivered = <<"sibling">>)
   /\ (pos = 11 => view.delivered = <<"sibling","later">> /\ view.wanted = {})
 

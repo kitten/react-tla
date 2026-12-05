@@ -145,9 +145,9 @@ snapshot qualifications R-072, R-076 and R-077 are unchanged.
 
 Four jsdom build variants exercise eight fixtures each. The public replay
 runs on all 32 rows and the host-call replay runs on the 16 pinned rows.
-Reports name the pin or release dependencies. The six standalone model
+Reports name the pin or release dependencies. The seven standalone model
 mutants are in `hydration.mutants.mjs`. The replay self-test rejects
-`hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`
+`hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. The same self-test rejects
 the pinned React build with `reject-matching-hydration-text` in both modes.
 Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`

@@ -6,7 +6,8 @@ Advance ==
   /\ pos < Len(Word)
   /\ LET entry == Word[pos+1] IN
      /\ Offer(view,entry.request,view')
-     /\ view'.published = entry.frame
+     /\ view'.published.visible = entry.frame
+     /\ view'.published.ready = {entry.ready[i] : i \in 1..Len(entry.ready)}
      /\ view'.delivered = entry.delivered
   /\ pos' = pos+1 /\ UNCHANGED steps
 TraceSpec == Begin /\ [][Advance]_<<view,steps,pos>>

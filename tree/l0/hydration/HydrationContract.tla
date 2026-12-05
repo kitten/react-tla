@@ -6,7 +6,7 @@ VARIABLES view, steps
 Initial(regions) ==
   [visible |-> [r \in regions |-> "server"], ready |-> {}, wanted |-> {},
    working |-> "", result |-> "", delivered |-> <<>>,
-   published |-> [r \in regions |-> "server"]]
+   published |-> [visible |-> [r \in regions |-> "server"], ready |-> {}]]
 
 Request(op,r) == [op |-> op, region |-> r]
 
@@ -28,8 +28,9 @@ Change(s,a) ==
     [] a.op = "replace" -> [s EXCEPT !.result = "client"]
     [] a.op = "pause" -> [s EXCEPT !.working = ""]
     [] a.op = "settle" ->
-       LET next == [s.visible EXCEPT ![r] = s.result] IN
-       [s EXCEPT !.visible = next, !.published = next, !.ready = @ \cup {r},
+       LET next == [s.visible EXCEPT ![r] = s.result]
+           ready == s.ready \cup {r}
+       IN [s EXCEPT !.visible = next, !.published = [visible |-> next, ready |-> ready], !.ready = ready,
                  !.wanted = @ \ {r}, !.working = "", !.result = ""]
     [] a.op = "deliver" -> [s EXCEPT !.delivered = Append(@,r)]
 
@@ -44,7 +45,7 @@ Next ==
 Spec == Init /\ [][Next]_<<view,steps>>
 
 \* @ref LLP 0076#b3 @invariant INV-ATOMIC
-SettledView == view.visible = view.published
+SettledView == view.published = [visible |-> view.visible, ready |-> view.ready]
 
 \* @ref LLP 0076#b4
 Interactive == \A i \in 1..Len(view.delivered) : view.delivered[i] \in view.ready

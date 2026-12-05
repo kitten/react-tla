@@ -57,7 +57,7 @@ Candidate(tree,id,a) ==
 
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
-   bound |-> {}, entered |-> {}, closed |-> {}, saved |-> "", inHead |-> FALSE,
+   bound |-> {}, entered |-> {}, traversed |-> {}, completed |-> {}, closed |-> {}, saved |-> "", inHead |-> FALSE,
    rootDone |-> FALSE, mismatch |-> FALSE]
 
 Body(tree) ==
@@ -106,22 +106,27 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.inHead = FALSE, !.saved = ""]
        [] a.op \in EnterOps ->
           searching /\ exists /\ Start(n) /\ k \in s.bound \ s.closed /\ s.rootDone
+          /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)
           /\ t = [s EXCEPT !.entered = @ \cup {k}]
        [] a.op \in AfterOps ->
           searching /\ exists /\ k \in s.claims /\ Start(n)
+          /\ (n.text = "&") = (a.op = "getNextHydratableInstanceAfterActivityInstance")
           /\ a.result = (IF ending = 0 THEN "" ELSE Sibling(tree,tree[ending].id))
-          /\ t = s
+          /\ t = IF k \in s.entered THEN [s EXCEPT !.traversed = @ \cup {k}] ELSE s
        [] a.op \in {"hydrateInstance","hydrateTextInstance","hydrateSuspenseInstance","hydrateActivityInstance"} ->
           searching /\ exists /\ k \in s.claims /\ a.bound /\ BindKind(n,a)
           /\ (a.op = "hydrateTextInstance" => a.result = (IF n.text = a.arg THEN "" ELSE "false"))
           /\ t = [s EXCEPT !.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]
-       [] a.op = "resetAfterCommit" -> writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE]
+       [] a.op = "resetAfterCommit" ->
+          writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
+                           !.completed = s.traversed, !.traversed = {}]
        [] a.op = "commitHydratedContainer" ->
           writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch /\ t = [s EXCEPT !.rootDone = TRUE]
        [] a.op \in FinishOps ->
-          searching /\ exists /\ k \in s.entered \ s.closed /\ Start(n)
+          searching /\ exists /\ k \in s.completed \ s.closed /\ Start(n)
+          /\ (n.text = "&") = (a.op = "commitHydratedActivityInstance")
           /\ t = [s EXCEPT !.closed = @ \cup {k}]
        [] a.op = "clearContainer" ->
           writing /\ s.mismatch /\ k = "root"
