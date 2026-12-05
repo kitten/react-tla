@@ -9,6 +9,7 @@ import { setImmediate, setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { compileFunction } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { checkWireScope } from './flight-wire-scope.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
@@ -306,5 +307,8 @@ if (pinned) {
     ids.map(id => [id, JSON.parse(data.get(id).body)]));
 }
 window.close();
+delete globalThis.__rtlaFlight;
+delete globalThis.__rtlaFlightClient;
+const scope = await checkWireScope({ renderToPipeableStream, createFromNodeStream, manifest });
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, observations, rows, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, observations, rows, scope, debugBytes: Buffer.concat(debug).length, serverProbes }));

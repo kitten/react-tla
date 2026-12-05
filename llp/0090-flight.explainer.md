@@ -26,6 +26,9 @@ Round 1 uses a controlled sink in place of the client.
 
 The wire round must check INV-WIRE. Decoding an encoded serialisable value
 must yield an equivalent value, and the final client tree must be independent
-of permitted chunk arrival order. Server output alone establishes neither
+of permitted chunk arrival order. Under Q52, the value comparison alone
+may ignore backing-buffer identity. Shared ArrayBuffer storage between
+typed arrays or DataViews, or between a buffer and a view, need not
+survive. Server output alone establishes neither
 claim. LLP 0093 defines the checked slice and the remaining general
 obligation. This overview rule is prose-only.

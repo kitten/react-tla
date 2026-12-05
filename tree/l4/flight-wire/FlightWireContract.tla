@@ -12,6 +12,9 @@ ASSUME Atoms # {} /\ DollarAtoms \subseteq Atoms
 VARIABLES wire, events
 Children == 1..Branches
 Slots == 0..Branches
+\* Independent string-valued slots only. This is not the Q18 value graph.
+\* Q52 permits ignoring backing-buffer identity in the full value comparison.
+\* This slice has no binary views. OrderIndependent is unchanged.
 Inputs == [Slots -> Atoms]
 
 \* Lexical abstraction of plain strings and Flight's doubled dollar prefix.

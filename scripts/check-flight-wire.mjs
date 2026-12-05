@@ -21,6 +21,7 @@ try {
   copyFileSync(join(base, 'TraceFlightWire.trace.cfg'), join(scratch, 'TraceFlightWire.cfg'));
   let common;
   let values;
+  let witness;
   function replay(name, words, reject = false) {
     const literal = a => JSON.stringify(a === '$🍐' ? '$pear' : a);
     const view = ({ root, label, branches, closed }) =>
@@ -74,7 +75,11 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations } = JSON.parse(run.stdout);
+      const { authored, observations, scope } = JSON.parse(run.stdout);
+      const losses = { binary: scope.binary, recordAlias: scope.recordAlias };
+      witness ??= losses;
+      assert.deepEqual(losses, witness);
+      console.log(`PASS ${name} graph/stream controls and binary and record alias witnesses`);
       values ??= authored;
       assert.deepEqual(authored, values);
       const words = observations.map(({ name, steps, finalHTML }) => ({

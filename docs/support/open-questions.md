@@ -1,8 +1,8 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q32–Q51 are closed in `docs/decisions.md`. New questions start at
-Q52.
+Q32–Q52 are closed in `docs/decisions.md`. New questions start at
+Q53.
 
 ## Q32 (closed)
 
@@ -181,3 +181,10 @@ This leaf runs the passive list before the next update or unmount. A deletion be
 | C | Model delete-before-flush as a skipped passive setup and a skipped cleanup | Commit-phase scheduling in this leaf |
 
 Recommendation: A. An open passive flush is commit-phase scheduling for Plan 4.
+
+## Q52 (closed)
+
+May INV-WIRE ignore the identity of a typed array or DataView's backing
+buffer? Yes. The [decision](../decisions.md) and R-082 record the one
+exception and its evidence. This does not change arrival-order
+independence or waive loss of ordinary object identity.

@@ -890,3 +890,30 @@ bytes and retains each main-stream debug attachment with its original
 same-ID model row. The main stream still passes through the real client.
 The successful value fragment does not claim equivalence for profiler
 or debug metadata. No gate allowance or upstream filing.
+
+## R-082
+
+Phil Pluckthun, 2026-12-05 19:51 GMT (Q52). CONTRACT QUALIFICATION.
+The webpack Node encoder emits identical main-stream bytes for an ordinary
+ArrayBuffer and DataView sharing it and for the same record with an
+independently backed view. The decoded view does not observe writes to
+the decoded buffer, though both retain their original bytes. This agrees
+on `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1 in
+development and production. Q52 allows round-trip equivalence to ignore
+only backing-buffer identity, including sharing between typed arrays or
+DataViews. The legal arrival-order requirement is unchanged. See
+[LLP 0093 B6](../../llp/0093-flight-wire.explainer.md#b6-binary-rows-do-not-encode-a-views-backing-buffer-edge)
+and the [wire scope replay](flight-wire-scope.md). No gate allowance or
+upstream filing.
+
+## R-083
+
+Plan 9 round 3 implementation audit, 2026-12-05 (Q4). OBSERVED
+serialization loss outside Q52. Two colon-bearing field names can name
+the same ordinary object, but webpack Node serialises the object twice.
+A record with two distinct equal-looking objects gives identical bytes.
+Both decode with distinct objects. The pin skips path deduplication for
+these keys in `ReactFlightServer.js:5059–5092`. See the
+[wire scope replay](flight-wire-scope.md). This observation does not
+change the contract or grant another exception. No gate allowance or
+upstream filing.
