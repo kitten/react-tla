@@ -47,7 +47,7 @@ Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided i
 | Q15 | Both dev and prod builds, dev default, StrictMode dev-only. | |
 | Q16 | Order after reconciler+renderers: Fizz+hydration, then Flight/RSC, then React Native. | Roadmap Plans 8-10 reordered. |
 | Q17 | RN: Fabric only, imperative paths + native event priorities in scope, read facebook/react-native first. | Reading facebook/react-native is the first step of the React Native plan. |
-| Q18 | Flight: one binding, bundler-specific out. | |
+| Q18 | Flight: one binding, bundler-specific out. | Use the webpack Node transport with an empty stub manifest. The registry has only a security placeholder for the unbundled package. Bundler integration remains out of scope. |
 | Q19 | Fizz in scope paired with hydration. | |
 | Q20 | Optional TLAPS then Lean after Plan 6. | |
 | Q21 | Class parity branch after Plan 6. | |

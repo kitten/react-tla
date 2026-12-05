@@ -847,3 +847,17 @@ path for incompatible structure or text.
 separates binding and property checks from development diffs.
 The `hydration/attributes` rows observe this on the pin and react-dom
 19.3.1 in both modes. No gate allowance or upstream filing.
+
+## R-079
+
+Plan 9 round 1, 2026-12-05 (Q4). MODEL-ERROR in the grey-box observation.
+A probe at abort entry counted a redundant call as a second cancellation.
+In `abort-pending`, the root is written, two promises are pending, and
+abort produces one shared error and two aliases. Calling abort again
+before drain and settling both promises after close produce no further
+terminal rows. The projected result agrees on the pin and release in dev
+and prod. The guard at
+`Source packages/react-server/src/ReactFlightServer.js:8472@f732f2ad70f3`
+returns before the abort transition for an already aborting or closed
+request. The pin probe now records the transition after the guard. LLP
+0091 B2 and B5 distinguish cancellation from a call that changes nothing.

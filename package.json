@@ -6,6 +6,8 @@
   "packageManager": "pnpm@12.14.0",
   "scripts": {
     "build:react": "sh scripts/build-react.sh",
+    "build:flight": "sh scripts/build-flight.sh",
+    "check:flight": "node scripts/check-flight.mjs",
     "check": "node scripts/check.mjs",
     "check:llp-refs": "node scripts/check-llp-refs.mjs",
     "check:pairing": "node scripts/check-pairing.mjs",

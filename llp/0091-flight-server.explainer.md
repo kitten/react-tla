@@ -1,0 +1,125 @@
+# Flight server serialisation
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Flight server and Node pipeable output
+**Date:** 2026-12-05
+
+## Intent and status
+
+Plan 9 round 1 covers one normal render request, a root result, and strong
+asynchronous values that can finish independently. It checks terminal
+delivery, not the entire serialisable value grammar or the client.
+The supported transport has one functioning destination. Prerender/halt,
+weak thenables, destination failures, reentrant abort during a component
+call, binary values, resource hints, ledgers and module loading are outside
+this leaf. Debug rows are projected away.
+
+## Behaviour
+
+### B1: One request, one root result
+
+A render starts an open response with a root slot. Serialising a result
+can reserve a fresh result slot for an asynchronously available value.
+Its reference can be sent before the value is available. Slots identify
+results, not byte fragments or positions in the output. This structural
+rule is prose-only. The transition interface is described in B4.
+
+### B2: Waiting is not a terminal result
+
+An attempt that suspends leaves the same task outstanding. A ping can make
+that task runnable again. A rejected asynchronous value can become an
+error without a new evaluation. Abort cancels every outstanding result,
+preserves prepared results, and does not reopen a terminal slot on a later
+notification. A repeated abort has no additional effect. For a normal
+render, the source can represent multiple cancellations as separate
+references to a shared error row. The contract records one cancelled
+outcome per result slot, not one error record per slot.
+
+TLA tree/l4/flight-server/FlightServer.tla#Accounting
+
+### B3: Prepared results and writes are different
+
+A value, error or cancellation must be ready before its terminal result can
+be written. No terminal slot is written twice. Previously delivered outcomes
+remain unchanged. Independent slots may finish out of reference order. A
+working destination may delay writes. End means every reserved slot has
+been delivered, not that a client has parsed or displayed anything.
+
+TLA tree/l4/flight-server/FlightServerContract.tla#Delivery
+
+### B4: Libraries compose at the delivery boundary
+
+The implementation refines the public response relation after hiding
+attempts, suspension and pings. A caller can instantiate that relation at
+its chosen bounds. It can advance its own state on delivery without
+assuming the renderer's attempt schedule. The example library explicitly
+composes `Offer` with its own cursor at zero harness budget. It receives a
+ready root, aborts with a separate result outstanding and reaches a closed
+stream whose output retains the root.
+
+TLA tree/l4/flight-server/FlightServer.tla#PublicRefinement
+TLA tree/l4/flight-server/FlightServerCaller.tla#CallerProgress
+
+### B5: Traces must reach the actual end
+
+Release replay checks the response relation. The pinned build also checks
+creation, attempts, suspension, pings, prepared outcomes and cancellation
+against the implementation model. A replay that gets stuck before the
+observed end is rejected, even though a general model may stutter.
+
+TLA tree/l4/flight-server/TraceFlightServer.tla#Replay
+
+## Boundary contract
+
+`Initial` creates a request. `Offer(before, event, after)` is a pure relation.
+Only the server prepares results or appends to `output`. The environment
+may request abort and decide when its sink takes more output. A library
+observes `output` and `phase`. The last output entry is the logical result
+record, not the last byte write. `reserve`, `value` and `error` events are
+abstract server choices, not API calls a caller can make. Value tokens
+stand for payloads supplied by an embedding model. The contract does not
+promise that an arbitrary component returns, that a promise settles, or
+that an unwritable destination drains.
+
+## Sources
+
+- COMMENTED request and retry bookkeeping.
+  `Source packages/react-server/src/ReactFlightServer.js:1051@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`.
+- COMMENTED shared error and destination flush.
+  `Source packages/react-server/src/ReactFlightServer.js:8001@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8472@f732f2ad70f3`.
+- OBSERVED ordinary textual rows, same-slot retries and terminal delivery
+  on all four builds. The harness asserts the payloads and reference targets
+  before mapping them to abstract slots, results and cancellation.
+
+## Invariants
+
+Delivery and outstanding-task accounting are bounded safety checks.
+Wire invariants belong to the later composition.
+
+## Model
+
+`MaxSlots`, `Values` and the exhaustive-driver budget `MaxEvents` come from
+the caller or config (Q48). Bounds do not belong to `Offer`'s event
+counter, which is only used by the exhaustive driver. The leaf also bounds
+attempts per task. Neither bound asserts a real React limit.
+
+## Rulings
+
+R-079 corrects the grey-box abort observation from call entry to an accepted
+abort. No allow-list entry.
+
+## Verification and completion
+
+Run `pnpm build:flight` after the pinned React build, then
+`pnpm check:flight`. The checker starts a process for each target/mode and
+runs the server and sink together. Writable backpressure and 3-byte feed
+fragments are controlled separately from deferred promise settlement. The
+fixtures exercise delayed attachment, two suspensions in one task,
+independent fulfilment and rejection, and abort with two pending results,
+a redundant abort and late notifications. `pnpm check` covers exhaustive
+configs, the alternate config, the zero-budget caller and model mutants.
+See [round evidence](../docs/support/flight-server-round-1.md).

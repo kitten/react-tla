@@ -5,3 +5,8 @@ allowBuilds:
   esbuild: true
 storeDir: .react/pnpm-store
 cacheDir: .react/pnpm-cache
+packageExtensions:
+  react-server-dom-webpack@19.3.1:
+    peerDependenciesMeta:
+      webpack:
+        optional: true

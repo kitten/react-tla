@@ -308,9 +308,10 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   `ReactFlightReplyServer.js`; round-trip and progressive-enhancement
   (form state) properties.
 - Conformance drives server and client in one Node process with controlled
-  stream chunking, over one binding only (a `-unbundled` binding is the
-  likely target; UNVERIFIED that it is published; otherwise `-webpack` with a
-  stub manifest). Bundler-specific bindings are out of scope (Q18).
+  stream chunking, over one binding only (`-webpack/server.node` with an
+  empty stub manifest in round 1). The npm unbundled package is only a
+  security placeholder. Bundler integration is out of scope (Q18).
+  See [LLP 0090](llp/0090-flight.explainer.md) for round order.
 
 ### Optional later phase: unbounded proofs
 
