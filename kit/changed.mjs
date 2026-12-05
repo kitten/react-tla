@@ -1,5 +1,6 @@
 export const leafParents = {
   noop: [],
+  hydration: [],
   'dom-host': [],
   'dom-resources': [],
   'dom-singletons': [],
@@ -44,6 +45,7 @@ export function selectLeaves(paths) {
       found.add('dom-host');
       found.add('dom-resources');
       found.add('dom-singletons');
+      found.add('hydration');
     }
     if (path === 'scripts/build-test-renderer.sh') found.add('test-renderer');
     if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {

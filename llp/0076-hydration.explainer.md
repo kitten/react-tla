@@ -1,0 +1,154 @@
+# Hydration
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React DOM hydration, jsdom, TLA+
+**Date:** 2026-12-05
+
+## Intent and status
+
+Plan 8 round 1. Start with existing markup and make it interactive.
+The L0 library contract models reuse, replacement and independent readiness
+of named regions. This LLP also owns the L3 hydration host grammar because
+the two checks use the same markup and publication observations. Fizz
+streaming and the L4 server/client pairing are not part of this round.
+
+## Behaviour
+
+### B1: Reuse matching content
+
+A successful match adopts the existing node, including its identity.
+Host matching distinguishes elements, nonempty text, and boundary markers.
+Matching a text node by kind is separate from checking its contents when
+binding it. The public contract keeps the server identity on reuse.
+TLA tree/l0/hydration/HydrationCaller.tla#Reuse
+
+### B2: Recover at the failing region
+
+An incompatible tag or text cannot be treated as a successful match.
+In the examples, recovery replaces the affected boundary or the whole
+root if there is no enclosing recoverable boundary. An unaffected sibling
+outside a recovered boundary retains its identity. A failed attempt does
+not itself publish a replacement.
+TLA tree/l0/hydration/HydrationCaller.tla#Recovery
+
+### B3: Publish the settled view
+
+Settling publishes the region's selected version together with its readiness
+and leaves other regions unchanged. Before settlement, a prepared replacement
+does not change the public view. This is a settled-view requirement, not a
+guarantee about raw DOM reads between host mutation operations or from every
+layout callback.
+TLA tree/l0/hydration/HydrationContract.tla#SettledView
+
+### B4: Select and unblock independently
+
+Existing content can be visible without being interactive. A request can
+select a region without making it ready, and an attempt that waits can leave
+it unchanged while a sibling becomes interactive. Delivery requires the
+target region to be ready. Selection is not a latency or eventual-delivery
+guarantee. The click fixture shows a blocked click is not delivered, a
+different click hydrates its target synchronously, and the original region
+can resume later.
+TLA tree/l0/hydration/HydrationContract.tla#Interactive
+TLA tree/l0/hydration/HydrationCaller.tla#Selection
+
+### B5: Use caller-sized regions
+
+A caller supplies a finite set of nonempty region identifiers and owns its
+action schedule. A local exploration budget cannot reject imported actions.
+TLA tree/l0/hydration/HydrationCaller.tla#CallerIndependent
+
+### B6: Check the DOM host word
+
+During traversal the host tracks ordered children, node identities, marker
+ranges and the saved body position while visiting head. It records which
+nodes have been matched and bound, which boundaries have been entered and
+finished, and the commit phase and surviving server identities. Traversal
+ignores ordinary comments, stops at closing markers, and skips an entire
+nested range when leaving a boundary. Binding uses a previously matched
+node, and does not itself make it interactive. Container completion runs
+inside the mutation window and boundary completion follows reset. Recovery
+clears the failing range inside mutation. Clearing a boundary preserves
+the identities outside that range. The observed call result, binding
+presence and retained identities must match the model.
+TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
+
+### B7: Check settled observations
+
+The library projection replays independently observed node identity, layout
+readiness and delivered events at the settled checkpoints. A rejected
+observation must not be mistaken for a completed trace.
+TLA tree/l0/hydration/TraceHydration.tla#NeverAccepted
+
+### B8: Qualify the projection
+
+Prose-only. Attribute-only differences in the fixture warn in development
+without regenerating or patching the attribute (R-078). This does not assert
+that all properties are inert. In particular, the host can initialize form
+state and event listeners while binding. Text normalization, suppression,
+DOM nesting diagnostics, detailed matching heuristics for special tags,
+form-state markers, pending/fallback classification and retry registration,
+event queue internals and priority escalation on updates are source rules
+outside the checked projection. The skipped hidden input and document
+metadata cases do not assert a general rule for arbitrary injected markup.
+
+## Sources
+
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:162@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:248@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:385@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:554@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:750@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberHydrationContext.js:845@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:2791@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1235@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4074@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4427@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4571@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:3136@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:3368@f732f2ad70f3`
+- `Source packages/react-dom-bindings/src/events/ReactDOMEventListener.js:197@f732f2ad70f3`
+
+## Invariants
+
+- INV-HOST — TLA tree/l0/hydration/HydrationCaller.tla#Reuse and TLA tree/l0/hydration/HydrationCaller.tla#Recovery
+- INV-HOST — TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
+- INV-ATOMIC — TLA tree/l0/hydration/HydrationContract.tla#SettledView
+- INV-ATOMIC — TLA tree/l0/hydration/TraceHydration.tla#NeverAccepted
+
+## Model
+
+The public interface is `Initial(regions)`, `Request(op, region)` and
+`Offer(before, request, after)`. The state records the existing or replaced
+version of each region, the selected and ready regions, the outstanding
+attempt and result, delivered events, and the last settled view. Region
+identity is opaque. Match classification and the order in which ready
+work runs are caller inputs. `Regions` and `MaxSteps` bound only the
+standalone exploration. The alternate varies both. The zero-budget caller
+supplies different region identifiers and checks the entire word can run.
+
+The DOM adapter assumes the existing ordinary mutation, resources and
+singleton contracts (LLPs 0073–0075). It checks hydration-specific
+retention and traversal, not creation of replacement subtrees, ownership
+of metadata, or acquisition of document nodes. The document scan uses
+the existing head/body nodes and traverses metadata without taking over
+resource ownership. Conformance is bounded by the eight fixtures and is
+not a general refinement proof. Release builds expose public checks only.
+
+## Rulings
+
+R-078 is intended behavior and adds no gate allowance. Existing settled
+snapshot qualifications R-072, R-076 and R-077 are unchanged.
+
+## Verification and completion
+
+Four jsdom build variants exercise eight fixtures each. The public replay
+runs on all 32 rows and the host-call replay runs on the 16 pinned rows.
+Reports name the pin or release dependencies. The six standalone model
+mutants are in `hydration.mutants.mjs`. The replay self-test rejects
+`hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`
+and `hydration-replay-publishes-stale-frame`. The same self-test rejects
+the pinned React build with `reject-matching-hydration-text` in both modes.
+Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`
+and run `pnpm exec node tree/l3/dom/hydration-self-test.mjs <output-directory>`.

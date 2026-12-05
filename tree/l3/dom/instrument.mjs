@@ -3,7 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [file, mutant] = process.argv.slice(2);
 let source = readFileSync(file, 'utf8');
-if (mutant === 'keep-singleton-binding-on-release') {
+if (mutant === 'reject-matching-hydration-text') {
+  const find = '  return hydrateText(textInstance, text, parentInstanceProps);';
+  assert.equal(source.split(find).length, 2);
+  source = source.replace(find, '  return false;');
+} else if (mutant === 'keep-singleton-binding-on-release') {
   const find = '  detachDeletedInstance(instance);\n}\n\nfunction clearSingletonPreambleContribution';
   assert.equal(source.split(find).length, 2);
   source = source.replace(find, find.replace('  detachDeletedInstance(instance);\n', ''));
@@ -27,7 +31,21 @@ const singletons = new Set([
   'isHostSingletonType', 'isSingletonScope', 'resolveSingletonInstance',
   'acquireSingletonInstance', 'releaseSingletonInstance',
 ]);
-for (const name of [...resources, ...singletons,
+const hydration = new Set([
+  'getFirstHydratableChildWithinContainer', 'getFirstHydratableChild',
+  'getNextHydratableSibling', 'getFirstHydratableChildWithinSuspenseInstance',
+  'getNextHydratableInstanceAfterSuspenseInstance', 'canHydrateInstance',
+  'canHydrateTextInstance', 'canHydrateSuspenseInstance', 'hydrateInstance',
+  'hydrateTextInstance', 'hydrateSuspenseInstance', 'commitHydratedInstance',
+  'commitHydratedContainer', 'commitHydratedSuspenseInstance',
+  'clearSuspenseBoundary', 'clearSuspenseBoundaryFromContainer',
+  'getFirstHydratableChildWithinActivityInstance', 'getNextHydratableInstanceAfterActivityInstance',
+  'canHydrateActivityInstance', 'hydrateActivityInstance', 'commitHydratedActivityInstance',
+  'clearActivityBoundary', 'clearActivityBoundaryFromContainer',
+  'getFirstHydratableChildWithinSingleton', 'getNextHydratableSiblingAfterSingleton',
+  'canHydrateFormStateMarker',
+]);
+for (const name of [...hydration, ...resources, ...singletons,
   'createInstance', 'createTextInstance', 'appendInitialChild', 'finalizeInitialChildren',
   'prepareForCommit', 'resetAfterCommit', 'appendChild', 'appendChildToContainer',
   'insertBefore', 'insertInContainerBefore', 'removeChild', 'removeChildFromContainer',
@@ -47,12 +65,16 @@ for (const name of [...resources, ...singletons,
 export function ${name}(...args: Array<any>): any {
   const result = original_${name}(...args);
   const observer = globalThis.__rtlaObserveDOMHost;
-  if (observer != null && ${!resources.has(name) && !singletons.has(name)}) {
+  if (observer != null && ${!hydration.has(name) && !resources.has(name) && !singletons.has(name)}) {
     observer('${name}', args, result);
   }
   const resourceObserver = globalThis.__rtlaObserveDOMResources;
-  if (resourceObserver != null) {
+  if (resourceObserver != null && ${!hydration.has(name)}) {
     resourceObserver('${name}', args, result);
+  }
+  const hydrationObserver = globalThis.__rtlaObserveDOMHydration;
+  if (hydrationObserver != null && ${hydration.has(name) || ['prepareForCommit', 'resetAfterCommit', 'clearContainer', 'removeChildFromContainer', 'removeChild', 'appendChildToContainer', 'appendChild'].includes(name)}) {
+    hydrationObserver('${name}', args, result);
   }
   const singletonObserver = globalThis.__rtlaObserveDOMSingletons;
   if (singletonObserver != null && ${singletons.has(name) || ['prepareForCommit', 'resetAfterCommit', 'commitUpdate'].includes(name)}) {

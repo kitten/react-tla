@@ -1,3 +1,4 @@
+import { gradeHydration } from '../tree/l3/dom/hydration-conformance.mjs';
 import { gradeDOMSingletons } from '../tree/l3/dom/singletons-conformance.mjs';
 import { gradeDOMResources } from '../tree/l3/dom/resources-conformance.mjs';
 import { gradeDOMHost } from '../tree/l3/dom/conformance.mjs';
@@ -139,6 +140,7 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('reconciler')) checks.push(...await gradeReconciler(variant));
   if (want('noop')) checks.push(...await gradeNoop(variant));
   if (want('test-renderer')) checks.push(...await gradeTestHost(variant));
+  if (want('hydration')) checks.push(...await gradeHydration(variant));
   if (want('dom-singletons')) checks.push(...await gradeDOMSingletons(variant));
   if (want('dom-resources')) checks.push(...await gradeDOMResources(variant));
   if (want('dom-host')) checks.push(...await gradeDOMHost(variant));
