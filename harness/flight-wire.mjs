@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { compileFunction } from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
+import { checkProducerPlacement } from './flight-wire-producer.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
 
 const target = process.argv[2];
@@ -356,5 +357,7 @@ const scope = await checkWireScope({
 });
 const ordered = await checkOrderedObjectStream({ renderToPipeableStream, createFromNodeStream, manifest });
 window.close();
+const producer = await checkProducerPlacement({ renderToPipeableStream, createFromNodeStream, manifest, react: serverReact });
+
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, settleOrder, observations, rows, scope, ordered, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, ordered, producer, debugBytes: Buffer.concat(debug).length, serverProbes }));

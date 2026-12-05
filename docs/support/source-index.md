@@ -357,3 +357,14 @@
 - `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3` — [Render a model value including scalar and structural branches](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4732)
 - `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3` — [Reuse written references and extend parent paths](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4998)
 - `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3` — [Serialize a stream item, outlining if needed](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7872)
+
+- `Source packages/react-server/src/ReactFlightServer.js:3454@f732f2ad70f3` — [Reserve a fresh request task ID](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3454)
+
+- `Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3` — [Walk serialized record fields and array slots](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3558)
+
+- `Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3` — [Catch an interrupted nested model visit and reserve a successor task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4621)
+
+- `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3` — [Backpatch internal cycle references before waking external listeners](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L1232)
+- `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3` — [Reserve a by-value text row](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4332)
+- `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3` — [Emit a byte-length-prefixed text row](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L6576)
+- `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3` — [Install the decoded text as a value](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L3763)

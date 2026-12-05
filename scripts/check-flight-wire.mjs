@@ -76,12 +76,19 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer } = JSON.parse(run.stdout);
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
         [blocked, split, blocked ? [] : [0, 1, 2], [0, 1, 2], true, true]));
       console.log(`PASS ${name} ordered object-stream prefix and close under both row orders and fragmentations`);
+      assert.deepEqual(producer.runs.map(({ first, aliases }) => [first, aliases]),
+        ['left', 'right'].map(first => [first, [[true, true, true, false], [true, true, true, false],
+          [true, true, true, false], [false, false, false, true]]]));
+      assert.equal(producer.unanchored.alias, false);
+      assert.equal(producer.selfCycle.backpatched, true);
+      assert.equal(producer.longText.length, Buffer.byteLength('$🍐\n"'.repeat(300)));
+      console.log(`PASS ${name} paired producer placement, unanchored item control and self-cycle smoke test`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

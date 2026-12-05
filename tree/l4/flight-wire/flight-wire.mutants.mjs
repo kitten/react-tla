@@ -2,6 +2,15 @@ const file = 'FlightWireContract.tla';
 const ops = 'FlightWireOps.tla';
 const decoder = 'FlightWireDecoder.tla';
 export default [
+  { name: 'producer-reallocates-shared-item', file: 'FlightWireProducer.tla',
+    find: 'IF p = Item THEN Ref(s.anchor) ELSE Inline', replace: 'Inline',
+    property: 'AuthoredPaths' },
+  { name: 'producer-collapses-equal-distinct-item', file: 'FlightWireProducer.tla', config: 'FlightWireProducer.alt.cfg',
+    find: 'IF p = Item THEN Ref(s.anchor) ELSE Inline', replace: 'Ref(s.anchor)',
+    property: 'AuthoredPaths' },
+  { name: 'producer-loses-suspended-task', file: 'FlightWireProducer.tla',
+    find: 'Next == Suspend \\/ Ping \\/ Return', replace: 'Next == Suspend \\/ Return',
+    property: 'ProducerProgress' },
   { name: 'decoder-path-uses-uninitialized-target', file: decoder,
     find: 'Values(i) \\subseteq s.completed\n  /\\ LET', replace: '(i = First \\/ Values(i) \\subseteq s.completed)\n  /\\ LET', property: 'InitializedPaths' },
   { name: 'decoder-independent-item-bypasses-tail', file: decoder,

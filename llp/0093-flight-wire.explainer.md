@@ -176,6 +176,19 @@ TLA tree/l4/flight-wire/FlightWireDecoder.tla#InitializedPaths
 TLA tree/l4/flight-wire/FlightWireDecoder.tla#OrderedPrefix
 TLA tree/l4/flight-wire/FlightWireDecoder.tla#NoStrandedWork
 
+### B12: Authored paths survive changes in producer placement
+
+For the anchored data walks below, a path resolves to an allocation
+for its authored value, whether written inline or reached through an
+outline. Two retained-identity paths resolve to the same allocation
+exactly when they name the same authored object. Pending root attempts
+do not begin the data walk. A resumed task reuses its logical obligation,
+not a new authored position. Distinct stream handles stay distinct and
+completed streams keep their authored item boundaries.
+
+TLA tree/l4/flight-wire/FlightWireProducer.tla#AuthoredPaths
+TLA tree/l4/flight-wire/FlightWireProducer.tla#ProducerProgress
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -585,43 +598,167 @@ alternate and zero-budget checks are separate. Replaying real rows
 exercises the simulation cases, not the induction, and is not a proof
 about the release bundle's internals.
 
-#### Limited producer correspondence and remaining obligations
+#### Independent producer correspondence
 
-For inline scalar-record-array trees without reuse, custom serialization
-or long-string rows, the server's scalar escapes invert the decoder's
-rules. Structural induction retains ordered array slots and own record
-fields modulo R-087. The successful object-stream pump emits start,
-serializes an item before requesting the next and emits close on done.
-When all items use the inline subgrammar this gives ordered content and
-end without depending on byte callback boundaries
-(`Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`,
-`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`,
-`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`).
+An authored path begins at a designated result or stream item ordinal,
+then follows own field names or array indices. The roots and path labels
+are assigned before serialization. At a stream-valued path observe the
+handle and the labelled sequence of results, including end, not the
+handle's internal properties. When a strong thenable is used to start an
+independent model task, designate its successful fulfillment as a data
+root. This cuts out the outer promise marker and its thenable semantics,
+not its fulfillment row or any outlines used by that row. It does not
+claim a decoder theorem about the uncut Promise constructor.
 
-For by-value outlines, substitution preserves a reference site's
-value when its fully initialized target path represents the authored
-child. The server can reuse a written reference or extend the parent's
-path. A stream task can also outline a suspended item
-(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+For each concrete producer execution, relate each authored slot to
+the syntax slot visited for it, recursively through any displaced
+by-value task. Define its destination by following references to an
+ordinary row and a sequence of path labels, or to a stream start. When
+following a path into a row, continue resolving references at lookup
+sites. The terminal destination for an inline object is its occurrence
+and position, including item ordinal when applicable. This relation is
+built from authored visits and the producer's reservations, not by
+asking whether two decoded results happen to be equal.
+
+Use successful, stable data walks of B11 with no context-induced
+element/array conversion, custom serialization, or overwritten or
+abandoned data reservations. For the following source argument, each
+retained object with more than one authored visit must first be
+registered at an addressable site before any other visit uses it. This
+condition is on the walk, checked by the registration cases below, not
+on replay equality. A first visit can be a task root or a child of a
+registered parent through a colon-free slot. A single-use inline tree
+needs no address unless a reused descendant needs to be anchored there.
+A stream item index is not an outline address. An unregistered item can
+still reuse a prior reference, or allocate a single-use value. Require
+defined outline field results and the B11 dependency DAG, including
+stream effects. These conditions do not characterize all successful
+producer executions.
+
+**Abstract relational argument.** Maintain a partial table of authored
+objects and their reserved addresses, initially empty. Each entry has
+an obligation to emit a definition at the reserved site, or to forward
+to an already reserved site for the same object. A forward never
+creates a new allocation. Entering an addressable child extends an
+address with the actual own slot label. Visiting an unreserved object
+allocates one syntax site or reserves a fresh task that will supply one.
+Visiting a reserved object uses its address except when discharging the
+definition itself. For ordinary records multiple sites are permitted,
+but each visit still walks the same labelled values, and there is no
+waiver for aliases of retained descendants. At a suspension before a
+data walk the pending obligation keeps its authored root and no branch
+of that walk has been installed. Resuming it can suspend again, visit a
+new definition, or forward to one installed in the meantime. Allocating
+a fresh row ID changes the concrete address of an obligation, never
+which authored value it represents. On successful completion no
+reachable obligations remain unresolved.
+
+Induct over these producer steps. Fresh sites cannot merge distinct
+objects, and reuse, forwarding and the first-registration condition
+prevent splitting any retained alias class. Scalar encoding and slot
+visitation agree locally with B11. The stream pump adds one ordered
+item occurrence per successful non-done read and a close at done.
+Applying B11's dependency-rank induction to the resulting graph
+discharges each address selection and gives the authored observation
+at each designated path. The quotient from authored paths to sites is
+therefore isomorphic between completing related executions, without a
+bijection on IDs or on the number of intermediate reference slots.
+Only Q53 ordinary-record identity and R-087's Q54 undefined record
+field projection apply here. No Q52 edges or Q54 Error content occur.
+Array positions, aliases, multiplicity and stream order still matter.
+
+**Pinned implementation correspondence.** Fresh task reservations use
+the request's incrementing ID, and strong-thenable fulfillment installs
+the value on the original reserved task before pinging it
+(`Source packages/react-server/src/ReactFlightServer.js:3454@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`).
+At a task root, `retryTaskWithRequest` evaluates destructively before
+walking the returned data. A suspension there restores PENDING and
+hooks ping to the same task. On a successful data return it associates
+the result with that task and enters the row walker. If a different
+written reference for the result already exists, the destructive
+root visit instead returns that reference. At nested positions
+`renderModel` can spawn a new obligation on suspension, writing a
+strong reference for a non-node but a lazy reference for a React node.
+Only the former belongs to this grammar, and only if the continuation
+satisfies the stable-reservation assumptions
+(`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`).
+This is not a proof that arbitrary suspended nested work satisfies those
+assumptions.
+
+The row walker uses array indices and own record keys. The written map
+either returns a prior reference, permits the active root to define
+itself once, or extends a registered parent's address for a colon-free
+key. A non-addressable path cannot register its child by this mechanism.
+A stream reuses its task ID for successive rows and does not register
+a new by-value root at each item. Its handle reference is to the start,
+not a model target for its items
+(`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`).
-The replay demonstrates path reuse and preserved identity against one
-Promise's fulfillment. General correspondence needs a producer
-invariant relating authored positions to inline definitions or valid
-outline targets across retries, task-ID changes, deduplication and
-outline placement. It must preserve the equivalence classes of paths
-whose identity the contract retains. The fixed graph result does not
-supply this invariant or show that all producer graphs are in scope.
+R-090 exhibits the limit: repeating an unanchored array at two item
+roots loses array identity within the acyclic decoder grammar. Do not
+apply the producer theorem to that walk or project away the alias.
 
-Next prove a cyclic initialization and backpatch simulation across
-strongly connected components. Identify which internal references may
-see provisional values and what completion ensures about all public
-paths. Separately extend local rules and cross-constructor identity
-(Map keys, Set members, elements, promises, long text, binary views and
-Errors under existing Q52–Q54). Extend ordered terminals to byte streams
-with partial dispatch and async iterator return and rejection. Account
-for weak references, ledger and debug dependencies when enabled. Then
-compose those decoder and producer results for full-grammar round-trip
-and general decoded-model convergence. None of these needs Q55.
+**Replay and bounded checks.** The paired runs retry the same root
+twice before returning the data shell. Opposite successful fulfillment
+orders move the inline allocation between two model rows and reverse
+which model contains a strong outline. Reversing stream visitation also
+moves the item occurrences to a different wire ID. Each run is
+independently compared with the authored array values, identity
+partition and stream results. The unmodified response is decoded by
+the same selected binding. The TLA configs explore the two first
+definitions, distinct stream-ID assignments, and retry/ping for their
+cfg parameters with a zero-suspension alternate. They are a finite
+operational check of the path relation, not a state-by-state check of
+React's producer or a clock fairness proof. See the
+[producer evidence](../docs/support/flight-wire-producer.md).
+
+#### First backpatch case and remaining obligations
+
+One model may contain an inline array and strong self-row references
+whose paths go only through already allocated inline containers.
+For this case the parser returns the row shell; completion saves it on
+the handler, selects internal reference listeners, and defers external
+listeners. The internal references select their existing sites without
+crossing a hole, write their destination slots, and discharge the
+handler's dependencies. These writes commute because each slot has one
+writer and no path selection reads any such slot. A public callback
+waits for completion. The self-array and its alias in the smoke test
+exercise this case
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+
+A separate leaf extension admits a fresh length-framed text row used as
+a defined scalar outline target. For well-formed JS strings,
+`serializeLargeTextString` reserves a fresh ID, and `emitTextChunk`
+writes exactly the UTF-8 payload size before the bytes. The parser's
+length phase assembles exactly those bytes before text dispatch, even
+for embedded newlines or a split UTF-8 character. `resolveText` installs
+the string directly rather than parsing it as a JSON or Flight token.
+Thus the scalar destination is independent of fragmentation and its use
+as a defined outline preserves the authored string. This adds no
+identity site or new dependency mechanism. The argument is for fresh
+ordinary text targets, not text items on a reused stream ID or strings
+with unpaired surrogates
+(`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+
+For multi-row strongly connected components, prove which path
+selections may traverse provisional slots and that no public observer
+or stream enqueue escapes before reachable paths are initialized.
+Separately prove stable reservation across the remaining suspension and
+context cases and classify which authored walks satisfy the anchoring
+condition without relying on serialization success. Extend value and
+identity rules to Map keys, Set members, elements, thenables, streamed text,
+binary views and Errors under the existing projections. Byte stream
+partial dispatch, async iterator return/rejection, weak references,
+ledger and debug dependencies still need their own simulations.
+These are independent producer/decoder obligations, not Q55.
 
 ### Final tree under fixed render inputs
 
@@ -674,6 +811,7 @@ question. R-087 records deliberate omission of undefined plain-record
 fields. Other discrepancies follow the ordinary Q4 ruling method without
 stopping for a new question. None of these changes the arrival-order conjunct. R-088 records the fixed-input stateful
 renderer witness. R-089 records the byte-stream boundary projection.
+R-090 records the unanchored stream-item array alias counterexample.
 Earlier rulings are unchanged.
 
 ## Verification and completion
@@ -682,7 +820,8 @@ Run `pnpm check:flight-wire` after `pnpm build:react` and
 `pnpm build:flight`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
-[ordered decoder evidence](../docs/support/flight-wire-decoder.md). Full-grammar round-trip and general decoded-model
+[ordered decoder evidence](../docs/support/flight-wire-decoder.md) and
+[producer placement evidence](../docs/support/flight-wire-producer.md). Full-grammar round-trip and general decoded-model
 convergence remain open independently of Q55. R-088 refutes unrestricted
 final DOM convergence. Only the render domain and final-tree correspondence
 await Q55. The public final-tree clause is unchanged.
