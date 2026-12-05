@@ -76,7 +76,7 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered, producer } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer, cycles } = JSON.parse(run.stdout);
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
@@ -93,6 +93,9 @@ try {
       assert.equal(producer.selfCycle.backpatched, true);
       assert.equal(producer.longText.length, Buffer.byteLength('$🍐\n"'.repeat(300)));
       console.log(`PASS ${name} paired producer placement, anchored/unanchored item controls, nested reservation and self-cycle smoke test`);
+      assert.deepEqual(cycles.map(({ maps, schedules }) => [maps, schedules.length]),
+        [[1, 8], [2, 30], [3, 144]]);
+      console.log(`PASS ${name} cyclic Map/record rings across 182 logical-row and demand schedules`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

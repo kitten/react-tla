@@ -201,6 +201,21 @@ TLA tree/l4/flight-wire/FlightWireReservation.tla#StableReservation
 TLA tree/l4/flight-wire/FlightWireReservation.tla#OriginalReference
 TLA tree/l4/flight-wire/FlightWireReservation.tla#ReservationProgress
 
+### B14: A simple row cycle drains without reading a hole
+
+Each row in this closed ring provides a concrete shell and has one
+strong backpatch slot for its successor's stable projection. A cycle
+cut may consume that projection before every slot in the target row
+is filled. Own-path traversal and any shallow constructor reads must
+not cross a backpatch slot. On completion all slots match the authored
+locations, including the closing inline alias. The root observation
+is taken after the synchronous decoder work drains, not from a
+reentrant listener on an individual chunk.
+
+TLA tree/l4/flight-wire/FlightWireCycle.tla#StableSlots
+TLA tree/l4/flight-wire/FlightWireCycle.tla#CompletedRing
+TLA tree/l4/flight-wire/FlightWireCycle.tla#NoStrandedRing
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -817,9 +832,117 @@ with unpaired surrogates
 `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
 
-For multi-row strongly connected components, prove which path
-selections may traverse provisional slots and that no public observer
-or stream enqueue escapes before reachable paths are initialized.
+#### Closed simple row cycles
+
+**Proof domain.** Fix a successful Q18 response whose value rows form
+one finite simple directed cycle (at least two rows), with demand only
+at its root. Rows are distinct model IDs with exactly one strong
+dependency slot per row and no other value or effect dependencies.
+Each row has a fresh plain record or dense array shell. An edge either
+selects an identity location by own path through allocated inline
+containers, or builds a Map from a dense array of inline pairs with
+defined distinct string keys and inline record values. The Map reads
+only the outer array's elements and each pair's key and value, not
+properties of the record values. Every slot read by a path or by this
+constructor is an immutable local field or inline allocation edge,
+never a destination of a deferred write. These conditions are on the
+row image and its correspondence to the authored graph, not permission
+to construct arbitrary rows. Other fields in the proved fixture family
+are plain data with defined short scalar leaves. No getters, custom
+iterator, root forwarding row, thenable or lazy value inside the ring,
+debug dependency, reserved field names, module, stream, error or abort.
+The proof uses ordinary built-ins. The simple ring condition is on **rows**, not the number of revived
+objects in the cycle.
+
+**Authored instances.** Start with a root containing an inline record,
+give that record a one-entry string-keyed Map, and nest zero or more
+further one-entry Maps through fresh record values. In the innermost
+value put a field pointing back to the original inline record. These
+graphs have one data walk per record or Map site. The server registers
+the root and the inline record before walking its fields, so the
+innermost reference names the original own path, not a second copy.
+Each Map converts entries to an outlined array and emits its reference
+in the containing row. The entry pair and its value record are inline
+in the new row. Inducting on the chain length yields exactly the ring,
+with one forward Map edge per enclosing row and one identity edge
+back to the inline record. The relevant server steps are task-root
+registration, the existing-entry and parent-path branches, and Map
+outlining at lines 7741–7827, 5035–5092 and 4346–4354 of
+`packages/react-server/src/ReactFlightServer.js` at the pin.
+Each Map is constructed once at its own slot. Distinct authored
+locations have distinct decoded allocations, and the closing edge
+selects the original record location. The correspondence is a rooted
+graph isomorphism on authored locations, not equal JS pointers across
+responses. Q52–Q54 make no additional identification in
+this family. This does not extend B12 to arbitrary cyclic producer walks.
+
+**Schedules and observation.** Use the same immutable published rows in
+each fresh client. Keep the connection prelude first, dispatch each
+complete model row once in any order only after publication, and place
+EOF after all rows. Bytes within a row retain their order. Demand may
+precede rows, follow any prefix, or follow EOF if all rows are retained.
+The observer uses the native Promise continuation for the root, after
+the synchronous dispatch or demand turn drains. Neither arbitrary
+reentrant chunk callbacks nor enqueue timing have this guarantee.
+There are no stream items in this domain.
+
+**Source argument.** JSON allocates each shell and its inline objects.
+A pending outline records its handler and destination, leaving a private
+slot to patch. A retained outline initializes recursively. The handler
+does not expose a provisional shell for cycle work until its own parse
+returns and installs the shell on the handler. An already initialized
+row is read through the normal own-path case. A blocked cycle can use
+the handler's shell instead, either as a nested parse returns or in the
+listener list detached when a pending row arrives. Here the unresolved
+row relation is a subgraph of a simple directed ring. While any member
+has yet to parse, there is no cycle available to cut. When the last
+member establishes the closing wait, following the unique internal
+waiter around the ring finds the returning handler. Nested parses use
+the completion path, and a pending row with detached waiters uses the
+post-initialization wake path. These paths together cover retained and
+demanded arrival, including a demanded row whose initialization parses
+other retained rows. Function listeners do not participate in cycle
+search.
+
+The selected reference uses the target's already established projection
+and writes the one private destination. In particular, own presence alone
+would not suffice if that slot held the parser's placeholder. In the Map
+case neither the inline pair nor its inline value allocation is
+provisional as a *slot*. Only a field inside the value record can still
+be unfilled. The native Map copies the string key and the record identity,
+not that field. For the closing reference, the inline record path is
+similarly independent of its unfilled fields. Every fill therefore
+installs the same allocation or shallow Map contents regardless of
+which edge is cut. A fill discharges the row's only wait. It wakes its
+predecessor, or the predecessor immediately uses that initialized row
+when its nested parse returns. Induction along the resulting chain fills
+all remaining slots without another input or event-loop turn. Thus
+quiescence with a ready root implies the full ring is installed.
+The Promise job can only observe that normal form, even if the root's
+own dependency count reaches zero before all synchronous wakeups finish.
+EOF is neither a backpatch nor a source of successful values. This
+argument assumes finite walks within the runtime's resource limits.
+
+See the pinned client at lines 723–841, 1014–1041, 1232–1354,
+2016–2066, 2083–2272, 2328–2396, 2664–2888, 2891–2897 and 6505–6557
+of `packages/react-client/src/ReactFlightClient.js`. The executable model
+contracts synchronous parse and wake into finite microsteps and permits
+any cut of the full ring. It is not a JS source simulation. Each config
+checks slot selection, the authored vector of aliases at observation,
+and that an unfinished input has work left. This unique vector implies
+completed schedule independence without sorting results or using one
+decode as the other's oracle. Under Q48 the cfg chooses ring size and
+optional stuttering probes. The caller relation `Offer` has no fuel
+parameter. The alternate runs a longer ring with zero probe budget.
+The negative controls select a hole, change an allocation, publish
+before drain, and disable cycle cutting. They edit only the abstraction.
+
+For larger SCCs with branching waits or paths through deferred slots,
+and for reentrant observers or stream enqueue, the visibility and
+progress proof remains open. The simple-ring argument does not cover a
+component that can partially drain while another value dependency is
+still awaiting delivery.
+
 Separately prove stable reservation across the remaining suspension and
 context cases and classify which authored walks satisfy the anchoring
 condition without relying on serialization success. Extend value and
@@ -890,7 +1013,8 @@ Run `pnpm check:flight-wire` after `pnpm build:react` and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
 [ordered decoder evidence](../docs/support/flight-wire-decoder.md) and
-[producer placement evidence](../docs/support/flight-wire-producer.md). Full-grammar round-trip and general decoded-model
+[producer placement evidence](../docs/support/flight-wire-producer.md) and
+[cyclic row evidence](../docs/support/flight-wire-cycle.md). Full-grammar round-trip and general decoded-model
 convergence remain open independently of Q55. R-088 refutes unrestricted
 final DOM convergence. Only the render domain and final-tree correspondence
 await Q55. The public final-tree clause is unchanged.

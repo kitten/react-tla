@@ -2,7 +2,21 @@ const file = 'FlightWireContract.tla';
 const ops = 'FlightWireOps.tla';
 const decoder = 'FlightWireDecoder.tla';
 const reservation = 'FlightWireReservation.tla';
+const cycle = 'FlightWireCycle.tla';
 export default [
+  { name: 'cycle-selects-blocked-own-slot', file: cycle,
+    find: 'THEN <<Target(i)>> ELSE <<>>',
+    replace: 'THEN (IF Waiting(x,Target(i)) THEN <<0>> ELSE <<Target(i)>>) ELSE <<>>',
+    property: 'StableSlots' },
+  { name: 'cycle-uses-wrong-allocation', file: cycle,
+    find: 'THEN <<Target(i)>> ELSE <<>>', replace: 'THEN <<i>> ELSE <<>>',
+    property: 'StableSlots' },
+  { name: 'cycle-publishes-before-drain', file: cycle,
+    find: 'Ready(x,Root) /\\ ~Runnable(x) /\\ ~x.observed',
+    replace: 'Ready(x,Root) /\\ ~x.observed', property: 'CompletedRing' },
+  { name: 'cycle-alt-requires-every-target-complete', file: cycle, config: 'FlightWireCycle.alt.cfg',
+    find: 'Ready(x,Target(i)) \\/ Cycle(x)', replace: 'Ready(x,Target(i))',
+    property: 'NoStrandedRing' },
   { name: 'reservation-overwrites-winning-address', file: reservation,
     find: '!.forwarding = s.address]', replace: '!.forwarding = s.address, !.address = Root(s.reserved)]',
     property: 'StableReservation' },

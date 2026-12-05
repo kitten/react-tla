@@ -11,6 +11,7 @@ import { compileFunction } from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
 import { checkProducerPlacement } from './flight-wire-producer.mjs';
+import { checkCyclicRows } from './flight-wire-cycle.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
 
 const target = process.argv[2];
@@ -357,7 +358,8 @@ const scope = await checkWireScope({
 });
 const ordered = await checkOrderedObjectStream({ renderToPipeableStream, createFromNodeStream, manifest });
 window.close();
+const cycles = await checkCyclicRows({ renderToPipeableStream, createFromNodeStream, manifest });
 const producer = await checkProducerPlacement({ renderToPipeableStream, createFromNodeStream, manifest, react: serverReact });
 
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, settleOrder, observations, rows, scope, ordered, producer, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, ordered, producer, cycles, debugBytes: Buffer.concat(debug).length, serverProbes }));
