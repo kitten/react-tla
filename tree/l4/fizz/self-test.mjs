@@ -20,6 +20,22 @@ for (const mode of ['development','production']) {
   assert.throws(() => projectFizz(resume,bytes),/no matching preceding content/);
   console.log(`PASS fizz-misaddress-continuation replay and wire controls (${mode})`);
 
+  for (const source of ['main','release']) {
+    const observed = source === 'main' ? continued : await observeFizz({source,mode},resume);
+    if (source === 'release') await verifyFizz(source,resume,observed);
+    const publication = '$RC("B:0","S:0")';
+    let insertions = 0;
+    const observation = observed.observation.map(([kind,arg]) =>
+      kind === 'bytes' ? [kind,arg.replaceAll(publication, () => {
+        insertions++;
+        return '$RC("B:0","S:9");' + publication;
+      })] : [kind,arg]);
+    assert.equal(insertions,1,'Expected exactly one continuation publication to mutate');
+    await assert.rejects(verifyFizz(source,resume,{...observed,observation}),
+      /no matching preceding content/);
+    console.log(`PASS fizz-extra-misaddress-continuation wire control (${source}, ${mode})`);
+  }
+
   if (process.argv[2]) {
     const mutant = resolve(process.argv[2],`react-dom-server.node.${mode}.js`);
     const broken = await observeFizz(variant,fixture,mutant);

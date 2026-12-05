@@ -26,9 +26,52 @@ const fallback = /^<!--\$\?--><template id="B:([\da-f]+)"><\/template><em data-w
 const inline = /^<!--\$--><strong data-content="([a-z])">\1<\/strong><!--\/\$-->/;
 const payload = /^<div hidden id="S:([\da-f]+)"><strong data-content="([a-z])">\2<\/strong><\/div>/;
 const script = /^<script>([\s\S]*?)<\/script>/;
-const publish = /(?:^|;)\$RC\("B:([\da-f]+)","S:([\da-f]+)"\)$/;
-const handoff = /(?:^|;)\$RX\("B:([\da-f]+)","fixture-error"(?:,[\s\S]+)?\)$/;
-const clock = 'requestAnimationFrame(function(){$RT=performance.now()});';
+const publish = /^\$RC\("B:([\da-f]+)","S:([\da-f]+)"\)/;
+const handoff = /^\$RX\("B:([\da-f]+)","fixture-error"(?:,"(?:[^"\\\r\n]|\\[^\r\n])*"){0,3}\)/;
+const clock = 'requestAnimationFrame(function(){$RT=performance.now()})';
+const helper = /^\$R[VCX]=function\([a-z,]*\)\{/;
+const helperToken = /"(?:[^"\\\r\n]|\\[^\r\n])*"|[{}]|[^{}"'\x60/\\]+/y;
+
+// Consume the inert function definitions in the fixture wire format, not
+// arbitrary JavaScript. A call after the closing brace is a new statement.
+function helperEnd(code, start) {
+  const token = new RegExp(helperToken);
+  token.lastIndex = start;
+  let depth = 1;
+  while (depth) {
+    const m = token.exec(code);
+    assert.ok(m, 'Unrecognized or incomplete Fizz helper');
+    if (m[0] === '{') depth++;
+    if (m[0] === '}') depth--;
+  }
+  return token.lastIndex;
+}
+
+function* instructions(code) {
+  code = code.trim();
+  assert.ok(code, 'Empty Fizz script');
+  while (code) {
+    const p = publish.exec(code);
+    const x = p ?? handoff.exec(code);
+    const definition = helper.exec(code);
+    let end;
+    if (x) {
+      yield {address:x[1], content:p?.[2]};
+      end = x[0].length;
+    } else if (definition) {
+      end = helperEnd(code,definition[0].length);
+    } else if (code.startsWith('$RB=[]')) {
+      end = '$RB=[]'.length;
+    } else if (code.startsWith(clock)) {
+      end = clock.length;
+    } else {
+      assert.fail('Unrecognized Fizz script statement');
+    }
+    const rest = code.slice(end).trimStart();
+    assert.ok(!rest || rest.startsWith(';'), 'Missing Fizz script statement separator');
+    code = rest.replace(/^[;\s]+/, '');
+  }
+}
 
 export function projectFizz(id, observation) {
   const fixture = fixtures[id];
@@ -71,18 +114,18 @@ export function projectFizz(id, observation) {
         assert.ok(addresses.size, 'Content bytes arrived before the opening');
         usedPayloads.add(m[1]);
         pendingPayload = {address:m[1], region:m[2]};
-      } else if (m[1] !== clock) {
-        const p = publish.exec(m[1]);
-        const x = p ?? handoff.exec(m[1]);
-        assert.ok(x && addresses.has(x[1]), 'Unknown instruction or unannounced boundary address');
-        const region = addresses.get(x[1]);
-        if (p) {
-          assert.deepEqual(pendingPayload,{address:p[2],region},'Publication has no matching preceding content');
-          pendingPayload = undefined;
-        } else assert.equal(pendingPayload,undefined,'Handoff interrupted content');
-        outstanding.delete(region);
-        offer(p ? 'content' : 'handoff',[region]);
-        writer(p ? 'publish' : 'handoff', x[1]);
+      } else {
+        for (const {address,content} of instructions(m[1])) {
+          assert.ok(addresses.has(address), 'Instruction names an unannounced boundary address');
+          const region = addresses.get(address);
+          if (content !== undefined) {
+            assert.deepEqual(pendingPayload,{address:content,region},'Publication has no matching preceding content');
+            pendingPayload = undefined;
+          } else assert.equal(pendingPayload,undefined,'Handoff interrupted content');
+          outstanding.delete(region);
+          offer(content === undefined ? 'handoff' : 'content',[region]);
+          writer(content === undefined ? 'handoff' : 'publish',address);
+        }
       }
       bytes = bytes.slice(m[0].length);
     }
