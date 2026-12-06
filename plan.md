@@ -313,8 +313,14 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   model address for the array. Item boundaries, order, content, completion
   and all other identity comparisons still apply. Shared ArrayBuffer storage
   between typed arrays or DataViews, or between an explicit buffer and a
-  view, need not survive the round trip either. These are round-trip
-  qualifications only. The allowed-arrival-order requirement is unchanged.
+  view, need not survive the round trip either. In production webpack
+  Node Flight, ordinary valid Dates can revive as separate objects when
+  the same authored Date occupies different materialized record fields,
+  dense array indices or bare successful Promise result slots.
+  [R-092](docs/support/flight-date-roundtrip.md) qualifies only that
+  shared-identity comparison. Kind, epoch, distinctness and aliasing
+  through one retained slot still apply. These are round-trip qualifications
+  only. The allowed-arrival-order requirement is unchanged.
   In production, Error values decode as generic Errors, not their authored
   content (Q54). In development, retain the Error content except for
   documented diagnostic transformations such as filtered/reconstructed

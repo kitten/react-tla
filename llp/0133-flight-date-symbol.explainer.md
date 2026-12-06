@@ -219,8 +219,10 @@ distinct Dates in their respective result slots, in either work
 order. This is a source-derived **authored round-trip loss**,
 not a completed-pair disagreement. Distinct authored Dates never
 merge. Symbols preserve and reflect equality by registry key.
-The existing round-trip qualifications do not grant a Date
-identity waiver. No new allowance or ruling follows.
+[R-092](../docs/support/flight-date-roundtrip.md) qualifies only
+authored shared Date identity across separate materialized slots
+in the ordinary production domain. It changes neither this
+completed-pair observation nor the proof.
 
 ## Boundary contract
 
@@ -296,7 +298,8 @@ wire or boundary probe.
 
 ## Rulings
 
-Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
+R-092 applies standing Q53 to the scoped authored Date round trip.
+Q1–Q64 and prior rulings are unchanged. Q64 remains a counted FAIL with
 its exact allowance. Q62 is open without a qualified pass. Q65 is next.
 
 ## Verification and completion

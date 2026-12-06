@@ -1,0 +1,156 @@
+{
+  "node": "v24.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "mode": "production",
+  "target": "release",
+  "pin": null,
+  "versions": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1"
+  },
+  "artifacts": {
+    "react-server-dom-webpack/server.node": "218c48074fc0737329d0db31603fa0194d659f980b12c1920c88aa644e07d906",
+    "react-server-dom-webpack/client.node": "704a07592993924515710e08c9365e8d6b49d96df54166b869f0210d004b8685",
+    "react-server-dom-webpack-server.node": "5ccf49ef1504f7e6819b55122363f1dd3ae107dcf3ac7ba0ea7d86534ca211d0",
+    "react-server-dom-webpack-client.node": "72747b5877956983d587effd3502cd357d4b8a9bf6409380e4eefcb1c562a9a4",
+    "react.react-server": "01a14c8b8a0b54f403a21d9a504631160e92a41743301a87f8c7e4506adef441",
+    "react-dom.react-server": "1ac216fb7bc5f859f899da95e258f27531206f5d310d0b74ee872e37e6da00a3"
+  },
+  "wire": {
+    "slots": {
+      "bytes": 508,
+      "sha256": "4f7545722e0978e6145cbf4a6862c4d7c49751ac7990896c745627c57cb61875"
+    },
+    "root": {
+      "bytes": 31,
+      "sha256": "c881de45fd4c5e6e85f7d0b7c0e6c64793076e3e37fdc1a7b2e1e8400668530f"
+    }
+  },
+  "sites": [
+    "first",
+    "second",
+    "equal",
+    "changed",
+    "array[0]",
+    "array[1]",
+    "array[2]",
+    "array[3]",
+    "left.date",
+    "right.date",
+    "p",
+    "q",
+    "r",
+    "s"
+  ],
+  "authoredKinds": [
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date"
+  ],
+  "revivedKinds": [
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date",
+    "Date"
+  ],
+  "authoredEpochs": [
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902
+  ],
+  "revivedEpochs": [
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678901,
+    1712345678902
+  ],
+  "authoredAliases": [
+    0,
+    0,
+    1,
+    2,
+    0,
+    0,
+    1,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2
+  ],
+  "revivedAliases": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "bareRoot": [
+    {
+      "site": "root",
+      "kind": "Date",
+      "epoch": 1712345678901,
+      "alias": 0
+    }
+  ],
+  "controls": {
+    "orderedOwnSlots": true,
+    "sharedContainer": true,
+    "distinctPromiseHandles": true
+  }
+}
