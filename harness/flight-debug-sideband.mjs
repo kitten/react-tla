@@ -1,7 +1,9 @@
 // @ref LLP 0095#b1
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
@@ -16,6 +18,14 @@ const require = pin
   ? createRequire(new URL('../.react/source/build/node_modules/react/package.json', import.meta.url))
   : createRequire(import.meta.url);
 const marker = 'Flight sideband greeting';
+
+function loadedBundles() {
+  const entries = Object.keys(require.cache).flatMap((file) => {
+    const match = file.match(/\/node_modules\/((?:react(?:-dom|-server-dom-webpack)?|scheduler)\/.*\.js)$/);
+    return match ? [{ file: match[1], sha256: createHash('sha256').update(readFileSync(file)).digest('hex') }] : [];
+  });
+  return entries.sort((a, b) => a.file.localeCompare(b.file) || a.sha256.localeCompare(b.sha256));
+}
 
 if (action === 'capture') {
   const React = require('react');
@@ -42,7 +52,10 @@ if (action === 'capture') {
   }).pipe(main);
   await mainEnd;
   if (dev && process.argv[4] === 'split') await debugEnd;
-  process.stdout.write(JSON.stringify(parts.map((chunks) => Buffer.concat(chunks).toString('base64'))));
+  process.stdout.write(JSON.stringify({
+    bytes: parts.map((chunks) => Buffer.concat(chunks).toString('base64')),
+    bundles: loadedBundles(),
+  }));
 } else {
   const React = require('react');
   const { createFromNodeStream } = require('react-server-dom-webpack/client.node');
@@ -51,11 +64,14 @@ if (action === 'capture') {
       '--conditions=react-server', fileURLToPath(import.meta.url), target, 'capture', placement,
     ], { encoding: 'utf8', timeout: 10_000 });
     assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-    return JSON.parse(result.stdout).map((bytes) => Buffer.from(bytes, 'base64'));
+    const { bytes, bundles } = JSON.parse(result.stdout);
+    assert(bundles.some(({ file }) => file.startsWith('react-server-dom-webpack/cjs/')));
+    return { bytes: bytes.map((entry) => Buffer.from(entry, 'base64')), bundles };
   }
 
-  const split = capture('split');
-  const inline = capture('inline');
+  const { bytes: split, bundles: splitBundles } = capture('split');
+  const { bytes: inline, bundles: inlineBundles } = capture('inline');
+  assert.deepEqual(splitBundles, inlineBundles);
   assert.equal(split[1].length > 0, dev);
   assert.equal(inline[1].length, 0);
 
@@ -139,6 +155,14 @@ if (action === 'capture') {
   assert.equal(main.snapshots[1].logs, 0);
   assert.equal(debug.snapshots[1].logs, Number(dev));
   const flightVersion = require('react-server-dom-webpack/package.json').version;
-  if (!pin) assert.equal(flightVersion, '19.3.1');
-  console.log(JSON.stringify({ target, flightVersion, mode: process.env.NODE_ENV, node: process.version, cases }, null, 2));
+  if (!pin) {
+    assert.equal(React.version, '19.3.1');
+    assert.equal(flightVersion, '19.3.1');
+  }
+  const clientBundles = loadedBundles();
+  assert(clientBundles.some(({ file }) => file.startsWith('react-server-dom-webpack/cjs/')));
+  console.log(JSON.stringify({
+    target, flightVersion, reactVersion: React.version, mode: process.env.NODE_ENV, node: process.version,
+    bundles: { server: splitBundles, client: clientBundles }, cases,
+  }, null, 2));
 }

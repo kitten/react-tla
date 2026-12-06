@@ -9,6 +9,9 @@ reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 model=$root/tree/l4/flight-wire/FlightDebugSideband
 cp "$model.tla" "$reports/"
+cp "$model.cfg" "$reports/main.cfg"
+cp "$model.alt.cfg" "$reports/alt.cfg"
+cp "$root/scripts/FlightDebugSideband.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {
@@ -24,12 +27,12 @@ run() {
   rg '(^Error:.*violated|states generated|No error has been found)' "$label.log"
 }
 
-run main "$model.cfg" pass
-run alt "$model.alt.cfg" pass
-run zero "$root/scripts/FlightDebugSideband.zero.cfg" pass
+run main main.cfg pass
+run alt alt.cfg pass
+run zero zero.cfg pass
 
 mutant() {
-  sed -e "s/Fault = \"none\"/Fault = \"$2\"/" -e "s/^INVARIANTS .*/INVARIANT $3/" "$model.cfg" >"$1.cfg"
+  sed -e "s/Fault = \"none\"/Fault = \"$2\"/" -e "s/^INVARIANTS .*/INVARIANT $3/" main.cfg >"$1.cfg"
   run "$1" "$1.cfg" "$3"
 }
 
@@ -38,3 +41,16 @@ mutant skip-dependency 'skip dependency' Publication
 mutant couple-publication 'couple publication' Independent
 mutant require-unwired-side 'require side' Independent
 mutant production-listens 'production listens' EndpointClose
+
+mutant skip-diagnostic 'skip diagnostic' Publication
+mutant couple-value 'couple value' Independent
+mutant replay-muted 'replay muted' Publication
+
+witness() {
+  sed -e "s/^INVARIANTS .*/INVARIANT $2/" main.cfg >"$1.cfg"
+  run "$1" "$1.cfg" "$2"
+}
+
+witness value-first NoValueFirst
+witness diagnostic-first NoNoticeFirst
+witness muted-completion NoMutedCompletion

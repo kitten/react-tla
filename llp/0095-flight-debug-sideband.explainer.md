@@ -8,8 +8,8 @@
 ## Intent and status
 
 An independent supplement to [LLP 0093](0093-flight-wire.explainer.md) and
-[LLP 0094](0094-flight-ordered-terminal.explainer.md) for the pinned webpack
-Node transport. It covers normal, complete endpoints, a fixed successful
+[LLP 0094](0094-flight-ordered-terminal.explainer.md) for the webpack Node transport at pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. It covers normal, complete endpoints, a fixed successful
 finite data dependency graph, and the eligible development debug references
 described below. The observed value is the authored application projection,
 excluding debug fields and diagnostic effects. The release checks are public
@@ -24,8 +24,9 @@ TLA tree/l4/flight-wire/FlightDebugSideband.tla#EndpointClose
 
 In development the producer can place debug output inline or on a separate
 writable. The consumer may attach the separate readable or omit it. With the
-readable attached, the decoder's normal response close is the second clean
-end of the main and debug endpoints, in either order. Without it only main
+readable attached, the decoder calls `close(response)` on the second clean end of the main
+and debug endpoints, in either order. The call only closes a still-retained
+response. The pin can return without a state transition after GC. Without it only main
 end is counted. Production neither writes nor listens to the debug endpoint
 in the checked profile, even if the option is supplied. End of an endpoint
 is not itself a value or diagnostic publication.
@@ -39,8 +40,11 @@ A value publishes after its required model inputs and required development
 initialization dependencies are ready. A present debug sideband can delay
 that publication. With no debug readable, the eligible missing owner or
 stack reference can be replaced by null, not an arbitrary unresolved data
-reference. The separate console replay chain can publish with a value still
-pending, or be disabled without preventing the value from publishing.
+reference. The value and the console replay effect can read common prerequisites but
+each also has its own prerequisites in the abstract graph. Either can
+publish while the other's exclusive prerequisite is still pending. Turning
+off replay suppresses the diagnostic effect and does not drop the value's
+debug wait.
 Neither publication requires transport end. Dropping an eligible diagnostic
 dependency preserves the application projection in this scope, not the
 metadata, timing, or console history.
@@ -50,7 +54,7 @@ metadata, timing, or console history.
 TLA tree/l4/flight-wire/FlightDebugSideband.tla#CanDrain
 
 With complete delivery as specified and enabled work serviced, all retained
-required dependencies, the selected publications and normal close can
+required dependencies, the selected publications and the close call can
 complete. This is not a fairness or promptness claim about Node, and does
 not cover missing required input at close.
 
@@ -101,9 +105,13 @@ dispatch, private model initialization, and publishing the value.
 
 Induct on the observed steps. Initially there are no ends and nothing has
 published. Each clean end changes one endpoint bit, and the configured
-counter calls close at exactly the threshold. Model an end and the
-synchronous close as two adjacent abstract steps when the threshold is met.
-The first paired end does not take the normal-close path
+counter calls close at exactly the threshold. The model splits the threshold end and call into two steps. It checks that
+the call stays enabled after the threshold and cannot occur twice. In the
+source they are synchronous within the callback, not a scheduling choice.
+The model tracks `closeCalled`, not `response._closed`. The latter is a
+conditional source conclusion for the retained nonpartial response after
+`close` and `reportGlobalError` pass their GC guards. Neither a public close
+notification nor GC behavior is measured by the harness
 (`Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`).
 For the successful case require all demanded wire IDs to have arrived
 before response close, with no pending required ID for close to reject
@@ -122,19 +130,72 @@ diagnostic can share prerequisites without sharing a publication event.
 Nothing here requires value publication to wait for a console effect, or
 vice versa.
 
-The bounded model collapses main receipt to two milestones and common
-diagnostic prerequisites to a chain. It permits more interleavings than
-the concrete inline writer. It models enabled console replay for the two
-profiles with a diagnostic chain. The disabled console fixture separately
-checks that the dependency is still required with no console effect.
-Each abstract step consumes one outstanding milestone. At a nonterminal
-state there is a remaining receipt, a resolution of a received link, an
-enabled publication, a configured end, or the eligible close. The sum of
-unconsumed milestones decreases at every nonstuttering step. In the source
-argument, topological readiness substitutes for the model's linear chain,
-under the complete-input and service premises, not under arbitrary
-stuttering. The two profiles with no debug input have zero such links but
-still require the main milestones.
+### Abstract graph and read/write scope
+
+The finite model has two main-value milestones plus three disjoint sets
+of debug nodes. At each rank the shared node feeds the value-only and
+notice-only nodes. Each branch also depends on its own previous rank.
+The value graph is the shared and value-only branches plus the main
+milestones. The diagnostic graph is the shared and notice-only branches
+and has no edge from main or from the value publication. The model treats
+a diagnostic entry's input and its exclusive prerequisites as abstract
+milestones, not separate row tags. Resolution reads retained input and
+initialized parents and adds one initialized node. Publications read
+readiness and their own publication flag, and write only their own flag.
+They do not read each other's flag, mutate prerequisites or require EOF.
+When both are enabled their two orders leave the same abstract state.
+The model's diagnostic effect is a flag, not arbitrary user code. The
+source argument excludes diagnostic callbacks that reenter or affect the
+application, and local initializations that mutate a prerequisite observed
+by the other graph. Private handler writes may complete one consumer's
+destination without establishing this independence for all Flight values.
+
+For an omitted reader, the model takes the eligible fallback and has no
+debug graph. For paired replay-disabled it receives the same rows, still
+requires the value graph and does not demand the notice-only branch.
+An end requires receipt on the corresponding endpoint, not all local
+initialization. The model does not enforce concrete row order within one
+endpoint and does not model partial parser steps or the source's eager
+dispatch microsteps.
+
+For drain, choose any demanded minimal unresolved node after complete
+receipt. Its parents are ready, so it can resolve. A lexicographic rank
+is unnecessary here: the sum of outstanding receipts, demanded resolutions,
+selected publications, configured ends and the one close call decreases
+on every model step. Drain does not claim a bound on stuttering. The
+source-side topological argument is conditional on successful acyclic
+local revival and service, not an extraction of a graph from compiled code.
+
+### Runtime correspondence and remaining obligations
+
+The pin's handler write and console initialization paths justify separate
+destinations and the absence of an application-publication gate for replay.
+They do not establish a producer placement theorem for those destinations.
+The greeting fixture demonstrates a delayed value wait, an effect with
+main withheld, and an unchanged value wait after muting replay. It does
+not identify the runtime row IDs or prove shared versus exclusive graph
+membership. In particular, the public fixture does not isolate a blocked
+diagnostic prerequisite while the value publishes. That order is a model
+witness only. The missing source/runtime step is a mapping from ordinary
+authored inputs to both prerequisite sets, with legal endpoint prefixes
+that deliver all value prerequisites but not the diagnostic-only ones.
+Do not infer that mapping from the released bundle or from its matching
+public observations.
+
+This supplement does not close INV-WIRE. Remaining obligations include:
+
+- A producer/decoder correspondence for concrete debug graph placement,
+  including inline ordering, multiple console entries, more general graphs,
+  eligible fallback beyond this greeting, and bidirectional debug requests.
+- Parser and lifecycle composition across incomplete input, transport
+  errors, abort, partial streams, weak references, retained-response
+  lifetime and ledger settlement. LLP 0094's ordered terminal slice is
+  unchanged and is not rerun here.
+- The broader LLP 0093 inventory, including general constructor projection
+  and identity, selection and placement through suspension, cyclic waits,
+  and the order-independent decoder normal form over the full grammar.
+- Other transports and implementation parity across releases. Final-tree
+  correspondence remains a separate question, Q55.
 
 ## Rulings
 
@@ -154,25 +215,25 @@ NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs release
 NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs release
 ```
 
-The standalone model rejects closing on either first end, skipping the
-debug prerequisite, tying console publication to value publication, waiting
-for a sideband that is not wired, and listening to it in production. The
-harness captures ordinary authored greeting output through the public
-webpack Node APIs. It replays each endpoint unchanged, varying endpoint
-order only, and uses the public Children API for the resulting element
-projection. Both development builds publish the diagnostic while main is
-still withheld in the debug-first case. With main first, the greeting is
-blocked through main end and publishes on debug data before debug end.
-Without a reader the same split capture gives the greeting without console
-replay. Inline output and replay disabled are independent controls.
-Production has no debug bytes or debug data listener and delivers the
-greeting on main data. The last-end close action itself is established by
-source correspondence and TLC, not by a public close notification.
+The standalone model rejects early close, either skipped prerequisite,
+coupling the publications in either direction, requiring unwired input,
+listening in production, and replaying when muted. Separate TLC witness
+runs reach both publication orders before either end with the other graph
+still unready, and reach paired-muted completion without a diagnostic.
+The checker runs from exact copies of the positive configs and saves the
+generated configs and logs next to them.
 
-Not covered are bidirectional debug requests, stream errors, abort,
-partial responses, weak or optional application references, arbitrary
-diagnostic graphs, ledger parity, other transports, and general
-source-to-wire placement. A next step is to separate the model's shared
-chain into independent value and diagnostic subgraphs with genuinely
-different prerequisites. The prior byte-terminal evidence is unchanged
-and is not exercised by this supplement.
+The harness replays unmodified bytes captured from ordinary authored
+greeting output via the public webpack Node APIs and uses the public
+Children API for the element projection. Both development builds publish
+the diagnostic while main is withheld in the debug-first case. With main
+first, the greeting is blocked through main end and publishes on debug
+data before debug end. With no reader the same split capture delivers the
+greeting without replay. Inline output and disabled replay are independent
+controls. Production has neither debug bytes nor a debug data listener
+and delivers the greeting on main data. Each report includes SHA-256s
+of the resolved, loaded React and Flight JavaScript modules in the capture
+and replay processes. Seal the reports, exit statuses, copied configs and
+models, TLC tool digest and logs in a single SHA-256 manifest. These are
+public observations of the resolved pin build and React 19.3.1 release,
+not implementation parity or a public observation of the close transition.
