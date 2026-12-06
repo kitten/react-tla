@@ -1,0 +1,5 @@
+{
+  "primary": {"timing": [true], "empty": [true], "replay": [false, true], "capacity": ["finish-only", "observed"]},
+  "alternate": {"timing": [false, true], "empty": [false, true], "replay": [false, true], "capacity": ["finish-only", "observed"]},
+  "zero": {"timing": [false], "empty": [false], "replay": [false], "capacity": ["finish-only"]}
+}
