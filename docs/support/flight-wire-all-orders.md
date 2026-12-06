@@ -206,6 +206,17 @@ obligation under the unchanged Q62 quantifier. This audit establishes
 no completed-pair discrepancy. The remaining producer, service and
 observation obligations above are unchanged.
 
+### Joint producer-word certificate
+
+[LLP 0134](../../llp/0134-flight-producer-word-certificate.explainer.md)
+composes the audited family certificates in one main-only production
+response. A token induction bounds reservations across interleaved
+walks. A rank induction grants every destination from retained
+answers, including a registry symbol definition that arrives after
+its reader. For each input it states one case: covered, a named open
+role, or the Q64 failure. It gives no claim for open roles and no Q60
+cutoff. Its finite model checks are regressions of the abstract rules.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
