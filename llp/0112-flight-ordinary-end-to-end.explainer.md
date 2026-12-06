@@ -178,11 +178,12 @@ engine resources or a proof that every legal execution completes.
 The same decoder argument applies outside that configuration **if**
 every generated word independently satisfies framing and its ordinary
 roles, first materialization, installation, revival and retention are
-preserved. LLP 0109 gives a conditional development framing input, not
-that independent concrete correspondence. No such extra configuration
-or release implementation is established here. Nor does matching the
-overlap of two locally proved producer shapes establish their mixed
-composition.
+preserved. [LLP 0113](0113-flight-ordinary-development.explainer.md)
+derives that correspondence for a fixed main-only development profile
+with profiling, ledgers and client console replay off. LLP 0109 remains
+conditional outside configurations with an independent diagnostic
+certificate. No release parity follows. Nor does matching the overlap
+of two locally proved producer shapes establish their mixed composition.
 
 ## Sources
 

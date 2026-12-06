@@ -9,9 +9,9 @@
 Extend the resource argument in [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 to a conditional proof for ordinary development renders at
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The authored ordinary
-inventory is reusable, but the audited development sources do not yet
-supply a complete ancillary inventory. This is not an authored-input
-certificate for a concrete development configuration.
+inventory is reusable. This explainer supplies the additive rule,
+while [LLP 0113](0113-flight-ordinary-development.explainer.md) derives
+its ancillary inputs for a fixed main-only development profile.
 
 ## Behaviour
 
@@ -155,16 +155,13 @@ still needs a later nonempty input slice. Endpoint close supplies none.
 
 ### Concrete coverage still missing
 
-Even the candidate **webpack Node development, main-only, profiling
-off, ledgers off**, without temporary references or application
-instrumentation, needs an exhaustive reachable diagnostic reservation
-and outline inventory. In particular, the production exclusion of
-array diagnostics does not carry over just because there is no debug
-destination. The current provenance does not prove which ordinary
-visits can start diagnostic work, its transitive allocation and
-payload bounds, its interaction with first ordinary materialization,
-or the suffix guarantee for every ancillary empty frame. With
-profiling or ledgers enabled, additional obligations are the complete
+For the main-only development profile with profiling and ledgers off,
+LLP 0113 inventories the ordinary warning seeds, transitive diagnostic
+reservations and text bounds, and proves value isolation with default
+client console replay off. The proof uses a fixed host stack capture
+bound and excludes externally initiated diagnostic work. With console
+replay on, separate client noninterference and service are still needed.
+With profiling or ledgers enabled, additional obligations are the complete
 timing-outline and ledger reservation counts, including invisible
 reservations. With split output, prove the actual per-destination
 bounds, FIFO placement and successor before that endpoint ends,
