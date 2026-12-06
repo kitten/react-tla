@@ -128,7 +128,8 @@ write, drain/resume and normal end service, the finite debt drains and
 the server ends an active destination. A false last sampled write
 can still require resume. None of these facts establishes client
 receipt. Assume stable full byte delivery in FIFO order, without
-reentrant parser dispatch, followed by normal client input end.
+reentrant parser dispatch. Client input end is not required for
+framing the complete word.
 Under LLP 0100 the word then frames for every admissible partition.
 Each empty part (or other empty definition) has its referencing
 newline model later, and each empty direct item has C later. If a
@@ -194,9 +195,10 @@ the terminal value at `t`, and fills reserved extras with
 done/undefined without awaiting any Blob. After C, unread slots
 are still selected first; the boundary fast path serves extra
 invocations without physical read-index advance. A returning wake
-listener's synchronous next call selects a later slot and cannot
-take the filling slot, change the write index or reenter dispatch
-under the stated premises.
+listener's synchronous next call is a later invocation. It selects
+or reserves a later slot when applicable, or uses the closed-boundary
+fast path without selecting a slot. It cannot take the filling slot,
+change the write index or reenter dispatch under the stated premises.
 
 Readiness of a designated slot requires its occurrence and the
 certified closure needed to evaluate its value. This is distinct
@@ -209,8 +211,8 @@ callback order: it contains consecutive designated settled
 invocations whose observations are serviced, stopping at the first
 hole. A later settlement, including done, cannot skip a hole.
 
-After full input delivery the normal client readable end invokes
-response close. This is not the server's destination.end().
+If normal client readable end is serviced after full input delivery,
+it invokes response close. This is not the server's destination.end().
 All required wire IDs have arrived. The normal close sweep neither
 supplies bytes nor rejects the retained resolved recipes or assigns
 per-invocation slots. Its error route to the installed handle sees
