@@ -35,7 +35,8 @@ qualified pass or supply a Q60 cutoff.
 ### B1: Fix the family
 
 Prose-only. Use the resource profile of LLP 0126 B1: production,
-profiling and Flight ledgers off, no debug destination, no tee, no
+profiling off, no authored ledger use (the Flight ledger flag is on in
+the pinned build, [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B2), no debug destination, no tee, no
 temporary references, one writable passed to `pipe`, Node byte-mode
 transport with UTF-8 string decoding, and the public Node client on
 the same retained main response. Load one copy of the `react-dom`
@@ -513,8 +514,8 @@ Prose-only. Each of these is outside the family and stays open:
   synchronous iterators (LLPs 0131 and 0132) and byte streams.
 - **Unsuccessful outcomes.** Ordinary Rejecting X (LLPs 0136–0140),
   other rejections, abort and cancellation.
-- **Other configurations.** Development, profiling, ledgers, a debug
-  destination and the tee.
+- **Other configurations.** Development, profiling, authored ledger
+  use, a debug destination and the tee.
 - **A consumer that depends on hints.** See B9.
 
 ## Boundary contract

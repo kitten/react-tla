@@ -376,6 +376,15 @@ client completes it in push order.
 applies it to a short fresh record return with Rscalar fields. Neither
 adds a gate result.
 
+[LLP 0148](../../llp/0148-flight-iterator-long-text-return.explainer.md)
+applies it to a return string of 1024 or more units: a block of three,
+the text definition pair at ID 3, the writer row `2:"$3"` and the done
+row. Cuts after the pair and after the writer row are pressure cuts,
+and the text chunk is initialized at every read. It also corrects the
+ledger statement of LLPs 0142–0147: the pinned experimental build has
+the Flight ledger flag on, and the families make no authored ledger
+use. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

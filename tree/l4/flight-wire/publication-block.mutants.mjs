@@ -2,7 +2,7 @@ const block = 'FlightPublicationBlock.tla';
 const flush = 'FlightIteratorHintsFlush.tla';
 export default [
   { name: 'block-split-job', file: block,
-    find: 'InJob == BlockStart <= reg /\\ reg < NReg', replace: 'InJob == FALSE', property: 'BlockWhole' },
+    find: 'InJob == BlockStart <= reg /\\ reg < BlockEnd', replace: 'InJob == FALSE', property: 'BlockWhole' },
   { name: 'block-interior-stop', file: flush, module: block,
     find: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' = fl",
     replace: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' \\in {fl, next}",

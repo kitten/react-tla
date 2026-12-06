@@ -36,8 +36,9 @@ does not close Q62, give a qualified pass or supply a Q60 cutoff.
 ### B1: Fix the family
 
 Prose-only. Use the LLP 0107 ordinary main-only production resource
-profile: production, profiling and Flight ledgers off, no debug
-destination, no tee, no temporary references, one writable passed to
+profile: production, profiling off, no authored ledger use (the
+Flight ledger flag is on in the pinned build, [LLP 0148](0148-flight-iterator-long-text-return.explainer.md)
+B2), no debug destination, no tee, no temporary references, one writable passed to
 `pipe` and the public Node client on the same main response. Load one
 copy of the `react-dom` package under the `react-server` condition and
 one Flight server binding.
@@ -195,7 +196,8 @@ root walk:
    (`Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`),
    which returns at once without a tee
    (`Source packages/react-server/src/ReactFlightServer.js:1000@f732f2ad70f3`).
-   `completeWork` does nothing with ledgers off
+   `completeWork` calls `completeLedgerWork`, which returns before any
+   push without authored ledger use (LLP 0148 B2)
    (`Source packages/react-server/src/ReactFlightServer.js:7941@f732f2ad70f3`).
    **Counters.** None of these reads or writes the ID counter
    `nextChunkId` or the pending-chunk count `pendingChunks`. The hint
@@ -439,8 +441,7 @@ Prose-only. Each of these is outside the family and stays open:
   task, or interleaved with regular rows, need their own order
   argument.
 - **Other configurations.** Development, profiling with tracked
-  thenables, ledgers (which change request resolution and
-  `completeWork`), a debug destination, the tee and its reader
+  thenables, authored ledger use, a debug destination, the tee and its reader
   context, automatic host-element hints, more than one `react-dom`
   copy, and families with imports, symbols, collections or iterators.
 - **Client host.** A dispatcher method that throws, or that calls back

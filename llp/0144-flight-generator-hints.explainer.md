@@ -54,11 +54,14 @@ method adds its key and calls `emitHint`. Without one it calls the
 previous dispatcher, adds no key and queues no row
 (`Source packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js:41@f732f2ad70f3`,
 lines 43–55). `resolveRequest` returns `currentRequest` if it is set.
-Otherwise, with Flight ledgers off as in the family, it returns the
-store of `requestStorage` if that store is set, and `null` if not
+Otherwise it reads async storage
 (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
-lines 1133–1143). With ledgers on it reads the unit store instead.
-That configuration is outside the family.
+lines 1133–1143). The Flight ledger flag is on in the pinned build
+([LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B2). So it returns the request of the
+unit in `unitStorage` if a unit is set, and `null` if not.
+`unitStorage` is the same storage object as `requestStorage`
+(`Source packages/react-server/src/ReactFlightServer.js:1168@f732f2ad70f3`).
+The branch with the flag off returns the store of `requestStorage`.
 
 `currentRequest` is set to a request only by `runWithRequest`, which
 restores the previous value in a `finally` block
@@ -184,9 +187,11 @@ decide:
 > request, and in every step of `g` that such a job or a later job
 > resumes, `requestStorage.getStore()` returns the request.
 
-P-ALS inherits the ledgers-off profile of the family. With ledgers on
-`resolveRequest` reads a different store, and P-ALS as stated does not
-apply (B2). If P-ALS fails for a call, there are two cases:
+P-ALS is stated for the branch with the ledger flag off. In the
+pinned build `resolveRequest` reads the unit in the same storage (B2),
+so the matching premise is that the stored unit belongs to the
+request. Either form stays a premise. If it fails for a call, there
+are two cases:
 
 - **No store.** The store is not set. `resolveRequest` returns `null`,
   and the call goes to the previous dispatcher (B2).

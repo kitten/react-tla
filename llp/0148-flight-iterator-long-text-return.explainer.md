@@ -1,0 +1,543 @@
+# Long text return of a Flight iterator beside resource hints
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+Extend [LLP 0145](0145-flight-iterator-scalar-return.explainer.md) at
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a short scalar
+return to a return that is a string of 1024 or more UTF-16 units. The
+done reaction then queues three regular entries in one job: a **text
+definition** pair at a new ID, the **writer row** at the outline ID
+and the done row. This is the block of three that
+[LLP 0146](0146-flight-publication-block.explainer.md) B7 named and
+left open.
+
+B1 fixes the family and its Unicode, length, representation,
+allocation, host and realm conditions. B2 corrects the configuration
+statement of LLPs 0142–0147 about Flight ledgers and checks each step
+that the pinned flag adds. B3 checks the base certificate and the
+composition with field `h`. B4 derives the three entries, their IDs
+and the pending units from the pinned server. B5 applies the
+publication block lemma with `k = 3`. B6 gives the pressure cuts at
+both interior boundaries. B7 derives client framing, the text
+dependency and the done cell. B8 gives the empty predecessor,
+erasure, delay and service for the admitted synchronous hint sites.
+B9 separates fixed demand from service. B10 separates the model
+shapes from the admitted producers. B11 lists the gaps.
+
+This LLP advances Q62 coverage for this family only. It does not close
+Q62, give a qualified pass or supply a Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the family
+
+Prose-only. Use the family of LLP 0145 B1, which includes the hint
+site at field `h` of [LLP 0143](0143-flight-iterator-hints.explainer.md)
+B1 and the generator calls before the first suspension of
+[LLP 0144](0144-flight-generator-hints.explainer.md) B1, with one
+change. The generator `g` returns a fixed value `r` with these
+properties. Call this set **Rlong**.
+
+1. **Representation.** `r` is a primitive string, not a `String`
+   object. Its length `|r|` in UTF-16 units is 1024 or more.
+2. **Unicode.** Every unit of `r` is part of a Unicode scalar value:
+   `r` holds no lone surrogate. So the UTF-8 encoding of `r` is
+   defined without replacement, and decoding it gives `r` again. Any
+   first unit is allowed, `$` and U+FEFF included (B7).
+3. **Length.** Let `L` be the UTF-8 byte count of `r`, the sum of the
+   scalar widths of 1 to 4 bytes. Then `L ≥ |r| ≥ 1024`, and `L` is
+   at most `2^31 - 1`. This is the length field bound of
+   [LLP 0126](0126-flight-iterator-producer.explainer.md) B3. The
+   client accumulates the hex field with 32-bit shifts
+   (`Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`,
+   line 6263).
+4. **Fixed.** `r` is fixed before any schedule, and its value does
+   not depend on flushes, delivery or demand (LLP 0126 B1). The body
+   computes it with no `react-dom` call and no Flight API call, and the
+   expression that gives `r` runs no user code.
+5. **Allocation.** The host allocates `r`, the header string, the
+   strings and views of the writes, the decoded string on the client
+   and the objects of B2 item 2. This is the allocation premise of
+   LLP 0126 B3. It is a premise, not a consequence.
+6. **Host.** The transport of LLP 0143 B1: one healthy Node writable
+   in byte mode. A string chunk that the server hands to it is
+   encoded as UTF-8, as for a long text yield of LLP 0143 B1
+   ([LLP 0137](0137-flight-sampled-capacity.explainer.md) B2 item 1).
+   Node supports request storage, and `AsyncLocalStorage`,
+   `Buffer.byteLength` and `TextEncoder` are the host versions.
+7. **Realm.** The realm premise of LLP 0145 B1: `Object.prototype` has
+   no property with the empty key. In addition `Date` has no own
+   `Symbol.hasInstance`, and `Function.prototype[Symbol.hasInstance]`
+   is the original. So `x instanceof Date` is the ordinary prototype
+   chain test. The taint registry holds no entry: the program makes no
+   taint call.
+
+The base input is `R0 = {h: null, sequence: g0}` of LLP 0144 B1, now
+with return `r`. `R1 = {sequence: g0}` is the LLP 0126 input. The
+language premises are those of LLP 0145 B1, except the JSON
+round-trip, which `r` does not need (B7).
+
+### B2: The pinned Flight ledger flag
+
+Prose-only. LLPs 0142–0147 describe their profile as production with
+"Flight ledgers off". That is not the pinned build.
+[`scripts/build-flight.sh`](../scripts/build-flight.sh) builds with
+`RELEASE_CHANNEL=experimental`, and `enableFlightLedgers` is
+`__EXPERIMENTAL__`. So the flag is **on**, as
+[LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B7 records.
+The correct premise is **no authored ledger use**: the program makes no
+ledger API call, no model holds ledger data or a ledger total, and no
+code uses the unit cache hooks. With the flag on, the families of
+LLPs 0142–0148 reach these flag steps, and no other:
+
+1. **Request.** The constructor installs the unit cache hooks and an
+   empty ledger queue
+   (`Source packages/react-server/src/ReactFlightServer.js:834@f732f2ad70f3`,
+   line 869).
+2. **Units.** Each task gets a new unit object with its ID and a
+   creator unit
+   (`Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
+   lines 3517–3524,
+   `Source packages/react-server/src/ReactFlightServer.js:1261@f732f2ad70f3`).
+   This allocates. It reserves no ID and adds no pending unit.
+3. **Retry frame.** `retryTask` sets `currentUnit` and runs
+   `retryTaskImpl` synchronously inside `unitStorage.run`
+   (`Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+   `unitStorage` is the same storage object as `requestStorage`
+   (`Source packages/react-server/src/ReactFlightServer.js:1168@f732f2ad70f3`).
+   `retryTaskImpl` is the same in both settings
+   (`Source packages/react-server/src/ReactFlightServer.js:7732@f732f2ad70f3`).
+4. **Reused references.** A walk that reuses a dedupe entry calls
+   `recordUnitReference`
+   (`Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`).
+   It can create the ledger state and mark the unit dirty. It reserves
+   no ID and queues no row.
+5. **Completion.** `completeWork` calls `completeLedgerWork`
+   (`Source packages/react-server/src/ReactFlightServer.js:7941@f732f2ad70f3`).
+   That returns before any push if the ledger state is `null` or holds
+   no declarations
+   (`Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`,
+   lines 6102–6110). Only `ensureLedgerDeclared` and
+   `declareLedgerTotal` create declarations
+   (`Source packages/react-server/src/ReactFlightServer.js:5864@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5883@f732f2ad70f3`),
+   and only the ledger data and total cases of the walk and the ledger
+   APIs reach them
+   (`Source packages/react-server/src/ReactFlightServer.js:4942@f732f2ad70f3`).
+6. **Flush.** The ledger loop runs over an empty queue
+   (`Source packages/react-server/src/ReactFlightServer.js:8078@f732f2ad70f3`).
+   It writes nothing, samples nothing and does not return early.
+7. **Request resolution.** `resolveRequest` returns `currentRequest`
+   first
+   (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
+   line 1131). The admitted hint sites run inside `runWithRequest`
+   (LLP 0144 B2), so they do not reach the flag branch. That branch
+   returns the request of the unit in `unitStorage`. It changes only
+   the premise P-ALS of LLP 0144 B6, for calls that stay outside the
+   family.
+8. **Client.** The row tags `K`, `Y`, `Q`, `Z` and `F` and the model
+   string case `$y` take ledger branches
+   (`Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`).
+   The rows of the family have the tags `x`, `T`, `C` and `H` or are
+   untagged, and each model string with a leading `$` is a by-value
+   reference `$1`, `$2` or `$3` (B4). In LLPs 0142–0147 the server
+   writes a model string with a leading `$` only as a reference that
+   it builds or as the `$$` escape
+   (`Source packages/react-server/src/ReactFlightServer.js:4576@f732f2ad70f3`),
+   and their references are by-value or Promise references, so none
+   is `$y`. Hint rows read no chunk (LLP 0142 B4). The response ledger state stays `null`, so the
+   close step returns at once
+   (`Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`).
+
+So the IDs, pending units, queues, rows and decoded values are those
+that LLPs 0142–0147 derive. Their source steps hold in the pinned
+build with this correction. LLP 0107 and LLP 0126 state a
+ledgers-disabled profile. Their use in LLPs 0142–0148 relies on this
+bridge, for these families only.
+
+### B3: The base certificate and its composition with field h
+
+Prose-only. **LLP 0126 certifies `R1`.** LLP 0126 B1 admits a
+successful scalar return, and raw text must be Unicode scalar strings,
+which B1 item 2 gives. LLP 0126 B2 gives the return block "the return
+definitions, outline model and `C`": long text first emits a
+definition and becomes a marker in the model. LLP 0126 B3 counts
+`R = 1` and `D = 1`, the return string itself. So the maximum ID is
+`1 + R + D = 3`, and the pending units are
+`3 + n + J + R + 2D = 6 + 2n`, with `J = n` direct text yields. B4
+re-derives these facts from the pinned source.
+
+**Composition with field `h`.** Items 1–4 of LLP 0145 B2 hold with one
+change. The outline now reads `nextChunkId` twice: for the writer ID
+and for the text ID. Field `h` reserves no ID (LLP 0143 B2 item 1), so
+the IDs are 2 and 3 in both runs. The row-size counter is saved and
+restored, and a string walk makes no element or lazy visit. A string
+model gets no dedupe entry and reads none. The taint test reads only
+the registry (B1 item 7). So the three entries are the same in the
+runs of `R0` and `R`. The base word `W0` of `R0` is the start row, the
+root model row with the extra member `"h":null`, the `n` text pairs,
+the text definition pair, the writer row and the done row: `n + 5`
+regular entries. Its push order is fixed by the author.
+
+### B4: The three entries, their IDs and the pending units
+
+Prose-only. Let `s = 1` be the stream ID (LLP 0143 B2). The done
+reaction sets the stream task to completed. The value is not
+`undefined`, so it calls `outlineModel`
+(`Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`).
+The job runs these steps synchronously, in order:
+
+1. **Outline task.** `outlineModel` creates a task with
+   `nextChunkId++`, so `u = 2`, and adds one pending unit. `r` is not
+   an object, so no dedupe entry is written. The flag adds a unit
+   object (B2 item 2)
+   (`Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
+   lines 3505–3514). `retryTask` runs the retry inside the unit frame
+   (B2 item 3) and `runWithRequest`
+   (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+2. **Walk.** The retry walks `r` from the shared empty root
+   (`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`)
+   and reaches the string branch
+   (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+   The taint test finds no entry
+   (`Source packages/react-server/src/ReactFlightServer.js:776@f732f2ad70f3`).
+   The walk adds `|r|` to the row-size counter. If `r` ends with `Z`,
+   it reads the empty key of the empty root, which gives `undefined`,
+   and `undefined instanceof Date` is `false` (B1 item 7). `|r| ≥ 1024`,
+   and the Node config defines `byteLengthOfChunk`
+   (`Source packages/react-server/src/ReactServerStreamConfigNode.js:306@f732f2ad70f3`),
+   so the walk calls `serializeLargeTextString`. The walk does not
+   reach `escapeStringValue`.
+3. **Text definition.** `serializeLargeTextString` adds one pending
+   unit and reserves `t = nextChunkId++ = 3`
+   (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`).
+   `emitTextChunk` adds one more pending unit for the header. The
+   content chunk is `r` itself
+   (`Source packages/react-server/src/ReactServerStreamConfigNode.js:226@f732f2ad70f3`),
+   and its byte length is `Buffer.byteLength(r, 'utf8')`, which is
+   `L` by B1 item 2. The header is `3:T` followed by `L` in lowercase
+   hex and `,`. `queueAtomicPair` pushes the sentinel, the header and
+   the content to the regular queue in one call. There is no tee
+   (`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+   lines 6592–6598,
+   `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`).
+   The walk returns `"$3"`
+   (`Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`).
+4. **Writer row.** The result is a string, so the retry calls
+   `stringify` and emits the row `2:"$3"` and LF
+   (`Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3`,
+   lines 7817–7818,
+   `Source packages/react-server/src/ReactFlightServer.js:6214@f732f2ad70f3`).
+   The row adds no pending unit. The retry removes the outline task
+   from the abortable set. `callOnAllReadyIfReady` does nothing,
+   because the stream task is still in the set
+   (`Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`).
+5. **Done row.** The reaction builds `1:C"$2"` and LF, queues it, then
+   removes the stream task from the abortable set, calls
+   `completeWork` (B2 item 5), schedules a flush and calls
+   `callOnAllReadyIfReady`
+   (`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
+   lines 2061–2068).
+
+The job adds three pending units: the outline unit, the definition
+unit and the header unit. The lifetime count is `6 + 2n`, and the IDs
+are `s = 1`, `u = 2` and `t = 3`, as in B3. No step calls user code.
+The walk of a primitive string reads only the registry, the empty
+root and the original `instanceof` test, and calls host functions of
+B1 item 6.
+
+### B5: The return block
+
+Prose-only. The text definition pair, the writer row and the done row
+are a publication block of LLP 0146 with `k = 3`. The premises of
+LLP 0146 B1 hold:
+
+1. **One job.** The done reaction pushes all three, in this order (B4).
+2. **No flush.** Between the first and the last push the job runs only
+   the rest of `serializeLargeTextString`, the return through
+   `renderModelDestructive`,
+   `stringify` on a string, `emitModelChunk`, the retry tail,
+   `serializeByValueID`, `stringify` and `queueRegularRow`. None of
+   them is a flush entry point of LLP 0146 B1. `completeWork` and
+   `enqueueFlush` run after the last push.
+3. **No user code.** B4 for the walk, and LLP 0146 B7 for the retry
+   tail and `onAllReady`.
+4. **Whole entries.** The pair is one atomic entry with two units. The
+   writer row holds the outline unit and the done row the stop unit.
+5. **Definitions and owner.** The pair is the only row at the fresh
+   ID 3. No row before it refers to ID 3, and the writer row, a later
+   entry of the block, refers to it. The writer row is the only row at
+   the fresh ID 2. No row before it refers to ID 2, and the done row
+   refers to it.
+
+So LLP 0146 B2–B5 give: the whole block is queued before any flush
+submits the pair, a cut after the pair or after the writer row is a
+pressure cut, no close falls inside the block, and the client
+completes the pair, then the writer row, then the done row, in every
+byte partition.
+
+### B6: Pressure at both interior boundaries
+
+Prose-only. By [LLP 0137](0137-flight-sampled-capacity.explainer.md)
+B3 an entry samples `false` only if an in-loop write of the flush, up
+to that entry, returned `false`. By LLP 0146 B3 each cut below is a
+pressure cut: the destination is cleared and the rest of the block
+waits for `drain` (LLP 0135 B6).
+
+- **After the pair.** The content is direct when `3 · |r| > 4096`,
+  that is `|r| ≥ 1366`, and then it always makes a host write
+  (`Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3`,
+  line 67). For `1024 ≤ |r| ≤ 1365` the content is staged, with
+  `1024 ≤ L ≤ 4095`. It makes a host write when the staged count
+  before it, plus the header, plus `L` is 4096 or more. A Node
+  writable can return `false` on any such write (LLP 0137 B5).
+- **After the writer row.** The row has 7 bytes. It makes a host write
+  only if the staged count before it is 4089 or more, for example
+  after a staged pair with `|r| ≤ 1365` that leaves the count between
+  4089 and 4095. Otherwise a `false` sample on the writer row comes from an
+  earlier write of the same flush. A `false` on a regular entry stops
+  the loop at once, so that earlier write is in a hint entry, and the
+  writer row is the one entry after a hint stop (LLP 0143 B7).
+
+So pressure at each interior boundary is reachable for some `r` and
+some host results, and it is always a pressure cut. The boundary before
+the pair is not inside the block: a flush can end there with an empty
+queue before the done job runs. After the done row nothing follows in
+the regular word (LLP 0146 B5).
+
+### B7: Client framing, the text dependency and the done cell
+
+Prose-only. **Pair.** The client reads the `T` header and then exactly
+`L` bytes as the row, flushes the string decoder at the end of the row
+and resets the row state (LLP 0143 B4, which admits text pairs of any
+length). The row goes to `resolveText` for ID 3
+(`Source packages/react-client/src/ReactFlightClient.js:6022@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+No earlier row and no earlier reference names ID 3, so there is no
+chunk 3. `resolveText` creates chunk 3 initialized with the decoded
+string
+(`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
+By B1 item 2 and the decoder of LLP 0126 B3, which joins a scalar cut
+between slices and keeps a leading U+FEFF, the decoded string is `r`.
+The text is never parsed as JSON and never revived. So a leading `$`
+needs no escape, and none is added.
+
+**Writer row.** The first byte after `2:` is `"`, byte 34. It is no
+length tag and no newline tag, so the row is untagged and resolved as
+a model at its only LF
+(`Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`,
+lines 6241–6254). No earlier row reads ID 2, so chunk 2 is new and has
+no listener. Nothing initializes it at its row.
+
+**Done row.** As in LLP 0145 B4. Only ordinal `n + 1` refers to ID 2,
+and a surplus call observes done with value `undefined`.
+
+**Dependency.** The done cell reads chunk 2 only when it is initialized
+(LLP 0145 B4). By B5 the pair completes before the writer row and the
+writer row before the done row. So at that read chunk 2 is resolved or
+initialized, and chunk 3 is initialized. A resolved chunk 2 initializes
+synchronously
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+`JSON.parse` gives the string `"$3"`. `reviveModel` sees a leading `$`
+and calls `parseModelString`
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`).
+The second character `3` is no case, so the string is a reference
+(`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`).
+`getOutlinedModel` finds chunk 3 initialized, with an empty path. Its
+value `r` is a string, not a lazy wrapper, and `createModel` returns it
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+line 2821,
+`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+No dependency is pending, so no handler is created. Chunk 2 becomes
+initialized with `r`, and the done cell with `{done: true, value: r}`.
+The text dependency is never pending at any read: chunk 3 is created
+initialized and is complete before the first reference to it. So
+premise S3 of [LLP 0141](0141-flight-observation-service.explainer.md)
+for the done cell is derived for Rlong, not assumed.
+
+**EOF.** Chunk 3 is initialized and chunk 2 is resolved or initialized,
+with no controller. So the EOF argument of LLP 0145 B4 holds: a done
+cell first read after EOF still gives `r`.
+
+**Observation.** The value is the string `r`. Strings compare by
+value, so this is the observation of the base input.
+
+### B8: Empty predecessor, erasure, delay and service
+
+Prose-only. **Empty predecessor.** If the last yield is an empty text
+row `E`, the next regular entry is the pair. Its first byte is the hex
+digit `3`, and its header has at least seven bytes, so that byte is never
+its last. The pair is a length row with a nonempty body, so it
+completes at its last body byte in every split. So the pair is the
+successor of `E` that LLP 0143 B6 item 1 needs, in every completed run
+(LLP 0146 B5). The pair itself is never empty, because `L ≥ 1024`.
+
+**Erasure.** LLP 0146 B6 applies with this block. The hint paths do not
+read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,
+LLP 0144 B4), so the IDs 2 and 3, the length `L` and the payloads are
+those of the run of `R0`. The hints add at most one scheduled flush and
+no task. Close is B5. With the hint rows erased the accepted word is
+`W0`, and the re-split of LLP 0143 B6 holds with the pair as the row
+after the last empty text row.
+
+**Delay.** After a hint stop a hint row can fall between two entries
+of the block on the wire, and the done row can be submitted while a
+hint row is still queued (LLP 0146 B5). This changes host write
+results and the timing of hint dispatches, not the regular word.
+
+**Service.** Under the healthy writable, configuration, no-throw and
+service premises of LLP 0135, every flush with a nonempty queue
+submits at least one entry, and a later `drain` resumes after each
+pressure cut. So the request closes and the reader receives every
+accepted byte and then EOF (LLP 0145 B5).
+
+### B9: Fixed demand, service and the observation
+
+Prose-only. LLP 0145 B7 holds with `r` in Rlong. The return adds no
+demand: the client reads chunks 2 and 3 only inside the initialization
+of the done cell. With demand through ordinal `n + 1` and the service
+premises of LLP 0126 B4 and LLP 0141 B11, the observed iterator gives
+`t[1], …, t[n]` and then `{done: true, value: r}`, and the root record
+has field `h` equal to `null`. Without demand of ordinal `n + 1`, `r`
+is not observed. The client hint dispatches are `Hcert` of LLP 0144 B3,
+once each and in order.
+
+### B10: Model shapes and admitted producers
+
+Prose-only. The model of LLP 0146 checks finite shapes. Only some of
+them come from an admitted producer of this round:
+
+| Shape | Admitted producer |
+|-------|-------------------|
+| `k = 1`, followed by later entries | a direct text yield (LLP 0143) |
+| `k = 1`, last | an undefined return (LLP 0143) |
+| `k = 2`, last | a scalar or record return (LLPs 0145 and 0147) |
+| `k = 3`, pair first, last | a long text return (this LLP) |
+| `k = 3`, three single rows | none |
+| `k ≥ 2`, followed by later entries | none |
+
+Every admitted block of two or more entries is the last block of the
+regular word. A block of `k ≥ 2` that later entries follow would come
+from a model item yield with definitions, which LLP 0143 B1 does not
+admit. The profiles `later` and `later-pair` check that shape as a
+regression of the lemma only.
+
+### B11: Gaps
+
+Prose-only. Each of these is outside the family and stays open:
+
+- strings with a lone surrogate, where the encoder replaces the unit
+  and the observation changes;
+- `L > 2^31 - 1`, and strings that the host cannot allocate;
+- long strings as record fields, array entries or keys, where the
+  definition falls inside a record or array walk;
+- authored ledger use, taint entries, a configuration without
+  `byteLengthOfChunk`, development, profiling, a debug destination and
+  the tee;
+- a modified `Date[Symbol.hasInstance]`,
+  `Function.prototype[Symbol.hasInstance]` or `Object.prototype`;
+- every open branch of LLP 0145 B8, LLP 0146 B9 and LLP 0147 B8 that
+  B1 does not admit.
+
+## Boundary contract
+
+**Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here
+for `r`, admission D for the joined program, and B2 for the pinned
+flag.
+
+**Transport.** As in LLP 0143 and LLP 0146, with the host premise of B1
+item 6.
+
+**Client.** As in LLP 0143. The consumer program is fixed and does not
+depend on host hint effects.
+
+**Not covered.** B11.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:834@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1261@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1168@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7732@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`
+  are the ledger flag steps of request, task and retry.
+- `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5864@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5883@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4942@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8078@f732f2ad70f3`
+  complete and flush ledger work.
+- `Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`
+  are the client ledger branches.
+- `Source packages/react-server/src/ReactFlightServer.js:776@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:226@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:306@f732f2ad70f3`
+  outline a long string as a text definition.
+- `Source packages/react-client/src/ReactFlightClient.js:6022@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`
+  install the text chunk and parse the reference to it.
+- The other cited lines are those of LLPs 0143, 0145 and 0146.
+
+## Invariants
+
+The done job pushes the text definition pair at ID 3, the writer row
+`2:"$3"` and the done row `1:C"$2"`, in this order, in one job, with
+three pending units. The IDs and the length field are the same in the
+runs with and without hints. The three entries are a block of
+LLP 0146. A cut after the pair or after the writer row is a pressure
+cut. The client completes the pair before the writer row, and chunk 3
+is initialized at every read. The done cell initializes to
+`{done: true, value: r}`. The pinned ledger flag changes no ID, pending
+unit, queue or row of the family.
+
+## Model
+
+No new module. The tree profile of `FlightPublicationBlock`
+(LLP 0146) is this block: an empty text yield, then a text definition
+pair, a writer row and the owner. Two profiles vary the content of the
+pair: `long-wide`, where it overflows the staged view, and
+`long-direct`, where it is a direct chunk. The witnesses of LLP 0146
+show a pressure cut after the pair and after the writer row with the
+rest of the block queued.
+
+The model omits row content, IDs, the text, the client cells and the
+dispatcher. It does not model B2. The proof is B2–B9. A pass shows only
+that the finite profiles satisfy the rules.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
+and no Q66 claim.
+
+## Verification and completion
+
+1. **Proof.** B2–B9 with the cited lines and LLPs 0112, 0126, 0135,
+   0137, 0141, 0143, 0144, 0145 and 0146.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-publication-block.sh <new report dir>
+   ```
+
+   `pnpm check` runs the tree profile with its four mutants. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.

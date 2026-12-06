@@ -1,10 +1,11 @@
 #!/bin/sh
 # LLP 0146: FlightPublicationBlock under BlockFairSpec with every property of
 # LLP 0143 and the four block properties, at blocks of one, two and three
-# entries. Then reachability witnesses, a split-job control, the named
-# mutants of publication-block.mutants.mjs and FlightHintResplit with a block
-# after empty text rows. Regressions at fixed sizes, not the proof and not a
-# reduction for every block length.
+# entries, terminal and followed by a later entry (LLP 0148). Then
+# reachability witnesses, split-job controls, the named mutants of
+# publication-block.mutants.mjs and FlightHintResplit with a block after empty
+# text rows. Regressions at fixed sizes, not the proof and not a reduction for
+# every block length.
 # Usage: check-flight-publication-block.sh <new report dir>
 set -eu
 test "$#" = 1
@@ -39,6 +40,13 @@ NoEmptyHintBlock == ~(\E j, k \in 1 .. Len(wire) :
   /\ j + 1 < k /\ wire[j][1] = "C" /\ RB(wire[j][2]) = 0
   /\ wire[k][1] # "C" /\ wire[k][2] = BlockStart
   /\ \A m \in j + 1 .. k - 1 : wire[m][1] = "H")
+\* After a block that later entries follow: a flush ends on the owner with an
+\* empty queue before the next entry is pushed, or with a false sample and
+\* the next entry queued. Neither is a cut inside the block.
+NoEmptyCutAfterOwner == ~(fl = "end" /\ cap /\ RIds(sub) # <<>>
+  /\ LastReg(sub) = BlockEnd /\ rq = <<>> /\ reg = BlockEnd /\ reg < NReg)
+NoPressureAfterOwner == ~(fl = "end" /\ ~cap /\ RIds(sub) # <<>>
+  /\ LastReg(sub) = BlockEnd /\ rq # <<>>)
 =============================================================================
 TLA
 
@@ -73,10 +81,10 @@ run tree FlightPublicationBlock pass
 with main tree BlockFairSpec s/^// "$all" "$live"
 run main FlightPublicationBlock pass
 # A block of one entry: C alone, as for an undefined return.
-with one tree BlockFairSpec 's/^  BlockStart = .*/  BlockStart = 6/' "$all" "$live"
+with one tree BlockFairSpec 's/^  BlockStart = .*/  BlockStart = 6/;s/^  BlockEnd = .*/  BlockEnd = 6/' "$all" "$live"
 run one FlightPublicationBlock pass
 # A block of two entries, the writer row and C (LLPs 0145 and 0147).
-k2='s/^  RPair = .*/  RPair = {3}/;s/^  PBytes = .*/  PBytes = {303}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 602}/;s/^  NReg = .*/  NReg = 6/;s/^  BlockStart = .*/  BlockStart = 5/'
+k2='s/^  RPair = .*/  RPair = {3}/;s/^  PBytes = .*/  PBytes = {303}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 602}/;s/^  NReg = .*/  NReg = 6/;s/^  BlockStart = .*/  BlockStart = 5/;s/^  BlockEnd = .*/  BlockEnd = 6/'
 with two tree BlockFairSpec "$k2" "$all" "$live"
 run two FlightPublicationBlock pass
 # A writer row that fills the staged view, and one that is a direct chunk.
@@ -88,7 +96,7 @@ run two-direct FlightPublicationBlock pass
 with three-single tree BlockFairSpec 's/^  RPair = .*/  RPair = {3}/;s/^  PBytes = .*/  PBytes = {303}/' "$all" "$live"
 run three-single FlightPublicationBlock pass
 # No yields: start, root model, then a block of two.
-z='s/^  NReg = .*/  NReg = 4/;s/^  RPair = .*/  RPair = {}/;s/^  PBytes = .*/  PBytes = {}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 402}/;s/^  BlockStart = .*/  BlockStart = 3/'
+z='s/^  NReg = .*/  NReg = 4/;s/^  RPair = .*/  RPair = {}/;s/^  PBytes = .*/  PBytes = {}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 402}/;s/^  BlockStart = .*/  BlockStart = 3/;s/^  BlockEnd = .*/  BlockEnd = 4/'
 with noyield tree BlockFairSpec "$z" "$all" "$live"
 run noyield FlightPublicationBlock pass
 # An accepting writable with direct hint and block rows, generator calls
@@ -99,6 +107,20 @@ with gap tree BlockFairSpec 's/^  Gap = .*/  Gap = 2/' "$all" "$live"
 run gap FlightPublicationBlock pass
 with free tree BlockFairSpec 's/^  HBytes = .*/  HBytes = {105, 204, 305, 402}/' "$all" "$live"
 run free FlightPublicationBlock pass
+# LLP 0148: the long text return block with a text definition content that
+# overflows the staged view, and one that is a direct chunk.
+with long-wide tree BlockFairSpec 's/^  RBytes = .*/  RBytes = {102, 203, 300, 408, 505, 602}/' "$all" "$live"
+run long-wide FlightPublicationBlock pass
+with long-direct tree BlockFairSpec 's/^  RDirect = .*/  RDirect = {4}/' "$all" "$live"
+run long-direct FlightPublicationBlock pass
+# A model shape with no admitted producer in this round: a block of three
+# that a later single row, or a later pair, follows.
+lt='s/^  NReg = .*/  NReg = 7/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 602, 702}/;s/^  BlockEnd = .*/  BlockEnd = 6/'
+with later tree BlockFairSpec "$lt" "$all" "$live"
+run later FlightPublicationBlock pass
+lp="$lt;s/^  RPair = .*/  RPair = {3, 4, 7}/;s/^  PBytes = .*/  PBytes = {303, 403, 703}/"
+with later-pair tree BlockFairSpec "$lp" "$all" "$live"
+run later-pair FlightPublicationBlock pass
 
 # Witnesses. A pressure cut after the first and after the second entry of a
 # block of three, with the rest of the block queued.
@@ -109,7 +131,7 @@ run witness-NoCutAfterSecond Witness NoCutAfterSecond
 # After hint stops, a hint row can fall inside the block on the wire, and
 # the owner can be submitted while a hint row is still queued.
 d='s/^  Repeats = .*/  Repeats = {}/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4}/'
-z3='s/^  NReg = .*/  NReg = 5/;s/^  RPair = .*/  RPair = {}/;s/^  PBytes = .*/  PBytes = {}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 405, 502}/;s/^  BlockStart = .*/  BlockStart = 3/'
+z3='s/^  NReg = .*/  NReg = 5/;s/^  RPair = .*/  RPair = {}/;s/^  PBytes = .*/  PBytes = {}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 405, 502}/;s/^  BlockStart = .*/  BlockStart = 3/;s/^  BlockEnd = .*/  BlockEnd = 5/'
 with witness-NoHintInsideBlock free BlockFairSpec "$d;$z3" 'INVARIANT NoHintInsideBlock'
 run witness-NoHintInsideBlock Witness NoHintInsideBlock
 with witness-NoOwnerWithHintQueued free BlockFairSpec \
@@ -120,10 +142,26 @@ run witness-NoOwnerWithHintQueued Witness NoOwnerWithHintQueued
 with witness-NoEmptyHintBlock free BlockFairSpec "$d" 'INVARIANT NoEmptyHintBlock'
 run witness-NoEmptyHintBlock Witness NoEmptyHintBlock
 
-# Control: without the atomic job a flush can submit a strict prefix of the
+# The same two interior cuts when a later entry follows the block. At the
+# boundary after the owner a flush can end with an empty queue or with a
+# pressure cut.
+with witness-later-NoCutAfterFirst free BlockFairSpec "$lt" 'INVARIANT NoCutAfterFirst'
+run witness-later-NoCutAfterFirst Witness NoCutAfterFirst
+with witness-later-NoCutAfterSecond free BlockFairSpec "$lt" 'INVARIANT NoCutAfterSecond'
+run witness-later-NoCutAfterSecond Witness NoCutAfterSecond
+with witness-later-NoEmptyCutAfterOwner free BlockFairSpec "$lt" 'INVARIANT NoEmptyCutAfterOwner'
+run witness-later-NoEmptyCutAfterOwner Witness NoEmptyCutAfterOwner
+# Here the owner row overflows the staged view, so it can take the false.
+with witness-later-NoPressureAfterOwner free BlockFairSpec \
+  "$lt;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 702}/" 'INVARIANT NoPressureAfterOwner'
+run witness-later-NoPressureAfterOwner Witness NoPressureAfterOwner
+
+# Controls: without the atomic job a flush can submit a strict prefix of the
 # block with the rest not yet queued.
 with splitjob free FairSpec s/^// 'INVARIANT BlockWhole'
 run splitjob FlightPublicationBlock BlockWhole
+with splitjob-later free FairSpec "$lt" 'INVARIANT BlockWhole'
+run splitjob-later FlightPublicationBlock BlockWhole
 
 # The named mutants, each on the tree profile with its one property.
 node --input-type=module - "$dir/publication-block.mutants.mjs" <<'JS' >mutants.list

@@ -63,9 +63,12 @@ from source for its family.
    submitted (LLP 0126 B3).
 5. **Definitions and owner.** Where the use says so, `e1..e(k-1)` are
    the **definitions** and `ek` is the **owner**. Each definition is
-   the only row at a fresh ID, no row before `ek` reads that ID, and
-   `ek` or a later definition of `B` refers to it. A block of one
-   entry has no definition.
+   the only row at a fresh ID. No row before it in the regular word
+   refers to that ID, and a later entry of `B`, `ek` or a later
+   definition, refers to it. A block of one entry has no definition.
+   A definition can refer to an earlier definition of `B`, as the
+   writer row of [LLP 0148](0148-flight-iterator-long-text-return.explainer.md)
+   refers to its text definition.
 
 Premises 2 and 3 are about the code that runs between the pushes.
 JavaScript runs one job to completion. So no `setImmediate` callback,
@@ -156,14 +159,16 @@ byte, which is after its first byte (LLP 0143 B6). So, in every byte
 partition of the accepted bytes, the client completes `e1..ek` in
 push order. In particular each definition completes before the owner.
 
-**Definitions before the owner.** Under premise 5 no row before the
-owner reads a definition ID. So when a definition row completes, its
-chunk is new, with no listener. At the later read by the owner the
+**Definitions before the owner.** Under premise 5 no row before a
+definition refers to its ID. So when a definition row completes, its
+chunk is new, with no listener. Every row that refers to it is a later
+entry of `B` and completes later. So at a read through such a row the
 chunk is resolved or already initialized. It is never pending. This
 claim is for the order of completions. Whether a read of the
 definition then initializes without a further dependency is a fact
 about its payload. Each use derives it (LLP 0145 B4,
-[LLP 0147](0147-flight-iterator-record-return.explainer.md) B4).
+[LLP 0147](0147-flight-iterator-record-return.explainer.md) B4,
+LLP 0148 B7).
 
 **Empty predecessor and empty successor.** If an empty text row `E`
 comes directly before `e1` in the regular word, the client completes
@@ -207,6 +212,7 @@ Prose-only. These blocks are derived from source in this round:
 | Undefined return of LLP 0143 | 1 | none | `s:C` | LLP 0143 B2 |
 | Scalar return of LLP 0145 | 2 | the writer row `2:<json>` | `s:C"$2"` | LLP 0145 B3 |
 | Record return of LLP 0147 | 2 | the writer row `2:{…}` | `s:C"$2"` | LLP 0147 B3 |
+| Long text return of LLP 0148 | 3 | the text pair `3:T<len>,` and the writer row `2:"$3"` | `s:C"$2"` | LLP 0148 B4 |
 
 For the two returns of `k = 2`, premise 2 holds because the done
 reaction runs only the rest of the outline retry,
@@ -218,10 +224,14 @@ The stream task leaves that set only after the push of `s:C`
 (`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
 line 2062). So premise 3 holds too.
 
-A return that is a string of 1024 or more units would give a block of
-three by LLP 0126 B2: a text definition pair, the outline model and
-`s:C`. That family is outside this round (LLP 0145 B8). The model
-checks a block of three only as a regression of the lemma.
+For the return of `k = 3`, LLP 0148 B5 derives premises 2 and 3 in
+the same way, with the rest of `serializeLargeTextString` before the
+writer row.
+
+Every derived block of two or more entries is the last block of the
+regular word. A block of `k ≥ 2` that later regular entries follow has
+no admitted producer in this round. The model checks that shape as a
+regression of the lemma only (LLP 0148 B10).
 
 ### B8: Granularity of the proof
 
@@ -233,12 +243,13 @@ Prose-only. The lemma proves these facts:
 
 It does not prove that a read of a definition initializes without a
 dependency, that a listener exists, or that a consumer is served. A
-use derives these for its payload. LLP 0145 B4 and LLP 0147 B4 derive
-the done cell initialization (premise S3 of
+use derives these for its payload. LLP 0145 B4, LLP 0147 B4 and
+LLP 0148 B7 derive the done cell initialization (premise S3 of
 [LLP 0141](0141-flight-observation-service.explainer.md)) for their
 writer rows. The service premises of LLP 0126 B4 and LLP 0141 B11
 stay premises. The lemma adds no listener: under premise 5 no
-definition chunk has a listener before the owner reads it.
+definition chunk has a listener before a later entry of the block
+reads it.
 
 ### B9: Open branches
 
@@ -246,7 +257,7 @@ Prose-only. The lemma does not cover:
 
 - a job that calls user code, `performWork` or a flush between two of
   its pushes, and blocks whose entries are pushed by two jobs;
-- definitions that an earlier row reads, and a definition that
+- definitions that an earlier row refers to, and a definition that
   suspends, errors or is pending at the read;
 - the import, hint, ledger, debug and error queues as members of a
   block;
@@ -294,25 +305,33 @@ before the owner.
 ## Model
 
 `FlightPublicationBlock` extends `FlightIteratorHintsFlush`
-(LLP 0143 B8). Its regular entries `BlockStart..NReg` are the block,
-and `NReg` is the owner. `BlockSpec` allows only a push or a client
-read while the job is between its pushes. The tree configuration has a
-block of three after an empty text yield: a text pair, a model row and
-the owner. It checks `BlockWhole`, `InteriorPressure`, `BlockNoClose`
-and `OwnerAfterDefs`. Four named mutants break one property each:
+(LLP 0143 B8). Its regular entries `BlockStart..BlockEnd` are the
+block, and `BlockEnd` is the owner. With `BlockEnd < NReg` later
+entries follow the block, each pushed in its own job. `BlockSpec`
+allows only a push or a client read while the job is between its
+pushes. The tree configuration has a block of three after an empty
+text yield: a text pair, a model row and the owner, which is the long
+text return of LLP 0148. It checks `BlockWhole`, `InteriorPressure`,
+`BlockNoClose` and `OwnerAfterDefs`. Four named mutants break one property each:
 `block-split-job`, `block-interior-stop` (a flush that stops with
 `true`), `block-close-without-destination` and `block-early-owner`.
 
 After the tree profile, the check script runs every property of
-LLP 0143 and the four block properties under `BlockFairSpec` on ten
-profiles: blocks of one, two and three entries, a writer row that fills the staged view, a
-direct writer row, no yields, an accepting writable, `Gap = 2` and
-free hint sizes. Five witnesses show a pressure cut after the first
-and after the second entry of a block of three, a hint row inside a
-block on the wire, the owner submitted with a hint row still queued,
-and hint rows between an empty text row and the first entry of a
-block. The control `splitjob` shows that `BlockWhole` fails under
-`FairSpec`. The script then runs the four named mutants and
+LLP 0143 and the four block properties under `BlockFairSpec` on
+fourteen profiles: blocks of one, two and three entries, a writer row
+that fills the staged view, a direct writer row, no yields, an
+accepting writable, `Gap = 2`, free hint sizes, a text definition that
+overflows the staged view and one that is direct (LLP 0148), and a
+block of three that a later single row or a later pair follows. Five
+witnesses show a pressure cut after the first and after the second
+entry of a block of three, a hint row inside a block on the wire, the
+owner submitted with a hint row still queued, and hint rows between an
+empty text row and the first entry of a block. Four more witnesses use
+the block that a later row follows: a pressure cut after its first and
+after its second entry, and, at the boundary after the owner, a flush
+that ends with an empty queue and one that ends with a pressure cut.
+The controls `splitjob` and `splitjob-later` show that `BlockWhole`
+fails under `FairSpec`. The script then runs the four named mutants and
 `FlightHintResplit` with a block of two after two empty text rows,
 and after one empty text row with three 1-byte hint rows. The
 re-split model has abstract rows, so a block there is only the rows

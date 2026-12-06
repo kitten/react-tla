@@ -1,23 +1,24 @@
 ------------------------ MODULE FlightPublicationBlock ------------------------
-\* LLP 0146: a publication block is the regular entries BlockStart .. NReg
+\* LLP 0146: a publication block is the regular entries BlockStart .. BlockEnd
 \* that one synchronous reaction pushes, with no flush, pipe, drain or user
 \* code between the pushes. The last entry is the owner and the others are
 \* its definitions. BlockNext allows only a push or a client read while the
 \* job is between its pushes, so it is Next of FlightIteratorHintsFlush with
-\* that job made atomic. BlockStart = NReg is a block of one entry. A pass
-\* covers only the finite profiles. It is not a reduction for every block
-\* length. The proof is LLP 0146.
+\* that job made atomic. BlockStart = BlockEnd is a block of one entry. With
+\* BlockEnd < NReg later entries follow the block, each pushed by its own
+\* job. A pass covers only the finite profiles. It is not a reduction for
+\* every block length. The proof is LLP 0146.
 EXTENDS FlightIteratorHintsFlush
 
-CONSTANT BlockStart
-ASSUME BlockStart \in NRoot + 1 .. NReg
+CONSTANTS BlockStart, BlockEnd
+ASSUME BlockStart \in NRoot + 1 .. NReg /\ BlockEnd \in BlockStart .. NReg
 
-Block == BlockStart .. NReg
-Owner == NReg
-Defs == BlockStart .. NReg - 1
+Block == BlockStart .. BlockEnd
+Owner == BlockEnd
+Defs == BlockStart .. BlockEnd - 1
 
 \* The job has pushed a strict nonempty prefix of the block.
-InJob == BlockStart <= reg /\ reg < NReg
+InJob == BlockStart <= reg /\ reg < BlockEnd
 
 BlockNext == Next /\ (InJob => Push \/ Read)
 BlockSpec == Init /\ [][BlockNext]_vars
@@ -36,7 +37,7 @@ Queued == \E j \in 1 .. Len(rq) : InBlock(rq[j])
 
 (* No flush submits an entry of the block before the whole block is queued.
    @ref LLP 0146#b2 *)
-BlockWhole == Submitted => reg = NReg
+BlockWhole == Submitted => reg >= BlockEnd
 
 (* A flush that ends with part of the block submitted and part still queued
    took a false sample and cleared the destination: a pressure cut, never an

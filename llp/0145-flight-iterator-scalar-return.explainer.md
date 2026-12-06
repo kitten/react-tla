@@ -327,7 +327,8 @@ Prose-only. Each of these is outside the family and stays open:
 
 - Returns outside Rscalar: `-0`, `NaN`, the infinities, strings that
   begin with `$`, strings of 1024 units or more (they add a text
-  definition and a second reference), objects, arrays, binary leaves,
+  definition and a second reference; [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) derives this
+  return), objects, arrays, binary leaves,
   Blob (LLP 0127), Date, symbols, bigints, elements and every other
   value whose walk can reserve an ID, suspend or run user code.
 - A return expression or a body step after the first suspension that
@@ -335,7 +336,9 @@ Prose-only. Each of these is outside the family and stays open:
   of LLP 0143 B10 and LLP 0144 B7.
 - Rejecting X, other rejections, abort, cancellation and stopped
   paths.
-- Development, profiling, ledgers, a debug destination and the tee.
+- Development, profiling, authored ledger use, a debug destination and
+  the tee. The ledger flag itself is on in the pinned build, and
+  LLP 0148 B2 checks the steps that it adds.
 - Security, runtime, build, wire and boundary probes.
 
 ## Boundary contract

@@ -52,8 +52,11 @@ contract), with the special keys excluded, and of the return domain of
 The language premises are those of LLP 0145 B1. The realm premise is
 extended: `Object.prototype` has no enumerable property and no
 property named `$$typeof`, `then`, `toJSON`, `@@iterator`,
-`Symbol.iterator` or `Symbol.asyncIterator`, and the built-in
-constructors have their own `Symbol.hasInstance`. The JSON text of `r`
+`Symbol.iterator` or `Symbol.asyncIterator`. No built-in constructor
+that the walk tests with `instanceof` has an own `Symbol.hasInstance`,
+and `Function.prototype[Symbol.hasInstance]`, which they inherit, is
+the original. So each such test is the ordinary prototype chain test.
+The JSON text of `r`
 fits in one JavaScript string (the allocation premise of LLP 0126 B3).
 
 `R0` and `R1` are as in LLP 0145 B1, with return `r`.
@@ -231,7 +234,8 @@ Prose-only. Each of these is outside the family and stays open:
   are `__proto__`, `then`, `toJSON` or `@@iterator`;
 - records that are not fresh, are shared with a yield or the root, or
   have accessors, symbol keys, proxies or another prototype;
-- strings of 1024 units or more, as values or as keys;
+- strings of 1024 units or more, as values or as keys ([LLP 0148](0148-flight-iterator-long-text-return.explainer.md)
+  covers only a top-level return string);
 - every open branch of LLP 0145 B8 and LLP 0146 B9.
 
 ## Boundary contract
