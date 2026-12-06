@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { PassThrough } from 'node:stream';
+import { PassThrough, Transform } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,7 @@ function bundles() {
 const fixtures = {
   empty: () => new Uint8Array(),
   bytes: () => Uint8Array.of(10, 44, 58, 0, 255, 128),
+  pressure: () => Uint8Array.from({ length: 8192 }, (_, i) => i % 256),
   scalars: () => [null, true, false, '', '$undefined', '$D2020-01-01T00:00:00.000Z', 'a\r\n\0é𝄞\ud800',
     0, -0, 1.25, Number.MIN_VALUE, Number.MAX_VALUE, NaN, Infinity, -Infinity, undefined,
     9007199254740993n, -9007199254740993n, new Date(0), new Date(-62198755199999)],
@@ -39,7 +40,7 @@ function observe(actual, authored) {
     assert.equal(Object.getPrototypeOf(actual), Uint8Array.prototype);
     assert.equal(actual.byteLength, authored.byteLength);
     assert.deepEqual([...actual], [...authored]);
-    return { kind: 'Uint8Array', hex: Buffer.from(actual).toString('hex') };
+    return { kind: 'Uint8Array', byteLength: actual.byteLength, hex: Buffer.from(actual).toString('hex') };
   }
   if (authored instanceof Date) {
     assert.equal(Object.getPrototypeOf(actual), Date.prototype);
@@ -73,14 +74,14 @@ function readRows(word, phase) {
       assert.match(size, /^[0-9a-f]+$/);
       const end = comma + 1 + Number.parseInt(size, 16);
       assert(end <= word.length);
-      rows.push({ phase, id, tag, hex: word.toString('hex', comma + 1, end) });
+      rows.push({ phase, id, tag, end, hex: word.toString('hex', comma + 1, end) });
       start = end;
     } else {
       const lf = word.indexOf(10, colon + 1);
       assert(lf > colon);
       const payload = word.toString('utf8', colon + 1, lf);
       if (/^[A-Z#]/.test(payload)) rows.push({ phase, id, tag, payload: payload.slice(1) });
-      else rows.push({ phase, id, tag: 'model', payload: JSON.parse(payload) });
+      else rows.push({ phase, start, id, tag: 'model', payload: JSON.parse(payload) });
       start = lf + 1;
     }
   }
@@ -94,13 +95,30 @@ if (action === 'capture') {
   const model = placement === 'root' ? authored : {
     value: new Promise((resolve) => { fulfill = resolve; }),
   };
-  const stream = new PassThrough();
+  const pressured = fixture === 'pressure';
+  const stream = pressured ? new Transform({
+    highWaterMark: 1024,
+    transform(bytes, _encoding, callback) {
+      setImmediate().then(() => callback(null, bytes));
+    },
+  }) : new PassThrough();
   const writes = [];
   const events = [];
   stream.on('data', (bytes) => {
     writes.push(Buffer.from(bytes).toString('base64'));
     events.push({ event: 'data', size: bytes.length });
   });
+  if (pressured) {
+    const write = stream.write.bind(stream);
+    stream.write = (...args) => {
+      const accepted = write(...args);
+      const [bytes] = args;
+      const size = typeof bytes === 'string' ? Buffer.byteLength(bytes) : bytes.byteLength;
+      events.push({ event: 'write', accepted, size });
+      return accepted;
+    };
+    stream.on('drain', () => events.push({ event: 'drain' }));
+  }
   stream.on('finish', () => events.push({ event: 'finish' }));
   stream.on('end', () => events.push({ event: 'end' }));
   const ended = once(stream, 'end');
@@ -152,18 +170,30 @@ if (action === 'capture') {
         assert.deepEqual(models[0].payload, { value: '$@' + result.id });
       }
       const authored = make();
+      let binaryEnd;
       if (authored instanceof Uint8Array) {
         const definitions = rows.filter(({ tag }) => tag === 'o');
         assert.equal(definitions.length, 1);
         const [definition] = definitions;
         assert.equal(definition.phase, 1);
+        binaryEnd = definition.end;
         assert.equal(definition.hex, Buffer.from(authored).toString('hex'));
         assert.equal(result.payload, '$' + definition.id);
         assert.notEqual(result.id, definition.id);
         assert(rows.indexOf(definition) < rows.indexOf(result));
       }
+      if (fixture === 'pressure') {
+        const blocked = report.events.findIndex(({ event, accepted }) => event === 'write' && !accepted);
+        const resumed = report.events.findIndex(({ event }, i) => i > blocked && event === 'drain');
+        assert(blocked >= 0 && resumed > blocked);
+        const writesBeforeDrain = report.events.slice(0, resumed).filter(({ event }) => event === 'write');
+        const bytesBeforeDrain = writesBeforeDrain.reduce((sum, { size }) => sum + size, 0);
+        assert(bytesBeforeDrain <= phases[0].length + result.start, 'referring model must wait for drain');
+      }
       const schedules = [];
-      for (const fragmentation of ['writes', 'byte']) {
+      const fragmentations = ['writes', 'byte'];
+      if (authored instanceof Uint8Array) fragmentations.push('model-first-byte');
+      for (const fragmentation of fragmentations) {
         for (const demand of ['early', 'late']) {
           const stream = new PassThrough();
           const root = createFromNodeStream(stream, { moduleMap: {}, serverModuleMap: {}, moduleLoading: null });
@@ -191,12 +221,28 @@ if (action === 'capture') {
           };
           const states = [];
           const rootReads = [];
+          const checkpoints = [];
           for (let phase = 0; phase < phases.length; phase++) {
             if (fragmentation === 'byte') {
               for (const byte of phases[phase]) {
                 send(Buffer.from([byte]));
                 await setImmediate();
               }
+            } else if (fragmentation === 'model-first-byte' && phase === 1) {
+              const group = phases[phase];
+              send(group.subarray(0, binaryEnd));
+              await setImmediate();
+              checkpoints.push({ point: 'binary-end', state });
+              if (binaryEnd < result.start) {
+                send(group.subarray(binaryEnd, result.start));
+                await setImmediate();
+                checkpoints.push({ point: 'before-model', state });
+              }
+              send(group.subarray(result.start, result.start + 1));
+              await setImmediate();
+              checkpoints.push({ point: 'model-first-byte', state });
+              assert(checkpoints.every((entry) => entry.state === (demand === 'early' ? 'pending' : 'unread')));
+              send(group.subarray(result.start + 1));
             } else {
               const group = phase === 0 ? writes.slice(0, report.initialWrites) : writes.slice(report.initialWrites);
               for (const part of group) send(part);
@@ -208,6 +254,7 @@ if (action === 'capture') {
           assert.deepEqual(Buffer.concat(input), word);
           assert.deepEqual(states, demand === 'early' ? ['pending', 'fulfilled'] : ['unread', 'unread']);
           assert.deepEqual(rootReads, demand === 'early' ? [placement === 'promise', true] : [false, false]);
+          const beforeEnd = demand === 'early' ? observe(value, authored) : null;
           const ended = once(stream, 'end');
           stream.end();
           await ended;
@@ -216,7 +263,9 @@ if (action === 'capture') {
           reading ??= read();
           await reading;
           assert.equal(state, 'fulfilled', String(error));
-          schedules.push({ fragmentation, demand, states, rootReads, atEnd, observation: observe(value, authored) });
+          const afterEnd = observe(value, authored);
+          if (demand === 'early') assert.deepEqual(afterEnd, beforeEnd);
+          schedules.push({ fragmentation, demand, states, rootReads, checkpoints, atEnd, beforeEnd, afterEnd });
         }
       }
       results.push({ fixture, placement, rows, schedules, sha256: digest(word), capture: report });

@@ -33,13 +33,13 @@ run zero zero.cfg pass
 
 mutant() {
   sed -e "s/Fault = \"none\"/Fault = \"$2\"/" -e "s/^INVARIANTS .*/INVARIANT $3/" \
-    -e '/^PROPERTY /d' main.cfg >"$1.cfg"
+    -e '/^PROPERTY /d' "${4:-main}.cfg" >"$1.cfg"
   run "$1" "$1.cfg" "$3"
 }
 
 mutant partial-publication prefix Framing
 mutant early-eof early-end SuccessfulEnd
 mutant forget-on-eof forget Framing
-sed -e 's/Fault = "none"/Fault = "empty"/' -e 's/^INVARIANTS .*/INVARIANT Framing/' \
-  -e '/^PROPERTY /d' zero.cfg >missed-empty.cfg
-run missed-empty missed-empty.cfg Framing
+mutant missed-empty empty Framing zero
+mutant late-empty late-empty Framing zero
+mutant early-ready early-ready SuccessfulEnd zero

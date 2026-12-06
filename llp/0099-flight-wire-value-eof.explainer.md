@@ -64,6 +64,8 @@ assert preservation of an own undefined record field or Date identity.
   gates successful close on the pending count.
   `Source packages/react-server/src/ReactServerStreamConfigNode.js:220@f732f2ad70f3`
   ends the destination.
+  `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:218@f732f2ad70f3`
+  resumes the destination on drain.
 - `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
   retains framing state across input slices.
   `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`
@@ -145,20 +147,22 @@ occurs in the binary value delivery here.
 
 ### Bounded check
 
-The abstraction projects out diagnostics and uses a token for each of
-the initial handle row (when present), the binary header through its
-comma, and the referring model row. It retains one token per payload byte
-and explores all ordered partitions at this granularity. Installation
-depends on the cursor crossing the dispatch point. For the empty word
-the model token also supplies the next input. End, demand and observation
-are separate steps. Normal End is only enabled after the full plan and
-does not erase a value. Weak fairness suffices because nonstuttering
+The abstraction projects out diagnostics. It uses one token for the
+initial handle row (when present), one for the binary header through its
+comma, and one per payload byte. It splits the referring model into a
+first-byte token and a remainder token through its newline. It explores
+all ordered partitions at this granularity. For the empty word a delivery ending at
+the model's first byte installs the value while the model is still not
+ready. A delivery spanning both parts can do both in one step. End,
+demand and observation are separate steps. Normal End is only enabled
+after the full plan and does not erase a value. Weak fairness suffices because nonstuttering
 progress is finite and at least one progress step is enabled until
 observation and EOF. This is a bounded order, readiness and retention
 check, not a model of the raw header parser or native allocation.
 Under Q48 the configs use four, eight and zero payload bytes. Sensitivity
 checks reject positive-prefix publication, premature end, forgotten
-installation at end, and missed empty dispatch.
+installation at end, missed empty dispatch, empty dispatch delayed until
+model completion, and readiness at the first model byte.
 
 ### Scalar leaves
 
@@ -195,21 +199,70 @@ NODE_ENV=development pnpm exec node harness/flight-wire-value-eof.mjs release
 NODE_ENV=production pnpm exec node harness/flight-wire-value-eof.mjs release
 ```
 
-For both lengths on both builds, root value rows were `1:o` then
-`0:model`; Promise value rows were `0:model`, fulfillment, `2:o`, then
+For empty, six-byte and 8192-byte values on both builds, root value rows
+were `1:o` then `0:model`. Promise value rows were `0:model`, fulfillment,
+`2:o`, then
 `1:model`. Development prepended an unnumbered `N` row. Release
 development also recorded a `1:D` timing row between the definition and
 Promise result. The last model bytes preceded readable end, with writable
-finish also recorded. There was no protocol terminal row. Both the
-original write boundaries and single-byte chunks preserved the exact
-wire. Each schedule checked early fulfillment by the last input phase
-and unchanged at end, or first demand after end. Scalar results use an
-independently instantiated authored oracle with SameValue checks,
-index presence and epoch-millisecond Date checks. The reports carry
-the write bytes, row order, Node events, observations and bundle hashes.
+finish also recorded. There was no protocol terminal row. The 8192-byte
+fixture uses a Node transform with a 1024-byte high-water mark and
+deferred pass-through writes. The trace
+requires an actual false write return and subsequent drain, with no
+referring-model bytes written before that drain.
 
-This does not close INV-WIRE. Remaining work includes other task and
-direct-emission paths, mixed values and streams, wider constructor and
-dependency composition, unrestricted legal delivery, and general
-decoded-model convergence. Interrupted ordinary-binary delivery is
-described only at the framing level. Final-tree correspondence is separate.
+Replay uses the original writes, single-byte delivery and, for binary
+values, explicit cuts at the end of the definition and at the first byte
+of the complete referring model. Any intervening diagnostics are delivered
+in order. The cut schedule checks pending public readiness, not internal
+installation, which is established by the pinned parser and represented
+in the model. All schedules preserve the exact wire and end normally.
+Each early replay records and compares native kind, byte length and
+ordered bytes before and after EOF, against a separately instantiated
+authored value. Late controls first demand after EOF. The scalar oracle
+uses SameValue, index presence and epoch-millisecond Date checks.
+
+### Remaining proof inventory
+
+- **Ordinary text and binary, including direct emissions.** Build one
+  framing and completion argument for outlined and direct length rows,
+  covering large text, ArrayBuffer, typed arrays and DataView. For an
+  outlined row prove definition before dependent readiness. For a direct
+  row prove that the complete payload itself installs the task result,
+  without assuming a follow-up model. Include UTF-8 across slices and
+  alignment, copy and byte-window distinctions.
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`
+- **Outlined constructors and dependencies.** Lift the local collection
+  and constructor checks to mixed recursive records and arrays, Maps,
+  Sets, FormData, Blob and iterators. Prove readiness and identity when
+  ordered entries, Blob parts and shared references depend on other tasks,
+  including strong Promise settlement and blocked cycles.
+  `Source packages/react-client/src/ReactFlightClient.js:3175@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:3185@f732f2ad70f3`
+  `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`
+- **Object streams, byte streams and async iteration.** Compose item
+  delivery with each channel's own terminal and pending dependency tail.
+  Object items can wait for outlined values, whereas byte-stream readers
+  can observe delivered slices. Include iterator return models and
+  queued reads. Do not identify controller close with Node EOF.
+  `Source packages/react-client/src/ReactFlightClient.js:3980@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:6324@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
+- **Modules, references and debug sideband.** Separate completed main-wire
+  delivery from module preload, server-reference binding and attached
+  debug dependencies. Prove readiness with those independent channels
+  and distinguish errors from a successfully delivered model that still
+  has pending work.
+  `Source packages/react-client/src/ReactFlightClient.js:3815@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:2399@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3`
+
+A useful next unit is the first two groups together, with a shared
+ordinary-value readiness contract across direct and outlined emissions
+and mixed dependent consumers. INV-WIRE still needs a composition
+argument for general decoded-model convergence under legal delivery.
+Interrupted ordinary-binary delivery remains source-only. Final-tree
+correspondence is separate.

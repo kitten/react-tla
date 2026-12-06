@@ -5,14 +5,15 @@ CONSTANTS Budget, Fault
 VARIABLES placement, cursor, installed, ready, eof, demand, result
 vars == <<placement, cursor, installed, ready, eof, demand, result>>
 
-(* Boundary tokens stand for whole headers/model rows. Each byte of the
-   payload is a separate token. Only the normal producer plan can end. *)
+(* Split the referring model after its first byte. The second token
+   stands for the remainder through the newline. *)
 Bytes == [i \in 1..Budget |-> IF i = 1 THEN 10 ELSE i]
 HandleEnd == IF placement = "promise" THEN 1 ELSE 0
 Comma == HandleEnd + 1
 BinaryEnd == Comma + Budget
-ModelEnd == BinaryEnd + 1
-DispatchAt == IF Budget = 0 THEN Comma + 1 ELSE BinaryEnd
+ModelStart == BinaryEnd + 1
+ModelEnd == ModelStart + 1
+DispatchAt == IF Budget = 0 THEN ModelStart ELSE BinaryEnd
 Value(word) == <<"Uint8Array", word>>
 
 Init ==
@@ -29,12 +30,12 @@ Receive(n) ==
   /\ cursor' = cursor + n
   /\ installed' =
        IF installed # <<>> THEN installed
-       ELSE IF cursor' >= DispatchAt /\ ~(Fault = "empty" /\ Budget = 0)
+       ELSE IF cursor' >= (IF Fault = "late-empty" /\ Budget = 0 THEN ModelEnd ELSE DispatchAt) /\ ~(Fault = "empty" /\ Budget = 0)
             THEN Value(Bytes)
             ELSE IF Fault = "prefix" /\ cursor' > Comma /\ cursor' < BinaryEnd
                  THEN Value(SubSeq(Bytes, 1, cursor' - Comma))
                  ELSE <<>>
-  /\ ready' = (cursor' = ModelEnd /\ installed' # <<>>)
+  /\ ready' = (cursor' >= (IF Fault = "early-ready" THEN ModelStart ELSE ModelEnd) /\ installed' # <<>>)
   /\ UNCHANGED <<placement, eof, demand, result>>
 
 End ==
