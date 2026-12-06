@@ -1,0 +1,143 @@
+---- MODULE FlightOrderedTerminal ----
+EXTENDS Naturals, FiniteSets
+
+CONSTANTS Items, LateResult, Fault
+VARIABLES kind, ending, received, ready, ended, published, stopped,
+          demand, delivered, readEnd, cancelled, observed, errorThrough
+
+vars == <<kind, ending, received, ready, ended, published, stopped,
+          demand, delivered, readEnd, cancelled, observed, errorThrough>>
+Terminal == Items + 1
+Slots == 1..(Terminal + 2)
+Max(a, b) == IF a > b THEN a ELSE b
+Needed == 1..(IF kind = "iterator" /\ ending = "close" THEN Terminal ELSE Items)
+
+Init ==
+  /\ kind \in {"stream", "iterator"}
+  /\ ending \in {"close", "error"}
+  /\ received = 0
+  /\ ready = (IF LateResult THEN {} ELSE {Terminal}) \cap Needed
+  /\ ended = FALSE
+  /\ published = {}
+  /\ stopped = "none"
+  /\ demand = 0
+  /\ delivered = 0
+  /\ readEnd = "none"
+  /\ cancelled = FALSE
+  /\ observed = [i \in Slots |-> "pending"]
+  /\ errorThrough = 0
+
+Receive ==
+  /\ received < Terminal
+  /\ received' = received + 1
+  /\ errorThrough' = IF received' = Terminal /\ ending = "error" /\ kind = "iterator"
+                      THEN Max(Terminal, demand) ELSE errorThrough
+  /\ UNCHANGED <<kind, ending, ready, ended, published, stopped,
+                 demand, delivered, readEnd, cancelled, observed>>
+
+Ready ==
+  /\ \E i \in Needed \ ready: ready' = ready \cup {i}
+  /\ UNCHANGED <<kind, ending, received, ended, published, stopped,
+                 demand, delivered, readEnd, cancelled, observed, errorThrough>>
+
+End ==
+  /\ ~ended /\ received = Terminal /\ ready = Needed
+  /\ ended' = TRUE
+  /\ stopped' = IF Fault = "eof closes" /\ kind = "stream" /\ stopped = "none"
+                THEN "close" ELSE stopped
+  /\ UNCHANGED <<kind, ending, received, ready, published, demand,
+                 delivered, readEnd, cancelled, observed, errorThrough>>
+
+Enqueue ==
+  /\ kind = "stream" /\ stopped = "none"
+  /\ \E i \in ((1..Items) \cap ready) \ published:
+       /\ i <= received
+       /\ Fault = "skip predecessor" \/ (1..(i - 1)) \subseteq published
+       /\ published' = published \cup {i}
+       /\ delivered' = IF demand > delivered /\ i = delivered + 1
+                        THEN delivered + 1 ELSE delivered
+  /\ UNCHANGED <<kind, ending, received, ready, ended, stopped,
+                 demand, readEnd, cancelled, observed, errorThrough>>
+
+Stop ==
+  /\ kind = "stream" /\ received = Terminal /\ stopped = "none"
+  /\ published = 1..Items \/ Fault = "early stop"
+  /\ stopped' = ending
+  /\ readEnd' = IF demand > delivered THEN ending ELSE readEnd
+  /\ UNCHANGED <<kind, ending, received, ready, ended, published,
+                 demand, delivered, cancelled, observed, errorThrough>>
+
+ReadStream ==
+  /\ kind = "stream" /\ demand = delivered /\ readEnd = "none"
+  /\ demand' = demand + 1
+  /\ IF ~cancelled /\ (stopped # "error" \/ Fault = "retain on error")
+        /\ (delivered + 1) \in published
+     THEN /\ delivered' = delivered + 1 /\ UNCHANGED readEnd
+     ELSE /\ readEnd' = stopped /\ UNCHANGED delivered
+  /\ UNCHANGED <<kind, ending, received, ready, ended, published,
+                 stopped, cancelled, observed, errorThrough>>
+
+Cancel ==
+  /\ kind = "stream" /\ stopped = "close" /\ ~cancelled
+  /\ cancelled' = TRUE
+  /\ UNCHANGED <<kind, ending, received, ready, ended, published, stopped,
+                 demand, delivered, readEnd, observed, errorThrough>>
+
+Call ==
+  /\ kind = "iterator" /\ demand < Cardinality(Slots)
+  /\ demand' = demand + 1
+  /\ UNCHANGED <<kind, ending, received, ready, ended, published, stopped,
+                 delivered, readEnd, cancelled, observed, errorThrough>>
+
+IteratorValue(i) ==
+  IF i <= Items THEN "item"
+  ELSE IF ending = "error" /\ i <= errorThrough THEN "error"
+  ELSE IF ending = "close" /\ i = Terminal THEN "result"
+  ELSE "done"
+
+MinOrdinal(i) == IF i <= Items THEN i ELSE Terminal
+
+Settle ==
+  /\ kind = "iterator"
+  /\ \E i \in 1..demand:
+       /\ observed[i] = "pending"
+       /\ received >= MinOrdinal(i)
+       /\ i \notin Needed \/ i \in ready \/ (i = Terminal /\ Fault = "early result")
+       /\ observed' = [observed EXCEPT ![i] =
+            IF Fault = "reject future" /\ ending = "error" /\ i > errorThrough
+               /\ i > Items THEN "error" ELSE IteratorValue(i)]
+  /\ UNCHANGED <<kind, ending, received, ready, ended, published, stopped,
+                 demand, delivered, readEnd, cancelled, errorThrough>>
+
+Next == Receive \/ Ready \/ End \/ Enqueue \/ Stop \/ ReadStream \/ Cancel \/ Call \/ Settle
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0094#b1 @invariant INV-TERMINALPREFIX
+StreamPrefix ==
+  kind = "stream" =>
+    /\ published = 1..Cardinality(published)
+    /\ published \subseteq (1..received) \cap ready
+    /\ 1..delivered \subseteq published
+    /\ (stopped # "none" => received = Terminal /\ published = 1..Items /\ stopped = ending)
+    /\ (readEnd # "none" => readEnd = stopped /\ demand = delivered + 1)
+    /\ (readEnd = "close" /\ ~cancelled => delivered = Items)
+
+\* @ref LLP 0094#b2 @invariant INV-ITERATORSLOTS
+IteratorSlots ==
+  kind = "iterator" =>
+    \A i \in Slots:
+      observed[i] # "pending" =>
+        /\ i <= demand /\ received >= MinOrdinal(i)
+        /\ i \in Needed => i \in ready
+        /\ observed[i] = IteratorValue(i)
+
+\* @ref LLP 0094#b3
+OnlyLocalTerminal == ended => received = Terminal /\ ready = Needed
+
+\* @ref LLP 0094#b3
+EndIsSilent == [][ended' # ended => UNCHANGED <<published, stopped, delivered, readEnd, observed>>]_vars
+
+\* @ref LLP 0094#b4
+DiscardIsFinal == [][(stopped = "error" \/ cancelled) => UNCHANGED delivered]_vars
+
+====
