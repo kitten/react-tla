@@ -146,6 +146,8 @@ continues the loop. Its input-length guard prevents dispatch at that
 boundary. Node end does not feed more input to the parser. This source
 obligation is not a runtime witness about naturally terminal empty rows
 or a general claim about reachable final producer states.
+[LLP 0099](0099-flight-wire-value-eof.explainer.md) proves the normal
+EOF step for the direct ordinary Uint8Array root and Promise result.
 
 ## Rulings
 
@@ -181,7 +183,7 @@ hashes, receive-time bounds and the six terminal schedules.
 Remaining INV-WIRE work includes the full constructor grammar and
 composition (including shared and cyclic paths, other handle and
 reference kinds, and mixed streams), unrestricted legal delivery and
-general decoded-model convergence, and a proof for reachable final
-binary states including terminal empty rows. EOF of partial ordinary
+general decoded-model convergence, and a general proof for reachable final
+binary states beyond the LLP 0099 placements. EOF of partial ordinary
 binary values with early and late demand is not covered by the
 byte-stream runtime result. Final-tree correspondence remains separate.
