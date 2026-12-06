@@ -632,9 +632,23 @@ and is never declared. Ledger rows are not reservations: neither ledger
 ID allocation nor queuing changes `pendingChunks`. Every flush writes
 the whole ledger queue before the regular queue. If the ledger queue
 were stopped, the flush would return before model rows and before the
-close test. Under B7's ordinary acceptance this does not occur. Each
-ledger row of a batch is therefore ahead of that batch's model rows on
-the wire. The final close test runs after the last completion, so no
+close test. For this author the source excludes a stop; it does not
+rest on B7's acceptance. Each flush calls `beginWriting`, which makes a
+fresh 4096-byte view and sets the capacity flag to true. Every row here
+has at most 22 UTF-16 units, so it is encoded into that view. The host
+`write` is called inside the queue loops only when the view would
+overflow or becomes exactly full. One flush stages at most the 80 bytes
+of this response, so neither occurs. The flag stays true and each
+`writeChunkAndReturn` returns true. The single host `write` is in
+`completeWriting`, after all queues, which ignores its result and
+resets the flag. A host `false` therefore cannot be sampled before the
+final write of a flush. This is a property of sub-4096 staged flushes
+only. A flush that fills a view, or one row longer than 1365 UTF-16
+units, calls the host `write` inside a loop. There a `false` stops the
+ledger queue before model rows or ends the regular queue early, and
+only a later `startFlowing` resumes it. That broader pressure behaviour
+is not covered. Each ledger row of a batch is therefore ahead of that
+batch's model rows on the wire. The final close test runs after the last completion, so no
 ledger row follows close. The pending count goes from 2 to 0 when the
 root and result models are written. `nextChunkId` ends at 5. With an
 early pipe the order is `K Y Q0 Q4 F4 R0 R1`. With a late pipe it is
@@ -721,7 +735,8 @@ batch completion has nothing left.
 These two rows are appended to the B9 ledger queue after `F4`. Thus the
 ledger order is `K Y Q0 Q4 F4 Q1 Z1` for any pipe time. On the wire both
 rows always come before `R1`. They come after `R0` only when the first
-batch has already flushed. The total is 103 bytes. Reservations,
+batch has already flushed. The total is 103 bytes, so every flush
+stays below one view and B9's no-stop derivation applies. Reservations,
 `nextChunkId`, close and framing are as in B9.
 
 **Reachability and result.** `Q1` fills the placeholder unit 1 that
@@ -736,12 +751,135 @@ with `h` as in B9 and `T` fulfilled with `true`.
 **Remaining obligations.** B9 and B10 cover only these two authors: a
 bit ledger, one capture after discovery, one exposed total, and at most
 one synchronous write from a server component that the reused task
-renders. Still unproved are: mask, min, max and set ledgers; multiple
-or nested captures; capture before discovery; keyed or implicit-slot
-captures; writes after `await` through storage; cache units; forwarded
-decoded totals; taint on entries; backpressure that stops the ledger
-queue; abort, error and partial-response close; development and
+renders. B11 adds one capture before discovery. Still unproved are:
+mask, min, max and set ledgers; multiple or nested captures; other
+captures before discovery; keyed or implicit-slot captures; writes
+after `await` through storage; cache units; forwarded decoded totals;
+taint on entries; backpressure that stops the ledger queue; abort, error and partial-response close; development and
 profiling profiles; and renderer demand such as `use(T)`.
+
+### B11: A capture before discovery owns the Promise task through a child edge
+
+Prose-only. Use B10's pin, `NODE_PROD` profile, public pipe/reader
+pair, empty maps, absent options, host, async-context and FIFO service
+premises, and B10's imports. The author makes one fresh bit ledger `L`
+and calls `captureLedgers(p, [L])` once, outside any render, giving the
+wrapper `d` and the one total handle `t`. The call only stores `p` in
+`d` and does not touch it. The root is the fresh dense ordinary array
+`[d, p, t]`, so the capture is walked before `p` is discovered. `p` is
+a fresh native Promise with no `status` or other custom property. It
+fulfills once with B10's element of `W`, possibly before the render.
+`W` calls `addToLedger(L)` once and returns `'$🍐'`. Nothing else
+writes, captures, caches, forwards a total or calls `t.then`.
+
+**Fresh capture task.** At index 0 the wrapper tag dispatches to
+`outlineLedgerData` before any dedupe or thenable test. The total is
+declared first: type `L` takes ID 1 with `K`, and the total takes ID 2
+with `Y`. The dedupe map has no entry for `p`, so the reuse arm is
+skipped. `createTask` takes ID 3 for `p` with the root's `null` key
+path and no implicit slot. It counts one pending chunk, adds the task to
+the abort set and writes the dedupe entry `$3` for `p`. Its unit 3 has
+creator unit 0, because the first pass runs with the root unit current.
+Unit 3 receives totals `[2]` before `retryTask` runs. This retry is
+nested in the root walk, with unit 3 current. `modelRoot` is `p`, so the
+entry `$3` is passed over, and the thenable path calls
+`serializeThenable`. A native Promise has no string status, so the
+default arm runs.
+
+**Child Promise task.** That arm creates task 4 with key path `null`,
+the second extra pending chunk and the dedupe entry `$4`. Its unit 4
+has creator unit 3, the current unit. Flight then sets `p.status` to
+`pending` and attaches the notification that, at line 1849, puts the
+fulfilled value into task 4 and pings it. The thenable path rewrites
+the dedupe entry to `$@4` and returns that reference. The retry stores
+the terminal string row `3:"$@4"` in the regular queue, completes
+task 3 and removes it from the abort set. Tasks 0 and 4 remain, so no
+readiness completion runs. `outlineLedgerData` sees task 3 completed
+and returns `$3`. The wrapper gets no dedupe entry. Nothing records a
+reuse reference here, so no unit is dirty after index 0.
+
+**Subsequent reuse.** The nested retry left `modelRoot` as the string
+`$@4` and restored unit 0 as current. At index 1 the dedupe entry for
+`p` is `$@4` and `modelRoot` is not `p`. The walk calls
+`recordUnitReference(unit0, 4)`, which queues unit 0 with reference 4,
+and returns `$@4`. No task, reservation or abort-set member is added.
+At index 2 the total is serialized as `$y2` without a second `Y` row,
+as in B9. Thus task 3 is the only writer of ID 3 and task 4 the only
+writer of ID 4. The root row `0:["$3","$@4","$y2"]` is queued after
+row 3, because the walk ends before the root row is pushed.
+
+**First batch.** Completion finds declarations and the one dirty unit
+0. It declares unit 0 and emits its `F` edge to row 4, although unit 4
+is not yet declared. Unit 3 has no write and no reference, so it is not
+declared in this batch. The native reaction cannot run inside the first
+pass, so task 4 cannot complete there.
+
+**Write batch.** The retry of task 4 runs with unit 4 current. As in
+B10, `W` is called once and its write normalizes to `true`. Task 4 is
+still in the abort set, so the write goes to unit 4. The retry queues
+`4:"$$🍐"`, completes task 4 and empties the abort set. The readiness
+call then completes ledger work. `declareUnit(unit4)` collects the
+undeclared ancestor unit 3 and stops at the declared unit 0. It emits
+unit 3, with its totals, and then unit 4. The delta for type 1
+follows.
+
+| Row | Complete line before LF | Bytes with LF |
+| --- | --- | ---: |
+| Type | `1:K0` | 5 |
+| Total | `2:Y1` | 5 |
+| Root unit | `0:Q[null,[]]` | 13 |
+| Root reuse edge | `0:F["4"]` | 9 |
+| Capture model | `3:"$@4"` | 8 |
+| Root model | `0:["$3","$@4","$y2"]` | 21 |
+| Capture unit | `3:Q["0",["2"]]` | 15 |
+| Promise unit | `4:Q["3",[]]` | 12 |
+| Delta | `4:Z["1",1]` | 11 |
+| Result | `4:"$$🍐"` | 11 |
+
+**Counters, priority and framing.** `nextChunkId` ends at 5. Ledger
+IDs and queuing do not change `pendingChunks`, which is 3 and reaches 0
+only after `R3`, `R0` and `R4` are written. With an early pipe the wire
+is `K Y Q0 F0 R3 R0`, then `Q3 Q4 Z4 R4`. With a late pipe it is
+`K Y Q0 F0 Q3 Q4 Z4 R3 R0 R4`. A pipe between the batches gives the
+early order. In every case the ledger order is `K Y Q0 F0 Q3 Q4 Z4`,
+the model order is `R3 R0 R4`, and `Q3 Q4 Z4` precede `R4`. The 110
+bytes are below one view, so B9's no-stop derivation applies. The close
+test runs after the flush that writes `R4`, so no row follows close.
+IDs, tags and LLP 0100 framing are as in B9 for every admissible byte
+partition.
+
+**Client handle and value.** `K` and `Y` install type 1 and total
+record 2. `Q0` creates unit 0. `F0` gives it a reference to a
+placeholder unit 4. `R3` arrives before `R0`, so at root revival chunk
+3 holds a resolved model. `$3` initializes it: its value `$@4` is chunk
+4, and the outlined-model map returns that value unchanged. `$@4` at
+index 1 returns the same chunk 4. `$y2` returns the total chunk. So the
+canonical ordinary result is `[h, h, T]`, where `h` is the one retained
+chunk 4. `R4` fulfills `h` with `'$🍐'`, without EOF. Chunk 3 is
+internal and not exposed.
+
+**Reachability through the child edge.** `Q3` finds unit 0 and record
+2. It adds unit 3 to the children of unit 0, gives it the captured type
+and appends it to the pending capture units of record 2. `Q4` fills
+the placeholder unit 4 and adds it to the children of unit 3. `Z4`
+sets its bit cell to `true`. The reduction for record 2 starts at
+unit 3, which has no cells and no references. Its only path is the
+child edge to unit 4, which captures no ledger and is not filtered,
+and which holds the `true` cell. The `F0` reference belongs to unit 0,
+which is not a capture unit and is not reached from unit 3. If `Q4`
+lacked creator 3, the total would stay `false`.
+
+**EOF separation.** The graph is final once `Z4` is dispatched, which
+is before `R4`. No later row changes it, so the reduction reads `true`
+whenever normal EOF is served. The proof does not depend on when the
+client sees EOF, or whether it does. Normal EOF is only the premise for
+fulfilling `T`, as in B9; without it `T` stays pending. Neither `h` nor
+the root depends on EOF. With normal EOF, `T` fulfills with `true`.
+
+If `W` did not write, unit 3 would never be dirty or an ancestor of a
+dirty unit. `Q3` would not be sent and record 2 would have no capture
+unit. `T` would then fulfill with `false` after normal EOF. This
+variant is a source note only.
 
 ## Boundary contract
 
@@ -850,7 +988,7 @@ citations):
 - B10 write: `Source packages/react/src/ReactLedgers.js:111@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:833@f732f2ad70f3`,
   `Source packages/react-server/src/flight/ReactFlightAsyncDispatcher.js:47@f732f2ad70f3`,
-  `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2928@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2398@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:1336@f732f2ad70f3`,
@@ -872,6 +1010,36 @@ citations):
   `Source packages/react-server/src/ReactFlightLedgers.js:175@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightLedgers.js:271@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightLedgers.js:71@f732f2ad70f3`.
+
+Pinned B11 source correspondence and B9 flush derivation (also uses
+the B7 to B10 citations):
+
+- Capture task and child Promise task: `Source packages/react/src/ReactLedgers.js:121@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1394@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3454@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`.
+- Reuse, rows and completion: `Source packages/react-server/src/ReactFlightServer.js:5022@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5976@f732f2ad70f3`.
+- Sub-4096 flushes: `Source packages/react-server/src/ReactServerStreamConfigNode.js:56@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:211@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8078@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`.
+- Client handle and child edge: `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightLedgers.js:285@f732f2ad70f3`.
 
 ## Invariants
 
@@ -916,6 +1084,15 @@ For B9 and B10, use committed React blobs, the verified B8 seal
 `efb0885c5672114d58ce022691b7d5949b31fd1e111f3f6087f8dd5ac3169d50`),
 and LLP reference and pairing checks on the exact candidate tree. They
 add no model, runtime, wire or boundary probe, and no stopped-lane check.
+
+For B11 and the B9–B10 corrections, use committed React blobs, the
+verified B9–B10 seal (SHA256SUMS digest
+`83f9b1c8c154f9ecbc4ea20989974a3ea6f4e20ad2b4585f3f7374a6d12440be`),
+and LLP reference and pairing checks on the exact candidate tree. They
+add no model, runtime, wire or boundary probe. The corrections move the
+B10 notification citation from line 1807, the default thenable arm, to
+line 1849, which assigns the task model. They also replace B9's appeal
+to acceptance with the sub-4096 flush derivation.
 
 For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband
