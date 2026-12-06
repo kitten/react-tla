@@ -22,8 +22,9 @@ by a concrete writable. Producer certificates such as
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) use it
 for their order facts. It closes no producer family by itself. In
 particular it does not cover Ordinary Rejecting X without an accepting
-writable, since the composition of a capacity-stopped suffix with the
-client iterator and decoder is not proved. It does not advance Q62 by
+writable. [LLP 0136](0136-flight-rejecting-x-flush.explainer.md)
+composes a capacity-stopped suffix with the client iterator for
+scalar yields and classifies the result. It does not advance Q62 by
 itself and gives no Q60 cutoff.
 
 ## Behaviour
@@ -210,9 +211,10 @@ local premise. It must not take an edge from a single schedule or
 from the abstract model. The lemma gives no decoder facts: framing
 of rows over arbitrary byte cuts is LLP 0100, and grant and slot
 service are the family LLPs. A family whose agreement needs a
-capacity-stopped suffix to compose with the decoder, such as Ordinary
-Rejecting X without an accepting writable, stays open until that
-composition is proved.
+capacity-stopped suffix to compose with the decoder stays open until
+that composition is proved. LLP 0136 does this for Ordinary Rejecting X
+with scalar yields and leaves its owed-item case conditional on a host
+write result.
 
 ## Boundary contract
 
@@ -234,6 +236,39 @@ in [LLP 0112 B13](0112-flight-ordinary-end-to-end.explainer.md#b13-the-capture-f
 3. It emits no `error`, and no `close` before React calls `end`.
 4. It delivers the accepted bytes to the reader in order, then EOF
    after `end`. A `flush` method, if present, returns normally.
+
+**Configuration.** The ledger loop exists only with
+`enableFlightLedgers`, which follows `__EXPERIMENTAL__`
+(`Source packages/shared/ReactFeatureFlags.js:99@f732f2ad70f3`).
+Without it the ledger queue acts as empty and B2 item 3 never applies.
+The debug loop runs only in development with no debug destination
+(`Source packages/react-server/src/ReactFlightServer.js:8107@f732f2ad70f3`).
+`enableFlightTee`
+(`Source packages/shared/ReactFeatureFlags.js:90@f732f2ad70f3`) changes
+only pair counters inside the flush. The tee itself is not covered.
+
+**Stable binary storage.** A binary chunk longer than the 4096-byte
+view goes to `write` by reference
+(`Source packages/react-server/src/ReactServerStreamConfigNode.js:135@f732f2ad70f3`).
+A shorter one is copied into the view when it is submitted. So from
+queueing until the reader receives its bytes, a queued binary chunk's
+buffer is not changed or detached. An empty view of a detached buffer
+throws
+(`Source packages/react-server/src/ReactServerStreamConfigNode.js:111@f732f2ad70f3`).
+
+**No throw.** No call inside the flush throws. Host `write` and
+`flush` do not throw (premises 1 and 4). The pair check cannot throw,
+because `queueAtomicPair` pushes the marker, header and content in one
+call (B4). The binary premise excludes the detached-buffer throw. A
+throw would leave the loops through the `finally` block, which is not
+covered.
+
+**Debug debt.** In development with no debug destination, close also
+needs the debug debt to be zero. Otherwise the flush returns and the
+main destination stays open
+(`Source packages/react-server/src/ReactFlightServer.js:8231@f732f2ad70f3`).
+Debug rows that are owed but not yet queued, such as deferred debug
+objects, are excluded. B6 claims no close while such debt remains.
 
 **Service.** Scheduled flushes run, and work completion flushes.
 These are premises of B6 only.
@@ -273,8 +308,8 @@ queued row.
 
 `FlightFlushCut` is an abstract model of the six main loops. A
 producer pushes a bounded number of entries to each queue, with
-single and paired regular entries, between flushes. A flush follows
-the source loops. Each entry enters a staged view, and the host may
+single and paired debug and regular entries, between flushes. A
+flush follows the source loops. Each entry enters a staged view, and the host may
 take the view after any entry. Every host return is a free input,
 except with `Accepting`. The flag is sticky until the final write,
 whose result only sets the pending drain. A false sample clears the
@@ -286,16 +321,33 @@ over its snapshot. The edge properties record a submission of a row
 of `b` while queue `a` still holds a row queued before that flush.
 With `QueueFifo` the host accepts rows in submission order.
 
+`ProdDone` is a producer premise. It is stronger than the source close
+test, which counts no hint or ledger rows: it requires every queue,
+hint and ledger included, to have had all its rows pushed. So the model
+closes only after the last row of every queue is queued. It does not
+explore a hint or ledger row pushed after the counted debt reaches
+zero, or debug debt that is owed but not queued. `CloseComplete` holds
+only for rows queued before the closing flush, as B3 states.
+
 The main profile has one import, one hint and two ledger entries, one
 regular single, one regular pair and one error entry, with free host
 results. The alt profile has an accepting writable, two regular
 singles, a pair and one entry in each other queue, and also checks
-`ErrorAfterRegular`. The zero profile has no rows. Witnesses show
-that import, hint and debug rows can follow a later loop's row.
+`ErrorAfterRegular`. The zero profile has no rows. The debug profile
+has one hint and one ledger entry, one debug single and one debug pair,
+one regular single, one regular pair and one error entry, with free
+host results. Witnesses show that import, hint and debug rows can
+follow a later loop's row. The debug witness runs in main and in the
+debug profile.
 Premise controls show that `ErrorAfterRegular` fails without an
 accepting writable, that a host that drops a `false` write breaks
-`CloseComplete`, and that a drain inside the write breaks
-`EventuallyClosed`. Each property has a fault control.
+`CloseComplete`, that a drain inside the write breaks
+`EventuallyClosed`, and that a `ProdDone` with only the counted queues
+breaks `CloseComplete`. Each property has a fault control. Two more
+fault controls use the debug profile. A split debug pair breaks
+`PairAdjacent` with no regular pair, and a ledger stop that breaks
+instead of returning breaks `LedgerFirst` through the ledger to debug
+edge alone.
 
 The model omits bytes, row lengths, partial-row view splits, the
 content of rows, task debt other than an end-of-production flag, the
@@ -316,8 +368,8 @@ next.
    sh scripts/check-flight-flush-cut.sh <new report dir>
    ```
 
-   The script runs main, alt and zero, three witnesses, three premise
-   controls and seven fault controls. `pnpm check` runs the repository
+   The script runs main, alt, zero and debug, four witnesses, four
+   premise controls and nine fault controls. `pnpm check` runs the repository
    mutants. A pass shows only that the finite profiles satisfy the
    rules.
 2. **Source correspondence.** B1–B6 with the cited lines. No model

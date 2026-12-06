@@ -321,6 +321,11 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    E competing with a capacity-stopped regular suffix, active diagnostics,
    async diagnostic forwarding, ledgers and split endpoints. Reuse LLP 0118
    and LLPs 0119–0124 only for their certified forwarding and halt shapes.
+   [LLP 0136](../../llp/0136-flight-rejecting-x-flush.explainer.md)
+   classifies E against a capacity-stopped suffix for Ordinary Rejecting X
+   with scalar yields. Its owed-item case still needs a concrete Node
+   writable proof and a decision on whether write results are compared
+   schedules.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter

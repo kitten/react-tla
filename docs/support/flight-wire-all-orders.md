@@ -229,6 +229,18 @@ debug before later loops, and regular before error, need a local
 premise. The lemma covers no producer family by itself and adds no
 gate result.
 
+### Rejecting X over a healthy writable
+
+[LLP 0136](../../llp/0136-flight-rejecting-x-flush.explainer.md)
+composes the flush cut with the LLP 0130 controller for Ordinary
+Rejecting X with scalar yields. With no item owed at E, the LLP 0130
+B6–B9 result holds without the accepting writable. With an owed item,
+the source gives an earlier rejection and late items after it. That
+case needs a host `false` that LLP 0135 admits but that is not shown
+for a concrete Node writable. It is recorded as an observation and a
+proof obligation. It adds no gate result, extends no ruling and leaves
+Q62 open.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

@@ -4,7 +4,7 @@
 \* omissions are listed in LLP 0135 Model.
 EXTENDS Integers, Sequences, FiniteSets
 
-CONSTANTS NImp, NHint, NLed, NDbg, NReg, NPair, NErr, Accepting, Fault
+CONSTANTS NImp, NHint, NLed, NDbg, NDbgPair, NReg, NPair, NErr, Accepting, Fault
 
 \* Queue indices in source loop order (ReactFlightServer.js:8050-8202).
 Imp == 1
@@ -15,8 +15,10 @@ Reg == 5
 Err == 6
 Qs == 1 .. 6
 Bound(m) == CASE m = Imp -> NImp [] m = Hint -> NHint [] m = Led -> NLed
-              [] m = Dbg -> NDbg [] m = Reg -> NReg + NPair [] OTHER -> NErr
-Total == NImp + NHint + NLed + NDbg + NReg + 2 * NPair + NErr
+              [] m = Dbg -> NDbg + NDbgPair [] m = Reg -> NReg + NPair [] OTHER -> NErr
+\* The debug and regular loops admit atomic pairs (ReactFlightServer.js:5602).
+PairBound(m) == CASE m = Dbg -> NDbgPair [] m = Reg -> NPair [] OTHER -> 0
+Total == NImp + NHint + NLed + NDbg + 2 * NDbgPair + NReg + 2 * NPair + NErr
 Order == IF Fault = "errfirst" THEN <<1, 2, 3, 4, 6, 5>> ELSE <<1, 2, 3, 4, 5, 6>>
 NoFF == [l |-> 0, k |-> 0]
 \* In-loop capacity is sticky until completeWriting (ReactServerStreamConfigNode.js:200).
@@ -33,16 +35,21 @@ vars == <<q, n, pairs, attached, inFlush, pos, k, cap, view, hostW,
 \* A row is <<queue, entry ordinal, part>>. Part 0 is a single row, parts 1
 \* and 2 are the header and content of an atomic pair (ReactFlightServer.js:5602).
 \* An entry is the sequence of rows that one loop iteration submits.
-ProdDone == \A m \in Qs : n[m] = Bound(m)
+\* ProdDone is a producer premise, stronger than the source close test, which
+\* counts no hint or ledger rows (ReactFlightServer.js:8211): every queue,
+\* hint and ledger included, has had all its rows pushed. Development debug
+\* rows owed but not yet queued are excluded (LLP 0135 Boundary contract).
+Counted == IF Fault = "uncounted" THEN {Imp, Dbg, Reg, Err} ELSE Qs
+ProdDone == \A m \in Counted : n[m] = Bound(m)
 
 Enq(m) ==
   /\ ~inFlush /\ ~closed /\ n[m] < Bound(m)
-  /\ \/ /\ m # Reg \/ n[Reg] - pairs < NReg
+  /\ \/ /\ n[m] - pairs[m] < Bound(m) - PairBound(m)
         /\ q' = [q EXCEPT ![m] = Append(@, <<<<m, n[m] + 1, 0>>>>)]
         /\ UNCHANGED pairs
-     \/ /\ m = Reg /\ pairs < NPair
+     \/ /\ pairs[m] < PairBound(m)
         /\ q' = [q EXCEPT ![m] = Append(@, <<<<m, n[m] + 1, 1>>, <<m, n[m] + 1, 2>>>>)]
-        /\ pairs' = pairs + 1
+        /\ pairs' = [pairs EXCEPT ![m] = @ + 1]
   /\ n' = [n EXCEPT ![m] = @ + 1]
   /\ ended' = FALSE
   /\ UNCHANGED <<attached, inFlush, pos, k, cap, view, hostW, needDrain, snap,
@@ -133,7 +140,7 @@ End ==
   /\ UNCHANGED <<q, n, pairs, attached, pos, k, cap, snap, seg, ff, early>>
 
 Init ==
-  /\ q = [m \in Qs |-> <<>>] /\ n = [m \in Qs |-> 0] /\ pairs = 0
+  /\ q = [m \in Qs |-> <<>>] /\ n = [m \in Qs |-> 0] /\ pairs = [m \in Qs |-> 0]
   /\ attached = TRUE /\ inFlush = FALSE /\ pos = 1 /\ k = 0 /\ cap = TRUE
   /\ view = <<>> /\ hostW = <<>> /\ needDrain = FALSE
   /\ snap = [m \in Qs |-> <<>>] /\ seg = <<>>
