@@ -534,3 +534,8 @@
 - `Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3` — [Guard main writes on destination attachment](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8044)
 - `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3` — [Attach the destination and drain prepared output](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8357)
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3` — [Schedule Node work via an immediate and the first pass via a microtask](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L32)
+
+### Normal scalar sibling abort partition (LLP 0108 B9)
+
+- `Source packages/react-server/src/ReactFlightServer.js:7733@f732f2ad70f3` — [Retry only a pending task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7733)
+- `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3` — [Resume the existing writable on drain](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js#L79)

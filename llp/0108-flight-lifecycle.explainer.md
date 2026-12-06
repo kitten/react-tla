@@ -301,6 +301,113 @@ of task status, queue contents or slot IDs. Preparation and original
 ownership come from the pinned source accounting above. The React
 19.3.1 dev/prod runs are outcome controls, not a source proof there.
 
+### B9: Normal abort preserves the completed side of the scalar sibling partition
+
+Prose-only. At the Q18 webpack Node pin, take a normal request whose
+plain root model has completed preparation. It contains an ordinary
+literal and any finite number of distinct direct fields holding distinct
+strong native Promises. Each owns an independent task, with no other task
+or stream produced by its scalar result. Admit ordinary scalar model
+recipes with the successful decoding premises of LLPs 0106–0107, including
+their definition-before-model case for outlined text. No sibling has
+prepared a producer rejection. Use B7's authored plain Error and
+non-reentrant digest callback, with no extra diagnostic dependency on
+the successful or cancelled results. Take cuts between producer actions
+and exclude reentrant producer work from render, error handling,
+cache-signal listeners and destination callbacks. Assume one healthy
+Node writable, eventual service of queued
+abort work and of pipe/drain, and complete FIFO framing, dispatch and
+ordinary non-partial EOF. Receipt need not keep pace with writing.
+
+**The cut.** At the first accepted abort, classify the sibling tasks as
+follows. Here written means the result model has been handed to the main
+writable at a completed producer step, not that its bytes have arrived
+or been parsed. A preceding definition can already have been written
+while its result model is still queued.
+
+| State at the cut | Before pipe | Piped to a normal writable | Site outcome |
+|---|---|---|---|
+| Pending (including settled before its reaction, or pinged before retry) | Reachable | Reachable while flowing or paused | Cancel at the original site |
+| Completed, model queued and unwritten | Reachable | Reachable when backpressure leaves a regular suffix or a retry prepares it while paused | Retain the queued scalar at the original site |
+| Completed, model written | Unreachable | Reachable even if the client has not received it | Retain the written scalar at the original site |
+
+The root is completed and has the same queued/written distinction, but
+is never in the cancelled set here. Before pipe, let the first pass
+prepare the root, then run the retries of just the intended successful
+siblings, as in B8. After pipe, a serviced flush can write that prefix
+before abort, as in B7's observed-root cut. A capacity pause after
+accepting a prefix can leave a prepared suffix, or further retries can
+prepare the suffix before drain. Thus written and queued success can
+coexist with pending siblings in one attached request. With immediate
+capacity and a completed flush, no regular suffix remains at an external
+cut. These are reachable classes, not a free product of per-site write
+choices: at each cut the written regular output is a prefix of the
+regular enqueue order. Pending does not require a ping window for
+reachability, but resolving and aborting in the same turn gives settlement
+before notification, and an open-request ping queues a later work turn,
+leaving a cut before retry. Neither event completes the task.
+
+**Producer ownership and retention.** The root model at its own ID
+publishes each field's handle using that task's fresh ID. Match sites
+across requests by authored field, not by numeric ID. Fulfillment's
+reaction installs the value and pings, but leaves the task in the
+abortable set. A completed retry queues the original-ID model, marks
+the task completed and removes it. With no in-flight render at the cut,
+the remaining set is exactly the pending siblings. Normal abort marks
+that set aborted, queues one fresh error definition if the set is
+nonempty, and finishes with one model referring to it at each cancelled
+task's ID. Retry requires a pending task, so neither an already queued
+ping nor a late notification can produce a second result. Repeated abort
+is ignored. If the set is empty, abort while still open only finishes
+and flushes; there is no common error to grant. An abort after normal
+close is ignored, not an accepted cut.
+
+Abort does not consume, replace or append replacements for regular
+models. Only the flush consumes their written prefix. A capacity stop
+counts the accepted entries, then removes that prefix, not the unused
+suffix. Initial pipe and later drain both resume through
+`startFlowing`. The common definition and cancellation models use the
+same error FIFO, so the definition precedes every referring model even
+if one flush writes the definition and another writes the references.
+No global regular-before-error order is needed or inferred across
+flushes. Pending output accounting includes the cancelled slots as
+well as the extra definition, so draining the definition alone cannot
+end the main output. Complete progress writes the retained regular
+models, cancelled models and their dependencies exactly once.
+
+**Grant, demand and EOF.** A complete successful model grants its
+scalar at receipt under the admitted success recipe. A complete
+cancelled model grants at receipt because B7's independently ready
+error definition is already installed. The common opaque abort reason
+is the terminal dependency, not a result site or a grant to all the
+slots at definition receipt. Each slot has its own same-site grant.
+Neither root receipt nor demand is a child grant. If a child model
+arrives before the root is read, lookup through the later handle still
+finds the retained child. Demand pending before a model receipt is
+served by ordinary initialization and wakeup. First demand after it
+initializes the retained model or uses the stored value or rejection.
+This is B5 service on each independent site, with progress of required
+initialization and consumer work. It imposes no order on callbacks and
+does not require an unissued demand to be served. EOF is a separate
+transport event after the complete dispatch. It neither creates a
+grant nor overwrites a retained model, installed definition or stored
+answer. An unresolved-site rejection at an incomplete EOF is not an
+abort outcome.
+
+**What may vary.** Fix the authored fields, the set of siblings completed
+at the cut, their scalar outcomes, and the opaque abort outcome
+(including the chosen digest in a public comparison). Over admitted
+schedules with that certificate, writing can move successes between
+queued and written, the FIFO word can vary with producer scheduling,
+and byte arrival boundaries, demand and service times can vary. The
+completed per-field observations still agree, not the wire words,
+cross-request Error identity or intermediate observations. Moving abort
+across settlement or a ping alone need not change the certificate.
+Moving it across a successful retry changes membership and can turn a
+cancellation into a value even with the same eventual Promise
+fulfillment. That compares different producer outcomes, not two arrival
+orders under a fixed certificate.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -361,7 +468,7 @@ B7 also uses the pinned source below.
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
   and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
 
-B8 additionally uses the following pinned source (with LLP 0106 for
+B8 and B9 additionally use the following pinned source (with LLP 0106 for
 ordinary scalar serialization and retained model initialization).
 
 - First pass and Node scheduling:
@@ -378,6 +485,12 @@ ordinary scalar serialization and retained model initialization).
   `Source packages/react-server/src/ReactFlightServer.js:858@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3` and
   `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`.
+- Retry guard and attached writable resumption for B9:
+  `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7733@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`
+  and `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`.
 
 The source arguments are pinned to Q18. Existing React 19.3.1 runs are
 black-box controls, not a proof at that release. B6 uses the existing
@@ -459,14 +572,18 @@ chosen terminal.
   including shared-error ownership. B7 extends it to concrete receipt,
   grant and service for the simple authored abort family. B8 adds the
   pre-pipe cut with a prepared ordinary scalar and outstanding sibling.
+  B9 closes the partition argument for independent scalar siblings
+  after root preparation, across pre-pipe and normal attached cuts,
+  conditional on complete FIFO framing and service.
 - **Retained.** Per-word producer classification and framing
   representability (including metadata), definition installation and
   any writer grants behind complete receipt. Complete close needs
   full FIFO transport service, and actual observation needs effect,
   reader and initialization service. Still open are the concrete
-  shared-error abort-to-client bridge outside B7–B8, including additional
-  diagnostic dependency and wakeup obligations, wider abort or
-  cancellation timing/coupling, incomplete or failed transport, broader
+  shared-error abort-to-client bridge outside B7–B9, including additional
+  diagnostic dependency and wakeup obligations, abort before root
+  preparation or during render, coupled or non-scalar results, incomplete
+  or failed transport, broader
   direct and final empty placements, multiple blocked successors and cyclic/lazy
   debts, wider byte-controller or cross-channel close, and module,
   argument, ledger and debug dependencies. Neither full authored
@@ -539,3 +656,11 @@ For B8 run the same matrix with `harness/flight-public-mixed-abort.mjs`
 in place of the B5 fixture. Each build runs a late-open and a late-closed
 case. Both report the complete word hash and the loaded Node bundle
 hashes. No model, bounds or ruling change.
+
+B9 is a pinned-source proof, not a new runtime matrix or a Q48 model
+change. It reuses the B8 saved exact run at
+`ed36a3b780e5abef943986f9170961c4244def75`, with SHA256SUMS digest
+`c4a14215bdc616c6db6f594f694d99f1dd125f0f969faa7c243a9aa8d5e9de76`.
+Those eight public cases cover late-open and late-closed demand at the
+mixed pre-pipe cut in the four builds. They do not measure task state
+or independently verify the attached or settled-before-retry cuts.
