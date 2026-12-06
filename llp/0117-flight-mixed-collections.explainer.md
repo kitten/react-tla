@@ -1,0 +1,308 @@
+# Production Flight ordinary DAGs with addressable Maps and Sets
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Flight webpack Node main transport and client (Q18)
+
+## Intent and status
+
+The **closed-outline mixed DAG** family extends the production ordinary
+result proof in [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md)
+with native Maps and Sets. An allocation may first be defined in an ordinary
+result or in a private collection outline. The constructor result is
+different from that outline. This is a scoped theorem at the React pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, not release parity.
+
+## Behaviour
+
+### B1: Derive framing from the author, not a completed decode
+
+Prose-only. Charge every fresh ID in the combined walk, including the
+private constructor inputs. The same inventory bounds every schedule.
+Definition lengths and the next byte for each empty definition come from
+its own leaf and referring model, not from EOF.
+
+### B2: Publish each constructor at its own destination
+
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#WriterReady
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#RoleBinding
+
+The outline supplies a completed ordered input. The mapper writes one
+fresh collection to the defining result or field, never to the outline's
+ID. A retained lookup of the destination returns that same collection.
+Promise owners keep their own result slots regardless of which walk
+materializes any shared value.
+
+### B3: Compare completed schedules and then recover the author
+
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#Payload
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#AliasPartition
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#Completes
+
+Every completing schedule for an admitted author supplies the same
+ordered values, presence, result owners and alias partition, modulo
+reference renaming. Separately, that common observation corresponds to
+the authored graph with the ordinary projections of LLP 0112. The
+constructor keeps each Map key and value and Set member in its authored
+iteration position. No identity exception is added.
+
+## Boundary contract
+
+Use all host, configuration, delivery and successful service premises of
+the LLP 0107 main-only production resource profile. Profiling, ledgers,
+and diagnostic routing are out. As in LLP 0107 use safe ordinary paths,
+immutable same-realm records, dense arrays and exact ordinary leaves.
+Add same-realm native Maps and Sets with unmodified iteration and no
+custom properties, hooks or prototype changes. Take their fixed native
+iteration lists as authored edges (both components for Map), in addition
+to ordinary slot and successful native Promise outcome edges. This finite
+graph must be acyclic. Root and outcomes are not thenables. Strong
+handles may occur in ordinary slots and Map values. Direct Map keys and
+Set members are exact short strings, null, booleans, finite numbers other
+than negative zero, or admitted record, array, binary or collection
+identities. Their nested payloads may use the ordinary domain. No claim
+about custom equality, pre-insertion history or rejected outcomes is made.
+
+Use the following *input-side* test in addition to the numeric test below.
+It consumes authored identities, ordered slots, iteration lists and
+fulfillments only. It is not a test of produced rows, parsed output or
+whether a client managed to finish.
+
+1. Give root and each Promise its own logical task. Start at root.
+   In the ordered ordinary walk, discover each handle without descending
+   into its outcome. After each outer walk choose any discovered but
+   unvisited result task next. Check **every** such choice, ignoring
+   restrictions from real settlement timing. Each ordered walk uses
+   ordinary own-field enumeration and increasing array indices.
+2. Record one home (logical task and slot path) at ordinary first
+   materialization, before walking children. At a fresh Map or Set home,
+   recursively walk a new private task with a fresh dense array as root
+   and, for a Map, fresh dense two-element pair arrays. Visit their slots
+   in iteration order. Append that completed outline before resuming the
+   containing walk. The home of the collection remains the containing
+   slot. At a repeated visit record a read, not a second traversal.
+   Append each outer model at the end of its walk. Record binary/text
+   definitions immediately before their referring model in the sense of
+   precedence, not necessarily adjacency.
+3. Require all first homes to be a task root or extensions of registered
+   inline ancestors. Check every foreign by-value read against the append
+   order: its home model must precede the reading model. This includes
+   input reads by constructors. In particular an outline cannot use a
+   path into its still-open enclosing task. Ordinary same-row aliases are
+   allowed only along inline own-slot paths ending at an earlier inline
+   record/array shell or an installed binary slot, with no alias,
+   constructor or deleted field in the path. Same-row reads of a
+   constructor destination are not certified here. A foreign path can
+   **end** at a constructor destination, not traverse its interior.
+   Handles are not by-value reads.
+
+The enumeration is finite by authored acyclicity, identity dedupe and one
+visit per discovered result task. It is a sufficient structural check,
+not a required scheduler or a claim of minimal admission. For example,
+root can carry two independent repeated handles. One successful result
+contains a Map followed by an ordinary path to one of its keys, the other
+a Set followed by a path to one of its members. Both lists share two
+distinct equal-content arrays. Either outline can give those arrays their
+homes, or earlier root fields can give them homes. To exercise the
+collection destinations themselves, each of two competing outcomes can
+contain both shared collections, visiting them in opposite orders and
+reading ordinary paths to the keys after both collection slots. The
+second outcome then reads both completed destinations. Empty collections
+also take this path.
+Ordinary leaf definitions, nested outline walks with backward reads, and
+Promises discovered inside outlines do not require changing the test.
+
+## Sources
+
+[LLP 0096](0096-flight-wire-collections.explainer.md) audits the Map/Set
+snapshot, outline and constructor paths, including stable aliases to
+objects defined in the outlines. The producer registers a path before
+constructor dispatch and outline retry is synchronous
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`).
+The client applies the native mapper to the initialized input and revives
+the containing slot in place
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3175@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+[LLP 0107](0107-flight-ordinary-certificate.explainer.md) supplies the
+ordinary registration, leaf-emission and local patch audits.
+[LLP 0100](0100-flight-row-completion.explainer.md) supplies the framing
+and ranked writer rules. LLP 0112 B5 supplies the independent authored
+allocation and result-owner interpretations.
+
+## Invariants
+
+- INV-MIXEDREADY TLA tree/l4/flight-wire/FlightMixedCollections.tla#WriterReady
+- INV-MIXEDBINDING TLA tree/l4/flight-wire/FlightMixedCollections.tla#RoleBinding
+- INV-MIXEDPAYLOAD TLA tree/l4/flight-wire/FlightMixedCollections.tla#Payload
+- INV-MIXEDALIASES TLA tree/l4/flight-wire/FlightMixedCollections.tla#AliasPartition
+- INV-MIXEDCOMPLETES TLA tree/l4/flight-wire/FlightMixedCollections.tla#Completes
+
+## Model
+
+### Joint reservation and framing certificate
+
+Extend LLP 0107's disjoint authored sets P (Promise identities), B
+(binary identities) and L (eligible long-text slots) with C (collection
+identities). Include in L each long-text occurrence of at least 1024
+UTF-16 units in an authored collection position, keyed by collection,
+ordinal and component, in addition to result and ordinary slots. Count
+a shared container's own slots only once. The synthetic array/pair
+allocation keys are private to one collection outline. Pair arrays
+reserve no IDs. The outer root reserves zero. The last possible ID is
+bounded by `|P| + |B| + |L| + |C|`. The length bound is the maximum of
+the exact UTF-8 lengths of L and native window byte lengths of B (or
+zero). Both bounds must be at most 2^31 − 1, using mathematical
+integers. Even an empty list is an ordinary newline model, not a
+zero-byte length row.
+
+Induct over the walk stack and the ordered slots of its top task.
+Ordinary root and outline roots start registered. Fulfillment changes
+the reserved Promise task's model, not the object's home. The ordinary
+root exception emits the home once and never reopens a previously
+defined object at a different task. Ordinary first visits extend inline
+addresses, including via synthetic pair indices, before dispatch.
+The collection branch retains its already assigned address while its
+fresh list task runs. It descends in authored height (the synthetic list
+and pair steps just expose the authored edges), so cannot revisit the
+same collection as an ancestor. Returning the marker does not relocate
+the collection or expose the synthetic arrays as authored identities.
+An alias stops the walk. Hence every collection consumes its own unused
+C token and every private list walks its eligible positions once.
+The P, B and L charging proof otherwise applies equally inside ordinary
+and private tasks. Settlement does not allocate a second result ID.
+No other reservations or length header roles are reached in this profile.
+Thus each prefix's post-root reservations plus unused tokens equal the
+input inventory. This argument counts even IDs not observed by callers.
+
+The synchronous nested retry queues the private model before its
+constructor's containing model. Completion of each walk, not reservation
+order, determines model order. With these no-hook inputs the source walk
+therefore follows one enumerated abstract walk, and the field/path tests
+apply before client service. Leaf definitions are fresh, queued before the
+first referring model even when that model is private, and not named by
+any earlier reader or handle. That model supplies a later nonempty byte
+for every zero-width binary definition. LLP 0100 now applies to the
+whole FIFO word under every partition, including empty callbacks and
+normal close. Neither admission nor the bound is based on a trial decode.
+
+### Joint writer and retention certificate
+
+Fix authored keys (including collections) and result owners before any
+schedule. Separately name the writer destinations: root and each Promise
+result, ordinary own slots, private input positions and each canonical
+collection home. If a home is itself a result or slot, the constructor
+is that destination's writer, not a second writer. Allocating a shell
+or filling a slot during revival is not a separate grant.
+
+Induct on completed model order. Every foreign prerequisite has arrived
+under FIFO by the time the containing model can initialize. It is either
+ready or a retained model that synchronously initializes by the induction
+hypothesis. Each required native definition is already installed.
+Same-row ordinary patches have only the LLP 0107 unpatched sources.
+They write and discharge their own destinations and cannot read a
+constructor placeholder. After these local steps the private list has
+all of its slots filled. The constructor's bare outline token reads that
+list with the native mapper at the actual destination. Both normal
+revival and root primitive-marker revival store its result there once.
+One initialization per retained model and one token at that home mean
+one constructor call. Later foreign aliases use ordinary identity reads
+of the finalized slot, not a repeated constructor token or a reassigned
+mapper. A model holding an alias to a collection publishes that alias
+at its own result slot. The list and pair shells do not escape through
+any authored destination, although their *children* can be read by path.
+
+As in LLP 0112, the canonical handle can be acquired independently of
+its successful result. All its occurrences bind the authored Promise's
+reserved model chunk. Distinct Promises have separate slots even when
+their eventual payload is the same collection. No dependent model
+needs to wait for a handle's settlement to use that handle as a value.
+No foreign blocked-reference debt is needed in these generated FIFO
+words. Local patch debt drains before publication. Receipts before
+demand retain the recipe, early demand cannot grant a partial value,
+and normal close after complete delivery cannot invalidate a needed
+input. Finite prerequisite rank and service of the designated demands
+suffice for drain under the stated success premises, not under arbitrary
+starvation. Rank the expanded writer graph by append order and local
+phase (allocation and leaf writes, eligible local patches, publication).
+Constructor input reads decrease the row rank even when the outline ID
+is larger than the destination's ID. Local patches decrease phase and
+never depend on publication of their own row. Handle creation is a
+leaf, not a dependency on its result. The rank argument does not
+reorder concrete callbacks.
+
+### Observation and authored inverse
+
+Each committed destination stores the value from its fixed authored
+recipe. A physical collection, ordinary shell, binary value or strong
+handle extends an injective allocation map on authored keys only at
+its first construction, materialization or canonical chunk creation.
+A path retains that exact reference. Private list identity and first
+address are not observations. Matching by key between completing runs
+gives a bijection on visible references and preserves *destinations*,
+so both alias equality and inequality are preserved, including distinct
+equal-content keys and repeated handles with equal outcomes.
+
+Separately induct on authored height for payload correspondence.
+Use LLP 0112 B3 for ordinary scalar, binary and own-slot rules, including
+R-087 deletion only at plain-record undefined fields. Pair and member
+arrays retain dense positions, including undefined Map values.
+Exact scalar key/member equality is SameValueZero in the admitted
+domain. For object keys or members it is reference identity, whose
+reflection follows from injectivity, not from comparing payloads.
+By LLP 0096's ordered prefix induction, no second key/member can collapse
+into a previous position. Each native insertion reuses the key, value
+or member allocation, without cloning it. This recovers iteration order
+and payload, not merely agreement between schedules. The binary
+backing placement projection stays exactly Q52/R-082. No projection is
+used to erase a difference between completed decodes.
+
+### Bounded sensitivity
+
+Under Q48 the abstract model covers two result owners, with either
+result winning and either the root or first outline defining the shared
+equal-content keys. It separates FIFO receipt from enabled commits and
+retains both constructor results in both outcomes. Main, alt and zero
+vary the number of keys and available first homes. The empty case still
+constructs two distinct collections. Fault controls detect premature
+input use, reversed order, merged equal-content keys, copied
+constructor aliases and rebound handles. This model checks the writer
+and observation cut, not concrete framing, source reachability, all
+admitted graph shapes or all demand patterns. The source induction
+supplies those bridges within the stated scope.
+
+## Rulings
+
+Q1–Q62 and R-088 are unchanged. The proof applies to all completing
+schedules for the named family and neither changes what is legal under
+Q62 nor supplies a cutoff or qualified pass. Q63 remains next.
+
+## Verification and completion
+
+Run LLP references, pairing and the abstract mixed model controls on the
+exact committed snapshot.
+
+```sh
+pnpm check:llp-refs
+pnpm check:pairing
+pnpm exec sh scripts/check-flight-mixed-collections.sh "$tlc_jar" "$report_dir"
+```
+
+No runtime or wire probes. Existing ordinary
+identity and collection evidence are provenance, not mixed-run evidence.
+Their SHA256SUMS SHA-256 digests are respectively
+`af864775dc955527ae33bf9ad9e5b23e064aa596200ceb1605768505c4870b65`
+and `1086572e22d8c22b0006655ac24ecdca81f403f8470b0afb2afad536fb314c54`.
+
+Next roles include outlines that read open ancestors, same-row
+constructor aliases, nonaddressable paths, contextual retries, lazy or
+cyclic writers, and direct strong-handle keys/members. Other constructor
+roles (e.g. FormData, Blob, Error, elements), streams and iterators,
+weak or unsuccessful results, partial delivery, ancillary development
+and ledger work, split routing and broader renderers require their own
+correspondence. A missing certificate is not evidence of a failed
+round trip or completed-pair difference.
