@@ -286,6 +286,11 @@ NODE_ENV=development pnpm exec node harness/flight-row-completion.mjs release
 NODE_ENV=production pnpm exec node harness/flight-row-completion.mjs release
 ```
 
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/row-completion.mutants.mjs`. It drops weak fairness
+in alt and violates `Completes`. The standalone checker has no fairness
+control.
+
 The complete captures compare both settlement orders, three in-order
 partitions and live versus first demand after EOF, against separately
 authored native values. They check shared DataView allocation through

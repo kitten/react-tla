@@ -221,6 +221,9 @@ runs reach both publication orders before either end with the other graph
 still unready, and reach paired-muted completion without a diagnostic.
 The checker runs from exact copies of the positive configs and saves the
 generated configs and logs next to them.
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/debug-sideband.mutants.mjs`. It makes the value
+coupling control unconditional in alt and violates `Independent`.
 
 The harness replays unmodified bytes captured from ordinary authored
 greeting output via the public webpack Node APIs and uses the public

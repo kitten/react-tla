@@ -305,3 +305,8 @@ needed.
 ```sh
 pnpm exec sh scripts/check-flight-quiescent-render.sh "$tlc_jar" "$report_dir"
 ```
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/quiescent-render.mutants.mjs`. Like the standalone
+unfair control, it removes render fairness, here in alt, and violates
+`OwedRender`.

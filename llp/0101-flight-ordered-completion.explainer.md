@@ -246,6 +246,11 @@ NODE_ENV=development pnpm exec node harness/flight-ordered-completion.mjs releas
 NODE_ENV=production pnpm exec node harness/flight-ordered-completion.mjs release
 ```
 
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/ordered-completion.mutants.mjs`. It drops weak
+fairness in alt and violates `Drains`. The standalone checker has no
+fairness control.
+
 The harness captures complete native Writable output at two capacities,
 including a drain at the low capacity. It compares the native item,
 Blob and terminal values from original-write, byte and row-cut partitions
