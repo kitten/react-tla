@@ -14,13 +14,14 @@ Bound(s) == IF s[2] <= x.len THEN s[2] ELSE s
 Reject == <<"reject", "reason">>
 Done == <<"done", "undefined">>
 Item(k) == <<"item", k>>
+Pending == <<"pending", "none">>
 Outcome(s) ==
   LET k == s[2] IN
   IF k > x.len THEN Done
   ELSE IF k \in x.ready THEN Item(k)
   ELSE IF k \in T..x.rejected THEN
     IF Fault = "split reason" /\ k > T THEN <<"reject", "other reason">> ELSE Reject
-  ELSE "pending"
+  ELSE Pending
 Seen == DOMAIN x.obs
 Idle == x.stack = <<>>
 
@@ -74,7 +75,7 @@ Subscribe(s) ==
   /\ x' = [x EXCEPT !.sub = @ \cup {s}]
 
 Enter(s) ==
-  /\ s \in x.sub \ Seen /\ Outcome(s) # "pending"
+  /\ s \in x.sub \ Seen /\ Outcome(s) # Pending
   /\ x' = [x EXCEPT !.obs = [q \in Seen \cup {s} |->
                                      IF q = s THEN <<Bound(s), Outcome(s)>> ELSE x.obs[q]],
                      !.stack = Append(@, s)]

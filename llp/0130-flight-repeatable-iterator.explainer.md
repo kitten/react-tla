@@ -575,3 +575,17 @@ and the static LLP reference and pairing checks against predecessor
 SHA256SUMS digest
 `510565379c502ef02b2423681680c8ef11c4c88337ef202699306b78fdb65b12`.
 No runtime, wire, boundary or model probe.
+
+The B10 checker gives an unresolved outcome the tagged pair
+`<<"pending", "none">>`, like every other outcome. tla-ts compares
+tuples element by element and stops at the first difference, so it
+compares only the string tags. A bare string compared with a tuple
+stops tla-ts with an exception. The change renames one value that no
+observation holds. Java TLC 1.7.4 state counts and control traces are
+unchanged.
+
+`pnpm check` runs main and alt and the three mutants in
+`tree/l4/flight-wire/rejecting-x.mutants.mjs`, one for each checked
+property. They make the closed growth control (in alt), the distinct
+surplus reason control and the early witness control unconditional.
+They violate `Storage`, `Observations` and `ExcludeWitness`.
