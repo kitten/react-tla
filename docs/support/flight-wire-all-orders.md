@@ -332,6 +332,19 @@ refines the flush to the hint and regular loops at bounded sizes and
 derives the byte bound there. It does not decide whether INV-WIRE
 includes the dispatch list. It adds no gate result.
 
+[LLP 0143](../../llp/0143-flight-iterator-hints.explainer.md) puts the
+same hint site beside one successful LLP 0126 async generator whose
+yields are strings and whose return is `undefined`. Each yield is a
+regular text header and content pair. It proves that the base input,
+with field `h` set to `null`, is an LLP 0126 certificate, that no hint
+byte falls inside a pair, and that the accepted word with its hint
+rows erased is the base word. The decoded observation, the iterator
+included, is that of the base input. This is a statement about words,
+not a replay of the same host writes. The hint priority needs the
+same premises as LLP 0142. Its B8 extends the loop refinement with
+pairs at bounded sizes. Hints while the stream is open and other
+yields stay open. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

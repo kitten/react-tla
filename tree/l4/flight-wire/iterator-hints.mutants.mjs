@@ -1,0 +1,26 @@
+const flush = 'FlightIteratorHintsFlush.tla';
+const flushAlt = 'FlightIteratorHintsFlush.alt.cfg';
+export default [
+  { name: 'iterator-hints-wrong-dispatch', file: flush,
+    find: "/\\ rd' = rd + 1 /\\ disp' = Append(disp, wire[rd + 1][2])", replace: "/\\ rd' = rd + 1 /\\ disp' = Append(disp, 1)", property: 'Refines' },
+  { name: 'iterator-hints-flush-in-render', file: flush,
+    find: '/\\ ~rendering /\\ Idle /\\ dest /\\ ~closed', replace: '/\\ Idle /\\ dest /\\ ~closed', property: 'RenderAtomic' },
+  { name: 'iterator-hints-all-writes', file: flush,
+    find: 'ELSE IF s + b < View THEN <<s + b, 0, FALSE>>', replace: 'ELSE IF s + b < View THEN <<s + b, 0, TRUE>>', property: 'NoHintStop' },
+  { name: 'iterator-hints-tail-lost', file: flush,
+    find: "wire' = wire \\o sub /\\ acc' = acc + st", replace: "wire' = wire \\o sub /\\ acc' = acc", property: 'StagedBytes' },
+  { name: 'iterator-hints-skip-hint-loop', file: flush,
+    find: `/\\ fl = "hint" /\\ hq = <<>> /\\ fl' = "reg"`, replace: `/\\ fl = "hint" /\\ fl' = "reg"`, property: 'CutShape' },
+  { name: 'iterator-hints-pair-split', file: flush,
+    find: 'Width == IF Head(rq)[1] = "P" THEN 2 ELSE 1', replace: 'Width == 1', property: 'PairAtomic' },
+  { name: 'iterator-hints-duplicate-start', file: flush,
+    find: "rq' = rq \\o Chunks(reg + 1)", replace: "rq' = rq \\o Chunks(reg + 1) \\o (IF reg = 0 THEN Chunks(1) ELSE <<>>)", property: 'Erasure' },
+  { name: 'iterator-hints-content-misframed', file: flush,
+    find: 'IF wire[rd + 2] = <<"C", wire[rd + 1][2]>>', replace: 'IF FALSE', property: 'RegularFifo' },
+  { name: 'iterator-hints-close-uncounted', file: flush,
+    find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (reg = NReg)", property: 'SafeClose' },
+  { name: 'iterator-hints-regular-first', file: flush, config: flushAlt,
+    find: "wire' = wire \\o sub /\\ acc'", replace: `wire' = wire \\o Erase(sub) \\o SelectSeq(sub, LAMBDA c : c[1] = "H") /\\ acc'`, property: 'HintsFirst' },
+  { name: 'iterator-hints-no-drain', file: flush,
+    find: "/\\ ~rendering /\\ Idle /\\ piped /\\ ~dest /\\ ~closed /\\ dest' = TRUE", replace: "/\\ FALSE /\\ dest' = TRUE", property: 'Completes' },
+];

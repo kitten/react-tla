@@ -27,8 +27,9 @@ them. B10 refines the queue-level flush to the flush loops at bounded
 sizes and derives the byte bound there. This LLP does not compose
 hints with the iterator families of
 [LLP 0136](0136-flight-rejecting-x-flush.explainer.md) or LLP 0134.
-It advances Q62 coverage. It does not close Q62, give a qualified pass
-or supply a Q60 cutoff.
+[LLP 0143](0143-flight-iterator-hints.explainer.md) composes it with
+one successful iterator of text yields. It advances Q62 coverage. It
+does not close Q62, give a qualified pass or supply a Q60 cutoff.
 
 ## Behaviour
 
@@ -138,6 +139,9 @@ so `resolveRequest` returns the request
 `emitHint` writes a row only while a task is pending
 (`Source packages/react-server/src/ReactFlightServer.js:2140@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:1125@f732f2ad70f3`).
+`hasPendingTask` tests that the abortable set is not empty, not that
+the root task is pending. Its source comment gives a tee as one reason
+for the gate. The gate holds with or without a tee.
 The root task enters the abortable set when it is created
 (`Source packages/react-server/src/ReactFlightServer.js:3554@f732f2ad70f3`)
 and leaves it only after its model row is queued
@@ -199,6 +203,9 @@ root walk:
    hint path writes. The hint loop of a flush does not change
    `pendingChunks` either
    (`Source packages/react-server/src/ReactFlightServer.js:8065@f732f2ad70f3`).
+   `enqueueFlush` first calls `closeTeeIfComplete`, which returns at
+   once without a tee
+   (`Source packages/react-server/src/ReactFlightServer.js:1014@f732f2ad70f3`).
    **Scheduler.** `enqueueFlush` schedules at most one flush, and only
    when no flush is scheduled, no task is pinged and a destination is
    set (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`,
@@ -454,9 +461,15 @@ This section refines the queue-level flush of B5 and B7 to the flush
 loops, inside the family of B1 under admission D. It covers no branch
 of B9.
 
-**Atomic synchronous render to queue.** `performFirstPass` runs
-`performWorkWithRequest`. It retries the root task, which runs `S`
-and the walk of `R`, then completes work and flushes once
+**Atomic synchronous render to queue.** The first pass is scheduled
+as a microtask
+(`Source packages/react-server/src/ReactFlightServer.js:8286@f732f2ad70f3`).
+`performFirstPass` calls `performWork`, which runs
+`performWorkWithRequest` with the request set
+(`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`).
+That retries the root task, which runs `S` and the walk of `R`, then
+completes work and flushes once
 (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`).
 This is one synchronous JavaScript call. No flush, `pipe` or `drain`
 runs inside it, and a flush that `emitHint` schedules runs later
@@ -507,10 +520,10 @@ with the hint stop at the entry that sampled `false` in the hint loop
 (0 if none) and the regular stop likewise. A hint stop is followed by
 at most one regular entry, because the flag stays `false` (LLP 0135 B2
 item 2). The submitted rows of a flush are a prefix of the hint queue
-and then a prefix of the regular queue. A stop on the last hint gives
-the same abstract cut as a regular stop on the first regular entry. So
-the projection alone does not show the hint claim, and it is a
-separate property.
+and then a prefix of the regular queue. When the regular queue is not
+empty, a stop on the last hint gives the same abstract cut as a regular
+stop on the first regular entry. So the projection alone does not
+show the hint claim, and it is a separate property.
 
 **Staged counts.** The bytes of all submitted rows are the bytes handed
 to host writes plus the staged count. Between flushes the staged count
@@ -583,9 +596,9 @@ normally, does not throw and runs no code of this response.
   and `Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`
   emit and queue a hint row. Lines 853, 1125, 1129, 1146, 3554 and
   7822 give the hint set, the pending test, request resolution and the
-  abortable set. Line 1000 gives the tee no-op. Lines 7901, 8065,
-  8204, 8211 and 8323 give the first pass, the hint loop, the tail
-  write, the close test and flush scheduling.
+  abortable set. Lines 1000 and 1014 give the tee no-ops. Lines 7896,
+  7901, 8065, 8204, 8211, 8286, 8294 and 8323 give the first pass, the
+  hint loop, the tail write, the close test and flush scheduling.
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:56@f732f2ad70f3`
   schedule work and begin a view.
@@ -625,7 +638,8 @@ with its own reservation. Host results are free unless `Accepting`
 holds. With `Short` the hint loop never samples `false` (the byte
 bound). `Dollar` and `Late` are outside the family and are used only
 by controls. All bounds are constants with their values in the `.cfg`
-files (Q48).
+files. This follows the Q48 convention. Q48 binds public contracts,
+and this model is not one.
 
 The main profile has four calls with one repeat, three regular rows
 and the byte bound. The alt profile has an accepting writable, three
@@ -653,8 +667,8 @@ instantiates `FlightOrdinaryHints` with the B10 map and with `Short`
 replaced by the byte bound `ShortHints`, computed from the row lengths.
 `Refines` checks that every step is an abstract step or a stutter. Row
 lengths are constants, written as `100 * index + bytes` because a
-`.cfg` holds no tuple. All bounds are constants in the `.cfg` files
-(Q48).
+`.cfg` holds no tuple. All bounds are constants in the `.cfg` files,
+by the same convention.
 
 The main profile has four calls with one repeat, three regular rows,
 two of them from the root render, and `View` 8. Its certified hint

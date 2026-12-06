@@ -1,0 +1,521 @@
+# Resource hints beside a successful Flight iterator
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+Prove one reusable source-only composition at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the synchronous hint
+site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) and put it
+beside one successful single-shot async iterator of
+[LLP 0126](0126-flight-iterator-producer.explainer.md), whose yields
+are text. Each yield is a regular header and content pair. B2 proves
+that the base input without hints is an LLP 0126 certificate. B3–B7
+derive the hint path, framing of hint rows beside text pairs, queue
+order and priority, word erasure and close from the flush cut of
+[LLP 0135](0135-flight-flush-cut.explainer.md) and the sampled
+capacity of [LLP 0137](0137-flight-sampled-capacity.explainer.md).
+B8 refines the flush to the hint and regular loops with pairs at
+bounded sizes.
+
+The result has two parts. The decoded observation, including the
+iterator observation of LLP 0126 B4, is the observation of the base
+input. This is proved, not assumed. The client hint dispatches are a
+second, certified observation: in every completed run they are the
+certified hint list of LLP 0142 B2, each once, in order. With an
+accepting writable or the LLP 0142 byte bound, every hint is
+dispatched before the stream start row. This LLP advances Q62
+coverage for this family only. It does not close Q62, give a
+qualified pass or supply a Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the family
+
+Prose-only. Use the resource profile of LLP 0126 B1: production,
+profiling and Flight ledgers off, no debug destination, no tee, no
+temporary references, one writable passed to `pipe`, Node byte-mode
+transport with UTF-8 string decoding, and the public Node client on
+the same retained main response. Load one copy of the `react-dom`
+package under the `react-server` condition and one Flight server
+binding, as in LLP 0142 B1.
+
+The authored root is a plain record `R = {h: E, sequence: g}` with
+exactly these two own fields, in this order.
+
+- `E` and its component `S` are as in LLP 0142 B1. `S` makes a finite
+  program `c1..cm` of public hint calls with fixed arguments, and
+  admission D of LLP 0142 B1 holds for the emitted models.
+- `g` is a fresh native async generator as in LLP 0126 B1, with that
+  LLP's freshness, stability, demand and service premises. Its yields
+  are a finite list `t[1], …, t[n]` of Unicode scalar strings, with
+  `n ≥ 0`. A string can be empty, and it can have any length. Its
+  return value is `undefined`. Its body makes no `react-dom` call and
+  calls no Flight API.
+
+Call `R0 = {h: null, sequence: g}`, with the same yields and return,
+the **base input**. Call `R1 = {sequence: g}` the **LLP 0126 input**.
+LLP 0126 certifies `R1`. B2 relates `R0` to `R1`. `R` itself is
+outside LLP 0126 B1, which excludes hints. B6 reduces it to `R0`.
+
+The consumer program of the client is fixed before any schedule, as
+in [LLP 0134](0134-flight-producer-word-certificate.explainer.md) B1.
+In particular its demand does not depend on host hint effects (B9).
+
+### B2: The base input is an LLP 0126 certificate
+
+Prose-only. Compare the run of `R0` with the run of `R1` under the
+same external outcomes. They differ only at field `h`:
+
+1. Root task 0 walks the own fields of the root in order. The walk of
+   key `h` adds 1 to the row-size counter
+   (`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`)
+   and sets the task model to `null`. The value `null` returns `null`
+   at once (`Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`).
+   It reserves no ID, queues no row, adds no dedupe entry and does not
+   change the key path or the implicit slot.
+2. The row-size counter is read only at element and lazy visits
+   (`Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`,
+   line 4894). The rest of the root walk visits `g`, which is neither.
+   A yield is emitted inside a stream-task frame that restores the
+   counter (`Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`).
+3. At key `sequence` the walk sets the task model to `g`
+   (`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`)
+   and takes the async-iterable branch
+   (`Source packages/react-server/src/ReactFlightServer.js:5185@f732f2ad70f3`).
+   The key path is still `null`, so `renderAsyncFragment` calls the
+   iterator method and `serializeAsyncIterable`
+   (`Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`).
+   The stream task copies the model, key path and implicit slot of the
+   root task
+   (`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`),
+   which are the same as in the run of `R1`.
+
+So both runs reserve the same IDs, run the same generator steps and
+queue the same regular rows in the same order. The only difference is
+the root model row, which has the extra first member `"h":null`. The
+LLP 0126 B3 framing and accounting count no field of the root model,
+so they are unchanged. On the client the root model is parsed by
+`reviveModel`, which returns `null` unchanged and reads no chunk
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+
+In this family the LLP 0126 B2 word has a simple form. Let `s` be the
+stream ID, here 1. The start row `s:x` is queued inside the root walk
+(`Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`).
+The root model row follows when the walk completes. Each yield
+reaction emits the yield directly
+(`Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`)
+as one text pair: the header `s:T<len>,` and the text as the content
+(`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`).
+`<len>` is the UTF-8 byte count in hex. The pair is pushed in one
+call behind the atomic sentinel
+(`Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`).
+The done reaction queues `s:C`. Call this list of `n + 3` regular
+entries the **base word** `W0`. Its push order is fixed by the author
+(LLP 0126 B2). It does not depend on flushes, delivery or demand.
+
+So the decoded observation of `R0` is the LLP 0126 B4 observation of
+`R1`, with the root record extended by a first own field `h` that is
+`null`. The iterator observation, its slots and its demand rules are
+unchanged.
+
+### B3: The hint site does not change the walk
+
+Prose-only. Compare the run of `R` with the run of `R0` under the same
+external outcomes. LLP 0142 B3 items 1–4 apply without change, because
+they read only the root walk up to the end of field `h` and the hint
+path. `S` runs inline at field `h`, before the walk reaches field
+`sequence`. It reserves no ID and queues no regular row. After `E`
+the key path and the implicit slot are restored (LLP 0142 B3 item 3).
+So the walk of `sequence` starts in the same state as in the run of
+`R0`, and the generator method and its first `next` call run after
+`S` has returned.
+
+The hint path touches neither `nextChunkId` nor `pendingChunks`
+(LLP 0142 B3 item 4). `emitHint` calls `enqueueFlush`, which first
+calls `closeTeeIfComplete`. That returns at once without a tee
+(`Source packages/react-server/src/ReactFlightServer.js:1014@f732f2ad70f3`).
+`enqueueFlush` schedules at most one flush and pings no task
+(`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`).
+The generator outcomes do not depend on flushes (LLP 0126 B1). The
+scheduled flush shares the `flushScheduled` flag with the later yield
+reactions. A reaction that finds the flag set schedules nothing, and
+the scheduled flush, which clears the flag before it writes, then
+writes that reaction's rows too. So the only effect of the hints on
+the regular rows is on flush boundaries and host write results.
+
+**Pending task.** `emitHint` queues a row only while
+`hasPendingTask` holds, that is while the abortable set is not empty
+(`Source packages/react-server/src/ReactFlightServer.js:1125@f732f2ad70f3`).
+That is a test of the set, not of the root task. During the root
+render the root task is in the set (LLP 0142 B2). So every fresh call
+queues exactly one hint row, and the hint queue receives exactly
+`Hcert` of LLP 0142 B2. In this family the stream task stays in the
+set until the done reaction. So a call after the root task, while the
+stream is open, would also queue a row. No such call is in the family
+(B10).
+
+### B4: Framing beside text pairs
+
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#PairAtomic
+
+A hint row is a single chunk in the hint queue. A text pair is one
+entry of the regular loop. The loop writes the header and then the
+content and samples once, after the content
+(`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
+LLP 0135 B4). The hint loop runs only before the regular loop of a
+flush. So no hint byte is ever submitted between a header and its
+content. The submitted bytes are a sequence of whole rows. This is the
+case that the comment of `queueAtomicPair` names: without the pair, a
+hint row could fall between header and content, and the client would
+frame its bytes as text.
+
+The client reads a `T` header and then exactly `<len>` bytes as the
+row (`Source packages/react-client/src/ReactFlightClient.js:6211@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`).
+Text bytes, which can hold `0x0A` or `:H`, are never read as row
+boundaries. At the end of a text row the string decoder is flushed
+(`Source packages/react-client/src/ReactFlightClient.js:5997@f732f2ad70f3`)
+and the row state is reset
+(`Source packages/react-client/src/ReactFlightClient.js:6311@f732f2ad70f3`).
+So every hint row starts with an empty row state and an empty decoder.
+The hint row then has the framing of LLP 0142 B4: its ID is 0, its tag
+ends at its only newline, it is dispatched and, under admission D, it
+reads and writes no chunk.
+
+An empty yield has a header and an empty content chunk. The empty
+chunk writes nothing (LLP 0137 B1). The client completes the empty row
+at the next nonempty byte slice, without consuming that byte (LLP 0126
+B3, LLP 0100). That byte can be the first byte of a hint row. The
+empty row then completes before the hint row is parsed. The done row
+`s:C` comes later, so a next byte always exists.
+
+### B5: Queue order and priority
+
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#HintsFirst
+
+The hint site runs at field `h`, before the walk reaches `sequence`.
+No flush runs inside the root render (B8). So when the start row, the
+first regular row, is queued, all of `Hcert` is in the hint queue and
+no flush has submitted any of it. The hint queue is one FIFO. By
+LLP 0135 B2 and B3 each hint row is submitted once, in push order.
+
+The edge from the hint queue to the regular queue is not invariant
+(LLP 0135 B5). Each of the two premises of LLP 0142 B5 removes the cut:
+
+- **Accepting writable.** No in-loop write returns `false`.
+- **Byte bound.** No row of `Hcert` is direct, and its rows hold at
+  most 4095 UTF-8 bytes together. The import loop is empty in the
+  family. So the hint rows are the first entries of the first flush
+  that has any of them, and by the LLP 0137 B3 corollary each samples
+  `true` for every sequence of host results. Pairs are only in the
+  regular loop, so they do not change this.
+
+Under either premise, the client dispatches every hint before it
+reads the start row. So every dispatch precedes the installation of
+the stream handle, every iterator slot and every value that a reader
+can observe. Without both premises a hint row can follow a regular
+row, including an empty text row (B4). It is still dispatched before
+EOF (B7).
+
+### B6: Word erasure and the decoded observation
+
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#Erasure
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#RegularFifo
+
+Take a completed run of `R`. Its accepted bytes are the submitted
+entries of all its flushes, in order (LLP 0135 B3). By B4 they are a
+sequence of whole rows, and each hint row is a whole row with no ID.
+Remove the hint rows. The rest is `w0`. The projection uses the four
+premises of LLP 0142 B6:
+
+1. **Counters.** The hint path does not read or write `nextChunkId`
+   or `pendingChunks` (B3). So the regular rows have the IDs and
+   length fields of the run of `R0`.
+2. **Scheduler.** The hints add at most one scheduled flush and no
+   task (B3). The regular push order is the base word `W0`, which does
+   not depend on flushes (B2).
+3. **Close.** The close test counts no hint row and closes only with
+   every queue empty (LLP 0135 B3). So EOF follows every row (B7).
+4. **Transport.** Under the healthy writable premises of LLP 0135,
+   the regular queue reaches the reader in its push order, each row
+   once, and each pair adjacent (LLP 0135 B3 and B4).
+
+So `w0` is `W0`, each row once and in order, followed by normal EOF.
+By B2, `W0` is the word of the run of `R0`, and LLP 0126 B3 certifies
+it for every byte partition.
+
+The client does the same work on both words. Its parser is
+deterministic over the bytes. Take the byte slices of the run of `R`
+and delete the hint bytes from each. This gives a partition of `w0`,
+with some slices possibly empty. An empty slice changes nothing. A
+hint row starts and ends in the start row state (B4), and its only
+effect is the call of the host dispatcher (LLP 0142 B6). So after
+each slice the response state of the client, other than the host
+dispatcher, is its state after the matching slice of `w0`. The
+consumer program is fixed (B1), so each next call, each listener and
+each settlement happens in the same order relative to the regular
+rows. So the completed decoded observation of `R` is the observation
+of `R0` (B2). By LLP 0126 B4, with demand through `n + 1` and its
+service premises, that is the root record with field `h` equal to
+`null`, and an iterator that gives `t[1], …, t[n]` and then done with
+`undefined`. [LLP 0141](0141-flight-observation-service.explainer.md)
+derives the listener step of that service from source. The renderer
+reads only the decoded model, so its inputs are the same as for `R0`.
+
+**Erasure is not replay.** `w0` is a word, not a host write sequence.
+This LLP does not claim that a run of `R0` with the same host write
+results, or on the same writable, gives the same flushes. In general
+no such run exists. The hint rows of the first flush are staged, so
+the staged count of every later entry of that flush changes. That
+changes which regular entries are write-bearing (LLP 0137 B3), how
+many host results the flush takes and where its first `false` can
+fall. So it changes which regular rows each flush submits. A text
+pair is one entry, so that applies to the whole pair. LLP 0126 B3
+certifies its observation for every partition of the full FIFO word,
+so the proof needs only that `w0` is that word. The model shows a run
+in which some regular entry is write-bearing in the flush of `R` and
+not in the same flush with the hint rows erased, or the reverse (B8).
+
+### B7: Service and close
+
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#SafeClose
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#Completes
+
+Every hint row is queued during the root render, before the start
+row. The stream task keeps one pending unit for its stop until the
+done reaction (LLP 0126 B3). So `pendingChunks` is not 0 before `s:C`
+is submitted, and the close test, which counts no hint row, cannot
+pass before that. It closes only with the destination still set and
+every queue empty (LLP 0135 B3). So close follows every hint row and
+every regular row.
+
+Under the healthy writable premises and the service premises of
+LLP 0135 B6, every flush with a nonempty queue submits at least one
+entry, and a later `drain` resumes on the same writable. LLP 0126 B3
+gives service of the stream. So the request closes, and the reader
+receives every accepted byte and then EOF. The client dispatches every
+row of `Hcert` before EOF. With B5, every completed run dispatches
+exactly `Hcert`, once each, in order.
+
+### B8: Loop-level refinement with regular pairs
+
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#Refines
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#RenderAtomic
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#NoHintStop
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#StagedBytes
+TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#CutShape
+
+This section extends LLP 0142 B10 to the family of B1. It covers no
+branch of B10 below.
+
+**Atomic render.** The first pass is scheduled as a microtask
+(`Source packages/react-server/src/ReactFlightServer.js:8286@f732f2ad70f3`).
+It runs `performFirstPass`, then `performWork`, then
+`performWorkWithRequest`, which retries the root task and then flushes
+once (`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`).
+The root task runs `S`, queues the start row and then the root model
+row in one synchronous call. No flush, `pipe` or `drain` runs inside
+it. The generator reactions are later Promise jobs. Each pushes one
+entry outside any flush.
+
+**The flush loop.** As in LLP 0142 B10: each flush starts with staged
+count 0, the import loop is empty, and the hint loop and then the
+regular loop submit one entry at a time. A single row is one chunk. A
+text pair is two chunks with one sample after the content. The header
+is a staged chunk of at most 12 bytes. The content is staged, direct
+or empty (LLP 0137 B1). Each chunk updates the staged count as in
+LLP 0137 B3. The pair is write-bearing if either chunk makes an
+in-loop write. Its sample is the conjunction of the flag and the
+results of its writes (LLP 0137 B2).
+
+**No hint stop under the byte bound.** The argument of LLP 0142 B10
+holds without change. The hint entries come first in their flush, and
+the regular entries, pairs included, come after them.
+
+**Projection.** Map the loop machine to `FlightOrdinaryHints` as in
+LLP 0142 B10, with a pair as one abstract regular row. The abstract
+word is the rows of the finished flushes, with the content chunk of a
+pair folded into its header. The abstract read count is the number of
+rows read. A stop on a pair is a regular stop on that row. When the
+regular queue is not empty, a stop on the last hint gives the same
+abstract cut as a regular stop on the first regular entry. So the
+hint claim is a separate property.
+
+**Model limits and assumptions.** The limits of LLP 0142 B10 apply.
+Also:
+
+- The model fixes the shape of each entry, single or pair, and its
+  byte lengths as constants. It does not compute the header from the
+  text.
+- A pair with two in-loop writes takes one host result, which stands
+  for the conjunction of the two results.
+- The ghost staged count of the erased flush keeps the flush
+  boundaries of the run of `R`. It shows only that the write-bearing
+  entries differ. It is not a run of `R0`.
+
+### B9: Host effects and the designated observations
+
+Prose-only. LLP 0142 B8 applies. The decoded observation, the
+iterator included, is proved unchanged (B6). The hint dispatch list is
+a certified observation, equal to `Hcert` in every completed run.
+Its order relative to the start row is fixed only under a B5 premise.
+The consumer program must not depend on host hint effects. A program
+that reads a host effect of a hint, for example a DOM node, to decide
+its demand is outside the family. This LLP makes no claim about what a
+host does with a dispatch. It does not decide whether INV-WIRE
+includes the dispatch list or its timing.
+
+### B10: Open branches
+
+Prose-only. Each of these is outside the family and stays open:
+
+- Every open branch of LLP 0142 B9, including hint strings that begin
+  with `$`.
+- **Hints while the stream is open.** A hint call from the generator
+  body, from a reaction or from another continuation while the stream
+  task is pending queues a row (B3). Such rows can fall between yields
+  and need their own order argument.
+- **Other yields and returns.** Model yields, binary yields, Blob
+  leaves, a non-undefined return, repeatable iterables (LLP 0130),
+  synchronous iterators (LLPs 0131 and 0132) and byte streams.
+- **Unsuccessful outcomes.** Ordinary Rejecting X (LLPs 0136–0140),
+  other rejections, abort and cancellation.
+- **Other configurations.** Development, profiling, ledgers, a debug
+  destination and the tee.
+- **A consumer that depends on hints.** See B9.
+
+## Boundary contract
+
+**Producer.** The LLP 0126 B1 profile and premises for `g`, the
+LLP 0142 B1 premises for `E` and `S`, admission D, and B1 here.
+
+**Transport.** The healthy writable host premises 1–4, the
+configuration, no-throw and service premises of the LLP 0135 Boundary
+contract. The B5 priority claim also needs the accepting writable or
+the byte bound. The B6 projection uses the counter, scheduler, close
+and transport premises listed there. It does not use equal host
+writes in the runs of `R` and `R0`.
+
+**Client.** Full FIFO delivery to the public Node client, normal EOF,
+and the demand and service premises of LLP 0126 B4. The consumer
+program is fixed and does not depend on host hint effects. Each
+dispatcher method returns normally, does not throw and runs no code of
+this response.
+
+**Not covered.** B10.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`
+  walk a root field and read the row size.
+- `Source packages/react-server/src/ReactFlightServer.js:5185@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`
+  select and serialize the async iterator.
+- `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`
+  emit a text yield as a pair.
+- `Source packages/react-server/src/ReactFlightServer.js:1014@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1125@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
+  give the tee check, the pending test and flush scheduling.
+- `Source packages/react-server/src/ReactFlightServer.js:8286@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`
+  run the first pass.
+- `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
+  writes a pair in the regular loop.
+- `Source packages/react-client/src/ReactFlightClient.js:6211@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5997@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6311@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  frame a text row, flush the decoder, reset the row state and revive
+  the root model.
+
+## Invariants
+
+The base input is an LLP 0126 certificate with one extra `null` field.
+Every completed run queues and dispatches exactly `Hcert`, once each
+and in order. No hint byte falls inside a text pair. With the hint
+rows erased, the accepted word is the base word, and the decoded
+observation, the iterator included, is that of the base input. With
+the accepting writable or the byte bound, every hint is dispatched
+before the start row. Close follows every row. At the loop level a
+pair is never cut, every submitted byte is handed over or staged, and
+each flush projects to an abstract flush.
+
+## Model
+
+`FlightIteratorHintsFlush` extends the loop machine of
+`FlightOrdinaryHintsFlush` (LLP 0142 B10). The regular queue holds
+chunks. A single row is one chunk, and a pair is a header chunk and a
+content chunk, pushed in one step. The regular loop takes a pair as one
+entry and samples once after it. `NRoot` entries come from the root
+render, and the later entries are pushed one at a time outside a
+flush. The client reads a header and frames the next chunk as its
+content. It records row 0 if that chunk is not the content of the
+same pair. The model instantiates `FlightOrdinaryHints` with a pair
+as one row and with `Short` replaced by the byte bound. A ghost staged
+count follows the same flush with its hint rows erased. All bounds are
+constants with their values in the `.cfg` files. This follows the Q48
+convention. Q48 binds public contracts, and this model is not one.
+
+The main profile has four calls with one repeat, so three certified
+hint rows of 7 bytes together and `View` 8. It has five regular
+entries: the start row, the root model row, a text pair with 6 content
+bytes, a text pair with empty content and the done row. Host results
+are free. The alt profile has an accepting writable, a direct
+certified hint row, so no byte bound, and a pair with a direct
+content. The zero profile has no calls and no yields. The free profile
+has certified hint rows of 5, 4 and 2 bytes, so no byte bound, and
+checks every property.
+
+Seven witnesses show a false sample on a pair, a regular entry whose
+write-bearing state differs with the hint rows erased, a staged tail,
+close, a hint stop, a regular row before a hint row and a hint row
+right after an empty text row. Three controls show that `HintsFirst`
+fails without both premises, that a staged prefix of 1 byte breaks
+`NoHintStop`, and that `Completes` fails without fairness. Eleven
+mutants, one on the alt profile, break one property each. A split
+pair breaks `PairAtomic`, a duplicated start row breaks `Erasure`, and
+a misframed content breaks `RegularFifo`.
+
+The model omits the content of rows, the generator, the decoder and
+the iterator slots, and the dispatcher. The proof is B2–B8. A pass
+shows only that the finite profiles satisfy the rules.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. The
+[decision index](../docs/decisions.md) names the next question.
+
+## Verification and completion
+
+1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0137,
+   0141 and 0142.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-iterator-hints.sh <new report dir>
+   ```
+
+   The script runs main, alt, zero and free, seven witnesses and three
+   controls. `pnpm check` runs main and alt with the eleven mutants.
+   Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.
