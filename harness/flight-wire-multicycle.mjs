@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { PassThrough, Writable } from 'node:stream';
+import { finished } from 'node:stream/promises';
+import { setImmediate } from 'node:timers/promises';
+
+function* permutations(xs) {
+  if (!xs.length) yield [];
+  for (const x of xs) {
+    for (const tail of permutations(xs.filter(y => y !== x))) yield [x, ...tail];
+  }
+}
+
+export async function checkMulticycleRows({ renderToPipeableStream, createFromNodeStream, manifest }, walk) {
+  const runs = [];
+  for (const offRoot of [false, true]) {
+    const home = { label: 'root' };
+    for (const key of walk) {
+      const leaf = { label: key, home };
+      if (offRoot && key === 'left') leaf.side = new Map([['side', { label: 'side' }]]);
+      home[key] = new Map([[key, leaf]]);
+    }
+    const authored = { home };
+    const buffers = [];
+    const errors = [];
+    const sink = new Writable({ write(bytes, _, done) { buffers.push(Buffer.from(bytes)); done(); } });
+    const produced = finished(sink);
+    renderToPipeableStream(authored, {}, { onError: e => errors.push(e) }).pipe(sink);
+    await produced;
+    assert.deepEqual(errors, []);
+    const bytes = Buffer.concat(buffers);
+    const wire = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const rows = wire.match(/[^\n]+\n/g);
+    assert.equal(rows.join(''), wire);
+    const prelude = rows[0].startsWith(':N') ? rows.slice(0, 1) : [];
+    const groups = new Map();
+    const payloads = new Map();
+    for (const row of rows.slice(prelude.length)) {
+      const [, id, payload] = /^([a-f0-9]+):(.+)\n$/.exec(row);
+      assert(!groups.has(id));
+      groups.set(id, row);
+      payloads.set(id, JSON.parse(payload));
+    }
+    const root = payloads.get('0');
+    const mapID = token => /^\$Q([a-f0-9]+)$/.exec(token)[1];
+    const left = mapID(root.home.left);
+    const right = mapID(root.home.right);
+    const [[, leaf]] = payloads.get(left);
+    const side = offRoot ? mapID(leaf.side) : null;
+    const ids = ['0', left, right, ...(offRoot ? [side] : [])];
+    assert.equal(new Set(ids).size, groups.size);
+    assert.equal(ids.length, groups.size);
+    assert.deepEqual(root, { home: { label: 'root', left: root.home.left, right: root.home.right } });
+    assert.deepEqual(payloads.get(left), [['left', { label: 'left', home: '$0:home',
+      ...(offRoot ? { side: leaf.side } : {}) }]]);
+    assert.deepEqual(payloads.get(right), [['right', { label: 'right', home: '$0:home' }]]);
+    if (offRoot) assert.deepEqual(payloads.get(side), [['side', { label: 'side' }]]);
+    const producer = [...groups.keys()].map(id => ['root', 'left', 'right', 'side'][ids.indexOf(id)]);
+    assert.equal(producer.at(-1), 'root');
+    assert.deepEqual(producer.filter(key => key === 'left' || key === 'right'), walk);
+    const observe = value => {
+      assert.deepEqual(value, authored);
+      const l = value.home.left.get('left');
+      const r = value.home.right.get('right');
+      assert.equal(l.home, value.home);
+      assert.equal(r.home, value.home);
+      assert.notEqual(l, r);
+      assert.notEqual(value.home.left, value.home.right);
+    };
+    const original = new PassThrough();
+    const originalResult = Promise.resolve(createFromNodeStream(original, manifest));
+    original.end(bytes);
+    observe(await originalResult);
+    const schedules = [];
+    for (const order of permutations(ids)) for (let demand = 0; demand <= ids.length + 1; demand++) {
+      const input = new PassThrough();
+      const handle = createFromNodeStream(input, manifest);
+      let value, failure, snapshot, job;
+      const read = () => {
+        job = Promise.resolve(handle).then(result => {
+          value = result;
+          snapshot = { delivered, sideReady: offRoot ? result.home.left.get('left').side instanceof Map : null };
+        }).catch(error => { failure = error; });
+      };
+      let delivered = 0;
+      const checkpoint = async () => {
+        await setImmediate();
+        if (failure) throw failure;
+        if (snapshot && !offRoot) {
+          assert.equal(snapshot.delivered, ids.length);
+          observe(value);
+        }
+      };
+      for (const row of prelude) input.write(row);
+      for (const id of order) {
+        if (delivered === demand) { read(); await checkpoint(); }
+        const row = Buffer.from(groups.get(id));
+        input.write(row.subarray(0, -1));
+        const before = snapshot;
+        await checkpoint();
+        assert.equal(snapshot, before);
+        delivered++;
+        input.write(row.subarray(-1));
+        await checkpoint();
+      }
+      if (demand === ids.length) { read(); await checkpoint(); }
+      if (job) {
+        assert(snapshot, 'all requested rows must drain before EOF');
+        observe(value);
+      }
+      input.end();
+      await finished(input);
+      if (!job) { read(); await checkpoint(); }
+      assert(snapshot, 'retained rows must drain on post-EOF demand');
+      await job;
+      observe(value);
+      schedules.push({ order, demand, snapshot });
+    }
+    if (offRoot) {
+      const delayed = schedules.filter(s => s.demand === 1 &&
+        s.order.join() === ['0', left, right, side].join());
+      assert.equal(delayed.length, 1);
+      assert.deepEqual(delayed[0].snapshot, { delivered: 3, sideReady: false });
+      const retained = schedules.find(s => s.demand === ids.length &&
+        s.order.join() === delayed[0].order.join());
+      assert.deepEqual(retained.snapshot, { delivered: 4, sideReady: true });
+    }
+    runs.push({ offRoot, rows, producer, schedules });
+  }
+  return runs;
+}

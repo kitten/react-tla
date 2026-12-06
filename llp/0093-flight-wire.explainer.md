@@ -231,6 +231,21 @@ TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#PartialDrain
 TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#CompletedBranch
 TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#NoStrandedBranch
 
+### B16: Multi-cycle waits drain without requiring early root visibility
+
+For finite strongly referenced row graphs with stable own projections,
+cutting one wait does not require the newly exposed shell to be ready.
+Detached listeners left unresolved are reattached, and the attached waits
+between parsed handlers remain acyclic. Once all reachable rows have arrived,
+demand and synchronous wakes fill every slot. A root Promise continuation is
+a complete observation for the closed two-cycle fixture but is not by itself
+a whole-graph completion signal when an off-root row has a side wait.
+
+TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#AcyclicAttached
+TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#StableMultiSlots
+TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#NoStrandedMulti
+TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#MultiObservation
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -1062,13 +1077,166 @@ original producer orders and separately replays legal orders of
 the captured rows. It observes the root's pending prefix and final
 graph, not private handler state or the actual cut direction.
 
-Next prove a multi-cycle SCC with more than one internal outgoing
-slot, accounting for listener classification and reattachment
-after each cut. Separately characterize when a path through a
-deferred destination is safe and which different designated demand
-roots can observe a partially drained graph. Reentrant observers
-and ordered stream enqueue and terminals need their own progress
-and visibility arguments. These cases do not follow from B15.
+#### Multi-cycle row graphs
+
+**Authored instance.** Register a root record with an inline `home`
+record. Store distinct one-entry Maps at two fields on `home`. Each Map
+holds its own inline value record with a reference back to `home`.
+The server registers `home` before walking either field. Each Map reserves
+a fresh outline with a concrete entry array, and the existing-entry branch
+uses the original `home` address from each value record. The row graph is
+therefore two directed cycles sharing the root, not two serializations of
+the root allocation. More Map fields add petals by the same argument.
+A leaf record may hold a further one-entry Map containing only fresh scalar
+data, adding a dependency-free row off the root. The server steps are those
+in B14, including the parent-path and Map-outline branches. For a cut to a
+Map row, the constructor reads only the allocated entry pair, string key
+and inline record identity. For a cut to the root, the reference reads the
+inline `home` slot, not a Map field. This gives a producer-realizable SCC
+with two internal cycles and more than one outgoing internal wait.
+
+**Premises for the general drain argument.** Use one retained or delivered
+successful model row per ID, whole-row dispatch in a legal order, a demanded
+root, and finitely many reachable rows and strong slots within runtime
+limits. No forwarding shells, lazy hops, stream locks, extra asynchronous
+handler dependencies, user callbacks during revival, or reentrant input
+or observers. Each parsed row has a single handler for any waits. Its shell
+and every own slot read by a reference (including the shallow reads of its
+mapper) are already final when its parse returns. Filling a slot changes
+only that destination, creates no waits, and does not initialize another
+row except by releasing already parsed handlers. These premises describe
+a decoder argument. The authored walk above establishes them for the
+instance, not an inverse compiler for every graph satisfying them.
+
+**Classification and preservation.** Orient a live reference from the
+waiting handler to the target chunk. Count it exactly once until written.
+An attached edge between completed parses is searchable in reverse via
+the target's resolve list. An unfinished parse has no recorded handler
+chunk, so its outgoing waits cannot yet be traversed in reverse. Function
+listeners are not edges. Pending targets are not parsed vertices. Keep the
+invariant that the visible graph has no directed cycle when searched and
+at parse and dispatch boundaries. Recording the new handler and detaching
+its list are consecutive bookkeeping steps with no search between them.
+
+1. On parse completion the handler records the shell and chunk.
+   The cycle scan detaches incoming listeners created inside the parse.
+   The older listeners on a pending arrival were already detached by
+   `resolveModelChunk`. Making the new vertex's outgoing edges searchable
+   cannot make a cycle without some incoming edge at this vertex.
+   During nested parses, enclosing handlers with no recorded chunk
+   cannot supply a return path yet.
+2. For a detached reference from a source to this vertex, a reverse search
+   from the source detects exactly a path from the vertex back to the
+   source in forward orientation (including a self-wait). Thus restoring
+   the candidate would close a cycle exactly when selected for cutting.
+   Multiple candidates share the same target. A simple path starting there
+   cannot need any of the other incoming candidates. This is why testing
+   them while the list is detached does not miss a cycle.
+3. `completeChunkInitialization` classifies the full nested list, restores
+   the noncyclic group before applying the cyclic fills, and removes the
+   corresponding rejection entries for cuts. A fill writes first and
+   decrements the source's count. The resulting synchronous wakes can
+   delete more edges but cannot add one under the premises. A candidate
+   selected in the batch is still an owed slot even if intervening wakes
+   have removed its returning path. A deferred candidate remains attached
+   if the target is still blocked, or is woken if the target becomes ready.
+4. `wakeChunkIfInitialized` separately handles the older detached list.
+   If the row is ready it wakes the list. Otherwise it tests each reference
+   against the current attached graph, splices successful cuts, and
+   rechecks the target status after each fill. On readiness it wakes the
+   remainder immediately; if still blocked it reattaches the remaining
+   references and function listeners. Deleting edges during the scan
+   cannot make a previously unsuccessful search succeed. Reattaching
+   the survivors cannot create a cycle by the same shared-target argument.
+   A reference whose source is still parsing can wait here; its
+   activation is covered at that source's own parse completion.
+
+In particular, with root demand followed by the two Map rows, the first
+Map arrival can fill the root's first Map slot while the root still waits
+for the second Map. The Map's closing alias waits on the root. The second
+arrival supplies another cut and the zero-count root wakes both closing
+aliases. With both Maps retained before root demand the backedges are
+instead classified together during the root parse completion. Neither
+trace requires every remaining edge to be cut. Each is either cut in its
+own activation/reattachment scan or paid by a ready-target wake or nested
+return.
+
+**Completion.** After all rows arrive and demand runs, every referenced
+retained target is recursively initialized or already parsed. If a parsed
+source encountered an absent target, it installed a listener and arrival
+initializes that target; a cut also requires an installed target shell.
+Induct on reachability from the root to account for all shells. At
+quiescence, unresolved waits are attached, with no unprocessed detached
+batch. Every blocked row has an outgoing wait and any ready row has woken
+its incoming references. A nonempty wait graph would then have a blocked
+sink with no outgoing wait, contradicting the zero-count initialization
+and wake paths. Equivalently, repeatedly remove sinks and discharge their
+incoming edges. Each parse or fill spends a finite obligation, so this
+argument cannot require another event-loop turn after the last required
+dispatch or initial demand. The unique result is the graph of authored
+locations and contents, not pointer equality across responses. This is
+conditional on delivery, demand and observation running, not fairness
+under indefinite stuttering.
+
+**Visibility and off-root blockers.** In the closed petal fixture each
+root Map slot requires its distinct row even when filled by a cut.
+Consequently root readiness implies every row has arrived, and the native
+Promise observer runs only after the synchronous drain. This does not hold
+for the same fixture with an extra side Map stored in the left leaf. Send
+root, demand, then send left and right before the side. Each arrival can
+cut its root wait, and the root can be ready even though the left leaf's
+side slot still waits. The same bytes demanded after all rows exposes the
+side immediately. Once the side arrives, its acyclic fill drains the
+remaining wait and the retained graph matches the authored graph in both
+runs. R-091 records this timing distinction under Q4. The convergence
+observer for this extension samples after all reachable model rows and
+demand have drained, not necessarily in the first Promise continuation.
+This observation premise neither erases the earlier difference nor changes
+the public arrival-order clause. It does not extend to renderer effects.
+
+**Deferred paths.** The convergence argument is a wait-graph argument
+only because the selected projections do not migrate. An own field may
+exist as a parser placeholder before its destination is filled. The own
+check in `fulfillReference` is not a readiness check. An ordinary hop
+through such a slot cannot be justified by the cycle cut; a later patch
+does not replay a projection that already consumed it. A deferred field
+may be traversed after its writer finishes, but using this fact in a
+cyclic proof requires an independent happens-before argument for every
+possible cut. Lazy hops have a different mechanism that can requeue the
+same reference on an inner chunk without decrementing the count. They
+are not ordinary path holes or Map constructor effects. This does not
+establish which producer walks can expose deferred destinations at a
+cut, or convergence when a wait can migrate.
+
+Client source at the Q18 pin:
+`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3` and
+`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`.
+
+**Abstract checks.** The model contracts parse-stack activation and both
+listener-list paths into one parse and a detached candidate batch.
+Classification is sequential with arbitrary candidate order and can
+interleave ready wakes. It checks the attached DAG and allocation labels,
+quiescence after full delivery and demand, and the closed fixture's
+root-notice observation separately from the full-delivery observation.
+It is not a source simulation, a private listener trace, or a fairness
+specification. Under Q48 the cfg sets the petal count, side owner and
+optional probe budget. The alternate adds a third petal and an off-root
+side row with zero probes. `Offer` has no budget parameter. The mutants
+install an uncut returning wait, select a wrong shell, drop a deferred
+reattachment and notify before the drain.
+[Runtime evidence](../docs/support/flight-wire-multicycle.md) separately
+checks actual producer bytes and legal logical-row delivery schedules.
+
+Next establish producer realizability and cut-safe selection for paths
+through deferred destinations, and classify progress when references
+migrate or multiple handlers share a row. Reentrant observers and ordered
+stream enqueue and terminal visibility still need separate arguments.
 
 Separately prove stable reservation across the remaining suspension and
 context cases and classify which authored walks satisfy the anchoring
@@ -1131,7 +1299,7 @@ fields. Other discrepancies follow the ordinary Q4 ruling method without
 stopping for a new question. None of these changes the arrival-order conjunct. R-088 records the fixed-input stateful
 renderer witness. R-089 records the byte-stream boundary projection.
 R-090 qualifies only the unanchored stream-item array identity comparison under Q53.
-Earlier rulings are unchanged.
+R-091 records off-root visibility before full delivery. Earlier rulings are unchanged.
 
 ## Verification and completion
 

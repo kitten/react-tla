@@ -1011,3 +1011,20 @@ no independent ordinary-model address in the authored walk. Do not infer
 eligibility from decoded results. Preserve item boundaries, order,
 content and completion, and all other identity comparisons. No
 arrival-order or final-tree change, gate allowance or upstream filing.
+
+## R-091
+
+Plan 9 multi-cycle correspondence, Q4. OBSERVATION BOUNDARY, ruled by the
+implementation agent. Root Promise fulfillment does not imply a fully
+backpatched reachable graph while a required row is still undelivered.
+For one immutable, benign generated response, demand after the root row
+and hold the left leaf's side row until the root continuation runs. That
+continuation sees the side Map is not yet available. With the same rows
+and order but demand after delivery, the first continuation sees the Map.
+Both pin and React 19.3.1 show the difference in both modes. Retaining the
+early result and inspecting it after the final synchronous dispatch
+observes the complete graph as well. See the [paired control](flight-wire-multicycle.md).
+This refutes treating first root fulfillment as a complete observation
+for this domain. It is not a Q53 identity exception, a Q54 round-trip loss,
+or a waiver of arrival-order comparison at complete delivery. No public
+contract or finding closure changes.

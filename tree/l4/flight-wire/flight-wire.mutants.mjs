@@ -4,7 +4,19 @@ const decoder = 'FlightWireDecoder.tla';
 const reservation = 'FlightWireReservation.tla';
 const cycle = 'FlightWireCycle.tla';
 const branch = 'FlightWireBranchCycle.tla';
+const multi = 'FlightWireMultiCycle.tla';
 export default [
+  { name: 'multicycle-installs-returning-wait', file: multi,
+    find: 'IF Returns(x.attached,e)', replace: 'IF FALSE', property: 'AcyclicAttached' },
+  { name: 'multicycle-fills-from-wrong-shell', file: multi,
+    find: '!.batch = @ \\ {e}, !.slots[e] = e[2]', replace: '!.batch = @ \\ {e}, !.slots[e] = e[1]',
+    property: 'StableMultiSlots' },
+  { name: 'multicycle-drops-deferred-listener', file: multi, config: 'FlightWireMultiCycle.alt.cfg',
+    find: '!.batch = @ \\ {e}, !.attached = @ \\cup {e}', replace: '!.batch = @ \\ {e}',
+    property: 'NoStrandedMulti' },
+  { name: 'multicycle-notifies-before-drain', file: multi,
+    find: '~Runnable(x) /\\ Ready(x,Root) /\\ ~x.noticed', replace: 'Ready(x,Root) /\\ ~x.noticed',
+    property: 'MultiObservation' },
   { name: 'branch-cycle-uses-wrong-allocation', file: branch,
     find: '!.slots[e] = e[2]', replace: '!.slots[e] = e[1]', property: 'StableBranchSlots' },
   { name: 'branch-cycle-counts-only-internal-waits', file: branch,
