@@ -398,6 +398,9 @@ conditional conclusions and one proof obligation, not a ruling.
    The script runs main, alt and zero, two witnesses and five fault
    controls. `pnpm check` runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
+   [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) proves
+   `OwedMatchesClient`, `Storage` and `ObservationLaw` for every finite
+   size.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
    No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
    exact committed archive.

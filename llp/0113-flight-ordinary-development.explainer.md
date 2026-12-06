@@ -201,7 +201,8 @@ ordinary graph to the authored destinations of LLP 0107.
 
 ## Rulings
 
-Q1–Q61 and R-088 are unchanged. Q62 is unrelaxed and Q63 is next.
+Q1–Q61 and R-088 are unchanged. Q62 is unrelaxed. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 This profile does not cover other roots of diagnostic work,
 replay-enabled service, profiling, ledgers or split routing. The
 inline timing extension in LLP 0114 does not cover general

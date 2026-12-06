@@ -195,7 +195,9 @@ mechanics, host behavior or the performance timer.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q63 remains next, with no qualified pass.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The
+[decision index](../docs/decisions.md) names the next question and the
+counted failures.
 
 ## Verification and completion
 

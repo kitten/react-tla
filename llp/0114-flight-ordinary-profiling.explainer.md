@@ -188,7 +188,8 @@ B4 does not instantiate either composition.
 
 ## Rulings
 
-Q62 has no qualified pass. Q63 is next. Q1–Q61 and R-088 are unchanged.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. Q1–Q61 and R-088 are unchanged.
 No public schedule restriction or release parity follows. [LLP 0116](0116-flight-ordinary-replay-profiling.explainer.md) covers
 scoped scalar-warning replay with inline timing. Ledgers, split routing,
 broader diagnostic inputs, forwarded sequences, and arbitrary lifecycle

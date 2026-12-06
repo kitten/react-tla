@@ -255,7 +255,8 @@ for the bounded adapter, without treating real service as automatic.
 ## Rulings
 
 Q1–Q61 and R-088 are unchanged. Q62 rules out a qualified pass.
-Q63 is next. The prior exact-commit Q61 evidence is separate
+The [decision index](../docs/decisions.md) names the next question
+and the counted failures. The prior exact-commit Q61 evidence is separate
 (SHA256SUMS digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`).
 This unit neither reruns that evidence nor extends it. It does not prove

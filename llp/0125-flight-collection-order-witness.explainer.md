@@ -230,7 +230,8 @@ producer words, or history-sensitive rendering.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

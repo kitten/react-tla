@@ -185,7 +185,8 @@ varies all four dimensions.
 ## Rulings
 
 Q1–Q62 and R-088 are unchanged. Q62 allows no qualified pass or push.
-Q63 remains next. This is not a Q60 cutoff or round-wide convergence
+The [decision index](../docs/decisions.md) names the next question
+and the counted failures. This is not a Q60 cutoff or round-wide convergence
 claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
 
 ## Verification and completion

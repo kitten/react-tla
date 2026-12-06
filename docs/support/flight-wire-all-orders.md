@@ -270,6 +270,17 @@ times and rules this pair a React bug at the pin, allowed as one
 counted FAIL. LLP 0138 B8 checks both complete schedules as abstract
 model runs. Larger fixed high-water marks and other authors stay open.
 
+### Arbitrary-finite rejecting X client law
+
+[LLP 0139](../../llp/0139-flight-rejecting-x-induction.explainer.md)
+proves `OwedMatchesClient`, `Storage` and `ObservationLaw` of the
+LLP 0136 abstract model for every finite size, by induction over its
+producer, flush, receipt and call steps. Settled cells never change,
+so each serviced site, surplus and late reads included, has a fixed
+outcome. The law maps to the pinned controller indexing. It holds for
+every admissible abstract cut and proves no concrete reachability,
+no service and no Q60 reduction. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

@@ -268,8 +268,8 @@ No new model, runtime, wire or boundary probe, or Q60 cutoff.
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
-its exact allowance. Q62 is open without a qualified pass. Q65 is
-next.
+its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

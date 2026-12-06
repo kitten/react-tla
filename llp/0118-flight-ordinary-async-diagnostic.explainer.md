@@ -259,7 +259,8 @@ argument above justify which edges this graph omits.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 Q48 bounds and profiles are in the configs. Primary checks a scalar
 result. Alternate uses two prerequisite milestones, absent or empty
 result, and either replay setting. Zero has no forwarded sequence.

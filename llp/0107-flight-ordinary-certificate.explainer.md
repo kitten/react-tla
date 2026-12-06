@@ -402,7 +402,8 @@ pairs to smaller legal completing pairs.
 
 ## Rulings
 
-Q1–Q61 remain unchanged. Q62 has no qualified pass and Q63 is next.
+Q1–Q61 remain unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 This is coverage of an additional producer family, not a ruling
 change, round-trip waiver or completed-pair counterexample. The preceding
 public accepted-abort SHA256SUMS digest is

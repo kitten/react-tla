@@ -230,8 +230,8 @@ See B5. No implementation simulation or runtime correspondence probe.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is
-next. This proof is not a Q60 cutoff or round-wide convergence claim.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. This proof is not a Q60 cutoff or round-wide convergence claim.
 A byte-level witness reaching sampled pressure with the same diagnostic
 construction would need its own source-derived word and capacity
 argument.

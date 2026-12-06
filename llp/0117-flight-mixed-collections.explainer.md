@@ -353,7 +353,8 @@ within the stated scope.
 
 Q1–Q61 and R-088 are unchanged. Q62 still has no qualified pass. The proof applies to all completing
 schedules for the named family and neither changes what is legal under
-Q62 nor supplies a cutoff or qualified pass. Q63 remains next.
+Q62 nor supplies a cutoff or qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

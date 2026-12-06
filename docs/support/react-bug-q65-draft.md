@@ -54,9 +54,13 @@ reach complete receipt and normal end, and every call is serviced.
 Expected: A's second call has the same outcome for both `pipe` times.
 The failure is fulfillment versus rejection of an authored item at the
 same call site. It is not timing, identity or a call after the first
-rejection. A `for await` loop over A gets item 1, `null` and then the
-reason in the prompt schedule, and item 1 and then the reason in the
-late schedule.
+rejection.
+
+The witnessed schedule has two calls on A. A third call on A, as in a
+`for await` loop, is optional and lies outside that schedule. Its outcome
+is source-derived only: the loop gets item 1, `null` and then the reason
+in the prompt schedule, and item 1 and then the reason in the late
+schedule. No model witness or run covers that third call.
 
 ## Pinned implementation
 

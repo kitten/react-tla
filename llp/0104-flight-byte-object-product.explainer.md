@@ -210,7 +210,8 @@ installation and service.
 ## Rulings
 
 Q1–Q61 and existing comparisons remain unchanged. Q62 has no qualified
-pass. Q63 is next.
+pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

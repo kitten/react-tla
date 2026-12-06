@@ -347,7 +347,9 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    high-water mark of at most 4094, and pairs it with a run that owes
    no item and differs only in pipe time. Q65 rules that pair a React
    bug. Other authors and larger fixed high-water marks still need a
-   whole run.
+   whole run. [LLP 0139](../../llp/0139-flight-rejecting-x-induction.explainer.md)
+   proves the client law of that abstract model for every finite size.
+   It leaves concrete reachability and service open.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter
@@ -369,5 +371,6 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    report and snapshot without treating a bounded replay, a clean
    allow-list result or unchanged repository regressions as a coverage proof.
 
-**Status:** one allow-listed failing case at the pin. No round-wide proof,
+**Status:** two allow-listed failing cases at the pin, one exact counted
+FAIL each for Q64 and Q65 (see the [decision index](../decisions.md)). No round-wide proof,
 justified round-wide bound or qualified pass.

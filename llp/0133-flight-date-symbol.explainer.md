@@ -300,7 +300,8 @@ wire or boundary probe.
 
 R-092 applies standing Q53 to the scoped authored Date round trip.
 Q1–Q64 and prior rulings are unchanged. Q64 remains a counted FAIL with
-its exact allowance. Q62 is open without a qualified pass. Q65 is next.
+its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

@@ -755,7 +755,8 @@ chosen terminal.
 ## Rulings
 
 Q1–Q61 and R-088 remain unchanged. Q62's round-wide quantifier is
-unrelaxed and there is no qualified pass. Q63 is next. This is neither
+unrelaxed and there is no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. This is neither
 a new scope restriction nor a cutoff based on graph, item, word or
 partition size.
 

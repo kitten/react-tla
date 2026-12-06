@@ -274,7 +274,8 @@ refinements with raw schedule diamonds.
 ## Rulings
 
 Q1–Q61 and existing comparisons remain unchanged. Q62 has no qualified
-pass and Q63 is next. No round-wide cutoff or expansion of an equivalence
+pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. No round-wide cutoff or expansion of an equivalence
 is established.
 
 ## Verification and completion

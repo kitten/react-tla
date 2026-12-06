@@ -172,8 +172,8 @@ uniform correspondences. No release parity follows.
 
 ## Rulings
 
-Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass and Q63 is
-next. The environmental premise is a hypothesis for this proof, not
+Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. The environmental premise is a hypothesis for this proof, not
 a public exclusion, a new legal schedule condition, or a Q60 cutoff.
 The Q48 model bounds and profiles are in the configs only.
 

@@ -562,7 +562,8 @@ Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
 audited pair as a pinned React bug and allow-lists only its gate failure.
 See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
-Q62 has no qualified pass. Q65 is next.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

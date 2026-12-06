@@ -1,0 +1,365 @@
+# Arbitrary-finite client law for Ordinary Rejecting X
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production client (Q18)
+
+## Intent and status
+
+[LLP 0136](0136-flight-rejecting-x-flush.explainer.md) states three
+client rules of the abstract `FlightRejectingXFlush` model:
+`Storage`, `ObservationLaw` and `OwedMatchesClient`. Its checks use
+fixed small profiles. This LLP proves the three rules for every finite
+size by explicit induction over the model steps. It then maps the
+abstract client to the pinned client indexing at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+The proof is safety only. It fixes the value that each call site can
+observe, in every state of every behaviour. It does not prove that a
+site is serviced (B5). It holds for every abstract flush cut. It does
+not show that a given cut or owed count is reachable by a concrete
+producer run (B2). It is not a Q60 reduction (B7). It adds no gate
+result and no ruling.
+
+## Behaviour
+
+### B1: Fix the domain
+
+Prose-only. The abstract domain is every behaviour of `Spec` in
+`FlightRejectingXFlush` with `Fault = "none"`, for every natural `N`,
+`DA` and `DB` and both values of `Accepting`. Every interleaving of
+producer, flush, receipt and call steps is in the domain. A flush can
+stop on any regular entry when `Accepting` is false.
+
+The pinned domain is the LLP 0136 B1 family: Ordinary Rejecting X with
+`n` scalar yields and one application throw, production main response,
+ledgers off. The client is the controller of `startAsyncIterable`
+(`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+Readers call `next()` with no argument. Input dispatch is FIFO and
+does not reenter a listener (LLP 0130 B9). The row routing of LLP 0136
+B4 applies.
+
+Notation: `W` is the accepted word (`wire`) and `V` is its dispatched
+prefix of length `rx`. `Reg(s)` keeps the regular rows of `s`.
+`Items(s)` counts its items. When `W` holds E, `B` is the part of `W`
+before E. `Full` is X, the root and `y1..yN`.
+
+### B2: Separate the claims
+
+Prose-only. The parts of the result have different status:
+
+| Part | Status | Basis |
+|---|---|---|
+| Producer frame, `OwedMatchesClient` (B3) | Proved for every finite size | Induction over the abstract steps |
+| Receipt frame, `Storage`, `ObservationLaw` (B4) | Proved for every finite size | Induction over the abstract steps |
+| Settled cells and the value at each site (B5) | Proved for every finite size | Induction, then B4 |
+| Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
+| Service of each bound site | Not proved here | LLP 0130 B6 service premise |
+| Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
+
+**Abstract cut admissibility.** The model admits a stop on any regular
+entry, including X and the root. LLP 0137 B4 excludes those two stops
+in a concrete flush. The proof covers all admissible abstract cuts, so
+it covers each concrete cut that LLP 0135 B2 gives. It does not use
+LLP 0137.
+
+**Concrete producer reachability.** The proof says what the client
+does for each accepted word. It does not say which words a concrete
+writable and producer schedule reach. Short authors owe no item
+(LLP 0136 B5). One author with `n = 2` reaches one owed item
+(LLP 0138). Other owed counts stay open.
+
+### B3: Producer frame and the owed count
+
+TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#ProducerFrame
+
+`ProducerFrame` is the conjunction of these clauses:
+
+1. `prod` is in `0..N+1`.
+2. `Reg(W) · reg` is the first `2 + min(prod, N)` rows of `Full`.
+3. Each item at position `i` of `W` is `Y(Items(W[1..i]))`.
+4. `W` holds at most one E.
+5. `err` is `<<E>>` exactly when `prod = N + 1` and `W` holds no E.
+   Otherwise it is empty.
+6. If `W` holds E, then `prod = N + 1`, `owed = N − Items(B)`, and X
+   is in `B`.
+7. If `W` holds no E, then `owed = −1`.
+
+Induct over the steps.
+
+- **Init.** `W` is empty, `reg` is X and the root, `prod = 0`, `err`
+  is empty and `owed = −1`. Each clause holds.
+- **Produce, `prod < N`.** The step appends `Y(prod + 1)` to `reg`.
+  This is row `3 + prod` of `Full`, so clause 2 holds. Clause 5 gave
+  `err` empty, and `prod + 1 ≤ N`, so `err` stays empty. `W` is
+  unchanged.
+- **Produce, `prod = N`.** The step sets `err` to `<<E>>`. By clause 6
+  `W` holds no E, so clause 5 holds with `prod = N + 1`. `reg` is
+  unchanged and `min(prod, N)` stays `N`.
+- **Flush with cut `k`.** Write `reg = sub · kept`. The step appends
+  `sub · err` to `W` and sets `reg` to `kept`. Then
+  `Reg(W') · kept = Reg(W) · sub · kept = Reg(W) · reg`, so clause 2
+  holds. `Reg(W')` is a prefix of `Full`, whose items are in ordinal
+  order, so clause 3 holds. Clause 5 holds after the step, because
+  `err` becomes empty and any E is now in `W'`.
+  If `err` is empty, the E position and `B` do not change, so clauses
+  4, 6 and 7 hold. If `err` is `<<E>>`, clause 5 gives `prod = N + 1`
+  and no E in `W`, so `W'` has one E. Clause 2 gives
+  `Reg(W) · reg = Full`. So `B' = W · sub` and
+  `Items(B') = Items(Reg(W) · sub) = N − Items(kept)`. The step sets
+  `owed` to `Items(kept)`, so `owed = N − Items(B')`. X is the first
+  row of `Full`. If X is not in `W`, then `Reg(W)` is empty, `reg`
+  starts with X and `sub` holds `reg[1]` for every cut. So X is in
+  `B'`.
+- **Receipt and call steps** do not change producer variables.
+
+So `ProducerFrame` holds in every reachable state, for every size.
+
+**`OwedMatchesClient`.** If `wAtE ≥ 0`, then `closed` holds by B4
+clause 5. So `V`, and hence `W`, holds E. Clause 6 gives
+`owed = N − Items(B)`. B4 gives `wAtE = Items(B)`. Since
+`Items(B) ≤ N`, `owed ≥ 0` and `wAtE = N − owed`.
+
+### B4: Receipt frame, shared buffer and read indices
+
+TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#ReceiptFrame
+TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#ClientFrame
+TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#Lifted
+
+`ReceiptFrame` states that the client is a function of `V`:
+
+1. `rx` is in `0..Len(W)`.
+2. `itemsIn = Items(V)`.
+3. `closed` holds exactly when `V` holds E.
+4. `rootSeen` holds exactly when `V` holds the root.
+5. If `closed`, `wAtE = Items(B)`. If not, `wAtE = F = −1`.
+
+`ClientFrame` states the shape of the shared buffer:
+
+1. `wi` and each cursor `cur[r]` are in `0..Len(buf)`. Each bound
+   cell index is in `0..Len(buf)`. `calls[r] ≤ D(r)`.
+2. Open: `Len(buf) = max(wi, cur[A], cur[B])` and `cur[r] = calls[r]`
+   for each reader.
+3. Closed: `wAtE < F ≤ Len(buf)` and `itemsIn ≥ wAtE`.
+
+Prove `ReceiptFrame`, `ClientFrame`, `Storage` and `ObservationLaw`
+together by induction, given `ProducerFrame`. All four hold at Init.
+
+- **Produce and flush.** They append to `W` only at its end and do
+  not change client variables. So `V`, the E position and `B` are
+  unchanged.
+- **Receipt of X or the root.** Only `inst` or `rootSeen` changes.
+- **Receipt of an item.** By B3 clause 3 the row is `Y(j)` with
+  `j = itemsIn + 1`.
+  - *Open.* `Storage` gives `wi = itemsIn`, items in cells `1..wi` and
+    pending cells after them. If `wi = Len(buf)`, the step appends
+    `Y(j)`. Otherwise it fills the pending cell `wi + 1`. Then
+    `wi' = j = itemsIn'`. The new length is `max(wi + 1, cur[A], cur[B])`.
+  - *Closed.* `Storage` gives `Len(buf) = wi = F + itemsIn − wAtE`, so
+    the step appends at `wi + 1`. Since `itemsIn ≥ wAtE`, `wi + 1 > F`,
+    and the cell law gives `Y(wAtE + wi + 1 − F) = Y(itemsIn + 1)`.
+    This is the late item. The new length is `wi'`.
+- **Receipt of E.** B3 clause 4 gives one E, so the client is open
+  before the step. Let `w = wi = itemsIn` and `dr = calls[r] = cur[r]`.
+  If `wi = Len(buf)`, the step appends one pending cell, the boundary
+  cell `w + 1`. It then rejects every cell after `w` with the one
+  reason and sets `wi` and `F` to the new length. Since `V'` ends with
+  E, `wAtE = w = Items(B)`. By open clause 2,
+  `Len(buf) = max(w, dA, dB)`. If `w = Len(buf)`, then `F = w + 1` and
+  both `dr ≤ w`. Otherwise `F = Len(buf) = max(dA, dB) ≥ w + 1`. So the
+  frontier is `F = max(w + 1, dA, dB)`. Cells `1..w` keep their items. Cells
+  `w + 1..F` are the reason, including pending cells that surplus
+  calls reserved before E. This is closed `Storage` with no late item.
+- **Call, `cur[r] < Len(buf)`.** The call binds cell `cur[r] + 1` and
+  advances its cursor. The buffer does not change.
+- **Call, `cur[r] = Len(buf)`, closed.** The call records a done site
+  with binding 0. Its cursor and the buffer do not change.
+- **Call, `cur[r] = Len(buf)`, open.** The call appends a pending cell
+  after `wi`, binds it and advances its cursor to the new length.
+
+In each call case only reader `r` changes its own cursor and
+bindings. The other cursor reads nothing from it. The shared buffer
+links the readers only through `Len(buf)`. So the bound sites of each
+reader are `1, 2, ..., cur[r]` in order, with done sites between them.
+A done site can come before a late item cell. A later call of the
+same reader then binds that cell. No case uses that there are exactly
+two readers, so the same case analysis holds for any finite set of
+readers. The TLA model and checks have two.
+
+So `Storage` and `ObservationLaw` hold in every reachable state, for
+every size. After E, cell `i` holds `yi` for `i ≤ w`, the reason for
+`w < i ≤ F`, and `y(w + i − F)` for `F < i ≤ F + itemsIn − w`.
+
+### B5: Settled cells and the value at each site
+
+TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#Settled
+
+A step never shortens the buffer and never changes a settled cell. An
+item receipt writes only a pending cell or a new cell. E writes the
+reason only into cells after `wi`, which are pending by open `Storage`,
+and can append one pending cell. A call can append one pending cell.
+Each cell value is pending, the reason or an item. Bindings are only
+appended. This is `Settled`.
+
+So the outcome `Obs(r, i)` of each site is fixed once it is not
+pending. With B4 it is:
+
+- Done for a done site.
+- `yk` for a bound cell `k ≤ w`.
+- The reason for `w < k ≤ F`.
+- The late item `y(w + k − F)` for `k > F`.
+
+**Complete receipt.** Suppose `prod = N + 1`, `reg` and `err` are
+empty and `rx = Len(W)`. B3 clause 5 gives E in `W`, so the client is
+closed, `itemsIn = N` and `Len(buf) = F + owed`. No cell is pending.
+So every bound site has a settled value from the list above. This
+holds for every bound or done site: calls after the first rejection
+of a reader, calls past the frontier and a late read after a done
+site. Nothing is dropped from the Q63 observation.
+
+The law holds for every dispatched prefix, not only for complete
+receipt. A final empty item with `owed ≥ 1` can have no concrete
+dispatch (LLP 0136 B5). Then the law still holds for the prefix that
+is dispatched.
+
+**Service.** The proof fixes what a serviced site observes. It does
+not prove that each site is serviced. For the pinned client, a model
+row cell must still be initialized and a listener must still run.
+That is the LLP 0130 B6 service premise, which this LLP keeps.
+
+With `owed = 0` the law is the LLP 0130 B9 law, and
+[`PreservedWithoutOwed`](0136-flight-rejecting-x-flush.explainer.md#b5-classify-by-the-owed-count)
+follows for every size. With `owed ≥ 1` it gives the LLP 0136 B5
+earlier rejection and late items for every size. It compares no two
+runs and claims no new disagreement.
+
+### B6: The pinned client indexing
+
+Prose-only. Map the pinned controller to the abstract client. Indices
+in the source start at 0 and abstract cells start at 1.
+
+| Abstract | Pinned |
+|---|---|
+| `Len(buf)` | `buffer.length` |
+| `wi` | `nextWriteIndex` |
+| `closed` | `closed` |
+| `cur[r]` | `nextReadIndex` of the iterator of reader `r` |
+| Cell `i` | `buffer[i − 1]` |
+| Pending, `Y(j)`, reason | Pending chunk, chunk with `{done: false, value: yj}`, errored chunk with the one reason |
+| Binding 0 | A new done/undefined promise that is not in `buffer` |
+
+Each source method is one abstract step:
+
+- `enqueueValue` and `enqueueModel`
+  (`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`).
+  If `nextWriteIndex` equals `buffer.length`, they create the cell at
+  that index. Otherwise they resolve the cell at `nextWriteIndex`.
+  Then they increment `nextWriteIndex`. They do not test `closed`.
+  This is `Enqueue`.
+- `error`
+  (`Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`).
+  It returns if `closed`. Otherwise it sets `closed`, pushes a pending
+  chunk if `nextWriteIndex` equals `buffer.length`, and rejects
+  `buffer[nextWriteIndex++]` until the index equals the length. This
+  is `ErrorLatch`.
+- The `next` closure
+  (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+  If `nextReadIndex` equals `buffer.length`, it returns a new done
+  promise when closed. Otherwise it pushes a pending chunk. Then it
+  returns `buffer[nextReadIndex++]`. This is `Call`. The test
+  `cur[r] < Len(buf)` is the negation of the source equality, because
+  `cur[r] ≤ Len(buf)` (B4).
+
+A model item is a resolved chunk that initializes to its scalar on
+read. A text item is initialized at once (LLP 0136 B4, LLP 0130 B9).
+
+**Reentrancy.** A listener can run inside `enqueueValue` or
+`enqueueModel` before the write index increments, and inside the
+`error` loop after each increment. By the LLP 0130 B9 premise, a
+listener can only call `next()`. That call reads only `nextReadIndex`,
+`buffer.length` and `closed`, and never the write index. Inside an
+enqueue, the cell is already settled and the length already includes
+it. So the call is an abstract `Call` after the abstract `Enqueue`.
+Inside `error`, `closed` is already set and the length is already
+`F`. So the call is an abstract `Call` after `ErrorLatch`. It can
+select a cell that the loop has not reached. That cell is pending in
+the source and the reason in the model until the loop rejects it with
+the same reason. The mapping holds at every point outside a controller
+method.
+
+So B3–B5 transfer to the pinned controller for each accepted word of
+the B1 family. The word itself comes from LLP 0136 B3 and depends on
+the concrete run (B2).
+
+### B7: Limits
+
+Prose-only. This LLP gives a direct proof for every finite `N`, `DA`
+and `DB`. It is not a Q60 reduction: it maps no violating legal
+completing pair to a checked bound, and it claims no convergence
+verdict. The TLC profiles are regressions only.
+
+It does not extend Q64 or Q65. It does not cover development debug
+rows, ledgers, non-scalar yields, the single-shot handle, abort, halt,
+close, tee or writables that fail the LLP 0135 host premises
+(LLP 0136 B7). It does not prove service, concrete reachability of a
+cut, or any Q62 obligation.
+
+## Sources
+
+- `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
+  creates the buffer, latch and write index.
+- `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`
+  gives the enqueue methods.
+- `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`
+  gives the error method.
+- `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`
+  gives the read.
+- LLP 0130 B9 gives the reentrancy premise and the item initialization.
+- LLP 0135 B2 and LLP 0136 B2–B4 give the accepted word and the row
+  routing.
+
+## Invariants
+
+Prose-only. In every reachable state of every size: the regular rows
+of the word and the queue form a prefix of the authored rows, E is
+accepted at most once and after X, and `owed` counts the items after
+E. The client state is a function of the dispatched prefix. The write
+index, cell law and cursors follow B4. Settled cells and bindings
+never change.
+
+## Model
+
+`FlightRejectingXInduction` extends `FlightRejectingXFlush` with
+`Fault = "none"`. It states the strengthened invariant of B3–B5 as
+`ProducerFrame`, `ReceiptFrame`, `ClientFrame` and the action property
+`Settled`. `Lifted` is the conjunction of `OwedMatchesClient`,
+`Storage` and `ObservationLaw`. Its main profile has four items, five
+calls on A, four on B and a free host result. Its alt profile has three
+items, one and five calls and an accepting writable.
+
+The profiles check the strengthening only on reachable states of two
+sizes. They do not check that it is inductive. The proof for every
+size is B3–B5. Each new property has a mutant of the base model: a
+dropped residue, an uncounted item, a read past the buffer end, a
+closed test on enqueue and a rejection that overwrites an item.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. The
+[decision index](../docs/decisions.md) names the next question.
+
+## Verification and completion
+
+1. **Proof.** B3–B5 for every finite size. B6 with the cited lines.
+   No model run checks the proof.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-rejecting-x-induction.sh <new report dir>
+   ```
+
+   The script runs both profiles. `pnpm check` runs them with the
+   mutants. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
+   exact committed archive.
+3. **Gate grading.** Unchanged.

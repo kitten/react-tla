@@ -264,7 +264,8 @@ the four reachable cuts in B5.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 Q48 profiles are in the configs. Primary is profiled with the empty
 argument, alt varies both independently, and zero retains only the
 mandatory owner/host/log transport skeleton, without timing, optional

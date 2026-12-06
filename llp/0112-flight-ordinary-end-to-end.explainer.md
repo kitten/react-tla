@@ -1580,7 +1580,8 @@ written again without bound. The ledger bypass also violates
 
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with its
 exact allowance. Q62 remains open without a qualified pass or round-wide
-cutoff. Q65 is next. Proof priorities and possible observation
+cutoff. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 
 ## Verification and completion

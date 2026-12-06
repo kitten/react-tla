@@ -304,8 +304,8 @@ or the conditional implementation hypotheses.
 
 ## Rulings
 
-Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass and Q63
-is next. This is neither a new legal schedule condition nor a size
+Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures. This is neither a new legal schedule condition nor a size
 cutoff. Still missing are producer/decoder correspondence beyond the
 cited families, dynamic graphs or unsupported alias paths,
 broader error/abort and cancellation composition, and Q61 renderer

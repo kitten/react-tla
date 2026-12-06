@@ -243,7 +243,8 @@ traces are not checked against this lemma.
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
-exact allowance. Q62 remains open with no qualified pass. Q65 is next.
+exact allowance. Q62 remains open with no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 

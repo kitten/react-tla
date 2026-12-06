@@ -280,7 +280,8 @@ model or runtime, wire or boundary probe. No Q60 cutoff is proposed.
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with its
-exact allowance. Q62 still has no qualified pass, and Q65 is next.
+exact allowance. Q62 still has no qualified pass. The [decision index](../docs/decisions.md) names the next question
+and the counted failures.
 
 ## Verification and completion
 
