@@ -751,12 +751,8 @@ with `h` as in B9 and `T` fulfilled with `true`.
 **Remaining obligations.** B9 and B10 cover only these two authors: a
 bit ledger, one capture after discovery, one exposed total, and at most
 one synchronous write from a server component that the reused task
-renders. B11 adds one capture before discovery. Still unproved are:
-mask, min, max and set ledgers; multiple or nested captures; other
-captures before discovery; keyed or implicit-slot captures; writes
-after `await` through storage; cache units; forwarded decoded totals;
-taint on entries; backpressure that stops the ledger queue; abort, error and partial-response close; development and
-profiling profiles; and renderer demand such as `use(T)`.
+renders. B11 adds one capture before discovery. B12 generalizes these
+three authors to a finite family and lists the remaining obligations.
 
 ### B11: A capture before discovery owns the Promise task through a child edge
 
@@ -881,6 +877,217 @@ dirty unit. `Q3` would not be sent and record 2 would have no capture
 unit. `T` would then fulfill with `false` after normal EOF. This
 variant is a source note only.
 
+### B12: A finite family of captures of native Promise work
+
+Prose-only. Use B11's pin, `NODE_PROD` profile, public pipe/reader
+pair, empty maps, absent options, host, async-context and FIFO service
+premises, and B10's imports. B9–B11 are three instances of this family.
+
+**Admitted authors.** An author `A` has these parts:
+
+- One fresh bit ledger `L`. No other ledger type exists.
+- `m ≥ 1` fresh native Promises `p_1 … p_m` with no `status` or other
+  custom property. Each `p_j` fulfills exactly once, at any time,
+  possibly before discovery, and independently of the others. Its value
+  is the string `'$🍐'` when `w_j = 0`. When `w_j = 1` its value is a
+  fresh keyless and refless element of B10's plain synchronous server
+  function `W`. `W` calls `addToLedger(L)` one or more times and returns
+  `'$🍐'`. Several elements can share `W`.
+- `n ≥ 1` captures. Capture `i` is `captureLedgers(p_σ(i), [L])`, made
+  once outside any render. It gives the wrapper `d_i` and the one total
+  handle `t_i`. The map `σ` need not be injective, so several captures
+  can overlap on one Promise.
+- A root that is a fresh dense ordinary array `s = [s_1 … s_N]`. Each
+  `s_q` is some `p_j`, `d_i` or `t_i`. Each `d_i` occurs exactly once.
+  Each `p_j` and `t_i` occurs any number of times. Every `p_j` is
+  `p_σ(i)` for some `i` or occurs in `s`.
+- The size condition below holds.
+
+Nothing else writes, captures, caches, forwards a total, calls `t_i.then`
+or mutates an admitted object. Only successful settlement, ordinary
+delivery and normal end are in scope. There are no async, foreign or
+cache writes, no abort, error or partial close, and no nested capture.
+
+**Discovery and IDs.** All IDs are allocated in the synchronous first
+pass, so they are a function of `s` and `σ` only. The root has ID 0
+and unit 0. Read `s` from left to right with the counter at 1. Call
+`p_j` discovered once its dedupe entry exists.
+
+- An undiscovered `p_j` takes the next ID `k_j` for its strong Promise
+  task. The task unit has creator 0. The value is `$@k_j`.
+- A discovered `p_j` adds no ID. The root unit records the reference
+  `k_j` and the value is `$@k_j`.
+- `d_i` first allocates the type ID `K` if no total is declared, and then
+  `y_i` if `t_i` is not declared. If `p_σ(i)` is discovered, it takes
+  the next ID `r_i` for a rowless reuse unit with creator 0, totals
+  `[y_i]` and the dirty reference `k_σ(i)`. The value is `$@k_σ(i)`.
+  Otherwise it takes `c_i` for a fresh capture task with creator 0 and
+  totals `[y_i]`, and then `k_σ(i)` for the Promise task, whose unit has
+  creator `c_i`. The value is `$c_i`. This discovers `p_σ(i)`.
+- `t_i` allocates `K` and `y_i` as `d_i` does if they are missing. The
+  value is `$y_i`.
+
+Let `C` be the fresh captures and `R` the reuse captures, so
+`|C| + |R| = n`. Each Promise has at most one fresh capture: after the
+first occurrence of `p_j` or of a capture of it, `p_j` is discovered.
+The final `nextChunkId` is `2 + 2n + m`, and `pendingChunks` peaks at
+`1 + |C| + m`.
+
+This rests on the following source steps. The thenable branch overwrites
+the by-value entry that `createTaskWithID` writes for the Promise with
+`$@k`, under the same ID. A fresh capture's nested retry has `modelRoot`
+equal to `p`, so it takes B11's default thenable arm. It leaves
+`modelRoot` as a string and restores unit 0 as current. Thus no later
+root position can match `modelRoot`, and each later reuse is recorded on
+unit 0 or on a new reuse unit. `outlineLedgerData` checks the dedupe map
+before it creates a task. The wrapper and total get no dedupe entry.
+The type and each total handle are declared once. A repeated reference
+in one batch is stored once, so `F0` lists each distinct `k_j` once, in
+the order of its first direct reuse. The first pass cannot run a native
+reaction, so every Promise task completes in a later batch.
+
+**Ownership.** Each model ID has one writer. The root task writes 0.
+Each fresh capture task writes `c_i:"$@k"` once, inside the root walk
+and so before the root row. Each Promise task writes `k_j:"$$🍐"` once,
+in the batch of its retry. `K`, every `y_i` and every `r_i` have no
+model row. The only units are 0, the `c_i`, the `r_i` and the `k_j`. A
+capture task creates only its Promise task. A Promise task creates no
+unit and records no reference, because `W` returns a string. A reuse
+unit is never current. Thus the creator edges are exactly `0 → c_i`,
+`0 → r_i`, `0 → k_j` for a direct discovery and `c_i → k_σ(i)` for a
+fresh capture. Unit 0 is the only unit that is not a capture or
+Promise unit, and no unit refers to it.
+
+**Ledger rows.** The root batch has non-null declarations because
+`n ≥ 1`. It emits `K` and each `Y` row during the walk. Its completion
+then serves the dirty units in order of first dirtying: each `r_i` at
+its capture and unit 0 at its first direct reuse. Each gets its `Q`
+row, with `Q0` first, and then its `F` row. A `c_i` has no write or
+reference, so it stays undeclared here. The batch that retries `k_j`
+with `w_j = 1` makes `k_j` dirty with one bit cell. Its completion
+declares the undeclared ancestors from the top, then `Q_k_j` and one
+`Z_k_j`. A repeated write in `W` does not change the cell. A Promise
+with `w_j = 0` never becomes dirty. So the set of ledger rows is:
+
+| Row | Present when | Complete line before LF |
+| --- | --- | --- |
+| Type | always | `K:K0` |
+| Total `i` | always | `y_i:YK` |
+| Root unit | `R`, a direct reuse or some `w_j = 1` exists | `0:Q[null,[]]` |
+| Root edges | a direct reuse exists | `0:F["k",…]` |
+| Reuse unit `i ∈ R` | always | `r_i:Q["0",["y_i"]]` |
+| Reuse edge `i ∈ R` | always | `r_i:F["k_σ(i)"]` |
+| Fresh unit `i ∈ C` | `w_σ(i) = 1` | `c_i:Q["0",["y_i"]]` |
+| Promise unit `j` | `w_j = 1` | `k_j:Q["x",[]]` |
+| Delta `j` | `w_j = 1` | `k_j:Z["K",1]` |
+
+Here `x` is `c_i` for a fresh capture and 0 otherwise. All IDs are
+lowercase hexadecimal. The set and the content of each row are
+independent of the schedule. Only the batch of `Q0` and the order of
+the write batches depend on settlement, ping and batch timing.
+
+**Queue service.** For hexadecimal lengths `|x|`, the line lengths with
+LF are: `K` `|K| + 4`, `Y` `|y| + |K| + 3`, `Q0` 13, capture `Q`
+`|u| + |y| + 13`, Promise `Q` `|k| + |x| + 10`, `F`
+`|u| + 4 + Σ(|a| + 3)` over its targets `a`, `Z` `|k| + |K| + 9`, capture
+model `|c| + |k| + 6`, result `|k| + 10`, and root `4 + Σ(|e_q| + 1)`.
+Here `e_q` is `$@k`, `$c` or `$y` in quotes, of length `|k| + 4`,
+`|c| + 3` or `|y| + 4`. Only the result rows are not ASCII. Each has
+`|k| + 8` UTF-16 units. The **size condition**
+is that these lengths sum to less than 4096 and the root line is at most
+1365. Then every flush stages less than one view, and each row is
+encoded into it. B9's sub-4096 derivation applies to every flush, so no
+host `false` can stop a queue. This is a sufficient admission, not a
+necessary one. Larger authors need the stopped-lane case, which this
+rule does not cover.
+
+Under that condition each flush writes its whole ledger queue before
+its regular rows. Ledger rows do not change `pendingChunks`. So:
+
+- the ledger rows are in FIFO order, with `K` before every `Y`, each
+  `Y` before the `Q` of its capture unit, each creator's `Q` before its
+  child's `Q`, and each unit's `Q` before its `F` and `Z`;
+- each `Y` and every first-batch `Q` and `F` precede `R0`, and each
+  `R_c_i` precedes `R0`, because the nested retry queues it first;
+- `Q_k_j` and `Z_k_j` precede `R_k_j`;
+- the close test runs after the flush that writes the last result, and
+  no ledger row is queued after the last task completes. So no row
+  follows close.
+
+Every tag is `K`, `Y`, `Q`, `F`, `Z` or an untagged JSON model, so the
+client scans each row by newline. The client parses multi-digit
+lowercase row IDs by shifts, and payload IDs with `parseInt(…, 16)`. No
+payload contains a raw LF. LLP 0100 framing gives the complete rows for
+every admissible byte partition.
+
+**Client graph.** The FIFO constraints mean that each `Y` finds its
+type, each `Q` finds its creator and totals, and each `F` and `Z` finds
+its unit. So no edge, capture or cell is dropped. An `F` target that is
+not yet declared is a placeholder, which a later `Q` fills in place.
+So the final graph `G(A)` is the union of the row contributions,
+independent of arrival order. Child-list order can differ, but the bit
+reduction is an `OR` and does not depend on it. Tracking stays off, so
+no total is read before close.
+
+**Totals by authored ownership.** Record `y_i` has the one capture unit
+of capture `i` if that unit is declared, and none otherwise. For `i ∈ C`
+the unit is `c_i`. It has no cells and no references, and its only
+child is `k_σ(i)`. That child captures no ledger, so it is not
+filtered. For `i ∈ R` the unit is `r_i`. It has no cells and no
+children, and its only reference is `k_σ(i)`. In both cases the walk
+reaches `k_σ(i)`, which has no children or references. Its cell is
+`true` exactly when `w_σ(i) = 1`. If `i ∈ C` and `w_σ(i) = 0`, `c_i` is
+never declared and the record has no capture unit. No walk reaches unit
+0, another capture unit or another Promise unit. So `T_i` fulfills with
+`w_σ(i)` after normal EOF, for every legal completing schedule. Overlap
+does not change this. Each capture over `p_j` reaches the same unit
+`k_j`, by the child edge for the one fresh capture and by an `F` edge
+for each reuse capture. No capture of `L` is nested in another, so no
+child edge is filtered.
+
+**Observation.** The root row arrives after every `R_c_i`, so each
+`$c_i` initializes a resolved chunk whose value is the chunk `k_σ(i)`,
+as in B11. Each `$@k_j` returns that same retained chunk without
+waiting, as in B8. Each `$y_i` returns the total chunk, as in B9. The
+canonical result is the dense array whose position `q` is `h_j` for
+`s_q = p_j`, `h_σ(i)` for `s_q = d_i`, and `T_i` for `s_q = t_i`. Here
+`h_j` is the one retained handle at chunk `k_j`, fulfilled with `'$🍐'`
+on receipt of `R_k_j` and independent of EOF. Positions alias exactly
+when they name the same Promise or the same total. Each `T_i` fulfills
+with `w_σ(i)` only after normal EOF, which is a premise as in B9. The
+wrapper is not observed. This holds for every legal completing schedule
+of every admitted author: any settlement order and time, ping batching,
+pipe time, byte partition and serviced demand.
+
+For example, `s = [d_1, d_2, p_1, p_2, d_3, t_1, t_2, t_3]` with
+`σ = (1, 1, 2)` gives `K = 1`, `y = (2, 5, 8)`, `c_1 = 3`, `k = (4, 7)`
+and `r = (6, 9)`. The root row is
+`0:["$3","$@4","$@4","$@7","$@7","$y2","$y5","$y8"]`. The first batch
+emits `Q0 Q6 F6 F0 Q9 F9` after the type and totals. `T_1` reaches
+unit 4 through the child edge of unit 3, and `T_2` reaches it through
+`F6`. Both are `w_1`, and `T_3` is `w_2`. With `w = (1, 1)` the whole
+response is 232 bytes.
+
+**Source facts and premises.** The ID map, writers, creator edges, row
+set, FIFO constraints, client installation and reduction are derived
+from the cited pinned source. The premises are not derived. They are
+B7's non-reentrant host with FIFO work and flush service, eventual
+native reactions, one successful settlement for each Promise, a
+writable that receives the whole flush, normal EOF delivery and
+serviced nonmutating demand. The size condition is part of the
+admission, not a derived fact.
+
+**Remaining obligations.** Still unproved are: mask, min, max and set
+ledgers; more than one ledger type; nested captures, where child-edge
+filtering at a capture of the same ledger interacts with references
+that cross capture boundaries; Promise values that contain Promises,
+captures or totals; repeated wrappers; keyed or implicit-slot captures;
+writes after `await` through storage; cache units; forwarded decoded
+totals; taint on entries; authors that fail the size condition and so
+reach backpressure that stops the ledger queue; rejection, abort, error
+and partial-response close; development and profiling profiles; and
+renderer demand such as `use(T)`.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -904,7 +1111,9 @@ LLP 0109 remains conditional outside configurations with an independent diagnost
 certificate. B7 separately discharges the configuration and ordinary correspondence
 for just the pinned R-088 production author. B8 proves a separate
 repeated-Promise author with undeclared ledger state. B9 and B10 prove
-two captured-reuse authors with one declared bit total. No release parity follows.
+two captured-reuse authors with one declared bit total. B11 proves one
+capture before discovery, and B12 a finite family of possibly overlapping
+captures of native Promise work. No release parity follows.
 Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 
@@ -1041,6 +1250,17 @@ the B7 to B10 citations):
   `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightLedgers.js:285@f732f2ad70f3`.
 
+Pinned B12 source correspondence (also uses the B7 to B11 citations):
+
+- Discovery, IDs and deduplication: `Source packages/react-server/src/ReactFlightServer.js:1384@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1290@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5034@f732f2ad70f3`.
+- Batches and repeated writes: `Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1207@f732f2ad70f3`.
+- Multi-digit row IDs: `Source packages/react-client/src/ReactFlightClient.js:6388@f732f2ad70f3`.
+
 ## Invariants
 
 - INV-ORDINARY-OPAQUE-CONTENT TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
@@ -1093,6 +1313,11 @@ add no model, runtime, wire or boundary probe. The corrections move the
 B10 notification citation from line 1807, the default thenable arm, to
 line 1849, which assigns the task model. They also replace B9's appeal
 to acceptance with the sub-4096 flush derivation.
+
+For B12, use committed React blobs, the verified B11 seal (SHA256SUMS
+digest `14dbcbeb21f534b726304490ee54280142fe65870622d130accd4bfbab605497`),
+and LLP reference and pairing checks on the exact candidate tree. B12
+adds no model, runtime, wire, boundary or stopped-lane probe.
 
 For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband

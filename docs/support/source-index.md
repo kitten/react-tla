@@ -698,3 +698,12 @@
 - `Source packages/react-server/src/ReactFlightLedgers.js:285@f732f2ad70f3` — [Follow child edges except nested captures of the ledger](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightLedgers.js#L285)
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3` — [Stage a short string row in the write view](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L62)
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:211@f732f2ad70f3` — [Write the staged view and reset capacity](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L211)
+
+### Pinned family of Promise captures
+
+- `Source packages/react-server/src/ReactFlightServer.js:1384@f732f2ad70f3` — [Give a reuse capture a unit under the current unit](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1384)
+- `Source packages/react-server/src/ReactFlightServer.js:1290@f732f2ad70f3` — [Store a repeated reference once per batch](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1290)
+- `Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3` — [Overwrite the dedupe entry of an object](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4004)
+- `Source packages/react-server/src/ReactFlightServer.js:5034@f732f2ad70f3` — [Register a discovered thenable by its Promise reference](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5034)
+- `Source packages/react-server/src/ReactFlightServer.js:1207@f732f2ad70f3` — [Ignore a repeated bit write](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1207)
+- `Source packages/react-client/src/ReactFlightClient.js:6388@f732f2ad70f3` — [Parse a multi-digit hexadecimal row ID](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L6388)
