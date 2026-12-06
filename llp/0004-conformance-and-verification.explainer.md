@@ -49,10 +49,10 @@ and reason. A skip cannot consume an allow-list entry. A full run reports malfor
 fixture exception IDs even if no check used them. A fixture exception ID
 names the leaf, fixture, build source, build mode, and host mode. A
 fixture allowance with a specific finding requires both that finding
-and its cited ruling on the failure row. The Q64 failure row must also
-belong to the unique main production grey-box report for the exact
-audited React commit. Missing or conflicting report provenance does not
-consume this allowance.
+and its cited ruling on the failure row. The Q64 and Q65 failure rows
+must also each belong to the unique main production grey-box report for
+the exact audited React commit. Missing or conflicting report provenance
+does not consume either allowance.
 
 The fixture report cites source-backed rules in the leaf LLPs using
 COMMENTED, or records the pinned observation using OBSERVED. The

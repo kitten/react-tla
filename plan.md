@@ -335,7 +335,10 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   Q63 counts serviced calls beyond each reader’s first rejection, including
   late calls into retained slots. The [audited rejecting X pair](llp/0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
   disagrees under this observation. [Q64](docs/decisions.md) allow-lists
-  only that pinned React bug as a failure. Round 3 still lacks Q62 coverage.
+  only that pinned React bug as a failure. [Q65](docs/decisions.md) admits
+  late and prompt `pipe()` as schedules and allow-lists only the
+  [audited LLP 0138 pair](llp/0138-flight-late-pipe-owed-item.explainer.md#b6-the-serviced-outcomes-differ),
+  a pinned React bug on an authored item, as a failure. Round 3 still lacks Q62 coverage.
   See the [remaining gate work](docs/support/flight-wire-coverage-matrix.md#remaining-round-3-gate-work).
   Layout effects that record reveal
   order are outside the render implication, not outside decoded convergence

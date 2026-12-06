@@ -298,16 +298,32 @@ Q62's all-orders proof or Q60-justified bounds.
 Q64 covers only the [audited pinned pair](react-bug-q64-draft.md). It
 does not decide the comparison of fulfilled reads versus items
 discarded unread at different legal failing ReadableStream cuts.
-Q1–Q63 and R-088 remain unchanged. Q65 is next.
+Q1–Q63 and R-088 remain unchanged.
+
+## Q65 late and prompt pipe
+
+Q65 admits late and prompt `pipe()` as INV-WIRE schedules. The audited
+[LLP 0138 pair](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b6-the-serviced-outcomes-differ)
+fulfills A's second call with `null` after a prompt pipe and rejects it
+after a late pipe. Input, producer outcomes, writable and calls are
+fixed. Q65 classifies only this case as a React bug at the pin. The
+source derivation is sealed at corpus commit
+`07fdc1b80927fbeb47927f8fb41e1f422d3ded5f`, SHA256SUMS digest
+`db03d4735ea45239bee23fd638ea56b85aab46821449457975b59763f79dcf31`.
+[LLP 0138 B8](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b8-checked-abstract-witnesses-for-both-schedules)
+checks both complete schedules as abstract model runs. They are not
+wire captures or runtime results. See the
+[local draft](react-bug-q65-draft.md). Q1–Q64 and R-088 remain
+unchanged. Q66 is next.
 
 ## Remaining Round 3 gate work
 
-The strict report has one new source-derived MUST/FAIL row on main
-production. The mutation key is bookkeeping for the single webpack Node
-finding, which does not run on a reconciler host. No development, release,
-persistence or other Flight finding is added or allowed. Full reports
-include the row at the sealed pin. The allowance does not count it as
-passed or claim a runtime replay.
+The strict report has two source-derived MUST/FAIL rows on main
+production, for Q64 and Q65. The mutation key is bookkeeping for each
+webpack Node finding, which does not run on a reconciler host. No
+development, release, persistence or other Flight finding is added or
+allowed. Full reports include both rows at the sealed pin. The
+allowances do not count them as passed or claim a runtime replay.
 
 To close the remaining Q62 gate, populate the open cells above with
 all-orders arguments or Q60 bounds justified for every size. In particular:
@@ -329,8 +345,9 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    or the root, and short authors owe no item. [LLP 0138](../../llp/0138-flight-late-pipe-owed-item.explainer.md)
    composes one whole run with an owed item, for one author and a fixed
    high-water mark of at most 4094, and pairs it with a run that owes
-   no item and differs only in pipe time. Other authors and larger
-   fixed high-water marks still need a whole run.
+   no item and differs only in pipe time. Q65 rules that pair a React
+   bug. Other authors and larger fixed high-water marks still need a
+   whole run.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter

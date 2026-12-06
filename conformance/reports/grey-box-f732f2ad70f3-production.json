@@ -162332,6 +162332,17 @@
       "finding": "A's third next() rejects if reserved before E but fulfills done/undefined if first called after E in the audited late schedule."
     },
     {
+      "id": "flight-wire/late-pipe-owed-item/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "FAIL",
+      "ruling": "Q65",
+      "finding": "A's second next() fulfills with null when pipe() precedes the first pass but rejects when pipe() follows the queued error in the audited LLP 0138 pair."
+    },
+    {
       "id": "update-queue/generated/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",

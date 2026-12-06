@@ -44,5 +44,11 @@
     "reason": "Pinned Ordinary Rejecting X has unequal serviced surplus outcomes across the two audited FIFO schedules (LLP 0130 B8).",
     "citation": "Q64",
     "finding": "A's third next() rejects if reserved before E but fulfills done/undefined if first called after E in the audited late schedule."
+  },
+  {
+    "id": "flight-wire/late-pipe-owed-item/main/production/mutation",
+    "reason": "Pinned Ordinary Rejecting X gives different serviced outcomes for the same call when only pipe() time differs (LLP 0138 B6).",
+    "citation": "Q65",
+    "finding": "A's second next() fulfills with null when pipe() precedes the first pass but rejects when pipe() follows the queued error in the audited LLP 0138 pair."
   }
 ]

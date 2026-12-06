@@ -11,7 +11,7 @@ import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs
 import { run } from './run.mjs';
 import { bound, explore, replay, seed, wordKey } from './explore.mjs';
 import { gradeLeaves } from './leaves.mjs';
-import { rejectingRepeatableFinding } from './flight-wire-findings.mjs';
+import { pinnedFlightFindings } from './flight-wire-findings.mjs';
 
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
@@ -54,8 +54,7 @@ export async function gradePair({ mode, hostMode, sources, strict, generate, sch
       for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict));
     }
     produced.push(...await gradeLeaves(variant, chosen));
-    const flightFinding = !chosen && rejectingRepeatableFinding(variant, pin);
-    if (flightFinding) produced.push(flightFinding);
+    if (!chosen) produced.push(...pinnedFlightFindings(variant, pin));
     if (generate) {
       const limit = scheduled ? 5 : bound;
       if (source === 'release' && !pinned) {

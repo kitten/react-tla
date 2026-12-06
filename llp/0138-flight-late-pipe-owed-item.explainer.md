@@ -17,15 +17,17 @@ The proof is source-only. It uses the pinned React source, the sealed
 Node v24.12.0 `writable.js` of the
 [Node notes](../docs/support/flight-sampled-capacity.md) and the host
 premises of LLP 0137 B5. No build, run, wire probe, reproducer,
-malformed input or workload is part of it.
+malformed input or workload is part of it. B8 adds checked abstract
+witnesses for the two runs. They are model runs, not runtime results.
 
 It compares two runs. Both runs use the same authored input, the same
 producer outcomes, the same demand program and the same writable
 configuration. Only the pipe time is different. Existing decisions
 already admit pipe time as a schedule parameter (B1). The two runs
 give different serviced `next()` outcomes. This LLP records that
-pair. It makes no ruling, it does not extend Q64 and it does not
-advance Q62.
+pair. [Q65](../docs/decisions.md) puts both pipe times in scope and
+rules the pair a React bug at the pin. Q65 does not extend Q64 and does
+not advance Q62.
 
 ## Behaviour
 
@@ -255,6 +257,41 @@ These comparisons stay open:
    `r ≥ 1`, development, ledgers, non-scalar yields, the single-shot
    handle, abort, halt, tee and other writables stay open.
 
+### B8: Checked abstract witnesses for both schedules
+
+TLA tree/l4/flight-wire/FlightLatePipeWitness.tla#Refines
+TLA tree/l4/flight-wire/FlightLatePipeWitness.tla#BaseRules
+TLA tree/l4/flight-wire/FlightLatePipeWitness.tla#Outcomes
+
+`FlightLatePipeWitness` instantiates `FlightRejectingXFlush` of
+LLP 0136 twice, as Run P and Run L. Both instances use the same
+constants: `n = 2`, two calls on A, one on B, a writable that can
+return false and no fault. A driver script steps each run in turn.
+Each step is a step of that run's instance, and the other run does not
+change. A flush step also fixes the rows that it appends:
+
+- Run P: the first-pass flush appends X and the root. Then the flush
+  that submits E appends `y1`, `y2` and E, or `y1` alone is flushed
+  first and then `y2` and E (B5).
+- Run L: all rows and E are queued first. The pipe flush appends X,
+  the root, `y1` and E and keeps `y2`. The drain flush appends `y2`
+  (B3, B4).
+- Both runs then dispatch the five rows in order and make the B1 calls.
+
+`Refines` checks that every driver step is a step of the instantiated
+module. `BaseRules` checks the LLP 0136 rules on both runs. `Outcomes`
+checks that at the end both runs are complete: every row is produced,
+flushed and dispatched, and every call is made. It also checks the
+accepted words, `owed = 0` in Run P and `owed = 1` in Run L, and the B6
+table. A disabled script step is a deadlock, so a script that the model
+does not admit fails the check.
+
+The flush cuts come from B3–B5, not from a model run. The model has no
+bytes, high-water mark, sink, pipe call, framing or EOF. So these runs
+show that the abstract rules admit both complete schedules with equal
+constants and give the B6 outcomes. They do not check the source
+correspondence and are not runtime results.
+
 ## Boundary contract
 
 The producer side is LLP 0135 with the write results of LLP 0137, for
@@ -302,17 +339,30 @@ completion time. A call 2 is rejected in Run L and fulfilled with
 
 ## Model
 
-No TLA model. `FlightRejectingXFlush` of LLP 0136 already admits an
-owed item with a free host result. This LLP gives the byte and pipe
-facts that make one such trace concrete in source. A model run does
+`FlightLatePipeWitness` (B8) scripts Run P and Run L over two
+instances of `FlightRejectingXFlush` with the same constants. Its main
+profile checks `Refines`, `BaseRules` and `Outcomes` on both Run P
+variants. The witness `Agree` states that the complete runs agree on
+A's second call. It is not in a passing profile and it fails, with
+both complete accepted words in the trace. Four controls use the
+LLP 0136 faults: a closed test on enqueue and a stale write index break
+`BaseRules`, and E before the regular prefix or a dropped residue leaves
+a script step with no model step, which is a deadlock. The mutants
+bypass a model step, add a closed test on enqueue to Run L only, and
+let Run L owe no item.
+
+The byte and pipe facts of B1–B5 stay source-only. A model run does
 not check them.
 
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
-exact allowance. Q62 remains open with no qualified pass. Q65 is next.
-B6 records a source-derived pair of admitted schedules with different
-serviced outcomes. It is not a ruling.
+exact allowance. [Q65](../docs/decisions.md) (Phil, 2026-12-06 17:18
+GMT) puts late and prompt `pipe()` in scope as INV-WIRE schedules and
+rules the B6 disagreement a React bug at the pin. Only this audited
+case is allow-listed, as one counted FAIL. See the
+[local draft](../docs/support/react-bug-q65-draft.md). Q62 remains open
+with no qualified pass. Q66 is next.
 
 ## Verification and completion
 
@@ -320,4 +370,18 @@ serviced outcomes. It is not a ruling.
    0130, 0135, 0136 and 0137, and the sealed Node lines in the Node
    notes. No model run checks them. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
-2. **Gate grading.** Unchanged. The LLP adds no pass or fail.
+2. **Checked abstract witnesses.**
+
+   ```sh
+   sh scripts/check-flight-late-pipe-witness.sh <new report dir>
+   ```
+
+   The script runs the standard LLP 0136 profiles, witnesses and
+   controls unchanged, then the B8 main profile, the `Agree` witness and
+   four controls. `pnpm check` runs the repository mutants. A pass shows
+   only that the scripted abstract runs satisfy the rules.
+3. **Gate grading.** Q65 adds one source-derived MUST/FAIL row on main
+   production at the exact pin. It is allow-listed with its finding and
+   ruling, and it must belong to the unique main production grey-box
+   report for the pin. It is not a runtime replay and it is not counted
+   as passed.

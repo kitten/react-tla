@@ -135,4 +135,6 @@ Q55–Q60 were decided separately and are not available for reuse.
 
 | Q64 | Phil, 2026-12-06 10:04 GMT. REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](support/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
 
-New questions start at Q65.
+| Q65 | Phil, 2026-12-06 17:18 GMT. Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](../llp/0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](support/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
+
+New questions start at Q66.

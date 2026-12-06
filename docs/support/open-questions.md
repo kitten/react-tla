@@ -2,7 +2,7 @@
 
 Questions from Q32 on. A question stops only the part it blocks.
 Q32–Q54 and Q61 are closed in [the decision log](../decisions.md).
-Q55–Q60 were decided separately. Q62 and Q63 are closed. Q64 is closed. New questions start at Q65.
+Q55–Q60 were decided separately. Q62 and Q63 are closed. Q64 and Q65 are closed. New questions start at Q66.
 
 ## Q32 (closed)
 
@@ -232,3 +232,12 @@ How should the pinned schedule-dependent surplus `next()` result be handled?
 Phil ruled it a React bug and allowed only the audited failure in the gate.
 It remains failed, without changing the contract or waiving wider coverage.
 See the [decision](../decisions.md) and [local draft](react-bug-q64-draft.md).
+
+## Q65 (closed)
+
+Are late and prompt `pipe()` both in-scope schedules, and how should the
+audited LLP 0138 authored-item disagreement be handled? Both are in scope.
+Phil ruled the disagreement a React bug and allowed only that audited
+failure in the gate. It remains failed, without changing the contract or
+waiving wider coverage. See the [decision](../decisions.md) and
+[local draft](react-bug-q65-draft.md).

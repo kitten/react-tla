@@ -265,9 +265,10 @@ flush that stops on the first item, submits E and owes the second item.
 A pipe before the first pass owes no item. Pipe time is an admitted
 schedule parameter (LLP 0112 B12). The second call of a reader is
 fulfilled in one run and rejected in the other. This is in the
-designated prefix, so it is not the Q64 pair. The LLP records the pair
-and makes no ruling. Larger fixed high-water marks and other authors
-stay open.
+designated prefix, so it is not the Q64 pair. Q65 admits both pipe
+times and rules this pair a React bug at the pin, allowed as one
+counted FAIL. LLP 0138 B8 checks both complete schedules as abstract
+model runs. Larger fixed high-water marks and other authors stay open.
 
 ### Round-wide obligation ledger
 

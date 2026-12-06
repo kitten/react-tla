@@ -2,7 +2,9 @@ import { permitsSkip } from './capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { alphabet, wordKey } from './explore.mjs';
 import { transitionPositions } from '../harness/transition-counter.mjs';
-import { matchesRejectingRepeatableFailure, rejectingRepeatableId } from './flight-wire-findings.mjs';
+import {
+  latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,
+} from './flight-wire-findings.mjs';
 
 const root = new URL('../', import.meta.url);
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
@@ -90,9 +92,11 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     } else {
       const entry = exceptions.get(id);
       const q64 = id === rejectingRepeatableId || entry?.citation === 'Q64';
+      const q65 = id === latePipeOwedItemId || entry?.citation === 'Q65';
       if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
-          (q64 && (entry.citation !== 'Q64' || !matchesRejectingRepeatableFailure(check, reports)))) unexpected.push(id);
+          (q64 && (entry.citation !== 'Q64' || !matchesRejectingRepeatableFailure(check, reports))) ||
+          (q65 && (entry.citation !== 'Q65' || !matchesLatePipeOwedItemFailure(check, reports)))) unexpected.push(id);
       else used.add(id);
     }
   }

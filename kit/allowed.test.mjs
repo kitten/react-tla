@@ -123,3 +123,69 @@ test('Q64 allows only the sealed pinned failure and leaves it in the failed tall
   expect(rejectingRepeatableFinding({ ...variant, mode: 'development' }, pin)).toBeNull();
   expect(rejectingRepeatableFinding({ ...variant, hostMode: 'persistence' }, pin)).toBeNull();
 });
+
+test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the failed tally', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const {
+    latePipeOwedItemFinding, pinnedFlightFindings, rejectingRepeatableFinding,
+  } = await import('./flight-wire-findings.mjs');
+  const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+  const pin = (await read('../react.sha')).trim();
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const failure = latePipeOwedItemFinding(variant, pin);
+  const q64 = rejectingRepeatableFinding(variant, pin);
+  const { build, checks } = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
+  expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
+  expect(checks.filter(({ id }) => id.startsWith('flight-wire/'))).toEqual([q64, failure]);
+  expect(checks.filter(({ id, status }) => id.startsWith('flight-wire/') && status === 'FAIL')).toHaveLength(2);
+  expect(pinnedFlightFindings(variant, pin)).toEqual([q64, failure]);
+  const grade = (rows, { complete = false, reports = [{ build, checks: rows }] } = {}) =>
+    evaluateGate(rows, { reports, variants: [variant], complete });
+  expect(await grade([failure])).toEqual({ unexpected: [], unused: [] });
+  const both = [q64, failure];
+  expect(await grade(both)).toEqual({ unexpected: [], unused: [] });
+  expect(both.filter(({ status }) => status === 'FAIL')).toHaveLength(2);
+
+  for (const unrelated of [
+    { ...failure, id: failure.id.replace('owed-item', 'other-failure') },
+    { ...failure, id: failure.id.replace('/mutation', '/persistence'), hostMode: 'persistence' },
+    { ...failure, source: 'release' },
+    { ...failure, mode: 'development' },
+    { ...failure, hostMode: 'persistence' },
+    { ...failure, ruling: undefined },
+    { ...failure, ruling: 'Q64' },
+    { ...failure, finding: q64.finding },
+    { ...failure, finding: 'Adapter failed' },
+    { ...q64, id: failure.id },
+  ]) {
+    expect((await grade([unrelated])).unexpected).toEqual([unrelated.id]);
+  }
+  expect((await grade([{ ...q64, ruling: 'Q65', finding: failure.finding }])).unexpected).toEqual([q64.id]);
+  expect(await grade([{ ...failure, status: 'PASS' }])).toEqual({ unexpected: [], unused: [failure.id] });
+  const unused = (await grade([], { complete: true })).unused;
+  expect(unused).toContain(failure.id);
+  expect(unused).toContain(q64.id);
+
+  const report = { build, checks: [failure] };
+  for (const reports of [
+    [{ ...report, build: { ...build, sha: pin.slice(0, 12) } }],
+    [{ ...report, build: { ...build, sha: '0'.repeat(40) } }],
+    [{ ...report, build: { ...build, sha: undefined } }],
+    [{ ...report, build: undefined }],
+    [{ ...report, build: { ...build, mode: 'development' } }],
+    [{ ...report, build: { ...build, observation: 'black-box' } }],
+    [report, { build: { ...build, sha: '0'.repeat(40) }, checks: [] }],
+    [report, { build: { source: 'release', mode: 'production' }, checks: [failure] }],
+    [{ build, checks: [{ ...failure }] }],
+    null,
+  ]) {
+    expect(await grade([failure], { reports })).toEqual({ unexpected: [failure.id], unused: [failure.id] });
+  }
+  expect((await evaluateGate([failure])).unexpected).toEqual([failure.id]);
+  expect(latePipeOwedItemFinding(variant, 'different-pin')).toBeNull();
+  expect(latePipeOwedItemFinding({ ...variant, source: 'release' }, pin)).toBeNull();
+  expect(latePipeOwedItemFinding({ ...variant, mode: 'development' }, pin)).toBeNull();
+  expect(latePipeOwedItemFinding({ ...variant, hostMode: 'persistence' }, pin)).toBeNull();
+  expect(pinnedFlightFindings({ ...variant, hostMode: 'persistence' }, pin)).toEqual([]);
+});

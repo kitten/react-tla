@@ -382,9 +382,10 @@ claimed concretely reachable.
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
-exact allowance. Q62 remains open with no qualified pass. Q65 is next.
-B6 records conditional conclusions and one proof obligation, not a
-ruling.
+exact allowance. [Q65](../docs/decisions.md) rules only the LLP 0138
+pair a React bug and allows only that case as one counted FAIL. Q62
+remains open with no qualified pass. Q66 is next. B6 records
+conditional conclusions and one proof obligation, not a ruling.
 
 ## Verification and completion
 
