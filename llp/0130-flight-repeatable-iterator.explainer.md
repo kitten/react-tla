@@ -1,0 +1,259 @@
+# Flight repeatable async iterable with two readers
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
+successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)
+and its Blob cases in [LLP 0127](0127-flight-iterator-blob-return.explainer.md)
+and [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) to one
+repeatable handle and two independent client readers. This is a source
+correspondence for one main response, not the byte/iterator product of
+[LLP 0129](0129-flight-byte-iterator-product.explainer.md).
+
+## Behaviour
+
+### B1: Choose the single-enumeration X family
+
+Prose-only. Take LLP 0126 B1's fresh ordinary root with one own
+`sequence` field, but put a fresh plain async iterable there. Its
+only protocol method is a stable own `Symbol.asyncIterator` data
+property whose function returns a fresh native async generator,
+distinct from the iterable. No other protocol, hook or alias
+exposes either object. The one generator chosen by this walk has
+fixed finite successful yields and a successful return, possibly
+undefined, independent of flush, receipt and client calls. There is
+no external enumeration or producer operation. Keep LLP 0126's
+ordinary value, freshness, stability, profile and host premises,
+with LLPs 0127 and 0128's optional fresh Blob leaves and reader
+premises. In particular the nonprofiling production main response
+has ledgers off and is retained and non-partial. Exclude failure,
+cancellation, user mutation and reentry into work or parser dispatch.
+On the client take two distinct calls to the decoded iterable's
+factory and no other factory calls. Each resulting reader uses
+no-argument next calls and may subscribe to more than one outstanding
+result. The calls, subscriptions and observation can be staggered.
+Returning listeners may issue further demand.
+
+### B2: Preserve the producer certificate, changing only the start tag
+
+Prose-only. The unkeyed ordinary root task walks the single field
+once. That walk reaches the async-fragment branch before an
+ordinary record traversal of the iterable, calls its method once,
+and hands the iterable and selected generator to the same
+serializer used by LLP 0126. Object inequality selects uppercase
+X. The serializer reserves one handle task, queues its start,
+asks the selected generator for the first next result, and
+returns the by-value handle marker. The root model queues in
+that same synchronous walk, before the first native Promise
+progress reaction can run. Starting the first next call inside
+the walk does not make the root wait for a result. Queuing the
+root model does not imply its receipt or observation.
+
+In each successful yield reaction, the task emits the direct
+text/binary item or the ordinary model-item block before requesting
+the next result of that same generator. The first done reaction
+makes no further request. It queues empty C for undefined or
+outlines the non-undefined return at a fresh ordinary ID and queues
+C with that outline's marker. A Blob's input model is independent
+of the item or return occurrence, with the initiating block before
+the input block. In particular C need not wait for its Blob
+input. There are exactly n+1 producer next calls for n yields, even
+with two readers and even if neither reader ever calls next.
+
+The change from x to X costs the same start unit. Neither new
+reader nor any call allocates a server task, wire ID or output unit.
+The maximum ID, charge/debit count, successful allocation and
+length-field conditions are exactly LLP 0128 B3, setting the Blob
+counts to zero in LLP 0126's ordinary case. The ordinary regular
+FIFO and framing proof is unchanged, including the later nonempty
+successor for every empty length frame. Full stable FIFO delivery
+dispatches X before the root lookup and before all same-ID items
+and C. Auxiliary definitions install before first lookup. An input
+model that is read early instead resolves the pending chunk in
+place. Use the finite acyclic writer graph of LLP 0128 B4,
+including any return-outline edges. The byte-side producer, BYOB
+state and product accounting of LLP 0129 are not needed.
+
+### B3: One slot array, two cursors
+
+Prose-only. X dispatch passes false to startAsyncIterable, so
+resolveStream stores the iterable rather than invoking its
+factory to store an iterator. This creates one buffer, one write
+index and one closed latch per handle. Each factory call creates
+a distinct iterator with its own read index initially zero, even
+if the call occurs after local C. Invoking the factory does not
+read a slot. The resulting iterator's own async-iterator method
+returns itself and does not reset its index. Neither factory
+creation nor next contacts the producer.
+
+Use zero-based physical indices and one-based invocation ordinals
+per reader. Before C, after i item assignments and dA, dB calls
+by A and B, the write index is i, the read indices are dA and dB,
+and the shared length is max(i, dA, dB), not i plus a reservation
+per call. Slots below i have their designated own assignment.
+All other slots are pending reservations. An item fills the next
+reserved chunk in place or appends its chunk at the boundary,
+then increments the write index. A call selects its own next
+index, appending one pending chunk only at the open boundary,
+then increments just its own read index. A second reader arriving
+at a reserved index takes that very chunk, without another
+reservation. The equations follow by induction from the empty
+state, counting a reader not yet created as having made no calls.
+
+Require n+1 <= 2^32-1 for the designated prefix including the
+terminal. Independently require L+1 <= 2^32-1 on every open
+demand append at shared length L, for the combined history
+including returning listeners. This permits one reader to reuse
+the other's growth and charges only actual growth, but bounding
+the authored list or wire fields does not bound arbitrarily far
+early surplus demand. Also require successful representable
+storage and allocations. Neither size condition is a Q60 cutoff.
+
+At C latch closed before assigning the terminal at t = n+1.
+Fill or append at index t-1 as for an item, marking done true.
+Stop's empty payload becomes the undefined recipe. The remaining
+reserved suffix, if any, is filled in place with done/undefined,
+without any dependency on the terminal value. After close the
+length is max(t, dA, dB) using the counts just before the latch.
+Any subsequent call below that boundary reads a stored slot,
+including surplus originally reserved by the other reader. At
+the boundary a call gets a new initialized done/undefined
+ReactPromise and result object without allocating any buffer slot
+or advancing that reader's index. Thus this path is nonallocating
+only with respect to backing storage. Count those calls by
+invocation ordinal, not by the stopped index. The extra result
+comes from the surplus slot or the fast path, never from t.
+
+These are boundary equations, not an atomicity assumption.
+A listener woken by a fill of an existing slot receives it only
+after its own next advanced its cursor. A nested call by either
+reader sees its own cursor and the current array. While open it
+can extend the suffix subject to the same bound. After the
+latch it cannot grow the array, but can select a not-yet-filled
+surplus slot and subscribe. It can also invoke the fast path.
+It cannot change the write index or replace the filling slot.
+The close loop advances its own index before resolving each
+surplus entry and reaches every reserved entry with returning
+listeners. In particular a nested read on the other reader can
+select the very slot being filled if it has not yet read it.
+
+### B4: Share initialization and identity, not demand or observation
+
+Prose-only. Lift [LLP 0110](0110-flight-iterator-service.explainer.md)'s
+assignment and writer-readiness induction once per shared ordinal,
+then project demand and observation separately for each reader.
+For any designated ordinal that both readers select, they
+receive the identical chunk object, whether it was reserved,
+appended resolved or appended initialized. Selection has no
+cursor-dependent effect on that chunk's recipe. A direct fill
+stores one value. A model fill resolves the chunk in place,
+and late subscription sees the retained recipe or answer.
+Initialization and any blocked continuations belong to that
+one chunk. Listeners on both readers' uses of it receive the
+one stored result, including the same decoded object references
+at corresponding visible sites. The same holds at t, even for a
+late Blob writer. It does not follow that distinct ordinals share
+objects, that the client preserves cross-response identity, or
+that a fast-path extra has any shared result identity. The
+concrete stored result wrapper also is shared, but the value
+comparison needs only done, projected data and visible reference
+identity. The timing-dependent distinction between stored and
+fast-path extras is not part of the equality of extra results.
+
+A slot needs its own complete occurrence and certified writer
+closure for readiness. Calling next alone neither initializes a
+lazy model nor subscribes. With subscription, a missing Blob
+input can block one slot without preventing another ready slot
+from settling. Receipt of C assigns t but does not grant its
+missing writer. Either reader can observe a higher ordinal or
+an extra before an earlier unsettled result. An indexed prefix
+through t for a given reader requires observation of every
+designated ordinal on that reader, not just seeing done, seeing
+the other reader's result, or finding the shared slots ready.
+
+### B5: Complete with service independently of EOF
+
+Prose-only. Early demand after root observation may reserve
+slots before the relevant item or C dispatch. Staggered demand
+can select a mixture of assigned slots and pending reservations.
+Both may occur with pending writer inputs. With full receipt
+without EOF, all required IDs, recipes and definitions are present
+and the finite writer graph discharges under successful service.
+With normal transport EOF after full receipt, the non-partial
+response-close sweep does not discard those retained entries,
+and error routing to the installed iterable controller is inert
+after its C latch. The internal result slots are not missing
+wire IDs. First root observation, a new reader, a first
+subscription or a resumed reader may therefore all be serviced
+after EOF. EOF does not dispatch frames, assign C, produce its
+return, advance a read index or observe a result. Server end is
+only a producer/write milestone and does not imply receipt.
+
+Under eventual successful generator, Blob read and retry,
+write/drain, full stable FIFO delivery and writer initialization
+service, require root observation and each reader's own demand,
+subscription and observation through t to obtain both full
+designated prefixes. For every admitted completing execution
+these prefixes reproduce the same authored sequence and explicit
+return, with the same cross-reader identity relation at their
+corresponding reference sites. Any serviced extras are
+done/undefined. Compare neither numeric IDs nor the timing of
+assignments, wakes or observations. No assumption that every
+abstract interleaving is reachable, or that every execution
+supplies that service, is needed.
+
+## Boundary contract
+
+The correspondence maps one successful producer enumeration to
+one retained slot sequence, with two independent client
+projections. Complete receipt closes the writer-input universe
+for that sequence but neither implies observation nor needs EOF.
+There is no client-to-producer demand edge.
+
+## Sources
+
+- Producer method selection and root walk use LLP 0126 B2 and
+  `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`.
+  The unkeyed method call and identity test are at lines
+  2778–2779 and 1993–2006, with async dispatch at 5185–5190.
+- Client dispatch and indexed controller use
+  `Source packages/react-client/src/ReactFlightClient.js:6069@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`.
+  X dispatch is at 6074–6076, self-iteration at 4077–4093 and
+  the result-recipe wrapper at 988–1012 in the same file.
+- Retention follows
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`.
+
+## Invariants
+
+One producer enumeration and one assignment per designated ordinal.
+Readers choose their own ordinal without changing the other reader's
+cursor or the stored assignment. Every stored ordinal has a single
+result cell, and each observed prefix is local to its reader.
+
+## Model
+
+Prose-only. No new model or bounded profile. Failure and cancellation,
+resource exhaustion, out-of-range reservations, arbitrary iterables
+and unrelated grammar, and the renderer boundary remain outside this
+proof. This does not establish general INV-WIRE.
+
+## Rulings
+
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
+
+## Verification and completion
+
+Seal exact committed inputs and outputs, the scoped pinned source
+and the static LLP reference and pairing checks against predecessor
+SHA256SUMS digest
+`8873e44fed6156501cc0d150878ff0336a34f83fcc118e4f50c1095ff633e49a`.
+No runtime, wire, boundary or model probe.

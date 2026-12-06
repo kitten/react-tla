@@ -425,9 +425,13 @@ B9, exclude producer rejection, interruption inside a walk and reentrant
 work. No streams, active constructor or lazy debts, additional diagnostic
 dependencies, or incomplete or failed transport are admitted.
 
-**Reachable prefix.** First prepare the root, which reserves each task
-and publishes its handle without inspecting the outcome. Settle the
-chosen successful siblings and let their retries finish before abort.
+**Reachable prefix.** First serialize the ordinary root in its
+synchronous task walk. Each strong Promise field reserves a child
+task, attaches its native settlement reactions and contributes a
+handle marker to the root model. The walk does not await or render
+the fulfillment. Queuing that root model is neither writing it nor
+observing it on the client. Settle the chosen successful siblings
+and let their retries finish before abort.
 For example, one can fulfill with a plain record containing a long
 well-formed string, an empty native binary view and a nested record,
 leaving another Promise unresolved until after abort. The ordinary walk
@@ -506,8 +510,12 @@ receipt all its definition reads are local, and any same-row alias
 patches are the finite local patches of LLP 0107. They introduce no
 external wait. The model can grant at this receipt and still be
 lazily initialized. In the error FIFO the independently ready
-production error definition carrying the callback digest precedes the
-cancelled models. Its receipt is not itself a grant to any slot.
+production E definition precedes the cancelled models. Its JSON
+contains only the digest from the string-returning abort callback.
+The client creates a generic production Error and sets its digest
+from that definition. This does not preserve the authored reason's
+name, message, stack or identity, and is not the ordinary Error-valued
+model path. Receipt of E is not itself a grant to any slot.
 Each cancelled model instead grants at its own receipt by B7's
 ordinary by-value error lookup. Neither definition path redirects
 the handle to a new result address. Success and cancellation both
@@ -533,9 +541,9 @@ result site, fixing which retries completed, their ordinary graph
 outcomes and the shared opaque abort outcome including digest.
 LLP 0107 fixes the graph observation of each success, with binary
 type and window and admitted aliases, not backing-storage identity.
-The cancellation path always rejects the other sites with the
-authored abort class and digest. Producer queue interleaving,
-FIFO byte partitions, demand and callback timing, numeric IDs and
+The other sites reject through the abort path with the generic
+production Error and its callback digest. Producer queue
+interleaving, FIFO byte partitions, demand and callback timing, numeric IDs and
 cross-response Error identity are not compared. Moving abort across
 retry completion changes the certificate, even if native Promise
 settlements would ultimately be the same. This proof supplies neither
