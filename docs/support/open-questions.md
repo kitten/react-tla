@@ -2,7 +2,7 @@
 
 Questions from Q32 on. A question stops only the part it blocks.
 Q32–Q54 and Q61 are closed in [the decision log](../decisions.md).
-Q55–Q60 were decided separately. New questions start at Q62.
+Q55–Q60 were decided separately. Q62 is closed. New questions start at Q63.
 
 ## Q32 (closed)
 
@@ -211,3 +211,9 @@ delivery history? No. The [decision](../decisions.md) requires equal
 completed decoded models for every legal arrival order. The final-tree
 guarantee applies with fixed render inputs only when the renderer does
 not retain delivery history. See [R-088](rulings.md#r-088).
+
+## Q62 (closed)
+
+Can Plan 9 round 3 land with a qualified pass for partial arrival-order
+coverage? No. See the [decision](../decisions.md) and the
+[schedule proof and evidence limits](flight-wire-all-orders.md).

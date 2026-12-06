@@ -323,7 +323,10 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   distinctions. Q54 also allows omission of own enumerable
   string-keyed fields with value `undefined` on plain records (R-087),
   not removal of array positions. General decoded-model convergence and
-  full-grammar round-trip remain unproved. Layout effects that record reveal
+  full-grammar round-trip remain unproved. Q62 blocks round 3 landing until
+  every allowed arrival order is proved or covered by a Q60 justified bound.
+  See the [schedule proof and evidence limits](docs/support/flight-wire-all-orders.md).
+  Layout effects that record reveal
   order are outside the render implication, not outside decoded convergence
   (R-088). For byte streams, BYOB
   reads can split or merge chunks without changing their byte sequence.

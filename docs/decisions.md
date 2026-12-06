@@ -129,4 +129,6 @@ Q55–Q60 were decided separately and are not available for reuse.
 | --- | --- | --- |
 | Q61 | Driver ruling, 2026-12-06 03:04 GMT, after the grill timeout and referral to Phil for possible override. INV-WIRE requires convergence of the completed decoded model. For fixed render inputs it also requires the same final rendered tree when the renderer does not retain delivery history. | Plan 9 public contract and LLPs 0090 and 0093. R-088 records the render-domain boundary, not a round-trip waiver. |
 
-New questions start at Q62.
+| Q62 | Driver ruling, 2026-12-06 03:54 GMT, after the 15-minute grill timeout (asked 03:37 GMT and flagged to Phil, who can still override): “no qualified pass; Plan 9 round 3 may land only once every allowed arrival order is proved or has a Q60 justified bound. Q61 did not relax decoded-model convergence.” | [Plan 9 round 3 schedule proof and evidence limits](support/flight-wire-all-orders.md). A finite check needs a justification that it represents every size. Neither bounded evidence alone nor deferral to Plan 12 qualifies. |
+
+New questions start at Q63.

@@ -1,0 +1,176 @@
+# Plan 9 round 3 schedule proof and evidence limits
+
+[Q62](../decisions.md) closes the landing decision, not INV-WIRE.
+There is no qualified pass. Q61 and [R-088](rulings.md#r-088) are unchanged.
+
+## Quantified coverage
+
+Fix any in-scope authored input and outcomes, and fix the Q18 binding and
+mode. Let S be its protocol-legal schedules. A schedule includes the
+producer's legal publication choices, delivery of each generated channel
+word in order, and legal demand and service steps. Slicing a word does not
+permute its bytes. Different publication orders can give different words.
+A logical row replay is not evidence that a producer can emit its order.
+Use only the partial orders and interleavings justified for the particular
+interface. In particular, legality does not mean that all permutations of
+distinct IDs are legal. It is also not defined by whether a run succeeds
+or fits the proof below.
+
+The convergence obligation is for every pair in S with completed decoded
+observations, including pairs with different generated words. It compares
+the whole designated observation, including observed identity relations
+and terminal observations, not times of publication. This is separate from
+proving completion when owed service is provided and from comparing to the
+authored input under the existing round-trip projections.
+
+The committed lemmas give the following universal, conditional result for
+every finite instance, with no bound on the number of occurrences, sites
+or ordinals at the abstract boundary:
+
+1. **Framing.** For every complete word in the benign framing domain of
+   [LLP 0100](../../llp/0100-flight-row-completion.explainer.md) and every
+   admissible in-order partition of that word, the ordinary completion
+   interface supplies the same word of occurrence keys and payloads.
+   At corresponding byte offsets, its normalized framing residue and
+   completed prefix agree. Partition boundaries alone do not consume an
+   occurrence. Retain the lemma's framing conditions, including the
+   service needed to finish dispatch. This is not independence from
+   choosing a different word, or an assertion about partial byte-stream
+   effects or truncation.
+2. **Values.** Fix the occurrence-to-site mapping, immutable payloads,
+   uniquely owned writer sites, ordered reads, and deterministic local
+   operations of the finite acyclic adapter in
+   [LLP 0102](../../llp/0102-ordered-sequence-composition.explainer.md).
+   For *every* schedule of occurrence completion and demand that projects
+   to these interfaces, site commits are one-shot, require all owed inputs,
+   and agree with the rank-recursive normal form. A lower-rank prerequisite
+   cannot be replaced by an uncommitted projection. The same site-slot
+   names must preserve and reflect identity throughout the observation.
+   Thus even two different legal occurrence orders give equal projections
+   if they supply this same abstract instance. This does not infer a common
+   instance from the mere fact that two words decode.
+3. **Ordered observations.** For each fixed finite index and precomputed
+   certificate, quantify over all batches and timings of sound readiness
+   grants, legal publications and stutters. The ready set grows with fixed
+   values. The published prefix of length k is exactly certificate
+   positions 1 through k. The only extension appends the next ready
+   position. The unique terminal owns the last position, even when there
+   are zero items. Thus every completing pair has the full same certificate.
+   For each audited shape *separately*, the
+   [LLP 0103 bridge](../../llp/0103-flight-sequence-bridge.explainer.md)
+   instantiates this for all allowed slicing and service timing within its
+   hypotheses. Stream effects and iterator indexed results have different
+   projections. Settlement order is not the iterator's logical prefix.
+4. **Service.** After delivery and any external work required by the
+   adapter, a least-rank uncommitted site in the demanded closure has its
+   prerequisites. If these commits are eventually served, that finite
+   closure empties. Eventual grant and successive publication service then
+   drain the index. The concrete bridge also needs the specified demand
+   and result service. Neither EOF nor terminal receipt proves completion.
+   No fairness claim is made for arbitrary native schedules.
+
+Together these prove equality for every pair of schedules admitted by a
+proved refinement to the same instance. They do not restrict S to such
+pairs. To extend to all of S, establish the producer correspondence and
+refinement for every member of S, or cover remaining pairs by other proofs
+or a justified finite reduction. Results for two fragments with different
+certificates do not establish agreement on their union.
+
+## Q60 reduction test
+
+A finite check of a slice represents all sizes only if it preserves the
+violation in question. For convergence, every violating legal completing
+pair must map to a pair checked at the bound with the same shared input
+constraints, legality, completion and an observable difference. For a
+progress claim the reduction must separately preserve a fair failure to
+complete. A finite alphabet or a check that removes an explorer budget is
+not such an argument.
+
+There is an exact finite **local** reduction for the abstract certified
+prefix step above. Given the inductive invariant, stutter and grants leave
+the prefix intact, regardless of the grant batch size. At a proposed
+publish, first ask whether a next ordinal exists. If not, no append is
+permitted. If it exists but is not ready, no append is permitted either.
+Otherwise the appended entry is the fixed next certificate entry. The
+next owner is either an item, which extends the proper prefix, or the
+terminal, which produces the full log. This is
+exhaustive for k = 0, k = n+1 and arbitrary n because the transition reads
+no other index positions, the grant contract holds for every ordinal,
+and the invariant already summarizes the old prefix. Induction lifts
+these cases to every length. This is a reduction for one abstract safety
+obligation, not a cutoff for the concrete refinement or for drain.
+Likewise, fixed-graph normal form uses induction at every rank, not a
+bound on graph depth.
+
+Another possible reduction would connect legal orders by adjacent swaps.
+For the linear extensions of one fixed finite partial order, one can
+move the first event of the target extension leftwards past incomparable
+events, then repeat on the remaining suffix. Predecessors of that target
+event must already be fixed, and a successor could not stand before it
+in a legal extension. This proves connectivity only for that schedule
+family. A convergence proof by this route still needs every swap to
+preserve both legality and observations in context, including remaining
+service, and a correspondence between compared words. There is no such
+round-wide argument here. For example, treating two occurrences as
+interchangeable merely because their payloads agree forgets their distinct
+owners. Treating all IDs as symmetric does not preserve dependency shape,
+shared identity, or terminal roles. Bounds on cyclic fixture size,
+successor count or demand positions therefore remain regression coverage.
+No stabilization theorem for those dimensions is established.
+
+## Independent abstract obligation discharged
+
+A byte observer can be composed with the sequence view at a disjoint
+interface. Fix an independently certified finite byte sequence B and
+expose bytes in order. Require each successful positive read to return
+exactly the next unconsumed slice, of a length allowed by that read,
+and advance a single consumed offset. Zero-length observations do not
+advance the offset. A successful completed drain observes done after
+consuming all of B. Induction on the reads shows that the concatenation
+of returned byte slices is exactly the prefix of B at that offset.
+Two completed drains therefore agree on bytes, including for empty B,
+without equating boundaries (R-089).
+
+If each joint step projects to certified sequence steps and these byte
+observer steps or to stutters, the product of their prefix invariants
+holds by induction, for any legal interleaving and any sizes. Require
+joint completion to include both local completion predicates. This
+proves the projected pair agrees, not the full model if it observes
+other state or cross-component identities. It does not assume independent
+scheduling, establish a native byte controller refinement, or prove
+that cross-channel close provides either component's service.
+
+## Evidence and remaining obligations
+
+- **Established counterexample to a stronger claim.** The committed
+  [R-088 report](flight-wire-round-3.md) gives two independently produced
+  legal schedules with the same completed decoded model and different
+  final trees for a renderer that stores reveal history. This contradicts
+  unconditional fixed-input final-tree equality. It does not contradict
+  Q61 as ruled or the decoded-model guarantee. The committed round-trip
+  loss rulings likewise document failures of stronger, unprojected
+  comparisons, not exceptions to decoded convergence.
+- **Tentative for this record.** The committed LLP 0093 proof boundary
+  flags a possible decoded own-field-presence discrepancy. R-087 is a
+  round-trip qualification and could not dismiss a real difference
+  between completed schedules. This record does not verify that the
+  candidate gives two legal completed observations with fixed authored
+  inputs and outcomes. It is neither an established counterexample to
+  INV-WIRE here nor evidence for convergence.
+- **Open.** No supplied audited result closes general producer word
+  correspondence or the decoder refinement outside the stated slices.
+  In particular, the broader direct result and final empty item roles,
+  multiple blocked model successors, general cyclic or lazy writer debt,
+  unsuccessful terminal and cancellation behavior, native byte-controller
+  composition and cross-channel close, and in-scope module, argument,
+  ledger and debug dependencies need separate coverage. The full authored
+  round-trip and Q61 renderer correspondence also remain separate
+  obligations. Neither silence about a schedule nor the lack of a
+  confirmed counterexample discharges any obligation.
+
+The prior sequence bridge and exact Q61 verification remain separate.
+Their SHA256SUMS digests are
+`2a9e8e0a17cf8fb73a697d9bc4237bd01cc6f404dd908e7fdc79a3ddbf148b52`
+and `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`,
+respectively. This note adds static arguments and a coverage accounting,
+not runtime results or a round-wide Q60 cutoff.
