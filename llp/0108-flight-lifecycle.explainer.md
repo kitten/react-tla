@@ -408,6 +408,139 @@ cancellation into a value even with the same eventual Promise
 fulfillment. That compares different producer outcomes, not two arrival
 orders under a fixed certificate.
 
+### B10: Prepared ordinary definitions survive a mixed sibling abort
+
+Prose-only. Use B9's accepted external cut and B7's plain authored Error
+with a non-reentrant callback returning a string digest. Restrict to
+LLP 0107's main-only nonprofiling production profile with ledgers off.
+The plain root has a short scalar literal and distinct direct strong
+native Promise fields. Each successful fulfillment is a stable addressable acyclic graph
+of plain records, dense arrays and ordinary leaves from LLP 0107, with
+no Promise below the result. The result object graphs (including binary
+identities) are disjoint from one another and the root. Shares within a
+result are admitted under LLP 0107's first-materialization path rules.
+At least one completed sibling has a fresh outlined text or ordinary
+binary definition, and at least one sibling remains abortable. As in
+B9, exclude producer rejection, interruption inside a walk and reentrant
+work. No streams, active constructor or lazy debts, additional diagnostic
+dependencies, or incomplete or failed transport are admitted.
+
+**Reachable prefix.** First prepare the root, which reserves each task
+and publishes its handle without inspecting the outcome. Settle the
+chosen successful siblings and let their retries finish before abort.
+For example, one can fulfill with a plain record containing a long
+well-formed string, an empty native binary view and a nested record,
+leaving another Promise unresolved until after abort. The ordinary walk
+queues the fresh definitions before the original-ID result model,
+then the retry marks the task completed and removes it from the
+abortable set. There is no suspended subtask left over from that walk.
+Before pipe, all of this is queued. With pipe attached, the retry can
+flush the whole result while the other task is pending. A healthy
+writable can also pause with the result unwritten, or after a
+definition pair but before the referring model. For the latter cut,
+choose, for example, a nonempty binary window larger than the Node
+writer's buffer, with a write that accepts the window but reports
+backpressure. Abort between that work turn and drain. Definitions and
+models are not independently selectable as written: the written
+regular output is a prefix of entries counted as a whole model or a
+whole definition pair. Receipt can lag any such prefix. Settlement
+or ping alone still leaves a task abortable, and an aborted task cannot
+retry to produce definitions later.
+
+**Two accounts.** Let $P$ count the root's strong Promise identities,
+$B$ the ordinary binary identities in the successful result graphs,
+and $L$ the outline-eligible text slots there (at least 1024 UTF-16
+units). Use the fixed successful side of the certificate, not possible
+post-abort fulfillments of cancelled tasks. LLP 0107's traversal charges
+each materialized binary identity once and each visited long-text slot
+once. Root ID is zero, the root uses no other definitions, and the only
+additional reservation beyond $P+B+L$ is the shared error ID. Each task
+already owns the ID of its success or cancellation model. Thus all
+post-root reservation prefixes fit $A=P+B+L+1$, even with the error
+allocated while some regular output is still queued. Require
+$A \le 2^{31}-1$ and the same bound on the maximum definition length.
+Use exact UTF-8 length for well-formed outlined text and exact native
+window length for binary. The production error JSON and ordinary model
+rows are newline-framed, not additional length fields.
+
+Separately, at producer action boundaries, pending main units equal
+the unconverted task units plus regular model entries, twice the
+number of regular definition pairs, and the error FIFO entries. A new
+task reserves one unit, and its model converts rather than adds that
+unit. Each fresh definition adds two units (payload and extra header),
+even for a zero-byte payload. The atomic marker costs none. Abort adds
+one unit with the error definition, marks the remaining tasks aborted
+without spending their units, and finishing abort converts each such
+unit to one same-site model in the error FIFO. This invariant counts
+work still owed even if the shared error is written before every
+cancelled model is queued. Flush consumes each accepted model or
+error entry once and each accepted pair as two units, splicing only
+the accepted prefix of each queue. Abort does not splice regular
+output. Pipe and drain restore the destination and service the
+remaining entries. Normal server end requires zero pending units
+and a destination on which to close. It is not proof of client
+receipt, framing, or initialization.
+
+**Joint byte order.** The regular loop writes the header then the
+payload before acting on capacity, so the error loop cannot insert
+bytes inside a length frame. In particular, that loop can run after
+a regular capacity stop even with regular rows left over. Do not
+treat the total word as regular output followed by error output.
+Instead each FIFO keeps its own order, with interposition only
+between complete entries. If a binary payload is empty, its first
+referring model is a nonempty successor in the regular FIFO on the
+same main endpoint. It remains owed across abort and eventual drain,
+even if another row supplies the first byte after the comma. If the
+comma ends an input slice, the next nonempty slice dispatches the
+zero-length row without spending its first byte. LLP 0100 then
+applies to each complete resulting word. Neither a zero-byte write
+nor EOF is needed to dispatch the definition.
+
+**Installation and original-slot grant.** A fresh definition is
+not a handle ID and no admitted operation looks it up before a
+referring model. Complete FIFO dispatch installs text and binary
+as initialized values before their first lookup. This is an
+installation argument, not a claim that replacing a pending
+definition entry would wake listeners. At the success model's
+receipt all its definition reads are local, and any same-row alias
+patches are the finite local patches of LLP 0107. They introduce no
+external wait. The model can grant at this receipt and still be
+lazily initialized. In the error FIFO the independently ready
+production error definition carrying the callback digest precedes the
+cancelled models. Its receipt is not itself a grant to any slot.
+Each cancelled model instead grants at its own receipt by B7's
+ordinary by-value error lookup. Neither definition path redirects
+the handle to a new result address. Success and cancellation both
+bind the ID the root published for that task.
+
+Root holding a handle is not demand. A pending reader attaches to
+the result slot, not to any definition. Receipt initializes a model
+with listeners and publishes the value or wakes the rejection
+listeners. A first late read initializes the retained model using
+the installed definitions or uses the retained answer. This also
+covers first reading the root after the child models have arrived.
+With complete dispatch and normal consumer service, both outcomes
+are available before input end. On ordinary non-partial input end,
+the close sweep does not rewrite these retained models, installed
+definitions or stored answers. Later lookup still returns an
+installed entry. Server end can precede complete receipt; normal
+client end after complete receipt adds no grant, patch or wake
+needed by this family. A missing-slot connection rejection is not
+the authored abort outcome.
+
+**Fixed comparison.** Compare by authored root field and original
+result site, fixing which retries completed, their ordinary graph
+outcomes and the shared opaque abort outcome including digest.
+LLP 0107 fixes the graph observation of each success, with binary
+type and window and admitted aliases, not backing-storage identity.
+The cancellation path always rejects the other sites with the
+authored abort class and digest. Producer queue interleaving,
+FIFO byte partitions, demand and callback timing, numeric IDs and
+cross-response Error identity are not compared. Moving abort across
+retry completion changes the certificate, even if native Promise
+settlements would ultimately be the same. This proof supplies neither
+a schedule bound nor a comparison of those changed outcomes.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -492,6 +625,20 @@ ordinary scalar serialization and retained model initialization).
   `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`
   and `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`.
 
+B10 additionally uses the definition reservation, paired write and
+installation paths:
+- `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`.
+- `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:220@f732f2ad70f3`.
+- `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`.
+
 The source arguments are pinned to Q18. Existing React 19.3.1 runs are
 black-box controls, not a proof at that release. B6 uses the existing
 iterator source correspondence only within its admitted shapes.
@@ -574,15 +721,17 @@ chosen terminal.
   pre-pipe cut with a prepared ordinary scalar and outstanding sibling.
   B9 closes the partition argument for independent scalar siblings
   after root preparation, across pre-pipe and normal attached cuts,
-  conditional on complete FIFO framing and service.
+  conditional on complete FIFO framing and service. B10 extends it to
+  independent ordinary production results with fresh definitions, with
+  joint framing and resource accounts for the regular and error queues.
 - **Retained.** Per-word producer classification and framing
   representability (including metadata), definition installation and
   any writer grants behind complete receipt. Complete close needs
   full FIFO transport service, and actual observation needs effect,
   reader and initialization service. Still open are the concrete
-  shared-error abort-to-client bridge outside B7–B9, including additional
+  shared-error abort-to-client bridge outside B7–B10, including additional
   diagnostic dependency and wakeup obligations, abort before root
-  preparation or during render, coupled or non-scalar results, incomplete
+  preparation or during render, coupled results or other non-scalar families, incomplete
   or failed transport, broader
   direct and final empty placements, multiple blocked successors and cyclic/lazy
   debts, wider byte-controller or cross-channel close, and module,
@@ -664,3 +813,8 @@ change. It reuses the B8 saved exact run at
 Those eight public cases cover late-open and late-closed demand at the
 mixed pre-pipe cut in the four builds. They do not measure task state
 or independently verify the attached or settled-before-retry cuts.
+
+B10 is a pinned-source proof. Its static checks are LLP references and
+pairing on the exact committed archive. No Q48 model, profile or control
+changes and no new runtime, wire or boundary observations. Q62 still has
+no qualified pass.
