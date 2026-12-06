@@ -206,7 +206,8 @@ corresponding reference sites. Any serviced extras are
 done/undefined. Compare neither numeric IDs nor the timing of
 assignments, wakes or observations. No assumption that every
 abstract interleaving is reachable, or that every execution
-supplies that service, is needed.
+supplies that service, is needed. [LLP 0141](0141-flight-observation-service.explainer.md)
+B11 states the premises under which a subscription is observed.
 
 ### B6: Ordinary rejecting X has one same-handle terminal
 

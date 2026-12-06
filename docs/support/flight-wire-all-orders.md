@@ -293,6 +293,22 @@ B5 leaves open, the rest of the word is still received and every
 issued site still settles. It proves no listener service, no concrete
 reachability and no Q60 reduction. It adds no gate result.
 
+### Observation service for iterator cells
+
+[LLP 0141](../../llp/0141-flight-observation-service.explainer.md)
+derives from the pinned production client when a registration on an
+iterator cell is notified. A direct `then` acts on the state at the
+call. Native promise assimilation is a promise job that makes one
+such registration. Each registration on a settled cell is notified
+exactly once with the outcome of that cell, given nonthrowing
+callbacks, a finite program and, for native assimilation, host job
+service. Only listed order facts hold. With LLP 0140 every
+registration on an issued Ordinary Rejecting X site sees the LLP 0139
+value, and it gives the observation part of LLP 0110 B6 and LLP 0130
+B5. The observation is a function of the site outcomes, so the Q64
+and Q65 failures stay. It proves no settlement, no concrete
+reachability and no Q60 reduction. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

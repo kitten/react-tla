@@ -24,7 +24,8 @@ service premise (B6). It names one concrete framing exception, a final
 empty item after E, and proves what still holds without that dispatch
 (B4, B5). It does not show that a given cut or owed count is
 reachable by a concrete run. It does not prove that a listener
-observes a settled cell. It is not a Q60 reduction. It adds no gate
+observes a settled cell;
+[LLP 0141](0141-flight-observation-service.explainer.md) does that. It is not a Q60 reduction. It adds no gate
 result and no ruling.
 
 ## Behaviour
@@ -65,7 +66,7 @@ Prose-only. The parts of the result have different status:
 | Settled call sites (B5) | Proved for every finite size | B4 and LLP 0139 B3–B5 |
 | Each fairness premise for the pinned run (B6) | A premise, with the concrete basis named | Source, host premises and LLP 0135, LLP 0100 |
 | Dispatch of a final empty owed item | Open | LLP 0136 B5 |
-| A listener observes a settled cell | Not proved here | LLP 0130 B6 service premise |
+| A listener observes a settled cell | Not proved here | [LLP 0141](0141-flight-observation-service.explainer.md) B10 proves it under its callback and host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 ### B3: The work measure
@@ -186,15 +187,21 @@ differently.
 |---|---|---|---|
 | Demand | `Call(r)` | No fairness. The result holds for every finite call program, including none | The reader's `next()` calls, which Q63 counts |
 | Producer service | `Produce` | Weak fairness | Each yield reaction and the rejection run as promise jobs (LLP 0136 B6). This needs the authored generator to settle each `next` promise, a premise of LLP 0130 B6 |
-| Flush service | `Flush` | Weak fairness | `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`). A stopped destination keeps rows until `drain`, which flushes again (`Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). Host premise 2 of LLP 0135 gives the `drain`. LLP 0135 B6 shows that every queued row is then accepted |
+| Flush service | `Flush` | Weak fairness | A flush has three routes. (1) With a destination attached, `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`), or pinged work flushes when it ends (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`). (2) With no destination yet, `enqueueFlush` schedules nothing. `pipe()` attaches the destination and flushes at once (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`, `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). (3) A stop detaches the destination and keeps the rows. `drain` attaches it again and flushes (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`). So the premise needs a `pipe()` call, late or prompt (Q65), the host to run each scheduled immediate, and the `drain` of host premise 2 of LLP 0135. Server end, receipt and EOF give none of these. LLP 0135 B6 shows that every queued row is then accepted |
 | Dispatch service | `Dispatch` | Weak fairness, or `DispatchServed` | Host premise 4 of LLP 0135 delivers the accepted bytes in order. LLP 0100 B1 dispatches each complete row. The exception is below |
-| Observation service | Not modelled | Not used | A reader's promise for a settled cell resolves, and its listener runs. This is the LLP 0130 B6 service premise that LLP 0139 B5 keeps |
+| Observation service | Not modelled | Not used | A registration on a settled cell is notified. LLP 0141 B10 proves this for every issued site, with nonthrowing callbacks, a finite program and, for native promise assimilation, host job service |
 
-**Concrete framing exception.** If an item is owed and the last item
-`yn` is the empty string, the last row of the word is an empty direct
-item with no later nonempty input. LLP 0100 B1 gives no EOF dispatch
-theorem for it (LLP 0136 B5). So the pinned run supports
-`DispatchServed` but not `Dispatch` for that row. B4 and B5 give what
+**Concrete framing exception.** LLP 0100 B1 dispatches a zero-length
+row whose comma ends a slice on the next nonempty input. Every row of
+the word starts with a nonempty header, also when its payload is
+empty. So every row except the final row of the word has a later
+nonempty input: the next row. This holds for each of several trailing
+empty owed items. Only the final row can have no successor, and it
+lacks dispatch only when it is a zero-length row. With an owed item
+the final row is the row of `yn`, so this happens exactly when `yn`
+is the empty string. LLP 0100 B1 gives no EOF dispatch theorem for
+that row (LLP 0136 B5). So the pinned run supports `DispatchServed`
+but not `Dispatch` for that one row. B4 and B5 give what
 still holds: the rest of the word is received, and every issued site
 settles. `Complete` and the late item cell of `yn` stay open for that
 case. With no owed item, E is the last row and every empty item has E
@@ -218,7 +225,8 @@ reduction: it maps no violating legal completing pair to a checked
 bound and claims no convergence verdict. The TLC profiles are
 regressions only.
 
-It does not extend Q64 or Q65. It does not prove observation service,
+It does not extend Q64 or Q65. It does not prove observation service;
+LLP 0141 B10 gives it under its own premises. It does not prove
 dispatch of a final empty owed item, concrete reachability of a cut or
 an owed count, or any Q62 obligation. It keeps the scope limits of
 LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,
@@ -230,8 +238,13 @@ LLP 0135 host premises.
 - `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
   defer the flush.
+- `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`
+  flushes after pinged work.
+- `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`
+  and `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`
+  call `startFlowing` on `pipe()` and on `drain`.
 - `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`
-  restarts the flush on `drain`.
+  attaches the destination and flushes.
 - LLP 0135 gives the host premises and the resumption lemma B6.
 - LLP 0100 B1 gives row dispatch. LLP 0136 B5 gives the final empty
   item exception.

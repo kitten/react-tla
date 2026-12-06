@@ -85,6 +85,12 @@ needed successful writer, initialization and settlement work is
 serviced. The observed prefix completes if calls through `t` are
 issued and observation is serviced. Neither EOF nor an extra call is
 required. Safety of a prefix does not require these service premises.
+For the pinned production client,
+[LLP 0141](0141-flight-observation-service.explainer.md) B11 gives
+the observation part: each registration on a settled site is notified
+once, under nonthrowing callbacks, a finite program and, for native
+promise assimilation, host job service. Writer and initialization
+service stay premises.
 
 ## Boundary contract
 
