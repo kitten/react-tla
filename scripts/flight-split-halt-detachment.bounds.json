@@ -1,0 +1,5 @@
+{
+  "primary": {"timing": [true], "replay": [true], "promise": [true], "pressure": ["sampled"]},
+  "alternate": {"timing": [false], "replay": [false, true], "promise": [false, true], "pressure": ["sampled", "final-false"]},
+  "zero": {"timing": [false], "replay": [false], "promise": [false], "pressure": ["none"]}
+}
