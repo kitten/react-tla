@@ -1,0 +1,294 @@
+# Complete receipt for Ordinary Rejecting X
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+[LLP 0139](0139-flight-rejecting-x-induction.explainer.md) proves the
+client law of the abstract `FlightRejectingXFlush` model for every
+finite size. It is safety only. It does not show that the producer,
+the flush and the client ever finish, or that a pending cell ever
+settles.
+
+This LLP proves complete receipt for the same abstract model, for
+every finite size. The premises are weak fairness of the producer,
+flush and dispatch steps. Reader calls are demand and have no
+fairness. The proof is a decreasing work measure. Composed with
+LLP 0139, every call site that a reader has issued reaches a settled
+outcome and keeps it.
+
+The result is abstract. It maps each fairness premise to a concrete
+service premise (B6). It names one concrete framing exception, a final
+empty item after E, and proves what still holds without that dispatch
+(B4, B5). It does not show that a given cut or owed count is
+reachable by a concrete run. It does not prove that a listener
+observes a settled cell. It is not a Q60 reduction. It adds no gate
+result and no ruling.
+
+## Behaviour
+
+### B1: Fix the domain
+
+Prose-only. The abstract domain is every behaviour of `FairSpec` in
+`FlightRejectingXReceipt` with `Fault = "none"`, for every natural
+`N`, `DA` and `DB` and both values of `Accepting`. `FairSpec` is the
+`Spec` of `FlightRejectingXFlush` with these premises:
+
+- `WF_vars(Produce)`
+- `WF_vars(Flush)`
+- `WF_vars(Dispatch)`
+
+`Call(r)` has no fairness. A reader can make any number of calls up to
+its bound, at any time after root dispatch, or none.
+
+`ExceptionSpec` replaces the dispatch premise by
+`WF_vars(DispatchServed)`. `DispatchServed` is a dispatch step that is
+not the dispatch of a final owed item. A **final owed item** is the
+last row of a complete word when an item is owed at E. `FinalOwed`
+holds when the producer and both queues are done, `owed ≥ 1` and that
+row is the only one not dispatched.
+
+The model and its notation are those of LLP 0136 and LLP 0139. The
+model module is unchanged.
+
+### B2: Separate the claims
+
+Prose-only. The parts of the result have different status:
+
+| Part | Status | Basis |
+|---|---|---|
+| Work measure (B3) | Proved for every finite size | Case analysis over the steps |
+| Complete receipt under `FairSpec` (B4) | Proved for every finite size | B3 and weak fairness |
+| Receipt up to a final owed item under `ExceptionSpec` (B4) | Proved for every finite size | B3 and weak fairness |
+| Settled call sites (B5) | Proved for every finite size | B4 and LLP 0139 B3–B5 |
+| Each fairness premise for the pinned run (B6) | A premise, with the concrete basis named | Source, host premises and LLP 0135, LLP 0100 |
+| Dispatch of a final empty owed item | Open | LLP 0136 B5 |
+| A listener observes a settled cell | Not proved here | LLP 0130 B6 service premise |
+| Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
+
+### B3: The work measure
+
+TLA tree/l4/flight-wire/FlightRejectingXReceipt.tla#Measure
+
+Let
+
+- `Work = 3·(N + 1 − prod) + 2·(Len(reg) + Len(err)) + (Len(wire) − rx)`
+- `Demand = (DA − calls[A]) + (DB − calls[B])`
+
+Both are natural numbers in every reachable state. LLP 0139 B3 clause 1
+gives `prod ≤ N + 1`. LLP 0139 B4 gives `rx ≤ Len(wire)` and
+`calls[r] ≤ D(r)`.
+
+Each step of `Next` is one of four kinds:
+
+- **Produce.** `prod` grows by 1. If `prod < N`, `reg` grows by one
+  item. If `prod = N`, `err` was empty (LLP 0139 B3 clause 5) and
+  becomes `<<E>>`. `Work` changes by `−3 + 2 = −1`. `Demand` does not
+  change.
+- **Flush.** Let `c` be the length of the cut `sub · err`. If `reg` is
+  not empty, `sub` holds at least `reg[1]`, because every stop `k ≥ 1`
+  keeps entries `1..k` and stop 0 keeps all of `reg`. If `reg` is
+  empty, the guard gives a nonempty `err`. So `c ≥ 1`. The queues lose
+  `c` entries and `wire` gains `c` rows. `Work` changes by
+  `−2c + c = −c`. `Demand` does not change.
+- **Dispatch.** `rx` grows by 1. `Work` changes by `−1`. `Demand`
+  does not change.
+- **Call.** `calls[r]` grows by 1. `Demand` changes by `−1`. No
+  variable in `Work` changes.
+
+So every step lowers `Work + Demand` by at least 1. At Init the sum is
+`3N + 7 + DA + DB`. So every behaviour has at most that many steps
+that are not stuttering steps. This is the permanent-progress
+argument: no step can undo service.
+
+### B4: Complete receipt
+
+TLA tree/l4/flight-wire/FlightRejectingXReceipt.tla#CompleteReceipt
+TLA tree/l4/flight-wire/FlightRejectingXReceipt.tla#ReceiptToFinal
+
+Let `Complete` be `prod = N + 1`, `reg` and `err` empty and
+`rx = Len(wire)`.
+
+**Under `FairSpec`.** By B3 a behaviour takes a last step that is not
+stuttering and then stays in one state `s`. Each fair action changes
+the state when it is enabled:
+
+- `Produce` is enabled exactly when `prod ≤ N`, and changes `prod`.
+- `Flush` is enabled exactly when `reg` or `err` is not empty, and
+  changes `wire`, because `c ≥ 1`.
+- `Dispatch` is enabled exactly when `rx < Len(wire)`, and changes
+  `rx`.
+
+If one of them were enabled in `s`, it would stay enabled forever and
+never be taken. Weak fairness excludes that. So none is enabled in
+`s`, and `s` satisfies `Complete`. Once `Complete` holds, only `Call`
+steps are enabled, and they do not change `prod`, `reg`, `err`, `wire`
+or `rx`. So `Complete` holds from then on. This is `CompleteReceipt`.
+
+**Under `ExceptionSpec`.** The same argument gives a final state `s`
+in which `Produce` and `Flush` are not enabled and `DispatchServed` is
+not enabled. So `prod = N + 1`, the queues are empty, and either
+`rx = Len(wire)` or `FinalOwed` holds. A later step is a call or the
+final dispatch, and either keeps this condition. This is
+`ReceiptToFinal`. It also holds under `FairSpec`, because `Complete`
+implies it.
+
+`CompleteReceipt` does not hold under `ExceptionSpec` when an item can
+be owed. The script checks that it fails there and holds with an
+accepting writable, which owes no item.
+
+### B5: Settled call sites
+
+TLA tree/l4/flight-wire/FlightRejectingXReceipt.tla#CompleteSettles
+TLA tree/l4/flight-wire/FlightRejectingXReceipt.tla#IssuedSettle
+
+A cell is **settled** when it is not pending: it holds an item or the
+reason. A call site is settled when it is a done site or its bound
+cell is settled.
+
+**At complete receipt.** LLP 0139 B5 gives: the client is closed,
+`itemsIn = N`, `Len(buf) = F + owed` and no cell is pending. LLP 0139
+B3 gives `wAtE = N − owed`. This is `CompleteSettles`.
+
+**Without the final owed item.** Suppose `FinalOwed`. By LLP 0139 B3
+clause 7, `owed ≥ 1` means `W` holds E. If E were the last row of `W`,
+every item would be in `B` and clause 6 would give `owed = 0`. So the
+last row of `W` is an item after E, and E is in the dispatched prefix.
+By LLP 0139 B4 the client is closed. Closed `Storage` gives every cell
+its `Predict` value, which is never pending. So no cell is pending.
+
+**Every issued site.** Take a state in which site `i` of reader `r`
+exists. Under either spec, B4 gives a later state `u` that satisfies
+`Complete` or `FinalOwed`. In `u` the client is closed and no cell is
+pending. Sites are only appended and their bindings never change
+(LLP 0139 `Settled`). A bound index is at most `Len(buf)` (LLP 0139
+B4). So site `i` is settled in `u`. After `u`, `closed` stays true. A
+closed call appends no cell, and an item receipt appends an item.
+`Settled` keeps each settled cell. So site `i` stays settled. This is
+`IssuedSettle`. It covers the calls that LLP 0139 B5 lists: calls
+after the first rejection of a reader, calls past the frontier and a
+late read after a done site.
+
+So the composition is: LLP 0139 fixes the value of a site once it is
+settled, and this LLP proves that every issued site becomes settled.
+With the final owed item undispatched, one late item cell is not
+appended. A later call of a reader that has read every other cell
+then gets done/undefined, not that item.
+
+### B6: Demand, service and observation
+
+Prose-only. The model has three kinds of step that the proof treats
+differently.
+
+| Kind | Model | Role in the proof | Pinned counterpart |
+|---|---|---|---|
+| Demand | `Call(r)` | No fairness. The result holds for every finite call program, including none | The reader's `next()` calls, which Q63 counts |
+| Producer service | `Produce` | Weak fairness | Each yield reaction and the rejection run as promise jobs (LLP 0136 B6). This needs the authored generator to settle each `next` promise, a premise of LLP 0130 B6 |
+| Flush service | `Flush` | Weak fairness | `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`). A stopped destination keeps rows until `drain`, which flushes again (`Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). Host premise 2 of LLP 0135 gives the `drain`. LLP 0135 B6 shows that every queued row is then accepted |
+| Dispatch service | `Dispatch` | Weak fairness, or `DispatchServed` | Host premise 4 of LLP 0135 delivers the accepted bytes in order. LLP 0100 B1 dispatches each complete row. The exception is below |
+| Observation service | Not modelled | Not used | A reader's promise for a settled cell resolves, and its listener runs. This is the LLP 0130 B6 service premise that LLP 0139 B5 keeps |
+
+**Concrete framing exception.** If an item is owed and the last item
+`yn` is the empty string, the last row of the word is an empty direct
+item with no later nonempty input. LLP 0100 B1 gives no EOF dispatch
+theorem for it (LLP 0136 B5). So the pinned run supports
+`DispatchServed` but not `Dispatch` for that row. B4 and B5 give what
+still holds: the rest of the word is received, and every issued site
+settles. `Complete` and the late item cell of `yn` stay open for that
+case. With no owed item, E is the last row and every empty item has E
+as a later nonempty successor (LLP 0136 B5), so the exception does not
+arise.
+
+**Host reachability.** The proof holds for every abstract behaviour,
+so it holds for each concrete run whose steps refine the model and
+whose host meets the premises above. It does not say which runs exist.
+The model admits a stop on X or on the root, which LLP 0137 B4
+excludes, so its behaviours over-approximate the concrete ones. A host
+that stops writing and never emits `drain` fails host premise 2. That
+run is outside the domain, not a counterexample. Concrete reachability
+of an owed count is shown only for the LLP 0138 author.
+
+### B7: Limits
+
+Prose-only. This LLP proves receipt and settlement for every finite
+`N`, `DA` and `DB` with the two readers of the model. It is not a Q60
+reduction: it maps no violating legal completing pair to a checked
+bound and claims no convergence verdict. The TLC profiles are
+regressions only.
+
+It does not extend Q64 or Q65. It does not prove observation service,
+dispatch of a final empty owed item, concrete reachability of a cut or
+an owed count, or any Q62 obligation. It keeps the scope limits of
+LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,
+single-shot handle, abort, halt, close, tee or writables that fail the
+LLP 0135 host premises.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
+  defer the flush.
+- `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`
+  restarts the flush on `drain`.
+- LLP 0135 gives the host premises and the resumption lemma B6.
+- LLP 0100 B1 gives row dispatch. LLP 0136 B5 gives the final empty
+  item exception.
+- LLP 0139 gives the client law and `Settled`.
+
+## Invariants
+
+Prose-only. Every step lowers the work plus the demand. At complete
+receipt the client is closed, has received every item and has no
+pending cell. Under the fairness premises every issued call site
+settles and keeps its outcome.
+
+## Model
+
+`FlightRejectingXReceipt` extends `FlightRejectingXFlush` with
+`Fault = "none"`. It adds `FairSpec`, `ExceptionSpec`, the measure,
+the two receipt properties, the invariant `CompleteSettles` and the
+liveness property `IssuedSettle`.
+
+The profiles use the constants of the established `FlightRejectingXFlush`
+profiles (Q48), so they reach the same states:
+
+- **Main.** Three items, four calls on A and three on B, free host
+  result. Owed counts 0 to 3 are reachable.
+- **Alt.** Three items, two and four calls, accepting writable. No item
+  is owed, so `FinalOwed` never holds.
+- **Zero.** No item, two and one calls, free host result. The word is
+  X, the root and E, and only the latch settles cells.
+
+The script also runs `ExceptionSpec` on main and alt, and a
+no-service control with no fairness. In that control a reader can
+reserve a cell that never settles.
+
+The profiles do not check that the measure argument holds for every
+size. The proof is B3–B5. Each property has a mutant: a produce weight
+that does not lower the measure, dispatch that stops at the latch,
+flush with no fairness, a boundary cell left pending at the latch and
+dispatch with no fairness.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. The
+[decision index](../docs/decisions.md) names the next question.
+
+## Verification and completion
+
+1. **Proof.** B3–B5 for every finite size. B6 with the cited lines.
+   No model run checks the proof.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-rejecting-x-receipt.sh <new report dir>
+   ```
+
+   The script runs main, alt and zero, three exception runs and the
+   no-service control. `pnpm check` runs main and alt with the mutants.
+   Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive.
+3. **Gate grading.** Unchanged.

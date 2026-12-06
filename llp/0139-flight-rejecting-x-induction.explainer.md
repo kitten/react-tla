@@ -54,7 +54,7 @@ Prose-only. The parts of the result have different status:
 | Receipt frame, `Storage`, `ObservationLaw` (B4) | Proved for every finite size | Induction over the abstract steps |
 | Settled cells and the value at each site (B5) | Proved for every finite size | Induction, then B4 |
 | Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
-| Service of each bound site | Not proved here | LLP 0130 B6 service premise |
+| Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 proves that each issued site settles under fairness premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 **Abstract cut admissibility.** The model admits a stop on any regular
@@ -89,13 +89,18 @@ Induct over the steps.
 
 - **Init.** `W` is empty, `reg` is X and the root, `prod = 0`, `err`
   is empty and `owed = −1`. Each clause holds.
-- **Produce, `prod < N`.** The step appends `Y(prod + 1)` to `reg`.
-  This is row `3 + prod` of `Full`, so clause 2 holds. Clause 5 gave
-  `err` empty, and `prod + 1 ≤ N`, so `err` stays empty. `W` is
-  unchanged.
-- **Produce, `prod = N`.** The step sets `err` to `<<E>>`. By clause 6
-  `W` holds no E, so clause 5 holds with `prod = N + 1`. `reg` is
-  unchanged and `min(prod, N)` stays `N`.
+- **Produce.** The guard is `prod ≤ N`, so `Produce` is disabled at
+  `prod = N + 1` and clause 1 holds after the step. The step increments
+  `prod` and does not change `W`, `owed` or the client. Since
+  `prod ≤ N`, clause 6 gives no E in `W`. So clauses 3, 4 and 7 hold,
+  and clause 6 holds vacuously. The step has two clauses:
+  - *`prod < N`.* It appends `Y(prod + 1)` to `reg` and keeps `err`.
+    This is row `3 + prod` of `Full`, so clause 2 holds. Clause 5 gave
+    `err` empty, and `prod + 1 ≤ N`, so clause 5 holds with `err`
+    empty.
+  - *`prod = N`.* It sets `err` to `<<E>>` and keeps `reg`. Clause 5
+    holds with `prod = N + 1` and no E in `W`. `min(prod, N)` stays
+    `N`, so clause 2 holds.
 - **Flush with cut `k`.** Write `reg = sub · kept`. The step appends
   `sub · err` to `W` and sets `reg` to `kept`. Then
   `Reg(W') · kept = Reg(W) · sub · kept = Reg(W) · reg`, so clause 2
@@ -182,9 +187,12 @@ bindings. The other cursor reads nothing from it. The shared buffer
 links the readers only through `Len(buf)`. So the bound sites of each
 reader are `1, 2, ..., cur[r]` in order, with done sites between them.
 A done site can come before a late item cell. A later call of the
-same reader then binds that cell. No case uses that there are exactly
-two readers, so the same case analysis holds for any finite set of
-readers. The TLA model and checks have two.
+same reader then binds that cell.
+
+This proof is for the two readers A and B of the model. Open
+`ClientFrame` clause 2 names both cursors. No case uses the number of
+readers, but this LLP states no theorem and runs no check for another
+number.
 
 So `Storage` and `ObservationLaw` hold in every reachable state, for
 every size. After E, cell `i` holds `yi` for `i ≤ w`, the reason for
@@ -200,6 +208,21 @@ reason only into cells after `wi`, which are pending by open `Storage`,
 and can append one pending cell. A call can append one pending cell.
 Each cell value is pending, the reason or an item. Bindings are only
 appended. This is `Settled`.
+
+`Settled` is an action property. For every step it checks that:
+
+1. The buffer does not get shorter.
+2. Each cell that existed before the step and is not pending keeps its
+   value.
+3. Each cell that existed before the step is pending, the reason or an
+   item after the step.
+4. The binding list of each reader does not get shorter, and its
+   existing entries do not change.
+
+It does not check the value of a cell that the step appends. `Storage`
+gives that value. It does not check that a pending cell ever settles.
+[LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) proves that
+under fairness premises.
 
 So the outcome `Obs(r, i)` of each site is fixed once it is not
 pending. With B4 it is:
@@ -226,6 +249,9 @@ is dispatched.
 not prove that each site is serviced. For the pinned client, a model
 row cell must still be initialized and a listener must still run.
 That is the LLP 0130 B6 service premise, which this LLP keeps.
+LLP 0140 proves that complete receipt happens under producer, flush
+and dispatch fairness, and that every issued site then settles. It
+keeps the same premise for the listener.
 
 With `owed = 0` the law is the LLP 0130 B9 law, and
 [`PreservedWithoutOwed`](0136-flight-rejecting-x-flush.explainer.md#b5-classify-by-the-owed-count)

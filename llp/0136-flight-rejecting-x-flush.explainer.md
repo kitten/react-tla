@@ -400,7 +400,8 @@ conditional conclusions and one proof obligation, not a ruling.
    that the finite profiles satisfy the rules.
    [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) proves
    `OwedMatchesClient`, `Storage` and `ObservationLaw` for every finite
-   size.
+   size. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) proves
+   complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
    No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
    exact committed archive.

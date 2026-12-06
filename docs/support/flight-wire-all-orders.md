@@ -281,6 +281,18 @@ outcome. The law maps to the pinned controller indexing. It holds for
 every admissible abstract cut and proves no concrete reachability,
 no service and no Q60 reduction. It adds no gate result.
 
+### Complete receipt for rejecting X
+
+[LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
+proves complete receipt of the same abstract model for every finite
+size, under weak fairness of its producer, flush and dispatch steps,
+by a decreasing work measure. Reader calls are demand with no
+fairness. With LLP 0139, every issued call site settles and keeps its
+outcome. Without dispatch of a final empty owed item, which LLP 0136
+B5 leaves open, the rest of the word is still received and every
+issued site still settles. It proves no listener service, no concrete
+reachability and no Q60 reduction. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

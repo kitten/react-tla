@@ -349,7 +349,10 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    bug. Other authors and larger fixed high-water marks still need a
    whole run. [LLP 0139](../../llp/0139-flight-rejecting-x-induction.explainer.md)
    proves the client law of that abstract model for every finite size.
-   It leaves concrete reachability and service open.
+   [LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
+   proves its complete receipt under fairness premises. Concrete
+   reachability, listener service and dispatch of a final empty owed
+   item stay open.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter
