@@ -119,7 +119,10 @@ The family includes the already audited LLP 0101 instance.
 producer, framing and installation premises for an independent family
 with finite mixtures of ordinary model and direct items and a
 synchronous ordinary return outline. It does not discharge the
-premises for shared item identities or late writers in general. The slot
+premises for shared item identities or late writers in general.
+[LLP 0128](0128-flight-iterator-blob-yields.explainer.md) supplies an
+independent certificate for fresh Blob inputs in yielded models,
+including input blocks after later yields or C. The slot
 argument needs no Blob-specific rule. For example, finite sequences
 of fresh ordinary literal records with fixed data fields and an
 undefined or fresh literal-record return use inline model operations

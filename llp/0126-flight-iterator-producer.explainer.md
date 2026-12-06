@@ -293,6 +293,10 @@ the full authored sequence including the return. Receipt and service
 are not implied by producer order, and demand is not implied by
 complete receipt or normal EOF.
 
+[LLP 0128](0128-flight-iterator-blob-yields.explainer.md) extends this
+certificate to fresh Blob leaves in yielded models without applying
+the decreasing-append-rank argument to their late input writers.
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:

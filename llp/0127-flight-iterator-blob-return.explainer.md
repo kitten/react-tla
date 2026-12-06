@@ -57,7 +57,8 @@ Ordinary definitions for `u` still precede it. The payload of
 `u`, not the Blob marker.
 
 Each non-done reader reaction pushes a window and issues the next
-read. Only done removes the abort listener and pings `b`. Native
+read. On the successful read path only done removes the abort listener
+and pings `b`. Native
 Promise reactions do not reenter the synchronous done reaction of
 the generator. Consequently here the append of `C` precedes even
 the Blob task's ping and its eventual output. This does not force
@@ -171,13 +172,16 @@ one may settle while the return is blocked. A returning fill
 listener can synchronously select a later slot but cannot take
 the filled slot or change the close loop's remaining write work.
 
-Normal Node end follows full receipt in the assumed service.
+Normal client readable end follows full input delivery in the
+assumed service. It invokes response close, not the server
+destination.end().
 At that point no required wire ID is still missing. The client
 EOF sweep does not reject retained resolved models or fill
 iterator-result slots, and its error route to the installed
 controller sees the closed latch. The retained root and indexed
 results therefore allow first or further demand after EOF.
 Receipt, grant, settlement and ordered observation are distinct.
+The observed prefix is invocation-indexed, not callback order.
 Assume serviced generator outcomes, reads and task retries,
 delivery without reentrant parser dispatch, retained response
 and stable input, successful initialization and returning wake
@@ -229,7 +233,8 @@ projection under successful service.
 ## Model
 
 Prose-only composition. No new finite model. This does not cover
-Blobs in yields, multiple or shared Blob leaves, custom or
+Blobs in yields (see [LLP 0128](0128-flight-iterator-blob-yields.explainer.md)),
+multiple or shared Blob leaves in the return, custom or
 unsuccessful readers, out-of-range storage, other transports or
 profiles, or the full grammar or renderer claim.
 
