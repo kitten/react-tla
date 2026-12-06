@@ -5,15 +5,35 @@ const reservation = 'FlightWireReservation.tla';
 const cycle = 'FlightWireCycle.tla';
 const branch = 'FlightWireBranchCycle.tla';
 const multi = 'FlightWireMultiCycle.tla';
+const deferred = 'FlightWireDeferred.tla';
 export default [
+  { name: 'deferred-selects-before-writer', file: deferred,
+    find: '!.available = @ \\cup {h}] IN', replace: '!.available = @ \\cup {h}, !.selected = TRUE] IN',
+    property: 'WriterBeforeRead' },
+  { name: 'deferred-migration-pays-before-write', file: deferred,
+    find: 'ELSE [x EXCEPT !.target[h] = inner, !.selected = TRUE]',
+    replace: 'ELSE [Write(x,h,0) EXCEPT !.target[h] = inner, !.selected = TRUE]', property: 'DeferredValues' },
+  { name: 'deferred-migration-skips-cycle-recheck', file: deferred, config: 'FlightWireDeferred.alt.cfg',
+    find: 'CutsInner(x) == Returns(x,Reader,Inner)', replace: 'CutsInner(x) == FALSE', property: 'MigratedDAG' },
+  { name: 'deferred-migration-never-wakes', file: deferred,
+    find: 'Ready(x,x.target[h])', replace: 'Ready(x,x.target[h]) /\\ ~(h = Reader /\\ x.target[h] = Inner)',
+    property: 'MigratedProgress' },
+  { name: 'deferred-migration-rewinds-cursor', file: deferred,
+    find: '\\/ \\E h \\in Refs : Advance(x,h,y)',
+    replace: '\\/ \\E h \\in Refs : Advance(x,h,y) \\/ (x.selected /\\ y = [x EXCEPT !.selected = FALSE])',
+    property: 'ConsumesRank' },
+
   { name: 'multicycle-installs-returning-wait', file: multi,
     find: 'IF Returns(x.attached,e)', replace: 'IF FALSE', property: 'AcyclicAttached' },
   { name: 'multicycle-fills-from-wrong-shell', file: multi,
-    find: '!.batch = @ \\ {e}, !.slots[e] = e[2]', replace: '!.batch = @ \\ {e}, !.slots[e] = e[1]',
+    find: '!.batch = @ \\ {e}, !.slots[e] = Select(x,e)', replace: '!.batch = @ \\ {e}, !.slots[e] = <<e[1]>>',
     property: 'StableMultiSlots' },
   { name: 'multicycle-drops-deferred-listener', file: multi, config: 'FlightWireMultiCycle.alt.cfg',
     find: '!.batch = @ \\ {e}, !.attached = @ \\cup {e}', replace: '!.batch = @ \\ {e}',
-    property: 'NoStrandedMulti' },
+    property: 'MultiObligations' },
+  { name: 'multicycle-skips-count-payment', file: multi,
+    find: '!.batch = @ \\ {e}, !.slots[e] = Select(x,e), !.deps[e[1]] = @-1',
+    replace: '!.batch = @ \\ {e}, !.slots[e] = Select(x,e)', property: 'NoStrandedMulti' },
   { name: 'multicycle-notifies-before-drain', file: multi,
     find: '~Runnable(x) /\\ Ready(x,Root) /\\ ~x.noticed', replace: 'Ready(x,Root) /\\ ~x.noticed',
     property: 'MultiObservation' },

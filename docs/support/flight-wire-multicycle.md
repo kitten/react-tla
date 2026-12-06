@@ -28,3 +28,12 @@ and both closing aliases. This observes public values and Promise
 continuations, not private listeners, cut order, or renderer output.
 
 See LLP 0093 B16 for the separate source proof and its premises.
+
+The deferred-path control uses two strong thenables. The first defines
+a Map at its own field and the other refers to that exact path. Replay
+tests the original bytes and all 24 logical-row orders per run, keeping
+any same-ID development attachment with its row. The Map writer and
+anchor must finish before the reader's Promise continuation, which
+checks contents and identity. This graph has no returning path from
+the anchor to the reader. It is a positive writer-before-read control,
+not evidence of a cut through a deferred field or a lazy transfer.

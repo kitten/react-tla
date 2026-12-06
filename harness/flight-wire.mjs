@@ -12,7 +12,7 @@ import { JSDOM } from 'jsdom';
 import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
 import { checkProducerPlacement } from './flight-wire-producer.mjs';
 import { checkBranchingRows, checkCyclicRows } from './flight-wire-cycle.mjs';
-import { checkMulticycleRows } from './flight-wire-multicycle.mjs';
+import { checkDeferredPath, checkMulticycleRows } from './flight-wire-multicycle.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
 
 const target = process.argv[2];
@@ -361,9 +361,10 @@ const ordered = await checkOrderedObjectStream({ renderToPipeableStream, createF
 window.close();
 const multicycles = await checkMulticycleRows({ renderToPipeableStream, createFromNodeStream, manifest },
   reverse ? ['right', 'left'] : ['left', 'right']);
+const deferredPath = await checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest });
 const branchingCycles = await checkBranchingRows({ renderToPipeableStream, createFromNodeStream, manifest });
 const cycles = await checkCyclicRows({ renderToPipeableStream, createFromNodeStream, manifest });
 const producer = await checkProducerPlacement({ renderToPipeableStream, createFromNodeStream, manifest, react: serverReact });
 
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, settleOrder, observations, rows, scope, ordered, producer, cycles, branchingCycles, multicycles, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, debugBytes: Buffer.concat(debug).length, serverProbes }));

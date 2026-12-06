@@ -242,9 +242,27 @@ a complete observation for the closed two-cycle fixture but is not by itself
 a whole-graph completion signal when an off-root row has a side wait.
 
 TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#AcyclicAttached
+TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#MultiObligations
 TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#StableMultiSlots
 TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#NoStrandedMulti
 TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#MultiObservation
+
+### B17: A deferred selection needs its writer, and migration does not pay
+
+A reference through a deferred destination needs the unique writer to
+have committed that slot before selection. Waiting for a handler that
+owns the writer is sufficient on a normal ready path, but an eligible
+cut needs its own proof. A lazy hop that transfers a live reference
+changes its target and cursor, not its owner, destination or unpaid count.
+Check for a returning path before an attachment becomes searchable.
+The checked migration model assumes a finite, ordered cursor itinerary.
+Neither a general producer guarantee nor a React simulation follows.
+
+TLA tree/l4/flight-wire/FlightWireDeferred.tla#WriterBeforeRead
+TLA tree/l4/flight-wire/FlightWireDeferred.tla#DeferredValues
+TLA tree/l4/flight-wire/FlightWireDeferred.tla#MigratedDAG
+TLA tree/l4/flight-wire/FlightWireDeferred.tla#MigratedProgress
+TLA tree/l4/flight-wire/FlightWireDeferred.tla#ConsumesRank
 
 ## Boundary contract
 
@@ -1161,6 +1179,50 @@ trace requires every remaining edge to be cut. Each is either cut in its
 own activation/reattachment scan or paid by a ready-target wake or nested
 return.
 
+**Accounting, independently of equality.** In the B16 slice the unit
+is the reference object created by `waitForReference`, not the target ID.
+It binds one source handler, parent allocation, key, path and mapper.
+JSON revival visits the destination once, and distinct fields or array
+positions are distinct destinations even when their target is the same.
+`waitForReference` increments or creates the handler count once and
+installs the same reference in the resolve and rejection lists. These
+are two notification routes, not two debts. On the successful path the
+resolve obligation is in exactly one place: attached, in a detached
+batch, or in the running fill. Detaching and restoring move it without
+counting again. A cut or readiness wake consumes it once, writes the
+bound destination, then decrements that same handler's count before
+checking for a zero-count wake. An immediate parse return writes its
+own destination without acquiring a debt. No parser, sibling fill or
+readiness notification overwrites a paid destination. Thus at each
+bookkeeping boundary the count is the number of live references owned
+by the handler, including temporarily detached ones. This excludes
+the separate error, debug, asynchronous and element bookkeeping.
+
+**Equality, independently of accounting.** Associate each authored
+inline record with the allocation made by its defining JSON walk, and
+each retained Map identity with the allocation made at its unique
+constructor slot. A plain outlined identity reference returns the
+associated allocation. For the petals, the backedge walks the
+already-final own `home` field, which points to the one allocation for
+authored `home`. A forward edge reads an allocated entry array, its
+present pair, its string key, and the allocation of its inline leaf.
+`new Map` copies the key and leaf reference in order. It does not read
+the leaf's later-patched fields. The side Map similarly uses its
+defined key and leaf. Constructors allocate once per destination in
+this fixture. Scalar fields come from the immutable payload. For a
+general B16 instance, require the same local producer-to-mapper
+argument for each entry in the graph: identity, exact own path and
+mapper read footprint, including enumeration and identity used by a
+constructor. At any immediate return, cut or wake, those reads must
+already denote the authored inputs and cannot thereafter change.
+Deterministic selection and mapping then make every committed write
+correct by induction on writes, even in an execution with unpaid
+references. This proves each edge of the observation once it is
+written. It does not infer that a write is correct from the absence
+of waits. At completion the allocated vertices and their checked
+edges give the rooted authored graph under the existing projections,
+not pointer equality between clients.
+
 **Completion.** After all rows arrive and demand runs, every referenced
 retained target is recursively initialized or already parsed. If a parsed
 source encountered an absent target, it installed a listener and arrival
@@ -1173,9 +1235,8 @@ sink with no outgoing wait, contradicting the zero-count initialization
 and wake paths. Equivalently, repeatedly remove sinks and discharge their
 incoming edges. Each parse or fill spends a finite obligation, so this
 argument cannot require another event-loop turn after the last required
-dispatch or initial demand. The unique result is the graph of authored
-locations and contents, not pointer equality across responses. This is
-conditional on delivery, demand and observation running, not fairness
+dispatch or initial demand. This gives coverage of all destinations.
+The independent write invariant gives their values. This is conditional on delivery, demand and observation running, not fairness
 under indefinite stuttering.
 
 **Visibility and off-root blockers.** In the closed petal fixture each
@@ -1194,19 +1255,101 @@ demand have drained, not necessarily in the first Promise continuation.
 This observation premise neither erases the earlier difference nor changes
 the public arrival-order clause. It does not extend to renderer effects.
 
-**Deferred paths.** The convergence argument is a wait-graph argument
-only because the selected projections do not migrate. An own field may
-exist as a parser placeholder before its destination is filled. The own
-check in `fulfillReference` is not a readiness check. An ordinary hop
-through such a slot cannot be justified by the cycle cut; a later patch
-does not replay a projection that already consumed it. A deferred field
-may be traversed after its writer finishes, but using this fact in a
-cyclic proof requires an independent happens-before argument for every
-possible cut. Lazy hops have a different mechanism that can requeue the
-same reference on an inner chunk without decrementing the count. They
-are not ordinary path holes or Map constructor effects. This does not
-establish which producer walks can expose deferred destinations at a
-cut, or convergence when a wait can migrate.
+#### Deferred paths and migrating waits
+
+**Track the writer.** The producer may register an object at its
+parent's address before choosing the child's encoding. In the checked
+control, a strong thenable emits an anchor record containing a Map.
+The parent-path registration records the Map at the anchor's `map`
+field, and the first occurrence emits a Map constructor token and a
+separate entry row. Another strong thenable emits a reader record
+reusing the Map, so the existing-entry branch emits the anchor's
+`map` address. These are actual producer outputs, not inferred
+from a fabricated row graph. See
+`Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`
+and
+`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`.
+The unique writer is the constructor
+obligation on the anchor's field. With the entry row missing when the
+anchor parses, that destination is not final just because it is own.
+
+The root's two promise handles do not block on their fulfillment.
+The entry row has no dependency, and the anchor never waits on the
+reader. The strong wait graph has reader-to-anchor and anchor-to-entry
+edges only, so there is no eligible early cut of the reader edge at
+either listener scan or at parse activation, in any legal delivery.
+The initialized fast path selects only after the anchor's parse and
+writes. If the reader waits, the anchor's readiness wake also follows
+the writer, since the writer commits before the count can reach zero.
+This proves writer-before-selection for the control, including when
+both waits are created before the entry row arrives. The replay
+checks the actual Map type, contents and shared identity on original
+bytes and every complete logical-row order, not private cuts. No Q53
+record identity or Q54 content projection can substitute for that Map
+check. There is no new counterexample or Q4 ruling from this control.
+
+For an eligible cut in a cyclic instance, enumerate the writable
+destinations in the path and mapper footprint, identify their defining
+rows and exact writer obligations, and prove commitment before the
+individual selection (not merely before the end of the batch). The
+own check in `fulfillReference` is not a readiness check, and a later
+patch does not replay a projection that already consumed a placeholder.
+The missing producer theorem is to relate registration, constructor
+outlining and forwarding to that writer ordering at *each* eligible cut.
+The acyclic control does not settle it.
+
+**Migration and progress.** Index a live obligation by handler identity
+and destination, and give it a current chunk and semantic cursor.
+During intermediate lazy unwrapping, `fulfillReference` can take the
+value from its own handler, initialize a retained payload and reread
+its status, or search for a return path on a blocked payload. If it
+finds a cycle it continues from the selected handler's shell. If it
+must wait, it splices the consumed prefix, attaches the same reference
+on the inner chunk's resolve/reject routes, and returns before writing
+or decrementing. The old active resolve obligation is transferred,
+not copied. Starting a first wait from `getOutlinedModel` is not this
+transfer. The final lazy loop also differs: it can leave a lazy value
+for the mapper rather than migrate behind it.
+
+In the abstract relation with one relevant handler per chunk, use
+handler vertices and exclude the running reference's previous edge
+from the search. Inserting its new edge into an attached DAG is safe
+exactly when there is no target-to-owner path (a self-loop counts).
+Otherwise use a cut only with a certified stable projection of the
+returning handler. If the target is pending, retest when activation
+makes its outgoing edges searchable. Nested initialization can change
+the graph before a migration recheck. A cut that migrates is not an
+edge deletion argument for the rest of the batch: revalidate each
+later *reattachment* against the current graph, or prove the source's
+batch scans preserve the invariant without that revalidation. Also
+account for ownership while a fill runs and for retirement of the
+old rejection route, particularly when a cut is running before the
+old target is initialized. The current model does not simulate either
+of the source's listener batches for migrations.
+
+For a finite conditional progress proof, count unparsed demanded
+shells, unpaid destinations (including not-yet-registered ones), and
+remaining steps in their certified cursor itineraries, in that order.
+A parse spends a shell, a write spends a destination, and a migration
+spends a semantic hop without paying a count. The itinerary must
+bound both own hops and lazy payload unwrappings, including
+synchronous ones. A path string length is not a rank: the splice can
+remove zero keys, and several wrappers can sit at the same key.
+With finite scan work between these steps, a preserved DAG and no
+pending rows or other debts, the sink argument gives drain. This
+requires a proof that the producer and client-inserted wrappers yield
+such an itinerary, including reentry and resumed cursor equivalence.
+The model supplies one hop, not that implementation proof. Its
+returning-inner alternate checks an already-active target and a
+late activation, with no explorer budget used by the relation.
+
+For several handlers, multiple projections of a chunk must not be
+treated as one handler vertex. Before extending the proof, identify
+the handler that owns each count and each shell selected by
+`resolveBlockedCycle`, map shared-chunk listeners to the handlers
+whose readiness can actually wake them, and show that the concrete
+chunk-equality base case implements the intended return test. Without
+this mapping neither the DAG nor the sink argument transfers.
 
 Client source at the Q18 pin:
 `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
@@ -1221,7 +1364,8 @@ Client source at the Q18 pin:
 **Abstract checks.** The model contracts parse-stack activation and both
 listener-list paths into one parse and a detached candidate batch.
 Classification is sequential with arbitrary candidate order and can
-interleave ready wakes. It checks the attached DAG and allocation labels,
+interleave ready wakes. It checks distinct debt counts and destinations,
+stable shell selection against authored contents, the attached DAG,
 quiescence after full delivery and demand, and the closed fixture's
 root-notice observation separately from the full-delivery observation.
 It is not a source simulation, a private listener trace, or a fairness
@@ -1229,14 +1373,16 @@ specification. Under Q48 the cfg sets the petal count, side owner and
 optional probe budget. The alternate adds a third petal and an off-root
 side row with zero probes. `Offer` has no budget parameter. The mutants
 install an uncut returning wait, select a wrong shell, drop a deferred
-reattachment and notify before the drain.
+reattachment, skip count payment and notify before the drain.
 [Runtime evidence](../docs/support/flight-wire-multicycle.md) separately
 checks actual producer bytes and legal logical-row delivery schedules.
 
-Next establish producer realizability and cut-safe selection for paths
-through deferred destinations, and classify progress when references
-migrate or multiple handlers share a row. Reentrant observers and ordered
-stream enqueue and terminal visibility still need separate arguments.
+The B17 model starts with abstract reserved obligations and an explicit
+writer slot. It checks cursor selection, one unchanged unpaid reader
+on transfer, cycle recheck, progress and a decreasing rank in both
+configurations. It does not replay source lazy objects. Reentrant
+observers and ordered stream enqueue and terminal visibility still need
+separate arguments.
 
 Separately prove stable reservation across the remaining suspension and
 context cases and classify which authored walks satisfy the anchoring

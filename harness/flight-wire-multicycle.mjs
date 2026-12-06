@@ -128,3 +128,85 @@ export async function checkMulticycleRows({ renderToPipeableStream, createFromNo
   }
   return runs;
 }
+
+export async function checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest }) {
+  const map = new Map([['entry', { label: 'value' }]]);
+  const model = { anchor: Promise.resolve({ map }), reader: Promise.resolve({ alias: map }) };
+  const buffers = [];
+  const errors = [];
+  const sink = new Writable({ write(bytes, _, done) { buffers.push(Buffer.from(bytes)); done(); } });
+  const produced = finished(sink);
+  renderToPipeableStream(model, {}, { onError: e => errors.push(e) }).pipe(sink);
+  await produced;
+  assert.deepEqual(errors, []);
+  const bytes = Buffer.concat(buffers);
+  const wire = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  const rows = wire.match(/[^\n]+\n/g);
+  assert.equal(rows.join(''), wire);
+  const prelude = rows[0].startsWith(':N') ? rows.slice(0, 1) : [];
+  const groups = new Map();
+  const timing = new Map();
+  for (const row of rows.slice(prelude.length)) {
+    const [, id, payload] = /^([a-f0-9]+):(.+)\n$/.exec(row);
+    assert(!groups.has(id));
+    if (payload.startsWith('D')) {
+      const info = JSON.parse(payload.slice(1));
+      assert.deepEqual(Object.keys(info), ['time']);
+      assert.equal(typeof info.time, 'number');
+      timing.set(id, (timing.get(id) ?? '') + row);
+      continue;
+    }
+    groups.set(id, { row: (timing.get(id) ?? '') + row, value: JSON.parse(payload) });
+    timing.delete(id);
+  }
+  assert.equal(timing.size, 0);
+  const root = groups.get('0').value;
+  const promiseID = token => /^\$@([a-f0-9]+)$/.exec(token)[1];
+  const anchor = promiseID(root.anchor);
+  const reader = promiseID(root.reader);
+  const writer = /^\$Q([a-f0-9]+)$/.exec(groups.get(anchor).value.map)[1];
+  assert.equal(groups.get(reader).value.alias, '$' + anchor + ':map');
+  assert.deepEqual(groups.get(writer).value, [['entry', { label: 'value' }]]);
+  const ids = ['0', anchor, reader, writer];
+  assert.equal(new Set(ids).size, groups.size);
+  assert.equal(groups.size, ids.length);
+
+  const observe = ([a, r]) => {
+    assert.deepEqual(a.map, map);
+    assert.equal(r.alias, a.map);
+  };
+  const original = new PassThrough();
+  const originalResult = Promise.resolve(createFromNodeStream(original, manifest))
+    .then(rootValue => Promise.all([rootValue.anchor, rootValue.reader]));
+  original.end(bytes);
+  observe(await originalResult);
+  const schedules = [];
+  for (const order of permutations(ids)) {
+    const input = new PassThrough();
+    let anchorAt, readerAt, delivered = 0;
+    const result = Promise.resolve(createFromNodeStream(input, manifest)).then(rootValue =>
+      Promise.all([
+        Promise.resolve(rootValue.anchor).then(value => { anchorAt = delivered; return value; }),
+        Promise.resolve(rootValue.reader).then(value => { readerAt = delivered; return value; }),
+      ]));
+    let failure;
+    result.catch(error => { failure = error; });
+    for (const row of prelude) input.write(row);
+    for (const id of order) {
+      delivered++;
+      input.write(groups.get(id).row);
+      await setImmediate();
+      if (failure) throw failure;
+      if (readerAt !== undefined) {
+        assert(ids.every(dep => order.indexOf(dep) < readerAt));
+        assert(anchorAt <= readerAt);
+      }
+    }
+    assert.equal(readerAt, ids.length);
+    observe(await result);
+    input.end();
+    await finished(input);
+    schedules.push({ order, anchorAt, readerAt });
+  }
+  return { rows, anchor, reader, writer, schedules };
+}

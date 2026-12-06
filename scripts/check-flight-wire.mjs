@@ -76,7 +76,7 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath } = JSON.parse(run.stdout);
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
@@ -108,6 +108,8 @@ try {
       assert.deepEqual(multicycles.map(({ offRoot, schedules }) => [offRoot, schedules.length]),
         [[false, 30], [true, 144]]);
       console.log(`PASS ${name} two-cycle SCC across 174 schedules, including the off-root early-observation control`);
+      assert.equal(deferredPath.schedules.length, 24);
+      console.log(`PASS ${name} deferred Map path across 24 producer-row schedules`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

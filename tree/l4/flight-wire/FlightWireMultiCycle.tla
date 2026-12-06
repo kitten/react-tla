@@ -1,5 +1,5 @@
 ----------------------- MODULE FlightWireMultiCycle -------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 CONSTANTS Petals, SideOwner, ProbeBudget
 VARIABLES s, probes
 
@@ -9,13 +9,19 @@ Side == Petals+2
 Rows == {Root} \cup Arms \cup (IF SideOwner = 0 THEN {} ELSE {Side})
 Edges == {<<Root,i>> : i \in Arms} \cup {<<i,Root>> : i \in Arms}
          \cup (IF SideOwner = 0 THEN {} ELSE {<<SideOwner,Side>>})
-Authored == [e \in Edges |-> e[2]]
+\* Root.home is inline. Other rows carry one allocated key/leaf pair.
+Shell(i) == IF i = Root THEN <<i>> ELSE <<i, i+Side>>
+MapShell(e,v) == IF e[2] = Root THEN <<v[1]>> ELSE <<v[1],v[2]>>
+Authored == [e \in Edges |-> IF e[2] = Root THEN <<Root>> ELSE <<e[2],e[2]+Side>>]
+Select(x,e) == MapShell(e,x.shells[e[2]])
+Outgoing(i) == {e \in Edges : e[1] = i}
 
 Initial == [retained |-> {}, parsed |-> {}, demand |-> FALSE,
-            attached |-> {}, batch |-> {}, slots |-> [e \in Edges |-> 0],
+            attached |-> {}, batch |-> {}, shells |-> [i \in Rows |-> <<>>],
+            deps |-> [i \in Rows |-> 0], slots |-> [e \in Edges |-> <<>>],
             noticed |-> FALSE, final |-> FALSE]
-Missing(x) == {e \in Edges : x.slots[e] = 0}
-Ready(x,i) == i \in x.parsed /\ ~\E e \in Missing(x) : e[1] = i
+Missing(x) == {e \in Edges : x.slots[e] = <<>>}
+Ready(x,i) == i \in x.parsed /\ x.deps[i] = 0
 RECURSIVE Reaches(_, _, _, _)
 Reaches(edges, from, to, remaining) ==
   from = to \/
@@ -30,19 +36,20 @@ CanParse(x,i) ==
 Parse(x,i,y) ==
   /\ CanParse(x,i)
   /\ LET incoming == {e \in x.attached : e[2] = i}
-         outgoing == {e \in Edges : e[1] = i}
+         outgoing == Outgoing(i)
      IN y = [x EXCEPT !.parsed = @ \cup {i},
-                        !.batch = incoming,
+                        !.batch = incoming, !.shells[i] = Shell(i),
+                        !.deps[i] = Cardinality(outgoing),
                         !.attached = (@ \ incoming) \cup outgoing]
 Classify(x,e,y) ==
   /\ e \in x.batch
   /\ IF Returns(x.attached,e)
-        THEN y = [x EXCEPT !.batch = @ \ {e}, !.slots[e] = e[2]]
+        THEN y = [x EXCEPT !.batch = @ \ {e}, !.slots[e] = Select(x,e), !.deps[e[1]] = @-1]
         ELSE y = [x EXCEPT !.batch = @ \ {e}, !.attached = @ \cup {e}]
 CanWake(x,e) == e \in x.attached /\ Ready(x,e[2])
 Wake(x,e,y) ==
   /\ CanWake(x,e)
-  /\ y = [x EXCEPT !.attached = @ \ {e}, !.slots[e] = e[2]]
+  /\ y = [x EXCEPT !.attached = @ \ {e}, !.slots[e] = Select(x,e), !.deps[e[1]] = @-1]
 Runnable(x) ==
   x.batch # {} \/ (\E i \in Rows : CanParse(x,i)) \/ (\E e \in Edges : CanWake(x,e))
 
@@ -74,15 +81,21 @@ AcyclicAttached ==
   \A e \in s.attached : ~Returns(s.attached,e)
 
 \* @ref LLP 0093#b16
+MultiObligations ==
+  /\ s.attached \cap s.batch = {}
+  /\ s.attached \cup s.batch = {e \in Missing(s) : e[1] \in s.parsed}
+  /\ \A i \in Rows : s.deps[i] = Cardinality((s.attached \cup s.batch) \cap Outgoing(i))
+
+\* @ref LLP 0093#b16
 StableMultiSlots ==
-  \A e \in Edges : s.slots[e] # 0 =>
+  \A e \in Edges : s.slots[e] # <<>> =>
     /\ e[1] \in s.parsed /\ e[2] \in s.parsed
     /\ s.slots[e] = Authored[e]
 
 \* @ref LLP 0093#b16
 NoStrandedMulti ==
   (s.demand /\ s.retained = Rows /\ ~Runnable(s)) =>
-    Ready(s,Root) /\ s.slots = Authored
+    Ready(s,Root) /\ Missing(s) = {}
 
 \* @ref LLP 0093#b16
 MultiObservation ==
