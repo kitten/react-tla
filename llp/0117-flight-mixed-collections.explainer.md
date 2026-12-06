@@ -8,30 +8,39 @@
 
 The **closed-outline mixed DAG** family extends the production ordinary
 result proof in [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md)
-with native Maps and Sets. An allocation may first be defined in an ordinary
-result or in a private collection outline. The constructor result is
-different from that outline. This is a scoped theorem at the React pin
+with native Maps and Sets, including direct strong native Promise keys
+and members. An ordinary allocation may first be defined in a result or
+in a private collection outline. A Promise can first be discovered at
+either kind of position without giving its fulfillment an ordinary home.
+The constructor result is different from that outline. This is a scoped theorem at the React pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, not release parity.
 
 ## Behaviour
 
 ### B1: Derive framing from the author, not a completed decode
 
-Prose-only. Charge every fresh ID in the combined walk, including the
-private constructor inputs. The same inventory bounds every schedule.
-Definition lengths and the next byte for each empty definition come from
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#HandleCharge
+
+Charge every fresh ID in the combined walk, including the
+private constructor inputs. A first strong-handle visit spends one
+authored Promise token even in a key or member. Repeated occurrences
+spend none. The same inventory bounds every schedule. Definition lengths and the next byte for each empty definition come from
 its own leaf and referring model, not from EOF.
 
 ### B2: Publish each constructor at its own destination
 
 TLA tree/l4/flight-wire/FlightMixedCollections.tla#WriterReady
 TLA tree/l4/flight-wire/FlightMixedCollections.tla#RoleBinding
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#HandleRoles
+TLA tree/l4/flight-wire/FlightMixedCollections.tla#NoSettlementDebt
 
 The outline supplies a completed ordered input. The mapper writes one
 fresh collection to the defining result or field, never to the outline's
 ID. A retained lookup of the destination returns that same collection.
 Promise owners keep their own result slots regardless of which walk
-materializes any shared value.
+materializes any shared value. A direct strong key or member is already
+usable when its canonical chunk is acquired. Neither its position nor
+native insertion creates a prerequisite on the chunk’s result.
 
 ### B3: Compare completed schedules and then recover the author
 
@@ -59,8 +68,9 @@ to ordinary slot and successful native Promise outcome edges. This finite
 graph must be acyclic. Root and outcomes are not thenables. Strong
 handles may occur in ordinary slots and Map values. Direct Map keys and
 Set members are exact short strings, null, booleans, finite numbers other
-than negative zero, or admitted record, array, binary or collection
-identities. Their nested payloads may use the ordinary domain. No claim
+than negative zero, admitted record, array, binary or collection
+identities, or ordinary direct strong native Promise handles. Their
+nested payloads may use the ordinary domain. No claim
 about custom equality, pre-insertion history or rejected outcomes is made.
 
 Use the following *input-side* test in addition to the numeric test below.
@@ -109,6 +119,18 @@ contain both shared collections, visiting them in opposite orders and
 reading ordinary paths to the keys after both collection slots. The
 second outcome then reads both completed destinations. Empty collections
 also take this path.
+
+For a direct-handle example, use two further distinct native Promises
+with equal scalar fulfillments. Put both in the Map as keys (also reuse
+each as its own associated value) and in the Set as members, in opposite
+orders. Put explicit ordinary slots for both handles after both
+collection positions in each competing result. If neither handle is
+visible in the root, the first visited outline discovers both. Reversing
+the winning result switches first discovery from keys to members. An
+earlier pair of root slots instead exercises prior reservation. The
+handle results contain no edge back into these collections or their
+owners.
+
 Ordinary leaf definitions, nested outline walks with backward reads, and
 Promises discovered inside outlines do not require changing the test.
 
@@ -129,13 +151,25 @@ the containing slot in place
 `Source packages/react-client/src/ReactFlightClient.js:3175@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md) supplies the
-ordinary registration, leaf-emission and local patch audits.
+ordinary registration, leaf-emission and local patch audits. Its strong
+branch audit (including
+`Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`
+and
+`Source packages/react-server/src/ReactFlightServer.js:5001@f732f2ad70f3`)
+applies to each synthetic pair/member slot because its values go through
+the same ordinary serializer. LLP 0112 audits ordinary chunk retention
+and the direct strong-marker return
+(`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
 [LLP 0100](0100-flight-row-completion.explainer.md) supplies the framing
 and ranked writer rules. LLP 0112 B5 supplies the independent authored
 allocation and result-owner interpretations.
 
 ## Invariants
 
+- INV-MIXEDCHARGE TLA tree/l4/flight-wire/FlightMixedCollections.tla#HandleCharge
+- INV-MIXEDHANDLES TLA tree/l4/flight-wire/FlightMixedCollections.tla#HandleRoles
+- INV-MIXEDNODEBT TLA tree/l4/flight-wire/FlightMixedCollections.tla#NoSettlementDebt
 - INV-MIXEDREADY TLA tree/l4/flight-wire/FlightMixedCollections.tla#WriterReady
 - INV-MIXEDBINDING TLA tree/l4/flight-wire/FlightMixedCollections.tla#RoleBinding
 - INV-MIXEDPAYLOAD TLA tree/l4/flight-wire/FlightMixedCollections.tla#Payload
@@ -173,8 +207,18 @@ same collection as an ancestor. Returning the marker does not relocate
 the collection or expose the synthetic arrays as authored identities.
 An alias stops the walk. Hence every collection consumes its own unused
 C token and every private list walks its eligible positions once.
-The P, B and L charging proof otherwise applies equally inside ordinary
-and private tasks. Settlement does not allocate a second result ID.
+In a pair's key slot or a member slot the ordinary serializer reaches
+the same strong-Promise branch as at a plain field. In this no-context
+profile, its first visit reserves the result task, charges the
+Promise's P token, and stores the strong marker in the request-wide
+identity table. This is a task reference, not a by-value address into
+the outline. Native settlement cannot interrupt that walk or assign the
+fulfillment a home before its own serialization. Any later key, value,
+member or ordinary slot visit returns the recorded marker. The root
+exception cannot reopen a Promise because root and successful outcomes
+are not thenables. In particular neither repeated insertion roles nor
+settlement allocate a second result ID. The B and L charging proof
+likewise applies inside ordinary and private tasks.
 No other reservations or length header roles are reached in this profile.
 Thus each prefix's post-root reservations plus unused tokens equal the
 input inventory. This argument counts even IDs not observed by callers.
@@ -221,6 +265,15 @@ its successful result. All its occurrences bind the authored Promise's
 reserved model chunk. Distinct Promises have separate slots even when
 their eventual payload is the same collection. No dependent model
 needs to wait for a handle's settlement to use that handle as a value.
+At a key or member position, revival of the strong marker returns the
+chunk itself, even when receipt or service of its result has not
+happened. The ready outline contains that reference, not a pending
+by-value patch. The native mappers consume dense pair/element positions
+and compare references for insertion. They do not call `then`, assimilate
+the handle, read its result, or create result-read debt. Thus a
+constructor depends on outline publication, not any result named by a
+handle in that outline. Eventual outcome observation still needs the
+separate successful result demand of LLP 0112.
 No foreign blocked-reference debt is needed in these generated FIFO
 words. Local patch debt drains before publication. Receipts before
 demand retain the recipe, early demand cannot grant a partial value,
@@ -238,14 +291,21 @@ reorder concrete callbacks.
 ### Observation and authored inverse
 
 Each committed destination stores the value from its fixed authored
-recipe. A physical collection, ordinary shell, binary value or strong
+recipe. A physical collection, ordinary shell, binary value or canonical strong
 handle extends an injective allocation map on authored keys only at
 its first construction, materialization or canonical chunk creation.
 A path retains that exact reference. Private list identity and first
 address are not observations. Matching by key between completing runs
 gives a bijection on visible references and preserves *destinations*,
 so both alias equality and inequality are preserved, including distinct
-equal-content keys and repeated handles with equal outcomes.
+equal-content keys, repeated occurrences of one handle, and distinct
+handles with equal outcomes. In scope are ordered collection positions
+(both Map components), ordinary slot presence and payload, and the
+successful results indexed by owner in the designated demand closure.
+The bijection preserves collection iteration and reference lookup
+using transported keys, not lookup by original cross-process objects.
+It does not identify a chunk with the native authored Promise or
+compare Promise status or identity at intermediate times.
 
 Separately induct on authored height for payload correspondence.
 Use LLP 0112 B3 for ordinary scalar, binary and own-slot rules, including
@@ -254,6 +314,10 @@ arrays retain dense positions, including undefined Map values.
 Exact scalar key/member equality is SameValueZero in the admitted
 domain. For object keys or members it is reference identity, whose
 reflection follows from injectivity, not from comparing payloads.
+For a direct handle compare its authored Promise key to the canonical
+chunk key. Its result edge is interpreted separately at that owner's
+destination by the same height induction, never by comparing
+fulfillments to infer handle identity.
 By LLP 0096's ordered prefix induction, no second key/member can collapse
 into a previous position. Each native insertion reuses the key, value
 or member allocation, without cloning it. This recovers iteration order
@@ -263,21 +327,31 @@ used to erase a difference between completed decodes.
 
 ### Bounded sensitivity
 
-Under Q48 the abstract model covers two result owners, with either
-result winning and either the root or first outline defining the shared
-equal-content keys. It separates FIFO receipt from enabled commits and
-retains both constructor results in both outcomes. Main, alt and zero
-vary the number of keys and available first homes. The empty case still
-constructs two distinct collections. Fault controls detect premature
-input use, reversed order, merged equal-content keys, copied
-constructor aliases and rebound handles. This model checks the writer
-and observation cut, not concrete framing, source reachability, all
-admitted graph shapes or all demand patterns. The source induction
-supplies those bridges within the stated scope.
+Under Q48 the abstract model covers two competing collection result
+owners and two further handle owners with equal scalar fulfillments.
+Either constructor can win first discovery, or root can supply earlier
+handles and array homes. The model counts first-visit handle charges
+during production, separates FIFO receipt from enabled commits, and
+allows constructor commit before either handle result is available.
+Both competing outcomes retain both collections. Main and alt vary
+the number of array keys and starting homes. Zero keeps two distinct
+empty collections and no direct handles.
+
+The insertion fold compares references and retains original positions.
+Fault controls cover premature input use, reversed order, merged arrays,
+coalesced equal-result keys/members, copied constructor aliases, rebound
+outer handles, a split Set handle, and a repeated reservation. The
+settlement-debt control adds a result prerequisite to the constructor
+write. It can still complete and preserve the final observation, but
+fails the readiness check when the outlines and containing row are
+ready and the handle results are not. The finite model checks these
+cuts, not concrete framing, source reachability, all graphs or all
+demand patterns. The source induction supplies those bridges only
+within the stated scope.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. The proof applies to all completing
+Q1–Q61 and R-088 are unchanged. Q62 still has no qualified pass. The proof applies to all completing
 schedules for the named family and neither changes what is legal under
 Q62 nor supplies a cutoff or qualified pass. Q63 remains next.
 
@@ -297,10 +371,13 @@ identity and collection evidence are provenance, not mixed-run evidence.
 Their SHA256SUMS SHA-256 digests are respectively
 `af864775dc955527ae33bf9ad9e5b23e064aa596200ceb1605768505c4870b65`
 and `1086572e22d8c22b0006655ac24ecdca81f403f8470b0afb2afad536fb314c54`.
+The prior mixed proof's evidence manifest SHA-256 is
+`2419cd31284527d750ea809e767dceaac85f9280cd692d83ce98705f3df7d05c`.
+It predates this direct-handle extension.
 
 Next roles include outlines that read open ancestors, same-row
-constructor aliases, nonaddressable paths, contextual retries, lazy or
-cyclic writers, and direct strong-handle keys/members. Other constructor
+constructor aliases, nonaddressable paths, contextual retries, and lazy
+or cyclic writers. Other constructor
 roles (e.g. FormData, Blob, Error, elements), streams and iterators,
 weak or unsuccessful results, partial delivery, ancillary development
 and ledger work, split routing and broader renderers require their own

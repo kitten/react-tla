@@ -42,6 +42,10 @@ control() {
 sed -e 's/Fault = "none"/Fault = "early"/' -e 's/^INVARIANTS .*/INVARIANT WriterReady/' alt.cfg >early.cfg
 run early WriterReady
 control reverse WriterReady Payload
-control merge 'WriterReady Payload' AliasPartition
+control merge WriterReady Payload
+control coalesce WriterReady Payload
 control copy 'WriterReady Payload' AliasPartition
 control rebind 'WriterReady Payload AliasPartition' RoleBinding
+control recharge 'WriterReady Payload AliasPartition RoleBinding NoSettlementDebt HandleRoles' HandleCharge
+control split 'WriterReady Payload RoleBinding HandleCharge NoSettlementDebt' AliasPartition
+control debt 'WriterReady Payload AliasPartition RoleBinding HandleCharge HandleRoles' NoSettlementDebt
