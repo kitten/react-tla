@@ -219,6 +219,16 @@ rejecting X inputs with surplus calls are open, not Q64. It gives no
 claim for open inputs and no Q60 cutoff. Its finite model checks are
 regressions of the abstract rules, not source correspondence.
 
+### Main flush cut
+
+[LLP 0135](../../llp/0135-flight-flush-cut.explainer.md) states the
+cut of one main Node flush for any queue contents and write results
+over a healthy writable. Order within a queue, atomic pairs, flush
+order and ledger before later loops are invariant. Import, hint and
+debug before later loops, and regular before error, need a local
+premise. The lemma covers no producer family by itself and adds no
+gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

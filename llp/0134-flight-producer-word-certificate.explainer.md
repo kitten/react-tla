@@ -51,12 +51,16 @@ certificate from these alone. It has five parts:
    (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`)
    and error
    (`Source packages/react-server/src/ReactFlightServer.js:8191@f732f2ad70f3`).
-   A false write result stops only its own loop, and the later loops
-   still write with the local destination. The certificate records
-   which order facts hold inside one queue, not a global order
-   between queues. In the covered domain the hint, ledger and debug
-   queues stay empty and the error queue holds only the Ordinary
-   Rejecting X terminal E.
+   [LLP 0135](0135-flight-flush-cut.explainer.md) B2 gives the cut of
+   one flush. A false write result breaks its own loop. Capacity is
+   sticky, so each later loop still writes at most one entry with the
+   local destination. The exception is the ledger loop: a ledger
+   entry written after a false sample returns from the flush before
+   the debug, regular and error loops. The certificate takes only
+   the order edges that LLP 0135 B5 makes invariant, or that a stated
+   local premise supplies, not a global order between queues. In the
+   covered domain the hint, ledger and debug queues stay empty and
+   the error queue holds only the Ordinary Rejecting X terminal E.
 4. **Call program.** The program fixes the readers and the number of
    no-argument `next()` calls of each reader. A repeatable `X` handle
    gives each factory call its own cursor
@@ -119,9 +123,12 @@ and uses the unit reserved with the handle, not a new ID. A return
 `C` is a regular row. The rejection E of Ordinary Rejecting X is an
 error-queue row at the handle ID. Under the accepting writable of
 the joint domain the error loop writes E after the regular loop has
-written every regular row queued before that flush, so E follows
-every item. Without that premise a stopped regular suffix can follow
-E. An item settles only its own ordinal. Normal end supplies no row,
+written every regular row queued before that flush
+(LLP 0135 B5). The start row and the items of E's own handle are
+queued before E, so E follows them. Regular rows of other owners
+queued after that flush can follow E. Without the premise a stopped
+regular suffix, including an item of the handle, can follow E. An
+item settles only its own ordinal. Normal end supplies no row,
 no grant, no settlement and no observation.
 
 ### B5: Compare the whole observation with the certificate
@@ -160,9 +167,14 @@ remaining input, so they are exhaustive.
    calls and reader B two. The existing Q64 allowance applies
    unchanged. This LLP adds no gate row and no evidence for it.
 2. **Covered.** The input is in the joint covered domain of the
-   boundary contract, and its call program is admitted there. Every
-   premise is discharged by B9. Then B5 holds for all legal
-   completing schedules of the stated schedule class.
+   boundary contract, and its call program is admitted there. Then
+   B5 holds for all legal completing schedules of the stated
+   schedule class, provided the assumed premises of B9 hold. The
+   classification reads only the input, configuration and program.
+   It does not check the host and service premises. They restrict
+   the claim, and B9 assumes them rather than proving them. The
+   accepting writable of Ordinary Rejecting X is part of its
+   configuration, so it is decided here.
 3. **Open.** Every other input. The open-role table names known
    cases and their first missing premise, but an input needs no
    table row to be open. No claim is made for it, neither agreement
@@ -231,27 +243,59 @@ reader in the regular FIFO
 If `A` and the largest length are at most `2^31-1`, LLP 0100 frames
 every produced word of the input.
 
-**Rank induction.** Give each fresh definition, each symbol
-definition and each stream start row rank 0. Give each regular model,
-item and return row rank 1 plus its position in the regular FIFO.
-Give E the rank one above the last regular row of the word. Every
-client wait edge goes from a reader to a lower rank: to a definition,
-to a symbol definition, to the installed handle or to an earlier
-regular model (LLP 0107 backward paths, LLP 0117 constructor inputs,
-LLP 0133 B3, LLP 0126 B4, LLP 0110 B2 item writer closures). E has
-one edge, to the installed handle (LLP 0130 B7). Rank 0 writers have
-no outgoing edges. The import loop can stop on a full writable while
-the regular loop still writes. So a symbol can arrive after its
-reader, but this does not add an edge. The joint wait graph is
-acyclic for every legal word, whatever the position of the import
-rows. The client records a waiting destination
+**Joint authored DAG.** Let `G` have a node for each logical owner
+of B1 and for each leaf, text, binary and registry symbol it reaches.
+It has three kinds of edge, all fixed by the author:
+
+- **slot edges** from a record field, an array index or a Promise
+  result slot to the value stored there (LLP 0107, LLP 0133);
+- **list edges** from a Map or Set to each entry of its constructor
+  list, in list order (LLP 0117);
+- **outcome edges** from an iterator handle to item `k` for each `k`
+  in `1..n` and to the terminal at `t`, and from each item or return
+  to its outcome tree (LLP 0126 B3, LLP 0130 B2 and B6).
+
+Each family boundary contract makes its part finite and acyclic, and
+the joint domain only adds shared base keys and fresh disjoint
+outcome trees. So `G` is a finite DAG. Aliases are shared nodes, not
+new edges.
+
+**Rank induction.** Leaf values, fresh definitions, registry
+symbols and allocations, including the handle allocation, have rank
+0. A handle allocation has no outcome prerequisite. The rank of a
+destination is 1 plus the height of its owner in `G`, the longest
+edge path from the owner to a node with no outgoing edge. Each
+destination commit reads only rank-0 inputs and destinations of
+owners strictly lower in `G`, so of strictly lower rank (LLP 0107
+Model, LLP 0117 constructor inputs, LLP 0133 B3, LLP 0126 B4,
+LLP 0110 B2 item writer closures). E is the terminal commit at
+ordinal `t` of its handle. Its owner has no outgoing edge and its
+one prerequisite is the installed handle (LLP 0130 B7), so its rank
+is 1. The rank is logical. It does not depend on the position of a
+row in the word, on which walk first materializes a shared node, or
+on flush cuts.
+
+Row order is a separate, physical fact. It tells whether a reader
+finds its writer installed or must wait, never which value a grant
+uses. The client records a waiting destination
 (`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`)
 and fills it when the writer resolves
 (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
-Induction on rank shows each grant uses its certified recipe and
-inputs. Complete receipt delivers every writer, so under service each
-demanded destination is granted.
+The order facts used are only those that LLP 0135 B5 supplies. The
+regular queue is FIFO under every cut, so fresh definitions and the
+start row precede their readers, and a backward model path names an
+earlier regular row (LLP 0107 B2). Import rows have no invariant
+edge to regular rows. A registry symbol can arrive after its reader.
+The symbol row has no outgoing wait, and its reader waits and is
+woken, so this is the rank-0 writer premise of LLP 0135 B5. E has an
+order edge only to the start row and items of its own handle, and
+only under the admitted service: the accepting writable of Ordinary
+Rejecting X. E has no order edge to regular rows of other owners.
+
+Induction on rank shows that each grant uses its certified recipe
+and inputs, in every word. Complete receipt delivers every writer,
+so under service each demanded destination is granted.
 
 The terminal facts come from the iterator controller
 (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
@@ -268,24 +312,28 @@ Prose-only. B8 rests on three kinds of support.
 
 - **Proved here.** The cross-family token sum: shared base keys and
   registry keys are charged once whichever family's walk comes first,
-  and the sum holds under every interleaving. The joint rank order
-  and its acyclicity, including late symbol writers, the start row
-  before the root, and E above every regular row. The E placement
-  from the flush order and the accepting writable. The B7
-  classification.
+  and the sum holds under every interleaving. The joint authored DAG,
+  its logical rank and the induction over it, including late symbol
+  writers and the start row before the root. The E placement after
+  the start row and items of its own handle, from LLP 0135 B5 and the
+  accepting writable. The B7 classification.
 - **Taken from the family LLPs.** Each family's per-step charge
   lemma: a first visit reserves once at its site and other steps of
   its walk reserve nothing (LLP 0107 charging proof, LLP 0117 joint
   reservation, LLP 0133 B2, LLP 0126 B3, LLP 0130 B2 and B6). Each
-  family's wait edges and installation facts (LLP 0107, LLP 0117,
-  LLP 0133 B3, LLP 0126 B4, LLP 0110 B2). The client slot inductions
-  (LLP 0110, LLP 0126 B4, LLP 0130 B3, B7 and B9). LLP 0100 framing
-  and LLP 0105 schedule reduction. This LLP does not reprove them.
-- **Assumed.** The configuration premises of the boundary contract:
-  representable IDs and lengths, stable storage, successful
-  allocation, no hint emission, an accepting writable when E exists,
-  complete FIFO delivery, and service of demand, grants and calls.
-  These restrict the proof, not Q62's legal schedules.
+  family's wait edges, installation facts and acyclic part of `G`
+  (LLP 0107, LLP 0117, LLP 0133 B3, LLP 0126 B4, LLP 0110 B2). The
+  client slot inductions (LLP 0110, LLP 0126 B4, LLP 0130 B3, B7 and
+  B9). LLP 0100 framing, LLP 0105 schedule reduction and the
+  LLP 0135 flush cut. This LLP does not reprove them.
+- **Assumed.** The host and service premises of the boundary
+  contract: representable IDs and lengths, stable storage,
+  successful allocation, the healthy writable of LLP 0135, complete
+  FIFO delivery, and service of demand, grants and calls. These
+  restrict the proof, not Q62's legal schedules. No hint emission
+  and, when E exists, a writable that accepts every write are
+  conditions of the covered domain. B7 decides them from the input
+  and configuration, so they are not assumed here.
 
 ## Boundary contract
 
@@ -321,8 +369,9 @@ no loop of any flush stops. This is stronger than the LLP 0130 B6
 premise, because here a stop in the import loop also makes the
 regular loop stop after one entry, and E could then precede the
 regular suffix. Also assume representable IDs and lengths, stable
-storage, successful allocation, complete FIFO delivery, and service
-of demand, grants and calls. These premises restrict the proof, not
+storage, successful allocation, the healthy writable of LLP 0135,
+complete FIFO delivery, and service of demand, grants and calls.
+These premises restrict the proof, not
 Q62's legal schedules.
 
 ### Open roles
@@ -402,8 +451,9 @@ not the pinned behavior and is not evidence here.
   [0110](0110-flight-iterator-service.explainer.md),
   [0117](0117-flight-mixed-collections.explainer.md),
   [0126](0126-flight-iterator-producer.explainer.md),
-  [0130](0130-flight-repeatable-iterator.explainer.md) and
-  [0133](0133-flight-date-symbol.explainer.md). Ledger, split endpoint
+  [0130](0130-flight-repeatable-iterator.explainer.md),
+  [0133](0133-flight-date-symbol.explainer.md) and the flush cut of
+  [0135](0135-flight-flush-cut.explainer.md). Ledger, split endpoint
   and development contracts are LLPs
   [0109](0109-flight-development-resources.explainer.md),
   [0112](0112-flight-ordinary-end-to-end.explainer.md) and
@@ -432,8 +482,10 @@ error queue. With `Accepting` it is written only once the regular
 queue is empty. Without it, it can be written at any time.
 
 One iterator handle has items, a terminal and two readers with fixed
-call counts. `Repeat` selects per-reader cursors. A single-shot
-handle has only reader A. An `ASSUME` admits only covered call
+call counts. Calls are always numbered per reader. `Repeat` only
+gates the `ASSUME`: without it reader B makes no call and the
+terminal is not a rejection, so reader A's cursor is the single
+cursor of a single-shot handle. The `ASSUME` admits only covered call
 programs, so the model cannot express a surplus call on a rejecting
 X, the Q64 input included. A debug outline reserves on the shared
 counter and is written to its own endpoint. It checks the LLP 0109
