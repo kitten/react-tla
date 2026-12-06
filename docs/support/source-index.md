@@ -580,7 +580,13 @@
 - `Source packages/react-server/src/ReactFlightServer.js:2088@f732f2ad70f3` — [Handle rejection of the selected producer iterator](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L2088)
 - `Source packages/react-server/src/ReactFlightServer.js:7691@f732f2ad70f3` — [Emit a recoverable task error at its own ID](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7691)
 - `Source packages/shared/ReactSymbols.js:57@f732f2ad70f3` — [Select the synchronous iterator method](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/shared/ReactSymbols.js#L57-L66)
-- `Source packages/react-server/src/ReactFlightServer.js:5168@f732f2ad70f3` — [Select the self-iterator branch](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5168-L5175)
+- `Source packages/react-server/src/ReactFlightServer.js:5168@f732f2ad70f3` — [Select between self and distinct synchronous iterators](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5168-L5175)
 - `Source packages/react-server/src/ReactFlightServer.js:4425@f732f2ad70f3` — [Materialize yields and name the outline](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4425-L4431)
 - `Source packages/react-client/src/ReactFlightClient.js:3216@f732f2ad70f3` — [Decode the iterator constructor marker](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L3216-L3225)
 - `Source packages/react-client/src/ReactFlightClient.js:2969@f732f2ad70f3` — [Construct one native array cursor](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L2969-L2972)
+
+### Flight synchronous distinct iterable (LLP 0132)
+
+- `Source packages/react-server/src/ReactFlightServer.js:5175@f732f2ad70f3` — [Snapshot the distinct iterator into the fragment walk](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5168-L5175)
+- `Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3` — [Read an ordinary by-value reference](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L3367-L3371)
+- `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3` — [Return the exact value for an ordinary alias](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L2974-L2986)

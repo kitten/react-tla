@@ -96,9 +96,10 @@ model supplies later nonempty bytes for each zero-byte binary body,
 so the parser can dispatch it even with a cut immediately after
 its comma. An empty yield list itself produces the nonempty model
 `1:[]` with newline. Apply LLP 0100's framing induction to this
-inventory for each complete word. Transport may partition bytes,
+inventory for each complete word. Transport may partition bytes in the Node client's byte-input branch,
 but cannot advance root dispatch past a definition or use EOF to
-dispatch a zero-length body.
+dispatch a zero-length body. This does not cover arbitrary splits
+through the client's string parser.
 
 ### B4: Install inputs and publish one retained destination
 
@@ -202,9 +203,14 @@ path and value restrictions, binary ownership and successful service
 premises of LLP 0107. No ledgers, diagnostics, tee, registration,
 custom serialization or contextual work. Take a fresh ordinary root
 whose first enumerated field is `sequence`, with one fresh synchronous
-self-iterator. Use a stable standard synchronous generator or
-equivalent stable self method and next protocol, with native
-Array.from and unmodified relevant intrinsics in both realms.
+self-iterator. Use a stable standard synchronous generator or an ordinary custom
+noncallable object that reaches the same branch. For the latter,
+require a callable native `Symbol.iterator` returning the object
+itself, with a stable synchronous next protocol and no earlier
+special-value dispatch. A callable iterator object is not covered,
+nor is a legacy-only iterator method sufficient for the
+Array.from step. Use native Array.from and unmodified relevant
+intrinsics in both realms.
 No external enumeration, observable protocol side effects beyond the
 private cursor, mutations, reentry or concurrent consumers. In
 particular the successful next sequence, including the first done
@@ -252,6 +258,8 @@ arbitrary consumer program termination is used.
   `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:3216@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2969@f732f2ad70f3`.
+  Node byte input is
+  `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`.
   LLP 0107 supplies the ordinary revival and same-row patch audit.
   The close sweep is at
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`.
