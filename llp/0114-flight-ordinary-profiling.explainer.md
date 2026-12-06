@@ -188,9 +188,10 @@ B4 does not instantiate either composition.
 ## Rulings
 
 Q62 has no qualified pass. Q63 is next. Q1–Q61 and R-088 are unchanged.
-No public schedule restriction or release parity follows. Replay, ledgers,
-split routing, broader diagnostic inputs, and arbitrary lifecycle and
-service remain separate obligations.
+No public schedule restriction or release parity follows. [LLP 0116](0116-flight-ordinary-replay-profiling.explainer.md) covers
+scoped scalar-warning replay with inline timing. Ledgers, split routing,
+broader diagnostic inputs, forwarded sequences, and arbitrary lifecycle
+and service remain separate obligations.
 
 ## Verification and completion
 

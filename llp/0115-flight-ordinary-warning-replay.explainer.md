@@ -25,21 +25,31 @@ checks may all pass. The argument covers the scalar warning branches
 already charged there when reached, not a new admission of authored
 values or a claim that a fixture emits these warnings.
 
-For successful serialization the synthetic owner's outline has no
-stack, props value or ancestor needing a reference. The warning's
-captured stack is a fresh array of fresh frame tuples. For S bounding
-retained frames, the first console serialization starts with at least
-`500 + n` units for its actual n frames. Charge one each for the wrapper
-and stack, one per frame, at most two text charges per frame, and at
-most two text charges for warning arguments. Thus `2 + 3n + 2`
-suffices. Fix `S <= 248` as a sufficient source-profile cut, not a
-necessary one. The fixed method, environment and format do not
-outline. The owner reference was built separately and costs no unit
-here. Under ordinary intrinsics and successful serialization of these
-fixed-shape inputs, the first attempt yields the array and no frame or
-argument takes the deferred-marker branch. Oversize string
-substitution is still scalar. The fallback is retained in LLP 0113's
-reservation bound but not used as a proof of a replayable stack.
+The synthetic owner's outline has no stack, props value or ancestor
+needing a reference. The warning's captured stack is a fresh array
+of fresh frame tuples. With null deferred storage, the first wrapper
+serialization starts with `500 + n` units for its actual n retained
+frames. Charge one each for the wrapper and stack, one per frame, at
+most two text charges per frame, and at most two text charges for
+warning arguments. Thus `4 + 3n` suffices. The fixed method,
+environment and format do not outline. The owner reference was built
+separately and costs no unit here. An **external host premise** is
+that the uniform retained-frame bound S is at most 248. This makes
+`4 + 3n <= 500 + n` for every n in the profile. It is neither a
+shipped stack bound nor a necessary cutoff. Actual charges can be
+lower, for example when frame strings do not outline.
+
+Require successful serialization throughout the closure: the owner's
+outline, the first wrapper attempt, the recursive stack outline, and
+all nested replacer visits and text definitions complete normally
+without exception substitution. Both serializers can catch within a
+replacer, and an outlined model can substitute a string for the whole
+model. A leading array in the outer JSON does not certify any of
+those nested results. Under the success and budget premises the frame
+tuples remain tuples with scalar fields, and neither a frame nor a
+warning argument is deferred. Oversize string substitution by the
+normal size guard is still scalar. LLP 0113 retains fallback
+reservations for accounting, but fallback is not a replay shape proof.
 
 A finite capture bound by itself is not enough. An exhausted counter
 can omit a frame tuple, not just a text value. A bare omission marker
@@ -116,20 +126,35 @@ No latency, fairness, output flushing or service under host blocking
 is implied. The producer accounting and ordinary framing witnesses
 are unchanged by the reader option.
 
+### B4: Separate replay dispatch from ordinary publication in Q48
+
+TLA tree/l4/flight-wire/FlightWarningReplay.tla#OrdinaryValue
+TLA tree/l4/flight-wire/FlightWarningReplay.tla#InlineReplay
+
+The same ordinary row and publication rules apply to replay enabled,
+muted, and both negative controls. Missing frame text breaks a
+transitive stack prerequisite. Dispatching W before its argument text
+breaks a direct prerequisite even though the definition is still in
+the input. Both controls must fail inline replay while preserving the
+ordinary safety and enabledness invariant. Neither is a React input
+test or a claim about recovery from blocked replay.
+
 ## Boundary contract
 
 This is a static source profile at the pin, not a default development
 build, a schedule restriction, an observed runtime result or a
 deployment claim. Stack reconstruction and the inert host call are
 assumed to complete normally with ordinary metadata and intrinsics.
-Do not substitute arbitrary host hooks for that premise. The
-replay-enabled composition with LLP 0114 remains separate, as do
-over-budget stack shape, general blocked replay, external logging
-service, ledgers, split routing and broader lifecycle behavior.
+Do not substitute arbitrary host hooks for that premise. [LLP 0116](0116-flight-ordinary-replay-profiling.explainer.md)
+covers the inline timing composition under additional premises.
+Over-budget stack shape, general blocked replay, external logging
+service, ledgers, split routing and broader lifecycle behavior stay open.
 
 ## Sources
 
 - `Source packages/react-server/src/ReactFlightServer.js:6755@f732f2ad70f3`
+  `Source packages/react-server/src/ReactFlightServer.js:7130@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7161@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:7246@f732f2ad70f3`
   give the shared counter and the console entry.
 - `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
@@ -152,15 +177,21 @@ service, ledgers, split routing and broader lifecycle behavior.
 
 ## Invariants
 
-No new checked property. The placement proof above establishes the
-diagnostic-only prerequisite graph and rules out a waiting replay
-tail in this slice.
+- INV-WARNING-VALUE TLA tree/l4/flight-wire/FlightWarningReplay.tla#OrdinaryValue
+- INV-WARNING-INLINE TLA tree/l4/flight-wire/FlightWarningReplay.tla#InlineReplay
 
 ## Model
 
-No new model. Use LLP 0109 for resource accounting and LLP 0095 for
-the distinction between diagnostic and ordinary publication. Neither
-abstract model proves the concrete FIFO placement or host behavior.
+The Q48 slice consumes abstract complete dispatches from a diagnostic
+sequence. Receipt of owner and stack models stands for retention with
+synchronous initialization if their transitive prerequisites are
+present. Two ordinary steps and publication interleave independently.
+The main config compares enabled and muted replay. Alt uses three
+occurrences to exercise ordered replay and persistence across warnings.
+Zero has no diagnostic dispatch but still exercises ordinary progress
+with either setting. A blocked tail marks departure from the inline
+profile. The abstraction does not model recovery, framing, parser
+mechanics, host behavior or the performance timer.
 
 ## Rulings
 
@@ -168,8 +199,8 @@ Q1–Q62 and R-088 are unchanged. Q63 remains next, with no qualified pass.
 
 ## Verification and completion
 
-Check references, pairing, ordinary abstract resource accounting and
-the existing development resource and sideband models on an isolated
+Check references, pairing, ordinary abstract resource accounting,
+the development resource and sideband models, and the replay controls on an isolated
 committed archive. No React or transport harness is run. Prior LLP
 0114 evidence manifest SHA-256 is
 `7b6a52cea8ad866653ccea0a806d032cb197d45789d6cac5f504671ffccdb504`.
