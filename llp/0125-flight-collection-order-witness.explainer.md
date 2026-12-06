@@ -25,9 +25,11 @@ X, Y and T as another native Set in order Y, X. Build M as a native Map
 from the ordered pairs `["set", S], [X, "x"], [Y, "y"]`. Use two
 fresh pending strong native Promises P and Q and the root array
 `[P, Q, P, Q]`. P fulfills with M. Q fulfills with the plain record
-`{t: T, s: S}` in that own-field order. Keep everything immutable
+`{t: T, s: S}` in that own-field order. Keep authored data immutable
 through serialization, with ordinary prototypes, no hooks or custom
-properties. No outcome is thenable. The only shared descendants are S,
+properties. The author does not mutate the handles or their methods.
+This does not prohibit native Promise settlement or Flight’s internal
+bookkeeping. No outcome is thenable. The only shared descendants are S,
 X and Y and the repeated handles. No edge points back from a collection
 to its owner or an ancestor.
 

@@ -114,7 +114,12 @@ under admissible slicing as premises. The same per-handle order
 alone does not prove complete byte framing or output accounting for
 ancillary work.
 
-The family includes the already audited LLP 0101 instance. Its slot
+The family includes the already audited LLP 0101 instance.
+[LLP 0126](0126-flight-iterator-producer.explainer.md) derives the
+producer, framing and installation premises for an independent family
+with finite mixtures of ordinary model and direct items and a
+synchronous ordinary return outline. It does not discharge the
+premises for shared item identities or late writers in general. The slot
 argument needs no Blob-specific rule. For example, finite sequences
 of fresh ordinary literal records with fixed data fields and an
 undefined or fresh literal-record return use inline model operations
@@ -274,9 +279,8 @@ or the conditional implementation hypotheses.
 
 Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass and Q63
 is next. This is neither a new legal schedule condition nor a size
-cutoff. Still missing are a whole-family producer/decoder
-correspondence that derives writer placement and retention in all
-admitted schedules, dynamic graphs or unsupported alias paths,
+cutoff. Still missing are producer/decoder correspondence beyond the
+cited families, dynamic graphs or unsupported alias paths,
 broader error/abort and cancellation composition, and Q61 renderer
 observations. No release parity or multi-shot correspondence follows.
 
