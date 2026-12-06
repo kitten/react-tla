@@ -156,8 +156,8 @@ header, one for the outline task if `R=1`, and two for every
 definition. Lifetime charges and debits therefore both total
 `3 + n + J + R + 2D`. These counts and their prefixes are exact
 JS integers because `J <= n`, the authored list fits in an array
-and the ID budget bounds `D`. Actual client reservations and
-allocation must still succeed. During production, pending debt is
+and the ID budget bounds `D`. B4 treats client slot representability
+separately, and allocation must still succeed. During production, pending debt is
 queued units plus reserved but not yet emitted units, including the
 still-owed
 stop while next results are pending. Regular FIFO flushing debits
@@ -216,21 +216,41 @@ particular this family does not exercise a writer delivered after
 `C`; LLP 0110's treatment of that case still needs an independent
 producer and installation proof for the chosen writer.
 
-The already installed ID routes repeated model input to
-enqueueModel and direct text/binary input to enqueueValue. The
-latter fills the write position with an initialized result or
-initializes the existing reservation; the former retains a result
-recipe or resolves that reservation. Each moves the write index
-once. On `C`, the controller latches closed and fills the next
-write position with the done return recipe. It then fills reserved
-extra positions with done/undefined. A valid next call selects by
-read index, extending the buffer if needed before close. A later
-extra at the closed boundary may use a fresh initialized result
-without moving the physical read index. Use invocation ordinals
-for these calls, as in LLP 0110. Thus neither demand timing nor
-notification order can reassign an item or give the return value
-to an extra. Settlement of an extra or higher ordinal does not
-demonstrate observation of the designated prefix.
+The installed ID routes repeated models to enqueueModel and direct
+text or binary values to enqueueValue. Both use the ordinary array
+buffer in LLP 0110's concrete slot proof. An item at ordinal `k`
+uses zero-based index `k-1`, as does the terminal at `k = n+1`.
+The designated prefix must fit as an array length: indices run
+through `2^32-2`, so the last slot requires `n+1 <= 2^32-1`.
+The authored list fitting in an array does not show that `n+1`
+is representable. The condition follows from storing the designated
+prefix, not from a wire ID or length field, output accounting, or
+a count of calls.
+
+Independently, require representable growth at every reservation
+before local `C`. A valid call at the open boundary with read
+index equal to buffer length `L` appends at index `L`, requiring
+`L+1` as an array length even when the call is an extra. A call
+selecting an existing slot needs no growth. Neither the producer
+field budgets in B3 nor the designated-length condition bounds
+how far early demand can reserve ahead.
+
+Under both conditions, apply LLP 0110's in-range induction.
+At step boundaries after `i` items and `d` calls before `C`,
+length is `max(i,d)` with the first `i` slots assigned and any suffix
+reserved. Each item fills the next reservation or appends within
+the designated bound. Each call selects the next ordinal or grows
+within the independent reservation bound. At `C` the controller
+latches closed and assigns `n+1` by the same fill-or-append
+argument. It assigns done/undefined only within the already
+reserved suffix. A later call selects any still unread designated
+slot first. Once the read index reaches the closed boundary, the
+extra fast path creates an initialized result with no backing
+slot and no index advance. Use invocation ordinals for those
+extras. Demand and notification order do not reassign an item or
+give the return value to an extra. Settlement of an extra or
+higher ordinal does not demonstrate observation of the designated
+prefix.
 
 Local `C` does not wait for EOF. Once the complete word is
 delivered, no required ID is still missing. The normal EOF sweep
@@ -300,6 +320,9 @@ Prose-only refinement to LLPs 0100 and 0110. No new finite model.
 No producer proof here for sharing across items, late dependencies,
 nested handles, custom serializers, development output, failure,
 cancellation, release parity, or broader renderer observations.
+Schedules not covered by the slot storage premises remain open Q62
+coverage. The premises are not contract changes or a Q60 cutoff,
+and neither proof makes a claim about out-of-range execution.
 Resource bounds do not guarantee allocation success. The proof compares
 successful completing executions under its stated host, demand and
 service premises. It does not prove arbitrary schedules complete.
@@ -312,6 +335,6 @@ Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
 
 Run LLP reference and pairing checks on the exact committed archive.
 Seal that archive, the scoped pinned React source, check logs and the
-verified LLP 0125 predecessor manifest, whose SHA256SUMS digest is
-`5912a279d0ed720d72ead017def78f180dfbfcf7ddf4e141a033421bb3886c8c`.
+verified preceding LLP 0126 evidence manifest, whose SHA256SUMS digest is
+`baea44f50c80668e04c981e343229ab3ac05f810b2a70b4bac77462b51924acd`.
 No runtime or wire probes are part of this proof.

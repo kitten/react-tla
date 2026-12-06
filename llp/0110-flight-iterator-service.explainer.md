@@ -132,6 +132,19 @@ writer certificates apply. This does not infer that arbitrary authored
 constructor combinations, shared source objects, diagnostics, or
 output profiles will produce such a word.
 
+**Concrete slot storage.** In the pinned ordinary array buffer,
+ordinal `k` uses index `k-1`. A normal array index is in
+`0..2^32-2`, and writing at the end to claim that slot requires
+`k` to be a representable array length. Retaining every designated
+slot through `t` therefore needs `t = n+1 <= 2^32-1`. Separately,
+every reservation that grows the buffer before C must have a
+representable new length, including reservations for calls beyond
+`t`. This is a premise on reservation growth, not a bound on all
+logical invocations. After C a call at the closed boundary uses no
+backing slot. Successful allocation remains a separate premise.
+These are applicability conditions for the concrete storage proof,
+not conditions on the abstract writer graph or wire fields.
+
 **Independent certificate.** For each compared produced word fix the
 owner map, unique writers, all their occurrence inputs, fixed local
 revival operations and a finite acyclic dependency relation. Choose
@@ -179,23 +192,34 @@ bridge, not to every React build or mode.
 
 ### Conditional bridge to the indexed client
 
-Start at handle installation. Induct on complete receipt and valid
-calls, using one-based logical ordinals for the zero-based buffer.
-Before C the initialized or model-assigned positions are exactly
-the received item prefix, including recipes whose results are still
-blocked. The suffix of the buffer, if any, consists of pending
-reservations. A call either takes an existing position or extends
-the buffer by one reservation. An item fills the next write
-position, resolving there or creating a retained recipe. Neither
-action rewrites a prior position. C fills the very next write
-position with the return recipe independent of the read position.
-It sets the closed latch and fills the reserved suffix with done
-and undefined. Calls reading that suffix use those chunks. At the
-closed boundary a later call returns initialized done and undefined
-without advancing the physical read index. Project successive such
-calls using invocation ordinals, not that stopped index. The proof
-counts abstract calls for a retained public handle and does not
-infer an extra writer or buffer position for the fast path.
+Start at handle installation with read index, write index and
+buffer length all zero. Before C, let `i` be the number of
+dispatched items and `d` the number of calls that have selected
+slots. At step boundaries the write index is `i`, the read index
+is `d`, and length is `L = max(i,d)`. Ordinals `1..i` have
+their assigned values or recipes (possibly still blocked).
+Ordinals `i+1..L`, if any, are pending reservations.
+
+A call with `d < L` selects ordinal `d+1` in the assigned
+prefix. With `d = L` it reserves there, growing to `d+1` under
+the reservation premise. In both cases only the read index advances.
+An item uses ordinal `i+1`, filling its pending reservation if
+`i < L` or appending if `i = L`. Growth for an append is
+representable because `i+1 <= n` for an item. The write index
+advances, preserving every prior assignment. Neither step needs
+the other to advance first.
+
+At C, `i = n`. The terminal fills the reservation at `t` if
+present, or appends there under the designated-length premise.
+The closed latch stops further reservation growth. The fill loop
+assigns done/undefined to the existing extra reservations up to
+length `max(t,d)`, without extending the buffer or revisiting
+a designated slot. The write index ends at that length. After C,
+slot-backed calls consume remaining positions in order, advancing
+the read index only up to length. A call at that boundary returns
+initialized done/undefined without advancing the physical read
+index or allocating a backing slot. Each such invocation is
+logically beyond `t`, even though the physical index stays fixed.
 
 For the grant proof, topologically order the finite writer graph
 with prerequisites first. An occurrence supplies its local input,
