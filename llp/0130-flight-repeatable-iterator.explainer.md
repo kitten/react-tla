@@ -10,7 +10,8 @@ At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
 successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)
 and its Blob cases in [LLP 0127](0127-flight-iterator-blob-return.explainer.md)
 and [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) to one
-repeatable handle and two independent client readers. This is a source
+repeatable handle and two independent client readers. B1–B5 cover
+success; B6–B8 also cover the named ordinary rejecting X family. This is a source
 correspondence for one main response, not the byte/iterator product of
 [LLP 0129](0129-flight-byte-iterator-product.explainer.md).
 
@@ -161,8 +162,9 @@ objects, that the client preserves cross-response identity, or
 that a fast-path extra has any shared result identity. The
 concrete stored result wrapper also is shared, but the value
 comparison needs only done, projected data and visible reference
-identity. The timing-dependent distinction between stored and
-fast-path extras is not part of the equality of extra results.
+identity. For extras compare reads of done and value, not own-field presence
+or result-wrapper identity. A stored undefined recipe need not give
+the same own fields as the fast path.
 
 A slot needs its own complete occurrence and certified writer
 closure for readiness. Calling next alone neither initializes a
@@ -206,12 +208,161 @@ assignments, wakes or observations. No assumption that every
 abstract interleaving is reachable, or that every execution
 supplies that service, is needed.
 
+### B6: Ordinary rejecting X has one same-handle terminal
+
+Prose-only. Name the family **Ordinary Rejecting X**. Use B1's root,
+iterable, single native async generator, two client factories and production
+profile, with LLP 0126 B1's ordinary yield trees (no Blob leaves). Fix
+any finite list of successful yields, including none, followed by one
+ordinary application throw from the generator body. Fix the reason and a
+successful, non-reentrant error reporter with a stable string digest
+(or no digest, normalized to the empty string). Keep all other authoring,
+representability and successful-service premises. Use an accepting Node
+writable with no capacity stop during regular submission in the flush
+that sees E. For example, the fixed family can use a writable that
+accepts every write without backpressure. Earlier flushes may stop and
+resume. This is a premise for the producer certificate below, not a
+restriction on public schedule legality. This is a rejected native
+next promise, not a failed item walk, failed writer, abort or fatal request.
+
+B2's start, root and each yield block follow unchanged. There are exactly
+n+1 native next calls. The last promise takes the serializer's error branch
+while the handle task is pending. It removes the cache abort listener and
+calls erroredTask on that very task. The task becomes errored and leaves the
+abortable set, and the production E row contains only the digest at the
+handle ID. The completion and flush hooks run, and native generator throw
+is attempted with both outcomes ignored. The generator has already exited;
+this is neither another next nor another terminal. There is no C, return
+outline, error outline or additional ID. The terminal uses the pending unit
+reserved at handle creation, not a second terminal charge.
+
+Use LLP 0126 B3's counts with R=0, D counting only ordinary yield-model
+definitions and J the direct items. The maximum allocated ID is 1+D and
+charges and debits total 3+n+J+2D. The same signed field bounds and host
+allocation premises apply; the E payload is newline framed, with JSON
+escaping the digest. The only nonempty output classes are regular and error.
+The regular queue has X, root and the yield blocks in order. All are queued
+before E. Each flush submits and removes a regular prefix, keeping length
+pairs contiguous. Before E is queued there is no error to submit. In the
+flush that sees E, the capacity premise ensures that the remaining regular
+suffix is submitted before the error loop, which debits and submits E.
+Node staging preserves that order and completeWriting submits the final
+staged suffix. If E itself stops capacity, resume service is still needed
+to end a detached destination. Under successful write, buffered flush and
+drain/resume service the finite debt reaches zero and the destination can
+end normally despite the local application error.
+
+The order of the two loops alone would not prove this certificate under
+arbitrary capacity stops. The regular loop can break and leave a suffix,
+and the error loop still uses the captured destination. This proof does
+not cover such a stop with E queued and a regular suffix remaining.
+
+Every empty length definition has its referring model as a later nonempty
+successor, and every empty direct item has at least E. Apply LLP 0100 to
+the whole ordered word under stable full FIFO delivery, including a cut
+just after an empty length field's comma. E dispatch needs its own newline,
+not EOF. Thus complete receipt dispatches X, root, the n item blocks and
+E in that order for every admitted partition. End on the server is neither
+receipt nor readiness. Normal EOF may follow complete receipt but is not
+needed for it.
+
+### B7: Local error freezes a shared rejection frontier
+
+Prose-only. E dispatch finds the already initialized X chunk at that ID.
+It constructs one production Error with the fixed digest and routes it
+to the installed controller, not to the root or to a new chunk at the
+handle ID. X itself stays readable and still supplies factories. The
+controller starts error handling with write index n, after every item
+assignment, even if no item has been initialized by a subscriber.
+
+Let t=n+1. At the error latch let dA and dB count invocations so far,
+including any calls from returning listeners before the latch. B3 gives
+pre-latch length max(n,dA,dB). The controller closes first and appends a
+pending terminal only if the write index is at the boundary. The exact
+post-latch shared length and rejection frontier is
+F=max(t,dA,dB). Its loop advances the write index before rejecting each
+slot from zero-based index n through F-1, using the same Error reference
+for all. Those suffix slots were pending reservations or the just-appended
+terminal, so this sets and retains the rejection in each cell before
+notifying its listeners. Closed reads cannot grow storage, even in a
+returning rejection listener. Such a listener can select a pending slot
+the loop has not yet reached, but that slot still gets the same rejection.
+With returning listeners the loop reaches F. This does not assume that the
+entire suffix rejects atomically.
+
+For either cursor, invocation ordinal k from 1 through n selects its
+retained item, t through F selects the shared rejected cell at index k-1,
+and every invocation beyond F takes the fresh done/undefined fast path
+without index movement. A reader can get a rejected extra on a call made
+after E if the other reader reserved that ordinal before E. A pre-E
+extra necessarily reserved or reused an open slot and therefore rejects
+under service. The error does not touch indices below n. Direct values,
+uninitialized item recipes and their definitions, initialized values and
+earlier result cells all remain available. Both readers selecting the
+same item get its one result and corresponding decoded references, and
+both selecting any rejected index get the same stored reason. None of
+these guarantees relies on equality of read indices or settlement order.
+
+After full receipt all ordinary writer inputs are present and the finite
+LLP 0126 B4 dependency graph without the return branch gives successful
+item initialization under service. Normal non-partial EOF does not replace
+retained input entries or internal result cells; any close-sweep call to
+the installed controller returns at its already closed latch. Root
+observation, either factory, demand, subscription and result observation
+can be late, even after EOF. Neither full receipt nor EOF pays that
+consumer service debt. Each reader obtains its designated prefix only
+when it observes its own n items and rejection at t. A rejection or a
+done result seen first is not evidence of earlier observations.
+
+### B8: Extra-call service is schedule-sensitive, not an identity loss
+
+Prose-only. Fix one ordinary scalar yield and the same throw and digest.
+Allow A three no-argument invocations and B two, with independent
+subscriptions and returning listeners. In one schedule deliver X and root,
+let A make its three calls, then deliver the remaining item and E. B may
+make both calls after E. The frontier is 3 and A's third call rejects.
+In a second schedule deliver the same entire word before either reader's
+calls. The frontier is 2 and A's third call reads done true and value
+undefined. These are FIFO cuts of the same production word. The first
+cut allows demand while the rest of the word is still owed, and the
+second allows late demand on a retained handle. Both prefixes can be
+observed in full in both schedules and all the stated calls can be
+serviced; no outcome or call count needs to change. This is a source
+derivation, not an execution witness. It compares rejection to
+fulfillment, not just own fields, wrapper identity or timing.
+
+The schedule-independent decoded projection established here is the retained root and
+handle, the authored items and the first terminal at t, including the
+same within-response reference relations at corresponding designated
+sites. The consumer call history is a separate projection that also
+records serviced extras. It need not agree, and the retained frontier
+can make that difference observable by future calls even when both
+compared readers have completed their designated prefixes. Excluding
+settlement time from the comparison does not exclude this distinction.
+
+Q18 fixes the binding, not the observation membership. Q52–Q54 and the
+round-trip rulings do not permit erasing a reject-versus-fulfill
+difference between schedules. Q61 and R-088 address history retained by
+the renderer, not history made visible by the decoder's returned handle.
+Q62 neither justifies equating frontiers nor authorizes incomplete
+coverage, and the committed decision record does not state a membership
+rule for these extras (Q55–Q60 were decided separately). LLP 0094 B2
+describes indexed service but does not settle this public comparison for X.
+The unresolved Q63 question is whether completed decoded equality includes
+the callable handle's serviced extra outcomes, including late calls into
+a retained surplus, or only the designated decoded prefix and terminal.
+If the extras are included, the two schedules above disagree. If they
+are consumer history outside that observation, the designated projection
+agrees for this family. This conditional conclusion does not select
+either interpretation, narrow the public scope or discharge INV-WIRE.
+
 ## Boundary contract
 
-The correspondence maps one successful producer enumeration to
+The correspondence maps one successful or ordinarily rejecting producer enumeration to
 one retained slot sequence, with two independent client
 projections. Complete receipt closes the writer-input universe
-for that sequence but neither implies observation nor needs EOF.
+for that sequence but neither implies observation nor needs EOF. The error
+latch additionally fixes a demand-dependent shared rejection frontier.
 There is no client-to-producer demand edge.
 
 ## Sources
@@ -221,7 +372,7 @@ There is no client-to-producer demand edge.
   The unkeyed method call and identity test are at lines
   2778–2779 and 1993–2006, with async dispatch at 5185–5190.
 - Client dispatch and indexed controller use
-  `Source packages/react-client/src/ReactFlightClient.js:6069@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`.
@@ -232,6 +383,20 @@ There is no client-to-producer demand edge.
   `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`.
 
+- Producer rejection, digest and flush order follow
+  `Source packages/react-server/src/ReactFlightServer.js:2088@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7691@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5629@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8191@f732f2ad70f3`.
+  The digest callback and normalization are at server lines 5390–5435.
+- Error dispatch, routing and indexed rejection follow
+  `Source packages/react-client/src/ReactFlightClient.js:6018@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4371@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`.
+  The per-cell error assignment is at lines 917–925.
+
 ## Invariants
 
 One producer enumeration and one assignment per designated ordinal.
@@ -241,7 +406,7 @@ result cell, and each observed prefix is local to its reader.
 
 ## Model
 
-Prose-only. No new model or bounded profile. Failure and cancellation,
+Prose-only. No new model or bounded profile. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.
@@ -255,5 +420,5 @@ Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
 Seal exact committed inputs and outputs, the scoped pinned source
 and the static LLP reference and pairing checks against predecessor
 SHA256SUMS digest
-`8873e44fed6156501cc0d150878ff0336a34f83fcc118e4f50c1095ff633e49a`.
+`510565379c502ef02b2423681680c8ef11c4c88337ef202699306b78fdb65b12`.
 No runtime, wire, boundary or model probe.
