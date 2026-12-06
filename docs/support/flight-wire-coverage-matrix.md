@@ -326,9 +326,11 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    with scalar yields. Write results are already compared schedules, as
    in the LLP 0112 B13 row. [LLP 0137](../../llp/0137-flight-sampled-capacity.explainer.md)
    limits the stop to write-bearing entries. This excludes a stop on X
-   or the root, and short authors owe no item. The owed-item
-   case still needs a whole run that reaches a flush with a
-   write-bearing item entry before its last item.
+   or the root, and short authors owe no item. [LLP 0138](../../llp/0138-flight-late-pipe-owed-item.explainer.md)
+   composes one whole run with an owed item, for one author and a fixed
+   high-water mark of at most 4094, and pairs it with a run that owes
+   no item and differs only in pipe time. Other authors and larger
+   fixed high-water marks still need a whole run.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter

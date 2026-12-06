@@ -24,8 +24,10 @@ It has two cases:
   observation when the flush that submits E samples its first `false`
   before its last item. [LLP 0137](0137-flight-sampled-capacity.explainer.md)
   restricts that sample to write-bearing entries and shows, for one
-  flush, that a Node writable can return it there. No whole run that
-  reaches such a flush is shown. B6 states which conclusions hold and
+  flush, that a Node writable can return it there.
+  [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) shows one
+  whole run that reaches such a flush, for one author and a fixed
+  high-water mark of at most 4094. B6 states which conclusions hold and
   which still lack correspondence. It records no runnable reproduction.
 
 Healthy write results are not a new scope. They are already among the
@@ -252,7 +254,8 @@ empty, so the staged count is zero at `e1`.
 | Case `r = 0` gives LLP 0130 B6–B9 (B5) | Holds | Source, as in LLP 0130 |
 | Case `r ≥ 1` gives the earlier rejection and late items (B5) | Holds when the flush and its first `false` are given | Source |
 | For a given flush and outstanding length, a Node writable can put the first `false` on any entry of `H` | Holds for one flush | LLP 0137 B5, sealed Node v24.12.0 source |
-| One writable and one admitted producer schedule reach a flush that submits E with an entry of `H` before `em` and the outstanding length that LLP 0137 B5 needs | Lacks correspondence | Not shown |
+| One writable and one admitted producer schedule reach a flush that submits E with an entry of `H` before `em` and the outstanding length that LLP 0137 B5 needs | Holds for one author with `n = 2` and every fixed high-water mark of at most 4094, with a late pipe | LLP 0138 B1–B4 |
+| The same for other authors, or for a fixed high-water mark above the first written view | Lacks correspondence | Not shown |
 
 The rows can share a snapshot. The yield and rejection reactions are
 promise jobs. `enqueueFlush` defers the flush to an immediate
@@ -262,7 +265,8 @@ A stopped destination keeps rows queued until `drain`. Which snapshots
 an admitted run reaches depends on the order of these jobs and events
 in the Node event loop. This LLP does not derive that order.
 
-One proof obligation stays open:
+One proof obligation stays open. LLP 0138 discharges it only for one
+author with `n = 2` and a fixed high-water mark of at most 4094:
 
 1. **Whole-run composition.** Show one writable that meets host
    premises 1–4, with one high-water mark and one sink schedule, and one
@@ -273,15 +277,16 @@ One proof obligation stays open:
    immediates and the drain events, and the results of the earlier
    flushes under the same high-water mark (LLP 0137 B6).
 
-Until then the `r ≥ 1` observation is a conditional source
-consequence. This LLP claims no concrete run, no new disagreement and
-no ruling.
+Outside the LLP 0138 case the `r ≥ 1` observation is a conditional
+source consequence. LLP 0138 records the source-derived pair for its
+case. This LLP claims no concrete run, no new disagreement and no
+ruling.
 
 ### B7: Open branches
 
 Prose-only. These branches stay open:
 
-- The whole-run composition of B6.
+- The whole-run composition of B6, except the LLP 0138 author.
 - A final empty string item with `r ≥ 1` (B5).
 - Development: debug rows, a stop in the debug loop and deferred debug
   debt (LLP 0135 Boundary contract).

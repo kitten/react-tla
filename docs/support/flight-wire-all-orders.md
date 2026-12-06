@@ -255,6 +255,20 @@ exact fill. The tail write and staged entries change no sample. For one
 flush, the sealed Node v24.12.0 writable source admits the first
 `false` on each such entry. It composes no whole run.
 
+### Late pipe and an owed item
+
+[LLP 0138](../../llp/0138-flight-late-pipe-owed-item.explainer.md)
+composes one whole run for Ordinary Rejecting X with a 4080-byte
+string item and a `null` item. The writable, its high-water mark of at
+most 4094 and its sink are fixed. A pipe after E is queued gives one
+flush that stops on the first item, submits E and owes the second item.
+A pipe before the first pass owes no item. Pipe time is an admitted
+schedule parameter (LLP 0112 B12). The second call of a reader is
+fulfilled in one run and rejected in the other. This is in the
+designated prefix, so it is not the Q64 pair. The LLP records the pair
+and makes no ruling. Larger fixed high-water marks and other authors
+stay open.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
