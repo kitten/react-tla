@@ -1,0 +1,239 @@
+# Flight ordered Map and Set correspondence
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Flight webpack Node client and server (Q18)
+**Date:** 2026-12-06
+
+## Intent and status
+
+This supplement to [LLP 0093](0093-flight-wire.explainer.md) discharges
+the native Map and Set constructor step for complete ordinary input
+lists, and gives producer and decoder correspondence for the addressable
+acyclic fragment below. The source argument applies to the Q18 pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a separate
+black-box check, not a source equivalence claim.
+
+## Behaviour
+
+### B1: Preserve iteration and allocation, not just content
+
+TLA tree/l4/flight-wire/FlightWireCollections.tla#CollectionRoundTrip
+
+The Map copies the decoded pairs in authored iteration order and the Set
+copies the decoded members in authored iteration order. Construction does not
+copy the objects referenced by those positions. For the addressable fragment,
+a shared array is the same allocation at its Map key, Set member and ordinary
+model path, whereas two equal-content authored arrays remain distinct.
+Which first visit gives an array its address can change with settlement
+order. The address itself is not an observation.
+
+### B2: Construct after the input outline is ready
+
+TLA tree/l4/flight-wire/FlightWireCollections.tla#ReadyInputs
+TLA tree/l4/flight-wire/FlightWireCollections.tla#CanDrain
+TLA tree/l4/flight-wire/FlightWireCollections.tla#Completes
+
+A constructor consumes the completed input list. An alias reads the completed
+selected slot, not a parser placeholder. For the acyclic row dependencies
+below, full delivery and service of enabled work suffice to produce the
+same observations independent of arrival and demand timing. This is not
+a claim of promptness or that fulfillment of the enclosing value implies
+settlement of all its Promise fields.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`
+  take the native iteration snapshot and emit `$Q` or `$W`.
+  `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`
+  creates and retries a fresh outline with no key path or implicit slot.
+- `Source packages/react-server/src/ReactFlightServer.js:3505@f732f2ad70f3`
+  registers a context-free task root. The ordinary descent
+  (`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`)
+  and deduplication (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`)
+  reuse a previously written reference or extend the registered parent
+  address before the constructor or array branch.
+- `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`
+  assigns the fulfilled model and pings its strong task.
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`
+  registers the ordinary resolved model root before emitting its object walk.
+  The client's `$@` case returns the chunk handle without making its completed
+  value a prerequisite of the enclosing field
+  (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
+- `Source packages/react-client/src/ReactFlightClient.js:3175@f732f2ad70f3`
+  selects the constructor mapper. The mappers call native constructors
+  (`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`).
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  revives arrays and record slots in place.
+- `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`
+  initializes retained rows on demand, traverses own record and array slots,
+  and applies the mapper on the initialized path.
+  `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
+  records the destination, path and mapper on a wait.
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
+  handles arrival, and
+  `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
+  traverses, maps, writes the destination and pays the dependency.
+  `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
+  wakes listeners when the handler drains.
+
+## Invariants
+
+- INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#CollectionRoundTrip
+- INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#ReadyInputs
+- INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#CanDrain
+- INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#Completes
+
+## Model
+
+### General constructor step
+
+Let an authored finite Map have iteration list of pairs `(k_i, v_i)`,
+and an authored finite Set have iteration list `x_i`. Suppose the input
+outline has exactly those positions, in order, with each leaf decoded to
+its related value. For the keys of the Map and the members of the Set,
+require preservation and reflection of their native equality
+(SameValueZero). For object entries this premise means a common
+allocation for shared identities and different allocations for distinct
+identities. It is stronger than equality of the bodies of the arrays.
+
+Induct on the length of the ordered prefix. The empty prefix gives an
+empty collection. Each next Map key or Set member is absent from the
+previous prefix because native iteration lists contain no duplicate keys
+or members and the relation reflects and preserves equality. Therefore
+insertion extends iteration by exactly one position. The inserted key
+and value or member is the decoded value itself, not a new allocation.
+The whole constructor takes one fresh collection identity. If that
+constructor slot is later referenced by identity, its allocation is
+returned as-is rather than running the constructor again. This proves
+the constructor step for any finite length with these premises,
+including Map values containing retained references. It does not by
+itself establish those premises for another wire constructor. In
+particular Q53's record projection is not permission to merge distinct
+Map keys or Set members.
+
+### Producer and decoder correspondence for the restricted fragment
+
+Take immutable same-realm built-ins with ordinary iteration, plain records
+with defined enumerable data fields (safe address names without colons
+or `__proto__`), dense plain arrays, and exact scalar leaves such as
+short strings, booleans, null and finite numbers other than negative zero.
+Use a finite acyclic authored graph. Strong native Promises, if present,
+are independent root fields that fulfill once with fresh ordinary records.
+There are no contextual slots, custom serialization hooks, suspension
+inside a walk, deferred writers, or graph-affecting diagnostics.
+Consider only placements with these conditions:
+
+1. Each retained object has one defining encounter, at a fresh task root
+   or a slot whose chain of parents already has an ordinary address.
+   Subsequent encounters use that address. Check this on the authored
+   walk and source registration branches, before decoding. Do not count
+   paths through the interior of a revived Map or Set as ordinary
+   addresses. A path may end at the slot holding one.
+2. Inline pair and member lists are dense. Any strong read between model
+   rows, including each constructor's read of its list, goes to a
+   prerequisite in a finite DAG. No same-row identity reads are used in
+   this argument. The Promise handles themselves are not such reads.
+   This is a condition on the source-induced row graph, not implied by
+   acyclicity of authored object edges alone.
+
+On the producer, induction over the visited slots registers a defining
+root or extends an existing address through a plain field or array index.
+A fresh Map pair list starts at an outlined root. Its pair index registers
+the pair and the pair's index zero registers the key, unless already
+registered elsewhere. A fresh Set list likewise supplies a direct member
+index. This works when the first address is in either outline, even
+though the outline is not a public value. `Array.from` retains iteration
+order and the original entry references. Later encounters produce path
+references, not additional inline definitions. Different authored arrays
+are different keys of the producer dedupe map, so equal contents cannot
+merge their defining visits.
+
+For decoding, induct on a topological ordering of the induced DAG.
+Parsing a defining array gives one allocation for its own slots.
+A strong read from a ready row uses the finalized slot immediately.
+If the row is missing or blocked, the waiter carries the same path,
+destination and mapper until completion. Since there is no returning
+dependency, no cycle cut is needed. The last prerequisite write drains
+the handler after its destination is filled. A collection mapper thus
+receives the final list in either case and the constructor proof
+applies. Each demanded row initializes once. For the covered strong
+Promise fields, demanding the successful outcome uses the same row
+argument, separately from reading the enclosing model. A finite DAG
+with complete delivery has a next ready prerequisite whenever demanded
+work remains, so servicing it yields the same graph observations
+regardless of legal byte delivery and demand timing. Between different
+qualifying authored walks this equality is up to allocation renaming,
+never raw row IDs.
+
+### Concrete correspondence
+
+The fixture uses two distinct arrays of equal content. The Map keys
+are `a, b` and the Set members are `b, a`. Each settled record has a
+separate ordinary path to one of them and an empty collection control.
+In the root-anchor variant `a` and `b` are additionally root fields.
+In the other variant the first settlement creates the definitions.
+In the pin production capture, the Map-first outline holds definitions
+at `$3:0:0` and `$3:1:0`. The Set-first outline instead holds the
+definitions at `$3:1` and `$3:0` respectively. The second collection
+outline and both ordinary paths use those addresses. In the root
+variant the outline lists use `$0:a` and `$0:b`. The constructor
+tokens point to outline IDs, not to the public sibling collection.
+These graphs meet both placement conditions without a self-row read.
+
+### Bounded sensitivity
+
+The model allocates symbolic identities with identical array bodies.
+Arrival and initialization are separate transitions and are independently
+scheduled where enabled. The definition step may represent inline
+work within an actual outline, not an extra wire row. The model
+compares the initialized Map, Set and separate paths to independent
+authored observation sequences. Fault runs make the Map snapshot early,
+split a path alias, merge equal-content keys with native overwrite
+semantics, or reverse Set iteration.
+
+Under Q48, the cfg sets the cardinality and allowable anchor origins.
+The main config has two arrays and all three origins. The alternate
+has four arrays and two origins. The zero-budget config still requires
+both empty constructors to complete. All three explore to exhaustion,
+including eventual drain under weak fairness of the finite abstract
+work action. They do not simulate parsing individual bytes, prove
+producer placement, or establish coverage of all collection graphs.
+
+## Rulings
+
+No new Q53 identity exception or Q54 content projection arises in this
+fragment. Q1–Q54 are unchanged. Q55 and general final-tree correspondence
+remain separate. INV-WIRE is not closed.
+
+## Verification and completion
+
+```sh
+pnpm exec sh scripts/check-flight-wire-collections.sh "$tlc_jar" "$report_dir"
+NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs pin
+NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs pin
+NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs release
+NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs release
+```
+
+The harness uses the public webpack Node producer and consumer with empty
+manifests. It captures unchanged bytes in three phases with both settlement
+orders, then checks early demand with phase delivery and byte-at-a-time
+delivery, and late demand after complete retained delivery. The early
+schedules check that only the first outcome has published at the first
+settlement boundary. Both modes and builds check ordered iteration,
+contents, shared identities and the two equal-content distinct controls.
+Reports contain the exact captures and SHA-256s for the bytes and loaded
+bundles. Replay does not reorder emitted rows or manufacture bytes.
+
+What remains is to classify collection placements outside the restricted
+fragment, including unaddressable first visits, same-row references and
+cyclic or deferred initialization. For mixed collections, prove each
+key/member equality relation and each child projection separately,
+including record keys, binary views, elements, thenables and Errors.
+Then compose with the rest of the grammar and its convergence obligations:
+partial streams, text and binary dispatch, stream/iterator ordering and
+termination, weak references, ledger/debug interactions, and suspension
+and context-dependent reservation. These do not follow from the ordered
+list induction or from the bounded tests.
