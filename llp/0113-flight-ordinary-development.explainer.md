@@ -10,7 +10,10 @@ At React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
 diagnostic inputs to LLP 0109 for the ordinary addressable DAG of LLP
 0107 in a fixed Node development profile. The result is a uniform
 resource and ordinary-value certificate under the host premises below,
-not a count of warning rows in observed words.
+not a count of warning rows in observed words. Profiling off is a
+source condition, not the pin’s normal Rollup development default.
+[LLP 0114](0114-flight-ordinary-profiling.explainer.md) separates the
+build flags from the source profiles and derives the inline timing case.
 
 ## Behaviour
 
@@ -201,8 +204,8 @@ ordinary graph to the authored destinations of LLP 0107.
 Q1–Q61 and R-088 are unchanged. Q62 is unrelaxed and Q63 is next.
 This profile does not cover other roots of diagnostic work,
 replay-enabled service, profiling, ledgers or split routing. The
-next source step is to derive an independent event and write
-inventory for a selected additional profile.
+inline timing extension in LLP 0114 does not cover general
+async-sequence forwarding.
 
 ## Verification and completion
 

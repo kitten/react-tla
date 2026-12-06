@@ -180,8 +180,10 @@ every generated word independently satisfies framing and its ordinary
 roles, first materialization, installation, revival and retention are
 preserved. [LLP 0113](0113-flight-ordinary-development.explainer.md)
 derives that correspondence for a fixed main-only development profile
-with profiling, ledgers and client console replay off. LLP 0109 remains
-conditional outside configurations with an independent diagnostic
+with profiling, ledgers and client console replay off.
+[LLP 0114](0114-flight-ordinary-profiling.explainer.md) adds scalar task
+timing under a fixed host cut for Node async-sequence forwarding.
+LLP 0109 remains conditional outside configurations with an independent diagnostic
 certificate. No release parity follows. Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 

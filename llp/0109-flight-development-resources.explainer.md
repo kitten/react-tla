@@ -161,9 +161,10 @@ reservations and text bounds, and proves value isolation with default
 client console replay off. The proof uses a fixed host stack capture
 bound and excludes externally initiated diagnostic work. With console
 replay on, separate client noninterference and service are still needed.
-With profiling or ledgers enabled, additional obligations are the complete
-timing-outline and ledger reservation counts, including invisible
-reservations. With split output, prove the actual per-destination
+[LLP 0114](0114-flight-ordinary-profiling.explainer.md) adds inline
+task timing with an independent host cut for async forwarding. General
+async profiling, ledger counts and split outlines (including invisible
+reservations) remain open. With split output, prove the actual per-destination
 bounds, FIFO placement and successor before that endpoint ends,
 rather than relying on a main-channel successor or the shared close
 counter. LLP 0095's fixed greeting evidence is not any of those
