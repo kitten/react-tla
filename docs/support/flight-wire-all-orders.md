@@ -31,10 +31,15 @@ or ordinals at the abstract boundary:
    [LLP 0100](../../llp/0100-flight-row-completion.explainer.md) and every
    admissible in-order partition of that word, the ordinary completion
    interface supplies the same word of occurrence keys and payloads.
-   At corresponding byte offsets, its normalized framing residue and
-   completed prefix agree. Partition boundaries alone do not consume an
-   occurrence. Retain the lemma's framing conditions, including the
-   service needed to finish dispatch. This is not independence from
+   At corresponding consumed-byte offsets, compare the **normalized pair**
+   of completed occurrences and framing residue. If one parser is poised
+   just past an empty length row's comma, normalize by appending that
+   empty occurrence to the completed prefix **and** resetting the residue
+   to row start at the same offset. The parser that already dispatched it
+   has exactly this pair. This is a comparison of framing states, not a
+   grant of runtime readiness. For the actual deferred dispatch require
+   later nonempty input and service as in LLP 0100. Do not apply the
+   normalization to justify dispatch at EOF with no such input. This is not independence from
    choosing a different word, or an assertion about partial byte-stream
    effects or truncation.
 2. **Values.** Fix the occurrence-to-site mapping, immutable payloads,
@@ -137,8 +142,11 @@ holds by induction, for any legal interleaving and any sizes. Require
 joint completion to include both local completion predicates. This
 proves the projected pair agrees, not the full model if it observes
 other state or cross-component identities. It does not assume independent
-scheduling, establish a native byte controller refinement, or prove
-that cross-channel close provides either component's service.
+scheduling. [LLP 0104](../../llp/0104-flight-byte-object-product.explainer.md)
+instantiates this product for one authored family on a single main
+response. The family proof derives a common certificate even when the
+generated words differ. Response close supplies neither component's
+service, and this is not an independent sideband close theorem.
 
 ## Evidence and remaining obligations
 
@@ -162,7 +170,7 @@ that cross-channel close provides either component's service.
   In particular, the broader direct result and final empty item roles,
   multiple blocked model successors, general cyclic or lazy writer debt,
   unsuccessful terminal and cancellation behavior, native byte-controller
-  composition and cross-channel close, and in-scope module, argument,
+  composition and cross-channel close beyond LLP 0104, and in-scope module, argument,
   ledger and debug dependencies need separate coverage. The full authored
   round-trip and Q61 renderer correspondence also remain separate
   obligations. Neither silence about a schedule nor the lack of a

@@ -155,7 +155,8 @@ The refinement here is the prose argument for the two observations.
 
 ## Rulings
 
-Q1–Q61 and R-088 are unchanged. Q62 remains next. No new equivalence
+Q1–Q61 and R-088 are unchanged. Q62 rules out a qualified pass.
+Q63 is next. No new equivalence
 waiver or downstream rendering implication follows. In particular,
 the bridge does not establish Q61's separate renderer correspondence
 and delivery-history premises.
