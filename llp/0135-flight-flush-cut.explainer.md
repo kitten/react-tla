@@ -95,6 +95,9 @@ results as free inputs, refines the abstract cut function above. It
 does not say which result sequences a real writable produces. A
 `false` at an arbitrary entry is a free input of the lemma, not a
 claim that some Node writable returns it there.
+[LLP 0137](0137-flight-sampled-capacity.explainer.md) restricts the
+first `false` to write-bearing entries and gives the Node converse for
+one flush.
 
 ### B3: Staging, the final write and ordered acceptance
 
@@ -213,8 +216,8 @@ of rows over arbitrary byte cuts is LLP 0100, and grant and slot
 service are the family LLPs. A family whose agreement needs a
 capacity-stopped suffix to compose with the decoder stays open until
 that composition is proved. LLP 0136 does this for Ordinary Rejecting X
-with scalar yields and leaves its owed-item case conditional on a host
-write result.
+with scalar yields and leaves its owed-item case conditional on a
+whole run that LLP 0137 does not compose.
 
 ## Boundary contract
 
@@ -276,6 +279,7 @@ These are premises of B6 only.
 **Not covered.** The split debug destination (LLPs 0119–0124), the
 tee, abort and halt paths, a writable that fails the premises, and
 the question of which write results a concrete writable can return.
+LLP 0137 answers that question for one flush, not for a whole run.
 
 ## Sources
 

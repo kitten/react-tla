@@ -21,13 +21,16 @@ It has two cases:
 - **No owed item at E.** The LLP 0130 B6–B9 result holds without the
   accepting premise.
 - **An owed item at E.** The source gives a different client
-  observation. This case needs a host write result that LLP 0135
-  admits as a free input. This LLP does not show that a concrete
-  Node writable returns it. B6 records the observation and the proof
-  obligation, not a runnable reproduction.
+  observation when the flush that submits E samples its first `false`
+  before its last item. [LLP 0137](0137-flight-sampled-capacity.explainer.md)
+  restricts that sample to write-bearing entries and shows, for one
+  flush, that a Node writable can return it there. No whole run that
+  reaches such a flush is shown. B6 states which conclusions hold and
+  which still lack correspondence. It records no runnable reproduction.
 
-It does not extend Q64, it makes no Q65 ruling and it does not advance
-Q62.
+Healthy write results are not a new scope. They are already among the
+admitted schedules (B6). This LLP does not extend Q64, it makes no Q65
+ruling, it claims no new disagreement and it does not advance Q62.
 
 ## Behaviour
 
@@ -99,14 +102,22 @@ By LLP 0135 B3 and B4, the writable accepts the regular rows in FIFO
 order, each pair whole, with E inserted once. X precedes E: X is queued
 before E, and every flush that holds X submits it as regular entry 1
 before the error loop. So the accepted word is `P · E · S`, where
-`P · S` is X, the root, `y1..yn`, and `P` contains X. `S` contains the
-`r` owed items. It contains the root only if one flush holds X, the
-root and E and stops on X. The first pass flushes in the same job as
-its walk when the destination is set
-(`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
-`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`),
-and E is queued only in a later promise job. So this needs a `pipe`
-after the first pass.
+`P · S` is X, the root, `y1..yn`, and `P` contains X and the root. `S`
+contains the `r` owed items and nothing else.
+
+No flush stops on X or on the root. The first walk queues both before
+any flush runs. The X row is the handle ID in hex, `:X` and a newline.
+The root row is the model row of a record whose one field holds the
+by-value handle marker (LLP 0130 B2,
+`Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`).
+IDs are at most `2^31 - 1`, so at most eight hex digits, by the
+representability condition of LLP 0126 B3 that LLP 0130 B6 keeps. So
+the two rows are ASCII and have fewer than 64 bytes together. The import, hint, ledger
+and debug queues stay empty. So in every flush that holds X, X and the
+root are regular entries 1 and 2 with a staged count of zero before
+them. By [LLP 0137 B4](0137-flight-sampled-capacity.explainer.md#b4-short-head-entries-never-stop)
+both sample `true` for every write result. So a residue never starts
+with the root, and `S` never holds it.
 
 LLP 0100 complete FIFO framing dispatches the rows in this order. So
 when the client dispatches E, it has dispatched exactly `w` item rows.
@@ -174,12 +185,31 @@ weakens to `r = 0`. Each of these is sufficient for `r = 0`:
 - The first false sample of that flush is on its last regular entry
   or in its error loop.
 - That flush starts with no item in its regular queue.
+- In that flush, no regular entry before the last item is write-bearing
+  ([LLP 0137 B3](0137-flight-sampled-capacity.explainer.md#b3-only-write-bearing-entries-can-take-the-first-false)).
+  By the byte bound of LLP 0137 B3 this holds when those entries hold
+  no string chunk of 1366 or more UTF-16 units and at most 4095 UTF-8
+  bytes together.
+
+**Short authors.** If the flush that submits E holds an item, its
+regular entries are a residue and the entries queued since, in FIFO
+order, and the last one is `yn`. So the entries before `yn` are a
+contiguous part of X, the root and `y1..y(n-1)`. Suppose X, the root
+and the rows of `y1..y(n-1)`, text headers included, hold at most 4095
+UTF-8 bytes together, and no
+string among `y1..y(n-1)` has 1366 or more UTF-16 units. Then `r = 0`
+for every write result, and LLP 0130 B6–B9 hold over every writable
+that meets the host premises. This includes every author with `n ≤ 1`,
+because X and the root are short.
 
 The successful terminal C is a regular row, so it stays in FIFO order
 behind the items. The successful family of LLP 0130 B1–B5 therefore
 gets no owed rows from a stop. Only the error terminal crosses queues.
 
-**Case `r ≥ 1`.** Then `w < n`. The result is not preserved:
+**Case `r ≥ 1`.** Then `w < n`. By LLP 0137 B3 the first `false` of
+the flush that submits E falls on a write-bearing item entry `k`
+before its last item, and `r` is the number of items after `k`. Given
+that, the source gives this result, which is not the `r = 0` result:
 
 - For a reader that makes at least `w + 1` calls, ordinal `w + 1`
   rejects. With `r = 0` it reads `y(w+1)`. A `for await` loop on either
@@ -195,46 +225,63 @@ If `r ≥ 1` and `yn` is the empty string, the last row of the word is
 an empty direct item with no later nonempty input. LLP 0100 B1 gives no
 EOF dispatch theorem for it. So its dispatch stays open.
 
-### B6: Abstract permissions and source-established facts
+### B6: What holds and what still lacks correspondence
 
-Prose-only. The two cases have different bases:
+Prose-only. Healthy write results are already within the admitted
+schedules. [LLP 0112 B13](0112-flight-ordinary-end-to-end.explainer.md#b13-the-capture-family-over-full-words-and-node-backpressure)
+and its row in the
+[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+compare observations for every write outcome, drain time and pipe
+time of a healthy writable. LLP 0130 B6 states that its accepting
+writable is a certificate premise, not a restriction on schedule
+legality. This LLP applies that existing scope. It makes no new scope
+ruling.
 
-| Fact | Basis |
-|---|---|
-| Queue contents and order (B2) | Source |
-| Accepted word for a given sequence of write results (B3) | Source, through LLP 0135 B2–B4 under its host premises |
-| Cell law and call law for a given word and call timing (B4) | Source |
-| `r = 0` with an accepting writable | Source with the LLP 0130 B6 premise |
-| A flush that holds E and an item samples false before that item | Free input of LLP 0135. Admitted by host premises 1–4. Not shown for a concrete Node writable |
+For the flush that submits E, let `e1..em` be its regular entries and
+`H` its write-bearing entries (LLP 0137 B3). The earlier loops are
+empty, so the staged count is zero at `e1`.
 
-The queues can hold E and an item in one flush. The yield and
-rejection reactions are promise jobs. `enqueueFlush` defers the flush
-to an immediate
+| Conclusion | Status | Basis |
+|---|---|---|
+| Queue contents and order (B2) | Holds | Source |
+| Accepted word for a given sequence of write results (B3) | Holds | LLP 0135 B2–B4 under its host premises |
+| No flush stops on X or the root, so `S` holds only items (B3) | Holds for every write result | LLP 0137 B4 and the row bounds |
+| Cell law and call law for a given word and call timing (B4) | Holds | Source |
+| `r` is 0 or `m − k` for some `k` in `H` with `k < m` | Holds for every write result | LLP 0137 B3 and LLP 0135 B2 |
+| `r = 0` when no entry before `em` is write-bearing, and for short authors (B5) | Holds for every write result | LLP 0137 B3 |
+| Case `r = 0` gives LLP 0130 B6–B9 (B5) | Holds | Source, as in LLP 0130 |
+| Case `r ≥ 1` gives the earlier rejection and late items (B5) | Holds when the flush and its first `false` are given | Source |
+| For a given flush and outstanding length, a Node writable can put the first `false` on any entry of `H` | Holds for one flush | LLP 0137 B5, sealed Node v24.12.0 source |
+| One writable and one admitted producer schedule reach a flush that submits E with an entry of `H` before `em` and the outstanding length that LLP 0137 B5 needs | Lacks correspondence | Not shown |
+
+The rows can share a snapshot. The yield and rejection reactions are
+promise jobs. `enqueueFlush` defers the flush to an immediate
 (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`,
 `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`).
-A stopped destination also keeps rows queued until `drain`. These
-facts only put the rows in one snapshot. They do not supply the false
-sample.
+A stopped destination keeps rows queued until `drain`. Which snapshots
+an admitted run reaches depends on the order of these jobs and events
+in the Node event loop. This LLP does not derive that order.
 
-So the `r ≥ 1` observation follows from source when the false sample
-is given. It is an ordinary semantic counterexample to the `r = 0`
-observation only if a healthy Node writable can return that false.
-Two proof obligations stay open:
+One proof obligation stays open:
 
-1. From the Node writable contract at a pinned Node version, show a
-   writable that meets host premises 1–4 and returns false from a host
-   write on regular entry `k` of the flush that submits E, with an item
-   after entry `k`.
-2. Decide whether host write results are among the schedules that
-   INV-WIRE and Q62 compare. This is a decision, not a source fact.
+1. **Whole-run composition.** Show one writable that meets host
+   premises 1–4, with one high-water mark and one sink schedule, and one
+   admitted producer schedule, that reach a flush that submits E with a
+   write-bearing entry before its last item and an outstanding length
+   for which LLP 0137 B5 puts the first `false` there. This needs the
+   event-loop order of the yield reactions, the rejection, the flush
+   immediates and the drain events, and the results of the earlier
+   flushes under the same high-water mark (LLP 0137 B6).
 
-This LLP does neither. It records no runnable reproduction.
+Until then the `r ≥ 1` observation is a conditional source
+consequence. This LLP claims no concrete run, no new disagreement and
+no ruling.
 
 ### B7: Open branches
 
 Prose-only. These branches stay open:
 
-- The two proof obligations of B6.
+- The whole-run composition of B6.
 - A final empty string item with `r ≥ 1` (B5).
 - Development: debug rows, a stop in the debug loop and deferred debug
   debt (LLP 0135 Boundary contract).
@@ -249,7 +296,8 @@ Prose-only. These branches stay open:
 
 ## Boundary contract
 
-The producer side is LLP 0135 for this family's queues. The client
+The producer side is LLP 0135 for this family's queues, with the write
+results restricted by LLP 0137. The client
 side is LLP 0130 B6–B9 with the accepted word of B3 in place of the
 accepting word. The interface is the word `P · E · S` and the count
 `w = n - r`. There is no client-to-producer edge.
@@ -268,9 +316,12 @@ accepting word. The interface is the word `P · E · S` and the count
 - `Source packages/react-server/src/ReactFlightServer.js:7691@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:5629@f732f2ad70f3`
   queue E.
+- `Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`
+  queues the root model row.
 - `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
   defer the flush.
+- LLP 0137 gives the write-bearing entries and the Node write results.
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`
@@ -280,7 +331,7 @@ accepting word. The interface is the word `P · E · S` and the count
 ## Invariants
 
 The accepted word keeps regular FIFO order and places E once, after X.
-The client's write index at E equals `n - r`. Every cell holds the
+The owed suffix holds only items. The client's write index at E equals `n - r`. Every cell holds the
 item, reason or late item that B4 gives. The non-fast calls of each
 reader bind to consecutive cells. With `r = 0`, every bound call has
 its LLP 0130 B9 outcome.
@@ -308,8 +359,13 @@ a free host result. The alt profile has three items, two and four calls
 and an accepting writable, and also checks both witness properties.
 The zero profile has no item and a free host result, and checks both
 witness properties too. In main, both witness properties fail. Their
-traces show an item owed at E. One trace uses a late `pipe`, so E
-comes before the root. Each property has a fault control: a dropped
+traces show an item owed at E. Each holds X, the root, the items and E
+in one flush and stops on X or on the root, so E comes before the root
+or before every item. LLP 0137 B4 excludes both stops. So these traces
+only show that the abstract rules admit an owed item. They are not
+concrete witnesses. The model lets the host stop on any regular entry
+and has no bytes, so it over-approximates LLP 0137. Each property has a
+fault control: a dropped
 residue, E before the regular prefix, a closed test on enqueue, a fast
 path that moves the cursor and a stale write index at the latch.
 
@@ -322,7 +378,8 @@ claimed concretely reachable.
 
 Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
 exact allowance. Q62 remains open with no qualified pass. Q65 is next.
-B6 records an observation and its proof obligations, not a ruling.
+B6 records conditional conclusions and one proof obligation, not a
+ruling.
 
 ## Verification and completion
 
@@ -335,8 +392,8 @@ B6 records an observation and its proof obligations, not a ruling.
    The script runs main, alt and zero, two witnesses and five fault
    controls. `pnpm check` runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B6 with the cited lines. No model run
-   checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
+2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
+   No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
    exact committed archive.
 3. **Gate grading.** Unchanged. The classification adds no pass or
    fail.

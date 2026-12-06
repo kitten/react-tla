@@ -323,9 +323,12 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    and LLPs 0119–0124 only for their certified forwarding and halt shapes.
    [LLP 0136](../../llp/0136-flight-rejecting-x-flush.explainer.md)
    classifies E against a capacity-stopped suffix for Ordinary Rejecting X
-   with scalar yields. Its owed-item case still needs a concrete Node
-   writable proof and a decision on whether write results are compared
-   schedules.
+   with scalar yields. Write results are already compared schedules, as
+   in the LLP 0112 B13 row. [LLP 0137](../../llp/0137-flight-sampled-capacity.explainer.md)
+   limits the stop to write-bearing entries. This excludes a stop on X
+   or the root, and short authors owe no item. The owed-item
+   case still needs a whole run that reaches a flush with a
+   write-bearing item entry before its last item.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
    LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter

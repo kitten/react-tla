@@ -234,12 +234,26 @@ gate result.
 [LLP 0136](../../llp/0136-flight-rejecting-x-flush.explainer.md)
 composes the flush cut with the LLP 0130 controller for Ordinary
 Rejecting X with scalar yields. With no item owed at E, the LLP 0130
-B6–B9 result holds without the accepting writable. With an owed item,
-the source gives an earlier rejection and late items after it. That
-case needs a host `false` that LLP 0135 admits but that is not shown
-for a concrete Node writable. It is recorded as an observation and a
-proof obligation. It adds no gate result, extends no ruling and leaves
+B6–B9 result holds without the accepting writable. No flush stops on X
+or the root. Short authors, including every author with at most one
+item, owe no item for every write result. With an owed item, the
+source gives an earlier rejection and late items after it. That case
+needs a first `false` on a write-bearing item entry before the last
+item of the flush that submits E. LLP 0137 shows that a Node writable
+can return it there for one given flush. No whole run that reaches
+such a flush is shown. The healthy write results are already admitted
+schedules under LLP 0112 B13, so no scope decision is open. It adds no
+gate result, extends no ruling, claims no new disagreement and leaves
 Q62 open.
+
+### Sampled capacity
+
+[LLP 0137](../../llp/0137-flight-sampled-capacity.explainer.md)
+states which entries of one main Node flush can take the first sampled
+`false`: only entries that make a direct write, a view overflow or an
+exact fill. The tail write and staged entries change no sample. For one
+flush, the sealed Node v24.12.0 writable source admits the first
+`false` on each such entry. It composes no whole run.
 
 ### Round-wide obligation ledger
 
