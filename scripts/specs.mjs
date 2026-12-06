@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { createRequire } from 'node:module';
 
 export const tlaPackage = dirname(createRequire(import.meta.url).resolve('tla-ts/package.json'));
@@ -70,4 +70,64 @@ export function annotation(file, property) {
     ?? before.match(/\(\*((?:(?!\(\*|\*\))[\s\S])*)\*\)$/)?.[1]
     ?? before.match(/(?:^|\n)\\\*([^\n]*)$/)?.[1]
     ?? '';
+}
+
+const standardModules = new Set([
+  'Naturals', 'Integers', 'Reals', 'Sequences', 'FiniteSets', 'Bags', 'TLC', 'TLCExt',
+  'RealTime', 'Randomization', 'Json', 'IOUtils', 'Toolbox',
+]);
+
+export function moduleImports(text) {
+  const code = text.split(/^={4,}\s*$/m)[0]
+    .replace(/\(\*[\s\S]*?\*\)/g, ' ')
+    .replace(/\\\*[^\n]*/g, ' ');
+  const names = [];
+  for (const [, list] of code.matchAll(/\bEXTENDS\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)/g)) {
+    names.push(...list.split(/\s*,\s*/));
+  }
+  for (const [, name] of code.matchAll(/\bINSTANCE\s+([A-Za-z_]\w*)/g)) names.push(name);
+  return names;
+}
+
+// Real module files under tree/, by module name, as tree-relative directories.
+export function moduleIndex(tree) {
+  const index = new Map();
+  for (const file of filesUnder(tree).filter((path) => path.endsWith('.tla'))) {
+    const name = basename(file, '.tla');
+    index.set(name, [...(index.get(name) ?? []), relative(tree, dirname(file))]);
+  }
+  return index;
+}
+
+// TLC searches the module's directory, then each library. Add the one
+// indexed directory for each module that does not otherwise resolve, and
+// fail when a name is unresolved or resolves to distinct files.
+export function moduleLibraries(root, index, moduleFile) {
+  const home = dirname(moduleFile);
+  const libraries = [];
+  const candidates = (name) => [...new Set([home, ...libraries]
+    .map((dir) => join(dir, `${name}.tla`)).filter((file) => existsSync(file)).map((file) => realpathSync(file)))];
+  for (;;) {
+    let added = false;
+    const seen = new Set();
+    const queue = [basename(moduleFile, '.tla')];
+    while (queue.length && !added) {
+      const name = queue.shift();
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const found = candidates(name);
+      if (found.length > 1) throw new Error(`${moduleFile}: module ${name} is ambiguous: ${found.join(', ')}`);
+      if (found.length === 1) {
+        queue.push(...moduleImports(read(found[0])));
+      } else if (!standardModules.has(name)) {
+        const dirs = index.get(name) ?? [];
+        if (dirs.length !== 1) {
+          throw new Error(`${moduleFile}: module ${name} ${dirs.length ? `is ambiguous: ${dirs.join(', ')}` : 'is unresolved'}`);
+        }
+        libraries.push(join(root, dirs[0]));
+        added = true;
+      }
+    }
+    if (!added) return libraries;
+  }
 }

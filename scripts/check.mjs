@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkModuleAsync } from './checker.mjs';
-import { annotation, configuredSpecs, filesUnder, read, tlaPackage } from './specs.mjs';
+import { annotation, configuredSpecs, filesUnder, moduleIndex, moduleLibraries, read, tlaPackage } from './specs.mjs';
 
 const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
 const tree = fileURLToPath(new URL('../tree/', import.meta.url));
@@ -13,6 +13,7 @@ const configured = new Map(primary.map((spec) => [spec.tla, spec]));
 const configs = new Map(specs.map((spec) => [spec.cfg, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
+const modules = moduleIndex(tree);
 
 function compileModel(sourcePath, output, cfg, verify = false) {
   const compiled = compile(read(sourcePath), sourcePath);
@@ -54,10 +55,10 @@ try {
     const config = inCopy(spec.cfg, baseline);
     if (spec.alternate && spec.source !== spec.tla) throw new Error(`Generated module cannot use an alternate cfg: ${spec.cfg}`);
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
-    return { ...spec, module, config };
+    return { ...spec, module, config, libraries: moduleLibraries(baseline, modules, module) };
   });
-  const modelResults = await pool(prepared, 4, ({ module, config }) =>
-    checkModuleAsync(basename(module), basename(config), dirname(module), 4));
+  const modelResults = await pool(prepared, 4, ({ module, config, libraries }) =>
+    checkModuleAsync(basename(module), basename(config), dirname(module), 4, libraries));
   prepared.forEach(({ name }, index) => {
     const result = modelResults[index];
     if (result.status !== 0 || !result.output.includes('No error has been found')) {
@@ -103,11 +104,12 @@ try {
       const moduleFile = inCopy(checked.tla, copy);
       const config = join(dirname(moduleFile), 'Mutant.cfg');
       writeFileSync(config, [...checked.rest, `${section} ${property}`, ''].join('\n'));
-      mutants.push({ name, property, section, checked, moduleFile, config });
+      const libraries = moduleLibraries(copy, modules, moduleFile);
+      mutants.push({ name, property, section, checked, moduleFile, config, libraries });
     }
   }
-  const mutantResults = await pool(mutants, 4, ({ moduleFile, config }) =>
-    checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), 4));
+  const mutantResults = await pool(mutants, 4, ({ moduleFile, config, libraries }) =>
+    checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), 4, libraries));
   mutants.forEach(({ name, property, section, checked }, index) => {
     const result = mutantResults[index];
     const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);

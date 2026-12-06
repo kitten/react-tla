@@ -584,8 +584,11 @@ stops tla-ts with an exception. The change renames one value that no
 observation holds. Java TLC 1.7.4 state counts and control traces are
 unchanged.
 
-`pnpm check` runs main and alt and the three mutants in
-`tree/l4/flight-wire/rejecting-x.mutants.mjs`, one for each checked
-property. They make the closed growth control (in alt), the distinct
+On a reduced tree, `pnpm check` ran main and alt and the three mutants
+in `tree/l4/flight-wire/rejecting-x.mutants.mjs`, one for each checked
+property (seal digest
+`4c4f909c1da20fcd0367139d97230e9b7ecc8a9278b9c107a5e8b030eb689aa4`).
+The mutants make the closed growth control (in alt), the distinct
 surplus reason control and the early witness control unconditional.
-They violate `Storage`, `Observations` and `ExcludeWitness`.
+They violate `Storage`, `Observations` and `ExcludeWitness`. This is
+not a whole-tree `pnpm check` result.

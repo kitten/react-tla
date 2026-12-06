@@ -79,6 +79,9 @@ build-specific observation stream. Model invariants apply with later slices.
 Keep generated tla-ts modules and configs beside their source in the tree.
 Run `pnpm check` on configured modules. Use `TLA_CHECKER`, for example
 `java -cp /path/to/tla2tools.jar tlc2.TLC`, to substitute TLC.
+For a module imported from another tree directory, the check passes that
+directory of the checked copy as a TLC library. It fails when an import
+is unresolved or names distinct files.
 Each model property stated from an LLP rule needs a plausible named mutant
 that the property catches on its own. The backwards invariant catalogue
 is exempt. Mutate checked model copies in a temporary directory. Generate

@@ -278,6 +278,12 @@ The last control passes agreement alone but fails the certified-prefix
 check. The stall control permits terminal readiness and suppresses
 terminal publication. It preserves the safety checks but fails the sole
 temporal property, `FixtureDrains`. The adapter's copied-alias control
-fails the grant check even though the payload is unchanged. Run
+fails the grant check even though the payload is unchanged.
+
+`pnpm check` runs main and alt for both modules and the controls in
+`tree/l4/ordered-sequence/ordered-sequence.mutants.mjs`. They make each
+failing focused fault unconditional. The passing agreement control runs
+only in the focused checker. An added adapter control withholds the
+terminal and fails `AdapterDrains`. Run
 `pnpm check:llp-refs`, `pnpm check:pairing` and
 `pnpm exec vitest run scripts/pairing.test.mjs` on the exact snapshot.
