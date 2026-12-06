@@ -1085,8 +1085,9 @@ set, FIFO constraints, client installation and reduction are derived
 from the cited pinned source. The premises are not derived. They are
 B7's non-reentrant host with FIFO work and flush service, eventual
 native reactions, one successful settlement for each Promise, a
-writable that receives the whole flush, normal EOF delivery and
-serviced nonmutating demand. The size condition is part of the
+writable that receives the whole flush and delivers its bytes in order
+to a reader that gets byte chunks, normal EOF delivery and serviced
+nonmutating demand. The size condition is part of the
 admission, not a derived fact.
 
 **Remaining obligations.** Still unproved are: mask, min, max and set
@@ -1101,7 +1102,15 @@ renderer demand such as `use(T)`. B13 removes the size condition.
 
 ### B13: The capture family over full words and Node backpressure
 
-Prose-only. Use B12's pin, profile, public pipe/reader pair, imports and
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#LedgerFirst
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#DebtExact
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#NoDuplicateOrLoss
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#StopAfterFalse
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#CloseComplete
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#NoPostClose
+TLA tree/l4/flight-wire/FlightCapturePressure.tla#EventualClose
+
+Use B12's pin, profile, public pipe/reader pair, imports and
 authors, without the size condition. Keep B12's host, async-context,
 settlement, EOF and demand premises, but replace its writable that
 receives the whole flush with the healthy writable below. The reader
@@ -1145,19 +1154,26 @@ time. Only the times at which rows reach the writable change.
 row except the root row and `F0` has at most 29 bytes. The result row,
 the only non-ASCII row, has at most 16 UTF-16 units. The root and `F0`
 rows are ASCII and have no length bound. Staging is decided per row, as
-in B9. A row of at most 1365 units is encoded into the view. When it
-does not fit, the filled view is written and the rest goes to a fresh
-view. When the view is then exactly full, it is written. A longer row is
-written directly as a string after the staged prefix is written. Each
-of these calls goes through `writeToDestination`, which joins its
-result into the capacity flag. `writeChunkAndReturn` for that row
+in B9. A row of at most 1365 units is encoded into the view by
+`encodeInto`. When it does not fit, `encodeInto` stops after the last
+whole character that fits. The filled part of the view is written as a
+subarray, and the rest goes to a fresh view. For a result row this part
+can be up to three bytes short of 4096 bytes, because the four-byte
+character is not split. When the view is then exactly full, it is
+written. A longer row is written directly as a string after the staged
+prefix, of any length, is written. Each of these calls goes through
+`writeToDestination`, which joins its result into the capacity flag.
+So a row that makes two host calls samples `false` when either call
+returns `false`, and a row that only stages bytes returns the flag
+unchanged. `writeChunkAndReturn` for that row
 returns the flag. `beginWriting` sets the flag to true at the start of
 each flush. `completeWriting` writes the remaining staged bytes in the
 `finally` block on every exit and ignores that result. So each flush
 gives the writable the bytes of the rows it hands over, in queue order
 and with no gap. A sampled `false` belongs to the row whose write
-returned it. React never writes into a view after it gives that view
-to the host, because each write is followed by a fresh view. The
+returned it. React never writes into a view after it gives that view,
+or a subarray of it, to the host. Each write in a row is followed by a
+fresh view, and `completeWriting` drops the view. The
 staging state is module state, but one flush runs synchronously and the
 host is not reentrant, so no other flush interleaves.
 
@@ -1169,7 +1185,8 @@ appended after them. The regular queue is not touched, and
 `pendingChunks` does not change, because ledger rows are not
 reservations. The return skips the close test. In the regular loop each
 row decrements `pendingChunks` before it is handed over. A sampled
-`false` clears the destination and breaks after the splice, so the
+`false` clears the destination, moves `i` past the handed row and
+breaks. The splice after the loop then removes rows `0 … i`. So the
 handed row is paid and the rest stays queued. So at every point each
 queue is a handed prefix followed by a retained suffix. `pendingChunks`
 equals the number of queued regular rows plus the number of tasks not
@@ -1183,8 +1200,11 @@ queues its rows and runs completion, and its flush writes nothing. A
 drain calls `startFlowing` with the same writable. The request is not
 closing or closed, so it restores the destination and flushes. If the
 destination is still set, it returns without effect. The resumed flush
-writes the whole retained ledger suffix, with the ledger rows queued
-since, before any regular row. This is the priority on resumption. If a
+hands over the retained ledger suffix from its head, then the ledger
+rows queued since. Another sampled `false` stops it after a prefix of
+that queue, by the same early return, and a later drain resumes from
+the new head. A flush hands over a regular row only after its ledger
+loop has emptied the ledger queue. This is the priority on resumption. If a
 writable emitted `drain` inside the `write` that returned `false`, the
 handler would find the destination still set and return. React would
 then clear the destination with no later drain, and output would stall.
@@ -1249,12 +1269,38 @@ proof. A partial row is buffered until its
 LF, so a row of any length is handled whole. LLP 0100 framing gives the
 complete rows for every admissible byte partition.
 
-**Allocation.** Successful allocation is a premise. It covers the root
-and `F0` strings, the staging views, the writable's buffers, the
-client's buffered row and its parse, and all units and chunks. The
-engine can refuse a large author before the representability bound. The
-proof does not derive when. The 4096-byte view is only a staging
-parameter, not an admission limit.
+**Input and allocation scope.** The only inputs are the admitted
+author, its successful settlements, the healthy writable with its
+`write` results and `drain` events, and the byte chunks of the reader.
+There is no abort signal, debug channel, temporary reference set or
+other request input. Every allocation succeeds. This premise covers the
+root and `F0` strings, the staging views and their subarrays, the
+writable's buffers, the client's buffered row and its parse, and all
+units and chunks. A failed allocation is outside the proof. The engine
+can refuse a large author before the representability bound. The proof
+does not derive when. The 4096-byte view is only a staging parameter,
+not an admission limit.
+
+**Finite model.** The Q48 model abstracts this queue argument over
+finite batches. Each batch appends ledger rows and one regular row per
+completed task. Each host call accepts its bytes and samples `true` or
+`false`, the flag is sticky within a flush, and the trailing write
+result is ignored but still owes a drain. `LedgerFirst` checks that
+each regular row follows every ledger row of its batch and of every
+earlier batch. `DebtExact` checks that `pendingChunks` equals the
+queued regular rows plus the uncompleted tasks. `NoDuplicateOrLoss`
+checks that the handed rows, the retained queues and the rows of the
+batches that ran are one partition, and that the accepted and staged
+bytes are the handed rows in order. `StopAfterFalse` checks that no row
+is handed after a sampled `false` in the same flush. `CloseComplete`
+and `NoPostClose` check that `end` follows every owed row and that no
+row or byte follows it. `EventualClose` holds only under explicit
+fairness for batches, the pipe, flush steps and every owed drain,
+which is the healthy service premise. It is an obligation of the
+premises, not a source fact. The model checks every trace of its
+abstract machine. It does not claim that each abstract trace, such as a
+given sampled `false` or drain time, is concretely reachable for some
+admitted author and writable.
 
 **Result.** For every admitted author, under these premises, B12's
 observation holds for every legal completing schedule. This includes any
@@ -1269,7 +1315,8 @@ condition. Also unproved are authors above the representability bound,
 allocation failure, a reader that gets string chunks, and writables
 that throw, report an error, close early, drop or reorder accepted
 bytes, change the string encoding, emit `drain` inside a call, or never
-emit `drain` after a `false`.
+emit `drain` after a `false`. The finite model checks only its configured
+batch shapes and view sizes. The general argument is the prose above.
 
 ## Boundary contract
 
@@ -1469,6 +1516,9 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
   `Source packages/react-server/src/ReactFlightServer.js:5438@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:7746@f732f2ad70f3`.
+- Splits, breaks and splices: `Source packages/react-server/src/ReactServerStreamConfigNode.js:85@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8180@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8186@f732f2ad70f3`.
 - Row IDs and partial rows: `Source packages/react-server/src/ReactFlightServer.js:4099@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6215@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6388@f732f2ad70f3`,
@@ -1498,6 +1548,28 @@ The finite counted steps and enabledness are not a fairness theorem.
 This model does not execute framing, initialization, the Node async
 hook, or the diagnostic host. Those correspondences remain source
 arguments in the cited LLPs.
+
+The B13 model `FlightCapturePressure` takes its batch shape, view size
+and write outcomes as Q48 constants. Row sizes are abstract bytes,
+edge rows can be longer than a third of the view, and result rows can
+leave up to three bytes unused at a split. Main has three batches,
+three first-batch ledger rows and a four-byte view. Alt has four
+batches, four first-batch ledger rows, two capture rows and a
+three-byte view. Zero has two batches, an eight-byte view and no
+sampled `false`, which is B7's ordinary acceptance. Five witness
+invariants are violated in alt, so these scenarios occur in the model:
+a second ledger stop in a resumed flush, a close by a drain that hands
+over no row, a partially filled view, a drain that finds the
+destination set, and a later ledger row before an earlier retained
+regular row. The witnesses show model reachability only. The controls
+break instead of returning in the ledger loop, take the last call
+result instead of the sticky flag, count only completed tasks, never
+emit a drain, and keep the handed row after a regular stop. They
+violate `LedgerFirst`, `StopAfterFalse`, `CloseComplete`,
+`EventualClose` and `NoDuplicateOrLoss` in turn, and the first four
+preserve the other listed properties. The last control has no bounded
+preserved run, because a retained handed row can be written again
+without bound. The ledger bypass also violates `LedgerFirst` in main.
 
 ## Rulings
 
@@ -1540,6 +1612,18 @@ adds no model, runtime, wire, boundary or stopped-lane probe. The
 clarifications cite the binary row-ID scanner at line 6215, not the
 string scanner at line 6388. They also state that staging is decided
 per row and that B12's 4096-byte bound is for all rows together.
+
+For the B13 model and the B12 and B13 corrections, use committed React
+blobs, the verified B13 seal (SHA256SUMS digest
+`453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
+and LLP reference and pairing checks on the exact candidate tree. Run
+`scripts/check-flight-capture-pressure.sh` with TLC 1.7.4 from that
+snapshot for main, alt, zero, the five witnesses and the controls. No
+runtime, wire, boundary or stopped-lane probe is run. The corrections
+state that the regular loop breaks and then splices, that a resumed
+flush can stop again after a ledger prefix, that a split can write a
+partially filled view, the explicit input and allocation scope, and
+B12's byte delivery premise.
 
 For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband
