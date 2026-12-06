@@ -351,6 +351,155 @@ rejection and late calls into retained slots. Thus the two legal
 schedules disagree. Equality of the designated prefix and terminal is
 only a local result, not equality of the completed decoded model.
 
+### B9: The pinned state machine preserves the receipt frontier
+
+TLA tree/l4/flight-wire/FlightRejectingX.tla#Storage.
+TLA tree/l4/flight-wire/FlightRejectingX.tla#Observations.
+
+Write n for the fixed item count, t for n+1, w for the number of item
+assignments before E, dᵣ for reader r's invocation count, and cᵣ for
+its actual slot cursor. Keys are one-based. Treat the decoded authored
+items and their reference graph as fixed tokens, not as a second decode.
+A result cell allocated for a key is never replaced. Initializing it
+changes its state, not its identity. A fresh done cell has the invocation
+site (reader, ordinal) as its key in a separate namespace.
+
+Induct over arbitrary finite prefixes, with no small-checker cutoffs:
+
+1. Initially every count is zero and no cell or observation exists.
+   Open demand takes the next cᵣ key, allocating a pending cell only
+   at the boundary, and increments only that reader. An assignment
+   writes the next w key, allocating only at the boundary and never
+   overwriting an earlier assignment. Thus cᵣ=dᵣ and the dense cell
+   length is max(w,dA,dB). For a synchronous item callback use the
+   logical assignment count, which includes the current cell after
+   it is written even if the source write index increments on return.
+   Nested demand can only read or append, not initiate another input
+   dispatch under the FIFO non-reentrant input premise.
+2. E is delivered after all n assignments. The latch closes before
+   callbacks, adds t if it is missing, and fixes the length
+   F=max(t,dA,dB) using counts at that instant. At every successive
+   rejection step, the assigned item prefix is intact, the visited
+   suffix is rejected with the same retained reason, and the rest
+   of the suffix is still pending. The source advances its write
+   index and stores the reason in the selected cell before calling
+   listeners. This intermediate invariant holds inside callbacks,
+   not just once E returns.
+3. At closed demand, if cᵣ<F, the call selects cᵣ+1 and advances cᵣ.
+   Otherwise it returns a fresh done/undefined cell without moving
+   the cursor or extending storage. Thus cᵣ=min(dᵣ,F), independently
+   of the other reader or whether the rejection loop has returned.
+   The first dᵣ invocation sites bind to their matching ordinal up
+   to F and to their fresh cells thereafter. A returning listener
+   can demand or subscribe again, including selecting a still-pending
+   surplus while E is between two cells. Such demand cannot change
+   F, which reason is installed, or which cells the loop still owes.
+   With finite nested calls and returning listeners, each iteration
+   finishes and the remaining suffix length strictly decreases.
+4. Item service initializes its own retained cell when its ordinary
+   prerequisites and service are supplied. Subscribing or observing
+   does not change a binding or a settled value. An observation
+   records a read of the selected ready cell once for that invocation,
+   not a grant based on receipt or an implication about another call.
+   Later EOF is silent on this storage, so late subscriptions and
+   late readers use the same induction. Complete receipt with
+   normal service discharges all finitely many owed observations,
+   but neither receipt nor EOF alone implies even one observation.
+
+Consequently, at every serviced site k the observation is the bound
+item (k≤n), the retained reason (t≤k≤F), or done/undefined (k>F).
+This includes every serviced extra, not just each designated prefix.
+Readiness, order of callbacks and the act of returning do not identify
+different observation sites with one another.
+
+### B10: The bounded check preserves the disagreement
+
+TLA tree/l4/flight-wire/FlightRejectingX.tla#ExcludeWitness.
+
+The abstract checker starts with one combined X/root availability
+step and has separate receipt, item readiness, subscription, effect
+entry and return, and normal EOF. It models a single observation
+listener per call, not ECMAScript callback machinery. Its effect stack
+allows nested demand and nested delivery. It permits interleavings of
+ready effects without claiming all those timings are concrete React
+traces. Receipt cannot reenter an active effect, and suffix advancement
+waits for subscribed effects of the current cell to return. Completion
+for a witness requires EOF, an empty effect stack and an observation
+for every invocation. The checker checks safety and reachability, not
+liveness, byte framing, payload decoding or a simulation of every
+callback step. The arbitrary-finite claim uses B9, not extrapolation
+from the profiles.
+
+The primary, asymmetric alternate and zero-item profiles externalize
+item and per-reader call bounds. The early and late controls negate
+reachability of the two completed observations from B8, respectively
+at latch counts (3,0) and (0,0). Both negations must fail, with
+A's third outcome rejected and fulfilled, respectively. The separate
+nested control reaches B's third demand into the pending third cell
+during a terminal listener, followed by B observing that same cell's
+rejection. Closed growth must break storage and a distinct surplus
+reason must break the observation invariant. These expected failures
+are fidelity and sensitivity checks, not a convergence assertion on
+the pin.
+
+### B11: A fixed-ordinal defense has a schedule-independent observation
+
+Prose-only. Specify a different abstract machine, not a patch or a
+claim about the pin. Give each reader a logical invocation ordinal
+that advances even on late done. Give each ordinal one canonical
+cell, irrespective of which reader creates it or when. Keep normal
+item assignment, readiness, result identities and decoded aliases for
+keys 1 through n. Fix t=n+1 at the terminal. Retain one decoded reason
+for t only. All k>t fulfill with {done: true, value: undefined}.
+Use one canonical result wrapper per surplus ordinal to make alias
+relations independent of whether either reader reserved it before
+receipt. Distinct ordinals have distinct wrappers. These keys can be
+allocated lazily, including after receipt. Fresh wrappers on just the
+late path would not in general preserve identity across cuts.
+
+Before the terminal is known, unresolved reservations stay pending.
+At the latch, install the t and surplus classification before running
+effects. Existing reserved suffix cells become eligible for service
+with their classified result. New post-latch calls obtain or allocate
+the same canonical cell and use that same classification. A reservation
+and a settlement need not be atomic together. Make a cell's assigned
+status and result available before invoking its listeners, and install
+it at most once. Keep classification and canonical lookup after EOF.
+This is a semantic storage rule for the finite histories considered
+here, not a bounded-space data structure proposal.
+
+For any finite demand profile, induct on arbitrary steps. Demand
+selects the reader's next ordinal and creates at most one cell at its
+key. It cannot change a previous binding. Item assignment cannot
+change a key or a prior assignment. The latch fixes the classification
+from n and the reason, with no demand-count input. Settlement chooses
+only the classified outcome, whether a cell was reserved, created
+during a returning effect or created later. Subscription, delivery,
+return and EOF cannot change the classification or an observed
+result. Under full input and normal service every invoked site's
+observation eventually exists: item prerequisites finish, the terminal
+is classified, and all finitely many owed effects can return. There
+is no premise about the relative order in which those effects run.
+
+Compare two such completed schedules for the same authored prefix,
+decoded reference graph and reason, and the same reader-indexed call
+sites. Map root and handle to their counterparts, the canonical
+result cells and wrappers by ordinal, and the retained reason and
+item references by the fixed decoded graph, not by cross-response
+JavaScript object identity. At each serviced site both schedules
+therefore return the same classified outcome and preserve the same
+identity relations. This is equality of the entire Q63 observation,
+including any surplus and any late service. Different call domains
+are different observations, not made equal by dropping unmatched
+sites. The proof does not compare prefixes with outstanding service,
+trace order, timing, resource use or termination of arbitrary
+consumer programs. Nor does it infer equality under reentrant input,
+throwing or non-returning listeners, a different producer word or
+payload outcome, or other grammar and failure families. It uses no
+source premise beyond the stipulated fixed input and normal service
+of this abstract rule. It does not show that the pin implements the
+rule, that React should adopt it, or that the rest of Q62 is discharged.
+
 ## Boundary contract
 
 The correspondence maps one successful or ordinarily rejecting producer enumeration to
@@ -401,7 +550,8 @@ result cell, and each observed prefix is local to its reader.
 
 ## Model
 
-Prose-only. No new model or bounded profile. Other failures and cancellation,
+B9–B10 model only abstract pinned slot service. B11 is a separate
+paper assessment. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.

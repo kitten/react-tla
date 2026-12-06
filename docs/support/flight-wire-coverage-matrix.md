@@ -268,17 +268,21 @@ and blocks landing. The existing seal is
 `1df6ea54d1ab5b06657cb6bc516488307b2f5ba35622b6ef7dcc7b38e1cd9d9b`.
 This is not a new execution witness.
 
-A model-fidelity next step may specify the shared retained slots,
-independent cursors, error latch and late service from the audited source
-and prove that the model preserves the disagreement. This can prevent a
-false pass but cannot repair the pinned implementation. Implementation
-correction would have to make serviced outcomes independent of the
-receipt cut, including for already-reserved and late calls, while
-preserving the authored prefix, first rejection and required aliases.
-It is permissible to assess a candidate correction and its proof
-obligations on paper within the existing binding and scope. No correction
-is claimed for the pin. Even a corrected target would still need the
-rest of Q62’s all-orders proof or Q60-justified bounds.
+[LLP 0130 B9–B10](../../llp/0130-flight-repeatable-iterator.explainer.md#b9-the-pinned-state-machine-preserves-the-receipt-frontier)
+now gives the arbitrary-finite slot induction and a bounded abstract
+fidelity check. Its early and late completed witnesses disagree on A's
+third serviced outcome. A separate witness covers nested demand into
+a still-pending surplus cell during a returning terminal listener.
+None of these checks treats convergence on the pin as a passing
+property.
+
+[LLP 0130 B11](../../llp/0130-flight-repeatable-iterator.explainer.md#b11-a-fixed-ordinal-defense-has-a-schedule-independent-observation)
+assesses a separate paper rule that rejects only the terminal ordinal
+and fulfills every surplus ordinal with done/undefined. The proof
+compares every serviced site and its identity relations for the same
+reader-indexed call sites under normal service. That proof does not
+repair the pin. Even a corrected target would still need the rest of
+Q62's all-orders proof or Q60-justified bounds.
 
 No new ruling is needed for that analysis. Separately, the comparison of
 fulfilled reads versus items discarded unread at different legal failing
