@@ -24,7 +24,8 @@ Publish(side, s) ==
     /\ ~(Fault = "stall" /\ i = n+1)
     /\ LET j == IF Fault = "swap" /\ i = 1 /\ 2 \in s.ready /\ n >= 2
                   THEN 2 ELSE i
-           value == IF Fault = "unstable" /\ side = "right" /\ i = n+1
+           value == IF (Fault = "unstable" /\ side = "right" /\ i = n+1)
+                          \/ (Fault = "wrong" /\ i = 1)
                     THEN CHOOSE v \in Values : v # certificate[j]
                     ELSE certificate[j]
        IN runs' = [runs EXCEPT ![side] = Record(s, j, value)]
@@ -61,6 +62,13 @@ TerminalAfterItems ==
     LET s == runs[side] IN
       \A i \in 1..Len(s.log) :
         s.log[i][1] = n+1 => (i = n+1 /\ n+1 \in s.ready)
+
+\* @ref LLP 0102#b4 @invariant INV-SEQUENCECERTIFICATE
+CertifiedPrefix ==
+  \A side \in Sides :
+    LET log == runs[side].log IN
+      /\ Len(log) <= n+1
+      /\ \A i \in 1..Len(log) : log[i][2] = certificate[i]
 
 \* @ref LLP 0102#b4 @invariant INV-SEQUENCEAGREEMENT
 CompletedAgreement ==

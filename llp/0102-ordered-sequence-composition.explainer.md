@@ -49,8 +49,11 @@ Fix a certificate `C` mapping every ordinal to its value in a common
 observation domain. Two schedules with the same n and C may grant
 readiness and publish at different times. If both complete, they have
 the same ordered item observations and the same terminal observation.
+Each side must also match C at every published position, even before
+completion. Agreement alone cannot detect a shared wrong value.
 No equality of timings or of prefixes at equal times follows.
 
+TLA tree/l4/ordered-sequence/OrderedSequence.tla#CertifiedPrefix
 TLA tree/l4/ordered-sequence/OrderedSequence.tla#CompletedAgreement
 
 ### B5: The finite fixture drains under its service assumption
@@ -61,6 +64,26 @@ transition then ensures both schedules complete. The composition lemma
 itself assumes completion and needs no fairness premise.
 
 TLA tree/l4/ordered-sequence/OrderedSequence.tla#FixtureDrains
+
+### B6: Acyclic writer commits supply the sequence certificate
+
+With independently fixed writers, routing and local operations, grant an
+ordinal only after its designated site commits. Project all ready values
+using one stable allocation naming per run, preserving and reflecting
+aliases throughout the observation.
+
+TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterCommits
+TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterGrants
+TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterPrefix
+
+### B7: Adapter service is a separate premise
+
+Completion follows if owed completions arrive and enabled commits,
+grants and publications are eventually served. The bounded adapter
+provides these steps and checks fixture drain under combined weak
+fairness. Certified prefixes do not require service.
+
+TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 
 ## Boundary contract
 
@@ -111,6 +134,10 @@ is used as an implementation-wide readiness or lifecycle theorem.
 - INV-SEQUENCEREADINESS TLA tree/l4/ordered-sequence/OrderedSequence.tla#ItemReadiness
 - INV-SEQUENCETERMINAL TLA tree/l4/ordered-sequence/OrderedSequence.tla#TerminalAfterItems
 - INV-SEQUENCEAGREEMENT TLA tree/l4/ordered-sequence/OrderedSequence.tla#CompletedAgreement
+- INV-SEQUENCECERTIFICATE TLA tree/l4/ordered-sequence/OrderedSequence.tla#CertifiedPrefix
+- INV-SEQUENCEADAPTER TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterCommits
+- INV-SEQUENCEADAPTER TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterGrants
+- INV-SEQUENCEADAPTER TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterPrefix
 
 ## Model
 
@@ -127,6 +154,67 @@ as the last entry and that entry is unique. At completion k = n+1, so
 both schedules have the full certified log. Projecting to items and
 terminal gives the same observation. This proof does not infer C from a
 run's final output or derive it from schedule independence of readiness.
+
+### Abstract adapter from LLP 0100
+
+Before any run, fix the finite acyclic graph of destination sites with
+unique writers, the occurrence keys with immutable payloads and the
+required occurrences for each site. Fix the ordered dependency reads,
+the local operation at each site and a site selector for every item
+ordinal and, separately, the terminal. The selector and terminal role
+do not depend on demand, arrival or readiness order. A site's commit
+requires its designated occurrences to be complete and every required
+writer committed. Commits are one-shot and stable. Terminal status or
+metadata, if observed, is part of the terminal projection, not inferred
+from delivery ending.
+
+Require each local operation to produce fixed data and fixed reference
+wiring on equal named inputs. It can forward a reference, or allocate
+fresh at a predetermined logical allocation position. Name each such
+position by its site and local slot, with distinct names for distinct
+fresh allocations. Include independently named input identities if
+supplied as data. Local operations must respect those identities and
+must not observe concrete addresses, timing or mutable shared state.
+Projection selects fixed fields or paths and retains the names of every
+observable reference, including references nested inside values.
+
+Give each site the rank of its longest path to a prerequisite. At rank
+zero evaluate its operation on the fixed completed payloads in the
+named domain. At rank k evaluate it on those payloads and the named
+results of its lower-rank writers, in the prescribed read order. This
+defines a normal form before execution. Inductively, in any run a
+rank-k commit has exactly these arguments after naming. Forwarded
+references keep their existing names and each fresh reference extends
+the run's naming with its unused site-slot name. Freshness makes the
+extension injective and stable. Thus equal names are exactly equal
+allocations within a run, for the entire committed observation, not
+just within each result. All commits, including those in runs that
+stall, agree with the normal form after naming.
+
+Define C(i) by applying the fixed ordinal projection to the normal
+form of its designated site. Completed occurrences and commits can
+stutter at the sequence boundary. A batch grant uses only already
+committed sites, so every newly ready ordinal has C(i) under the same
+naming as previously ready ordinals. In particular, a grant cannot
+split a shared identity or merge distinct identities across earlier
+and later items, nested fields or the terminal. Publish only the next
+ready ordinal, using that stable projection. The prefix proof now
+applies, and two completing runs have the same whole observation up
+to allocation renaming. This derives the certificate from the graph
+and local contracts, not by comparing the runs or assuming that their
+final logs agree.
+
+For completion, consider the dependency closure of the designated
+sites. Once the required occurrences arrive, a remaining site of
+least rank has all prerequisites committed. Eventual service of these
+commits exhausts that finite closure. Eventual grants then make all
+ordinals ready, and eventual service of each successive publication
+ends with the terminal. The argument needs no service of unrelated
+sites, but it does require any demand or external work that gates these
+steps to be served. Failure of those premises leaves the safety and
+conditional agreement arguments intact. This is an abstract adapter,
+not a proof that any concrete producer, framer, writer or consumer
+refines it.
 
 ### Bounded check
 
@@ -146,6 +234,23 @@ positive step increases the sum of ready-set sizes and log lengths across
 the two copies. This sum is bounded, and a step is enabled while either
 copy is incomplete. Weak fairness of the combined transition therefore
 suffices in the fixture, without a per-ordinal service assumption there.
+
+The adapter fixture runs the LLP 0100 commit gate and LLP 0102 sequence
+updates together on two independent schedules. Its fixed graph includes
+two distinct fresh leaves with equal payloads, an alias of one leaf and
+a fresh pair that retains that leaf through both a direct and an
+indirect read. The terminal observes the shared leaf even when there
+are no items. The independent oracle expands the rank recursion for
+this graph. Checks compare each committed token, grant and published
+prefix to that oracle, with names inside nested tokens so cross-value
+alias errors cannot hide behind per-value structural equality. The same
+Q48 main, alternate and zero-budget bounds apply to ordinal count and
+grant batching. Receipt and commit can interleave independently on both
+sides. Every nonstuttering step increases the total counts of
+completions, commits, grants or publications. Before drain a missing
+receipt, a minimal-rank pending commit, a pending grant, or the next
+publication is enabled. This proves why combined weak fairness suffices
+for the bounded adapter, without treating real service as automatic.
 
 ## Rulings
 
@@ -168,6 +273,11 @@ pnpm exec sh scripts/check-ordered-sequence.sh "$tlc_jar" "$report_dir"
 
 The controls assign a ready successor to the wrong position, publish
 an unready item, publish a ready terminal too early, assign different
-terminal payloads to the two schedules, and withhold terminal service.
-Each must fail its designated invariant or temporal property. Use
-`pnpm check:llp-refs` and `pnpm check:pairing` on a clean snapshot.
+terminal payloads, and assign the same wrong first value to both sides.
+The last control passes agreement alone but fails the certified-prefix
+check. The stall control permits terminal readiness and suppresses
+terminal publication. It preserves the safety checks but fails the sole
+temporal property, `FixtureDrains`. The adapter's copied-alias control
+fails the grant check even though the payload is unchanged. Run
+`pnpm check:llp-refs`, `pnpm check:pairing` and
+`pnpm exec vitest run scripts/pairing.test.mjs` on the exact snapshot.

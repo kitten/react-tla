@@ -6,14 +6,15 @@ test -f "$jar"
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 mkdir "$2"
 model=$root/tree/l4/ordered-sequence
-cp "$model"/OrderedSequence.tla "$model"/OrderedSequenceView.tla "$model"/OrderedSequence*.cfg "$2/"
-cp "$root/scripts/OrderedSequence.zero.cfg" "$2/"
+cp "$model"/OrderedSequence*.tla "$model"/OrderedSequence*.cfg "$2/"
+cp "$root"/scripts/OrderedSequence*.zero.cfg "$root/tree/l4/flight-wire/FlightRowReady.tla" "$2/"
 
 cd "$2"
 
+module=OrderedSequence
 run() {
   label=$1 cfg=$2 expected=$3 status=0
-  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$label.states" -config "$cfg" OrderedSequence >"$label.log" 2>&1 || status=$?
+  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$label.states" -config "$cfg" "$module" >"$label.log" 2>&1 || status=$?
   if [ "$expected" = pass ]; then
     test "$status" = 0
     rg -q 'Model checking completed. No error has been found' "$label.log"
@@ -38,5 +39,22 @@ mutant swap OrdinalPrefix
 mutant unready ItemReadiness
 mutant early TerminalAfterItems
 mutant unstable CompletedAgreement
+mutant wrong CertifiedPrefix
+# Both sides deterministically use the same wrong first value. Agreement
+# alone must pass when tested without the per-side certificate invariant.
+sed 's/^INVARIANT CertifiedPrefix$/INVARIANT CompletedAgreement/' wrong.cfg >wrong-agreement.cfg
+run wrong-agreement wrong-agreement.cfg pass
 sed 's/Fault = "none"/Fault = "stall"/' OrderedSequence.cfg >stall.cfg
-run stall stall.cfg 'Temporal properties were violated'
+# TLC does not name an eventuality in this diagnostic. Ensure the config
+# selects exactly this one temporal property and retains the safety checks.
+test "$(rg '^PROPERT(Y|IES) ' stall.cfg)" = 'PROPERTY FixtureDrains'
+run stall stall.cfg '^Error: Temporal properties were violated\.$'
+
+module=OrderedSequenceAdapter
+run adapter-main OrderedSequenceAdapter.cfg pass
+run adapter-alt OrderedSequenceAdapter.alt.cfg pass
+run adapter-zero OrderedSequenceAdapter.zero.cfg pass
+
+sed -e 's/Fault = "none"/Fault = "copy"/' -e 's/^INVARIANTS .*/INVARIANT AdapterGrants/' \
+  -e '/^PROPERTY /d' OrderedSequenceAdapter.cfg >adapter-copy.cfg
+run adapter-copy adapter-copy.cfg 'Invariant AdapterGrants is violated'
