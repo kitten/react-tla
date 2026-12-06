@@ -168,9 +168,12 @@ with the same ID set also cannot replace either lifting argument.
 ## First open obligations and decision status
 
 [LLP 0112](../../llp/0112-flight-ordinary-end-to-end.explainer.md)
-closes the ordinary production DAG chain for its designated completed
-observation, including served late demand and aliases across result
-owners. Its authored inverse and Q61 implication are separate conclusions.
+closes the ordinary DAG chain for its designated completed observation
+in production and the audited development profiles, including served
+late demand and opaque identity across result owners. Framing counts
+private reservations, while the ordinary refinement renames by authored
+identity and keeps scalar timing separate from value publication. The
+authored inverse and Q61 implication are separate conclusions.
 The next proof work, in dependency order rather than proposed exclusions:
 
 1. **Extend applicability without assuming framing.** Reuse the ordinary
@@ -178,9 +181,11 @@ The next proof work, in dependency order rather than proposed exclusions:
    work, including invisible ID advances, endpoint-specific fields and
    same-endpoint successors. LLP 0113 certifies main-only development
    warnings with profiling, ledgers and replay off. LLP 0114 adds inline
-   timing when both Node async-sequence lookups are absent. Next account
-   for forwarded async sequences and their task-readiness dependencies,
-   then replay, ledgers and split endpoint service. This is missing
+   timing when both Node async-sequence lookups are absent. LLPs 0115 and
+   0116 cover scalar-warning replay without and with that timing,
+   respectively, under their host premises. Next account for forwarded
+   async sequences and their task-readiness dependencies, broader
+   diagnostics, ledgers and split endpoint service. This is missing
    correspondence, not a policy decision.
 2. **Extend authored roles and logical writers.** Start with locally
    proved scalar/native and collection/constructor cases whose mixed

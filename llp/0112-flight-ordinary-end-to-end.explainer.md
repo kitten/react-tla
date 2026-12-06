@@ -14,7 +14,9 @@ observation is the same for every legal completing schedule. It also
 equals a specified projection of the authored graph. The first statement
 compares decodes, the second compares a decode with its author. Neither
 uses equality of rendered trees as evidence. This covers arbitrary finite
-admitted shapes, not all finite authored Flight graphs.
+admitted shapes, not all finite authored Flight graphs. B5 lifts this
+convergence to the audited development profiles using the same
+authored instance, including opaque reference renaming.
 
 ## Behaviour
 
@@ -164,6 +166,126 @@ not proved necessary or implied by every history-free renderer. R-088
 is the existing application and boundary, not a broader renderer proof.
 No claim is made about intermediate trees or delivery histories.
 
+### B5: Transport opaque identities through the development convergence
+
+Prose-only. Retain B1's author and observation. Before comparing
+executions, distinguish three sorts of keys:
+
+- Allocation keys are authored record, array and native binary
+  identities, and authored Promise identities for strong handles.
+- Result slots are root and one fulfillment slot per authored Promise,
+  independently of the allocation returned there. Field and index
+  destinations are keyed by their container identity and slot.
+- Payload and presence are fixed separately by B3's authored projection.
+  Observing equal contents neither creates an allocation key nor
+  identifies two keys. Text outlines supply scalar contents, not
+  reference identities.
+
+For a covered execution E, maintain a partial map from allocation keys
+to the actual client references allocated so far. Extend it only on
+ordinary first materialization or canonical strong-slot creation, never
+on another read of the same key. Maintain a separate result-slot
+interpretation from owner to task/chunk. Root and a Promise returning a
+reference commit to their own slots, without moving the home of the
+referent. A handle is opaque here: it can be stored, compared for
+reference identity and used under the existing result-demand contract.
+Its identity is not the identity or content of its eventual payload.
+
+**Why this interpretation is injective and stable.** LLP 0107's
+addressability and registration invariant gives one ordinary home per
+authored container or binary leaf in each schedule. Revival allocates
+a fresh shell for each inline materialization, and the installed native
+definition supplies a fresh native value of its defined kind. Distinct
+views with equal windows still use distinct definitions. For a retained
+model the synchronous initialization branch or its same-row patches
+store those references, not clones. Foreign-path reads use the same
+initialized home. Strong lookup instead uses the one chunk for the
+reserved task ID. A lookup or early timing attachment can be first
+to create that chunk without changing its identity, and subsequent
+ordinary resolution fills that very slot. Distinct tasks have distinct
+IDs, and chunk references are distinct from ordinary shells and native
+values. None of these correspondences is inferred from payload equality
+or a comparison of two decoded graphs.
+
+**How diagnostics enter the same induction.** First discharge framing
+for the *whole word* with that execution's applicable resource
+certificate. Do not project the bytes or infer disjointness from a
+successful parse. LLP 0113's fresh ancillary reservations may shift
+ordinary IDs, but cannot shadow an ordinary slot or alter the ordinary
+dedupe entries. Fresh IDs can be erased from the abstract allocation
+and writer state even when their private prerequisites initialize on
+replay. LLPs 0114 and 0116 require a different case for scalar timing:
+it targets the very same ordinary task ID, so ID disjointness would
+be false. Its synchronous debug attachment may create the pending
+chunk, but installs no ordinary result, pays no ordinary patch debt,
+and adds no value prerequisite. In the refinement it can establish
+the slot's canonical identity early, without publishing any ordinary
+destination. Ignore retained timing metadata, performance edges and
+diagnostic effects only in the ordinary projection, under the
+applicable host premises. Debug timing attached to a published chunk
+does not become a field of its ordinary payload. At matching ordinary
+steps of a fixed execution this leaves the same B2 writes and commitment
+conditions. Across different schedules there need not be matching
+physical allocation prefixes.
+
+For each visible destination d with authored reference key k, its
+observed reference in E is the map's value at k. The proof is by B2's
+ordered installation and publication induction, including local
+patches, and by stable retention after a commit. Independently each
+visible destination has its B3 contents and presence. After demand
+drains for the designated closure, both executions have an allocation
+for every visible key. Renaming the retained references of E to those
+of F by the common key is a bijection on these images: injectivity
+makes it well-defined and one-to-one, and every retained reference in
+scope has a key. It preserves the destination and result owner, hence
+preserves **and reflects** reference equality, even when the shared
+object was first materialized by different tasks or when their numeric
+IDs differ. Before completion the same argument relates only keys
+visible in both observations. Neither task order nor an incidental ID
+is part of the observation. B4 uses this relation only for congruent
+renderer reads.
+
+Apply the induction at the pinned source, with the ordinary admission,
+successful service and independent resource tests of the cited
+profiles:
+
+| Profile | Required bridge |
+|---|---|
+| LLP 0107 production | Ordinary resource bound and ready installation, no ancillary work in the named profile |
+| LLP 0113 development, replay and profiling off | Audited main-only scalar-warning reservations and framing, disjoint diagnostic writes |
+| LLP 0114 B1–B3 development timing, replay off | Same ordinary/warning bridge, both async-sequence lookups uniformly null, finite clocks and synchronous scalar attachment |
+| LLP 0115 development replay, profiling off | Same warning bridge, with its external retained-frame bound, successful nested serialization, private synchronous closure and inert replay host |
+| LLP 0116 development replay and timing | Both bridges under the combined profile, including inert track marks and normal host timer operations and capacity where callbacks run |
+
+This closes the ordinary completed identity and payload observation
+for the named combined development profile as well as the simpler
+ones. It does not require waiting for diagnostic drain to observe an
+ordinary value. It gives no correspondence for unproved default
+builds, forwarded async sequences, nonaddressable or other authored
+roles, split routing, ledgers, or arbitrary reentry and lifecycle.
+Missing resource, ordinary writer, or diagnostic noninterference
+premises cannot be recovered from the opaque renaming. Module loading,
+action invocation and feature discovery are not part of the result.
+
+### B6: Check the allocation and result-owner obligations in Q48
+
+TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
+TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#AliasPartition
+TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#RoleBinding
+TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#OrdinaryEnabled
+
+Check equal contents independently of references, the two directions
+of the authored equality partition, and references at their declared
+roles. Splitting the shared result or merging it with a distinct
+equal-content root child leaves the payload oracle satisfied but
+breaks the partition. Swapping two distinct handles at all their
+root sites preserves both contents and the partition but breaks
+binding to the authored result slots. This is a binding fault
+relative to the authored allocation witnesses, not evidence that a
+client could recover task provenance from opaque handles alone.
+Before ordinary completion an ordinary step remains enabled
+independently of diagnostic steps.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -200,17 +322,38 @@ ordinary demand rules and existing evidence are indexed in the
 [LLP 0111](0111-flight-quiescent-render.explainer.md) state the independent
 environmental and renderer premises.
 
+- `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3`
+  tie slot lookup, the returned strong handle and timing attachment to
+  the same retained chunk.
+- `Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`
+  separates fresh native view identity from reuse of backing storage.
+
 ## Invariants
 
-No new TLA property. This composes the paired leaves' existing
-framing, writer, identity, retention and render rules. Their bounded
-checks do not execute the concrete correspondence.
+- INV-ORDINARY-OPAQUE-CONTENT TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
+- INV-ORDINARY-OPAQUE-PARTITION TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#AliasPartition
+- INV-ORDINARY-OPAQUE-BINDING TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#RoleBinding
+- INV-ORDINARY-OPAQUE-READY TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#OrdinaryEnabled
 
 ## Model
 
-No new model. The shared abstract instance is the authored destination
-graph of LLP 0107, with the completed observation and inverse specified
-above.
+The Q48 control abstracts the B2 commit expansions. One root publishes
+repeated handles for two tasks and two sites for a local identity.
+Either task can first materialize the shared result. Its physical
+inline site is keyed by that task's reserved ID. The local and
+shared identities have equal contents. Main and alt interleave up
+to one and two fresh private reservations, respectively, and allow
+timing to attach before either result publishes, including before
+root receipt, where timing can create the canonical handle before
+the root binds it. Zero still permits both orders without those effects.
+Every checked run factors through the fixed authored role assignment,
+so their completed observations agree modulo allocation renaming.
+The finite counted steps and enabledness are not a fairness theorem.
+This model does not execute framing, initialization, the Node async
+hook, or the diagnostic host. Those correspondences remain source
+arguments in the cited LLPs.
 
 ## Rulings
 
@@ -221,8 +364,11 @@ decisions are tracked in the coverage ledger.
 ## Verification and completion
 
 Use isolated files from the committed snapshot for LLP references,
-pairing and the existing abstract ordinary resource check. No runtime
-or wire probes are required. Prior production resource SHA256SUMS
+pairing, the ordinary and development resource checks, the sideband
+and replay checks, and the opaque identity checks with alt, zero and
+the three controls. No runtime or wire probes are run. Prior combined
+development evidence manifest SHA-256
+`9d4297b178c2f778928f36d7fd381f3ccd9cee2a1115ce96161eae82c1bdd05d`. Prior production resource SHA256SUMS
 digest `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.
 Prior renderer SHA256SUMS digest
 `bc43466c93ea9448a2f96e9a006e4c017c130ba53fe257cfecda052df066e137`.

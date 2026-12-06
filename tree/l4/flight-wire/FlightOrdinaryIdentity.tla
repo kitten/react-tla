@@ -1,0 +1,105 @@
+----------------------- MODULE FlightOrdinaryIdentity -----------------------
+EXTENDS Integers, FiniteSets
+
+CONSTANTS Ancillary, Timing, Fault
+VARIABLES nextID, task, private, attached, home, published, refs, content
+
+vars == <<nextID, task, private, attached, home, published, refs, content>>
+Tasks == {"p", "q"}
+Root == "root"
+Owners == Tasks \cup {Root}
+RootSites == {"p1", "p2", "q1", "q2", "local1", "local2"}
+Sites == RootSites \cup Tasks
+Missing == <<>>
+Handle(id) == <<"handle", id>>
+Inline(id) == <<"inline", id>>
+
+\* The author assigns occurrence roles before the physical schedule.
+Role(s) == CASE s \in {"p1", "p2"} -> "p"
+             [] s \in {"q1", "q2"} -> "q"
+             [] s \in {"local1", "local2"} -> "local"
+             [] OTHER -> "shared"
+PayloadSites == {"local1", "local2"} \cup Tasks
+ExpectedContent == [s \in PayloadSites |-> "equal contents"]
+Visible == (IF Root \in published THEN RootSites ELSE {}) \cup (published \cap Tasks)
+
+Init ==
+  /\ nextID = 1 /\ private = {}
+  /\ task = [p \in Tasks |-> 0]
+  /\ attached = {} /\ published = {}
+  /\ home = [k \in Tasks \cup {"local", "shared"} |-> Missing]
+  /\ refs = [s \in Sites |-> Missing]
+  /\ content = [s \in PayloadSites |-> "not published"]
+
+ReservePrivate ==
+  /\ Cardinality(private) < Ancillary
+  /\ private' = private \cup {nextID}
+  /\ nextID' = nextID + 1
+  /\ UNCHANGED <<task, attached, home, published, refs, content>>
+
+ReserveTask(p) ==
+  /\ task[p] = 0
+  /\ task' = [task EXCEPT ![p] = nextID]
+  /\ nextID' = nextID + 1
+  /\ UNCHANGED <<private, attached, home, published, refs, content>>
+
+ChunkFor(p) == IF home[p] = Missing THEN Handle(task[p]) ELSE home[p]
+
+Attach(p) ==
+  /\ Timing /\ task[p] # 0
+  /\ p \notin attached \cup published
+  /\ attached' = attached \cup {p}
+  /\ home' = [home EXCEPT ![p] = ChunkFor(p)]
+  /\ UNCHANGED <<nextID, task, private, published, refs, content>>
+
+PublishRoot ==
+  /\ Root \notin published
+  /\ \A p \in Tasks : task[p] # 0
+  /\ published' = published \cup {Root}
+  /\ home' = [home EXCEPT !["p"] = ChunkFor("p"),
+                          !["q"] = ChunkFor("q"),
+                          !["local"] = Inline(0)]
+  /\ LET p == IF Fault = "rebind" THEN "q" ELSE "p"
+         q == IF Fault = "rebind" THEN "p" ELSE "q"
+     IN refs' = [refs EXCEPT !["p1"] = home'[p], !["p2"] = home'[p],
+                            !["q1"] = home'[q], !["q2"] = home'[q],
+                            !["local1"] = Inline(0), !["local2"] = Inline(0)]
+  /\ content' = [content EXCEPT !["local1"] = "equal contents",
+                                !["local2"] = "equal contents"]
+  /\ UNCHANGED <<nextID, task, private, attached>>
+
+PublishResult(p) ==
+  /\ Root \in published /\ p \notin published
+  /\ published' = published \cup {p}
+  /\ LET first == home["shared"] = Missing
+         fresh == Inline(task[p])
+         target == IF first THEN
+                     IF Fault = "merge" THEN home["local"] ELSE fresh
+                   ELSE IF Fault = "split" THEN fresh ELSE home["shared"]
+     IN /\ home' = IF first THEN [home EXCEPT !["shared"] = target] ELSE home
+        /\ refs' = [refs EXCEPT ![p] = target]
+  /\ content' = [content EXCEPT ![p] = "equal contents"]
+  /\ UNCHANGED <<nextID, task, private, attached>>
+
+Work == PublishRoot \/ \E p \in Tasks : ReserveTask(p) \/ PublishResult(p)
+Next == Work \/ ReservePrivate \/ (\E p \in Tasks : Attach(p))
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-CONTENT
+ContentOracle ==
+  \A s \in Visible \cap PayloadSites : content[s] = ExpectedContent[s]
+
+\* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-PARTITION
+AliasPartition ==
+  \A s, t \in Visible : (refs[s] = refs[t]) <=> (Role(s) = Role(t))
+
+\* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-BINDING
+RoleBinding ==
+  \A s \in Visible :
+    /\ refs[s] # Missing
+    /\ refs[s] = home[Role(s)]
+
+\* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-READY
+OrdinaryEnabled == published = Owners \/ ENABLED Work
+
+=============================================================================
