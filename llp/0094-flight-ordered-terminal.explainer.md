@@ -214,7 +214,7 @@ For any given schedule the result follows the rules above.
 
 | Concrete step | Abstract action and preserved fact |
 | --- | --- |
-| Partial byte, metadata, allocation and private path work | Stutter on the designated handle. Complete item or terminal dispatch increments its occurrence count. Target arrival can establish `Ready`; the B11 value argument fixes what each certificate supplies. |
+| Partial byte input (object-stream and iterator rows only), metadata, allocation and private path work | Stutter on the designated handle. Complete item or terminal dispatch increments its occurrence count. Target arrival can establish `Ready`; the B11 value argument fixes what each certificate supplies. |
 | Stream model immediate initialization or blocked wakeup | `Enqueue` applies the next effect, not necessarily at receipt. Behind a blocked chunk, previously registered enqueue callbacks run before later closes/errors and successor initialization. |
 | C or E dispatch for object stream | `Receive` latches the terminal occurrence. `Stop` is the controller effect, immediate if there is no outstanding tail, otherwise after the prior enqueues. |
 | Object-stream read and local cancellation | Enqueue delivers directly to a waiting read or extends the native queue. A call drains its earliest entry; if empty, the read waits unless the stream is effective-closed or errored. Error clears the native queue and preserves previous settlements. Cancellation is allowed here only after the close effect, so it cannot race a later Flight effect. |
@@ -233,9 +233,8 @@ last queued callback clears the pointer, its own acyclic dependencies
 can still block initialization, and a later dispatch would see no
 predecessor. The required completion is the model's successful
 initialization and enqueue, not just its callback starting.
-Outstanding cross-reference correction in LLP 0093 B11: qualify the
-object-stream FIFO/source correspondence and the enqueue/close case
-of “Dependency-rank induction” with this same dispatch premise.
+LLP 0093 B11 uses this same dispatch premise for the object-stream
+source correspondence and the concrete enqueue/close induction.
 The abstract effect-order proof and the acyclic value induction are
 unchanged. The model overapproximates readiness independently
 of receipt and does not certify the tail representation for arbitrary

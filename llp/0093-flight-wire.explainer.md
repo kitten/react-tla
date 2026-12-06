@@ -641,6 +641,10 @@ Distinct deferred writes commute. A parse begun early may block, but
 other operations cannot see its provisional data, since there is no
 cycle. The handler completes at zero dependencies
 (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+For the concrete stream correspondence, when the last queued model
+clears the tail before initialization, require it to enqueue before any
+further item or terminal dispatch on that handle, including if it
+blocks again. Acyclicity alone does not imply this premise.
 Stream callbacks register enqueue before the successor or terminal
 listener on the same tail. The wake loop runs those listeners in list
 order (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
@@ -669,10 +673,15 @@ occurrence without predecessors and one plus the maximum predecessor
 rank otherwise. All input values have committed and have their normal
 observations by induction. Local token, container and path evaluation is
 deterministic on these inputs, so the commitment satisfies the path
-invariant. At an enqueue, the preceding effect has committed and no
-successor can have enqueued without this occurrence. The append extends
+invariant. In the concrete stream step, listener order handles a
+represented predecessor, and the tail-clearing premise prevents a
+dispatch from bypassing an unrepresented predecessor. At an enqueue,
+the preceding effect has therefore committed and no successor can
+have enqueued without this occurrence. The append extends
 the prefix by exactly one normal item. Close needs the last effect,
-including start for an empty stream, and preserves the full prefix.
+including start for an empty stream. The same listener order and
+tail-clearing premise justify this dependency for concrete close,
+so close preserves the full prefix.
 Transport end changes neither invariant. Thus any two legal completing
 schedules of the fixed graph agree, including retained aliases. With all
 rows supplied and enabled work serviced, the least-rank outstanding
