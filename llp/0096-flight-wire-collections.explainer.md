@@ -236,3 +236,7 @@ partial streams, text and binary dispatch, stream/iterator ordering and
 termination, weak references, ledger/debug interactions, and suspension
 and context-dependent reservation. These do not follow from the ordered
 list induction or from the bounded tests.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/wire-collections.mutants.mjs`. It makes the reverse
+control unconditional in alt and violates `CollectionRoundTrip`.

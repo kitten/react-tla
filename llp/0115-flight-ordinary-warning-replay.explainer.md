@@ -204,3 +204,7 @@ the development resource and sideband models, and the replay controls on an isol
 committed archive. No React or transport harness is run. Prior LLP
 0114 evidence manifest SHA-256 is
 `7b6a52cea8ad866653ccea0a806d032cb197d45789d6cac5f504671ffccdb504`.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/warning-replay.mutants.mjs`. It makes the missing text
+control unconditional in alt and violates `InlineReplay`.

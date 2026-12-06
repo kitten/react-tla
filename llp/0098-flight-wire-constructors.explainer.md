@@ -187,3 +187,7 @@ general decoded-model convergence, and a general proof for reachable final
 binary states beyond the LLP 0099 placements. EOF of partial ordinary
 binary values with early and late demand is not covered by the
 byte-stream runtime result. Final-tree correspondence remains separate.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/wire-constructors.mutants.mjs`. It makes the byte
+control unconditional in alt and violates `BytePrefix`.

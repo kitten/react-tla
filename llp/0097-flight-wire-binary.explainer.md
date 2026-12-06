@@ -195,3 +195,7 @@ resizable/detached storage, cross-endian element interpretation,
 unaddressable and cyclic placements, binary dependencies before
 binary-row installation, byte-stream transfer semantics, and general
 full-grammar and final-tree composition outside the proved scope.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/wire-binary.mutants.mjs`. It makes the drop
+control unconditional in alt and violates `PayloadPrefix`.

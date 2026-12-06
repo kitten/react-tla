@@ -281,3 +281,7 @@ publication before result availability and timer service. These are
 abstract checks, not React or transport runs. Prior strong-key evidence
 manifest SHA-256 is
 `3e7d6a0d489fc8c21904fbeb8c0697782544a1c30415a311b7de41147b824dd2`.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/async-diagnostic.mutants.mjs`. It makes the lost successor
+control unconditional in alt and violates `SameEndpointSuffix`.

@@ -1652,3 +1652,7 @@ development evidence manifest SHA-256
 digest `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.
 Prior renderer SHA256SUMS digest
 `bc43466c93ea9448a2f96e9a006e4c017c130ba53fe257cfecda052df066e137`.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/ordinary-identity.mutants.mjs`. It makes the split
+control unconditional in alt and violates `AliasPartition`.

@@ -383,3 +383,7 @@ weak or unsuccessful results, partial delivery, ancillary development
 and ledger work, split routing and broader renderers require their own
 correspondence. A missing certificate is not evidence of a failed
 round trip or completed-pair difference.
+
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/mixed-collections.mutants.mjs`. It makes the early
+control unconditional in alt and violates `WriterReady`.
