@@ -182,3 +182,16 @@ Their SHA256SUMS digests are
 and `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`,
 respectively. This note adds static arguments and a coverage accounting,
 not runtime results or a round-wide Q60 cutoff.
+
+### Ordinary producer correspondence
+
+[LLP 0107](../../llp/0107-flight-ordinary-certificate.explainer.md) supplies
+one common instance for finite ordinary addressable records and dense
+arrays with safe leaves and successful native Promise fields. Opposite
+settlements can move the first materialization of a shared object
+between tasks, changing reference paths and definition IDs. The
+certificate names authored identities and result slots instead. Fresh
+definitions install before lookup, and same-row aliases are local
+patches from materialized slots, not a general chunk-cycle rule.
+The remaining producer, service and observation obligations above
+are unchanged outside this additional family.

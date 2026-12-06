@@ -431,3 +431,9 @@
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@f732f2ad70f3` — [Write in order and flush retained bytes before ending the destination](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L203)
 - `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3` — [Serialize short text inline and outline long text before task output](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5250-L5272)
 - `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3` — [Read the task chunk for a strong Promise handle](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L3082-L3095)
+
+### Ordinary producer certificate (LLP 0107)
+
+- `Source packages/react-server/src/ReactFlightServer.js:3555@f732f2ad70f3` — [Walk ordinary arrays and records](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3555-L3690)
+- `Source packages/react-server/src/ReactFlightServer.js:5001@f732f2ad70f3` — [Separate handle reservation from ordinary address extension](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4994-L5093)
+- `Source packages/react-client/src/ReactFlightClient.js:1234@f732f2ad70f3` — [Finish local reference patches before publication](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L1232-L1335)
