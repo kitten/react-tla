@@ -521,3 +521,16 @@
 - `Source packages/react-client/src/ReactFlightClient.js:4371@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L4371)
 - `Source packages/react-client/src/ReactFlightClient.js:2867@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L2867)
 - `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L325)
+
+### Prepared scalar at ordinary Flight abort (LLP 0108 B8)
+
+- `Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3` — [Queue the first pass](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8273)
+- `Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3` — [Create the strong Promise task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1680)
+- `Source packages/react-server/src/ReactFlightServer.js:3554@f732f2ad70f3` — [Add the task to the supplied abort set](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3554)
+- `Source packages/react-server/src/ReactFlightServer.js:5029@f732f2ad70f3` — [Build the handle from the original task ID](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5029)
+- `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3` — [Retry pinged tasks before flushing](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7901)
+- `Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3` — [Queue the scalar model and complete the task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7813)
+- `Source packages/react-server/src/ReactFlightServer.js:858@f732f2ad70f3` — [Start without a main destination](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L858)
+- `Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3` — [Guard main writes on destination attachment](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8044)
+- `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3` — [Attach the destination and drain prepared output](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8357)
+- `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3` — [Schedule Node work via an immediate and the first pass via a microtask](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L32)

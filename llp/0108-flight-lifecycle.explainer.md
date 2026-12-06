@@ -242,6 +242,65 @@ unchanged and asserts the authored reason at the callback. The
 observations support the scoped source argument, not arbitrary abort
 cuts, a proof at the release, or a new transport guarantee.
 
+### B8: A prepared scalar and a pending sibling survive the same abort cut differently
+
+Prose-only. Use the B7 transport and plain-Error premises, but abort
+before attaching the main destination. The plain root has a literal and
+two distinct strong native Promises, initially unresolved. Resolve only
+the first with the number `42`. The following schedule accounts for the
+cut at the Q18 pin, without inferring preparation from either Promise
+settlement or a later client answer.
+
+**Before abort.** The Node entry starts work before returning the request.
+Its queued first-pass microtask runs before the fixture's first await
+continuation. The pass serializes the root and creates a pending task for
+each Promise, adding each to the abortable set and using its ID in the
+root's handle. The first continuation resolves the scalar Promise. Its
+registered fulfillment reaction installs the value on that existing task
+and pings it. The second microtask await puts that reaction before the
+fixture registers its immediate. In the opening case the ping schedules
+work as a microtask, which runs before the immediate. In the open case it
+schedules work as an earlier Node immediate. In either case the retry
+has run when the fixture resumes from its immediate. The retry emits an
+ordinary model at the child's original ID, marks the task completed and
+removes it from the abortable set. The sibling has no notification and
+stays pending in the set. The main destination starts null, and the
+main flush writes only with a destination. Thus the root and scalar
+model are prepared but unwritten to the main response at the cut. No
+claim about publication on any other channel is needed.
+
+**Joint delivery.** The accepted abort visits the remaining set, not the
+regular queue. It leaves the root and numeric model intact. B7's shared
+definition and same-slot cancellation model apply to the sibling alone.
+The later pipe drains the ordinary models from the regular queue and
+the two cancellation entries from the error queue, with regular data
+before errors and the definition before the reference. If abort
+finishing occurs after attachment, its later flush delivers the
+sibling's model in the same order relative to the definition. Complete
+FIFO delivery retains these original-site outcomes together. The root's
+two handles do not themselves deliver either child. The numeric model
+needs no outlined value to initialize, so its receipt suffices for
+grant. The sibling grants at receipt of its model with the already
+installed error dependency, as in B7. Neither grant depends on demand
+or the other child's grant. Pending demand can use ordinary receipt
+and initialization, and late demand can initialize a retained model
+or use a stored answer. Complete EOF leaves those representations
+intact and cannot supply any of the three result sites. This extends
+B7 at this mixed cut, without moving B7's public pending-demand
+observation to the new fixture or assuming any cross-site callback order.
+
+**Public evidence.** With the input end withheld, first demand after
+producer output observes `42` and the sibling's authored abort digest.
+Repeat demand after EOF sees the same pair. A separate request first
+demands both children after EOF and sees that pair too. Each request
+also retains the root literal. The fixture forwards only genuine
+producer output without interpreting it. Its zero-byte check confirms
+no output on the unattached destination, and its error callback checks
+the authored reason. These are public observations, not measurements
+of task status, queue contents or slot IDs. Preparation and original
+ownership come from the pinned source accounting above. The React
+19.3.1 dev/prod runs are outcome controls, not a source proof there.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -301,6 +360,24 @@ B7 also uses the pinned source below.
   `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
   and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
+
+B8 additionally uses the following pinned source (with LLP 0106 for
+ordinary scalar serialization and retained model initialization).
+
+- First pass and Node scheduling:
+  `Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3` and
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`.
+- Strong task insertion, handle and ping:
+  `Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3554@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5029@f732f2ad70f3` and
+  `Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`.
+- Retry, preparation and main destination:
+  `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:858@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3` and
+  `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`.
 
 The source arguments are pinned to Q18. Existing React 19.3.1 runs are
 black-box controls, not a proof at that release. B6 uses the existing
@@ -380,13 +457,14 @@ chosen terminal.
   post-success reader cancellation under the audited controller and
   complete-input premises. Producer-side request abort accounting,
   including shared-error ownership. B7 extends it to concrete receipt,
-  grant and service for the simple authored abort family.
+  grant and service for the simple authored abort family. B8 adds the
+  pre-pipe cut with a prepared ordinary scalar and outstanding sibling.
 - **Retained.** Per-word producer classification and framing
   representability (including metadata), definition installation and
   any writer grants behind complete receipt. Complete close needs
   full FIFO transport service, and actual observation needs effect,
   reader and initialization service. Still open are the concrete
-  shared-error abort-to-client bridge outside B7, including additional
+  shared-error abort-to-client bridge outside B7–B8, including additional
   diagnostic dependency and wakeup obligations, wider abort or
   cancellation timing/coupling, incomplete or failed transport, broader
   direct and final empty placements, multiple blocked successors and cyclic/lazy
@@ -456,3 +534,8 @@ It reuses the twelve ordinary public outcomes at
 The separate async-diagnostic baseline manifest SHA-256 is
 `71d893271f9e79942612eb8283fd6b47c4ac7a08b64a03065a16e006b79714e3`.
 Neither baseline is rerun for this source argument.
+
+For B8 run the same matrix with `harness/flight-public-mixed-abort.mjs`
+in place of the B5 fixture. Each build runs a late-open and a late-closed
+case. Both report the complete word hash and the loaded Node bundle
+hashes. No model, bounds or ruling change.
