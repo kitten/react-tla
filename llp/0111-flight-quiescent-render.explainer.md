@@ -111,6 +111,102 @@ inputs. Service must allow owed work to finish, not fix the order of
 earlier delivery, reveals, fallbacks or commits. There is no claim of
 progress under indefinite starvation or a claim about intermediate trees.
 
+### B5: Certify the R-088 primary tree on the pinned DOM path
+
+Prose-only. This is the concrete B1–B4 witness for the non-hydrating
+R-088 root, not a new model. The bodies and lifecycle are in
+`harness/flight-wire.mjs` at Q54 archive commit
+`9a6858806bc10dc28ca185e197a2f1d10d2f72ed` (162–168, 202–212, 295–320). Use the history-free root only. Its container starts
+empty, renders once after root fulfillment, and is sampled before
+unmount. Fix the component definitions, built-ins, DOM environment,
+authored positions, props other than the decoded input, and the absence
+of external writes, state updates, refs, context reads, and user effects
+in this root. Assume immutable decoded structure after assignment:
+one ordinary record, a primitive string label and a dense two-position
+branch array of stable Flight thenables whose successful results are
+primitive strings. Within a run the harness checks distinct handles
+and does not replace them. Take completed decoded equivalence as an
+independent premise, including corresponding authored paths and equal
+successful result strings. Do not identify handles across runs.
+
+| Concrete read or choice | Congruence and use |
+| --- | --- |
+| Root fulfillment and `model.label` | Successful root demand exposes the assigned record. The label edge gives equal strings and only supplies the `h1` child. No later assignment or ambient read changes it. |
+| `model.branches`, then `[i]` | Corresponding record edge and authored array index select corresponding handles. The traversal is over literal `[0, 1]`, not array enumeration, chunk IDs or arrival order. Both positions are present. |
+| One `use` per `Branch` | On a completed handle the fulfilled read returns its value. Its status can affect earlier control flow only. The single use position always reads the same within-run handle, so retaining a tracked thenable on replay cannot change the chosen result. |
+| Element type, child order, key and branch prop | `main`, `h1`, `Suspense`, `Branch` and `span` are fixed. Numeric keys become distinct stable strings `"0"` and `"1"`. Each `{i}` and each temporary `i` element with text `pending-${i + 1}` comes from the literal position. There is no fallback-derived primary input. |
+
+Thus the finite B2 evaluation is a `main` with `h1(label)`,
+`span(result[0])` and `span(result[1])`, in that order. Only leaf
+constructors take strings. No decoded object is itself rendered or
+coerced to text. Branch and Suspense contribute no host wrapper. For
+the archived nonempty strings, observe the ordinary DOM elements
+under the container and their text, exact child order, and attribute
+values, treating inline visibility as the element's inline
+`style.display` value (empty for no display override), not as raw
+CSS serialization or presence of an empty `style` attribute. Include
+all non-style attributes, which are empty here. No opaque host state
+can be read back by this fixture. DOM/Fiber identity, detached nodes,
+internal DOM fields, focus, computed style, event state, diagnostics
+and effect traces are not compared. In particular the separate
+`CommitHistory` root never supplies a value to this tree.
+
+The correspondence to the committed observation is independent of
+the equality derivation:
+
+1. Root demand must be serviced. A pending `use` suspends before
+   returning any span. Capture can schedule a root ping, and a
+   committed fallback can install a retry listener. Resolution can
+   request a retry through those paths. Require that each outstanding
+   boundary gets a successful primary render and that its mutations
+   complete without error. This is a service premise, not a claim
+   that promise fulfillment or EOF alone commits DOM. It neither
+   requires a particular first reveal nor simultaneous commits.
+2. A successful primary mount starts visible. On update the client
+   primary path selects visible Offscreen children, clears the
+   boundary's suspended state, severs the fallback sibling and
+   schedules that fragment for deletion. The fallback is not the
+   primary's alternate. Mutation traversal processes the deletion
+   and removes the fallback's `i` host node from `main`, taking its
+   text with it. Already-committed primary work can be kept at its
+   keyed position because its result is unchanged. Work on one leaf
+   neither supplies the sibling's value nor changes its key or index.
+3. The host completes ordinary instances and appends mounted
+   descendants in tree order. Subsequent placements under `main`
+   look for the next stable host sibling and insert before it or
+   append. In particular the left span goes before the right
+   fallback or right span if already attached; the right span is
+   last. If both are placed together, traversal inserts in finished
+   child order, skipping pending placements as anchors. Key and
+   index matching retain positions, not an append-on-reveal list.
+   Direct string children initialize the heading and spans from
+   their inputs, and reuse of a span can retain only the same text.
+   There are no non-style attribute writers. The visible primary
+   Offscreen path restores the inline display override from props
+   on reveal (here to empty), even if host work was retained while
+   hidden. There is no author style or other style writer. This
+   covers the observed visibility value without asserting equality
+   of the underlying style object or serialized attribute bookkeeping.
+
+After the last required primary commit, no fallback node or fallback
+text remains under the container, each primary contributes exactly
+one span, and no pending work can change an observed field with these
+inputs. Applying B3 gives equal observations irrespective of retry
+or reveal order on this admitted path. The separate `CommitHistory`
+control writes reveal position from a layout effect to retained state
+and reads that state into `output` text. Even though its initial state
+agrees, this input is neither a constant nor a congruent decoded read.
+
+The [sealed Q54 runs](../docs/support/flight-wire-round-3.md#q54-replay)
+also record exact `innerHTML` for their two schedules in pin and
+19.3.1 development and production. Both start with the two fallback
+nodes, replace the first settled slot in place, and end with
+`<main><h1>$🍐</h1><span>left</span><span>$right</span></main>`.
+The companion roots produce `1,2` and `2,1`. The release traces are
+evidence for those runs only. Neither the archive nor this pinned
+certificate proves release-source correspondence, decoder convergence,
+or a general renderer theorem.
+
 ## Boundary contract
 
 The producer and decoder supply completed equivalence independently for
@@ -138,6 +234,23 @@ arbitrary custom operators, effects, host updates or hydration.
   supplies a conditional indexed completion proof, not an all-orders
   producer result or a renderer witness.
 
+- Pinned B5 reads and retry: `Source packages/react-reconciler/src/ReactFiberThenable.js:122@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberThrow.js:257@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4916@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1909@f732f2ad70f3`
+  and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:5145@f732f2ad70f3`.
+- Pinned B5 replacement and host order: `Source packages/react-reconciler/src/ReactFiberBeginWork.js:2566@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactChildFiber.js:825@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1977@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1523@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:268@f732f2ad70f3`
+  and `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2528@f732f2ad70f3`.
+  For ordinary DOM construction and reveal see
+  `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:690@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:739@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1027@f732f2ad70f3`
+  and `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1402@f732f2ad70f3`.
+
 ## Invariants
 
 - INV-QUIESCENTOBSERVATIONS TLA tree/l4/flight-wire/FlightQuiescentRender.tla#Observations
@@ -162,8 +275,8 @@ abstract argument, not eligibility of untested React renderers.
 
 ## Rulings
 
-Q1–Q62, R-088 and the full decoded obligation are unchanged. Q62 has no
-qualified pass and Q63 is next. Still needed are the general producer
+Q1–Q64, R-088 and the full decoded obligation are unchanged. Q62 has no
+qualified pass, Q64 remains a counted FAIL, and Q65 is next. Still needed are the general producer
 schedule and decoder correspondence and the uncovered compositions
 listed in LLP 0093. No renderer theorem proves framing, writer placement
 or completion, identity and revival across mixed graphs, or correctness
@@ -171,7 +284,12 @@ of stream, error, cancellation, module or sideband compositions.
 
 ## Verification and completion
 
-Use the existing paired R-088 evidence. Its prior evidence manifest
+B5 uses the Q54 archive manifest SHA256
+`bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
+and the pinned source. It adds no replay or model. Verify the seal and
+run reference and pairing checks on the tracked checkout.
+
+For the earlier abstract check, the prior evidence manifest
 SHA256 is `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.
 The prior iterator evidence manifest SHA256 is
 `4d7a9b31a6688471087ab7920e3cb9a13e0bec98494b843fd5a86b336f77c566`.
