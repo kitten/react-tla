@@ -1,20 +1,29 @@
 ----------------------- MODULE FlightWordCertificate -----------------------
 \* LLP 0134: one producer-word certificate across the ordinary Promise,
 \* definition, registry symbol, iterator and debug families of one response.
+\* Abstract model only. The model omissions are listed in LLP 0134 Model.
 EXTENDS Integers, Sequences, FiniteSets
 
-CONSTANTS NP, NB, NL, NS, NI, ND, EmptyBin, Terminal, Pinned,
+CONSTANTS NP, NB, NL, NS, NI, ND, EmptyBin, Terminal, Repeat, Accepting,
           CallsA, CallsB, Fault
 
+\* The call program is fixed before scheduling. A single-shot handle has one
+\* cursor, so only reader A calls it. A rejecting X is admitted only with no
+\* call beyond the terminal ordinal: surplus calls on it are outside this model.
+ASSUME /\ Terminal \in {"none", "return", "reject"}
+       /\ Terminal = "none" => NI = 0 /\ CallsA = 0 /\ CallsB = 0
+       /\ ~Repeat => CallsB = 0 /\ Terminal # "reject"
+       /\ Terminal = "reject" => CallsA <= NI + 1 /\ CallsB <= NI + 1
+
 VARIABLES next, seen, idOf, mat, walked, xStartQ, itemsQ, termQ, diags,
-          regQ, impQ, mainW, dbgW, rcvM, eof,
+          regQ, impQ, errQ, mainW, dbgW, rcvM, eof,
           inst, rcvd, refOf, ready, stuck, dem, obs,
-          xStart, xItems, xTerm, front, calls, out
+          xItems, xTerm, calls, out
 
 prod == <<next, seen, idOf, mat, walked, xStartQ, itemsQ, termQ, diags,
-          regQ, impQ, mainW, dbgW>>
+          regQ, impQ, errQ, mainW, dbgW>>
 client == <<rcvM, eof, inst, rcvd, refOf, ready, stuck, dem, obs,
-            xStart, xItems, xTerm, front, calls, out>>
+            xItems, xTerm, calls, out>>
 vars == <<prod, client>>
 
 \* Sentinels and outcome tags share the tuple type of owner names.
@@ -54,18 +63,24 @@ Rank(i) == CASE i[1] = "P" -> i[2]
              [] OTHER -> NP + 1 + NB + NL + i[2]
 Pos(S, i) == Cardinality({j \in S : Rank(j) < Rank(i)})
 Sorted(S) == [k \in 1 .. Cardinality(S) |-> CHOOSE i \in S : Pos(S, i) = k - 1]
-Max(a, b) == IF a >= b THEN a ELSE b
 IsDef(i) == i[1] \in {"B", "L"}
 IsSym(i) == i[1] = "S"
-IsBin(r) == r.who[1] = "B"
+IsRegular(i) == IsDef(i) \/ i[1] = "X"
 IsText(r) == r.who[1] = "L"
+NotText(r) == ~IsText(r)
+IsStart(r) == r.kind = "start"
+NotStart(r) == ~IsStart(r)
 
 \* Byte lengths of length rows. Long text stands for at least 1024 units.
 DefLen(i) == IF i[1] = "B" THEN (IF EmptyBin /\ i[2] = 1 THEN 0 ELSE 1) ELSE 2
 NoLen == -1
 Row(k, w, id, len, ref) == [kind |-> k, who |-> w, id |-> id, len |-> len, ref |-> ref]
-Rows(s, k, ids) ==
-  [j \in 1 .. Len(s) |-> Row(k, s[j], ids[s[j]], IF k = "def" THEN DefLen(s[j]) ELSE NoLen, None)]
+\* A handle visit queues the stream start row, ReactFlightServer.js:2006-2030.
+RowFor(i, ids) ==
+  IF i[1] = "X" THEN Row("start", i, ids[i], NoLen, None)
+  ELSE Row("def", i, ids[i], DefLen(i), None)
+RegRows(s, ids) == [j \in 1 .. Len(s) |-> RowFor(s[j], ids)]
+SymRows(s, ids) == [j \in 1 .. Len(s) |-> Row("sym", s[j], ids[s[j]], NoLen, None)]
 
 \* The root also holds every registry symbol in its own field, so a later
 \* walk through "o" meets each symbol again.
@@ -89,27 +104,31 @@ Walk(w, vs) ==
                 ELSE idOf[i]]
       ref == IF O \in vs THEN w ELSE IF w \in Holders THEN mat ELSE None
       model == Row("model", w, IF w = Root THEN 0 ELSE ids[w], NoLen, ref)
-      dRows == Rows(SelectSeq(ord, IsDef), "def", ids)
+      wRows == RegRows(SelectSeq(ord, IsRegular), ids)
   IN /\ seen' = seen \cup vs
      /\ next' = next + Cardinality(new)
      /\ idOf' = ids
      /\ mat' = IF O \in vs /\ mat = None THEN w ELSE mat
      /\ walked' = walked \cup {w}
-     \* Fresh definitions precede the first referring model in the regular
-     \* FIFO. Symbols go to the import queue.
-     /\ regQ' = CASE Fault = "defafter" -> regQ \o <<model>> \o dRows
+     /\ xStartQ' = (xStartQ \/ XIds \cap new # {})
+     \* The start row and fresh definitions precede the model that reads
+     \* them in the regular FIFO. Symbols go to the import queue.
+     /\ regQ' = CASE Fault = "defafter" -> regQ \o <<model>> \o wRows
                   [] Fault = "latetext" ->
-                       regQ \o SelectSeq(dRows, IsBin) \o <<model>>
-                            \o SelectSeq(dRows, IsText)
-                  [] OTHER -> regQ \o dRows \o <<model>>
-     /\ impQ' = impQ \o Rows(SelectSeq(ord, IsSym), "sym", ids)
+                       regQ \o SelectSeq(wRows, NotText) \o <<model>>
+                            \o SelectSeq(wRows, IsText)
+                  [] Fault = "startlate" ->
+                       regQ \o SelectSeq(wRows, NotStart) \o <<model>>
+                            \o SelectSeq(wRows, IsStart)
+                  [] OTHER -> regQ \o wRows \o <<model>>
+     /\ impQ' = impQ \o SymRows(SelectSeq(ord, IsSym), ids)
 
 ProdOnly == UNCHANGED client
 
 WalkRoot ==
   /\ walked = {}
   /\ Walk(Root, RootVisits)
-  /\ UNCHANGED <<xStartQ, itemsQ, termQ, diags, mainW, dbgW>> /\ ProdOnly
+  /\ UNCHANGED <<itemsQ, termQ, diags, errQ, mainW, dbgW>> /\ ProdOnly
 
 \* The settlement order is the producer's free choice. The first walk to
 \* reach "o" materializes it and later walks refer to it.
@@ -117,32 +136,29 @@ WalkPromise(p) ==
   /\ Root \in walked
   /\ <<"P", p>> \notin walked
   /\ Walk(<<"P", p>>, PromiseVisits)
-  /\ UNCHANGED <<xStartQ, itemsQ, termQ, diags, mainW, dbgW>> /\ ProdOnly
+  /\ UNCHANGED <<itemsQ, termQ, diags, errQ, mainW, dbgW>> /\ ProdOnly
 
 XId == idOf[<<"X", 1>>]
 
-IterStart ==
-  /\ Iter /\ Root \in walked /\ ~xStartQ
-  /\ xStartQ' = TRUE
-  /\ regQ' = Append(regQ, Row("start", <<"X", 1>>, XId, NoLen, None))
-  /\ UNCHANGED <<next, seen, idOf, mat, walked, itemsQ, termQ, diags, impQ,
-                 mainW, dbgW>> /\ ProdOnly
-
-\* Items reuse the handle ID with their own ordinals.
+\* Items reuse the handle ID with their own ordinals. The first progress
+\* callback follows the root walk.
 IterItem ==
   /\ xStartQ /\ itemsQ < NI
   /\ itemsQ' = itemsQ + 1
   /\ regQ' = Append(regQ, Row("item", <<"I", itemsQ + 1>>, XId, NoLen, None))
   /\ UNCHANGED <<next, seen, idOf, mat, walked, xStartQ, termQ, diags, impQ,
-                 mainW, dbgW>> /\ ProdOnly
+                 errQ, mainW, dbgW>> /\ ProdOnly
 
-\* The terminal uses the unit reserved with the handle, not a new ID. Under
-\* the LLP 0130 B6 capacity premise E follows the regular suffix.
+\* The terminal uses the unit reserved with the handle, not a new ID. A
+\* return is a regular row. The rejection E is an error-queue row.
 IterTerm ==
   /\ xStartQ /\ ~termQ
   /\ itemsQ = NI \/ Fault = "termearly"
   /\ termQ' = TRUE
-  /\ regQ' = Append(regQ, Row("term", <<"T", 0>>, XId, NoLen, None))
+  /\ LET r == Row("term", <<"T", 0>>, XId, NoLen, None) IN
+       IF Terminal = "reject"
+       THEN errQ' = Append(errQ, r) /\ UNCHANGED regQ
+       ELSE regQ' = Append(regQ, r) /\ UNCHANGED errQ
   /\ UNCHANGED <<next, seen, idOf, mat, walked, xStartQ, itemsQ, diags, impQ,
                  mainW, dbgW>> /\ ProdOnly
 
@@ -153,29 +169,41 @@ Diag ==
   /\ next' = next + 1
   /\ dbgW' = Append(dbgW, Row("diag", <<"D", diags + 1>>, next, NoLen, None))
   /\ UNCHANGED <<seen, idOf, mat, walked, xStartQ, itemsQ, termQ, regQ, impQ,
-                 mainW>> /\ ProdOnly
+                 errQ, mainW>> /\ ProdOnly
 
-\* Each queue keeps FIFO order. Either head may be submitted next. This
-\* over-approximates the import loop break of ReactFlightServer.js:8050,
-\* after which the regular loop at :8148 still writes.
+\* Each queue keeps FIFO order. The import or regular head may be submitted
+\* next. This over-approximates the import loop break of
+\* ReactFlightServer.js:8050, after which the regular loop at :8148 still
+\* writes.
 FlushImp ==
   /\ impQ # <<>>
   /\ mainW' = Append(mainW, Head(impQ)) /\ impQ' = Tail(impQ)
   /\ UNCHANGED <<next, seen, idOf, mat, walked, xStartQ, itemsQ, termQ, diags,
-                 regQ, dbgW>> /\ ProdOnly
+                 regQ, errQ, dbgW>> /\ ProdOnly
 
 FlushReg ==
   /\ regQ # <<>>
   /\ mainW' = Append(mainW, Head(regQ)) /\ regQ' = Tail(regQ)
   /\ UNCHANGED <<next, seen, idOf, mat, walked, xStartQ, itemsQ, termQ, diags,
-                 impQ, dbgW>> /\ ProdOnly
+                 impQ, errQ, dbgW>> /\ ProdOnly
+
+\* The error loop at :8191 runs after the regular loop in the same flush. An
+\* accepting writable never stops the regular loop, so E follows every
+\* regular row queued before that flush. Without it a stopped regular suffix
+\* can follow E.
+FlushErr ==
+  /\ errQ # <<>>
+  /\ Accepting => regQ = <<>>
+  /\ mainW' = Append(mainW, Head(errQ)) /\ errQ' = Tail(errQ)
+  /\ UNCHANGED <<next, seen, idOf, mat, walked, xStartQ, itemsQ, termQ, diags,
+                 regQ, impQ, dbgW>> /\ ProdOnly
 
 ProducerDone ==
   /\ walked = Owners
   /\ (Iter => xStartQ /\ itemsQ = NI /\ termQ)
   /\ diags = ND
 
-Closed == ProducerDone /\ regQ = <<>> /\ impQ = <<>>
+Closed == ProducerDone /\ regQ = <<>> /\ impQ = <<>> /\ errQ = <<>>
 
 \* Client. A model or definition row dispatches once, in word order.
 Calls0 == [r \in Readers |-> [k \in 1 .. Calls(r) |-> Unset]]
@@ -186,20 +214,23 @@ CertCall(k) ==
   ELSE IF k = T THEN (IF Terminal = "return" THEN Ret ELSE Rej)
   ELSE Done
 
-\* The pinned outcome a call k obtains once its slot is determined, or Pend.
-Settle(k, items, term, f) ==
+\* The outcome a call k obtains once its slot is determined, or Pend. A
+\* surplus call after a return reads done (LLPs 0126 B4 and 0130 B5).
+Settle(k, items, term) ==
   IF k <= items THEN <<"item", k>>
   ELSE IF ~term THEN Pend
   ELSE IF k = T THEN (IF Terminal = "return" THEN Ret ELSE Rej)
-  ELSE IF Terminal = "reject" /\ k <= f THEN Rej
   ELSE Done
 
-Resolve(o, items, term, f) ==
+Resolve(o, items, term) ==
   [r \in Readers |-> [k \in 1 .. Calls(r) |->
-     IF o[r][k] = Pend THEN Settle(k, items, term, f) ELSE o[r][k]]]
+     IF o[r][k] = Pend THEN Settle(k, items, term) ELSE o[r][k]]]
 
 SymDeps(w, ref) == Direct(w) \cup (IF ref = w THEN Syms ELSE {})
+\* The root reads its own symbols and the installed handle. A holder reads
+\* every leaf it materializes, or waits on the materializing holder.
 Deps(w) == /\ Direct(w) \subseteq inst
+           /\ w = Root => XIds \subseteq inst
            /\ IF refOf[w] = w THEN Leaves \subseteq inst
               ELSE IF refOf[w] = None THEN TRUE
               ELSE refOf[w] \in ready
@@ -208,22 +239,17 @@ RecvM ==
   /\ rcvM < Len(mainW)
   /\ LET r == mainW[rcvM + 1] IN
      /\ rcvM' = rcvM + 1
-     /\ inst' = IF r.kind \in {"def", "sym"} THEN inst \cup {r.who} ELSE inst
+     /\ inst' = IF r.kind \in {"def", "sym", "start"} THEN inst \cup {r.who} ELSE inst
      /\ rcvd' = IF r.kind = "model" THEN rcvd \cup {r.who} ELSE rcvd
      /\ refOf' = IF r.kind = "model" THEN [refOf EXCEPT ![r.who] = r.ref] ELSE refOf
      \* The faulty client waits only on symbols installed before the model.
      /\ stuck' = IF r.kind = "model" /\ Fault = "nolate"
                     /\ ~(SymDeps(r.who, r.ref) \subseteq inst)
                  THEN stuck \cup {r.who} ELSE stuck
-     /\ xStart' = (xStart \/ r.kind = "start")
      /\ xItems' = IF r.kind = "item" THEN xItems + 1 ELSE xItems
      /\ xTerm' = (xTerm \/ r.kind = "term")
-     \* The error latch freezes the reservation frontier (LLP 0130 B7).
-     /\ front' = IF r.kind = "term" /\ Terminal = "reject"
-                 THEN IF Pinned THEN Max(T, Max(calls["A"], calls["B"])) ELSE T
-                 ELSE front
      /\ out' = IF r.kind \in {"item", "term"}
-               THEN Resolve(out, xItems', xTerm', front')
+               THEN Resolve(out, xItems', xTerm')
                ELSE out
      /\ UNCHANGED <<eof, ready, dem, obs, calls>>
   /\ UNCHANGED prod
@@ -234,14 +260,14 @@ Eof ==
   /\ eof' = TRUE
   /\ ready' = IF Fault = "eofgrant" THEN rcvd ELSE ready
   /\ UNCHANGED <<rcvM, inst, rcvd, refOf, stuck, dem, obs,
-                 xStart, xItems, xTerm, front, calls, out>>
+                 xItems, xTerm, calls, out>>
   /\ UNCHANGED prod
 
 Demand(w) ==
   /\ w \notin dem
   /\ dem' = dem \cup {w}
   /\ UNCHANGED <<rcvM, eof, inst, rcvd, refOf, ready, stuck, obs,
-                 xStart, xItems, xTerm, front, calls, out>>
+                 xItems, xTerm, calls, out>>
   /\ UNCHANGED prod
 
 \* A grant needs the received recipe and every prerequisite. A late symbol
@@ -253,7 +279,7 @@ Grant(w) ==
   /\ w \in dem \/ \E v \in dem \cap rcvd : refOf[v] = w
   /\ ready' = ready \cup {w}
   /\ UNCHANGED <<rcvM, eof, inst, rcvd, refOf, stuck, dem, obs,
-                 xStart, xItems, xTerm, front, calls, out>>
+                 xItems, xTerm, calls, out>>
   /\ UNCHANGED prod
 
 ObsOf(w) ==
@@ -266,32 +292,31 @@ Observe(w) ==
   /\ w \in dem \cap ready /\ ~obs[w].set
   /\ obs' = [obs EXCEPT ![w] = ObsOf(w)]
   /\ UNCHANGED <<rcvM, eof, inst, rcvd, refOf, ready, stuck, dem,
-                 xStart, xItems, xTerm, front, calls>>
-  /\ UNCHANGED <<out>>
+                 xItems, xTerm, calls, out>>
   /\ UNCHANGED prod
 
 \* Each reader numbers its own calls on the retained handle, early or late.
+\* A single-shot handle has only reader A, so this is its one cursor.
 Call(r) ==
-  /\ obs[Root].set /\ xStart /\ calls[r] < Calls(r)
+  /\ obs[Root].set /\ Iter /\ calls[r] < Calls(r)
   /\ calls' = [calls EXCEPT ![r] = calls[r] + 1]
-  /\ out' = [out EXCEPT ![r][calls[r] + 1] =
-               Settle(calls[r] + 1, xItems, xTerm, front)]
+  /\ out' = [out EXCEPT ![r][calls[r] + 1] = Settle(calls[r] + 1, xItems, xTerm)]
   /\ UNCHANGED <<rcvM, eof, inst, rcvd, refOf, ready, stuck, dem, obs,
-                 xStart, xItems, xTerm, front>>
+                 xItems, xTerm>>
   /\ UNCHANGED prod
 
 Init ==
   /\ next = 1 /\ seen = {} /\ idOf = [i \in Reservable |-> -1] /\ mat = None
   /\ walked = {} /\ xStartQ = FALSE /\ itemsQ = 0 /\ termQ = FALSE /\ diags = 0
-  /\ regQ = <<>> /\ impQ = <<>> /\ mainW = <<>> /\ dbgW = <<>>
+  /\ regQ = <<>> /\ impQ = <<>> /\ errQ = <<>> /\ mainW = <<>> /\ dbgW = <<>>
   /\ rcvM = 0 /\ eof = FALSE
   /\ inst = {} /\ rcvd = {} /\ refOf = [w \in Owners |-> Unset]
   /\ ready = {} /\ stuck = {} /\ dem = {} /\ obs = [w \in Owners |-> NoObs]
-  /\ xStart = FALSE /\ xItems = 0 /\ xTerm = FALSE /\ front = 0
+  /\ xItems = 0 /\ xTerm = FALSE
   /\ calls = [r \in Readers |-> 0] /\ out = Calls0
 
 Producer == WalkRoot \/ (\E p \in Promises : WalkPromise(p))
-            \/ IterStart \/ IterItem \/ IterTerm \/ Diag \/ FlushImp \/ FlushReg
+            \/ IterItem \/ IterTerm \/ Diag \/ FlushImp \/ FlushReg \/ FlushErr
 Consumer == RecvM \/ Eof
             \/ (\E w \in Owners : Demand(w) \/ Grant(w) \/ Observe(w))
             \/ (\E r \in Readers : Call(r))
@@ -318,7 +343,8 @@ Classes == {{w \in Owners : obs[w].set /\ obs[w].tok = c} :
 CertHandles(w) == IF w = Root THEN PIds \cup XIds ELSE {}
 CertLeaves(w) == (IF w \in Holders THEN Leaves ELSE {}) \cup Direct(w)
 MatRow(k) == mainW[k].kind = "model" /\ mainW[k].ref = mainW[k].who
-DefRow(k, i) == mainW[k].kind \in {"def", "sym"} /\ mainW[k].who = i
+DefRow(k, i) == mainW[k].kind \in {"def", "sym", "start"} /\ mainW[k].who = i
+RootRow(k) == mainW[k].kind = "model" /\ mainW[k].who = Root
 
 \* @ref LLP 0134#b2
 ReservationConserved ==
@@ -337,10 +363,13 @@ EmptySuccessor ==
               mainW[k].kind = "def" /\ mainW[k].len = 0 =>
                 \E m \in (k + 1) .. Len(mainW) : MatRow(m)
 
+\* Fresh definitions precede their materializing reader and the start row
+\* precedes the root that reads the handle.
 \* @ref LLP 0134#b3
 InstallBeforeRead ==
-  \A k \in 1 .. Len(mainW) : MatRow(k) =>
-    \A i \in Defs : \E m \in 1 .. (k - 1) : DefRow(m, i)
+  \A k \in 1 .. Len(mainW) :
+    /\ MatRow(k) => \A i \in Defs : \E m \in 1 .. (k - 1) : DefRow(m, i)
+    /\ RootRow(k) => \A i \in XIds : \E m \in 1 .. (k - 1) : DefRow(m, i)
 
 \* @ref LLP 0134#b3
 GrantSound == \A w \in ready : w \in rcvd /\ Deps(w)
@@ -352,7 +381,7 @@ NoEofGrant == [][eof' # eof => UNCHANGED <<ready, obs, out, inst, rcvd>>]_vars
 TerminalOwned ==
   /\ xTerm => xItems = NI
   /\ \A r \in Readers : \A k \in 1 .. Calls(r) :
-       /\ (out[r][k] \in {Ret} => k = T)
+       /\ (out[r][k] \in {Ret, Rej} => k = T)
        /\ (\A j \in 1 .. NI : out[r][k] = <<"item", j>> => j = k)
 
 \* @ref LLP 0134#b5

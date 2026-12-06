@@ -1,6 +1,8 @@
 #!/bin/sh
-# LLP 0134: main, alt and zero profiles, witnesses, the Q64 control and
-# fault controls of FlightWordCertificate. Usage: check-flight-word-certificate.sh <new report dir>
+# LLP 0134: main, alt, zero and single-shot profiles, witnesses, premise
+# controls and fault controls of FlightWordCertificate. Abstract model only.
+# Q64 evidence is FlightRejectingX (check-flight-rejecting-x.sh), not this model.
+# Usage: check-flight-word-certificate.sh <new report dir>
 set -eu
 test "$#" = 1
 mkdir "$1"
@@ -12,6 +14,7 @@ cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
 cp "$root/scripts/FlightWordCertificate.zero.cfg" "$reports/zero.cfg"
+cp "$root/scripts/FlightWordCertificate.single.cfg" "$reports/single.cfg"
 cd "$reports"
 
 run() {
@@ -22,12 +25,15 @@ run() {
     pass)
       test "$status" = 0
       grep -q 'Model checking completed. No error has been found' "$label.log" ;;
+    assumption)
+      test "$status" != 0
+      grep -q '^Error: Assumption .* is false' "$label.log" ;;
     *)
       test "$status" != 0
       grep -Eq "^Error: (Invariant|Action property|Temporal property) $expected (is|was) violated" "$label.log" ;;
   esac
   printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
+  grep -E '(^Error:.*(violated|is false)|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
   printf '\n'
 }
 
@@ -43,6 +49,7 @@ only() { # label base fault property [sed]
 run main pass
 run alt pass
 run zero pass
+run single pass
 
 # Witnesses: a late symbol writer, a moved first materialization and a call
 # before the terminal are reachable. These are model scenarios only.
@@ -50,16 +57,17 @@ only witness-SymbolBeforeRead alt none SymbolBeforeRead; run witness-SymbolBefor
 only witness-NoEarlyCall alt none NoEarlyCall; run witness-NoEarlyCall NoEarlyCall
 only witness-MaterializerFixed main none MaterializerFixed; run witness-MaterializerFixed MaterializerFixed
 
-# Q64: the pinned rejection frontier with one surplus call is the single
-# allowed failure. The B11 paper rule is a control, not a repair.
-only q64-pinned alt none CompletedAgrees 's/CallsA = 2/CallsA = 3/'
-run q64-pinned CompletedAgrees
-grep -q 'A |-> <<<<"item", 1>>, <<"rej", 0>>, <<"rej", 0>>>>' q64-pinned.log
-only b11-defense alt none CompletedAgrees 's/CallsA = 2/CallsA = 3/;s/Pinned = TRUE/Pinned = FALSE/'
-run b11-defense pass
+# Premises. The rejecting alt profile needs an accepting writable: with a
+# regular stop E can precede an item. A surplus call on a rejecting X is
+# outside the model's call domain, so that program is refused, not checked.
+only premise-accepting alt none TerminalOwned 's/Accepting = TRUE/Accepting = FALSE/'
+run premise-accepting TerminalOwned
+sed 's/CallsA = 2/CallsA = 3/' alt.cfg >domain-surplus.cfg
+run domain-surplus assumption
 
 for spec in resymbol:alt:ReservationConserved collide:alt:FramingAdmitted \
-  defafter:alt:EmptySuccessor latetext:alt:InstallBeforeRead early:alt:GrantSound \
+  defafter:alt:EmptySuccessor latetext:alt:InstallBeforeRead \
+  startlate:alt:InstallBeforeRead early:alt:GrantSound \
   eofgrant:alt:NoEofGrant termearly:alt:TerminalOwned nolate:alt:EventuallyCompletes \
   copy:main:CompletedAgrees; do
   IFS=: read -r fault base property <<EOS
@@ -68,8 +76,3 @@ EOS
   only "fault-$fault" "$base" "$fault" "$property"
   run "fault-$fault" "$property"
 done
-
-expected_failures=1
-actual=$(grep -l 'CompletedAgrees is violated' q64-pinned.log | wc -l | tr -d ' ')
-test "$actual" = "$expected_failures"
-printf 'Q64 allowed failures: %s\n' "$actual"

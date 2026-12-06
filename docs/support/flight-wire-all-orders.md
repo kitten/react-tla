@@ -213,9 +213,11 @@ composes the audited family certificates in one main-only production
 response. A token induction bounds reservations across interleaved
 walks. A rank induction grants every destination from retained
 answers, including a registry symbol definition that arrives after
-its reader. For each input it states one case: covered, a named open
-role, or the Q64 failure. It gives no claim for open roles and no Q60
-cutoff. Its finite model checks are regressions of the abstract rules.
+its reader. It classifies each input once, in order: the exact
+audited Q64 input, then the covered domain, else open. Other
+rejecting X inputs with surplus calls are open, not Q64. It gives no
+claim for open inputs and no Q60 cutoff. Its finite model checks are
+regressions of the abstract rules, not source correspondence.
 
 ### Round-wide obligation ledger
 

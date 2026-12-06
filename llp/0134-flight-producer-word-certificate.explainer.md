@@ -12,27 +12,27 @@ certificate from one family to a reusable composition rule at React
 already audited family contracts in one response. It names
 occurrence roles, logical owners, endpoint order, reservations and
 framing, retained grants, terminal and service owners, and all Q63
-call observations. It then states one explicit proof disjunction for
-each fixed input: the input is in the covered domain, it has a named
-open role, or it is the Q64 failure.
+call observations. B7 then puts each fixed input in exactly one of
+three classes: the exact Q64 failure, covered, or open.
 
 The new result is a cross-family closure. One token induction bounds
 reservations across interleaved walks of the ordinary, symbol,
 collection and iterator families. One rank induction grants every
 destination from retained answers, including registry symbol
-definitions that legitimately arrive after their first reader. An
-abstract model checks these rules, a Q64 control and fault controls.
-This advances Q62 coverage. It does not close Q62, give a qualified
-pass or supply a Q60 cutoff.
+definitions that legitimately arrive after their first reader. B9
+separates what this LLP proves from what it takes from the family
+LLPs and from what it assumes. An abstract model checks the rules
+with witnesses, premise controls and fault controls. This advances
+Q62 coverage. It does not close Q62, give a qualified pass or supply
+a Q60 cutoff.
 
 ## Behaviour
 
 ### B1: Classify every occurrence before scheduling
 
 Prose-only. Fix the binding, mode, configuration, authored input,
-external outcomes and the consumer call domain (how many `next()`
-calls each reader makes). Compute the certificate from these alone.
-It has four parts:
+external outcomes and the consumer call program. Compute the
+certificate from these alone. It has five parts:
 
 1. **Logical owners.** The root, each distinct native Promise, each
    iterator handle with its item ordinals `1..n` and terminal ordinal
@@ -40,16 +40,33 @@ It has four parts:
    allocation that the family LLP admits as an identity class.
 2. **Occurrence roles.** Each produced row is a fresh definition, a
    symbol definition, a model result, a stream start, an item, a
-   terminal, an ancillary row (ledger, debug, timing) or framing
+   terminal, an ancillary row (ledger, debug, timing, hint) or framing
    metadata. A role names its owner, its channel and an ordinal for
    a reused ID. Payload equality never identifies two owners.
-3. **Endpoint order.** Each endpoint has its own FIFO word. Within
-   the main endpoint the import, ledger, debug and regular queues are
-   separate FIFOs (`Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`,
-   `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
-   The certificate records which order facts hold inside one queue,
-   not a global order between queues.
-4. **Certified observation.** Ordered contents, own-field presence,
+3. **Endpoint order.** Each endpoint has its own FIFO word. The main
+   endpoint has six queues, flushed in this order in one flush:
+   import (`Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`),
+   hint (line 8065), ledger (line 8087), debug without a debug
+   destination (line 8107), regular
+   (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`)
+   and error
+   (`Source packages/react-server/src/ReactFlightServer.js:8191@f732f2ad70f3`).
+   A false write result stops only its own loop, and the later loops
+   still write with the local destination. The certificate records
+   which order facts hold inside one queue, not a global order
+   between queues. In the covered domain the hint, ledger and debug
+   queues stay empty and the error queue holds only the Ordinary
+   Rejecting X terminal E.
+4. **Call program.** The program fixes the readers and the number of
+   no-argument `next()` calls of each reader. A repeatable `X` handle
+   gives each factory call its own cursor
+   (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+   the read index at line 4200), so ordinals are per reader. A
+   single-shot `x` handle is the result of one factory call (line
+   4228), so every `next()` call on it advances one global cursor.
+   The covered program for `x` has one reader. Two readers of one `x`
+   handle are a different program and are open.
+5. **Certified observation.** Ordered contents, own-field presence,
    the alias partition, result status by handle, iterator items and
    terminal, and the certified outcome of every serviced call. For a
    call ordinal `k` this is item `k` for `k ≤ n`, the terminal at
@@ -66,13 +83,15 @@ TLA tree/l4/flight-wire/FlightWordCertificate.tla#ReservationConserved
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#FramingAdmitted
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#EmptySuccessor
 
-Give each family a disjoint token set and charge each fresh
-reservation to exactly one token. After every allocation prefix of
-any interleaving of the walks, the post-root reservations plus the
-unused tokens equal the certificate total `A`. An alias or a
-repeated registry symbol spends no token. A debug outline spends its
-own token on the shared counter, even on another endpoint. Each
-empty length row has a later nonempty reader on its own endpoint.
+Key each token by an authored identity or slot, as in B8. Charge each
+fresh reservation to exactly one unused token, whichever walk visits
+that key first. After every allocation prefix of any interleaving of
+the walks, the post-root reservations plus the unused tokens equal
+the certificate total `A`. An alias, a repeated registry symbol or a
+shared container that is already materialized spends no token. A
+debug outline spends its own token on the shared counter, even on
+another endpoint. Each empty length row has a later nonempty reader
+on its own endpoint.
 
 ### B3: Grant from retained answers, including late writers
 
@@ -80,102 +99,153 @@ TLA tree/l4/flight-wire/FlightWordCertificate.tla#InstallBeforeRead
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#GrantSound
 
 A destination is granted only when its recipe is received and every
-prerequisite is ready. Fresh text and binary definitions precede
-their first reader in the regular FIFO. Registry symbol definitions
-need not precede their reader. The reader waits on a pending chunk
-and the symbol's arrival wakes it. Install-before-use is a lemma for
-the regular FIFO, not a premise for every writer.
+prerequisite is ready. The root's prerequisites include the installed
+iterator handle. The stream start row is queued in the regular FIFO
+while the root walk visits the field
+(`Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`),
+so it precedes the root model. Fresh text and binary definitions
+precede their first reader in the regular FIFO. Registry symbol
+definitions need not precede their reader. The reader waits on a
+pending chunk and the symbol's arrival wakes it. Install-before-use
+is a lemma for the regular FIFO, not a premise for every writer.
 
 ### B4: Terminals have one owner and EOF grants nothing
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#NoEofGrant
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#TerminalOwned
 
-The terminal occupies ordinal `t` of its own handle after every item.
-An item settles only its own ordinal. Normal end supplies no row,
+The terminal occupies ordinal `t` of its own handle after every item
+and uses the unit reserved with the handle, not a new ID. A return
+`C` is a regular row. The rejection E of Ordinary Rejecting X is an
+error-queue row at the handle ID. Under the accepting writable of
+the joint domain the error loop writes E after the regular loop has
+written every regular row queued before that flush, so E follows
+every item. Without that premise a stopped regular suffix can follow
+E. An item settles only its own ordinal. Normal end supplies no row,
 no grant, no settlement and no observation.
 
 ### B5: Compare the whole observation with the certificate
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#CompletedAgrees
 
-Every completed run gives the certified observation, including the
-alias partition and every serviced call under Q63. The comparison
-target comes from B1, not from another run. Thus any two completing
-schedules in the covered domain agree. For the pinned Ordinary
-Rejecting X with a serviced surplus call there is no such target,
-and the check fails as Q64 records.
+For a covered input every completed run gives the certified
+observation, including the alias partition and every serviced call
+of the call program under Q63. The comparison target comes from B1,
+not from another run. Thus any two completing schedules of a covered
+input agree. B5 makes no claim for the Q64 input or for an open
+input.
 
 ### B6: Completion needs separate service
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#EventuallyCompletes
 
-Under complete delivery, demand, grant and call service, every
-covered run completes. This needs late writers to wake their
+Under complete delivery, demand, grant and call service, every run
+of a covered input completes. This needs late writers to wake their
 readers. A client that waits only on writers installed before the
 reader does not complete. Pairwise agreement does not imply this.
 
-### B7: State the proof disjunction for each input
+### B7: Classify each input exactly once
 
-Prose-only. For a fixed input and configuration exactly one holds:
+Prose-only. Fix the input, configuration and call program. Test the
+three classes in this order. The first class that applies is the
+result, so the classes are disjoint, and the last class takes every
+remaining input, so they are exhaustive.
 
-- **Covered.** Every reachable role is in the joint domain of the
-  boundary contract and every listed premise is discharged by the
-  cited family LLP or by B8. Then B5 holds for all legal completing
-  schedules.
-- **Open.** Some reachable role is outside the joint domain. The
-  result names the first such role and its first missing premise,
-  from the open-role table below. No claim is made for that input,
-  neither agreement nor disagreement.
-- **Q64 failure.** The input contains the Ordinary Rejecting X role
-  and the call domain has a reader call beyond `t`. The audited pair
-  disagrees. This is the single counted failure.
+1. **Q64 failure.** The input is exactly the audited pair of
+   [LLP 0130 B8](0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
+   and the [Q64 draft](../docs/support/react-bug-q64-draft.md): the
+   root holds only the repeatable `X` field, the generator yields one
+   ordinary scalar and then throws one ordinary reason with a fixed
+   digest, the writable accepts every write, and reader A makes three
+   calls and reader B two. The existing Q64 allowance applies
+   unchanged. This LLP adds no gate row and no evidence for it.
+2. **Covered.** The input is in the joint covered domain of the
+   boundary contract, and its call program is admitted there. Every
+   premise is discharged by B9. Then B5 holds for all legal
+   completing schedules of the stated schedule class.
+3. **Open.** Every other input. The open-role table names known
+   cases and their first missing premise, but an input needs no
+   table row to be open. No claim is made for it, neither agreement
+   nor disagreement.
 
-The classification reads only the authored input, configuration and
-call domain. It does not read a run, a decoded value or whether two
-outcomes agree. A missing role is never covered by default, by
-bounded evidence or by silence.
+Any other Ordinary Rejecting X input with a call beyond `t` is open,
+not Q64. Examples are other item counts or call counts, other root
+fields, Promises, symbols or collections in the same response, and
+other writables. A surplus call alone shows no discrepancy: a
+disagreement needs its own audited completed pair, and agreement
+needs its own proof. The classification reads only the authored
+input, configuration and call program. It does not read a run, a
+decoded value or whether two outcomes agree. A role is never covered
+by default, by bounded evidence or by silence.
 
 ### B8: Close the joint domain by two inductions
 
 Prose-only. The covered domain is wider than each family alone
 because two inductions compose the families.
 
-**Token induction.** The families consume disjoint tokens: Promise,
-binary and long-text slots (LLP 0107), registry keys (LLP 0133),
-private collection outlines (LLP 0117), and the stream handle,
-return task and yield-model definitions (LLP 0126). Every reservation
-is `request.nextChunkId++`
-(`Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`,
-and for symbols `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`
-after the `writtenSymbols` miss). Each family LLP proves that a first
-visit in its walk consumes one of its own unused tokens and that every
-other step in its walk reserves nothing in the stated profile. A walk
-of one family does not visit the identities of another family,
-because the joint domain keeps their closures disjoint except for
-registry keys, which deduplicate by key. So each step consumes at
-most one token, from one family, and the sum is invariant under every
-interleaving of task walks and settlements. The maximum ID is `A`.
-The per-family length bounds and later nonempty readers carry over,
-since each definition keeps its own reader in the regular FIFO
+**Token induction.** Key the tokens by authored identity or slot,
+not by family. The key sets are disjoint by name: Promise identities
+`P`, binary identities `B` and long-text slots `L` (LLP 0107; equal
+text in two slots costs twice, and a slot of a shared container
+counts once), collection identities `C` (LLP 0117), registry keys
+`S` (LLP 0133), and for the iterator its handle, its optional return
+outline and the definition occurrences of its item and return walks
+(LLP 0126 B3, LLP 0130 B2 and B6).
+
+The base keys in `P`, `B` and `L` are shared between families. An
+ordinary field, a Promise result and a collection list can all reach
+the same Promise, binary leaf or shared container. The request-wide
+identity table
+(`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`)
+makes the first visiting walk, of any family, consume the token. A
+later visit from any walk is an alias and reserves nothing. Registry
+keys are likewise shared through `writtenSymbols`. Only the iterator
+keys are private, because the joint domain makes its outcome trees
+fresh and disjoint from every other authored identity.
+
+Every reservation in the covered profile advances the one request
+counter at one of four sites. `createTask` advances it
+(`Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`)
+for a Promise task (through `createThenableTask`, line 1680), a
+collection outline (through `outlineModel`,
+`Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`),
+the stream handle (line 2006) and a return outline (line 2050). Long
+text reserves at line 4334 in
+`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`.
+Binary reserves at line 4439 in
+`Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`.
+A registry symbol reserves at line 5371, only after the
+`writtenSymbols` miss at lines 5352–5354 of the symbol branch
+(`Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`).
+The other counter sites belong to ledgers, debug output, import
+strings, client references, weak thenables, timing and abort. The
+covered profile excludes their roles.
+
+So each walk step consumes at most one unused token, and the sum is
+invariant under every interleaving of task walks and settlements.
+The maximum ID is `A`. The per-family length bounds and later
+nonempty readers carry over, since each definition keeps its own
+reader in the regular FIFO
 (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`).
 If `A` and the largest length are at most `2^31-1`, LLP 0100 frames
 every produced word of the input.
 
-**Rank induction.** Give each fresh definition and each symbol
-definition rank 0. Give each regular model rank 1 plus its position
-in the regular FIFO. Every client wait edge goes from a reader to a
-lower rank: to a definition, to a symbol definition, or to an
-earlier regular model (LLP 0107 backward paths, LLP 0117 constructor
-inputs, LLP 0133 B3, LLP 0110 B2 item writer closures). Rank 0
-writers have no outgoing edges. The import loop can stop on a full
-writable while the regular loop still writes
-(`Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
-So a symbol can arrive after its reader, but this does not add an
-edge. The joint wait graph is acyclic for every legal word, whatever
-the position of the import rows. The client records a waiting
-destination (`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`)
+**Rank induction.** Give each fresh definition, each symbol
+definition and each stream start row rank 0. Give each regular model,
+item and return row rank 1 plus its position in the regular FIFO.
+Give E the rank one above the last regular row of the word. Every
+client wait edge goes from a reader to a lower rank: to a definition,
+to a symbol definition, to the installed handle or to an earlier
+regular model (LLP 0107 backward paths, LLP 0117 constructor inputs,
+LLP 0133 B3, LLP 0126 B4, LLP 0110 B2 item writer closures). E has
+one edge, to the installed handle (LLP 0130 B7). Rank 0 writers have
+no outgoing edges. The import loop can stop on a full writable while
+the regular loop still writes. So a symbol can arrive after its
+reader, but this does not add an edge. The joint wait graph is
+acyclic for every legal word, whatever the position of the import
+rows. The client records a waiting destination
+(`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`)
 and fills it when the writer resolves
 (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
@@ -192,13 +262,39 @@ Close does not dispatch or grant
 LLP 0105 then lifts the certified commits to equal completed
 observations without permuting producer words.
 
+### B9: Separate proof, family lemmas and premises
+
+Prose-only. B8 rests on three kinds of support.
+
+- **Proved here.** The cross-family token sum: shared base keys and
+  registry keys are charged once whichever family's walk comes first,
+  and the sum holds under every interleaving. The joint rank order
+  and its acyclicity, including late symbol writers, the start row
+  before the root, and E above every regular row. The E placement
+  from the flush order and the accepting writable. The B7
+  classification.
+- **Taken from the family LLPs.** Each family's per-step charge
+  lemma: a first visit reserves once at its site and other steps of
+  its walk reserve nothing (LLP 0107 charging proof, LLP 0117 joint
+  reservation, LLP 0133 B2, LLP 0126 B3, LLP 0130 B2 and B6). Each
+  family's wait edges and installation facts (LLP 0107, LLP 0117,
+  LLP 0133 B3, LLP 0126 B4, LLP 0110 B2). The client slot inductions
+  (LLP 0110, LLP 0126 B4, LLP 0130 B3, B7 and B9). LLP 0100 framing
+  and LLP 0105 schedule reduction. This LLP does not reprove them.
+- **Assumed.** The configuration premises of the boundary contract:
+  representable IDs and lengths, stable storage, successful
+  allocation, no hint emission, an accepting writable when E exists,
+  complete FIFO delivery, and service of demand, grants and calls.
+  These restrict the proof, not Q62's legal schedules.
+
 ## Boundary contract
 
 ### Joint covered domain
 
 Use LLP 0107's main-only production profile: production, profiling
 and Flight ledgers off, no debug destination, tee, temporary
-references, registrations, taint, hooks or contextual work. Use a
+references, registrations, taint, hooks or contextual work. No code
+in the request emits a hint, so the hint queue stays empty. Use a
 successful Node byte-mode transport and a retained ordinary main
 response. The root is an addressable record. Its reachable values
 are any finite combination of:
@@ -210,33 +306,42 @@ are any finite combination of:
   slots, as in LLP 0133;
 - closed-outline Map and Set values of LLP 0117, with no Date or
   symbol reachable through their lists;
-- at most one root field holding an LLP 0126 single-shot generator or
-  an LLP 0130 repeatable X, with outcome trees that are fresh,
-  disjoint from every other authored identity and free of symbols.
-  The iterator succeeds, or it is Ordinary Rejecting X under the
-  LLP 0130 B6 capacity premise for the flush that sees E.
+- at most one root field holding an LLP 0126 single-shot generator
+  that returns, or an LLP 0130 repeatable X, with outcome trees that
+  are fresh, disjoint from every other authored identity and free of
+  symbols. A repeatable X returns, or it is Ordinary Rejecting X
+  (LLP 0130 B6) with the B6 reason and digest premises.
 
-The call domain fixes each reader's number of `next()` calls. For
-Ordinary Rejecting X every reader makes at most `t` calls. All family
-premises hold: representable IDs and lengths, stable storage,
-successful allocation, complete FIFO delivery, and service of demand,
-grants and calls. These premises restrict the proof, not Q62's legal
-schedules.
+Admitted call programs: for a single-shot handle, one reader with any
+finite number of calls, all on the one cursor. For a repeatable X,
+the two factory readers of LLP 0130 B1, each with its own cursor and
+a fixed call count. For Ordinary Rejecting X, every reader makes at most `t`
+calls, and the Node writable accepts every write of the response, so
+no loop of any flush stops. This is stronger than the LLP 0130 B6
+premise, because here a stop in the import loop also makes the
+regular loop stop after one entry, and E could then precede the
+regular suffix. Also assume representable IDs and lengths, stable
+storage, successful allocation, complete FIFO delivery, and service
+of demand, grants and calls. These premises restrict the proof, not
+Q62's legal schedules.
 
 ### Open roles
 
 Each row is outside the joint domain. The second column is the first
-missing premise. The list is not complete. A role not in the joint
-domain and not listed here is also open.
+missing premise. The list is not complete. By B7 an input that is not
+Q64 and not covered is open, with or without a row here.
 
 | Open role | First missing premise |
 |---|---|
+| Ordinary Rejecting X with a call beyond `t`, other than the exact Q64 input | An audited completed pair for a disagreement, or a proof of agreement for that call program. The surplus call alone gives neither |
+| Ordinary Rejecting X without a writable that accepts every write | A producer certificate when any loop in the flush that sees E can stop, including the import loop |
+| Two or more readers of one single-shot handle, or a rejecting single-shot generator | A call-program semantics across readers of one shared cursor, and a rejection certificate for `x` |
+| Hint emission during the request | A hint queue inventory and its order against the other queues |
 | Development, profiling, timing or replay with symbols, collections or iterators | A reservation and length inventory for those diagnostics in symbol, collection and iterator walks. LLPs 0109 and 0113–0118 cover the ordinary DAG only |
 | Active ledgers outside the LLP 0112 B12–B13 capture family | Declaration, emission and total completion for other ledger kinds, nesting and writes |
 | Split debug endpoints outside the LLP 0119–0124 shapes | Joint endpoint service with ordinary, symbol or sequence writers |
 | Iterator yields that share an identity with other values, or first-seen objects in yields | An address and writer certificate for a first materialization inside an item |
 | Symbols or Dates inside collection lists, or collections inside iterator outcomes | A walk and token proof for those placements |
-| Ordinary Rejecting X with a capacity stop while E and a regular suffix are queued | A producer certificate for that queue state |
 | Accepted abort with different prepared partitions | A comparison of partitions across legal producer choices (LLP 0108 covers fixed cuts) |
 | Failing or canceled object streams, native byte streams and BYOB | The completed observation at different consumed cuts, and native demand service |
 | Lazy, thenable, weak and suspended component roles; Error as data | Role classification, writer and retention proofs and an alias certificate |
@@ -245,31 +350,40 @@ domain and not listed here is also open.
 
 ### Q64 failure
 
-The pinned Ordinary Rejecting X freezes the frontier at
-`F = max(t, calls by each reader at the latch)` (LLP 0130 B7). A
-call beyond `t` rejects or reads done, depending on the schedule
-(LLP 0130 B8). The certificate has no author-determined outcome for
-it. Q64 allows only this case as a failure. It stays failed and
-counted. The LLP 0130 B11 paper rule gives a certificate, but it is
-not the pinned behavior.
+Only the exact input of B7 class 1 is the Q64 failure. Its pinned
+frontier is `F = max(t, calls by each reader at the latch)`
+(LLP 0130 B7), and A's third call rejects or reads done, depending on
+the schedule (LLP 0130 B8). Its fidelity evidence is the
+`FlightRejectingX` abstract model of LLP 0130 B10, whose early and
+late controls reach both A3 outcomes under the pinned rule. This LLP
+reuses that evidence and does not duplicate it. The failure stays
+counted under the existing allowance. The LLP 0130 B11 paper rule is
+not the pinned behavior and is not evidence here.
 
 ## Sources
 
 - `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`
-  advances the shared request counter, and
+  advances the shared request counter for every task.
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
+  reserve and queue fresh text and binary definitions (lines 4334
+  and 4439).
   `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`
-  reuses or reserves a registry symbol ID.
+  reuses a written registry symbol or reserves one at line 5371.
+- `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`
+  creates a collection or return outline task.
 - `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`
   reuses a registered path before descending again.
-- `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
-  and `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
-  queue fresh text and binary definitions.
 - `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`
   writes import rows first and stops that loop on a full writable.
+  Hint, ledger and debug loops follow at lines 8065, 8087 and 8107.
   `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
-  then writes regular rows with the local destination.
+  then writes regular rows with the local destination, and
+  `Source packages/react-server/src/ReactFlightServer.js:8191@f732f2ad70f3`
+  writes error rows last.
 - `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`
-  serializes the iterator start, items and return.
+  queues the iterator start row during the walk, then items and the
+  return.
 - `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
@@ -278,7 +392,8 @@ not the pinned behavior.
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`
-  implement iterator slots, the terminal and the error latch.
+  implement iterator slots, per-factory cursors, the terminal and the
+  error latch.
 - `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`
   closes the response without advancing framing.
 - Family contracts: LLPs [0100](0100-flight-row-completion.explainer.md),
@@ -298,44 +413,58 @@ not the pinned behavior.
 ## Invariants
 
 Reservations are conserved across the joint walk. Every grant has
-its prerequisites. EOF grants nothing. Completed runs equal the
-certificate fixed before scheduling, except the Q64 case.
+its prerequisites. EOF grants nothing. For a covered input, every
+completed run equals the certificate fixed before scheduling.
 
 ## Model
 
-`FlightWordCertificate` is an abstract model of the joint domain.
-Its producer walks the root and then the Promises in any settlement
-order. One shared container holds every binary, text and symbol leaf.
-The first Promise walk to reach it materializes it, and later walks
-refer to it. The root also holds each symbol, so later walks meet
-each symbol again. Definitions enter the regular queue before their
-reader. Symbols enter the import queue. Either queue head can be
-written next, which over-approximates the import loop stop. One
-iterator handle has items, a terminal and two readers with fixed
-call counts. The error latch follows LLP 0130 B7. A debug outline
-reserves on the shared counter and is written to its own endpoint.
-It checks the LLP 0109 B1 accounting rule for the open development
-role. It does not put debug output in the covered production domain.
+`FlightWordCertificate` is an abstract model of part of the joint
+domain. Its producer walks the root and then the Promises in any
+settlement order. One shared container holds every binary, text and
+symbol leaf. The first Promise walk to reach it materializes it, and
+later walks refer to it. The root also holds each symbol, so later
+walks meet each symbol again. The root walk queues the stream start
+row before the root model, and the root waits for the installed
+handle. Definitions enter the regular queue before their reader.
+Symbols enter the import queue. Either queue head can be written
+next, which over-approximates the import loop stop. E enters an
+error queue. With `Accepting` it is written only once the regular
+queue is empty. Without it, it can be written at any time.
+
+One iterator handle has items, a terminal and two readers with fixed
+call counts. `Repeat` selects per-reader cursors. A single-shot
+handle has only reader A. An `ASSUME` admits only covered call
+programs, so the model cannot express a surplus call on a rejecting
+X, the Q64 input included. A debug outline reserves on the shared
+counter and is written to its own endpoint. It checks the LLP 0109
+B1 accounting rule for the open development role. It does not put
+debug output in the covered production domain.
+
+The model omits Dates, collections and their `C` tokens, more than
+one shared container, long text in several slots, item and return
+outcome trees with their own definitions, direct items, return
+outlines, more than one iterator, hint and ledger queues, byte
+payloads and real lengths, listeners, nested demand and effect
+order, and the EOF sweep. These are covered by B8 and the family
+LLPs, not by the model.
 
 The certificate in the model is computed from the constants:
 `CertCall`, `CertHandles`, `CertLeaves` and the single holder class.
 The main profile has two Promises, an empty binary leaf, one symbol,
-an iterator with zero items and a surplus call, and one debug
-outline. The alt profile has one Promise, binary and text leaves,
-one symbol and Ordinary Rejecting X with one item and no surplus
-call. The zero profile has only the root.
+a returning repeatable X with zero items and a surplus call, and one
+debug outline. The alt profile has one Promise, binary and text
+leaves, one symbol and Ordinary Rejecting X with one item, an
+accepting writable and no surplus call. The single-shot profile has
+one Promise, a binary leaf, one symbol and a returning `x` with one
+item and three calls by its one reader. `Accepting` is off there,
+which has no effect without E. The zero profile has only the root.
 
 Witnesses show that a symbol can arrive after its reader, that the
 first materialization moves to the second Promise, and that a call
-can precede the terminal. The Q64 control adds one surplus call to
-the alt profile. `CompletedAgrees` then fails with reader A's third
-call rejected at frontier 3, where the certificate has no rejecting
-outcome. The B11 control with the same calls passes.
-
-The finite profiles are regression checks of the abstract rules.
-The universal claims are the B8 inductions and the family LLPs. The
-model is not a Q60 bound and its traces are not claimed concretely
-reachable.
+can precede the terminal. Premise controls show that the alt profile
+without an accepting writable breaks `TerminalOwned` (E before the
+item), and that the alt profile with a third call by reader A is
+refused by the `ASSUME`. Each property has a fault control.
 
 ## Rulings
 
@@ -345,19 +474,29 @@ next.
 
 ## Verification and completion
 
-Run the model checks:
+Keep three results apart.
 
-```sh
-sh scripts/check-flight-word-certificate.sh <new report dir>
-```
+1. **Checked abstract invariants.** Run the model checks:
 
-The script runs the main, alt and zero profiles, the three witnesses,
-the Q64 control (exactly one allowed failure), the B11 control and one
-fault control per property. `pnpm check` runs the repository mutants.
-Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-committed archive.
+   ```sh
+   sh scripts/check-flight-word-certificate.sh <new report dir>
+   ```
 
-The joint domain does not cover the open roles. Q62 still needs an
-all-orders proof or a Q60 justified bound for each of them. The full
-authored round trip and the Q61 renderer correspondence remain
-separate.
+   The script runs the main, alt, zero and single-shot profiles, the
+   three witnesses, the two premise controls and one fault control per
+   property, with a second `InstallBeforeRead` control for a start row
+   after the root. `pnpm check` runs the repository mutants. A pass
+   shows only that the finite abstract profiles satisfy the rules.
+   The model is not a Q60 bound and its traces are not claimed
+   concretely reachable.
+2. **Source correspondence.** B8 and B9 with the cited source lines
+   and family LLPs. No model run checks this correspondence. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive.
+3. **Gate grading.** Unchanged. The Q64 input stays the one counted
+   FAIL under its existing allowance, with the
+   `FlightRejectingX` evidence of LLP 0130 B10
+   (`scripts/check-flight-rejecting-x.sh`). Covered inputs add no
+   pass to the gate. Q62 still needs an all-orders proof or a Q60
+   justified bound for every open input. The full authored round trip
+   and the Q61 renderer correspondence remain separate.
