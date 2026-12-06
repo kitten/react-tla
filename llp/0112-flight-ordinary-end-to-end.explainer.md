@@ -441,6 +441,147 @@ certificate manifest digest is
 `fd807fa0347aac24b3a9a9f5694dea5dff024bde6e9bcf4c8fc841576d8d4edb`.
 No new model, runtime probe, replay or stopped-lane check is needed.
 
+### B8: Reusing one ordinary Promise records an undeclared ledger edge
+
+Prose-only. Use B7's exact React pin and experimental webpack Node
+`NODE_PROD` profile (production, non-profiling, ledgers enabled and Node
+request storage supported). Use the ordinary public pipe/reader pair,
+an empty server manifest and client module map, no server module map or
+module loading, and no temporary references, tee,
+debug route or partial-response option. No probes are needed. If using
+the instrumented build recipe, leave both optional observation globals
+unset. The authored root is the fresh, dense, ordinary array `[p, p]`.
+Both own positions hold the same fresh native Promise with no initial
+Flight status or other custom properties. It fulfills once with the
+fixed short string `'$🍐'`, possibly before discovery. The array and
+built-ins are unmodified throughout. There are no other model inputs,
+elements, custom hooks, ledger API calls, captures, writes or forwarded
+totals. Use B7's successful host, async-context and FIFO service premises.
+In particular use a non-reentrant host, no foreign hints or taint
+activity and no cache-signal listener. Only ordinary successful
+delivery and normal end are in scope.
+
+**Discovery and reuse.** The root starts at 0, with its own by-value
+dedupe entry, `keyPath = null` and `implicitSlot = false`. It owns
+unit 0. First pass and retry install that unit, and
+`resolveRunningUnit` prefers the synchronous current unit to storage.
+When resolving the root array the ordinary object self-entry clears
+`modelRoot` and falls through to the array fragment path. That path
+returns the array without a contextual wrapper. The JSON model walk
+then resolves its two indices in order.
+
+At index 0, the thenable branch has no entry for `p`.
+`serializeThenable` creates one ordinary strong task at 1 with a unit
+at that same ID and creator unit 0. Task creation initially registers
+the object by value, and the outer thenable branch overwrites that
+entry with ID 1 and the strong reference `$@1`. The default native
+path installs a status-bookkeeping reaction and a task-notification
+reaction. Neither runs during the synchronous walk, even for an
+already-fulfilled native Promise. At index 1 the entry is now present,
+the context is still ordinary, and `modelRoot` is not `p`. This is
+the actual reuse arm, not another discovery or a root self-reference.
+It calls `recordUnitReference(unit0, 1)`, then returns the same
+`$@1`. Neither the null-unit nor same-ID guard applies.
+
+**Buffered edge, no output debt.** The call allocates request ledgers
+with null declarations and null forwarded totals. It appends unit 0
+to `dirtyUnits` once and stores the number 1 in
+`unit0.dirtyReferences`. Both units remain undeclared with null totals
+and null dirty deltas. Unit 1 stays clean. This is a non-null server
+ledger state, unlike B7. Neither unit allocation nor edge recording
+advances a ledger ID, reserves a chunk or enqueues a row. The closed
+walk contains no capture wrapper, raw or decoded total, component
+execution or ledger write. Settlement replaces the task's model with a
+primitive, so later work does not revisit the Promise or discover
+another object. Thus nothing can initialize declarations or forward
+totals. Both batch completion and the last-task readiness path call
+`completeLedgerWork`. Its null-declarations return leaves the edge
+buffered even at the last batch. It does not declare units, clear the
+dirty list or emit an F row. There is no later declaration or flush of
+this edge in this request. This is a wire and completion result, not a
+claim that the retained bookkeeping takes no memory.
+
+The status reaction updates the original Promise only. The one
+notification reaction installs the string and pings the existing task.
+The opening-phase microtask, scheduled OPEN transition, and subsequent
+work or flush scheduling may change batching and delivery timing but
+do not add model owners. The thenable debug forwarding branch has no
+development or profiler body here, and the async-sequence root marker
+is development-only. No imports, hints, errors or profiling output
+are reachable. On final service, the ordinary readiness callback is a
+no-op, cache-controller abort has no listener work, and experimental
+taint cleanup unregisters the initially empty cleanup queue. None of
+these steps declares a ledger or adds a writer. In particular the
+ledger-priority flush always sees an empty queue and cannot write,
+expend a pending chunk or stop regular output there.
+
+**Regular word and ownership.** Root serialization appends its row
+before the Promise reaction can run. The retry emits the already
+escaped short scalar by the terminal JSON model branch, at ID 1, not
+through a text outline. It marks the task completed and removes it
+from the abort set. No other path writes that ID. The only reservation
+advances are for tasks 0 and 1, each owing one regular chunk. Whether
+pipe attaches before or after either publication, the regular FIFO
+offers root then result and pays each reservation once, leaving
+`nextChunkId = 2` and `pendingChunks = 0` after service. There is no
+ledger payment or ledger condition on drain or close. The 27 bytes fit
+in a Node write view even if both rows flush together. The regular
+host offers the buffered prefix in order at completion of writing.
+The proof assumes ordinary writable acceptance and flush service and
+does not certify a capacity-stopped lane.
+
+| Owner | Complete line before LF | JSON payload bytes |
+| --- | --- | ---: |
+| Root array | `0:["$@1","$@1"]` | 13 |
+| Shared result | `1:"$$🍐"` | 8 |
+
+These are ordinary untagged newline JSON models with single-digit hex
+IDs. There is no length row, trailing empty window or later-input
+obligation. LLP 0100 gives these same two complete occurrences under
+every admissible FIFO byte partition, including splits inside the
+pear. No swapped row replay is part of the proof.
+
+**Canonical identity and complete service.** The reader obtains chunk
+0 and dispatches the untagged rows as models. Root initialization
+revives one dense array in index order. Each `$@1` performs the same
+retained-map lookup without initializing or waiting for the result.
+If receipt has not installed chunk 1, the first lookup creates the
+pending chunk and the second finds it. If the result arrived before
+root initialization, its receipt already put the resolved recipe in
+that same map. Both positions then find the existing chunk. Only the
+one model receipt at 1 can supply its value. It installs the recipe
+in place if pending, or creates it if absent. There is no by-value
+patch, ledger prerequisite, cycle or second fulfillment writer.
+Parsing `"$$🍐"` yields `'$🍐'` with no dependency.
+
+For either root or result, a successful early subscription with a
+fulfillment handler is queued and initialization on receipt wakes
+the saved handlers. A subscription after receipt initializes a
+retained recipe if needed or reads the initialized value, in that
+same object. In particular subscriptions through both positions,
+and repeated finite subscriptions through either, share one
+initialization and all receive the fixed string with normal
+nonthrowing, nonmutating consumer service. Promise assimilation can
+schedule its own demand and callback work, but does not replace the
+Flight handle in either array position. After full receipt, normal
+EOF has neither a missing required slot nor a stream controller to
+fail. It leaves the resolved recipes and initialized slots intact,
+so even first root demand after EOF finds the already installed
+result recipe and can service it. No ledger tag or total token ever
+enters the client, and its close-time ledger resolution sees null.
+Once native notification, retry and FIFO service are supplied, there
+are only two recipes to initialize and no initialization debt beyond
+them. Normal service of each designated demand completes the
+observation. EOF alone does not serve demand.
+
+Across all completing schedules of this fixed author the observation
+is one dense two-position array, both positions aliasing one retained
+strong handle with the same single fulfilled string. This is an
+authored round trip under B3's handle comparison, not preservation
+of server object identity across processes. There is no iterator
+service or renderer assertion. Captured reuse, declared-ledger output
+and any ledger-dependent client or close behavior remain unproved.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -462,7 +603,8 @@ with profiling, ledgers and client console replay off.
 timing under a fixed host cut for Node async-sequence forwarding.
 LLP 0109 remains conditional outside configurations with an independent diagnostic
 certificate. B7 separately discharges the configuration and ordinary correspondence
-for just the pinned R-088 production author. No release parity follows.
+for just the pinned R-088 production author. B8 proves a separate
+repeated-Promise author with undeclared ledger state. No release parity follows.
 Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 
@@ -502,6 +644,29 @@ Pinned B7 source correspondence:
   `Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`.
 
+Pinned B8 source correspondence (also uses B7’s profile, queue and
+strong-handle citations):
+
+- Discovery and undeclared ledger state: `Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1351@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3659@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5022@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`.
+- Publication and side work: `Source packages/react-server/src/ReactFlightServer.js:783@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServerConfigDebugNode.js:343@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`.
+- Receipt, alias and service: `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:94@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`.
+
 ## Invariants
 
 - INV-ORDINARY-OPAQUE-CONTENT TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
@@ -536,7 +701,11 @@ decisions are tracked in the coverage ledger.
 
 ## Verification and completion
 
-Use isolated files from the committed snapshot for LLP references,
+For B8, use committed React blobs, the verified B7 seal, and
+LLP reference and pairing checks on the exact candidate tree. B8 adds
+no model or runtime replay.
+
+For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband
 and replay checks, and the opaque identity checks with alt, zero and
 the three controls. No runtime or wire probes are run. Prior combined
