@@ -132,6 +132,7 @@ demand after client EOF also sees the digest. The already observed root
 literal is retained. This rules out EOF as the source of the public
 rejection in those runs. It does not establish the general receipt and
 grant correspondence, unwritten prepared results, or other delivery orders.
+B7 supplies the source argument for this authored family only.
 
 ### B6: Indexed iterator service retains the reservation frontier
 
@@ -167,6 +168,80 @@ earlier item results without applying object-stream discard, and makes
 no claim about settlement order or equal frontiers across call schedules.
 It does not map request abort or incomplete EOF to an iterator terminal.
 
+### B7: Ordinary abort installs a rejection before EOF
+
+Prose-only. This discharges B5's cancellation recipe premise for the
+Q18 webpack Node development and production builds used by the public
+fixture. The authored root is a plain record with a literal and one
+strong native Promise with no forwarded debug info. The root has
+already been observed, and the Promise remains unresolved through
+accepted public request abort. The reason is a plain authored Error
+without a cause or aggregate members, and the non-reentrant error
+callback returns a string digest. Use a functioning FIFO main transport
+with complete input, ordinary non-partial close and no separate debug
+channel or additional diagnostic dependencies.
+
+**Producer and receipt.** The root's handle exposes the child task's
+slot without reading its result. The public abort delegates to the
+normal request abort. That branch passes the authored reason to the
+error callback and queues a main-stream error definition carrying its
+digest at a fresh request-local address. It marks the pending task
+aborted. Finishing abort queues one ordinary model for that task,
+referring to the shared error, at the task's original result slot.
+Both entries are appended to the same error queue, with the definition
+first. The flush consumes an ordered prefix of that queue and drops
+only the written prefix if it pauses for backpressure. Complete FIFO
+client dispatch therefore installs the error definition before the
+slot-bearing model, regardless of how receipt splits or groups the
+output. Reverse dispatch is not reachable in this family. The error
+definition is independently ready in this plain-Error case, not a
+pending outlined value. Its receipt alone does not supply the child's
+result. Receipt of the child's model is the first cut at which B5 can
+grant the child: the model and its sole terminal dependency are now
+both local. No new transport input is needed to initialize it.
+
+**Demand and service.** Root initialization has already acquired the
+child chunk, but merely holding that handle is not subscribing. With
+early demand, the pending chunk holds the listeners. Model receipt
+replaces the pending state and initializes immediately when listeners
+are attached. The ordinary reference lookup encounters the already
+errored dependency and records its reason on the initialization
+handler. Model completion marks the child errored with that reason,
+and the wake step uses the rejection listeners. First demand after
+definition receipt but before the child's receipt is still early in
+this sense: it waits on the child, not on the definition. If there is
+no listener at child receipt, the child retains the resolved model
+and the dependency remains in the response table. First late demand
+initializes that model and rejects with the same reason. If internal
+work already initialized the child, demand takes the stored rejection
+directly. Neither retained representation can return a value for the
+aborted child. This is a claim about the reason and result slot, not
+about client/server Error object identity or callback scheduling.
+
+**EOF.** Node end sets the response's closed reason and sweeps
+unresolved chunks. It does not rewrite an ordinary resolved model or
+an errored chunk, and lookup of an installed dependency returns it even
+on a closed response. Thus EOF preserves both granted representations:
+a retained model plus its errored dependency, or an initialized child
+with its rejection. EOF provides no part of the grant. The connection
+rejection of an unreceived pending result or a missing lookup is
+different and cannot implement this correspondence. The literal in the
+already observed root is unchanged. This does not prove retention for
+arbitrary prepared but unwritten success. Those results still need
+the separate success correspondence and its installation premises.
+
+**Public evidence.** The four saved runs (pin and 19.3.1 release,
+development and production) cover three demand cuts each. In eight
+cases, demand pending before abort or first issued after producer output
+rejects with the callback's digest while client end is withheld. Those
+are causal controls against EOF as the source. In the other four,
+first demand after client end still rejects with that digest, which
+tests retention rather than independently establishing provenance.
+All twelve retain the root literal. The test forwards producer output
+unchanged and asserts the authored reason at the callback. The
+observations support the scoped source argument, not arbitrary abort
+cuts, a proof at the release, or a new transport guarantee.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -201,6 +276,31 @@ combination of concrete producer roles is admitted.
 | [LLP 0091](0091-flight-server.explainer.md), [server audit](../docs/support/flight-server-round-1.md) | Native Promise rejection and accepted request abort are distinct producer facts in the audited ordinary task cases. The observed abort retains a root and writes one error and two same-request aliases for outstanding sites. The projection ends at the destination, not downstream abort service. |
 | [LLP 0092](0092-flight-client.explainer.md), [client audit](../docs/support/flight-client-round-2.md) | Ordinary model and per-slot error receipt, retained late results, and rejection of an absent slot at close. B5 composes these distinctions at the public interface. LLP 0092 excludes aliases and blocking outlined dependencies, so it cannot establish concrete readiness or retention of the cancellation recipe. |
 | [LLP 0094](0094-flight-ordered-terminal.explainer.md) B1–B4 and [LLP 0103](0103-flight-sequence-bridge.explainer.md) | Successful object stream drains, ordinary producer rejection after successful item models, and local reader cancel after successful close with an unread queue. The ordered effect and normal EOF arguments apply only with the audited readiness/installation premises. End may sweep unrelated unresolved chunks, so its silence is a projection for complete admitted sites, not a claim of global silence. |
+
+B7 also uses the pinned source below.
+
+- Public entry, error callback and ordered output:
+  `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:235@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5390@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8472@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5629@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7946@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8421@f732f2ad70f3`,
+  and `Source packages/react-server/src/ReactFlightServer.js:8191@f732f2ad70f3`.
+- Handle, installation and initialization:
+  `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4371@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2867@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`,
+  and `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`.
+- Input end and retained lookup:
+  `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
 
 The source arguments are pinned to Q18. Existing React 19.3.1 runs are
 black-box controls, not a proof at that release. B6 uses the existing
@@ -279,17 +379,17 @@ chosen terminal.
   receipt. Object-stream success, ordinary producer error, and
   post-success reader cancellation under the audited controller and
   complete-input premises. Producer-side request abort accounting,
-  including shared-error ownership, ends at the server projection.
+  including shared-error ownership. B7 extends it to concrete receipt,
+  grant and service for the simple authored abort family.
 - **Retained.** Per-word producer classification and framing
   representability (including metadata), definition installation and
   any writer grants behind complete receipt. Complete close needs
   full FIFO transport service, and actual observation needs effect,
   reader and initialization service. Still open are the concrete
-  shared-error abort-to-client bridge (including concrete resolution
-  and retention for pending and late demand and any wakeup/effect
-  order needed to establish the grant), wider abort or cancellation
-  timing/coupling, incomplete or failed transport, broader direct and
-  final empty placements, multiple blocked successors and cyclic/lazy
+  shared-error abort-to-client bridge outside B7, including additional
+  diagnostic dependency and wakeup obligations, wider abort or
+  cancellation timing/coupling, incomplete or failed transport, broader
+  direct and final empty placements, multiple blocked successors and cyclic/lazy
   debts, wider byte-controller or cross-channel close, and module,
   argument, ledger and debug dependencies. Neither full authored
   round-trip nor Q61 renderer correspondence follows.
@@ -347,3 +447,12 @@ hashes the complete output without interpreting it and reports the
 loaded webpack Node bundle hashes. It observes values and errors
 only through public APIs. The pin uses the existing Flight build
 without enabling instrumentation. No TLA properties or bounds change.
+
+B7 is a source argument, with no new TLA model or Q48 configuration.
+Its static checks are `pnpm check:llp-refs` and `pnpm check:pairing`.
+It reuses the twelve ordinary public outcomes at
+`ccebfbf387bb00a5011283fdaf2939488705ed4c` (manifest SHA-256
+`32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`).
+The separate async-diagnostic baseline manifest SHA-256 is
+`71d893271f9e79942612eb8283fd6b47c4ac7a08b64a03065a16e006b79714e3`.
+Neither baseline is rerun for this source argument.
