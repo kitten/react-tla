@@ -1,0 +1,346 @@
+# Regular publication blocks of a Flight reaction
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+[LLP 0145](0145-flight-iterator-scalar-return.explainer.md) B3 and B5
+prove facts about two regular rows that one reaction queues. This LLP
+states those facts once, as a lemma about a finite **publication
+block**, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It
+separates three things that LLP 0145 handles together:
+
+- the atomic synchronous enqueue of the block (B2);
+- the flush cuts inside the block, which are pressure cuts (B3);
+- the delivery of the block to the client, in FIFO order (B5, B6).
+
+B1 states the premises that each use of the lemma must derive from
+source. B2–B6 give the conclusions. B7 lists the uses that this
+round derives, and B8 states the granularity of the proof. B9 lists
+what the lemma does not give.
+
+The lemma reuses [LLP 0126](0126-flight-iterator-producer.explainer.md),
+[LLP 0135](0135-flight-flush-cut.explainer.md),
+[LLP 0143](0143-flight-iterator-hints.explainer.md) and LLP 0145.
+It is a lemma for finite blocks with premises. It is not a reduction
+of every Flight reaction to a block, and the model does not check it
+for every block length.
+
+## Behaviour
+
+### B1: The block and its premises
+
+Prose-only. A **publication block** is a finite sequence
+`B = e1, …, ek`, with `k >= 1`, of regular entries of one request
+that satisfies these premises. A use of the lemma derives each premise
+from source for its family.
+
+1. **One job.** One synchronous JavaScript job pushes `e1` to `ek` on
+   `completedRegularChunks`, in this order. The job pushes no other
+   regular entry between `e1` and `ek`.
+2. **No flush between the pushes.** Between the push of `e1` and the
+   push of `ek`, the job calls no flush entry point. The pinned server
+   calls `flushCompletedChunks` only from these places: the end of
+   `performWorkWithRequest`, `performScheduledFlush`, `startFlowing`,
+   `startFlowingDebug`, `finishHalt`, `finishAbort` and `abort`
+   (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`,
+   line 7910,
+   `Source packages/react-server/src/ReactFlightServer.js:8343@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`,
+   lines 8372, 8397, 8414, 8431 and 8517). `enqueueFlush` only
+   schedules `performScheduledFlush` with `setImmediate`
+   (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`).
+3. **No user code between the pushes.** Between the two pushes the job
+   runs no user code: no getter, no `toJSON`, no `then`, no callback
+   option such as `onAllReady`, and no other code that could call into
+   the request or the host.
+4. **Whole entries.** Each `ei` is a whole newline row or an atomic
+   pair (LLP 0135 B4). Each `ei` adds one pending unit for a newline
+   row or two for a pair, and the unit stays owed until the entry is
+   submitted (LLP 0126 B3).
+5. **Definitions and owner.** Where the use says so, `e1..e(k-1)` are
+   the **definitions** and `ek` is the **owner**. Each definition is
+   the only row at a fresh ID, no row before `ek` reads that ID, and
+   `ek` or a later definition of `B` refers to it. A block of one
+   entry has no definition.
+
+Premises 2 and 3 are about the code that runs between the pushes.
+JavaScript runs one job to completion. So no `setImmediate` callback,
+stream event handler or Promise reaction runs between two statements
+of the job. Premise 2 excludes a direct call from the job itself.
+
+The lemma also uses the transport premises of LLP 0135: the healthy
+Node writable, the configuration of LLP 0126 B1, no throw in the
+flush, and service of work, flush and `drain`.
+
+### B2: Atomic enqueue
+
+TLA tree/l4/flight-wire/FlightPublicationBlock.tla#BlockWhole
+
+Every flush starts before the push of `e1` or after the push of `ek`.
+A flush is a call of `flushCompletedChunks`. By premise 2 the job
+makes no such call between the pushes. Every other call starts in
+another job, and by run-to-completion no other job starts while the
+job runs.
+
+So every flush that submits an entry of `B` started after `ek` was
+pushed. At its start the regular queue holds the part of `B` that
+earlier flushes did not submit, and that part is a suffix of `B`.
+The first flush that submits an entry of `B` finds the whole of `B`
+queued.
+
+This is a statement about the regular queue. It is not a statement
+about the wire. Rows of other queues can come between the entries of
+`B` on the wire (B5).
+
+### B3: A cut inside a block is a pressure cut
+
+TLA tree/l4/flight-wire/FlightPublicationBlock.tla#InteriorPressure
+
+Take a flush that submits `e1..ei`, or a part `ej..ei` of a suffix,
+with `i < k`. The regular loop stops before the end of its queue only
+when a sample is `false`, and it then clears the destination
+(`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
+lines 8180–8184). After a hint stop the loop submits one entry and
+stops for the same reason (LLP 0143 B7). By B2, `e(i+1)` is in the
+queue. So the loop did not stop because the queue was empty. The cut
+is a **pressure cut**: the destination is cleared and `e(i+1)..ek`
+wait for `drain` (LLP 0135 B6).
+
+Without B2 a flush could find only `e1..ei` queued, submit them, and
+end with an empty queue. That is an **empty-queue cut**. Its
+continuation needs a later scheduled flush, not `drain`. The model
+shows this when the job is not atomic (Model).
+
+### B4: No close inside a block
+
+TLA tree/l4/flight-wire/FlightPublicationBlock.tla#BlockNoClose
+
+The close test runs after the loops. It closes only if
+`pendingChunks` is 0 and the destination is still set
+(`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`,
+line 8261). Two independent facts exclude a close while an entry of
+`B` is owed:
+
+1. **Count.** By premise 4 an entry of `B` that is not yet submitted
+   holds at least one pending unit. So `pendingChunks` is not 0.
+2. **Destination.** By B3 a flush that ends with an entry of `B`
+   still queued took a `false` sample, so the destination is cleared.
+
+While the job runs, no flush runs at all (B2). So no close falls
+between the push of `e1` and the submission of `ek`. The close after
+a hint stop of LLP 0143 B7 is not a close inside a block: it needs the
+destination, which the hint stop cleared.
+
+### B5: Internal FIFO and definitions before the owner
+
+TLA tree/l4/flight-wire/FlightPublicationBlock.tla#OwnerAfterDefs
+
+**FIFO.** The regular loop submits the queue in push order, each entry
+once, and the writable accepts the submitted sequences of all flushes
+in order (LLP 0135 B3). By premise 1 no other regular entry is pushed
+between `e1` and `ek`. So with the rows of the other queues erased,
+the accepted word holds `e1..ek` as one contiguous segment, in push
+order. This is the regular FIFO that the source supplies. The lemma
+claims no order between `B` and the rows of other queues: after a hint
+stop, hint rows can fall between two entries of `B` on the wire, and
+the owner can be submitted while a hint row is still queued (Model).
+
+**Client completion.** Each entry of `B` is a row with a hex ID and a
+colon before its tag, so its first byte is never its last byte. A
+newline row completes at its LF, and a length row at its last body
+byte, which is after its first byte (LLP 0143 B6). So, in every byte
+partition of the accepted bytes, the client completes `e1..ek` in
+push order. In particular each definition completes before the owner.
+
+**Definitions before the owner.** Under premise 5 no row before the
+owner reads a definition ID. So when a definition row completes, its
+chunk is new, with no listener. At the later read by the owner the
+chunk is resolved or already initialized. It is never pending. This
+claim is for the order of completions. Whether a read of the
+definition then initializes without a further dependency is a fact
+about its payload. Each use derives it (LLP 0145 B4,
+[LLP 0147](0147-flight-iterator-record-return.explainer.md) B4).
+
+**Empty predecessor and empty successor.** If an empty text row `E`
+comes directly before `e1` in the regular word, the client completes
+`E` at the first byte after its header (LLP 0143 B6). In the
+re-split of LLP 0143 B6 that byte is the first byte of `e1`, and it is
+never the last byte of `e1`. So `e1` is the successor that LLP 0143 B6
+item 1 needs, and `B` gives it in every completed run. If `ek` is the
+last regular entry of the request, nothing follows `B` in the regular
+word. A flush that submits `ek` with no `false` sample finds every
+queue empty. It closes once no debt remains (LLP 0126 B3, LLP 0135 B3),
+and EOF is the successor of `ek`. A newline row needs no successor to complete.
+
+### B6: The erased regular projection
+
+Prose-only. Take a family that satisfies the synchronous hint
+premises admitted by LLP 0143 B1 and LLP 0144 B1, and the four
+premises of LLP 0143 B6. Let `B` be a block of its base word `W0`.
+Then the projection of LLP 0143 B6 holds with `B` in place:
+
+1. **Counters.** The hint path does not read or write `nextChunkId`
+   or `pendingChunks` (LLP 0143 B3, LLP 0144 B4). So the IDs and
+   payloads of `B` are those of the run without hints.
+2. **Scheduler.** The hints add at most one scheduled flush and no
+   task. The push order of `B` does not depend on flushes (B2).
+3. **Close.** B4.
+4. **Transport.** B5.
+
+So the accepted word with the hint rows erased is `W0`, and `B` is a
+contiguous segment of it in push order. The re-split of LLP 0143 B6
+applies, with B5 for the row after the last empty text row. The
+projection is of regular rows only. It does not preserve host write
+results, slice boundaries or the timing of hint dispatches.
+
+### B7: Uses
+
+Prose-only. These blocks are derived from source in this round:
+
+| Block | `k` | Definitions | Owner | Derivation |
+|-------|-----|-------------|-------|------------|
+| Direct text yield of LLP 0143 | 1 | none | the text pair | LLP 0126 B2 |
+| Undefined return of LLP 0143 | 1 | none | `s:C` | LLP 0143 B2 |
+| Scalar return of LLP 0145 | 2 | the writer row `2:<json>` | `s:C"$2"` | LLP 0145 B3 |
+| Record return of LLP 0147 | 2 | the writer row `2:{…}` | `s:C"$2"` | LLP 0147 B3 |
+
+For the two returns of `k = 2`, premise 2 holds because the done
+reaction runs only the rest of the outline retry,
+`serializeByValueID`, `stringify` on a string and `queueRegularRow`
+between the pushes. The retry tail calls `callOnAllReadyIfReady`, which runs `onAllReady` only
+when the abortable set is empty
+(`Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`).
+The stream task leaves that set only after the push of `s:C`
+(`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
+line 2062). So premise 3 holds too.
+
+A return that is a string of 1024 or more units would give a block of
+three by LLP 0126 B2: a text definition pair, the outline model and
+`s:C`. That family is outside this round (LLP 0145 B8). The model
+checks a block of three only as a regression of the lemma.
+
+### B8: Granularity of the proof
+
+Prose-only. The lemma proves these facts:
+
+- the order of pushes, flushes, pressure cuts and close, at the level
+  of whole regular entries (B2–B4);
+- the order in which the client completes the rows of `B` (B5).
+
+It does not prove that a read of a definition initializes without a
+dependency, that a listener exists, or that a consumer is served. A
+use derives these for its payload. LLP 0145 B4 and LLP 0147 B4 derive
+the done cell initialization (premise S3 of
+[LLP 0141](0141-flight-observation-service.explainer.md)) for their
+writer rows. The service premises of LLP 0126 B4 and LLP 0141 B11
+stay premises. The lemma adds no listener: under premise 5 no
+definition chunk has a listener before the owner reads it.
+
+### B9: Open branches
+
+Prose-only. The lemma does not cover:
+
+- a job that calls user code, `performWork` or a flush between two of
+  its pushes, and blocks whose entries are pushed by two jobs;
+- definitions that an earlier row reads, and a definition that
+  suspends, errors or is pending at the read;
+- the import, hint, ledger, debug and error queues as members of a
+  block;
+- abort, halt, rejection, cancellation and stopped paths, the debug
+  destination and the tee;
+- every family whose block shape is not derived from source, and every
+  block length as a model-checked claim.
+
+## Boundary contract
+
+**Producer.** A use derives premises 1–5 of B1 from source for its
+family.
+
+**Transport.** The healthy writable, configuration, no-throw and
+service premises of LLP 0135.
+
+**Client.** The framing of LLP 0143 B4 and LLP 0126 B3.
+
+**Not covered.** B9.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8343@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`
+  are the flush entry points.
+- `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
+  schedule a flush in a later job.
+- `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`
+  stop the regular loop and test for close.
+- `Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`
+  keep `onAllReady` out of the return block.
+
+## Invariants
+
+No flush submits an entry of a block before the whole block is
+queued. A flush that ends inside a block took a `false` sample and
+cleared the destination. No close falls inside a block. The client
+completes the entries of a block in push order, so the definitions
+before the owner.
+
+## Model
+
+`FlightPublicationBlock` extends `FlightIteratorHintsFlush`
+(LLP 0143 B8). Its regular entries `BlockStart..NReg` are the block,
+and `NReg` is the owner. `BlockSpec` allows only a push or a client
+read while the job is between its pushes. The tree configuration has a
+block of three after an empty text yield: a text pair, a model row and
+the owner. It checks `BlockWhole`, `InteriorPressure`, `BlockNoClose`
+and `OwnerAfterDefs`. Four named mutants break one property each:
+`block-split-job`, `block-interior-stop` (a flush that stops with
+`true`), `block-close-without-destination` and `block-early-owner`.
+
+After the tree profile, the check script runs every property of
+LLP 0143 and the four block properties under `BlockFairSpec` on ten
+profiles: blocks of one, two and three entries, a writer row that fills the staged view, a
+direct writer row, no yields, an accepting writable, `Gap = 2` and
+free hint sizes. Five witnesses show a pressure cut after the first
+and after the second entry of a block of three, a hint row inside a
+block on the wire, the owner submitted with a hint row still queued,
+and hint rows between an empty text row and the first entry of a
+block. The control `splitjob` shows that `BlockWhole` fails under
+`FairSpec`. The script then runs the four named mutants and
+`FlightHintResplit` with a block of two after two empty text rows,
+and after one empty text row with three 1-byte hint rows. The
+re-split model has abstract rows, so a block there is only the rows
+after the empty rows.
+
+The model omits row content, IDs, the client cells and the
+dispatcher. A pass shows only that the finite profiles satisfy the
+rules. It is not a reduction for every block length or every queue
+content.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
+and no Q66 claim.
+
+## Verification and completion
+
+1. **Proof.** B2–B6 with the cited lines and LLPs 0126, 0135, 0143
+   and 0145.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-publication-block.sh <new report dir>
+   ```
+
+   `pnpm check` runs the tree profile with its four mutants. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.

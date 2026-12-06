@@ -143,11 +143,25 @@ lines 2050–2055,
   returns, then removes the stream task from the abortable set and
   schedules a flush
   (`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
-  lines 2061–2068). It is one synchronous job. No flush, `pipe` or
-  `drain` runs between the two pushes, because `enqueueFlush` only
-  schedules (LLP 0143 B3).
+  lines 2061–2068). It is one synchronous job, and JavaScript runs a
+  job to completion. So no other job runs between the two pushes: no
+  scheduled flush, no `pipe` or `drain` handler and no Promise
+  reaction. The job itself calls no flush entry point between the
+  pushes. It runs only the rest of the outline retry,
+  `serializeByValueID`, `stringify` on a string and `queueRegularRow`.
+  `enqueueFlush` runs after the second push and only schedules
+  (LLP 0143 B3). No user code runs between the pushes either. The walk
+  of `r` calls none (Walk above). The retry tail calls
+  `callOnAllReadyIfReady`, which runs `onAllReady` only with an empty
+  abortable set
+  (`Source packages/react-server/src/ReactFlightServer.js:8348@f732f2ad70f3`),
+  and the stream task leaves that set only after the done row is
+  queued (line 2062).
 
 So every flush that submits the writer row finds the done row queued.
+[LLP 0146](0146-flight-publication-block.explainer.md) states this
+argument as a lemma for a block of regular entries, and LLP 0146 B7
+lists this block as one of its uses.
 The writer row is always directly before the done row in the regular
 queue. The lifetime pending count is `4 + 2n`, as in B2.
 
@@ -184,7 +198,10 @@ and a call at the closed boundary gets a fresh done chunk with value
 `undefined`
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
 So only ordinal `n + 1` refers to ID 2. A surplus call never observes
-`r`.
+`r`. A surplus result and the done result differ only as
+iterator-result wrappers. Those wrappers are not named allocations
+(LLP 0126 B1), so their object shapes are not part of the
+observation.
 
 **Dependency.** The done cell reads ID 2 only when it is initialized
 (`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`):

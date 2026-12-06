@@ -366,6 +366,16 @@ the writer row first, and only the done cell reads it. After erasure
 the writer row is the successor of the last empty text row. It adds no
 gate result.
 
+[LLP 0146](../../llp/0146-flight-publication-block.explainer.md)
+states the return argument as a lemma for a finite publication block:
+regular entries that one job pushes with no flush or user code between
+them. The whole block is queued before a flush submits any entry, a
+cut inside it is a pressure cut, no close falls inside it, and the
+client completes it in push order.
+[LLP 0147](../../llp/0147-flight-iterator-record-return.explainer.md)
+applies it to a short fresh record return with Rscalar fields. Neither
+adds a gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
