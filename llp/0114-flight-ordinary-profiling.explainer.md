@@ -125,8 +125,9 @@ add handler debt when the ordinary model initializes, and debug errors
 can affect the parent. The scalar timing argument does not erase those
 edges. Showing that a descriptor happens to be queued first is not a
 proof that its initialization and transitive prerequisites are ready.
-No numerical bound or noninterference and joint service theorem is
-claimed for this branch. It needs a uniform host graph and payload
+No general numerical bound or noninterference and joint service theorem
+is claimed for this branch. [LLP 0118](0118-flight-ordinary-async-diagnostic.explainer.md)
+proves a separate one-descriptor main-only case. It needs a uniform host graph and payload
 inventory independent of the generated word and a concrete
 producer/decoder proof for those dependencies.
 

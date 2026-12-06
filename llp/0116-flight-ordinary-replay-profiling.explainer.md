@@ -101,6 +101,8 @@ successful framing. Forwarded async sequences stay in LLP 0114 B4.
 They can introduce I/O descriptors and pending debug dependencies,
 as well as replay-gated I/O effects. This proof does not apply when
 either lookup returns a sequence.
+[LLP 0118](0118-flight-ordinary-async-diagnostic.explainer.md) supplies
+a separate one-descriptor case with no warnings.
 
 ## Sources
 
