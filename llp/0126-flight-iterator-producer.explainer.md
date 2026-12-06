@@ -252,6 +252,23 @@ give the return value to an extra. Settlement of an extra or
 higher ordinal does not demonstrate observation of the designated
 prefix.
 
+These are step-boundary equations, not invariants at every
+instruction of a fill. Waking a listener may call it synchronously.
+When an item or terminal fills an existing reservation, the call
+that owns it already advanced the read index in
+`return buffer[nextReadIndex++]`. A synchronous no-argument
+`next()` from the listener therefore selects a later slot, even
+if the outer fill has not yet advanced the write index. While
+open, that call may grow the reservation suffix under the same
+growth premise. Once latched, it may read a later existing slot,
+including a still-pending extra, or take the no-growth fast path.
+It cannot preempt the selected slot or prevent the close loop
+from filling a reserved extra: it never changes the write index
+or removes an entry. The loop even advances its write index
+before resolving each extra. This covers synchronous demand from
+returning listeners in successful service, not reentrant transport
+dispatch, mutation or a listener throwing out of the fill.
+
 Local `C` does not wait for EOF. Once the complete word is
 delivered, no required ID is still missing. The normal EOF sweep
 does not consume parser input, reject a retained ordinary model,
@@ -303,6 +320,7 @@ complete receipt or normal EOF.
   `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`,
   `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`.
