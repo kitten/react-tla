@@ -1,0 +1,307 @@
+# Flight Dates and registry symbols in ordinary production results
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+Extend the ordinary DAG of [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
+at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. For the
+placements below, successful completed pairs agree across independent
+Promise publication orders, including on Date aliases between all
+observed sites. This is **not** preservation of authored Date aliases.
+A Date is decoded once per materialized slot, not once per authored
+Date object. Registry symbols instead retain their registry-key identity,
+even when the allocating definition moves between producer walks.
+
+## Behaviour
+
+### B1: Distinguish a Date's slot from an ordinary object home
+
+Prose-only. In a record or dense array, `resolveModel` calls the
+Date's native `toJSON` before rendering the value. For a valid Date
+this is an ISO string ending in Z. The string branch checks the
+original parent slot and prefixes the string with `$D`. The Date
+never reaches the object lookup or parent-path registration for that
+slot. The ordinary JSON walk visits each materialized container's
+own slots once and a reference to that container never visits its
+children a second time.
+
+At a task result, the destructive render sees the Date itself.
+Registration at task creation can apply to the initial root Date,
+but a strong Promise task registers the handle, not its eventual
+payload. The native reaction replaces the task model and pings it
+without registering the payload. In this grammar no other walk
+has registered that Date. The initial root's own-entry exception
+allows its one materialization (and a root Date has no descendant
+data). The Date branch returns the primitive marker `$D` plus
+native `toJSON`, so the retry's object-only registration does not
+install a home for a Date result. The retry writes the JSON string
+at the existing task ID. Neither placement reserves a Date
+definition. In particular, serializing a Date as a bare result
+does not turn later occurrences of the same Date into references.
+
+Name each Date allocation by **result owner** or **container identity
+and own slot**, without using its epoch or producer address. Revival
+of each token constructs a new Date from the parsed ISO string. The
+epoch equals the authored epoch, including ISO extended years.
+Re-reading the same result or the same slot through a shared
+container reads that same allocation. Different slots allocate
+separately, whether they were authored with one Date or two, and
+whether their epochs agree or differ. There is no path *through* a
+Date and no ordinary marker that targets a Date slot directly.
+
+A native Date with a nonfinite time value is not covered by the
+valid-Date theorem. Its native `toJSON` returns null, which becomes
+plain null in a nested slot, but a bare result goes through string
+concatenation and emits `"$Dnull"`, parsed by the Date branch. This
+is an additional location-dependent round-trip issue, not a claim
+that changing the publication order changes either encoding. No
+conclusion about host-specific parsing of the non-ISO string
+`null` is necessary to see that the nested slot loses its Date kind.
+
+### B2: Reserve one symbol definition per key and account for both queues
+
+Prose-only. For an ordinary registry symbol the destructive symbol
+branch tests the request's `writtenSymbols` map. On a miss it
+checks `Symbol.for(description) === value`, reserves one ID and
+one pending unit, queues an import-priority row, and records that
+ID. On a hit it only returns the same by-value marker. The row is
+hex ID, colon, JSON.stringify of `"$S" + key`, and LF. It has no
+import tag or declared length. The regular model contains the
+ordinary hex by-value marker, even when the whole result is a
+symbol. The definition is not a module, a directly installed
+native leaf, or a second write at a Promise's ID.
+
+Charge each first visit against a set S of distinct reachable
+ordinary registry keys, separate from LLP 0107's Promise, binary
+and eligible long-text tokens P, B and L. Traversal by authored
+container identity discovers every needed slot, including bare
+result slots. Sharing changes who visits a slot first, not
+whether that slot is visited. Every distinct key is spent exactly
+once. Symbol text is JSON-quoted directly in the definition, even
+for long keys. Embedded newlines and lone surrogates are escaped
+by JSON.stringify and the `$S` prefix is consumed only once.
+Thus the maximum reservation ID is |P| + |B| + |L| + |S| and
+the total main charge is 1 + |P| + 2(|B| + |L|) + |S|.
+Import emissions debit one each. Regular definitions debit two,
+and the root and each result model debit one each. Date markers
+cost only the containing model's existing charge.
+
+In each flush the import queue is visited first, in FIFO order.
+But a false capacity return breaks **only that loop**. The local
+destination remains available for the regular loop even though
+the request destination is cleared. The Node writer keeps the
+false capacity bit until writing completes, so the regular loop
+can still consume its first entry (an atomic pair counts as one
+entry) before stopping. A later drain restores flow. Therefore
+a freshly reserved symbol can appear either before its first
+reader or after it. Neither FIFO *within* a queue nor producer
+enqueue-before is a global installation-before-use argument.
+This fallthrough does not permute regular entries or split an
+atomic definition pair with another row. Staging and eventual
+drain preserve the accepted byte order, including the final
+buffered write. For example, let a single first result contain two
+new keys and let the first key be long enough to take the Node
+writer's direct-string branch (row string length times three
+exceeds 4096). With the earlier root already drained, this
+result can be first in the regular queue. If the first import
+write fills the writable, it is accepted with a false return,
+the second definition stays queued, and the first regular
+entry is still written or staged and flushed. The next drain
+can deliver the second definition. With capacity throughout,
+both definitions precede that same result. These are queue
+consequences, not transport probes.
+
+Feed each resulting ordered word independently to LLP 0100.
+The maximum ID above and the unchanged exact B/L byte lengths
+must fit its signed-fold range. The symbol definitions and
+Date-containing models are nonempty newline rows. Binary and
+text definitions stay earlier in the regular FIFO than their
+first referring model. In particular an empty binary definition
+still has later nonempty input that triggers its dispatch.
+Complete byte partitioning preserves each row and its actual
+position in that word. It does not impose a priority rule on
+already accepted bytes.
+
+### B3: Discharge symbol debt, including when an earlier model is blocked
+
+Prose-only. The untagged symbol row follows ordinary model
+dispatch. If no reader has created a chunk, the row installs
+a retained model recipe. A read initializes it to `Symbol.for(key)`,
+with no dependencies, and reads the initialized value thereafter.
+If the row is late, ordinary by-value lookup creates a pending
+chunk and queues a reference with its destination and handler.
+The placeholder is null, not undefined. In particular revival
+keeps the existing plain-record field in its original order
+and retains an array index. Receipt resolves the pending chunk,
+initializes the dependency-free recipe and wakes its references.
+The ordinary mapper supplies the same registry symbol, and the
+write replaces the placeholder in place. A bare result has
+the empty-key wrapper and the handler-value update fills the
+result itself. Each wait pays one dependency. There is no
+native-definition listener assumption in this step.
+
+Order the regular models by their producer FIFO. Aside from local
+aliases, every by-value read that is not a native or symbol
+definition targets an earlier regular model. Delay on a symbol
+may keep that earlier model blocked, but the symbols themselves
+have no outgoing dependencies. For a local alias, its source
+path ends at an inline ordinary shell or an already installed
+binary leaf, never a pending symbol placeholder or another patch
+destination. The direct same-chunk cycle check uses the recorded
+revived value and fills the alias without waiting on unrelated
+fields of its referent. This neither releases the whole model
+early nor exposes a partial result to a later model. In the
+listener graph no cross-model cycle can reach a later reader
+from one of its own prerequisites. After local patches are
+detached and serviced, foreign readers remain pending until
+publication. Their own paths contain only materialized own
+slots. On wake the ordinary mapper gives the same result as an
+already initialized lookup, and its write satisfies just that
+destination. Strong handles are values, not edges to wait on
+the handle's outcome during revival.
+
+For an early subscriber, model receipt initializes the pending
+owner when it has listeners. It publishes only after all its
+writes are ready, and delayed symbol and foreign model writes
+can wake multiple destinations without changing their contents.
+For late service, received model recipes are not missing
+chunks. If nothing initialized them early, demand expands their
+finite prerequisites on the retained response, including after
+normal EOF. A partially serviced root or result resumes by the
+same reference wake path. Once receipt is complete, no required
+symbol recipe or ordinary predecessor is absent. Dependency-free
+symbol initialization and induction in regular model order
+discharge all demanded owners under successful service. Close
+does not synthesize definitions or supply service. A retained
+recipe or a transport end alone is not a completed observation.
+
+### B4: Compare the completed pair separately from the authored graph
+
+Prose-only. The ordinary container, binary and handle allocations
+of [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) keep
+their old keys. Add a Date allocation per logical slot from B1
+and a registry value per key from B2. Every observed site has
+the same fixed scalar, allocation key or registry key in both
+runs. No reference path, row ID, rank in the import queue or
+service time is itself a key. By the write and publication
+induction, the two observations agree on result ownership and
+status, own field presence and order, dense indices, native kind
+and data, and the entire alias partition. Two equal epochs do not
+identify two Date allocations. No Date identity comparison is
+discarded from the completed-pair observation.
+
+For example, let distinct Dates d and e have equal epochs, H be
+the shared record `{d}`, and s and t be distinct ordinary
+registry symbols. The root is `[P, Q, P, Q]`. Fix P's result
+to `{h: H, d, s}` and Q's to `{h: H, d, e, t, s}` with fields
+in the indicated order. Discover P and Q while pending. The
+two successful work orders are realizable as in
+[LLP 0125 B1](0125-flight-collection-order-witness.explainer.md#b1-hold-the-author-fixed-and-vary-only-settlement-order),
+with FIFO native reactions pinging the two reserved tasks in
+opposite orders before work. Keep the same outcome assignment.
+
+| First result walk | H's physical home | Symbol definitions in reservation order | Regular result order |
+|---|---|---|---|
+| P | `$1:h` | s at 3, t at 4 | 1, 2 |
+| Q | `$2:h` | t at 3, s at 4 | 2, 1 |
+
+The other walk refers to H and does not rewrite its Date slot.
+Both decodes have one H and four Date allocations (H.d, P.d,
+Q.d and Q.e), all with equal epochs. Both preserve the repeated
+handles and the shared symbol s. In the author H.d, P.d and
+Q.d are the same Date. In both decodes they are distinct, while
+the two reads of H.d through P.h and Q.h still coincide. Likewise
+two distinct strong Promises fulfilling with bare d produce
+distinct Dates in their respective result slots, in either work
+order. This is a source-derived **authored round-trip loss**,
+not a completed-pair disagreement. Distinct authored Dates never
+merge. Symbols preserve and reflect equality by registry key.
+The existing round-trip qualifications do not grant a Date
+identity waiver. No new allowance or ruling follows.
+
+## Boundary contract
+
+Keep LLP 0107's finite, addressable plain-record and dense-array
+DAG, native strong Promise behavior, main-only nonprofiling
+production mode with ledgers disabled, and its scalar, binary,
+capacity and retention premises. Extend the leaves only by
+ordinary same-realm valid native Dates with no added properties
+and by registry symbols as values, with unmodified relevant
+intrinsics. Date epochs are immutable during transport. Include
+plain fields, dense indices and bare root or result values; no
+Map, Set, stream item, constructor input or contextual task is
+added. Require intact FIFO byte delivery to the Node byte route,
+normal non-partial end, and successful demand of the full
+designated result closure.
+
+The symbol `Symbol.for('react.transitional.element')` is the
+pin's explicit React element sentinel, not an ordinary definition
+key in B2. The server emits the bare `"$"` marker without
+reservation. The client returns the symbol for that marker but
+also opens element initialization at key `0` and checks for
+the sentinel at the head of arrays. Thus a blanket theorem for
+all registry keys in all ordinary slots would need the special
+element behavior, not the proof above. No claim is made here
+about completion of sentinel-bearing graphs. Local and well-known
+nonregistry symbols are not admitted. These restrictions mark
+the proved scope, not exceptions to Q62.
+
+## Sources
+
+- Date conversion, registration and terminal result handling use
+  `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5197@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5257@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1846@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`.
+- Symbol reservation and the two queues use
+  `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:195@f732f2ad70f3`.
+- Dispatch, revival and delayed writes use
+  `Source packages/react-client/src/ReactFlightClient.js:6129@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3113@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`.
+- The sentinel uses
+  `Source packages/shared/ReactSymbols.js:16@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4755@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`.
+
+## Invariants
+
+One Date allocation per materialized Date slot and one symbol
+definition per ordinary key. Pending reference writes preserve
+own presence and discharge exactly once before publication.
+Completed observations preserve the decoded alias partition,
+including Date identities, across the admitted schedules.
+
+## Model
+
+Source proof by task walk, FIFO framing, destination ownership and
+retained dependency service. No new model, Q60 cutoff, runtime,
+wire or boundary probe.
+
+## Rulings
+
+Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
+its exact allowance. Q62 is open without a qualified pass. Q65 is next.
+
+## Verification and completion
+
+Audit committed React blobs and run static LLP reference and pairing
+checks on the scoped repository archive. The
+[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+records the remaining producer, decoder, round-trip and renderer work.
