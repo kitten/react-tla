@@ -122,6 +122,17 @@ It cannot establish abort causality. The successful-model and explicit
 error paths in LLP 0092 justify their own retention and service, not
 the common-error adapter's readiness premise.
 
+A focused public fixture observes a narrower concrete case. The root
+exposes an authored literal and an unresolved native Promise before
+the request is aborted. The server's public error callback receives
+the authored reason and supplies an opaque digest. The client sees
+that digest both with demand pending at abort and with first demand
+after all producer output, while client EOF is still withheld. First
+demand after client EOF also sees the digest. The already observed root
+literal is retained. This rules out EOF as the source of the public
+rejection in those runs. It does not establish the general receipt and
+grant correspondence, unwritten prepared results, or other delivery orders.
+
 ### B6: Indexed iterator service retains the reservation frontier
 
 This composition is prose-only and uses the separate single-shot
@@ -316,4 +327,23 @@ SHA256SUMS digest is
 `a99e7bed4c12d7d514b9634472f4baa1bbb2ddd8e7a87a7929fad38290984e08`.
 It changes no TLA relation or bounds. Those checks cover the existing
 abstract core, not the B5 adapter premise or B6's prose extension.
-No runtime or wire tests are added.
+
+Run the public abort fixture for the Q18 pin and 19.3.1 release in
+development and production:
+
+```sh
+for target in pin release; do
+  for mode in development production; do
+    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight-public-abort.mjs "$target"
+  done
+done
+```
+
+Each run uses three separate requests. The client receives every
+producer write unchanged in FIFO order. Only the client input end
+signal is held back, until after the two open-input observations or
+until all producer output arrives for the post-end case. The fixture
+hashes the complete output without interpreting it and reports the
+loaded webpack Node bundle hashes. It observes values and errors
+only through public APIs. The pin uses the existing Flight build
+without enabling instrumentation. No TLA properties or bounds change.
