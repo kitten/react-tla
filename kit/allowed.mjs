@@ -2,6 +2,7 @@ import { permitsSkip } from './capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { alphabet, wordKey } from './explore.mjs';
 import { transitionPositions } from '../harness/transition-counter.mjs';
+import { matchesRejectingRepeatableFailure, rejectingRepeatableId } from './flight-wire-findings.mjs';
 
 const root = new URL('../', import.meta.url);
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
@@ -32,7 +33,7 @@ function witnessKey(witness) {
   return wordKey(witness);
 }
 
-export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry } = {}) {
+export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry, reports } = {}) {
   const exceptions = new Map();
   const used = new Set();
   const active = variants && new Set(variants.map(variantKey));
@@ -88,8 +89,10 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (!counterexamples?.length || unmatched.length) unexpected.push(id);
     } else {
       const entry = exceptions.get(id);
+      const q64 = id === rejectingRepeatableId || entry?.citation === 'Q64';
       if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
-          (entry.finding !== undefined && entry.finding !== check.finding)) unexpected.push(id);
+          (entry.finding !== undefined && entry.finding !== check.finding) ||
+          (q64 && (entry.citation !== 'Q64' || !matchesRejectingRepeatableFailure(check, reports)))) unexpected.push(id);
       else used.add(id);
     }
   }

@@ -5,7 +5,7 @@ import { reportDrift, writeCommittedReports } from './report-files.mjs';
 try {
   const result = await report([...process.argv.slice(2), '--strict'], { fullDefault: true });
   const { unexpected, unused } = await evaluateGate(result.checks, {
-    variants: result.variants, complete: result.scope === null,
+    reports: result.reports, variants: result.variants, complete: result.scope === null,
   });
   const clean = unexpected.length === 0 && unused.length === 0;
   const drift = result.scheduled || result.writeReports ? null :
