@@ -581,6 +581,167 @@ authored round trip under B3's handle comparison, not preservation
 of server object identity across processes. There is no iterator
 service or renderer assertion. Captured reuse, declared-ledger output
 and any ledger-dependent client or close behavior remain unproved.
+B9 and B10 discharge these for two separate fixed authors.
+
+### B9: Capturing an already discovered Promise declares one empty total
+
+Prose-only. Use B8's exact pin, `NODE_PROD` profile, public pipe/reader
+pair, empty maps, absent options, host, async-context and FIFO service
+premises. The author imports `createBitLedger` and `captureLedgers` from
+the experimental `react` server entry, which this production build
+selects. It makes one fresh bit ledger `L` and calls
+`captureLedgers(p, [L])` once, outside any render, giving a fresh
+wrapper `d` and one fresh total handle `t`. The root is the fresh dense
+ordinary array `[p, d, t]`. `p` is B8's fresh native Promise with the
+fixed string `'$🍐'`, possibly settled before discovery. No other
+ledger, capture, write, cache, element, server component or forwarded
+total exists. Nothing calls `t.then` on the server. The wrapper, the
+total, the array and built-ins are unmodified. Only ordinary successful
+delivery and normal end are in scope.
+
+**Capture eligibility and ownership.** Index 0 is B8's discovery of
+`p`: strong task 1, unit 1 with creator unit 0, and the dedupe entry
+`$@1`. At index 1 the object branch dispatches on the wrapper tag before
+any dedupe or thenable test, so `outlineLedgerData` runs. It first
+declares the total. The request ledgers are created and the type `L` is
+new, so `ensureLedgerDeclared` takes ID 2 and queues `K`. Then
+`declareLedgerTotal` takes ID 3 and queues `Y`. Node request storage
+is supported, so the declaration guard does not throw. The input `p` is
+a non-null object, the root task has `keyPath = null` and
+`implicitSlot = false`, and the dedupe map has the entry for `p`. This
+is the actual captured-reuse arm, not the fresh-input arm that creates a
+task. It creates a rowless reuse unit at ID 4 with creator unit 0 and
+totals `[3]`. It calls `recordUnitReference(unit4, 1)`, which appends
+unit 4 to `dirtyUnits` and stores 1 as its dirty reference. Then it
+returns the existing `$@1`. The wrapper gets no dedupe entry. The capture
+does not create a task, reserve a model chunk or add an abort-set
+member. Thus task 1 stays the only writer of ID 1, with B8's terminal
+string retry. At index 2 the total tag is handled before the generic
+thenable path. The empty taint registry does not throw. The handle has
+no decoded record, and its declaration exists, so `$y3` is returned
+without a second `Y` row. Unit 0 makes no reuse edge at either index.
+
+**Declaration, edge and priority.** The root batch ends in
+`completeWork`. Declarations are now non-null and no total is
+forwarded. The one dirty unit is unit 4. `declareUnit` declares its
+undeclared creator first, then the unit, then the `F` edge, and clears
+the dirty state. Task 1 completes in a later batch, because its native
+reaction cannot run inside the first pass. There, both the readiness
+call and the batch completion find no dirty unit. Unit 1 has no write
+and is never declared. Ledger rows are not reservations: neither ledger
+ID allocation nor queuing changes `pendingChunks`. Every flush writes
+the whole ledger queue before the regular queue. If the ledger queue
+were stopped, the flush would return before model rows and before the
+close test. Under B7's ordinary acceptance this does not occur. Each
+ledger row of a batch is therefore ahead of that batch's model rows on
+the wire. The final close test runs after the last completion, so no
+ledger row follows close. The pending count goes from 2 to 0 when the
+root and result models are written. `nextChunkId` ends at 5. With an
+early pipe the order is `K Y Q0 Q4 F4 R0 R1`. With a late pipe it is
+the same, because both batches put rows in the queues in that order.
+
+| Row | Complete line before LF | Bytes with LF |
+| --- | --- | ---: |
+| Type | `2:K0` | 5 |
+| Total | `3:Y2` | 5 |
+| Root unit | `0:Q[null,[]]` | 13 |
+| Capture unit | `4:Q["0",["3"]]` | 15 |
+| Reuse edge | `4:F["1"]` | 9 |
+| Root model | `0:["$@1","$@1","$y3"]` | 22 |
+| Shared result | `1:"$$🍐"` | 11 |
+
+The 80 bytes are less than one 4096-byte Node write view. All IDs are
+single hexadecimal digits. Every tag is in `A`–`Z`, so the binary client
+scanner splits the ledger rows by newline. No row has a length field.
+LLP 0100 framing gives these complete occurrences for every admissible
+byte partition.
+
+**Client graph installation.** Dispatch is in wire order. `K` installs
+type 2 as a bit ledger. `Y` finds that type and creates total record 3
+with a pending chunk. This chunk is outside the model chunk map and has
+the total tag. `Q0` creates unit 0. `Q4` creates unit 4, links it as a
+child of unit 0, marks it as capturing type 2, and queues it in
+`pendingCaptureUnits` of record 3. `F4` gives unit 4 a reference to a
+placeholder unit 1. Tracking is off, so no dirty queue forms. No ledger
+row creates, resolves or errors a model chunk. Root revival is B8's
+revival with a third position. The two `$@1` positions share chunk 1,
+and `$y3` returns the existing total chunk without waiting. The
+declaration always precedes the root row, so the lookup cannot miss.
+
+**Total demand and EOF separation.** The root and result complete as in
+B8 and do not depend on EOF. The total chunk stays pending until the
+end. A fulfillment handler added before EOF is queued. The Node `end`
+callback calls `close`. The ordinary non-partial path then calls
+`reportGlobalError`, which resolves totals **before** the model chunk
+settlement loop. For record 3 it reduces the closed graph once: the
+queue starts at unit 4, which has no cells, and follows its one
+reference to unit 1, which has no cells, references or children. The bit
+cell stays `false`. The graph is closed, so the record releases its
+graph. The chunk is initialized to `false` and queued handlers are
+called. Without a handler the chunk stays a resolved ledger recipe.
+Later `then` or read initializes it to the same `false`. Model chunks 0
+and 1 are complete, and IDs 2–4 have no model chunk, so the settlement
+loop errors nothing. No total value is available before EOF, and EOF
+alone does not serve root or result demand.
+
+The canonical ordinary result is `[h, h, T]`. `h` is the one retained
+strong handle at chunk 1, fulfilled with `'$🍐'`. `T` is the decoded
+total handle, which fulfills with `false` only after normal EOF. This
+holds for every completing schedule and byte partition of this author.
+
+### B10: One write in the reused Promise task reaches the capture
+
+Prose-only. Change only B9's Promise outcome. The author also imports
+`addToLedger` from the same entry. There is one `react` instance, so the
+server installs the shared async dispatcher that the export calls. `p`
+fulfills once with a fresh keyless and refless element of a plain
+synchronous server function `W`. `W` calls no hooks, calls
+`addToLedger(L)` once with the same `L`, and returns `'$🍐'`. No other
+code calls `addToLedger` or `W`.
+
+**One attributed write.** The root batch is exactly B9's, because the
+root walk does not visit the fulfilled value. The native notification
+puts the element in task 1 and pings it. The retry installs unit 1 as the
+current unit. The element is not in the dedupe map and the row is small,
+so `renderElement` calls `W` once through the production
+function-component path. The write normalizes to `true`. The current
+unit is unit 1, and task 1 is still in the abort set, so the write is
+not ignored. `writeLedgerEntry` puts unit 1 in `dirtyUnits` with a bit
+cell. `W` returns a string, so the retry takes B8's terminal path and
+writes `1:"$$🍐"` at ID 1. Task 1 completes, and the readiness call runs
+`completeLedgerWork` before the batch completion. It declares unit 1
+with its already declared creator, then emits the delta for type 2. The
+batch completion has nothing left.
+
+| Row | Complete line before LF | Bytes with LF |
+| --- | --- | ---: |
+| Write unit | `1:Q["0",[]]` | 12 |
+| Delta | `1:Z["2",1]` | 11 |
+
+These two rows are appended to the B9 ledger queue after `F4`. Thus the
+ledger order is `K Y Q0 Q4 F4 Q1 Z1` for any pipe time. On the wire both
+rows always come before `R1`. They come after `R0` only when the first
+batch has already flushed. The total is 103 bytes. Reservations,
+`nextChunkId`, close and framing are as in B9.
+
+**Reachability and result.** `Q1` fills the placeholder unit 1 that
+`F4` made, and links it as a child of unit 0. `Z1` sets
+its bit cell to `true`. At EOF the reduction for record 3 starts at
+unit 4 and reaches unit 1 only through the `F` reference. Unit 4 has no
+children, and no capture unit reaches unit 0. Without that reference
+the total would stay `false`, as in B9. The total therefore fulfills with
+`true` after normal EOF. The canonical ordinary result is `[h, h, T]`
+with `h` as in B9 and `T` fulfilled with `true`.
+
+**Remaining obligations.** B9 and B10 cover only these two authors: a
+bit ledger, one capture after discovery, one exposed total, and at most
+one synchronous write from a server component that the reused task
+renders. Still unproved are: mask, min, max and set ledgers; multiple
+or nested captures; capture before discovery; keyed or implicit-slot
+captures; writes after `await` through storage; cache units; forwarded
+decoded totals; taint on entries; backpressure that stops the ledger
+queue; abort, error and partial-response close; development and
+profiling profiles; and renderer demand such as `use(T)`.
 
 ## Boundary contract
 
@@ -604,7 +765,8 @@ timing under a fixed host cut for Node async-sequence forwarding.
 LLP 0109 remains conditional outside configurations with an independent diagnostic
 certificate. B7 separately discharges the configuration and ordinary correspondence
 for just the pinned R-088 production author. B8 proves a separate
-repeated-Promise author with undeclared ledger state. No release parity follows.
+repeated-Promise author with undeclared ledger state. B9 and B10 prove
+two captured-reuse authors with one declared bit total. No release parity follows.
 Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 
@@ -667,6 +829,50 @@ strong-handle citations):
   `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`.
 
+Pinned B9 and B10 source correspondence (also uses the B7 and B8
+citations):
+
+- Entry and capture: `Source scripts/rollup/build.js:624@f732f2ad70f3`,
+  `Source packages/react/src/ReactServer.experimental.js:90@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4942@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1361@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6154@f732f2ad70f3`.
+- Declaration, edge and priority: `Source packages/react-server/src/ReactFlightServer.js:4099@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5864@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5883@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5897@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5954@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5976@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6034@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7917@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactServerStreamConfigNode.js:51@f732f2ad70f3`.
+- B10 write: `Source packages/react/src/ReactLedgers.js:111@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:833@f732f2ad70f3`,
+  `Source packages/react-server/src/flight/ReactFlightAsyncDispatcher.js:47@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2928@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2398@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1336@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1306@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5991@f732f2ad70f3`.
+- Client graph and total: `Source packages/react-client/src/ReactFlightClient.js:6242@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4519@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4543@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4572@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4602@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4641@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4716@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`.
+- EOF and reduction: `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4504@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightLedgers.js:134@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightLedgers.js:175@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightLedgers.js:271@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightLedgers.js:71@f732f2ad70f3`.
+
 ## Invariants
 
 - INV-ORDINARY-OPAQUE-CONTENT TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
@@ -704,6 +910,12 @@ decisions are tracked in the coverage ledger.
 For B8, use committed React blobs, the verified B7 seal, and
 LLP reference and pairing checks on the exact candidate tree. B8 adds
 no model or runtime replay.
+
+For B9 and B10, use committed React blobs, the verified B8 seal
+(SHA256SUMS digest
+`efb0885c5672114d58ce022691b7d5949b31fd1e111f3f6087f8dd5ac3169d50`),
+and LLP reference and pairing checks on the exact candidate tree. They
+add no model, runtime, wire or boundary probe, and no stopped-lane check.
 
 For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband
