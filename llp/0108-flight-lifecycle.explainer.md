@@ -73,6 +73,89 @@ issued after close owes the same work as one already pending there.
 No completion follows if the caller never demands, the producer
 does not finish, input does not arrive, or required work is not serviced.
 
+### B5: Accepted abort delivers a result, not an EOF substitute
+
+This composition is prose-only. Fix an admitted ordinary request and
+the cut where its abort is accepted. Partition its reserved result sites
+into prepared and outstanding as in LLP 0091 B2–B3. The former keep their
+own outcomes, even if not yet written. The latter acquire one aborted
+outcome each. A repeated abort or late producer notification does not
+change the partition or prepare a replacement. Certify those outcomes
+at their original sites. Reading a successful root that exposes a child
+handle does not certify success of the child's separate site.
+
+Use the following adapter at the public task boundary. It assumes
+ordinary complete delivery and an installed, retained same-slot terminal
+recipe. For a cancellation encoded by a reference to a common error,
+the recipe must resolve to that request's error by ordinary client work,
+without any input supplied by EOF. Count the slot-bearing occurrence as
+receipt and grant only once the recipe can supply that error with no
+unresolved external input. A shared error by itself does not deliver any
+of its referring sites, and a received reference by itself does not
+prove readiness. The error definition is a dependency, not a second
+result site. Administrative input and partial receipt stutter on public
+answers. If one concrete action delivers, grants and serves, project it
+to those steps in that order. This is a dependency order, not a claim
+about dispatch, initialization or callback order across sites.
+
+For each site, the projected state is empty, received, or granted,
+with demand independent of those stages. Induct on the steps in B1–B4.
+Publication and receipt extend the site's projection by its unique
+certified outcome. Grant preserves its cause and makes its answer
+available. If demand is already pending, that grant makes Serve owed.
+If demand arrives later, the retained grant makes Serve owed at demand.
+If late demand precedes grant, it waits by the first case. Serve gives
+the same answer in all cases, preserving a prepared value and rejecting
+an aborted site. Progress requires delivery, readiness and service as
+in B4. In particular, complete close may precede service and cannot
+change the delivered outcome. A successful result already observed is
+also unchanged. Projection to any one site erases work at other sites,
+so several cancellations can share an error dependency without sharing
+ownership or imposing an order on their service.
+
+In contrast, a connection rejection for an absent slot at EOF in LLP
+0092 B1 and B3 has no corresponding ordinary result delivery. A pending
+subscription can reject at that EOF, and a late lookup can reject for
+the closed response, but neither path can furnish the adapter's receipt
+or grant. Erasing error identity can make the public answers look alike.
+It cannot establish abort causality. The successful-model and explicit
+error paths in LLP 0092 justify their own retention and service, not
+the common-error adapter's readiness premise.
+
+### B6: Indexed iterator service retains the reservation frontier
+
+This composition is prose-only and uses the separate single-shot
+iterator correspondence of LLP 0094 B2–B3. Keep B1–B2's certificate,
+publication and complete receipt projection. Replace the stream's
+Apply, unread queue and Serve with indexed calls and slot service.
+Use the audited iterator receipt and dependency premises of LLP 0094,
+including all required target input at complete close. Do not require
+the stream model's ready prefix across distinct iterator slots.
+
+Let the received terminal have ordinal `t` after items `1..t-1`.
+Before terminal receipt, each next call reserves its invocation ordinal.
+Item receipt assigns its own ordinal without changing earlier
+assignments or its own outstanding demand. On producer-error receipt
+freeze `f = max(t, calls so far)`. Assign rejection to `t..f` and
+done with undefined to higher ordinals when called. On successful
+terminal receipt assign the returned result to `t` and done with
+undefined to all higher calls. These assignments describe what service
+returns, not when it settles. The terminal ordinal is assigned even
+without a pending call there.
+
+Induct on receipt, call and service. Receipt fixes each item once and
+never rewrites an earlier item, even one still blocked when the terminal
+arrives. A call selects exactly one new ordinal and cannot move a
+recorded frontier. Service returns only that ordinal's assigned outcome
+once its own dependencies are ready. End after complete input changes
+none of the assignments. Thus a demanded slot can be serviced before or
+after end under the same readiness and progress premises. A first call
+at `t` after error still rejects, a reserved extra at or below `f`
+rejects, and a new extra beyond `f` returns done. This proof preserves
+earlier item results without applying object-stream discard, and makes
+no claim about settlement order or equal frontiers across call schedules.
+It does not map request abort or incomplete EOF to an iterator terminal.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -104,18 +187,14 @@ combination of concrete producer roles is admitted.
 | Existing audited input | What it supplies, and where the bridge stops |
 |---|---|
 | [LLP 0107](0107-flight-ordinary-certificate.explainer.md) and [LLP 0106](0106-flight-text-result.explainer.md) | Root and strong Promise success owners, ready definitions, stable aliases and retention. Under their framing and installation premises, move each complete prepared result to the same task site. A handle is not the result and a definition is not a second result. |
-| [LLP 0091](0091-flight-server.explainer.md), [server audit](../docs/support/flight-server-round-1.md) | Native Promise rejection and accepted request abort are distinct producer facts in the audited ordinary task cases. Abort preserves ready outcomes and cancels pending slots, even when their encodings refer to one shared error. The producer projection establishes these facts and their delivery to the destination, not downstream abort service. |
-| [LLP 0092](0092-flight-client.explainer.md), [client audit](../docs/support/flight-client-round-2.md) | Ordinary model and per-slot error receipt, retained late results, and rejection of an absent slot at close. An explicit audited ordinary error row maps to task failure service. An absent-row error cannot stand in for a delivered abort. The common-error/reference cancellation path still needs its own client composition and late-demand bridge. |
+| [LLP 0091](0091-flight-server.explainer.md), [server audit](../docs/support/flight-server-round-1.md) | Native Promise rejection and accepted request abort are distinct producer facts in the audited ordinary task cases. The observed abort retains a root and writes one error and two same-request aliases for outstanding sites. The projection ends at the destination, not downstream abort service. |
+| [LLP 0092](0092-flight-client.explainer.md), [client audit](../docs/support/flight-client-round-2.md) | Ordinary model and per-slot error receipt, retained late results, and rejection of an absent slot at close. B5 composes these distinctions at the public interface. LLP 0092 excludes aliases and blocking outlined dependencies, so it cannot establish concrete readiness or retention of the cancellation recipe. |
 | [LLP 0094](0094-flight-ordered-terminal.explainer.md) B1–B4 and [LLP 0103](0103-flight-sequence-bridge.explainer.md) | Successful object stream drains, ordinary producer rejection after successful item models, and local reader cancel after successful close with an unread queue. The ordered effect and normal EOF arguments apply only with the audited readiness/installation premises. End may sweep unrelated unresolved chunks, so its silence is a projection for complete admitted sites, not a claim of global silence. |
 
 The source arguments are pinned to Q18. Existing React 19.3.1 runs are
-black-box controls, not a proof at that release. The iterator result
-discipline of LLP 0094 is intentionally not mapped to the stream discard
-rule. Its error rejects the terminal slot and already reserved extra
-slots, while future extra calls return done. A corresponding reusable
-iterator service relation must retain that reservation frontier and
-indexed ownership rather than impute controller queue or notification
-order. Byte-prefix and BYOB obligations are also separate.
+black-box controls, not a proof at that release. B6 uses the existing
+iterator source correspondence only within its admitted shapes.
+Byte-prefix and BYOB obligations are separate.
 
 ## Invariants
 
@@ -179,7 +258,10 @@ chosen terminal.
 - **Discharged in the abstraction.** Ownership, FIFO prefix
   preservation, silent complete close, success drain, error and cancel
   discard, retained late demand and conditional owed service.
-  These compose without a channel-count or item-count cutoff.
+  B5 adds conditional abort service for pending and late demand with
+  prepared-result retention. B6 composes indexed iterator service
+  with receipt and complete close. These arguments have no
+  channel-count or item-count cutoff.
 - **Discharged at specific concrete cuts.** Certified successful
   ordinary model results with the previously proved framing/writer
   applicability. Explicit ordinary task rejection with retained error
@@ -192,7 +274,9 @@ chosen terminal.
   any writer grants behind complete receipt. Complete close needs
   full FIFO transport service, and actual observation needs effect,
   reader and initialization service. Still open are the concrete
-  shared-error abort-to-client bridge and wider abort or cancellation
+  shared-error abort-to-client bridge (including concrete resolution
+  and retention for pending and late demand and any wakeup/effect
+  order needed to establish the grant), wider abort or cancellation
   timing/coupling, incomplete or failed transport, broader direct and
   final empty placements, multiple blocked successors and cyclic/lazy
   debts, wider byte-controller or cross-channel close, and module,
@@ -226,4 +310,10 @@ This unit reuses the committed ordinary evidence at baseline
 `fe6250cb47bd6a238f62d7a9e5d5fd82f08d2ce8` and the prior framing
 audit SHA256SUMS digest
 `adfe7cf44ac867cf71c90bb1444930d6e2839fb9456128af09733e0559002471`.
-It adds no runtime or wire tests.
+The B5–B6 extension reuses the lifecycle checks from
+`0181be68f75aa523663b9903cfa85efc85f2b3ba` whose prior evidence
+SHA256SUMS digest is
+`a99e7bed4c12d7d514b9634472f4baa1bbb2ddd8e7a87a7929fad38290984e08`.
+It changes no TLA relation or bounds. Those checks cover the existing
+abstract core, not the B5 adapter premise or B6's prose extension.
+No runtime or wire tests are added.
