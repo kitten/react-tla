@@ -97,23 +97,25 @@ function explore({ timing, empty, replay, capacity }, fault) {
       + 2 - t.calls.length + 2 - t.ends.filter(Boolean).length + Number(!t.ready) + Number(!t.read);
     for (const t of successors) assert(rank(t) < rank(s), 'progress');
     if (!s.queue[debug].length && s.pipe === 'unattached') witnesses.add('debug drained before pipe');
-    if (!s.queue[main].length && s.ends[main] && s.buffer[debug].length && !s.ready) {
+    if (!s.queue[main].length && s.ends[main] && s.buffer[debug].length && !s.seen[debug].includes('S') && !s.ready) {
       witnesses.add('main EOF with unread debug');
     }
     if (!s.queue[main].length && s.pipe === 'paused' && s.calls.length === 1) {
       witnesses.add('last accepted main occurrence pauses');
     }
     if (s.queue[main].length && s.pipe === 'paused') witnesses.add('main suffix paused');
+    if (s.ends[debug] && !s.ends[main]) witnesses.add('debug EOF first');
     if (s.closed && !s.ready) witnesses.add('service after both EOFs');
     if (s.closed && s.ready && !s.read) witnesses.add('demand after both EOFs');
     if (s.read && !s.ends.some(Boolean)) witnesses.add('demand before EOFs');
-    if (replay && s.seen[debug].includes('W') && !ready(s)) witnesses.add('replay before readiness');
+    if (replay && s.seen[debug].includes('W') && !ready(s)) witnesses.add('W milestone before readiness');
   }
   assert.deepEqual(witnesses, new Set([
-    'debug drained before pipe', 'main EOF with unread debug', 'service after both EOFs',
+    'debug drained before pipe', 'main EOF with unread debug', 'debug EOF first',
+    'service after both EOFs',
     'demand after both EOFs', 'demand before EOFs',
     ...(capacity === 'observed' ? ['last accepted main occurrence pauses', 'main suffix paused'] : []),
-    ...(replay ? ['replay before readiness'] : []),
+    ...(replay ? ['W milestone before readiness'] : []),
   ]));
   return states.length;
 }

@@ -1,0 +1,5 @@
+{
+  "primary": {"timing": [true], "replay": [true], "promises": [1]},
+  "alternate": {"timing": [false, true], "replay": [false, true], "promises": [0, 1]},
+  "zero": {"timing": [false], "replay": [false], "promises": [0]}
+}

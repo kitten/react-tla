@@ -549,3 +549,7 @@
 - `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:204@f732f2ad70f3` — [Install split debug before main pipe](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js#L204-L218)
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:56@f732f2ad70f3` — [Stage Node Flight strings before host writes](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L56-L104)
 - `Source packages/react-server/src/ReactServerStreamConfigNode.js:195@f732f2ad70f3` — [Sample immediate capacity but ignore the final staged write return](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactServerStreamConfigNode.js#L195-L218)
+
+### Split Flight late debug service (LLP 0121)
+
+- `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3` — [Schedule a flush with only the debug destination installed](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8323-L8346)

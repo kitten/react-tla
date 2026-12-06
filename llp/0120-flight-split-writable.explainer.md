@@ -88,7 +88,7 @@ healthy FIFO buffers permit this by taking both words and servicing
 main first. This construction also works with a false return on the
 small representative's final submission. The remaining finite debug
 suffix belongs to the bridge, not the producer. Debug EOF and projection
-readiness have not occurred. Reader order may also reverse. Each EOF
+readiness have not occurred. The named debug-EOF-first witness reverses the reader order. Each EOF
 follows its own end call and full delivery. Main EOF resolves ledger
 totals with no ledger debt. Only the second EOF synchronously closes
 the response. Neither end call is a reader EOF and neither EOF pays a
@@ -127,7 +127,9 @@ Prose-only. Use externally supplied primary, alternate and zero
 profiles. Normalize early accepted N into the front of the debug
 transfer. A flush is atomic to external observers, with an ordered
 list of producer end calls. Reader transitions summarize the parser
-steps from LLP 0119. Demand, readiness service and EOF are separate.
+steps from LLP 0119. The W witness records a dispatch milestone when
+replay is selected, not a separate replay transition or an observed
+host effect. Demand, readiness service and EOF are separate.
 In the finish-only profile the unsampled true and false have the same
 transition. The observed profile overapproximates the positions of a
 sampled false, so its pause witnesses are not byte-level reachability
@@ -184,9 +186,7 @@ varies all four dimensions.
 
 Q1–Q62 and R-088 are unchanged. Q62 allows no qualified pass or push.
 Q63 remains next. This is not a Q60 cutoff or round-wide convergence
-claim. A next independent obligation is correspondence when debug debt
-at main exhaustion actually represents late work, including who
-services that work and which paths close the endpoints.
+claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
 
 ## Verification and completion
 
