@@ -769,6 +769,14 @@ out-of-order delivery, premature close, draining discarded data,
 removing Serve fairness, EOF applying local effects and a producer
 error returning done. The controls mutate the abstract relation only.
 
+`pnpm check` runs main and alt and the four mutants in
+`tree/l4/flight-lifecycle/flight-lifecycle.mutants.mjs`. Three make
+the draining discard, EOF effect (in alt) and removed Serve fairness
+(in alt) controls unconditional. They violate `DiscardFreezes`,
+`CloseIsSilent` and `PostCloseService`. The fourth serves owed reads
+only after complete close. It violates `OwedService` but preserves the
+other checked properties, because close has no fairness.
+
 This unit reuses the committed ordinary evidence at baseline
 `fe6250cb47bd6a238f62d7a9e5d5fd82f08d2ce8` and the prior framing
 audit SHA256SUMS digest

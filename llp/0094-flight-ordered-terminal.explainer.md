@@ -329,6 +329,12 @@ It also checks sensitivity to skipping a predecessor, premature stop,
 premature return, EOF acting as close, item retention on stream error,
 and rejection of future unreserved iterator calls.
 
+`pnpm check` runs main and alt and the three mutants in
+`tree/l4/flight-wire/ordered-terminal.mutants.mjs`. Two make the EOF
+close and error retention controls unconditional in alt. They violate
+`EndIsSilent` and `DiscardIsFinal`. The third ends before every needed
+terminal is ready and violates `OnlyLocalTerminal`.
+
 ```sh
 pnpm exec sh scripts/check-flight-ordered-terminal.sh "$tlc_jar" "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs pin
@@ -370,6 +376,11 @@ and a byte-valued object-stream control. The release reports
 are public contract checks, not evidence that it dispatches partial
 rows. The standalone TLC driver rejects dropping a partial fragment
 and artificially limiting a BYOB fill to the head enqueue.
+`pnpm check` runs main and alt and the mutant in
+`tree/l4/flight-wire/byte-stream.mutants.mjs`. In alt it fills only
+the requested minimum when more bytes are available and violates
+`QueueFill`. The head-enqueue control needs two source changes, so it
+runs only in the standalone driver.
 
 Remaining obligations include lifting the tail proviso or specifying its
 exact legal producer schedules, source-to-wire placement beyond these
