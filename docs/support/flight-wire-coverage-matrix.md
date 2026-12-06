@@ -46,7 +46,7 @@ claim of illegality or a failing runtime test.
 | Fixed authored inputs and outcomes | Occurrence, writer and identity across words | Legal delivery | Actual completion and projection | Covered proof or evidence | First missing concrete premise |
 | --- | --- | --- | --- | --- | --- |
 | Inline null, Boolean, number (including special values), undefined, escaped text, bigint, global symbol, valid Date | Model destination owns the token. Registry key is the symbol observation. A Date constructor's result is not identified by its timestamp alone. | W, or P only with a producer certificate | Revived value at demanded path. SameValue, code units, registry key or epoch, with record own presence and array indices distinct | LLP 0099 scalar lemma and LLP 0107 ordinary subset. LLP 0093 inventory and constructor controls cover broader token forms as evidence | Certify global-symbol and Date placement/identity in mixed words and actual own-field behavior for non-inline reads |
-| Addressable plain record/dense array DAG, ordinary leaves and successful native Promise fields, fixed fulfillments | Root and distinct Promises own model results. Authored allocations name aliases even if first address or ID moves. Same-row patches read ready identity only. Handles share their own sites, independent of result readiness | P with LLP 0100 framing derived by the ordinary main-only production resource certificate, or proved independently for each word | Demand root and designated results, with all reachable writes ready. Ordered paths, retained aliases, own fields in the admitted family, results by handle | Across words LLP 0107. Late demand, early demand and swapped settlements are controls | All-mode framing or an alternative refinement outside the resource profile. Outside the addressable walk, registration and writer correspondence, not a blanket waiver under Q53 or R-087 |
+| Addressable plain record/dense array DAG, ordinary leaves and successful native Promise fields, fixed fulfillments | Root and distinct Promises own model results. Authored allocations name aliases even if first address or ID moves. Same-row patches read ready identity only. Handles share their own sites, independent of result readiness | P with LLP 0100 framing derived by the ordinary main-only production resource certificate, or proved independently for each word | Demand root and designated results, with all reachable writes ready. Ordered paths, retained aliases, own fields in the admitted family, results by handle | End-to-end across words and projected authored round trip, LLP 0112 composing LLP 0107 with the decoder leaves. Late demand, early demand and swapped settlements are controls | All-mode framing or an alternative refinement outside the resource profile. Outside the addressable walk, registration and writer correspondence, not a blanket waiver under Q53 or R-087 |
 | Nonempty plain text at root or in one native Promise field, successful | Ordinary model owns result, inline text or fresh definition supplies its scalar. No direct ordinary length-result in these placements | P, with representable UTF-8 length if outlined | Model result observed, including after normal end. Code units for inline text and scalar Unicode on raw UTF-8 branch | LLP 0106 role classification and LLP 0107 composition. Direct stream text is a different role | Classify broader direct ordinary placements and prove full string semantics outside the scalar raw-text branch |
 | Native ArrayBuffer and all Q18 typed views/DataView, including empty windows, success | Fresh definition supplies native value, repeated reference reuses it. Logical allocation distinct from backing offset and from equal-byte allocations. Ordinary task model owns result where proved | W for framing, P for LLP 0107 and direct authored Uint8Array root/one Promise placement under their premises | Committed demanded values, type, window and explicit path aliases. For zero bytes, actual dispatch needs following input at comma cut | LLPs 0097, 0099, 0100, 0107. Q52 omits only backing edge for round trip | Inventory all routes that can name or reserve a definition before install. Prove role and later nonempty input for any additional empty placement rather than deriving either from EOF |
 | Addressable acyclic Map/Set with fixed iteration lists and successful ordinary results | Ordered pair/member lists are input outlines. Constructor owns destination. Aliases into outlines name authored objects, not constructor input-list identity. LLP 0097 adds stable binary leaves | P for qualifying authored walks, W within a walk, fixed acyclic writer refinement | Completed lists before constructors; demand relevant results. Ordered iteration, key/member identity and distinct equal allocations | Across qualifying words LLP 0096, extended by 0097 under its premises | Prove address and writer DAG (or provide separate dependency proof) for other nesting, sharing and late writers |
@@ -166,6 +166,40 @@ debt and service premise. A bounded replay across producer orders and a syntheti
 with the same ID set also cannot replace either lifting argument.
 
 ## First open obligations and decision status
+
+[LLP 0112](../../llp/0112-flight-ordinary-end-to-end.explainer.md)
+closes the ordinary production DAG chain for its designated completed
+observation, including served late demand and aliases across result
+owners. Its authored inverse and Q61 implication are separate conclusions.
+The next proof work, in dependency order rather than proposed exclusions:
+
+1. **Extend applicability without assuming framing.** Reuse the ordinary
+   walk where independently justified, then inventory concrete ancillary
+   work, including invisible ID advances, endpoint-specific fields and
+   same-endpoint successors. Start with main-only development without
+   profiling or ledgers (LLP 0109), then add those features and split
+   endpoint close. This is missing correspondence, not a policy decision.
+2. **Extend authored roles and logical writers.** Start with locally
+   proved scalar/native and collection/constructor cases whose mixed
+   producer visits are not yet certified. Then prove address, writer and
+   listener ownership for nonaddressable first visits, contextual retries,
+   lazy paths and cyclic debt, or characterize a correspondence failure
+   under the existing observation. Ordinary identity round-trip losses
+   do not answer that question for pairs of decodes.
+3. **Extend publication and terminal coverage.** Reuse the fixed-shape
+   sequence certificates only with their own item, return and terminal
+   owners. Broader object tails, native byte/BYOB demand, repeatable
+   iterators and shared-writer products need new concrete bridges. Prove
+   the common-error abort grant below before using terminal equality,
+   and separately account for exceptional, partial and resume paths.
+   Do not infer a missing terminal or unread prefix from EOF. Active
+   ledger, argument and debug dependencies need their own service and
+   close proof within the Q18 binding.
+4. **Lift to additional renderers only after completed decode coverage.**
+   Prove read congruence and the quiescent commit correspondence or
+   another sufficient Q61 argument. Lack of an LLP 0111 certificate is
+   an unknown, not evidence of retained delivery history.
+
 
 The first round-wide obligation is per-word producer correspondence to a
 faithful decoder instance, before any scheduling reduction. For the
