@@ -435,7 +435,9 @@ bounded abstract accounting checks. It does not start React, produce
 bytes, or test parser range.
 
 Remaining material obligations include extending the resource inventory
-to other modes or developing a faithful alternative framing refinement,
+to other modes or developing a faithful alternative framing refinement
+(see [LLP 0109](0109-flight-development-resources.explainer.md) for the
+conditional development accounting),
 first visits without a stable ordinary address, other producer/result
 roles and final
 direct empty occurrences, foreign blocked successors and lazy or
