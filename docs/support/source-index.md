@@ -553,3 +553,13 @@
 ### Split Flight late debug service (LLP 0121)
 
 - `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3` — [Schedule a flush with only the debug destination installed](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8323-L8346)
+
+### Split Flight explicit debug halt (LLP 0122)
+
+- `Source packages/react-server/src/ReactFlightServer.js:6881@f732f2ad70f3` — [Route the fresh debug thenable to serialization](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L6881)
+- `Source packages/react-server/src/ReactFlightServer.js:6220@f732f2ad70f3` — [Emit the explicit empty debug halt row](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L6220)
+- `Source packages/react-client/src/ReactFlightClient.js:6124@f732f2ad70f3` — [Dispatch an empty development row to debug halt](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L6124)
+- `Source packages/react-client/src/ReactFlightClient.js:3721@f732f2ad70f3` — [Find or allocate the explicit halt chunk](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L3721)
+- `Source packages/react-client/src/ReactFlightClient.js:604@f732f2ad70f3` — [Release pending accounting and clear listeners on halt](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L604)
+- `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3` — [Handle pending and halted subscriptions](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L365)
+- `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:130@f732f2ad70f3` — [Close the split response only after both readers end](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js#L130)
