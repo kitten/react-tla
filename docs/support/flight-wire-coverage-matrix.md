@@ -352,7 +352,8 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    [LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
    proves its complete receipt under fairness premises.
    [LLP 0141](../../llp/0141-flight-observation-service.explainer.md)
-   proves listener service under callback and host premises. Concrete
+   proves listener service in its normal service domain, under
+   initialization and host premises. Concrete
    reachability and dispatch of a final empty owed item stay open.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond

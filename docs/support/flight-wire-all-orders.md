@@ -299,14 +299,20 @@ reachability and no Q60 reduction. It adds no gate result.
 derives from the pinned production client when a registration on an
 iterator cell is notified. A direct `then` acts on the state at the
 call. Native promise assimilation is a promise job that makes one
-such registration. Each registration on a settled cell is notified
-exactly once with the outcome of that cell, given nonthrowing
-callbacks, a finite program and, for native assimilation, host job
-service. Only listed order facts hold. With LLP 0140 every
-registration on an issued Ordinary Rejecting X site sees the LLP 0139
-value, and it gives the observation part of LLP 0110 B6 and LLP 0130
+such registration. A retained model recipe is not an outcome until it
+initializes. In the normal service domain (returning callbacks, a
+finite program and admitted states), each registration on a settled
+cell gets at most one call, with the outcome of that cell. It gets
+exactly one when it is a native assimilation or its matching function
+is present, given successful initialization of each recipe and, for
+native assimilation, host job service. The abstract model
+`FlightObservationService` checks these claims at fixed sizes under
+explicit fairness. Only listed order facts hold. With LLP 0140 every
+notified registration on an issued Ordinary Rejecting X site sees the
+LLP 0139 value, and it gives the observation part of LLP 0110 B6 and LLP 0130
 B5. The observation is a function of the site outcomes, so the Q64
-and Q65 failures stay. It proves no settlement, no concrete
+and Q65 failures stay. It makes no claim for throwing callbacks. It
+proves no settlement, no concrete
 reachability and no Q60 reduction. It adds no gate result.
 
 ### Round-wide obligation ledger

@@ -1,0 +1,16 @@
+const module = 'FlightObservationService.tla';
+const alt = 'FlightObservationService.alt.cfg';
+export default [
+  { name: 'observation-service-list-kept', file: module,
+    find: "wq' = Tail(wq)", replace: "wq' = wq", property: 'AtMostOnce' },
+  { name: 'observation-service-wrong-outcome', file: module, config: alt,
+    find: "wq' = rejL /\\ wv' = \"rej\"", replace: "wq' = rejL /\\ wv' = \"ful\"", property: 'OutcomeOnly' },
+  { name: 'observation-service-absent-called', file: module,
+    find: 'Now = "Ful" /\\ f ->', replace: 'Now = "Ful" ->', property: 'AbsentSilent' },
+  { name: 'observation-service-recipe-wakes', file: module,
+    find: "wq' = <<>> /\\ wv' = wv", replace: "wq' = rejL /\\ wv' = wv", property: 'RecipeNotOutcome' },
+  { name: 'observation-service-reinitialized', file: module, config: alt,
+    find: 'Now == IF st = "Recipe"', replace: 'Now == IF st \\in {"Recipe", "Rej"}', property: 'Stable' },
+  { name: 'observation-service-reentrant-lost', file: module,
+    find: 'Now = "Ful" /\\ f ->', replace: 'Now = "Ful" /\\ f /\\ wq = <<>> ->', property: 'ExactlyOnce' },
+];

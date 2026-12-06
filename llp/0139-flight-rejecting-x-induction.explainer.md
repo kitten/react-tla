@@ -54,7 +54,7 @@ Prose-only. The parts of the result have different status:
 | Receipt frame, `Storage`, `ObservationLaw` (B4) | Proved for every finite size | Induction over the abstract steps |
 | Settled cells and the value at each site (B5) | Proved for every finite size | Induction, then B4 |
 | Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
-| Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 proves that each issued site settles under fairness premises. LLP 0141 B10 proves that each registration on it is then notified, under callback and host premises |
+| Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 proves that each issued site settles under fairness premises. LLP 0141 B10 proves that each registration on it with a matching function is then notified once, in its normal service domain and under host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 **Abstract cut admissibility.** The model admits a stop on any regular
@@ -253,8 +253,9 @@ LLP 0140 proves that complete receipt happens under producer, flush
 and dispatch fairness, and that every issued site then settles. It
 keeps the same premise for the listener.
 [LLP 0141](0141-flight-observation-service.explainer.md) B10 replaces
-that premise by nonthrowing callbacks, a finite program and, for
-native promise assimilation, host job service.
+that premise by its normal service domain (returning callbacks, a
+finite program and admitted states), successful initialization of
+model items and, for native promise assimilation, host job service.
 
 With `owed = 0` the law is the LLP 0130 B9 law, and
 [`PreservedWithoutOwed`](0136-flight-rejecting-x-flush.explainer.md#b5-classify-by-the-owed-count)
