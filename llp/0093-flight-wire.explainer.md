@@ -42,8 +42,10 @@ same-ID development attachment immediately before its row. No claim is
 made about reordering arbitrary Flight rows with ordering constraints.
 
 The second client starts fresh, on the same immutable server output.
-The checker compares two independently reached final trees, not a tree
-to a sort or copy of itself.
+The checker compares two independently reached completed decoded models
+(the label and ordered fulfilled slots), not host trees. Q61 requires
+completed decoded equality for every legal arrival order with fixed authored
+inputs and outcomes. The final rendered tree implication below is separate.
 
 TLA tree/l4/flight-wire/FlightWireContract.tla#OrderIndependent
 
@@ -1400,7 +1402,7 @@ identity rules to Map keys, Set members, elements, thenables, streamed text,
 binary views and Errors under the existing projections. Byte stream
 partial dispatch, async iterator return/rejection, weak references,
 ledger and debug dependencies still need their own simulations.
-These are independent producer/decoder obligations, not Q55.
+These are independent producer/decoder obligations, not exceptions under Q61.
 
 ### Final tree under fixed render inputs
 
@@ -1420,8 +1422,16 @@ context or environment. Each revealed branch appends its fixed
 position to state in a layout effect. The final output is `1,2` or
 `2,1` depending on the legal settlement and delivery. This is an actual
 React counterexample to the unrestricted tree reading, not merely a
-failure to prove it. A history-free rendering assumption would avoid
-this witness, but it is not part of the current public clause.
+failure to prove it. Under Q61 the final-tree implication applies only
+after the compared decoded observations and renders complete, with fixed
+component definitions, initial state, props, context and environment
+and no varying external inputs. A renderer qualifies when its final tree
+is a function of those inputs and the completed decoded model, with no
+dependency on delivery or reveal history (including history retained
+indirectly in state or effects). Equal completed models then give equal
+final trees by substitution. Fixed inputs alone do not qualify the
+layout-effect fixture. Intermediate trees need not match. The renderer
+condition never restricts the decoded-model guarantee.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` source locations for this
 argument and the inventory, in addition to the Sources above:
@@ -1451,8 +1461,9 @@ wire loss, match the pin and check the release black-box. Record the
 independent equivalence, public caveat and conformance control without a new
 question. R-087 records deliberate omission of undefined plain-record
 fields. Other discrepancies follow the ordinary Q4 ruling method without
-stopping for a new question. None of these changes the arrival-order conjunct. R-088 records the fixed-input stateful
-renderer witness. R-089 records the byte-stream boundary projection.
+stopping for a new question. The round-trip projections do not weaken
+decoded arrival-order equality. R-088 records the Q61 render-domain ruling
+and its paired producer witness. R-089 records the byte-stream boundary projection.
 R-090 qualifies only the unanchored stream-item array identity comparison under Q53.
 R-091 records off-root visibility before full delivery. Earlier rulings are unchanged.
 
@@ -1464,7 +1475,31 @@ mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
 [ordered decoder evidence](../docs/support/flight-wire-decoder.md) and
 [producer placement evidence](../docs/support/flight-wire-producer.md) and
-[cyclic row evidence](../docs/support/flight-wire-cycle.md). Full-grammar round-trip and general decoded-model
-convergence remain open independently of Q55. R-088 refutes unrestricted
-final DOM convergence. Only the render domain and final-tree correspondence
-await Q55. The public final-tree clause is unchanged.
+[cyclic row evidence](../docs/support/flight-wire-cycle.md).
+
+For the covered successful slices, compose the producer correspondence
+at authored observation paths with decoder independence at fixed
+operation occurrences. LLP 0099 gives completed normal flush before EOF.
+LLP 0100 preserves the operation word through in-order partition and
+commits mixed value dependencies before observation. LLP 0101 adds the
+controller prefix and iterator ordinal argument for its covered shape:
+one blocked model followed by a direct item, binary definitions before
+first lookup, and a local terminal with complete dependencies by EOF.
+Thus, where the producer gives the same authored-path observations and
+ordered occurrence roles, the framing and completion arguments make
+partition and covered live versus retained demand irrelevant to the
+completed value. The fixed acyclic graph argument above separately
+covers admissible cross-ID schedules within its own hypotheses. None of
+these arguments establishes producer correspondence for arbitrary legal
+publication schedules.
+
+Full-grammar round-trip and general decoded convergence remain open.
+In particular, immediate deletion versus delayed assignment of an
+undefined outlined field is not equated by R-087. Cyclic or lazy writer
+debt, multiple queued model successors, byte-stream/BYOB, unsuccessful
+terminal and cancellation lifecycle, and module, ledger or debug
+dependencies still need composition arguments. The next unit is to
+establish when a queued model successor takes ownership of the stream
+tail and preserves its unpaid predecessors through direct enqueue and
+local close, before extending LLP 0101 beyond its single-model prefix.
+Q61 closes the render-domain decision, not these proof obligations.

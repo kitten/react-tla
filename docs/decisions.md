@@ -123,4 +123,10 @@ Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not
 | Q53 | Phil Pluckthun, 2026-12-05 21:25 GMT. “Q53: INV-WIRE may also ignore ordinary record identity; record R-083 as a ruling and state it in the public contract” and “Generally, match what React does in these identity cases” | R-083 qualifies round-trip equivalence. For further identity-only differences, match the pin, check the release black-box, record the evidence and ruling with its public caveat, and continue without a new question. This does not authorize ignoring non-identity differences or weakening arrival-order independence. |
 | Q54 | Phil Pluckthun, 2026-12-05 21:37 GMT. “Q54: Match React (prod ignores redacted Error content, dev keeps full round-trip), and treat any intentional, source-documented React wire loss the same way with a ruling and caveat, without a new question” | R-084 qualifies Error-as-data equivalence by mode. For each other intentional, source-documented loss, record independent equivalence, a public caveat and an executable control. R-087 applies this to own undefined fields of plain records only. Other differences follow Q4 without a separate stop. The legal arrival-order clause is unchanged. |
 
-New questions start at Q55.
+Q55–Q60 were decided separately and are not available for reuse.
+
+| Question | Decision | Applies to |
+| --- | --- | --- |
+| Q61 | Driver ruling, 2026-12-06 03:04 GMT, after the grill timeout and referral to Phil for possible override. INV-WIRE requires convergence of the completed decoded model. For fixed render inputs it also requires the same final rendered tree when the renderer does not retain delivery history. | Plan 9 public contract and LLPs 0090 and 0093. R-088 records the render-domain boundary, not a round-trip waiver. |
+
+New questions start at Q62.

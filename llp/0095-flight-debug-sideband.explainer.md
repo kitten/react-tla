@@ -195,12 +195,11 @@ This supplement does not close INV-WIRE. Remaining obligations include:
   and identity, selection and placement through suspension, cyclic waits,
   and the order-independent decoder normal form over the full grammar.
 - Other transports and implementation parity across releases. Final-tree
-  correspondence remains a separate question, Q55.
+  correspondence is conditional under Q61.
 
 ## Rulings
 
-No changes to Q1–Q54 or R-089, no decision on Q55, and no final-tree or
-transport acceptance change. Q48 bounds and profiles are in the configs.
+No changes to Q1–Q54, R-089, the Q61 render domain or transport acceptance. Q48 bounds and profiles are in the configs.
 The primary uses depth one, the alternate depth three and a different
 profile set, and the zero config has no diagnostic work budget. All three
 exhaust the state space without an explorer cutoff.

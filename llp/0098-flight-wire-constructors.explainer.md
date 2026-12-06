@@ -161,7 +161,7 @@ includes these fields. The metadata-only control varies authored name
 and lastModified without changing bytes, type or entry order. Both
 inputs reconstruct with the same default name and a receive-time
 timestamp rather than their authored metadata. Q1–Q54 and standing
-rulings are unchanged. Q55 and the final-tree scope are unchanged.
+rulings are unchanged. Q61 governs the separate final-tree implication.
 
 ## Verification and completion
 

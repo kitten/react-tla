@@ -114,7 +114,7 @@ meaningful when pieces interact.
 | INV-TEAR | Within one commit, all readers of one external store, and all consumers of one context provider, show the same version, for contract-keeping stores | L1 (uSES + work loop), L2 (context) |
 | INV-HOST | Host operations are well formed: each instance created once, inserted before use, removed once, never touched after detach; persistence-mode child sets replace the container whole | L3 |
 | INV-REFS | Ref attach and detach are paired, and a ref never points at a detached instance after commit | L1 (refs + commit) |
-| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (using the mode-specific equivalence and explicit wire-loss rulings in LLP 0093), and the final client tree is the same for every chunk arrival order the protocol allows | L4 (Flight) |
+| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (using the mode-specific equivalence and explicit wire-loss rulings in LLP 0093), the completed decoded model is equal across all legal arrival orders, and with fixed render inputs the final rendered tree is equal for renderers that do not retain delivery history (Q61, R-088) | L4 (Flight) |
 
 ### Source tags
 
@@ -301,8 +301,10 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   `resolveModelChunk`, `:1337` `initializeModelChunk`, `:3045`
   `parseModelString`, `:546` `getRoot`).
 - **Streaming and Suspense**: references to chunks not yet arrived suspend on
-  the client; INV-WIRE requires the same final tree for every allowed arrival
-  order, like graphql-tla's incremental-delivery models. Round 3 checks
+  the client. For fixed authored inputs and outcomes, INV-WIRE requires equal
+  completed decoded models across all legal arrival orders. With fixed render
+  inputs it also requires equal final rendered trees when the renderer does
+  not retain delivery history (Q61). Round 3 checks
   the successful strong-reference slice in
   [LLP 0093](llp/0093-flight-wire.explainer.md). Callers cannot assume
   that a shared ordinary record remains shared. Under Q53 (R-090), repeated
@@ -321,9 +323,9 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   distinctions. Q54 also allows omission of own enumerable
   string-keyed fields with value `undefined` on plain records (R-087),
   not removal of array positions. General decoded-model convergence and
-  full-grammar round-trip remain unproved. The unrestricted final-tree
-  reading also fails when layout effects retain reveal history
-  (R-088, open Q55). For byte streams, BYOB
+  full-grammar round-trip remain unproved. Layout effects that record reveal
+  order are outside the render implication, not outside decoded convergence
+  (R-088). For byte streams, BYOB
   reads can split or merge chunks without changing their byte sequence.
 - **Server actions**: `processReply` (`ReactFlightReplyClient.js:201`),
   `decodeAction`/`decodeFormState` (`ReactFlightActionServer.js:107`, `:163`),

@@ -21,8 +21,8 @@ closing identity against the authored graph. Prefix checks use a
 native Promise continuation, not an instrumented chunk callback.
 
 The model and its abstract negative controls run under `pnpm check`.
-Neither the bounded checks nor the source argument changes Q55,
-the final-tree clause, or the existing authored-value projections.
+Neither the bounded checks nor the source argument changes the Q61
+render domain or the existing authored-value projections.
 EOF does not finish outstanding cyclic work.
 
 [B15](../../llp/0093-flight-wire.explainer.md#b15-root-side-waits-survive-a-cycle-cut)

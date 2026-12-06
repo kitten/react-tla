@@ -134,6 +134,7 @@ Spec == Init /\ [][Next]_<<wire,events>>
 \* @ref LLP 0093#b1 @invariant INV-WIRE
 RoundTrip == Complete(wire) => Ready(wire) /\ Tree(wire) = wire.input
 
+\* Tree here is the completed decoded label/slot projection, not rendered DOM.
 \* @ref LLP 0093#b2 @invariant INV-WIRE
 OrderIndependent == Complete(wire) /\ wire.replayed =>
   Ready(wire) /\ Tree(wire) = wire.first

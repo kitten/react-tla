@@ -54,7 +54,7 @@ checking its own instances of these invariants.
 | INV-TEAR | Readers in one commit see one version per notifying external store or context provider. |
 | INV-HOST | Host instance operations are well formed and persistence replacements are whole child sets. |
 | INV-REFS | Attach and detach are paired, and a committed ref points to an attached instance. |
-| INV-WIRE | Serializable values round-trip up to backing-buffer identity (Q52) and permitted chunk orders yield equivalent client trees. |
+| INV-WIRE | Serializable values round-trip under the explicit LLP 0093 projections. All legal arrival orders yield equal completed decoded models. With fixed render inputs, final rendered trees agree for renderers that do not retain delivery history (Q61). |
 
 ## Invariants
 

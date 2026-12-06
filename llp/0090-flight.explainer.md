@@ -25,8 +25,10 @@ Round 1 uses a controlled sink in place of the client.
 ### B1: Wire composition covers the successful strong-reference slice
 
 The wire round must check INV-WIRE. Decoding an encoded serialisable value
-must yield an equivalent value, and the final client tree must be independent
-of permitted chunk arrival order. Under Q52, the value comparison alone
+must yield an equivalent value. All legal arrival orders must yield equal
+completed decoded models for fixed authored inputs and outcomes. With fixed
+render inputs, final rendered trees must also agree if the renderer does not
+retain delivery history (Q61, R-088). Under Q52, the value comparison alone
 may ignore backing-buffer identity. Shared ArrayBuffer storage between
 typed arrays or DataViews, or between a buffer and a view, need not
 survive. Q53 also omits ordinary record identity and permits repeated

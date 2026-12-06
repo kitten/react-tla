@@ -231,8 +231,8 @@ convergence or final-tree proof.
 
 ## Rulings
 
-Q1–Q54, Q48's model-bound distinction, open Q55, the standing rulings and
-the public final-tree scope are unchanged.
+Q1–Q54, including Q48's model-bound distinction, and the standing rulings
+are unchanged. Q61 governs the separate final-tree implication.
 
 ## Verification and completion
 
@@ -257,3 +257,7 @@ any bytes. Evidence includes wire bytes, offsets, checkpoints, runtime and
 bundle hashes. LLP 0100's earlier 48 replays and five mutants are separate
 evidence, with SHA256SUMS digest
 `5b77d6bc44904ccc878c07aecd9b2ad8757d151fadc2969be716bd5139246cbe`.
+
+The sealed ordered-completion report is under
+`.react/flight-ordered-completion-sealed.ybgnA8/` with SHA256SUMS digest
+`cc000c4bd8b8dd724ac75dbe1bbd3007f32031029d11045e8cf65f6e45b80813`.

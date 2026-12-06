@@ -257,8 +257,7 @@ The normal-form oracle is separate from the transition's selected inputs.
 Q1–Q54 and standing rulings are unchanged. Q52 continues to distinguish
 the view's byte window and identity from backing placement. Neither Q53
 nor R-087 licenses another identity or field loss. No new equivalence
-waiver is used for File name or lastModified. Q55 and public final-tree
-scope are unchanged.
+waiver is used for File name or lastModified. Q61 governs the separate final-tree implication.
 
 ## Verification and completion
 

@@ -204,8 +204,7 @@ producer placement, or establish coverage of all collection graphs.
 ## Rulings
 
 No new Q53 identity exception or Q54 content projection arises in this
-fragment. Q1–Q54 are unchanged. Q55 and general final-tree correspondence
-remain separate. INV-WIRE is not closed.
+fragment. Q1–Q54 are unchanged. Q61 governs the separate final-tree implication. INV-WIRE is not closed.
 
 ## Verification and completion
 

@@ -312,8 +312,7 @@ The finite model checks value and fill safety, not EOF or read liveness.
 
 ## Rulings
 
-No changes to Q1–Q54, including Q48, or to open Q55 and the final-tree
-clause. The two configs use constants for two versus three items and
+No change to Q1–Q54, including Q48, or to the render domain in Q61. The two configs use constants for two versus three items and
 immediate versus independently delayed iterator return readiness. Both
 fully explore their finite states without an explorer budget. The
 separate Q48 byte configs change word length, byte values, row

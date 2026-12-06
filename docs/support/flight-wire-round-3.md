@@ -142,8 +142,8 @@ React DOM and webpack Flight 19.3.1, reconciler 0.34.0 and scheduler
 - Two **independent live** server runs settle left then right and right
   then left. They emit the root before either settlement, preserve each
   actual publication order, commit both fallbacks and then independently
-  reveal the first branch. The history-free final DOM is the same in
-  both. The history-sensitive fixed-input control commits final outputs
+  reveal the first branch. The completed decoded values and history-free final DOM are the same
+  in both. The history-sensitive fixed-input control commits final outputs
   `1,2` and `2,1` (R-088). It records layout-effect commits in React
   state, not bytes. The synthetic early-child replay is retained as a
   separate parser test. Neither byte-at-a-time delivery nor synthetic
@@ -152,7 +152,9 @@ React DOM and webpack Flight 19.3.1, reconciler 0.34.0 and scheduler
 
 The historical Q53 raw manifest was verified at SHA256
 `991924a9b7d524515f1558784b3c4faaa900029a2a47a18596a688b3c4ec82f5`.
-The Q54 evidence is under `.react/flight-wire-scope/q54/`. The
+The Q54 evidence, including the paired producer runs for R-088, is under
+`.react/flight-wire-scope/q54/` with SHA256SUMS digest
+`bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`. The
 `replay-final/` and `tlc-final/` directories contain real run JSON,
 bundle hashes, per-target traces, checker logs and both negative replay
 controls. Each checker accepted eight fixture traces at 66 distinct states
@@ -208,5 +210,5 @@ their `SHA256SUMS` are under `.react/flight-wire-scope/r087/`. The archived
 Q54 manifest and observations above remain the evidence for the original
 finding. See LLP 0093 for the schedule relation, the conditional decoded
 convergence argument, and the remaining independent proof obligations.
-Q55 still concerns the public final-tree guarantee, not R-087 or either
-decoded-value proof.
+Q61 limits the final-tree implication, not R-087 or either decoded-value
+proof.

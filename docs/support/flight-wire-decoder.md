@@ -40,4 +40,5 @@ artifacts and npm 19.3.1, each in development and production. The check
 records artifact hashes, authored producer rows, delivery order, read
 prefix, final observation and alias. The existing forward/reverse
 publication and renderer-history controls run alongside these checks.
-Q52–Q54 and R-088/open Q55 are unchanged.
+The decoder checks do not change the Q52–Q54 projections or the Q61
+render-domain ruling (R-088).

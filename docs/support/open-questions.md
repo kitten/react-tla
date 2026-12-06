@@ -1,8 +1,8 @@
 # Open questions
 
 Questions from Q32 on. A question stops only the part it blocks.
-Q32–Q54 are closed in `docs/decisions.md`. New questions start at
-Q55.
+Q32–Q54 and Q61 are closed in [the decision log](../decisions.md).
+Q55–Q60 were decided separately. New questions start at Q62.
 
 ## Q32 (closed)
 
@@ -204,17 +204,10 @@ retains Error content subject to separately documented rulings. The
 [decision](../decisions.md) also covers further intentional, source-documented
 wire losses. The arrival-order requirement is unchanged.
 
-## Q55 (open)
+## Q61 (closed)
 
-What is the render domain of INV-WIRE's final-tree guarantee? Two real
-webpack Node publications can reveal the same two fulfilled positions in
-opposite orders. With fixed component definitions, initial state, props
-and context, layout effects can record that order in the final DOM.
-See [R-088](rulings.md#r-088).
-
-If the guarantee is about history-free rendering, define that domain
-explicitly and prove the final-tree correspondence from decoded-model
-convergence in it. Decoded-model convergence and full-grammar round-trip
-are independent obligations and do not await this ruling. If the guarantee
-includes React trees that retain reveal history, the unrestricted clause
-fails. No narrowing is applied here.
+Does INV-WIRE require identical final trees when a renderer retains
+delivery history? No. The [decision](../decisions.md) requires equal
+completed decoded models for every legal arrival order. The final-tree
+guarantee applies with fixed render inputs only when the renderer does
+not retain delivery history. See [R-088](rulings.md#r-088).

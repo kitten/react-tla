@@ -972,16 +972,17 @@ control and archived four-profile evidence. No gate allowance or upstream filing
 
 ## R-088
 
-Plan 9 round 3, Q4. CONTRACT COUNTEREXAMPLE for unrestricted rendering,
-ruled by the round 3 implementer. Actual server publications for left-first
-and right-first settlement both decode the same authored positions, but a
-renderer with the same component definitions and empty initial state can
-store the order of Suspense reveals in layout effects and display it in the
-final tree. The [Q54 replay](flight-wire-round-3.md#q54-replay) grades both
-schedules on the pin and release. This is not a Flight protocol bug or an
-arrival-order waiver. The history-free fixture still converges. The
-public claim needs a render-domain decision if it is intended to cover
-both fixtures.
+Plan 9, Q61. CONTRACT RULING on the render domain. Paired ordinary webpack
+Node producer executions publish the same authored settlements in opposite
+orders. The completed decoded values and history-free final DOM agree.
+With the same component definitions, initial state, props, context and
+environment, layout effects can instead retain reveal order and display
+`1,2` versus `2,1`. The [archived replay](flight-wire-round-3.md#q54-replay)
+covers the pin and React 19.3.1, development and production. INV-WIRE still
+requires completed decoded equality across all legal arrival orders. It
+requires equal final rendered trees with fixed render inputs only for
+renderers that do not retain delivery history. This is a Q61 ruling, not
+a Q54 wire-loss waiver or a Flight protocol bug.
 
 ## R-089
 
