@@ -216,6 +216,21 @@ TLA tree/l4/flight-wire/FlightWireCycle.tla#StableSlots
 TLA tree/l4/flight-wire/FlightWireCycle.tla#CompletedRing
 TLA tree/l4/flight-wire/FlightWireCycle.tla#NoStrandedRing
 
+### B15: Root side waits survive a cycle cut
+
+A ring with additional strong slots at its root may partially drain
+while an acyclic target is missing. The cut still reads only a stable
+projection of an allocated shell. A cut discharges its own slot, not
+the other waits on its source row. The root cannot resolve until all
+its side slots are filled. Once the requested rows arrive, the
+native Promise observer sees the full authored graph after the final
+synchronous drain, irrespective of which internal slot was cut.
+
+TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#StableBranchSlots
+TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#PartialDrain
+TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#CompletedBranch
+TLA tree/l4/flight-wire/FlightWireBranchCycle.tla#NoStrandedBranch
+
 ## Boundary contract
 
 | Owner | Input / observation | Relation or guarantee |
@@ -937,11 +952,123 @@ parameter. The alternate runs a longer ring with zero probe budget.
 The negative controls select a hole, change an allocation, publish
 before drain, and disable cycle cutting. They edit only the abstraction.
 
-For larger SCCs with branching waits or paths through deferred slots,
-and for reentrant observers or stream enqueue, the visibility and
-progress proof remains open. The simple-ring argument does not cover a
-component that can partially drain while another value dependency is
-still awaiting delivery.
+#### Root-branched row cycles
+
+**Domain and authored graph.** Keep B14's internal ring, allocation,
+projection and observation restrictions. Add one or more strong slots
+on the root row, each holding a distinct one-entry string-keyed Map
+with a fresh inline record of scalar data. Each extra Map outlines a
+separate row containing its entry array and no outgoing edges. None
+of these Maps or their records is shared with another authored
+location. The root now has multiple strong slots, but its SCC has
+only the original ring edges. The root's inline record is still the
+closing anchor. The same server walk and Map outlining as B14 yield
+one new side row per extra Map without duplicating the anchor.
+This covers any finite ring length and any finite positive number
+of such root side slots within runtime limits, not arbitrary internal
+branching in an SCC. Q52–Q54 introduce no new losses in this family.
+
+**Allocation and selection.** The top-level shells and inline pair
+and record allocations are independent of deferred writes. In
+`completeChunkInitialization` the handler installs its value and
+chunk before looking for returning listeners. For retained rows this
+includes listeners registered by nested parses. For already requested
+rows, `resolveModelChunk` also passes pre-parse listeners to
+`wakeChunkIfInitialized`. Either route can use a blocked shell only
+on a returning initialization-reference path. A side row cannot
+lie on such a path since it has no outgoing wait. Whether the target
+is initialized or cut, the selected own slots and the shallow Map
+input are identical. `fulfillReference` assigns the destination before
+decrementing the handler count. An immediately returned value fills
+its slot without adding a wait. Consequently every written slot
+denotes its authored location (or a fresh Map with the authored key
+and value identity), regardless of write order. No deferred write
+changes a path or pair location read by another fill.
+
+**Partial drain.** If demand and the ring rows are present but a side
+row is absent, the ring still parses. An intact waiting ring must
+close at the last participating parse or detached-listener wake, as
+in B14. The search follows waiters in reverse edge direction, and
+the extra outgoing root waits do not add a returning path. A side
+row parses and becomes ready without waiting for the ring. Cutting
+one internal edge breaks the wait cycle, but readiness can propagate
+only through rows whose remaining dependency counts are zero.
+`initializeChunkIfUnblocked` requires a zero dependency count, so
+the root cannot release its function listener while a side slot is
+missing. If the cut releases a non-root handler, propagation can run
+up to the blocked root. If the cut instead fills the root's own
+internal slot, the root can remain blocked and its predecessor can
+still be waiting for it. The proof needs neither a particular cut
+direction nor a full synchronous drain during this prefix.
+
+For the two-row ring, deliver the root, demand it, then deliver the
+ring Map row while withholding the side row. The Map row's parse
+waits on the root's inline identity. Its detached listener from
+the root then finds the returning path and installs the root's Map
+slot. The root still waits for the side Map, and the ring Map row
+still has its closing alias to fill. Conversely, with both ring
+rows retained before demand, the root parses the ring Map row
+recursively and the nested listener on the root supplies the
+closing identity at root parse completion. Both prefixes still
+require the side row to release the root.
+
+**Completion and equality.** After the last requested side row is
+available its listener fills the corresponding slot. If the ring is
+not yet fully delivered, the same update is retained and final drain
+waits for all necessary rows. With all rows available and demand
+issued, repeated initialization of retained targets reaches every
+shell. A remaining intact ring is cut. The unresolved internal
+edges then form a directed path or subpaths. With no side waits,
+their sinks are ready and each wake or nested return removes an
+edge. The number of unfilled slots strictly decreases until none
+remain. If the root becomes ready before the remaining wakeups,
+its function listener can enqueue the native Promise job but
+cannot run the continuation inside that synchronous stack. At
+quiescent root readiness every side row has completed. The root
+ring slot could only fill after a cut or through a chain of ready
+targets leading to a cut, so every ring shell was already parsed.
+With no remaining side waits the ring has drained. This also applies
+when the first demand occurs after EOF, since EOF supplies no
+value and all rows are retained. The resulting graph is the same
+rooted isomorphism to the authored locations for each legal
+delivery, not pointer equality between independent clients.
+
+The pinned client source is
+`Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3` and
+`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`.
+
+**Abstract checks and conformance.** B15 abstracts each fill by its
+destination and target allocation label, contracts the synchronous
+work into finite parse/patch steps, and permits any intact internal
+ring cut. Transport and native Promise observation occur between
+drains. Every internal step increases the number of parsed rows or
+written slots, so the quiescent checks plus the enabled observer
+after delivery and demand give completion for a driver that runs
+the drain and the Promise job. The safety spec does not assert
+liveness under infinite stuttering. Q48 leaves ring size, side count
+and optional stuttering probes in the configs, with zero probes in
+the alternate. Mutants alter the allocation, ignore external waits,
+observe before the drain or suppress the cut. They are abstract
+negative controls, not alternative wire payloads.
+[Runtime evidence](../docs/support/flight-wire-cycle.md) checks the
+original producer orders and separately replays legal orders of
+the captured rows. It observes the root's pending prefix and final
+graph, not private handler state or the actual cut direction.
+
+Next prove a multi-cycle SCC with more than one internal outgoing
+slot, accounting for listener classification and reattachment
+after each cut. Separately characterize when a path through a
+deferred destination is safe and which different designated demand
+roots can observe a partially drained graph. Reentrant observers
+and ordered stream enqueue and terminals need their own progress
+and visibility arguments. These cases do not follow from B15.
 
 Separately prove stable reservation across the remaining suspension and
 context cases and classify which authored walks satisfy the anchoring

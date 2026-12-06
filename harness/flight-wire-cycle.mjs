@@ -10,9 +10,17 @@ function* orders(rows) {
   }
 }
 
-export async function checkCyclicRows({ renderToPipeableStream, createFromNodeStream, manifest }) {
+export async function checkCyclicRows(runtime) {
+  return checkRows(runtime, false);
+}
+
+export async function checkBranchingRows(runtime) {
+  return checkRows(runtime, true);
+}
+
+async function checkRows({ renderToPipeableStream, createFromNodeStream, manifest }, branching) {
   const cases = [];
-  for (const maps of [1, 2, 3]) {
+  for (const maps of branching ? [1, 2] : [1, 2, 3]) {
     const home = { label: '$🍐' };
     const leaf = { label: 'leaf', home };
     let item = leaf;
@@ -21,6 +29,7 @@ export async function checkCyclicRows({ renderToPipeableStream, createFromNodeSt
     // Close the cycle through an independently anchored inline slot, not
     // through any of the slots being backpatched.
     home.link = item.link;
+    if (branching) home.side = new Map([['side', { label: 'leaf' }]]);
     const errors = [];
     const buffers = [];
     const sink = new Writable({ write(bytes, _, done) { buffers.push(Buffer.from(bytes)); done(); } });
@@ -42,12 +51,15 @@ export async function checkCyclicRows({ renderToPipeableStream, createFromNodeSt
       groups.set(id, row);
       payloads.set(id, JSON.parse(payload));
     }
-    assert.equal(groups.size, maps + 1);
+    assert.equal(groups.size, maps + 1 + Number(branching));
     assert.equal(payloads.size, groups.size);
     const ids = ['0'];
     const mapRef = token => /^\$Q([a-f0-9]+)$/.exec(token)[1];
     const root = payloads.get('0');
-    assert.deepEqual(root, { home: { label: '$$🍐', link: root.home.link } });
+    assert.deepEqual(root, { home: { label: '$$🍐', link: root.home.link,
+      ...(branching ? { side: root.home.side } : {}) } });
+    const side = branching ? mapRef(root.home.side) : null;
+    if (branching) assert.deepEqual(payloads.get(side), [['side', { label: 'leaf' }]]);
     let next = mapRef(root.home.link);
     for (let i = 0; i < maps; i++) {
       ids.push(next);
@@ -60,12 +72,14 @@ export async function checkCyclicRows({ renderToPipeableStream, createFromNodeSt
         next = mapRef(value.link);
       }
     }
-    assert.equal(new Set(ids).size, groups.size);
+    if (branching) ids.push(side);
+    assert.equal(ids.length, groups.size);
+    assert.equal(new Set(ids).size, ids.length);
     function observe(result) {
       const seen = [result, result.home];
       let node = result.home;
       assert.deepEqual(Object.keys(result), ['home']);
-      assert.deepEqual(Object.keys(node), ['label', 'link']);
+      assert.deepEqual(Object.keys(node), branching ? ['label', 'link', 'side'] : ['label', 'link']);
       for (let i = 0; i < maps; i++) {
         assert(node.link instanceof Map);
         assert.deepEqual([...node.link.keys()], [String(i)]);
@@ -76,6 +90,12 @@ export async function checkCyclicRows({ renderToPipeableStream, createFromNodeSt
       }
       assert.equal(result.home.label, '$🍐');
       assert.equal(node.label, 'leaf');
+      if (branching) {
+        const map = result.home.side;
+        assert(map instanceof Map);
+        assert.deepEqual([...map], [['side', { label: 'leaf' }]]);
+        seen.push(map, map.get('side'));
+      }
       assert.equal(new Set(seen).size, seen.length);
       assert.equal(node.home, result.home);
       assert.deepEqual(result, authored);
@@ -128,7 +148,9 @@ export async function checkCyclicRows({ renderToPipeableStream, createFromNodeSt
     const result = Promise.resolve(createFromNodeStream(stream, manifest));
     stream.end(bytes);
     observe(await result);
-    cases.push({ maps, rows, schedules });
+    cases.push({ maps, rows, schedules, ...(branching ? {
+      side, producerOrder: [...groups.keys()],
+    } : {}) });
   }
   return cases;
 }

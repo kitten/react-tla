@@ -76,7 +76,7 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered, producer, cycles } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer, cycles, branchingCycles } = JSON.parse(run.stdout);
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
@@ -96,6 +96,15 @@ try {
       assert.deepEqual(cycles.map(({ maps, schedules }) => [maps, schedules.length]),
         [[1, 8], [2, 30], [3, 144]]);
       console.log(`PASS ${name} cyclic Map/record rings across 182 logical-row and demand schedules`);
+      assert.deepEqual(branchingCycles.map(({ maps, schedules }) => [maps, schedules.length]),
+        [[1, 30], [2, 144]]);
+      for (const { maps, side, producerOrder, schedules } of branchingCycles) {
+        assert(producerOrder.indexOf(side) < producerOrder.indexOf('0'));
+        const late = schedules.filter(({ order, demand }) =>
+          order.at(-1) === side && demand < order.length);
+        assert.equal(late.length, maps === 1 ? 6 : 24);
+      }
+      console.log(`PASS ${name} root-branched cycles across 174 schedules, 30 with demand before late side row`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

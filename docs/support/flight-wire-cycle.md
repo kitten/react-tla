@@ -24,3 +24,19 @@ The model and its abstract negative controls run under `pnpm check`.
 Neither the bounded checks nor the source argument changes Q55,
 the final-tree clause, or the existing authored-value projections.
 EOF does not finish outstanding cyclic work.
+
+[B15](../../llp/0093-flight-wire.explainer.md#b15-root-side-waits-survive-a-cycle-cut)
+adds a separate side Map to the root's inline record. Its outlined
+entry row is acyclic. The two fixtures have two or three ring rows
+plus that side row. In each profile, the script decodes both original
+producer byte streams and checks all 174 logical-row/demand schedules.
+In 30 of those schedules the root is demanded before the last row,
+which is the side row. Once demand is issued in those schedules,
+the native Promise continuation must stay pending through the
+partial side row, then observe the authored graph before EOF.
+The report records the side row ID and actual producer row order
+separately. The producer emitted the side row before the root, so
+the side-last schedules are legal delivery replays, not live
+producer orders. The test does not see handler counts or cuts.
+The alternate TLA config checks two side waits, which are covered
+by the source argument but not these runtime fixtures.

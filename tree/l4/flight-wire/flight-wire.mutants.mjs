@@ -3,7 +3,19 @@ const ops = 'FlightWireOps.tla';
 const decoder = 'FlightWireDecoder.tla';
 const reservation = 'FlightWireReservation.tla';
 const cycle = 'FlightWireCycle.tla';
+const branch = 'FlightWireBranchCycle.tla';
 export default [
+  { name: 'branch-cycle-uses-wrong-allocation', file: branch,
+    find: '!.slots[e] = e[2]', replace: '!.slots[e] = e[1]', property: 'StableBranchSlots' },
+  { name: 'branch-cycle-counts-only-internal-waits', file: branch,
+    find: '\\E e \\in Missing(x) : e[1] = i',
+    replace: '\\E e \\in Missing(x) \\cap Internal : e[1] = i', property: 'PartialDrain' },
+  { name: 'branch-cycle-publishes-before-drain', file: branch,
+    find: 'Ready(x,Root) /\\ ~Runnable(x) /\\ ~x.observed',
+    replace: 'Ready(x,Root) /\\ ~x.observed', property: 'CompletedBranch' },
+  { name: 'branch-cycle-alt-omits-cut', file: branch, config: 'FlightWireBranchCycle.alt.cfg',
+    find: 'Ready(x,e[2]) \\/ (e \\in Internal /\\ Cycle(x))', replace: 'Ready(x,e[2])',
+    property: 'NoStrandedBranch' },
   { name: 'cycle-selects-blocked-own-slot', file: cycle,
     find: 'THEN <<Target(i)>> ELSE <<>>',
     replace: 'THEN (IF Waiting(x,Target(i)) THEN <<0>> ELSE <<Target(i)>>) ELSE <<>>',
