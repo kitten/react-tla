@@ -1562,14 +1562,19 @@ a second ledger stop in a resumed flush, a close by a drain that hands
 over no row, a partially filled view, a drain that finds the
 destination set, and a later ledger row before an earlier retained
 regular row. The witnesses show model reachability only. The controls
-break instead of returning in the ledger loop, take the last call
-result instead of the sticky flag, count only completed tasks, never
-emit a drain, and keep the handed row after a regular stop. They
-violate `LedgerFirst`, `StopAfterFalse`, `CloseComplete`,
-`EventualClose` and `NoDuplicateOrLoss` in turn, and the first four
-preserve the other listed properties. The last control has no bounded
-preserved run, because a retained handed row can be written again
-without bound. The ledger bypass also violates `LedgerFirst` in main.
+run in alt. They break instead of returning in the ledger loop, take
+the last call result instead of the sticky flag, count only completed
+tasks, never emit a drain, and keep the handed row after a regular
+stop. They violate `LedgerFirst`, `StopAfterFalse`, `CloseComplete`,
+`EventualClose` and `NoDuplicateOrLoss` in turn. The sticky-flag and
+drain controls preserve the six other properties. The bypass preserves
+all other properties except `StopAfterFalse`, which its preserved run
+does not check. The debt control preserves `LedgerFirst`,
+`NoDuplicateOrLoss`, `StopAfterFalse` and `NoPostClose`. Its preserved
+run does not check `DebtExact` or `EventualClose`. The last control
+has no bounded preserved run, because a retained handed row can be
+written again without bound. The ledger bypass also violates
+`LedgerFirst` in main.
 
 ## Rulings
 
@@ -1624,6 +1629,19 @@ state that the regular loop breaks and then splices, that a resumed
 flush can stop again after a ledger prefix, that a split can write a
 partially filled view, the explicit input and allocation scope, and
 B12's byte delivery premise.
+
+`pnpm check` runs main and alt and the seven mutants in
+`tree/l4/flight-wire/capture-pressure.mutants.mjs`, one for each
+checked property. The mutants for `StopAfterFalse`,
+`NoDuplicateOrLoss` and `EventualClose` run in alt. The others run in
+main. Four mutants make the bypass, last-result, never-drain and
+retained-row controls unconditional. The debt mutant keeps a written
+regular row's debt and violates `DebtExact`. The early-close mutant
+omits the pending-task test and violates `CloseComplete`. The
+failed-test mutant closes when the close test fails, so a later pipe
+writes rows after close and violates `NoPostClose`. Use the verified
+model seal (SHA256SUMS digest
+`16a1dbd59292e7976e3a69f8166dba2a9da1cd3c72ec61c31022509d54499d9a`).
 
 For the preceding rules, use isolated files from the committed snapshot for LLP references,
 pairing, the ordinary and development resource checks, the sideband
