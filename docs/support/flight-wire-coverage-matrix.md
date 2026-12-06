@@ -46,7 +46,7 @@ claim of illegality or a failing runtime test.
 | Fixed authored inputs and outcomes | Occurrence, writer and identity across words | Legal delivery | Actual completion and projection | Covered proof or evidence | First missing concrete premise |
 | --- | --- | --- | --- | --- | --- |
 | Inline null, Boolean, number (including special values), undefined, escaped text, bigint, global symbol, valid Date | Model destination owns the token. Registry key is the symbol observation. A Date constructor's result is not identified by its timestamp alone. | W, or P only with a producer certificate | Revived value at demanded path. SameValue, code units, registry key or epoch, with record own presence and array indices distinct | LLP 0099 scalar lemma and LLP 0107 ordinary subset. LLP 0093 inventory and constructor controls cover broader token forms as evidence | Certify global-symbol and Date placement/identity in mixed words and actual own-field behavior for non-inline reads |
-| Addressable plain record/dense array DAG, ordinary leaves and successful native Promise fields, fixed fulfillments | Root and distinct Promises own model results. Authored allocations name aliases even if first address or ID moves. Same-row patches read ready identity only. Handles share their own sites, independent of result readiness | P with each word inside LLP 0100 framing | Demand root and designated results, with all reachable writes ready. Ordered paths, retained aliases, own fields in the admitted family, results by handle | Across words LLP 0107. Late demand, early demand and swapped settlements are controls | Per-word framing applicability for the unrestricted family. Outside the addressable walk, registration and writer correspondence, not a blanket waiver under Q53 or R-087 |
+| Addressable plain record/dense array DAG, ordinary leaves and successful native Promise fields, fixed fulfillments | Root and distinct Promises own model results. Authored allocations name aliases even if first address or ID moves. Same-row patches read ready identity only. Handles share their own sites, independent of result readiness | P with LLP 0100 framing derived by the ordinary main-only production resource certificate, or proved independently for each word | Demand root and designated results, with all reachable writes ready. Ordered paths, retained aliases, own fields in the admitted family, results by handle | Across words LLP 0107. Late demand, early demand and swapped settlements are controls | All-mode framing or an alternative refinement outside the resource profile. Outside the addressable walk, registration and writer correspondence, not a blanket waiver under Q53 or R-087 |
 | Nonempty plain text at root or in one native Promise field, successful | Ordinary model owns result, inline text or fresh definition supplies its scalar. No direct ordinary length-result in these placements | P, with representable UTF-8 length if outlined | Model result observed, including after normal end. Code units for inline text and scalar Unicode on raw UTF-8 branch | LLP 0106 role classification and LLP 0107 composition. Direct stream text is a different role | Classify broader direct ordinary placements and prove full string semantics outside the scalar raw-text branch |
 | Native ArrayBuffer and all Q18 typed views/DataView, including empty windows, success | Fresh definition supplies native value, repeated reference reuses it. Logical allocation distinct from backing offset and from equal-byte allocations. Ordinary task model owns result where proved | W for framing, P for LLP 0107 and direct authored Uint8Array root/one Promise placement under their premises | Committed demanded values, type, window and explicit path aliases. For zero bytes, actual dispatch needs following input at comma cut | LLPs 0097, 0099, 0100, 0107. Q52 omits only backing edge for round trip | Inventory all routes that can name or reserve a definition before install. Prove role and later nonempty input for any additional empty placement rather than deriving either from EOF |
 | Addressable acyclic Map/Set with fixed iteration lists and successful ordinary results | Ordered pair/member lists are input outlines. Constructor owns destination. Aliases into outlines name authored objects, not constructor input-list identity. LLP 0097 adds stable binary leaves | P for qualifying authored walks, W within a walk, fixed acyclic writer refinement | Completed lists before constructors; demand relevant results. Ordered iteration, key/member identity and distinct equal allocations | Across qualifying words LLP 0096, extended by 0097 under its premises | Prove address and writer DAG (or provide separate dependency proof) for other nesting, sharing and late writers |
@@ -168,20 +168,21 @@ with the same ID set also cannot replace either lifting argument.
 ## First open obligations and decision status
 
 The first round-wide obligation is per-word producer correspondence to a
-faithful decoder instance, before any scheduling reduction. Even inside
-the ordinary LLP 0107 family this needs the framing premise on **both**
-words. The audited role counts and byte-length fold prove applicability
-when the actual header values are in range. They do not prove a producer
-and host ceiling independent of configuration, roles and all legal
-settlement orders. Finite output and normal EOF are not such a ceiling.
-No such bound, alternative framing refinement, or completed-pair
-difference is established here. The safe next proof is an exhaustive
-static producer-role classification with a reservation/byte-size budget
-per role, plus proof of each installation and later-input edge. Where
-the existing framing premise cannot be derived, one needs a faithful
-alternative abstraction or explicit proof that no uncovered legal
-completing pair is lost. Do not treat failure to establish the premise
-as either of those results.
+faithful decoder instance, before any scheduling reduction. For the
+ordinary LLP 0107 main-only production resource profile,
+the authored Promise, binary identity and eligible text slot charges
+bound all post-root reservations across schedules. Exact definition
+byte counts and a later referring model for each empty definition
+finish the LLP 0100 framing argument for both words without inspecting
+either. The profile excludes profiling, development diagnostics and
+ledger reservations by configuration. For the unrestricted family,
+the remaining gap is a producer/configuration accounting of all
+reservations and length fields independent of output, or a faithful
+alternative refinement. Finite output and normal EOF alone prove
+neither. Extend the reservation/byte-size inventory per role and the
+installation and later-input edges, including unobserved reservations.
+A word not certified by this method is neither a completed-pair
+difference nor a reason to drop otherwise legal schedules.
 
 The first missing general bridge in the accepted-abort branch is more
 specific. LLP 0108 B5 now has public evidence for one fixed cut. Pending

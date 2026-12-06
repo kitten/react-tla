@@ -36,8 +36,9 @@ for a narrowly specified same-row patch as described below.
 Prose-only. With full FIFO delivery, normal EOF and successful demand
 for the observed results, the same ordered contents, field presence,
 result status and admitted aliases are observed in every legal
-schedule in this family whose produced word satisfies the framing
-premise below. Completion does not observe the order of
+schedule in this family covered by the framing argument below. The
+authored-resource profile derives that applicability for every schedule
+from the input and fixed configuration. Completion does not observe the order of
 callbacks or debug notifications.
 
 ## Boundary contract
@@ -66,10 +67,11 @@ identity and outcomes, not diagnostics, property descriptors or
 history-sensitive rendering. Retain and read results using the public
 Node client on the same main response, with no side channel. The certificate requires
 successful complete producer output, functioning FIFO delivery and
-service for demanded results. Independently, **each** compared produced
-word must satisfy LLP 0100's framing representability premise, including
-for metadata. There is no separate cap on abstract graph size or on
-FIFO partition count. These proof hypotheses do not redefine Q62's
+service for demanded results. LLP 0100 framing must apply to **each** compared produced word,
+including metadata. The ordinary main-only production resource profile
+below proves this from the authored input. Other modes or inputs not
+certified by that profile still need an independent framing proof.
+There is no separate cap on abstract graph size or FIFO partition count. These proof hypotheses do not redefine Q62's
 legal schedules or its completed-pair quantifier.
 
 ## Sources
@@ -92,6 +94,16 @@ legal schedules or its completed-pair quantifier.
   `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
   give initialization, reference writes, handle lookup and field revival.
+- `Source packages/react-server/src/ReactFlightServer.js:862@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`
+  initialize and advance the ID counter. The request constructs its root
+  before doing ordinary work. Profiling starts at
+  `Source packages/react-server/src/ReactFlightServer.js:924@f732f2ad70f3`
+  and the separate timing outline is at
+  `Source packages/react-server/src/ReactFlightServer.js:7498@f732f2ad70f3`.
+  Development-only outlines and ledger-only reservations are illustrated at
+  `Source packages/react-server/src/ReactFlightServer.js:6233@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:1387@f732f2ad70f3`.
 - LLPs [0099](0099-flight-wire-value-eof.explainer.md),
   [0100](0100-flight-row-completion.explainer.md) and
   [0106](0106-flight-text-result.explainer.md) supply leaf/framing and
@@ -102,8 +114,8 @@ legal schedules or its completed-pair quantifier.
 ## Invariants
 
 The proof uses the framing, writer and retention lemmas in LLP 0100
-and the certified acyclic commit reduction in LLP 0105. It adds no
-bounded model or checked TLA property.
+and the certified acyclic commit reduction in LLP 0105. It adds no checked TLA property. A bounded abstract check exercises the resource
+charges and queue obligations below, not the producer or decoder.
 
 ## Model
 
@@ -238,47 +250,113 @@ serviced, with normal successful settlements and no hidden external
 dependencies. No arbitrary scheduling fairness before those
 premises is inferred from the proof.
 
-### Framing range and shape size
+### Ordinary main-only production resource profile
 
-By LLP 0100's digit induction it suffices to bound the final values
-of the header fields. For IDs, the source inventory above and the
-incrementing request ID described in LLP 0093 identify the relevant
-budget: root at zero, fresh IDs for Promise tasks and materialized
-outlines, and reuse for timing rows (time origin uses the empty ID).
-A sufficient bound is on the number of fresh allocations after root,
-counting every reservation that advances the ID even if it does not
-add an observed site. A bound on the number of distinct observed
-identities alone would miss e.g. separate long text occurrences.
-One can budget a task per distinct Promise, a binary definition per
-first materialization, and a text definition per eligible field,
-index or result visit. Charge text to visits, not distinct strings.
-The address invariant bounds visits by the authored slots and task
-results, regardless of which walk materializes a shared container.
+Fix the pinned webpack Node ordinary render in production, with profiling
+and Flight ledgers disabled and no debug destination, tee, or temporary
+reference configuration. Use the same successful addressable input,
+default environment and service premises as above, without external
+render-context work. These facts are configuration premises, not inferred from package
+name or a successful drain. This is a disjoint configuration for the resource
+proof, not an assertion that development output has the same counters.
+Production removes the DEV-only diagnostic serializers, including any
+array/console diagnostics and debug text or binary outlines. Disabling
+profiling removes time origin and timing. Disabling ledgers removes
+their unit/declaration path, including IDs reserved without an observed
+model. No application hook, host hint, registration, new producer kind
+or error/abort path is invoked by these ordinary walks. In particular
+the only asynchronous producer work here is one successful fulfillment
+per discovered ordinary Promise. In this profile ancillary reservations,
+headers and length rows contribute zero. This is an exclusion by mode
+and reachable roles, not a rule to omit unobserved rows from accounting.
 
-For length rows, LLP 0097 charges the actual binary window in bytes,
-not backing storage or element count. LLP 0106 charges UTF-8 bytes,
-not UTF-16 code units. For scalar text of $u$ UTF-16 code units,
-$3u$ is a sufficient byte bound: a single unit contributes at most
-three bytes and a surrogate pair contributes four for two units.
-The 1024-unit text branch threshold is a lower threshold for outlining,
-not an upper bound on emitted bytes. The documented drains count
-pending output, not parser range. The committed descriptions establish
-no producer ceiling on both ID reservations and payload byte lengths
-that discharges representability for the arbitrary finite family.
-Finiteness gives finite per-input budgets, not budgets within parser
-range. Nor do the descriptions justify inferring such a ceiling from
-successful native allocation, transport slice size or Q48 fixture caps.
+Compute a certificate from the reachable authored graph **before** choosing
+any schedule. Traverse by identity once through containers and Promise
+outcomes, but inspect each distinct container's own slots separately.
+Use the following finite sets with disjoint names:
 
-This is an implementation applicability condition, not a demonstrated
-decoded discrepancy. Whether every other legal completing word is
-covered by this range or by another faithful framing proof remains
-unproved. A failed premise alone does not give a violating completed pair.
+| Set | Certificate keys | Charge |
+|---|---|---|
+| $P$ | Distinct native Promise identities | One result-task ID each |
+| $B$ | Distinct binary identities | One definition ID each, with that identity's exact window byte count |
+| $L$ | Root/result slots and container field/index slots whose value is text with at least 1024 UTF-16 units | One definition ID per slot, with the exact UTF-8 byte count of its value |
+
+Here a Promise's fulfillment is the value of its result slot, not the
+value of each handle occurrence. Equal text in two slots costs twice,
+and a slot in a shared object counts once even if it can be reached by
+several paths. A binary window is the leaf's byte length, not its element
+count, offset, backing length (except for an ArrayBuffer itself), or the
+sum of windows. For an outlined scalar string the length is the sum over
+Unicode scalar values of 1, 2, 3 or 4 bytes for the respective inclusive
+upper endpoints U+007F, U+07FF, U+FFFF and U+10FFFF. This sum can be
+computed without making a wire buffer. Inline text and all model rows
+are newline-framed and their payload sizes are not length-header fields.
+
+Let $A=|P|+|B|+|L|$ and let $H$ be the maximum of the definition lengths
+in the certificate, or zero for no definitions. Use mathematical
+nonnegative integers for these computations. The admission test is
+$A \le 2^{31}-1$ and $H \le 2^{31}-1$, the field range already used
+in LLP 0100, not a new policy cap. The root reserves ID zero, so
+the last possible additional reservation is ID $A$, not $A+1$.
+A model can have many slots without reserving a fresh ID.
+
+**Charging proof.** Give each reachable container its DAG height
+(maximum edge count to a leaf, including outcome edges). When its
+first materialization descends to a child, height strictly decreases.
+At each walk boundary keep the unused tokens $P$, $B$ and $L$. At a
+first ordinary Promise visit, register its handle and consume that
+identity's token for task creation. Settlement only enables the
+already reserved task, and repeated handles do not create another
+task. A successful task walks its result slot once. A registered
+container alias does not recurse. At the unique materialization the
+container walks each child slot once. Registration can be early only
+for the root or the Promise itself, and the ordinary root exception
+does not reopen a previously materialized container. Thus every text
+outline consumes its own still unused slot token. Every binary outline
+consumes its still unused identity token, whichever walk encounters
+that identity first. Each consuming transition advances the counter
+once. None of the nonconsuming transitions reserves an ID in this
+configuration. By induction, after every allocation prefix the number
+of post-root reservations plus the unused token count is $A$. DAG
+height justifies the local slot traversal and the token invariant
+bounds reservations across any legal interleaving of the completed
+walks. This counts reservations before output, not just IDs seen on
+the main channel or in the final observation. Pending output units and
+the number of transport callbacks are not reservation counts.
+
+Each length row is charged to a definition in $B$ or $L$ and carries
+that entry's byte count. An empty length row must be a binary
+definition. Its first referring model is a distinct, nonempty
+newline-terminated occurrence queued later in the same regular FIFO.
+In every complete delivery at least one byte follows the empty
+definition's comma. If the comma ends its slice, the first later
+nonempty slice triggers dispatch without spending its first byte.
+No EOF, empty callback, or absence of demand serves as that successor.
+Together with the ID and length inequalities this supplies LLP 0100
+with its whole-word framing hypotheses, without reading any produced
+word. The installation and writer arguments still apply independently.
+
+**Limits.** The input-dependent budget is finite even when it does not
+prove LLP 0100's inequalities. The admitted unrestricted finite graph
+and native leaf rules do not themselves imply those inequalities, and
+normal drain constrains neither counter. Outside the named mode, the
+same ordinary charges do not account for hidden reservations: for
+example timing on a debug destination can reserve a separate outline,
+and diagnostic serialization is not bounded by the sequence of ordinary
+field visits. Inline timing that only reuses a task ID and time origin
+with an empty ID are harmless as header fields, but this alone does not
+audit all diagnostics or ledger paths. Any extension must enumerate
+such reservation sources (including nonemitted IDs), their length
+fields and empty-row successors, or exclude them by configuration.
+A failed certificate is neither a discrepancy nor evidence of a legal
+completing word outside the framing proof.
 
 ### Composition across words
 
-Apply LLP 0100 to each emitted word, using the independent framing
-range premise and the preceding installation and empty-dispatch premises. Contract each physical
-model initialization to its certified reads/writes, expanding it
+Apply LLP 0100 to each emitted word, using the authored-resource test
+where applicable or the independent framing premise otherwise, and the
+preceding installation and empty-dispatch arguments. Contract each
+physical model initialization to its certified reads/writes, expanding it
 into logical identities and destination commits. Internally, allocate
 identity shells before filling fields, and treat storing an identity
 as distinct from inspecting its contents. Layout, partial input,
@@ -312,9 +390,10 @@ Neither actual producer words nor concrete callbacks are swapped.
 The proof needs no enumeration of settlement permutations, visits
 or transport partitions. This separates shape-size from framing range
 for the representable LLP 0107 family: the symbolic commit squares
-cover arbitrary finite shapes without enumerating them, but the
-concrete lifting still needs the per-word range proof. For the two
-ordinary text placements in LLP 0106, the fixed roles already bound
+cover arbitrary finite shapes without enumerating them, and the
+named profile derives framing for the entire schedule family. Outside
+that profile the concrete lifting still needs a per-word range proof.
+For the two ordinary text placements in LLP 0106, the fixed roles already bound
 IDs (root, at most one Promise task and one outline). The range check
 there reduces to the one outlined UTF-8 byte length, if present,
 without bounding model row size or partition count. This is a local
@@ -325,7 +404,11 @@ pairs to smaller legal completing pairs.
 
 Q1–Q61 remain unchanged. Q62 has no qualified pass and Q63 is next.
 This is coverage of an additional producer family, not a ruling
-change, round-trip waiver or completed-pair counterexample. The prior
+change, round-trip waiver or completed-pair counterexample. The preceding
+public accepted-abort SHA256SUMS digest is
+`32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`.
+That evidence concerns a fixed `request.abort` cut and Promise
+subscribers, not ordinary reservation accounting. The prior
 exact text-result SHA256SUMS digest is
 `798283931ccc4cce3b0646b79ee80be7dd24c0ff49ce3951c25d1fdff417989c`.
 
@@ -346,10 +429,15 @@ same- and cross-row aliases, nested and repeated strong handles,
 scalars, outlined text, and positive and zero-length view windows.
 The four profiles are controls, not schedule enumeration.
 
-Remaining material obligations include discharging the framing premise
-for any further covered words or proving a different faithful refinement,
-first visits without a
-stable ordinary address, other producer/result roles and final
+The authored-resource check is independent of the public fixture. Run
+`pnpm exec node scripts/check-flight-ordinary-resources.mjs` for the
+bounded abstract accounting checks. It does not start React, produce
+bytes, or test parser range.
+
+Remaining material obligations include extending the resource inventory
+to other modes or developing a faithful alternative framing refinement,
+first visits without a stable ordinary address, other producer/result
+roles and final
 direct empty occurrences, foreign blocked successors and lazy or
 cyclic writer debt, rejection/cancellation and their terminals,
 wider byte-controller and channel-close coupling, and module,
