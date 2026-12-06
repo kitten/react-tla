@@ -103,11 +103,12 @@ delivery of bytes already submitted by React, not a producer cut
 between the two entries. Atomicity does not require a single host
 write or a single reader callback.
 
-On drain the fresh view stages only the small M. It does not even
-sample a host return. The finally submits M once, clears staging
-and ignores that write's return. There can be no second sampled
-stall, regardless of the small row's trailing return. Nor can the
-first sampled stall occur at this referring M if the text pair
+On drain the fresh view stages only the small M. The regular loop
+samples the freshly reset true staging latch, with no host write
+yet. The finally submits M once, clears staging and ignores that
+write's return. There can be no second sampled stall, regardless of
+the small row's trailing return. Nor can the first sampled stall
+occur at this referring M if the text pair
 returned true: the large body left an empty view and reset is not
 needed to stage M. The nearest zero-debt detached case is the
 inline witness, not another pressure stop at the outlined reference.

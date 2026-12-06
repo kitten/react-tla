@@ -3,10 +3,13 @@
 The environment proof uses Node v24.12.0 source, not an observation
 of the local Node used to run repository checks.
 
-- A plain Writable implementing the documented successful _write
-  callback owns FIFO completion. With default string decoding, _write
-  converts UTF-8 strings to buffers and accepts the typed staging view.
-  writeOrBuffer adds the chunk length, invokes or queues the write,
+- A plain Writable implementing the documented successful
+  `stream._write` callback owns FIFO completion. The internal
+  `_write(stream, ...)` wrapper called by public `write` normalizes
+  chunks before that sink method runs. With default string decoding
+  the wrapper converts UTF-8 strings to buffers and also normalizes
+  the typed staging view to a buffer. Then `writeOrBuffer` adds the
+  chunk length, invokes or queues the write,
   then computes the return from the current length and high-water
   mark. Zero length is explicitly true. onwrite subtracts the finished
   length and services queued writes. afterWrite emits drain only with

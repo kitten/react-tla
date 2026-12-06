@@ -567,3 +567,9 @@
 - `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7666)
 - `Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5265)
 - `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5602)
+
+### Flight collection order witness (LLP 0125)
+
+- `Source packages/react-server/src/ReactFlightServer.js:1846@f732f2ad70f3` — [Install the pending Promise fulfillment on its reserved task and ping it](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1846-L1851)
+- `Source packages/react-server/src/ReactFlightServer.js:3657@f732f2ad70f3` — [Walk array positions and enumerable own fields in order](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3657-L3689)
+- `Source packages/react-server/src/ReactFlightServer.js:8261@f732f2ad70f3` — [Close the main destination after the debt reaches zero](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L8261-L8265)
