@@ -262,8 +262,8 @@ derivation. The same production word and consumer call counts give a
 rejection versus a done fulfillment for A’s third call. Under Q63 all
 serviced consumer `next()` outcomes count, including calls past each
 reader’s first rejection and late calls into retained slots. This is a
-completed decoded disagreement, not a timing or identity-only difference,
-and blocks landing. The existing seal is
+completed decoded disagreement, not a timing or identity-only difference.
+Q64 classifies this one case as a React bug. The existing source seal is
 `.react/flight-rejecting-x.g5jAdONt/SHA256SUMS`, SHA256
 `1df6ea54d1ab5b06657cb6bc516488307b2f5ba35622b6ef7dcc7b38e1cd9d9b`.
 This is not a new execution witness.
@@ -274,7 +274,9 @@ fidelity check. Its early and late completed witnesses disagree on A's
 third serviced outcome. A separate witness covers nested demand into
 a still-pending surplus cell during a returning terminal listener.
 None of these checks treats convergence on the pin as a passing
-property.
+property. The model seal is
+`.react/flight-rejecting-x-model.J0hVyNr8/SHA256SUMS`, SHA256
+`901b682c2ab0c73bb9368171738abc191088c421bd364f3b75516a2b1ad98213`.
 
 [LLP 0130 B11](../../llp/0130-flight-repeatable-iterator.explainer.md#b11-a-fixed-ordinal-defense-has-a-schedule-independent-observation)
 assesses a separate paper rule that rejects only the terminal ordinal
@@ -284,11 +286,49 @@ reader-indexed call sites under normal service. That proof does not
 repair the pin. Even a corrected target would still need the rest of
 Q62's all-orders proof or Q60-justified bounds.
 
-No new ruling is needed for that analysis. Separately, the comparison of
-fulfilled reads versus items discarded unread at different legal failing
-ReadableStream cuts may raise a genuinely new observation question if a
-fixed-input, fixed-outcome completed pair needs it. Q63 does not decide
-that stream question. Q64 is next. Q1–Q62 and R-088 remain unchanged.
+Q64 covers only the [audited pinned pair](react-bug-q64-draft.md). It
+does not decide the comparison of fulfilled reads versus items
+discarded unread at different legal failing ReadableStream cuts.
+Q1–Q63 and R-088 remain unchanged. Q65 is next.
 
-**Status:** audited decoded disagreement in one admitted family. No
-round-wide proof, justified round-wide bound or qualified pass.
+## Remaining Round 3 gate work
+
+The strict report has one new source-derived MUST/FAIL row on main
+production. The mutation key is bookkeeping for the single webpack Node
+finding, which does not run on a reconciler host. No development, release,
+persistence or other Flight finding is added or allowed. Full reports
+include the row at the sealed pin. The allowance does not count it as
+passed or claim a runtime replay.
+
+To close the remaining Q62 gate, populate the open cells above with
+all-orders arguments or Q60 bounds justified for every size. In particular:
+
+1. Certify producer words before applying schedule reduction. Extend the
+   reservation, signed length and later-input accounting to uncovered
+   placements and configurations, including final empty direct items,
+   E competing with a capacity-stopped regular suffix, active diagnostics,
+   async diagnostic forwarding, ledgers and split endpoints. Reuse LLP 0118
+   and LLPs 0119–0124 only for their certified forwarding and halt shapes.
+2. Give concrete installation, grant and retention proofs for uncovered
+   decoder roles. Extend the same-slot common-error abort alias beyond
+   LLP 0108 B7–B10 and compare accepted partitions. Extend writer and waiter
+   ownership to open
+   outlines, contextual retries, lazy/weak roles, cyclic debt and multiple
+   blocked successors. Independently close partial/resume and interrupted
+   transport cases wherever the observation admits them.
+3. Extend terminal and joint service correspondence beyond the audited
+   sequence shapes. Cover native default/BYOB service, broader item and
+   return writers, failing and canceled stream consumed cuts and cross-handle
+   or cross-endpoint dependencies. LLPs 0126–0130 cover named iterator and
+   product families only. Compare complete observations (including
+   late and surplus calls), not just retained slots or EOF. If a concrete
+   completed stream pair needs an observation ruling, bring that pair as a
+   separate question.
+4. Finish the in-scope authored round trip under the existing loss rulings
+   and lift completed decode equality to final-tree equality for the Q61
+   renderer domain. Then grade the covered checks and verify the strict
+   report and snapshot without treating a bounded replay, a clean
+   allow-list result or unchanged repository regressions as a coverage proof.
+
+**Status:** one allow-listed failing case at the pin. No round-wide proof,
+justified round-wide bound or qualified pass.

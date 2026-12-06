@@ -11,6 +11,7 @@ import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs
 import { run } from './run.mjs';
 import { bound, explore, replay, seed, wordKey } from './explore.mjs';
 import { gradeLeaves } from './leaves.mjs';
+import { rejectingRepeatableFinding } from './flight-wire-findings.mjs';
 
 const root = new URL('../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
@@ -29,7 +30,7 @@ async function pool(items, width, task) {
   return results;
 }
 
-export async function gradePair({ mode, hostMode, sources, strict, generate, scheduled, leaves }) {
+export async function gradePair({ mode, hostMode, sources, strict, generate, scheduled, leaves, pin }) {
   const chosen = leaves ? new Set(leaves) : null;
   const want = (name) => !chosen || chosen.has(name);
   let pinned;
@@ -53,6 +54,8 @@ export async function gradePair({ mode, hostMode, sources, strict, generate, sch
       for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict));
     }
     produced.push(...await gradeLeaves(variant, chosen));
+    const flightFinding = !chosen && rejectingRepeatableFinding(variant, pin);
+    if (flightFinding) produced.push(flightFinding);
     if (generate) {
       const limit = scheduled ? 5 : bound;
       if (source === 'release' && !pinned) {
@@ -147,6 +150,7 @@ export async function report(args, { fullDefault = false, changed } = {}) {
     generate: values.strict && !values['per-change'],
     scheduled: values.scheduled,
     leaves,
+    pin,
   }));
   graded.forEach((bySource, index) => {
     const { mode } = pairs[index];

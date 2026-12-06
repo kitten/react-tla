@@ -558,9 +558,11 @@ proof. This does not establish general INV-WIRE.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass.
-[Q63](../docs/decisions.md) closes the observation question and blocks
-landing on the current disagreement. Q64 is next.
+Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
+in completed decoded equality. [Q64](../docs/decisions.md) classifies the
+audited pair as a pinned React bug and allow-lists only its gate failure.
+See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
+Q62 has no qualified pass. Q65 is next.
 
 ## Verification and completion
 

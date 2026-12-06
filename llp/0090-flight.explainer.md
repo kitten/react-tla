@@ -29,7 +29,8 @@ must yield an equivalent value. All legal arrival orders must yield equal
 completed decoded models for fixed authored inputs and outcomes. Q63 includes
 every serviced consumer `next()` outcome, including beyond each reader’s first
 rejection and on late calls into retained slots. The audited rejecting
-repeatable iterable in LLP 0130 B6–B8 disagrees, blocking round 3. With fixed
+repeatable iterable in LLP 0130 B6–B8 disagrees. Q64 allow-lists only this
+pinned failure. Q62 coverage remains open. With fixed
 render inputs, final rendered trees must also agree if the renderer does not
 retain delivery history (Q61, R-088). Under Q52, the value comparison alone
 may ignore backing-buffer identity. Shared ArrayBuffer storage between

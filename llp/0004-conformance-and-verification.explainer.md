@@ -47,7 +47,9 @@ declared prerequisite is missing on that build. The gate verifies the
 absence against the selected source and mode and reports the capability
 and reason. A skip cannot consume an allow-list entry. A full run reports malformed
 fixture exception IDs even if no check used them. A fixture exception ID
-names the leaf, fixture, build source, build mode, and host mode.
+names the leaf, fixture, build source, build mode, and host mode. A
+fixture allowance with a specific finding requires both that finding
+and its cited ruling on the failure row.
 
 The fixture report cites source-backed rules in the leaf LLPs using
 COMMENTED, or records the pinned observation using OBSERVED. The

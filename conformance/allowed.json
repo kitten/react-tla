@@ -38,5 +38,11 @@
     "id": "update-queue/retain-render-adjustments/release/production/persistence",
     "reason": "A render adjustment is published while an earlier request is deferred and disappears when that request is applied.",
     "citation": "R-002"
+  },
+  {
+    "id": "flight-wire/rejecting-repeatable-surplus-next/main/production/mutation",
+    "reason": "Pinned Ordinary Rejecting X has unequal serviced surplus outcomes across the two audited FIFO schedules (LLP 0130 B8).",
+    "citation": "Q64",
+    "finding": "A's third next() rejects if reserved before E but fulfills done/undefined if first called after E in the audited late schedule."
   }
 ]

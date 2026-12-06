@@ -2,7 +2,7 @@
 
 Questions from Q32 on. A question stops only the part it blocks.
 Q32–Q54 and Q61 are closed in [the decision log](../decisions.md).
-Q55–Q60 were decided separately. Q62 and Q63 are closed. New questions start at Q64.
+Q55–Q60 were decided separately. Q62 and Q63 are closed. Q64 is closed. New questions start at Q65.
 
 ## Q32 (closed)
 
@@ -223,4 +223,12 @@ coverage? No. See the [decision](../decisions.md) and the
 Do serviced async-iterator calls after each reader’s first rejection count
 toward completed decoded equality? Yes, including late calls into retained
 slots. The [Driver ruling](../decisions.md) blocks round 3 on the audited
-pair. Phil can still override. Q62 still has no qualified pass.
+pair as originally ruled. Q64 classifies that exact failure without
+changing the observation. Q62 still has no qualified pass.
+
+## Q64 (closed)
+
+How should the pinned schedule-dependent surplus `next()` result be handled?
+Phil ruled it a React bug and allowed only the audited failure in the gate.
+It remains failed, without changing the contract or waiving wider coverage.
+See the [decision](../decisions.md) and [local draft](react-bug-q64-draft.md).

@@ -70,3 +70,34 @@ test('full grading reports malformed allow-list ids even when no check uses them
   expect(grade(true)).toEqual({ unexpected: [`malformed-allow-list/${id}`], unused: [] });
   expect(grade(false)).toEqual({ unexpected: [], unused: [] });
 });
+
+test('Q64 allows only the sealed pinned failure and leaves it in the failed tally', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { rejectingRepeatableFinding } = await import('./flight-wire-findings.mjs');
+  const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+  const pin = (await read('../react.sha')).trim();
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const failure = rejectingRepeatableFinding(variant, pin);
+  const { checks } = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
+  const scoped = [failure];
+  const grade = (rows, complete = false) => evaluateGate(rows, { variants: [variant], complete });
+  expect(await grade(scoped)).toEqual({ unexpected: [], unused: [] });
+  expect(scoped.filter(({ status }) => status === 'FAIL')).toHaveLength(1);
+  expect(scoped.filter(({ status }) => status === 'PASS')).toHaveLength(0);
+
+  for (const unrelated of [
+    { ...failure, id: failure.id.replace('surplus-next', 'other-failure') },
+    { ...failure, id: failure.id.replace('/mutation', '/persistence'), hostMode: 'persistence' },
+    { ...failure, ruling: undefined },
+    { ...failure, finding: 'Adapter failed' },
+  ]) {
+    expect((await grade([unrelated])).unexpected).toEqual([unrelated.id]);
+  }
+  expect(await grade([{ ...failure, status: 'PASS' }])).toEqual({ unexpected: [], unused: [failure.id] });
+  expect((await grade([], true)).unused).toContain(failure.id);
+  expect(rejectingRepeatableFinding(variant, 'different-pin')).toBeNull();
+  expect(rejectingRepeatableFinding({ ...variant, source: 'release' }, pin)).toBeNull();
+  expect(rejectingRepeatableFinding({ ...variant, mode: 'development' }, pin)).toBeNull();
+  expect(rejectingRepeatableFinding({ ...variant, hostMode: 'persistence' }, pin)).toBeNull();
+});

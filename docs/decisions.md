@@ -133,4 +133,6 @@ Q55–Q60 were decided separately and are not available for reuse.
 
 | Q63 | Driver ruling, 2026-12-06 08:18 GMT, after the 15-minute grill timeout (asked 07:58 GMT and flagged to Phil, who can still override): “include serviced next() calls beyond each reader’s first rejection in INV-WIRE completed decoded equality. They are part of consuming the decoded iterable, so the current rejecting-iterable pair disagrees and round 3 must not land. Do not shrink the observation to get a pass.” | Plan 9 public contract and [LLP 0130 B6–B8](../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal) at `611ff304f94876e3c34baeb3b531fc3b7190278b`. See the [coverage and sealed evidence](support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable). |
 
-New questions start at Q64.
+| Q64 | Phil, 2026-12-06 10:04 GMT. REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](support/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
+
+New questions start at Q65.

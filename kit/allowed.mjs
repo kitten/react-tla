@@ -38,9 +38,10 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
   const active = variants && new Set(variants.map(variantKey));
   if (!Array.isArray(allowed)) throw new Error('Expected an allow-list array');
   const malformed = [];
-  for (const { id, reason, citation, scope } of allowed) {
+  for (const { id, reason, citation, scope, finding } of allowed) {
     if (typeof id !== 'string' || !id.trim() || exceptions.has(id) ||
-        typeof reason !== 'string' || !reason.trim() || !citations.has(citation)) {
+        typeof reason !== 'string' || !reason.trim() || !citations.has(citation) ||
+        (finding !== undefined && (!fixtureId.test(id) || typeof finding !== 'string' || !finding.trim()))) {
       throw new Error(`Invalid allow-list entry for ${id}`);
     }
     if (!rulingId.test(id) && !fixtureId.test(id)) {
@@ -63,7 +64,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
         scopes.set(variant, witnesses);
       }
     }
-    exceptions.set(id, { citation, scopes });
+    exceptions.set(id, { citation, scopes, finding });
   }
 
   const unexpected = [...malformed];
@@ -87,7 +88,8 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (!counterexamples?.length || unmatched.length) unexpected.push(id);
     } else {
       const entry = exceptions.get(id);
-      if (!entry || (rulingId.test(entry.citation) && entry.citation !== ruling)) unexpected.push(id);
+      if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
+          (entry.finding !== undefined && entry.finding !== check.finding)) unexpected.push(id);
       else used.add(id);
     }
   }
