@@ -286,6 +286,161 @@ client could recover task provenance from opaque handles alone.
 Before ordinary completion an ordinary step remains enabled
 independently of diagnostic steps.
 
+### B7: Adapt the pinned R-088 production fragment with ledgers enabled
+
+Prose-only. Fix the exact author in `harness/flight-wire.mjs` at
+`9a6858806bc10dc28ca185e197a2f1d10d2f72ed`: a fresh plain record
+with own fields `label: '$🍐'` and `branches`, a fresh dense two-entry
+array of distinct native Promises, and fixed successful string results
+`'left'` and `'$right'` at positions 0 and 1. No other author or
+settlement outcome is admitted. For each legal completing schedule of
+this fragment, derive its word and slot correspondence before comparing
+decodes. This does not impose the archive's wait for a first reveal on
+every schedule, and it does not turn a synthetic reordered replay into
+a producer execution.
+
+**Configuration and host cut.** The Q54 script selects pinned local
+webpack Node server/client CJS artifacts, verifies the built, DOM and
+Flight pin stamps and records the loaded hashes. At the archive commit,
+`scripts/build-flight.sh` uses experimental `NODE_PROD`. The pinned
+Rollup replacements give production, non-profiling and experimental,
+so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
+patch disables component performance tracks, not ledgers.
+The public server option includes a debug Writable but both halves of
+its routing are development-gated. The client gets no debug options,
+an empty module map and no server module map or module loading. There
+are no temporary references or tee. Do not infer the flag settings or
+the absence of other work from the observed byte count.
+
+Use unmodified built-ins, ordinary own data slots, no pre-registration
+as references or tainted values, and native Promise reactions without
+user thenable code. There is no server component, lazy initializer,
+external hint, ledger API call, nested request, or reentrant or
+adversarial host work. Node request storage is supported. Require
+normal AsyncLocalStorage run/restore and context capture (snapshot or
+bind), with no external async hook that acts on the request or units.
+Require successful allocation and host calls, regular sink/flush
+service, stable byte ownership, full FIFO input before normal end and
+service of the root and both results. These are conditional host and
+liveness premises, not consequences of the build flags or EOF.
+The archived Flight hooks append observations of IDs, statuses,
+strings and event sizes to private lists. The stage reader only looks
+up a status in the existing chunk map, never calling the allocating
+chunk lookup. Hooks do not change payloads or arguments, settle values,
+call back into Flight or change service decisions inside a step, and
+must return normally. The archive installs no DOM host observers, so
+the archived DOM wrappers return the original results without observer
+effects. Erase the logging and status reads as stutters, not the actual
+driver operations that settle, feed, demand and end.
+
+**Producer induction.** Initially there is one task at 0, a fresh dedupe
+map except for the registered root, a null ledger state and an empty
+ledger queue. Node allocates the root unit at task creation. Each
+`createTask` advances the ordinary counter once, and `createTaskWithID`
+owes one ordinary model and creates a unit **using that same ID**.
+The fields `totals`, `dirtyDeltas` and `dirtyReferences` start null
+and `declared` false. The first-pass and retry wrappers carry and
+restore the unit for attribution. Capturing a Node async context is
+not capturing a ledger. The two discovered tasks have the root as
+creator, but allocation and links alone neither declare units nor add
+wire debt.
+
+The root consumes its own dedupe entry as `modelRoot` and emits its
+contents. This is not the branch that returns another row's reference.
+The array receives its first address under `branches`; its indices are
+walked in authored order. Each distinct Promise is first seen at its
+one position, so ordinary strong serialization reserves 1 then 2 and
+registers each Promise, without taking the existing-entry reuse arm.
+Returning those strong tokens is discovery, not foreign-row reuse.
+No task walks a Promise again as its model: notification installs the
+fixed primitive before pinging the task. In particular a native Promise
+already resolved before discovery but not instrumented still supplies a
+native asynchronous reaction. Neither native reaction nor the work for
+its result can interrupt the root walk. Once eligible, the two tasks
+can be serviced in either order allowed by the actual scheduler,
+including in one work batch. Each short scalar result takes the
+terminal JSON model path of `retryTaskWithRequest` at the existing ID,
+not the direct text path of `emitChunk`. The completed status and
+abort-set removal prevent further publication by the same task. No
+fulfilled value introduces another object address, task or wait.
+
+At every prefix the only walked objects are that root, array and two
+unregistered-on-first-visit native Promises. None is an element, a
+ledger data wrapper or a ledger total. Their closed inputs cannot call
+`addToLedger` or forward a decoded total, and there is no tagged input
+to declare a capture. In particular the root's self entry, array's
+first registration and fresh Promise entries never reach
+`recordUnitReference`. Thus neither write, capture/total
+serialization nor foreign reuse can call `ensureRequestLedgers`.
+Task context setup, settlement and flush do not change that invariant.
+At every batch completion `completeLedgerWork` returns on null
+request state, and the ledger-priority flush iterates an empty queue,
+without a destination write, capacity check or pending-chunk payment
+there. No ledger declaration, delta, reference, value prerequisite,
+writer or close/drain obligation is introduced. The three ordinary
+queued models pay exactly the three ordinary reservations on serviced
+flush. Stalling the destination under the ordinary host rules can delay
+drain but cannot create a ledger row.
+
+**Framing and fulfillment.** This is LLP 0107's reservation method with
+an independently discharged ancillary branch, not an application of
+its flag-off premise. The post-root budget is exactly two, both strong
+tasks. There are zero text-outline, binary, context and ancillary
+advances. The largest ID is 2. The regular FIFO has root first and
+then each of the two result models once, in actual publication order.
+The following notation shows each full line before its LF.
+
+| Owner | Line | JSON payload bytes |
+| --- | --- | ---: |
+| Root | `0:{"label":"$$🍐","branches":["$@1","$@2"]}` | 43 |
+| Position 0 | `1:"left"` | 6 |
+| Position 1 | `2:"$$right"` | 9 |
+
+All IDs are single hexadecimal digits followed by colon. These are
+newline JSON models, with UTF-8 scalar content and no embedded LF.
+No length field or empty length window has to dispatch on later input.
+LLP 0100 therefore supplies exactly these complete occurrences for
+every admissible byte partition, even through the four-byte pear.
+No conclusion uses logical row permutations or an inference from
+successful drain to framing.
+
+Instantiate B2 and the ordered authored destinations of LLP 0107
+directly. The inline record and array each have one materialization
+home, and the two strong lookups create or return distinct canonical
+chunks at 1 and 2 without reading their values. The normal model row
+dispatch has one writer per ID. There is no by-value path, same-row
+patch, load or definition-install debt. In particular no ledger tag
+or total token dispatches, so the client's null ledger state stays
+null through close. Root revival fills the label and both own indices
+without suspending on a result. The string inverse unescapes the
+leading dollar at the label and right result. Result receipt either
+services waiting clients or leaves the recipe retained for later
+initialization, including after clean EOF. No demand returns a partial
+root, changes result owner, or creates a replacement handle for a
+retained recipe. With designated demand and successful service the
+completed observation matches the root record, dense array and
+distinct stable handles by their authored roles, each with its fixed
+fulfilled string. B3's authored comparison needs no loss ruling here.
+The proof is per schedule and includes the alias partition and
+fulfillment owner, not merely equality of the unordered strings.
+
+**Render handoff.** Supply this completed relation to
+[LLP 0111 B5](0111-flight-quiescent-render.explainer.md#b5-certify-the-r-088-primary-tree-on-the-pinned-dom-path)
+only for the pinned history-free non-hydrating root, with B5's fixed
+inputs, successful primary render and mutation service, and its tree
+projection (including inline display, not serialized style bookkeeping).
+The resulting visible `main` contains `h1($🍐)`, `span(left)` and
+`span($right)` in that order, with no fallback left. Flight service
+alone does not imply that commit. There is no implication for the
+history root, active ledgers, other producers or builds, arbitrary
+logical reordering, or the remaining Q62 domain.
+
+The predecessor and R-088 seals and the Q54 live pair are provenance
+and controls, not enumeration of the proof domain. The R-088
+certificate manifest digest is
+`fd807fa0347aac24b3a9a9f5694dea5dff024bde6e9bcf4c8fc841576d8d4edb`.
+No new model, runtime probe, replay or stopped-lane check is needed.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -306,7 +461,9 @@ with profiling, ledgers and client console replay off.
 [LLP 0114](0114-flight-ordinary-profiling.explainer.md) adds scalar task
 timing under a fixed host cut for Node async-sequence forwarding.
 LLP 0109 remains conditional outside configurations with an independent diagnostic
-certificate. No release parity follows. Nor does matching the overlap
+certificate. B7 separately discharges the configuration and ordinary correspondence
+for just the pinned R-088 production author. No release parity follows.
+Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 
 ## Sources
@@ -329,6 +486,21 @@ environmental and renderer premises.
   the same retained chunk.
 - `Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`
   separates fresh native view identity from reuse of backing storage.
+
+Pinned B7 source correspondence:
+
+- Build and routing: `Source packages/shared/ReactFeatureFlags.js:99@f732f2ad70f3`,
+  `Source scripts/rollup/build.js:434@f732f2ad70f3`,
+  `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:171@f732f2ad70f3`,
+  `Source packages/react-server/src/forks/ReactFlightServerConfig.dom-node.js:18@f732f2ad70f3`.
+- Capture, task units and producer reuse: `Source packages/react/src/ReactLedgers.js:121@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1261@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`.
+- Ledger drain and client state: `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8078@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`.
 
 ## Invariants
 
@@ -357,8 +529,9 @@ arguments in the cited LLPs.
 
 ## Rulings
 
-Q62 remains unrelaxed. There is no qualified pass, round-wide cutoff or
-new ruling. Q63 is next. Proof priorities and possible observation
+Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with its
+exact allowance. Q62 remains open without a qualified pass or round-wide
+cutoff. Q65 is next. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 
 ## Verification and completion

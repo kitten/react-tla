@@ -128,6 +128,10 @@ primitive strings. Within a run the harness checks distinct handles
 and does not replace them. Take completed decoded equivalence as an
 independent premise, including corresponding authored paths and equal
 successful result strings. Do not identify handles across runs.
+[LLP 0112 B7](0112-flight-ordinary-end-to-end.explainer.md#b7-adapt-the-pinned-r-088-production-fragment-with-ledgers-enabled)
+discharges the decoded-input premise for the exact pinned experimental
+production author. Render service and this projection remain independent
+premises.
 
 | Concrete read or choice | Congruence and use |
 | --- | --- |
