@@ -385,7 +385,7 @@ Q64 and not covered is open, with or without a row here.
 | Ordinary Rejecting X with a call beyond `t`, other than the exact Q64 input | An audited completed pair for a disagreement, or a proof of agreement for that call program. The surplus call alone gives neither |
 | Ordinary Rejecting X without a writable that accepts every write | A producer certificate when any loop in the flush that sees E can stop, including the import loop |
 | Two or more readers of one single-shot handle, or a rejecting single-shot generator | A call-program semantics across readers of one shared cursor, and a rejection certificate for `x` |
-| Hint emission during the request | A hint queue inventory and its order against the other queues |
+| Hint emission during the request, outside the one synchronous hint site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) | A hint queue inventory and its order against the other queues |
 | Development, profiling, timing or replay with symbols, collections or iterators | A reservation and length inventory for those diagnostics in symbol, collection and iterator walks. LLPs 0109 and 0113–0118 cover the ordinary DAG only |
 | Active ledgers outside the LLP 0112 B12–B13 capture family | Declaration, emission and total completion for other ledger kinds, nesting and writes |
 | Split debug endpoints outside the LLP 0119–0124 shapes | Joint endpoint service with ordinary, symbol or sequence writers |

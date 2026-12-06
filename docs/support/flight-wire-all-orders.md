@@ -315,6 +315,22 @@ and Q65 failures stay. It makes no claim for throwing callbacks. It
 proves no settlement, no concrete
 reachability and no Q60 reduction. It adds no gate result.
 
+### Resource hints beside the ordinary DAG
+
+[LLP 0142](../../llp/0142-flight-ordinary-hints.explainer.md) adds one
+synchronous server component at the first root field of the LLP 0107
+main-only production DAG. It makes public `react-dom` hint calls whose
+strings do not begin with `$`. From pinned source, each new key queues
+one hint row with no ID and no length, and the client dispatches it
+without reading or writing a chunk. The decoded observation is the
+LLP 0107 observation with that field `null`, and every completed run
+dispatches the certified hint list in order before EOF. All hints are
+dispatched before the first model row only with an accepting writable
+or a hint byte bound (LLP 0135 B5, LLP 0137 B3). Hint strings that
+begin with `$`, other hint sites and late hints stay open. It does not
+decide whether INV-WIRE includes the dispatch list. It adds no gate
+result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

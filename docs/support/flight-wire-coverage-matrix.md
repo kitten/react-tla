@@ -353,7 +353,10 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    proves its complete receipt under fairness premises.
    [LLP 0141](../../llp/0141-flight-observation-service.explainer.md)
    proves listener service in its normal service domain, under
-   initialization and host premises. Concrete
+   initialization and host premises.
+   [LLP 0142](../../llp/0142-flight-ordinary-hints.explainer.md)
+   adds resource hints from one synchronous hint site to the LLP 0107
+   DAG. Hint strings that begin with `$` stay open. Concrete
    reachability and dispatch of a final empty owed item stay open.
 2. Give concrete installation, grant and retention proofs for uncovered
    decoder roles. Extend the same-slot common-error abort alias beyond
