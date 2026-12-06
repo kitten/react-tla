@@ -201,3 +201,12 @@ pairs outside the proved refinement. Coverage of such pairs remains an
 obligation under the unchanged Q62 quantifier. This audit establishes
 no completed-pair discrepancy. The remaining producer, service and
 observation obligations above are unchanged.
+
+### Round-wide obligation ledger
+
+The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
+and observation roles to their separate delivery, readiness and
+completion arguments. It records the shared ordinary installation,
+retention and service proof and its limits at the framing and
+shared-error abort boundaries. It neither changes the pair quantifier
+nor supplies a new Q60 cutoff.

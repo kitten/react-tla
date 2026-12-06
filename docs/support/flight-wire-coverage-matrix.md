@@ -1,0 +1,219 @@
+# Plan 9 round 3 coverage matrix
+
+Baseline `fdbd0a648b43ee0a43c691be86dee8b811b4c149`. Use the
+[schedule relation and quantifier](flight-wire-all-orders.md), the
+[Q18 inventory](../../llp/0093-flight-wire.explainer.md) and
+[Q61–Q62](../decisions.md). Fix the binding, mode, configuration, authored
+input and external outcomes before comparing schedules. An abort cut, a
+stream's consumed cut, and an iterator's reservation frontier are not
+automatically fixed by those choices. The table records what happens
+when a local proof needs such a cut. It does not add it to Q62.
+
+The rows are an obligation partition by **role**, not disjoint classes
+of inputs. A mixed input incurs every applicable row and the joint
+refinement obligation. In particular two leaf proofs do not cover
+their union when either changes the other's writers or observations.
+“Missing” is the first unsupported inference at that boundary, not a
+claim of illegality or a failing runtime test.
+
+## Delivery and evidence keys
+
+- **W** means all consecutive nonempty FIFO partitions of each complete
+  produced word, with the corresponding end, appropriate Buffer
+  ownership and the stated demand/service. It does not move logical
+  rows. **P** means W for every word from the particular certified
+  producer, with only its actual publication choices. **L** means a
+  fixed-instance logical occurrence relation with explicit own-handle or
+  dependency constraints. Use L as a decoder abstraction only, not a
+  reachability witness for alternate producer words. **D** means FIFO
+  per configured channel with legal interleavings, not independent
+  close on every channel. **I** means interrupted transport, not W.
+- **Across words** means equality of the stated projection for all
+  legal completing pairs in the named proof domain. **Local** means
+  conditional constructor, adapter, or fixed-instance theorem.
+  **Evidence** means an audited observation or regression, not universal
+  coverage. **Open** means no complete application of the theorem.
+- A physical occurrence is identified by channel, ID, ordinal and
+  role, not by payload equality. Task slots, constructor destinations,
+  authored identities where justified, and handle ordinals are logical
+  owners. Auxiliary definitions provide inputs, never additional
+  observable outcomes. The same physical ID may represent different
+  roles in different responses. Where roles or identity lack a common
+  certificate the table says so.
+
+## Coverage by producer and observed role
+
+| Fixed authored inputs and outcomes | Occurrence, writer and identity across words | Legal delivery | Actual completion and projection | Covered proof or evidence | First missing concrete premise |
+| --- | --- | --- | --- | --- | --- |
+| Inline null, Boolean, number (including special values), undefined, escaped text, bigint, global symbol, valid Date | Model destination owns the token. Registry key is the symbol observation. A Date constructor's result is not identified by its timestamp alone. | W, or P only with a producer certificate | Revived value at demanded path. SameValue, code units, registry key or epoch, with record own presence and array indices distinct | LLP 0099 scalar lemma and LLP 0107 ordinary subset. LLP 0093 inventory and constructor controls cover broader token forms as evidence | Certify global-symbol and Date placement/identity in mixed words and actual own-field behavior for non-inline reads |
+| Addressable plain record/dense array DAG, ordinary leaves and successful native Promise fields, fixed fulfillments | Root and distinct Promises own model results. Authored allocations name aliases even if first address or ID moves. Same-row patches read ready identity only. Handles share their own sites, independent of result readiness | P with each word inside LLP 0100 framing | Demand root and designated results, with all reachable writes ready. Ordered paths, retained aliases, own fields in the admitted family, results by handle | Across words LLP 0107. Late demand, early demand and swapped settlements are controls | Per-word framing applicability for the unrestricted family. Outside the addressable walk, registration and writer correspondence, not a blanket waiver under Q53 or R-087 |
+| Nonempty plain text at root or in one native Promise field, successful | Ordinary model owns result, inline text or fresh definition supplies its scalar. No direct ordinary length-result in these placements | P, with representable UTF-8 length if outlined | Model result observed, including after normal end. Code units for inline text and scalar Unicode on raw UTF-8 branch | LLP 0106 role classification and LLP 0107 composition. Direct stream text is a different role | Classify broader direct ordinary placements and prove full string semantics outside the scalar raw-text branch |
+| Native ArrayBuffer and all Q18 typed views/DataView, including empty windows, success | Fresh definition supplies native value, repeated reference reuses it. Logical allocation distinct from backing offset and from equal-byte allocations. Ordinary task model owns result where proved | W for framing, P for LLP 0107 and direct authored Uint8Array root/one Promise placement under their premises | Committed demanded values, type, window and explicit path aliases. For zero bytes, actual dispatch needs following input at comma cut | LLPs 0097, 0099, 0100, 0107. Q52 omits only backing edge for round trip | Inventory all routes that can name or reserve a definition before install. Prove role and later nonempty input for any additional empty placement rather than deriving either from EOF |
+| Addressable acyclic Map/Set with fixed iteration lists and successful ordinary results | Ordered pair/member lists are input outlines. Constructor owns destination. Aliases into outlines name authored objects, not constructor input-list identity. LLP 0097 adds stable binary leaves | P for qualifying authored walks, W within a walk, fixed acyclic writer refinement | Completed lists before constructors; demand relevant results. Ordered iteration, key/member identity and distinct equal allocations | Across qualifying words LLP 0096, extended by 0097 under its premises | Prove address and writer DAG (or provide separate dependency proof) for other nesting, sharing and late writers |
+| Native Blob and FormData, fixed contents, successful part reads and allocations | Blob type and ordered parts, FormData ordered entry recipe. Constructor at destination, not input allocation. Fresh separate authored values in the lemma | W plus admitted part/service order. Across words requires role certificate such as LLP 0104 | Demand constructed value. Type and concatenated bytes, ordered names including duplicates, strings versus files, file MIME and bytes | LLP 0098 local content, LLP 0100 mixed fixture, LLPs 0101–0104 for designated fresh Blobs | Shared constructor identity and full native File observations are not certified. Generated file metadata needs an observation/correspondence account, not silent omission |
+| Error as data, mode and authored metadata fixed | Development outline and constructor destination versus production generic Error token. Not a terminal E outcome. Repeated Error sites require identity correspondence | W in existing controls. P not certified generally | Demand revived Error; mode-specific content/diagnostics and admitted aliases, not error callback time | LLP 0093 B8 and R-084 round-trip evidence | Constructor/writer and alias certificate across words, including development cause, aggregate and diagnostic prerequisites |
+| Synchronous iterable or self-iterator with fixed finite yields, successful | Materialization positions or outlined sequence owner; iterator return is not encoded. No general identity map from materializations | W for audited ordinary mixed fragment | Demand materialized values and drain the designated synchronous sequence; observe yield order and admitted identities | LLP 0093 inventory, LLP 0100 mixed fixture | General traversal, nested writers and repeatability/identity beyond the single drain |
+| Nested strong reservation, success after suspension, competing ordinary path | Reserved slot persists; forwarding points at the winning allocation, not a copy | P only for certified B13 placement, plus W; model varies installation separately | Both strong lookups finish and later reuse selects same array | LLP 0093 B12–B13 source case and finite controls | Stable reservations across other context, early dedupe, lazy and retry paths |
+| Self-row patches, simple and root-branched cycles, closed multi-cycle petals and off-root side debt | Within a fixed graph, shell identity and unique destinations. For cuts the selected path must read only ready slots and each debt retains its handler | L under the respective fixed-graph hypotheses, W for genuine words. Reversing authored traversal is not a fixed-input producer-order witness | Same-row publication after patches; cyclic closure after required writes and drain. Root Promise notice is insufficient with off-root debt (R-091) | LLP 0093 B11, B14–B16 local source arguments and bounded cycle regressions | Common authored instance across general producer choices; exact handler-to-shell and listener-to-debt mapping outside the audited cuts |
+| Deferred path into a constructor or lazy successor, fixed demanded writers/outcomes | Distinct reader destination, writer and cursor. Moving wait does not pay debt | L for model; W for the acyclic control | Required writer committed before selection; observe demand after all migrations and writers drain | LLP 0093 B17 acyclic control and abstract transfer invariant | Concrete handler-aware simulation of arbitrary lazy/transferred and cyclic debts, including reentrant or ordered effects |
+| Native Promise rejection with an explicit ordinary per-slot error, fixed outcome | Task slot owns one E result. Mode-specific error token supplies reason, not an authored Error-as-data constructor | P under audited task producer/receipt shape plus W | Pending or late subscription actually rejects from retained result, not missing-slot close | LLPs 0091–0092 and 0108 give ordinary ownership and retained rejection; abstract terminal-class agreement | General cause/payload/identity and dependencies outside the explicit per-slot path |
+| Accepted request abort, fixed prepared/outstanding partition for the local lemma | Prepared results retain owners. Outstanding results keep original slots, each with an abort outcome. Shared error definition is a dependency, never an extra result | P at server boundary, W assumed for conditional client adapter | Compare observed kept results and aborted subscriptions, pending and late. Actual common-error grant needed, not merely rejection at EOF | LLP 0108 B5 conditional service, LLPs 0091–0092 separate endpoints | Concrete same-slot alias resolution, retention and waiter service, then classify whether compared producer choices preserve the partition and full error observations |
+| Lazy, arbitrary thenable, weak status and suspended component outcomes | Ordinary strong task slot is not a general certificate for feature-gated weak/lazy handles or contextual retries | W/P when produced, no general certificate | Designated fulfilled/rejected result or legitimately retained non-settlement; missing service is not proof of the latter | LLP 0093 source inventory and successful cases, LLP 0090 boundary | Classify enabled roles, trace writer/retention at normal and partial close and prove outcome and aliases under demand |
+| Successful object ReadableStream, audited plain Blob/view first item, direct text/view second item; also one direct nonempty text control | Start installs handle, item ordinals own distinct offers, local C owns terminal. Writers belong to item/Blob destinations. Direct item is not an ordinary result; C supplies later bytes for empty direct item | P in LLPs 0101/0103 and 0104, W/L under their own premises elsewhere | Actual controller enqueue and close, then full reader drain to done. Keep item boundaries and retained aliases | Across words for certified shape; LLP 0106 direct-text control; LLP 0094 and 0093 B11 local prefix argument | Retargeted tail with multiple blocked successors, other direct/final empty placements, non-addressable shared items and identity outside the certified shapes |
+| Failing object ReadableStream after fixed successful producer prefix; local reader cancel after successful close as separate action | Same ordinal owners, but controller error or local discard changes unread queue, not fulfilled reads. Reader cancel is not request abort | W/P in audited prefix shapes with their legal read/effect cuts | Reads through rejection or local done. Keep already observed prefix, not discarded items | LLP 0094 B1/B4 and LLP 0108 local proof. Success drain is not the failure/cancel projection | Fix which observations the completed comparison includes at different legal consumed cuts. Prove general rejected item model, early cancellation and producer/cancel interactions separately |
+| Single-shot async generator with fixed successful items and explicit return, or audited ordinary producer error | Same-handle item ordinals and terminal own indexed slots. Return has its own writer closure. Error frontier is max(terminal ordinal, calls at receipt) | W/P under audited shapes; L for certified slots | Demand and settle indexed items and return or rejection; extras as assigned. Do not compare settlement order or wrapper identity | LLPs 0094, 0101–0103 and 0108 B6. Successful certified shape agrees across words; error law is conditional on frontier | General item/return writers; classify different legal frontiers for completed observations instead of treating them as the same certificate |
+| Repeatable async iterable, fixed yields/return or error | Start kind and per-reader logical indices need a mapping. Single-shot slot proof cannot establish repeatability | W in constructor controls | Per-reader result sequence, repeatability, terminal and aliases | LLP 0093 representative evidence | Shared storage, read-index and terminal correspondence across readers and words |
+| Native byte ReadableStream, fixed ordered windows, success or ordinary error | Handle ID and byte-row ordinal identify receipt; semantic observation uses concatenated byte offsets, not enqueue boundaries. Local C/E owns terminal | W, including owned split buffers, with audited BYOB demand conditions | Actual default/BYOB drains to done or observed prefix through error. Retain BYOB capability, not arbitrary read boundaries (R-089) | LLP 0094 B5–B6 local prefix/fill and LLP 0102 style offset induction. Error need not drain unread bytes | Native pending BYOB/minimum and terminal cases outside the audit, error/cancel cut comparison and wider cross-handle effects |
+| Paired ordinary byte and two-item object streams, fixed success and disjoint handle/writer closures | Role edges, owned byte windows and object sites yield one certificate despite different relative publication | P on shared main FIFO, not D; LLP 0104 B3 BYOB restrictions | Observe root and handles, both actual drains and done. Product of byte word and ordered object observations | Across words LLP 0104 under joint projection. Abstract prefix product works at any finite size once the projection is proved | Joint projection with shared writers/identities, broader byte demand, active metadata, or another endpoint |
+| Complete main/debug endpoints in eligible development graph, selected debug configuration and replay flag | Frame state local, response writers shared. Data value and console prerequisites need separate names. Only eligible missing diagnostic references can be replaced | D preserving each endpoint order and actual configured end predicate | Required app value publishes after inputs. Console and endpoint events are separate; LLP 0095 observes app projection | LLP 0095 local proof for fixed successful graph. Inert metadata stutters only where justified | Across-word ownership for active diagnostic dependencies and joint service with ledgers, ordinary or sequence writers. No proof of diagnostic equality from app equality |
+| In-band metadata, ledger data/total, configured argument/reference dependencies | Stable roles for ledgers and dependency owners across main and auxiliary work still needed. Per-flush queue priority is not global precedence | P/D by actual configured producer steps | Observe required results, bookkeeping insofar as designated, and values that wait on them. Main end can matter to totals without paying arbitrary debt | LLP 0093 role inventory and operational relation, LLP 0095 eligible-debug subset | Per-mode reachability and unique writer/close mapping. Bundler/module loading is out under Q18, server actions/replies belong to round 4, and the empty stub supplies no temporary-reference set. These exclusions do not decide other dependency cases |
+| Configured partial response, resumable or intentionally unresolved work | Pending slot identity must persist across the admitted partial lifecycle. Qualification is not established by seeing a pending handle | Per configured FIFO/end semantics, not ordinary W close behavior by default | Distinguish a designated pending result from an unpaid observation or a later resumed result | LLPs 0092, 0093 and 0108 state ordinary/non-partial boundaries, not a general partial refinement | Establish Q18 and feature applicability, close/retention rules and the designated completion predicate |
+| Failed or incomplete transport if admitted by the observation under comparison | Missing occurrence has no receipt or certified producer terminal. Byte prefixes can already be visible | I, do not reclassify as complete W or infer producer reachability from a truncated control | Absent ordinary slot can reject at close; early byte prefix and late rejection are different observations. A transport failure is not a successful drain | LLPs 0092, 0098 and 0108 local distinctions and archived controls | Specify which interrupted runs have designated completed observations under the existing contract, and prove those separately if admitted |
+| Evaluated server elements/lazy components, client host elements, fixed render inputs | Preserve evaluated model, positional element/type/key/props and ordered child paths; no client invocation of server closure | P/W under each proved model fragment; rendering adds its own legal work | First completed decoded model; separately final committed tree for a history-independent renderer | LLP 0093 tree evidence and R-088. History-retaining renderer refutes stronger unconditional tree equality | Producer/decoder ownership across contextual render and lazy work, then render factorization through completed decoded model under Q61 |
+
+LLP numbers in this table refer to the [Plan 9 corpus](../../llp/).
+Round-trip losses Q52–Q54, R-087 and R-090 do not project away
+differences between two completed decodes. In particular the
+[own-field note](flight-wire-undefined-field.md) compares different
+authored inputs. LLP 0093 flags a different, immediate-versus-deferred
+read concern. No fixed-input pair of legal completed observations
+establishing that concern is in this audit. R-091 records an actual
+earlier-observation distinction, not a demonstrated difference after
+the designated reachable work drains. Neither a theorem for complete
+drains nor this ledger equates the earlier observations.
+
+## Shared ordinary discharge
+
+Use LLPs 0092, 0096–0101 and 0106–0108 in this order. Each implication
+has an applicability check. It is not an assertion that every concrete
+site can enter the chain.
+
+1. **Classify before receipt.** For a task, name the result by the root
+   or authored Promise. For a stream, name the handle and ordinals.
+   For a constructor, name its destination separately from input
+   lists or byte parts. In each word classify fresh definitions, model
+   results, controller starts, item occurrences and terminal
+   occurrences before trying to match observations. In particular an
+   earlier read of a strong handle creates no wait on a fresh binary
+   definition and commits no result.
+2. **Install before lookup or account for an actual waiter.** In the
+   LLP 0107 ordinary queue proof, the fresh text/binary definition
+   precedes the first referring model. Earlier models cannot name
+   its fresh ID. At a comma cut the referring model supplies later
+   input even for a zero-byte definition. The same reasoning covers
+   the distinct audited Uint8Array root/field and long-text
+   placements. Use the independently justified definition edges for
+   binary inputs of LLPs 0097–0101, not an inference from arrival of
+   the enclosing model. Direct sequence items instead require an
+   installed controller and a preserved occurrence ordinal, and the
+   audited local C supplies later input for an empty item. A pending
+   **model** outline may wake with its destination and mapper intact.
+   Fresh native-definition installation does not establish that
+   arbitrary earlier pending listeners will wake.
+3. **Do not grant on a placeholder.** An ordinary backward read can
+   initialize the earlier retained model with ready dependencies.
+   A local same-row patch can read an inline identity along an
+   unpatched path and pay exactly its own debt. For the collection
+   DAG and admitted Blob writers use completed arguments and the
+   rank proof instead. All these paths implement the same
+   no-premature-service rule: a grant has a retained answer or a
+   private initialization recipe with all external prerequisites
+   paid. Ordered stream effects impose an additional predecessor
+   condition; iterator service uses the selected slot, not that
+   effect chain. Receipt, handle readiness, C acceptance, and an
+   unserviced demand are not grants of dependent results.
+4. **Preserve the recipe through close.** A delivered ordinary
+   model without demand is retained, not an absent pending chunk.
+   The audited explicit E path similarly retains its terminal.
+   An existing demand can be served once ready; a late demand uses
+   the same retained recipe. Neither reads an alternate answer from
+   clean EOF under those premises. This transports the lifecycle
+   proof to the admitted ordinary task paths and transports ordinary
+   writer readiness to the sequence bridges. It does not discharge
+   the shared-error abort alias. For streams preserve the effect
+   debt and unread queue until actual service, with distinct local
+   terminal semantics. For success, full input and eventual writer,
+   effect and reader service give finite drain. For error, an owed
+   read remains serviceable even if its answer changes.
+
+For the admitted ordinary slots this gives a single late-demand lemma.
+Fix independently certified answers and their concrete occurrence mapping.
+Project each slot to `absent → retained → ready → observed`, with an
+independent demand bit. Retained can contain unpaid prerequisites.
+Ready denotes the no-external-debt cut above, not necessarily native
+fulfillment. A concrete synchronous step can traverse several arrows.
+Each arrow has a sole reason: actual result receipt, prerequisite
+discharge, and service of demand, respectively. No other slot fills
+that destination, and a lookup of an alias cannot allocate a substitute.
+Induct over steps: readiness and service keep the certified answer,
+early demand cannot serve before readiness, and late demand cannot
+lose a retained ready answer. In the admitted normal-close cases all
+recipes used by the comparison are delivered and have their concrete
+ready inputs installed or retained. Close supplies none of the arrows
+and cannot erase a recipe or its needed input. This is the invariant
+that lets one reuse the argument across model success, installed
+native inputs, acyclic constructor destinations and explicit ordinary
+rejection without replaying each terminal timing. The claim concerns
+each slot's observed result, not the order of user callbacks. It stops
+at the first unproved receipt, grant or retention edge.
+
+Consequently no further enumeration of relative demand and publication
+timings is needed **at those abstract interfaces**. LLP 0105's disjoint
+writer squares, the next-ordinal cases and the prefix/offset product
+are exact local reductions. They presume stable roles and footprints,
+not a round-wide Q60 cutoff. Progress needs its own finite decreasing
+debt and service premise. A bounded replay across producer orders and a synthetic row swap
+with the same ID set also cannot replace either lifting argument.
+
+## First open obligations and decision status
+
+The first round-wide obligation is per-word producer correspondence to a
+faithful decoder instance, before any scheduling reduction. Even inside
+the ordinary LLP 0107 family this needs the framing premise on **both**
+words. The audited role counts and byte-length fold prove applicability
+when the actual header values are in range. They do not prove a producer
+and host ceiling independent of configuration, roles and all legal
+settlement orders. Finite output and normal EOF are not such a ceiling.
+No such bound, alternative framing refinement, or completed-pair
+difference is established here. The safe next proof is an exhaustive
+static producer-role classification with a reservation/byte-size budget
+per role, plus proof of each installation and later-input edge. Where
+the existing framing premise cannot be derived, one needs a faithful
+alternative abstraction or explicit proof that no uncovered legal
+completing pair is lost. Do not treat failure to establish the premise
+as either of those results.
+
+The first missing bridge in the accepted-abort branch is more specific.
+A static proof must trace the ordinary slot's alias to the common error
+definition under the actual flush/receipt order, including both
+definition-already-present and referring-slot-already-demanded states
+when reachable. Track pending, blocked, rejected or retained recipes
+and their waiter ownership until the exact slot can supply its own
+terminal with no help from EOF. Prove that ancillary metadata cannot
+change that result and that the close sweep cannot replace it. Then
+apply B5 to pending and late demand and separately compare any
+schedule-dependent accepted partitions. The audited producer delegates
+error provenance to this edge, while the audited client leaf explicitly
+does not cover it. Thus the common-error grant cannot be discharged
+from their conjunction. The prior abort evidence SHA256SUMS digest is
+`fe1d62ff467bb5d1288a0a811ca3124e803abfbd5dec17a2b362e6b82f842921`.
+It is reused as evidence provenance, not regenerated or counted as a
+client-refinement proof.
+
+No new ruling is needed to pursue either proof. There is a genuine
+decision candidate only if the observation definition is needed for
+otherwise comparable legal terminal schedules, for example whether
+it includes the fulfilled prefix that an earlier ordinary producer
+error would instead have discarded unread, or iterator extra calls spanning
+different error frontiers. The local laws expose these distinctions
+already. They do not establish that the compared executions are a
+round-wide counterexample or authorize fixing the cut by fiat. To
+escalate, first pin down a same-input, same-outcome pair under the
+existing completed-observation definition and identify the exact
+distinction it retains. If that definition already answers the
+question, prove or report the result under it. Only a genuinely new
+guarantee question would use Q63. No reopening of Q1–Q61 or R-088.
+
+**Status:** static coverage accounting, with conditional shared
+discharges only. No round-wide proof, justified round-wide bound,
+qualified pass, or new verified decoded counterexample.
