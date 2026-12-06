@@ -67,6 +67,7 @@ Stop ==
   /\ UNCHANGED <<kind, ending, received, ready, ended, published,
                  demand, delivered, cancelled, observed, errorThrough>>
 
+\* Finite projection stops at the first terminal read settlement.
 ReadStream ==
   /\ kind = "stream" /\ demand = delivered /\ readEnd = "none"
   /\ demand' = demand + 1
@@ -131,6 +132,7 @@ IteratorSlots ==
         /\ i \in Needed => i \in ready
         /\ observed[i] = IteratorValue(i)
 
+\* Safety only: neither this invariant nor EndIsSilent requires eventual end.
 \* @ref LLP 0094#b3
 OnlyLocalTerminal == ended => received = Terminal /\ ready = Needed
 

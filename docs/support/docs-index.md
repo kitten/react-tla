@@ -11,3 +11,6 @@
 - `Docs useOptimistic#useoptimistic` — [Base value and optimistic reducer](https://react.dev/reference/react/useOptimistic#useoptimistic)
 - `Docs useDeferredValue#usedeferredvalue` — [Initial value, stale value and background rendering](https://react.dev/reference/react/useDeferredValue#usedeferredvalue)
 - `Docs useActionState#useactionstate` — [Action state, ordering and failure](https://react.dev/reference/react/useActionState#useactionstate)
+- `Docs Streams#readablebytestreamcontrollerfillpullintodescriptorfromqueue` — [BYOB fill across queue entries](https://streams.spec.whatwg.org/#readablebytestreamcontrollerfillpullintodescriptorfromqueue)
+- `Docs Streams#readablebytestreamcontrollerclose` — [Byte controller close](https://streams.spec.whatwg.org/#readablebytestreamcontrollerclose)
+- `Docs Streams#readablebytestreamcontrollererror` — [Byte controller error](https://streams.spec.whatwg.org/#readablebytestreamcontrollererror)

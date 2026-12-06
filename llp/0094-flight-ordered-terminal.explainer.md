@@ -1,4 +1,4 @@
-# Flight object-stream and iterator terminals
+# Flight stream and iterator terminals
 
 **Type:** Explainer
 **Status:** Active
@@ -12,7 +12,8 @@ It separates wire receipt, value readiness, stream publication, and consumer
 observation. It proves a conditional decoder correspondence for successful
 item models plus either successful producer completion or one ordinary
 application rejection of the producer. A rejected item *model* is a different
-case, not a producer terminal.
+case, not a producer terminal. The byte-stream argument is separate and
+does not depend on successful object model initialization.
 
 ## Behaviour
 
@@ -57,6 +58,8 @@ can occur while the response is still live, and queued consumption or lazy
 iterator initialization can continue after end. Under the complete-input
 premise, end does not publish an item or create or replace a sequence
 terminal. A missing dependency at EOF does not satisfy that premise.
+`OnlyLocalTerminal` is an invariant on ended states and `EndIsSilent` is
+a step-safety check. Neither asserts that end or any effect eventually occurs.
 
 ### B4: Local discard does not signal upstream cancellation
 
@@ -70,6 +73,31 @@ underlying cancel hook. The decoded iterator exposes neither `return` nor
 `throw`; there is no corresponding modeled iterator cancellation. Server
 request abort, cancellation while effects remain outstanding, and transport
 failure are outside this claim.
+
+### B5: A byte stream publishes a byte prefix, not a row prefix
+
+TLA tree/l4/flight-wire/FlightByteStream.tla#BytePrefix
+
+For a finite, unmodified byte-stream response, partitioning the wire
+into owned Node buffers preserves the byte word per handle. The parser
+can publish part of a payload before its length-delimited row completes.
+Neither the producer's enqueue lengths nor the decoder's enqueue
+lengths are part of the R-089 comparison. Success with a complete drain
+returns the whole word in order. A producer error preserves only the
+already fulfilled prefix and rejects reads rather than draining the
+unread suffix. The length of that prefix is schedule-dependent.
+
+### B6: BYOB reads from a byte queue, not a queue of records
+
+TLA tree/l4/flight-wire/FlightByteStream.tla#QueueFill
+
+A decoded byte stream accepts a BYOB reader. For a valid fresh
+`Uint8Array` view, the native controller fills from the oldest available
+bytes, subject to the view capacity and requested minimum. A read can
+split one enqueue or combine several. A read made after successful
+close and drain returns an empty view with `done: true`. A byte-valued
+*object* stream instead keeps its item boundaries and does not accept a
+BYOB reader. This is the distinction in [R-089](../docs/support/rulings.md#r-089).
 
 ## Sources
 
@@ -120,10 +148,37 @@ per-result chunks are not independent wire IDs in that sweep.
 `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
 `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`
 
+The producer tests BYOB capability, then uses a default reader. It emits
+`r` for a byte stream and writes each successful nonempty byte chunk as
+a length-prefixed `b` payload, using the view's byte offset and length.
+`r` initializes a native stream with `type: 'bytes'`. On a previously
+initialized stream ID, `resolveBuffer` calls `enqueueValue`. This
+grammar supplies no model chunks to the handle, so the blocked-model
+tail is always absent. C and E therefore apply the local controller
+effect directly. The object alternative uses `R` and model items.
+`Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`
+`Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`
+`Source packages/react-client/src/ReactFlightClient.js:6069@f732f2ad70f3`
+`Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`
+
+The Node binding calls the byte parser. At each input boundary the
+parser retains the ID, tag, remaining length and ordinary row buffer.
+For `b`, it instead enqueues the nonempty payload suffix already
+present and subtracts that length *before* enqueue can detach its
+buffer. A completing slice with later input in the same buffer is
+copied before enqueue so the rest of the callback can still parse.
+`Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
+`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`
+The native BYOB queue-fill, close and error steps are specified by
+`Docs Streams#readablebytestreamcontrollerfillpullintodescriptorfromqueue`,
+`Docs Streams#readablebytestreamcontrollerclose`, and
+`Docs Streams#readablebytestreamcontrollererror`.
+
 ## Invariants
 
 - INV-TERMINALPREFIX TLA tree/l4/flight-wire/FlightOrderedTerminal.tla#StreamPrefix
 - INV-ITERATORSLOTS TLA tree/l4/flight-wire/FlightOrderedTerminal.tla#IteratorSlots
+- INV-BYTEPREFIX TLA tree/l4/flight-wire/FlightByteStream.tla#BytePrefix
 
 ## Model
 
@@ -143,8 +198,11 @@ dev and prod diagnostics.
 
 An execution interleaves row receipt, dependency availability, controller
 effects, calls and observed call settlements. Ordinary stream reads have
-at most one pending call. The model checks the schedule indexed by settled
-reads, not by when caller callbacks happen to run. Iterator observations
+at most one pending call. The finite stream projection stops issuing read calls at the first
+observed terminal (done or rejection). Subsequent done or rejection
+is a source-level consequence of the native stream state, not another
+bounded stream-model call. The model indexes settlements, not when
+caller callbacks run. Iterator observations
 are indexed by call, including two extra calls in the finite model. Compare
 completing schedules on the same word with the same observation projection.
 Success gives all item values and the terminal under a complete drain
@@ -170,7 +228,16 @@ either completes without another wait or finishes before any further
 same-handle item or terminal dispatch. One forward-blocked item followed
 by already-ready successors suffices. This proviso is about that specific
 tail-clearing transition (client lines 4034–4041), not a FIFO assumption
-about dependency arrival. The model overapproximates readiness independently
+about dependency arrival. Acyclicity alone is insufficient: after the
+last queued callback clears the pointer, its own acyclic dependencies
+can still block initialization, and a later dispatch would see no
+predecessor. The required completion is the model's successful
+initialization and enqueue, not just its callback starting.
+Outstanding cross-reference correction in LLP 0093 B11: qualify the
+object-stream FIFO/source correspondence and the enqueue/close case
+of “Dependency-rank induction” with this same dispatch premise.
+The abstract effect-order proof and the acyclic value induction are
+unchanged. The model overapproximates readiness independently
 of receipt and does not certify the tail representation for arbitrary
 multi-stage waits.
 
@@ -198,12 +265,61 @@ predecessors. Each demanded iterator slot can similarly finish after its
 own predecessors. This is a progress argument under servicing, not a
 fairness guarantee or a bounded TLC liveness result.
 
+### Byte partition and observation induction
+
+Fix the ordinary authored producer's successful byte reads and its one
+local terminal. The server's byte branch emits the bytes of those reads
+in order. Consider one byte row with payload start `p` and length `n`.
+When in its payload state after publishing `j` bytes, the remaining
+length is `n - j`, and the published contribution is precisely
+`[p, p + j)`. Header processing publishes nothing. The next fragment
+publishes exactly the next nonempty range, ending at the earlier of
+the input boundary and the payload end. It never takes a byte from the
+next row. At a partial boundary the decreased length is persisted. At
+completion it resets the row state before parsing the following bytes,
+so embedded delimiters in the payload do not affect framing. Independent
+input storage, and the copy when parsing must continue in the same
+buffer, allow the controller to take ownership without affecting this
+induction. This proves preservation of the concatenated publication
+word for every partition in scope, not preservation of publication
+times. Terminals cannot overtake bytes in this grammar.
+
+For one reader with at most one pending call, the fulfilled bytes
+followed by the remaining queue form the published prefix, where a
+pending BYOB descriptor's uncommitted bytes count as the head of that
+queue. A default read removes the oldest queue entry. A BYOB read
+copies from the head, advancing or removing each entry as needed. With
+a byte-sized element the aligned-byte bound is just the capacity.
+Below the minimum the descriptor remains pending. At a serviced fill
+the returned view contains exactly the oldest available bytes up to
+capacity. Thus transport and producer boundaries need not match read
+boundaries. Even with the same view sizes, different arrival schedules
+can give different lengths to individual live reads. At error the
+native error path discards pending descriptor and queue contents
+without changing any fulfilled bytes. At successful close, queued bytes
+remain drainable. Compare completing drains with minimums that can be
+met, issuing terminal BYOB reads after close, and take the first
+terminal as the end of the finite projection. This does not show that
+a BYOB read already pending at close will settle, nor does it cover
+wider typed arrays, a close with an unmet minimum, buffer identity,
+cancellation, or aliased transport storage.
+
+The byte configs erase headers, test all partitions within the
+configured rows, and serialize fills when a pending request can meet its
+minimum. They project pending descriptor bytes into the queue, abstract
+the native transfer mechanics, and model successful close without a
+pending BYOB call. An error may discard an unsatisfied pending read.
+The finite model checks value and fill safety, not EOF or read liveness.
+
 ## Rulings
 
 No changes to Q1–Q54, including Q48, or to open Q55 and the final-tree
 clause. The two configs use constants for two versus three items and
 immediate versus independently delayed iterator return readiness. Both
-fully explore their finite states without an explorer budget.
+fully explore their finite states without an explorer budget. The
+separate Q48 byte configs change word length, byte values, row
+boundaries and read capacities. The parser induction does not depend
+on either instance.
 Conformance does not reorder rows, fabricate bytes, or measure React
 render/reveal history.
 
@@ -234,9 +350,33 @@ both consumed and unread items. Each report records bundle hashes. The delayed r
 tail scheduling argument is source/model evidence, not claimed as runtime
 coverage from these naturally ordered fixtures.
 
+For byte-stream verification, use the separate driver and run the
+harness in the same four target/mode combinations (pin and 19.3.1
+release, development and production).
+
+```sh
+pnpm exec sh scripts/check-flight-byte-stream.sh "$tlc_jar" "$byte_report_dir"
+NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs pin
+NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs pin
+NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs release
+NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs release
+```
+
+The byte harness captures only ordinary server API output, then replays
+it unchanged in joined, payload-split, or single-byte Node writes. The
+pin-only staged case observes a two-byte BYOB result with the remaining
+row bytes withheld, then a five-byte result spanning the rest of that
+row and the next. Both targets check a full drain, BYOB reads crossing
+authored enqueue boundaries, post-close done, rejection of a pending minimum-fill read before EOF,
+and a byte-valued object-stream control. The release reports
+are public contract checks, not evidence that it dispatches partial
+rows. The standalone TLC driver rejects dropping a partial fragment
+and artificially limiting a BYOB fill to the head enqueue.
+
 Remaining obligations include lifting the tail proviso or specifying its
 exact legal producer schedules, source-to-wire placement beyond these
 per-handle premises, rejected item/dependency models, active cancellation
 and request abort, incomplete/partial transport, multi-shot readers,
-BYOB, and general Q18 decoded-graph convergence. This does not discharge
+BYOB cases outside the bounded byte-view scope above, and general Q18
+decoded-graph convergence. This does not discharge
 any public final-tree obligation.
