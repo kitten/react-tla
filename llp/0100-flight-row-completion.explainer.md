@@ -126,11 +126,26 @@ observed delivery or by a particular callback order.
 
 ### Framing and routing refinement
 
-Fix a complete benign byte word with bounded parser IDs and lengths,
+Fix a complete benign byte word with representable parser IDs and lengths,
 stable storage, successful native allocation, and no application or
 diagnostic callback that mutates the input or published values. For text
 require a Unicode scalar string on the raw UTF-8 path. JSON-escaped
 inline strings use LLP 0099's separate code-unit argument.
+
+Here representable means that every row ID and declared byte length
+is a nonnegative integer in the parser's signed 32-bit range (LLP 0097).
+For valid hexadecimal digits, write the mathematical prefix fold as
+$p_0=0$, $p_{i+1}=16p_i+d_i$, with $0\le d_i\le15$. Prefixes are
+nondecreasing, so if the final field value is at most $2^{31}-1$,
+every prefix and every shifted term $16p_i$ is in range. At each digit
+the four-bit shift is then exact, and combining the low digit bits adds
+$d_i$ without overlap. Induction gives the exact saved value even when
+a slice ends between digits. Explicit zero and the empty ID spelling
+used for time origin both leave the accumulator at zero. Remaining
+length decreases only by consumed bytes of that payload. No such
+length is accumulated for a newline row. This is an applicability
+condition on each whole word, including framing of semantically silent
+rows. It is independent of successful producer drain.
 
 Induct on consumed bytes and parser steps. ID and length state retain the
 digit fold, and tag state selects length or newline. Payload buffering

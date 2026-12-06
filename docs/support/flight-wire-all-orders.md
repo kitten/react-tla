@@ -187,11 +187,17 @@ not runtime results or a round-wide Q60 cutoff.
 
 [LLP 0107](../../llp/0107-flight-ordinary-certificate.explainer.md) supplies
 one common instance for finite ordinary addressable records and dense
-arrays with safe leaves and successful native Promise fields. Opposite
+arrays with ordinary leaves and successful native Promise fields, only
+when each compared word independently meets LLP 0100's framing range.
+Successful producer drain does not establish that premise. Opposite
 settlements can move the first materialization of a shared object
 between tasks, changing reference paths and definition IDs. The
 certificate names authored identities and result slots instead. Fresh
 definitions install before lookup, and same-row aliases are local
 patches from materialized slots, not a general chunk-cycle rule.
-The remaining producer, service and observation obligations above
-are unchanged outside this additional family.
+The digit-fold and local writer proofs separate framing range from
+abstract shape size. They supply no Q60 reduction for legal completing
+pairs outside the proved refinement. Coverage of such pairs remains an
+obligation under the unchanged Q62 quantifier. This audit establishes
+no completed-pair discrepancy. The remaining producer, service and
+observation obligations above are unchanged.

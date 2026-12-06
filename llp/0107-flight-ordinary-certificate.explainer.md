@@ -36,7 +36,8 @@ for a narrowly specified same-row patch as described below.
 Prose-only. With full FIFO delivery, normal EOF and successful demand
 for the observed results, the same ordered contents, field presence,
 result status and admitted aliases are observed in every legal
-schedule in this family. Completion does not observe the order of
+schedule in this family whose produced word satisfies the framing
+premise below. Completion does not observe the order of
 callbacks or debug notifications.
 
 ## Boundary contract
@@ -63,10 +64,13 @@ fields are absent in the observation (R-087); array indices remain
 present. The observation is the ordinary data graph and Promise handle
 identity and outcomes, not diagnostics, property descriptors or
 history-sensitive rendering. Retain and read results using the public
-Node client on the same main response, with no side channel. Only
+Node client on the same main response, with no side channel. The certificate requires
 successful complete producer output, functioning FIFO delivery and
-service for demanded results are in scope. No producer bound or byte
-partition bound is imposed by the proof.
+service for demanded results. Independently, **each** compared produced
+word must satisfy LLP 0100's framing representability premise, including
+for metadata. There is no separate cap on abstract graph size or on
+FIFO partition count. These proof hypotheses do not redefine Q62's
+legal schedules or its completed-pair quantifier.
 
 ## Sources
 
@@ -234,10 +238,46 @@ serviced, with normal successful settlements and no hidden external
 dependencies. No arbitrary scheduling fairness before those
 premises is inferred from the proof.
 
+### Framing range and shape size
+
+By LLP 0100's digit induction it suffices to bound the final values
+of the header fields. For IDs, the source inventory above and the
+incrementing request ID described in LLP 0093 identify the relevant
+budget: root at zero, fresh IDs for Promise tasks and materialized
+outlines, and reuse for timing rows (time origin uses the empty ID).
+A sufficient bound is on the number of fresh allocations after root,
+counting every reservation that advances the ID even if it does not
+add an observed site. A bound on the number of distinct observed
+identities alone would miss e.g. separate long text occurrences.
+One can budget a task per distinct Promise, a binary definition per
+first materialization, and a text definition per eligible field,
+index or result visit. Charge text to visits, not distinct strings.
+The address invariant bounds visits by the authored slots and task
+results, regardless of which walk materializes a shared container.
+
+For length rows, LLP 0097 charges the actual binary window in bytes,
+not backing storage or element count. LLP 0106 charges UTF-8 bytes,
+not UTF-16 code units. For scalar text of $u$ UTF-16 code units,
+$3u$ is a sufficient byte bound: a single unit contributes at most
+three bytes and a surrogate pair contributes four for two units.
+The 1024-unit text branch threshold is a lower threshold for outlining,
+not an upper bound on emitted bytes. The documented drains count
+pending output, not parser range. The committed descriptions establish
+no producer ceiling on both ID reservations and payload byte lengths
+that discharges representability for the arbitrary finite family.
+Finiteness gives finite per-input budgets, not budgets within parser
+range. Nor do the descriptions justify inferring such a ceiling from
+successful native allocation, transport slice size or Q48 fixture caps.
+
+This is an implementation applicability condition, not a demonstrated
+decoded discrepancy. Whether every other legal completing word is
+covered by this range or by another faithful framing proof remains
+unproved. A failed premise alone does not give a violating completed pair.
+
 ### Composition across words
 
-Apply LLP 0100 to each emitted word, using the preceding
-installation and empty-dispatch premises. Contract each physical
+Apply LLP 0100 to each emitted word, using the independent framing
+range premise and the preceding installation and empty-dispatch premises. Contract each physical
 model initialization to its certified reads/writes, expanding it
 into logical identities and destination commits. Internally, allocate
 identity shells before filling fields, and treat storing an identity
@@ -270,7 +310,16 @@ immutable shared inputs. Every completing concrete run has the
 authored normal form, including a bijection of admitted identities.
 Neither actual producer words nor concrete callbacks are swapped.
 The proof needs no enumeration of settlement permutations, visits
-or transport partitions and supplies no round-wide Q60 cutoff.
+or transport partitions. This separates shape-size from framing range
+for the representable LLP 0107 family: the symbolic commit squares
+cover arbitrary finite shapes without enumerating them, but the
+concrete lifting still needs the per-word range proof. For the two
+ordinary text placements in LLP 0106, the fixed roles already bound
+IDs (root, at most one Promise task and one outline). The range check
+there reduces to the one outlined UTF-8 byte length, if present,
+without bounding model row size or partition count. This is a local
+proof decomposition, not a Q60 mapping of out-of-premise concrete
+pairs to smaller legal completing pairs.
 
 ## Rulings
 
@@ -297,7 +346,9 @@ same- and cross-row aliases, nested and repeated strong handles,
 scalars, outlined text, and positive and zero-length view windows.
 The four profiles are controls, not schedule enumeration.
 
-Remaining material obligations include first visits without a
+Remaining material obligations include discharging the framing premise
+for any further covered words or proving a different faithful refinement,
+first visits without a
 stable ordinary address, other producer/result roles and final
 direct empty occurrences, foreign blocked successors and lazy or
 cyclic writer debt, rejection/cancellation and their terminals,
