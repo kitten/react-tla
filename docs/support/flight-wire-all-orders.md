@@ -343,7 +343,19 @@ included, is that of the base input. This is a statement about words,
 not a replay of the same host writes. The hint priority needs the
 same premises as LLP 0142. Its B8 extends the loop refinement with
 pairs at bounded sizes. Hints while the stream is open and other
-yields stay open. It adds no gate result.
+yields stay open. It adds no gate result. Its B6 re-splits the client
+byte slices after erasure: when a hint byte completes an empty text
+row, the first byte of the next regular row moves to that slice, so
+each slice completes the same regular rows. This keeps the decoded
+observation, not the parser state or the byte slices.
+
+[LLP 0144](../../llp/0144-flight-generator-hints.explainer.md) adds
+hint calls that the generator makes before it first suspends. They
+run inside the root render with the request set, so they join the
+certified list and reduce to LLP 0143. Calls after a later suspension,
+between string yields, need the request store in later Promise jobs.
+The pinned source does not decide that, so they stay open. It adds no
+gate result.
 
 ### Round-wide obligation ledger
 

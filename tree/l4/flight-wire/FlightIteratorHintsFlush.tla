@@ -8,7 +8,9 @@
 \* entry per step (LLP 0137 B2-B3). Only write-bearing entries take a host
 \* result. The wire holds chunks: H (hint row), R (single regular row), P
 \* (pair header) and C (pair content). The omissions are listed in LLP 0143
-\* B8. A pass covers only the finite profiles.
+\* B8. A pass covers only the finite profiles. With Gap > 0 the last Gap
+\* calls run in the generator before its first suspension, after the start
+\* row and before the root model row (LLP 0144).
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS
@@ -24,7 +26,8 @@ CONSTANTS
   PBytes,    \* 100 * k + the bytes of the header of pair k
   RBytes,    \* 100 * k + the bytes of single row k or of the content of pair k
   RDirect,   \* single rows and pair contents that are direct chunks
-  Prefix     \* staged bytes before the hint loop (0: no import prefix)
+  Prefix,    \* staged bytes before the hint loop (0: no import prefix)
+  Gap        \* calls made by the generator before it first suspends
 
 ASSUME NReg \in Nat /\ NReg >= 1 /\ NRoot \in 1 .. NReg
 ASSUME NCalls \in Nat /\ Repeats \subseteq 2 .. NCalls
@@ -50,6 +53,7 @@ ASSUME \A i \in 1 .. NCalls : HB(i) \in 1 .. View - 1
 ASSUME \A k \in RPair : PB(k) \in 1 .. View - 1 /\ (k \in RDirect => RB(k) > 0)
 ASSUME \A k \in 1 .. NReg : RB(k) \in 0 .. View /\ (k \notin RPair => RB(k) > 0)
 ASSUME Prefix \in 0 .. View - 1
+ASSUME Gap \in 0 .. NCalls /\ (Gap > 0 => NRoot >= 2)
 
 \* The dedupe key and certificate of FlightOrdinaryHints.
 Key(i) == IF i \in Repeats THEN 1 ELSE i
@@ -104,15 +108,26 @@ RIds(s) == [k \in 1 .. Len(SelectSeq(s, LAMBDA c : c[1] \in {"R", "P"})) |->
 Erase(s) == SelectSeq(s, LAMBDA c : c[1] # "H")
 
 \* The abstract state: the queues before the running flush, rows not chunks.
-AbsHq == HIds(sub) \o hq
-AbsRq == RIds(sub) \o RIds(rq)
+\* Between the start row and the last generator call, the abstract run has
+\* already made the next call and not yet queued the start row. The calls
+\* are fixed, so the next call's effect is a function of the state.
+InGap == rendering /\ reg = 1 /\ pc <= NCalls
+Extra == IF InGap /\ Key(pc) \notin seen THEN <<pc>> ELSE <<>>
+AbsPc == IF InGap THEN pc + 1 ELSE pc
+AbsSeen == IF InGap THEN seen \cup {Key(pc)} ELSE seen
+AbsReg == IF InGap THEN 0 ELSE reg
+AbsIds == IF InGap THEN 0 ELSE ids
+AbsHpush == hpush \o Extra
+AbsHq == HIds(sub) \o hq \o Extra
+AbsRq == IF InGap THEN <<>> ELSE RIds(sub) \o RIds(rq)
 AbsDest == IF fl = "idle" THEN dest ELSE TRUE
 AbsWire == Rows(wire)
 AbsRd == Len(SelectSeq(SubSeq(wire, 1, rd), Lead))
 
 A == INSTANCE FlightOrdinaryHints WITH
        Short <- ShortHints, Dollar <- FALSE, Late <- FALSE,
-       hq <- AbsHq, rq <- AbsRq, dest <- AbsDest, wire <- AbsWire,
+       pc <- AbsPc, seen <- AbsSeen, reg <- AbsReg, ids <- AbsIds,
+       hpush <- AbsHpush, hq <- AbsHq, rq <- AbsRq, dest <- AbsDest, wire <- AbsWire,
        rd <- AbsRd, touch <- 0
 
 Live == reg < NReg
@@ -137,6 +152,7 @@ StartRender ==
 
 Call ==
   /\ rendering /\ pc <= NCalls
+  /\ reg = (IF pc > NCalls - Gap THEN 1 ELSE 0)
   /\ pc' = pc + 1
   /\ IF Key(pc) \in seen
        THEN UNCHANGED <<seen, hq, hpush>>
@@ -152,7 +168,8 @@ QueueRow ==
   /\ reg' = reg + 1 /\ ids' = ids + 1 /\ rq' = rq \o Chunks(reg + 1)
 
 RootRow ==
-  /\ rendering /\ pc > NCalls /\ reg < NRoot
+  /\ rendering /\ reg < NRoot
+  /\ pc > (IF reg = 0 THEN NCalls - Gap ELSE NCalls)
   /\ QueueRow
   /\ rendering' = (reg + 1 < NRoot)
   /\ UNCHANGED <<pc, seen, hq, hpush, piped, dest, closed, wire, rd, disp,
@@ -286,15 +303,18 @@ FairSpec ==
 
 \* Every step is a step of FlightOrdinaryHints or a stutter of it, with a
 \* pair as one abstract regular row.
-\* @ref LLP 0143#b8
+(* @ref LLP 0143#b8
+   @ref LLP 0144#b4 *)
 Refines == A!Spec
 
-\* No flush runs inside the root render, and when the start row is queued the
-\* hint queue already holds the certificate.
-\* @ref LLP 0143#b8
+(* No flush runs inside the root render. When the start row is queued the
+   hint queue already holds the certificate, or, with generator calls,
+   when the root model row is queued.
+   @ref LLP 0143#b8
+   @ref LLP 0144#b4 *)
 RenderAtomic ==
   /\ rendering => sub = <<>> /\ wire = <<>>
-  /\ reg > 0 => hpush = Cert
+  /\ reg > (IF Gap = 0 THEN 0 ELSE 1) => hpush = Cert
 
 \* Under the byte bound no hint entry samples false.
 \* @ref LLP 0143#b8
@@ -345,7 +365,8 @@ SafeClose ==
 
 \* With the byte bound or an accepting writable, every hint is dispatched
 \* before the client processes the stream start row.
-\* @ref LLP 0143#b5
+(* @ref LLP 0143#b5
+   @ref LLP 0144#b4 *)
 HintsFirst == ShortHints \/ Accepting => A!HintsFirst
 
 \* Under service the request closes and the client reads to EOF.
