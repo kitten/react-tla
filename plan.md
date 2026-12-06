@@ -114,7 +114,7 @@ meaningful when pieces interact.
 | INV-TEAR | Within one commit, all readers of one external store, and all consumers of one context provider, show the same version, for contract-keeping stores | L1 (uSES + work loop), L2 (context) |
 | INV-HOST | Host operations are well formed: each instance created once, inserted before use, removed once, never touched after detach; persistence-mode child sets replace the container whole | L3 |
 | INV-REFS | Ref attach and detach are paired, and a ref never points at a detached instance after commit | L1 (refs + commit) |
-| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (using the mode-specific equivalence and explicit wire-loss rulings in LLP 0093), the completed decoded model is equal across all legal arrival orders, and with fixed render inputs the final rendered tree is equal for renderers that do not retain delivery history (Q61, R-088) | L4 (Flight) |
+| INV-WIRE | Flight: decode(encode(v)) is equivalent to v for every serialisable value (using the mode-specific equivalence and explicit wire-loss rulings in LLP 0093), the completed decoded model, including all serviced consumer `next()` outcomes (Q63), is equal across all legal arrival orders, and with fixed render inputs the final rendered tree is equal for renderers that do not retain delivery history (Q61, R-088) | L4 (Flight) |
 
 ### Source tags
 
@@ -326,6 +326,9 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   full-grammar round-trip remain unproved. Q62 blocks round 3 landing until
   every allowed arrival order is proved or covered by a Q60 justified bound.
   See the [schedule proof and evidence limits](docs/support/flight-wire-all-orders.md).
+  Q63 counts serviced calls beyond each reader’s first rejection, including
+  late calls into retained slots. The [audited rejecting X pair](llp/0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
+  disagrees under this observation, so round 3 must not land.
   Layout effects that record reveal
   order are outside the render implication, not outside decoded convergence
   (R-088). For byte streams, BYOB

@@ -19,7 +19,11 @@ or fits the proof below.
 The convergence obligation is for every pair in S with completed decoded
 observations, including pairs with different generated words. It compares
 the whole designated observation, including observed identity relations
-and terminal observations, not times of publication. This is separate from
+and terminal observations, not times of publication. Under Q63 it includes
+all serviced consumer `next()` outcomes, including beyond each reader’s
+first rejection and on late calls into retained slots. The [audited
+rejecting X pair](flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable)
+fails this requirement. This is separate from
 proving completion when owed service is provided and from comparing to the
 authored input under the existing round-trip projections.
 

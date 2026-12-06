@@ -3,7 +3,7 @@
 Baseline `fdbd0a648b43ee0a43c691be86dee8b811b4c149`. Use the
 [schedule relation and quantifier](flight-wire-all-orders.md), the
 [Q18 inventory](../../llp/0093-flight-wire.explainer.md) and
-[Q61–Q62](../decisions.md). Fix the binding, mode, configuration, authored
+[Q61–Q63](../decisions.md). Fix the binding, mode, configuration, authored
 input and external outcomes before comparing schedules. An abort cut, a
 stream's consumed cut, and an iterator's reservation frontier are not
 automatically fixed by those choices. The table records what happens
@@ -63,7 +63,7 @@ claim of illegality or a failing runtime test.
 | Successful object ReadableStream, audited plain Blob/view first item, direct text/view second item; also one direct nonempty text control | Start installs handle, item ordinals own distinct offers, local C owns terminal. Writers belong to item/Blob destinations. Direct item is not an ordinary result; C supplies later bytes for empty direct item | P in LLPs 0101/0103 and 0104, W/L under their own premises elsewhere | Actual controller enqueue and close, then full reader drain to done. Keep item boundaries and retained aliases | Across words for certified shape; LLP 0106 direct-text control; LLP 0094 and 0093 B11 local prefix argument | Retargeted tail with multiple blocked successors, other direct/final empty placements, non-addressable shared items and identity outside the certified shapes |
 | Failing object ReadableStream after fixed successful producer prefix; local reader cancel after successful close as separate action | Same ordinal owners, but controller error or local discard changes unread queue, not fulfilled reads. Reader cancel is not request abort | W/P in audited prefix shapes with their legal read/effect cuts | Reads through rejection or local done. Keep already observed prefix, not discarded items | LLP 0094 B1/B4 and LLP 0108 local proof. Success drain is not the failure/cancel projection | Fix which observations the completed comparison includes at different legal consumed cuts. Prove general rejected item model, early cancellation and producer/cancel interactions separately |
 | Single-shot async generator with fixed successful items and explicit return, or audited ordinary producer error | Same-handle item ordinals and terminal own indexed slots. Return has its own writer closure. Error frontier is max(terminal ordinal, calls at receipt) | W/P under audited shapes; L for certified slots | Demand and settle indexed items and return or rejection; extras as assigned. Do not compare settlement order or wrapper identity | LLPs 0094, 0101–0103 and 0108 B6. Successful certified shape agrees across words; error law is conditional on frontier | General item/return writers; classify different legal frontiers for completed observations instead of treating them as the same certificate |
-| Repeatable async iterable, fixed yields/return or error | Start kind and per-reader logical indices need a mapping. Single-shot slot proof cannot establish repeatability | W in constructor controls | Per-reader result sequence, repeatability, terminal and aliases | LLP 0093 representative evidence | Shared storage, read-index and terminal correspondence across readers and words |
+| Repeatable async iterable, fixed yields/return or error | Start kind and per-reader logical indices need a mapping. Single-shot slot proof cannot establish repeatability | W in constructor controls | Per-reader result sequence, repeatability, terminal, aliases and all serviced `next()` outcomes, including late reads of retained slots | LLP 0130 gives shared storage and separate cursors for the audited family. B6–B8 show a completed-pair disagreement under Q63 | Current pinned behavior fails convergence in the audited rejecting case. Wider correspondence remains open |
 | Native byte ReadableStream, fixed ordered windows, success or ordinary error | Handle ID and byte-row ordinal identify receipt; semantic observation uses concatenated byte offsets, not enqueue boundaries. Local C/E owns terminal | W, including owned split buffers, with audited BYOB demand conditions | Actual default/BYOB drains to done or observed prefix through error. Retain BYOB capability, not arbitrary read boundaries (R-089) | LLP 0094 B5–B6 local prefix/fill and LLP 0102 style offset induction. Error need not drain unread bytes | Native pending BYOB/minimum and terminal cases outside the audit, error/cancel cut comparison and wider cross-handle effects |
 | Paired ordinary byte and two-item object streams, fixed success and disjoint handle/writer closures | Role edges, owned byte windows and object sites yield one certificate despite different relative publication | P on shared main FIFO, not D; LLP 0104 B3 BYOB restrictions | Observe root and handles, both actual drains and done. Product of byte word and ordered object observations | Across words LLP 0104 under joint projection. Abstract prefix product works at any finite size once the projection is proved | Joint projection with shared writers/identities, broader byte demand, active metadata, or another endpoint |
 | Complete main/debug endpoints in eligible development graph, selected debug configuration and replay flag | Frame state local, response writers shared. Data value and console prerequisites need separate names. Only eligible missing diagnostic references can be replaced | D preserving each endpoint order and actual configured end predicate | Required app value publishes after inputs. Console and endpoint events are separate; LLP 0095 observes app projection | LLP 0095 local proof for fixed successful graph. Inert metadata stutters only where justified | Across-word ownership for active diagnostic dependencies and joint service with ledgers, ordinary or sequence writers. No proof of diagnostic equality from app equality |
@@ -254,20 +254,37 @@ client-refinement proof. The public fixture extends the preceding
 static coverage snapshot, whose SHA256SUMS digest is
 `797191347de6c84198e434e8b83ba8a97fa5c6a252c7274f18d8d7fb0391eaa6`.
 
-No new ruling is needed to pursue either proof. There is a genuine
-decision candidate only if the observation definition is needed for
-otherwise comparable legal terminal schedules, for example whether
-it includes the fulfilled prefix that an earlier ordinary producer
-error would instead have discarded unread, or iterator extra calls spanning
-different error frontiers. The local laws expose these distinctions
-already. They do not establish that the compared executions are a
-round-wide counterexample or authorize fixing the cut by fiat. To
-escalate, first pin down a same-input, same-outcome pair under the
-existing completed-observation definition and identify the exact
-distinction it retains. If that definition already answers the
-question, prove or report the result under it. Only a genuinely new
-guarantee question would use Q63. No reopening of Q1–Q61 or R-088.
+## Q63 rejecting repeatable iterable
 
-**Status:** static coverage accounting, with conditional shared
-discharges only. No round-wide proof, justified round-wide bound,
-qualified pass, or new verified decoded counterexample.
+[LLP 0130 B6–B8](../../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal)
+at `611ff304f94876e3c34baeb3b531fc3b7190278b` is the audited source
+derivation. The same production word and consumer call counts give a
+rejection versus a done fulfillment for A’s third call. Under Q63 all
+serviced consumer `next()` outcomes count, including calls past each
+reader’s first rejection and late calls into retained slots. This is a
+completed decoded disagreement, not a timing or identity-only difference,
+and blocks landing. The existing seal is
+`.react/flight-rejecting-x.g5jAdONt/SHA256SUMS`, SHA256
+`1df6ea54d1ab5b06657cb6bc516488307b2f5ba35622b6ef7dcc7b38e1cd9d9b`.
+This is not a new execution witness.
+
+A model-fidelity next step may specify the shared retained slots,
+independent cursors, error latch and late service from the audited source
+and prove that the model preserves the disagreement. This can prevent a
+false pass but cannot repair the pinned implementation. Implementation
+correction would have to make serviced outcomes independent of the
+receipt cut, including for already-reserved and late calls, while
+preserving the authored prefix, first rejection and required aliases.
+It is permissible to assess a candidate correction and its proof
+obligations on paper within the existing binding and scope. No correction
+is claimed for the pin. Even a corrected target would still need the
+rest of Q62’s all-orders proof or Q60-justified bounds.
+
+No new ruling is needed for that analysis. Separately, the comparison of
+fulfilled reads versus items discarded unread at different legal failing
+ReadableStream cuts may raise a genuinely new observation question if a
+fixed-input, fixed-outcome completed pair needs it. Q63 does not decide
+that stream question. Q64 is next. Q1–Q62 and R-088 remain unchanged.
+
+**Status:** audited decoded disagreement in one admitted family. No
+round-wide proof, justified round-wide bound or qualified pass.

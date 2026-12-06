@@ -2,7 +2,7 @@
 
 Questions from Q32 on. A question stops only the part it blocks.
 Q32–Q54 and Q61 are closed in [the decision log](../decisions.md).
-Q55–Q60 were decided separately. Q62 is closed. New questions start at Q63.
+Q55–Q60 were decided separately. Q62 and Q63 are closed. New questions start at Q64.
 
 ## Q32 (closed)
 
@@ -217,3 +217,10 @@ not retain delivery history. See [R-088](rulings.md#r-088).
 Can Plan 9 round 3 land with a qualified pass for partial arrival-order
 coverage? No. See the [decision](../decisions.md) and the
 [schedule proof and evidence limits](flight-wire-all-orders.md).
+
+## Q63 (closed)
+
+Do serviced async-iterator calls after each reader’s first rejection count
+toward completed decoded equality? Yes, including late calls into retained
+slots. The [Driver ruling](../decisions.md) blocks round 3 on the audited
+pair. Phil can still override. Q62 still has no qualified pass.

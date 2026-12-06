@@ -131,4 +131,6 @@ Q55–Q60 were decided separately and are not available for reuse.
 
 | Q62 | Driver ruling, 2026-12-06 03:54 GMT, after the 15-minute grill timeout (asked 03:37 GMT and flagged to Phil, who can still override): “no qualified pass; Plan 9 round 3 may land only once every allowed arrival order is proved or has a Q60 justified bound. Q61 did not relax decoded-model convergence.” | [Plan 9 round 3 schedule proof and evidence limits](support/flight-wire-all-orders.md). A finite check needs a justification that it represents every size. Neither bounded evidence alone nor deferral to Plan 12 qualifies. |
 
-New questions start at Q63.
+| Q63 | Driver ruling, 2026-12-06 08:18 GMT, after the 15-minute grill timeout (asked 07:58 GMT and flagged to Phil, who can still override): “include serviced next() calls beyond each reader’s first rejection in INV-WIRE completed decoded equality. They are part of consuming the decoded iterable, so the current rejecting-iterable pair disagrees and round 3 must not land. Do not shrink the observation to get a pass.” | Plan 9 public contract and [LLP 0130 B6–B8](../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal) at `611ff304f94876e3c34baeb3b531fc3b7190278b`. See the [coverage and sealed evidence](support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable). |
+
+New questions start at Q64.

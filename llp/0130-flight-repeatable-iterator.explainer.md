@@ -345,16 +345,11 @@ round-trip rulings do not permit erasing a reject-versus-fulfill
 difference between schedules. Q61 and R-088 address history retained by
 the renderer, not history made visible by the decoder's returned handle.
 Q62 neither justifies equating frontiers nor authorizes incomplete
-coverage, and the committed decision record does not state a membership
-rule for these extras (Q55–Q60 were decided separately). LLP 0094 B2
-describes indexed service but does not settle this public comparison for X.
-The unresolved Q63 question is whether completed decoded equality includes
-the callable handle's serviced extra outcomes, including late calls into
-a retained surplus, or only the designated decoded prefix and terminal.
-If the extras are included, the two schedules above disagree. If they
-are consumer history outside that observation, the designated projection
-agrees for this family. This conditional conclusion does not select
-either interpretation, narrow the public scope or discharge INV-WIRE.
+coverage. Q63 includes all serviced consumer `next()` outcomes in
+completed decoded equality, including calls beyond each reader’s first
+rejection and late calls into retained slots. Thus the two legal
+schedules disagree. Equality of the designated prefix and terminal is
+only a local result, not equality of the completed decoded model.
 
 ## Boundary contract
 
@@ -413,11 +408,17 @@ proof. This does not establish general INV-WIRE.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. Q63 is next.
+Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass.
+[Q63](../docs/decisions.md) closes the observation question and blocks
+landing on the current disagreement. Q64 is next.
 
 ## Verification and completion
 
-Seal exact committed inputs and outputs, the scoped pinned source
+The B6–B8 audit is at `611ff304f94876e3c34baeb3b531fc3b7190278b`.
+The [coverage record](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable)
+identifies its verified seal and the remaining obligations.
+
+The original audit sealed exact committed inputs and outputs, the scoped pinned source
 and the static LLP reference and pairing checks against predecessor
 SHA256SUMS digest
 `510565379c502ef02b2423681680c8ef11c4c88337ef202699306b78fdb65b12`.
