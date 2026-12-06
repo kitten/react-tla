@@ -507,7 +507,9 @@ Prose-only. Each of these is outside the family and stays open:
   stream task is pending stays open. LLP 0144 B6 gives the missing
   premise and what does not depend on it.
 - **Other yields and returns.** Model yields, binary yields, Blob
-  leaves, a non-undefined return, repeatable iterables (LLP 0130),
+  leaves, a non-undefined return outside the scalars of
+  [LLP 0145](0145-flight-iterator-scalar-return.explainer.md),
+  repeatable iterables (LLP 0130),
   synchronous iterators (LLPs 0131 and 0132) and byte streams.
 - **Unsuccessful outcomes.** Ordinary Rejecting X (LLPs 0136–0140),
   other rejections, abort and cancellation.

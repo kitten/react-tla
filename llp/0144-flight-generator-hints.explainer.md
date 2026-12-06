@@ -53,10 +53,12 @@ the request and the request has a pending task. With a request the
 method adds its key and calls `emitHint`. Without one it calls the
 previous dispatcher, adds no key and queues no row
 (`Source packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js:41@f732f2ad70f3`,
-lines 43–55). `resolveRequest` returns `currentRequest` if it is set,
-and otherwise the store of `requestStorage`
+lines 43–55). `resolveRequest` returns `currentRequest` if it is set.
+Otherwise, with Flight ledgers off as in the family, it returns the
+store of `requestStorage` if that store is set, and `null` if not
 (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
-line 1139).
+lines 1133–1143). With ledgers on it reads the unit store instead.
+That configuration is outside the family.
 
 `currentRequest` is set to a request only by `runWithRequest`, which
 restores the previous value in a `finally` block
@@ -182,10 +184,21 @@ decide:
 > request, and in every step of `g` that such a job or a later job
 > resumes, `requestStorage.getStore()` returns the request.
 
-If P-ALS fails for a call, the call queues no row and adds no key
-(B2). Then that call and any later call with the same key change the
-certificate. So without P-ALS even the dispatch list is not fixed.
-This LLP neither proves nor assumes P-ALS.
+P-ALS inherits the ledgers-off profile of the family. With ledgers on
+`resolveRequest` reads a different store, and P-ALS as stated does not
+apply (B2). If P-ALS fails for a call, there are two cases:
+
+- **No store.** The store is not set. `resolveRequest` returns `null`,
+  and the call goes to the previous dispatcher (B2).
+- **Another request.** The store is a different request. The call
+  tests and adds its key in the hint set of that request, and can queue
+  a row there if that request has a pending task.
+
+In both cases the call queues no row in this request and adds no key
+to its hint set. Then that call and any later call with the same key
+change the certificate. So without P-ALS even the dispatch list is not
+fixed. The second case also changes another request, which this LLP
+does not model. This LLP neither proves nor assumes P-ALS.
 
 These facts do not depend on P-ALS. They are what a proof for such a
 call can reuse:

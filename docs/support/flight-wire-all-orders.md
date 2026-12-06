@@ -357,6 +357,15 @@ between string yields, need the request store in later Promise jobs.
 The pinned source does not decide that, so they stay open. It adds no
 gate result.
 
+[LLP 0145](../../llp/0145-flight-iterator-scalar-return.explainer.md)
+lets that generator return a scalar: `null`, a boolean, a finite
+number other than `-0`, or a short string without a leading `$`. The
+done reaction queues a writer row at ID 2 and then `C` with `"$2"` in
+one job, so a cut between them is a pressure cut. The client completes
+the writer row first, and only the done cell reads it. After erasure
+the writer row is the successor of the last empty text row. It adds no
+gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

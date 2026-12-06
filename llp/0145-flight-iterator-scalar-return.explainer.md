@@ -1,0 +1,449 @@
+# Scalar return of a Flight iterator beside resource hints
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) and
+[LLP 0144](0144-flight-generator-hints.explainer.md) at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` from a generator that
+returns `undefined` to a generator that returns one admitted scalar
+`r`. The done reaction then queues a **writer row** for `r` at a new
+ID and a done row whose payload refers to that ID.
+
+B2 checks that [LLP 0126](0126-flight-iterator-producer.explainer.md)
+certifies the base input without hints, and adds the composition
+facts for the root field `h` that LLP 0143 B2 states only for an
+`undefined` return. B3 derives the writer row, its ID, the counters
+and the done payload from the pinned server source. B4 derives the
+client side: framing, the dependency of the done cell on the writer
+and the observation of `r`, done versus surplus. B5 gives pressure
+cuts and service. B6 extends erasure and the empty text successor of
+LLP 0143 B6 to the writer row. B7 separates fixed demand from service.
+
+The result has the two parts of LLP 0143. The decoded observation,
+the iterator and its return value included, is that of the base
+input. The client hint dispatches are the certified list, once each,
+in order. This LLP advances Q62 coverage for this family only. It does
+not close Q62, give a qualified pass or supply a Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the family
+
+Prose-only. Use the family of LLP 0144 B1, which includes the hint
+site at field `h` of LLP 0143 B1 and the generator calls before the
+first suspension, with one change. The generator `g` returns a fixed
+value `r` that is not `undefined`. Fix `r` before any schedule. Its
+value does not depend on flushes, delivery or demand (LLP 0126 B1).
+The body computes it with no `react-dom` call and no Flight API call,
+and the expression that gives `r` runs no user code. `r` is one of:
+
+- `null`, `true` or `false`;
+- a finite number other than `-0`;
+- a string of fewer than 1024 UTF-16 units, all Unicode scalar values,
+  whose first unit is not `$`.
+
+Call this set **Rscalar**. The base input is
+`R0 = {h: null, sequence: g0}` of LLP 0144 B1, now with return `r`.
+`R1 = {sequence: g0}` is the LLP 0126 input. The language premises are
+those of LLP 0144 B1 and two more. `JSON.stringify` and `JSON.parse`
+round-trip every value of Rscalar exactly. The realm has unmodified
+intrinsics, and in particular `Object.prototype` has no property with
+the empty key (B3).
+
+### B2: The base certificate and its composition with field h
+
+Prose-only. **LLP 0126 certifies `R1`.** LLP 0126 B1 admits a
+successful return that is an ordinary scalar, and Rscalar is a subset
+of that domain. LLP 0126 B2 gives the return block "the outline model
+and `C`". LLP 0126 B3 counts `R = 1` for the return and `D = 0`: a
+string of Rscalar is shorter than 1024 units, the yields are direct
+text and the root has no leaf. So the maximum ID is `1 + R + D = 2`.
+The pending units are `3 + n + J + R = 4 + 2n`, with `J = n` direct
+text yields. LLP 0126 B4 says that `C` reads the return model and that
+the outline precedes `C`. B3 and B4 below re-derive each of these
+facts from the pinned source for Rscalar, because LLP 0126 states them
+for the whole ordinary domain without the line-level path.
+
+**Composition with field `h`.** LLP 0143 B2 compares the run of `R0`
+with the run of `R1` only up to `s:C` with an empty payload. With
+return `r` the done reaction also runs the outline of B3. That outline
+reads only these values that the root walk could change:
+
+1. `nextChunkId`, to reserve the writer ID. Field `h` reserves no ID
+   (LLP 0143 B2 item 1), so the writer ID is 2 in both runs.
+2. The row-size counter. The outline frame saves it and restores it
+   (`Source packages/react-server/src/ReactFlightServer.js:7746@f732f2ad70f3`,
+   line 7868). It is read only at element and lazy visits (LLP 0143
+   B2 item 2), and a scalar walk makes neither.
+3. The task context. The outline task has key path `null`, no implicit
+   slot and the root format context
+   (`Source packages/react-server/src/ReactFlightServer.js:4231@f732f2ad70f3`,
+   lines 4231–4245). It does not copy the root task.
+4. The dedupe map. A scalar model gets no dedupe entry at task
+   creation, and the scalar branches of the walk read no entry
+   (`Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
+   lines 3505–3514).
+
+So the writer row and the done row are the same in both runs. The base
+word `W0` of `R0` is the start row, the root model row with the extra
+member `"h":null`, the `n` text pairs, the writer row and the done row:
+`n + 4` regular entries. Its push order is fixed by the author.
+
+### B3: The writer row, its ID and the done payload
+
+TLA tree/l4/flight-wire/FlightIteratorReturn.tla#WriterWithDone
+
+The done reaction sets the stream task to completed
+(`Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`).
+The value is not `undefined`, so it calls `outlineModel` and builds
+the done row `s:C` followed by the JSON string of `$<u>`
+(`Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
+lines 2050–2055,
+`Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`).
+
+- **ID and counter.** `outlineModel` creates a task with
+  `nextChunkId++` and adds one pending unit
+  (`Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`,
+  line 3504). By B2, `u = 2`, so the payload is `"$2"`. The task enters
+  the abortable set, and its retry removes it again before the outline
+  returns.
+- **Walk.** The retry runs synchronously with the request set
+  (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+  It walks `r` from the shared empty root
+  (`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+  `null` returns `null`
+  (`Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`).
+  A boolean returns itself, and a number goes to `serializeNumber`
+  (`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+  lines 5274–5280), which returns a finite number other than `-0`
+  unchanged
+  (`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`).
+  A string adds its length to the row-size counter. If it ends with
+  `Z`, the walk reads the empty key of the empty root to test for a
+  Date. Under the realm premise of B1 that read gives `undefined`. A
+  string shorter than 1024 units is not outlined, and a string whose
+  first unit is not `$` is returned unchanged
+  (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+  lines 5254–5271,
+  `Source packages/react-server/src/ReactFlightServer.js:4576@f732f2ad70f3`).
+  No branch reserves an ID or calls user code.
+- **Writer row.** The result is not an object, so the retry calls
+  `stringify` and emits one model row
+  (`Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3`,
+  lines 7817–7818). The row is `2:` followed by the JSON text and LF
+  (`Source packages/react-server/src/ReactFlightServer.js:6214@f732f2ad70f3`).
+  JSON text holds no literal LF. The row adds no pending unit. Its unit
+  is the one that the outline task added.
+- **Order.** The done reaction queues the done row after the outline
+  returns, then removes the stream task from the abortable set and
+  schedules a flush
+  (`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
+  lines 2061–2068). It is one synchronous job. No flush, `pipe` or
+  `drain` runs between the two pushes, because `enqueueFlush` only
+  schedules (LLP 0143 B3).
+
+So every flush that submits the writer row finds the done row queued.
+The writer row is always directly before the done row in the regular
+queue. The lifetime pending count is `4 + 2n`, as in B2.
+
+### B4: Client framing, dependency and observation
+
+TLA tree/l4/flight-wire/FlightIteratorReturn.tla#WriterBeforeDone
+
+**Framing.** The first byte after `2:` is the first JSON byte: `n`,
+`t`, `f`, `"`, a digit or `-`. None of them is a length tag or a
+newline tag
+(`Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`,
+lines 6241–6254). So the row is untagged, ends at its only LF and is
+resolved as a model
+(`Source packages/react-client/src/ReactFlightClient.js:6124@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+No earlier row reads ID 2, so the client creates a new chunk with the
+JSON text and no listener. The done row has tag `C` and closes the
+stream controller with the payload `"$2"`
+(`Source packages/react-client/src/ReactFlightClient.js:6084@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`,
+line 4255).
+
+**Done versus surplus.** Close sets the closed latch and writes the
+done cell at the write index, which is ordinal `n + 1`
+(`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
+The cell is the JSON text `{"done":true,"value":"$2"}`, as a new
+recipe or as a fill of a reserved cell
+(`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+Every reserved cell after it gets `"$undefined"`
+(`Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`),
+and a call at the closed boundary gets a fresh done chunk with value
+`undefined`
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+So only ordinal `n + 1` refers to ID 2. A surplus call never observes
+`r`.
+
+**Dependency.** The done cell reads ID 2 only when it is initialized
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`):
+at the done row if a resolve list waits on it, or later on demand.
+`parseModel` revives the object
+(`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+The value `"$2"` has the second character `2`, which is no case of
+`parseModelString`, so it is a reference
+(`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`).
+`getOutlinedModel` gets chunk 2
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+The writer row completes before the done row (B6). So chunk 2 is a
+resolved model or already initialized, never pending, blocked or
+errored. A resolved chunk 2 initializes: `JSON.parse` gives `r`, and
+`reviveModel` returns a scalar or a string without a leading `$`
+unchanged
+(`Source packages/react-client/src/ReactFlightClient.js:6527@f732f2ad70f3`).
+The path is empty, and `createModel` returns `r` for the key `value`
+(`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+No dependency is pending, so no handler is created and the done cell
+becomes initialized with `{done: true, value: r}`
+(`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+The member `value` is kept, because `r` is not `undefined`.
+
+So the premise S3 of LLP 0141 for the done cell, successful
+initialization to an initialized state, is derived here for Rscalar.
+It is not assumed.
+
+**EOF.** The normal EOF sweep errors only pending chunks and open
+stream controllers
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+Chunk 2 is resolved or initialized with no controller, and the stream
+controller has its closed latch. So a done cell first read after EOF
+still reads chunk 2 and gives `r`.
+
+### B5: Pressure cuts and service
+
+TLA tree/l4/flight-wire/FlightIteratorReturn.tla#WriterWithDone
+
+The writer row and the done row are separate regular entries. The
+regular loop samples after each entry (LLP 0135 B4). So a false sample
+on the writer row stops the loop with the done row still queued. By
+B3 that cut is a pressure cut: the queue is never empty there. The
+destination is cleared, and the done row waits for `drain`. After hint
+stops, hint rows can also fall between the two rows, and both rows can
+be submitted while a hint row is still queued. The model reaches all
+three states (Model).
+
+The close test reads `pendingChunks`
+(LLP 0143 B7). The writer unit and the stop unit are both owed until
+their rows are submitted. So no flush closes between the two rows. The
+close after a hint stop of LLP 0143 B7 holds without change: the entry
+that the regular loop submits after a hint stop can be the writer row
+or the done row, and close still needs the destination.
+
+Under the healthy writable, configuration, no-throw and service
+premises of LLP 0135, every flush with a nonempty queue submits at
+least one entry and a later `drain` resumes. So the request closes and
+the reader receives every accepted byte and then EOF.
+
+### B6: Erasure and the empty text successor
+
+Prose-only. LLP 0143 B6 applies with the base word `W0` of B2. Its
+four premises hold:
+
+1. **Counters.** The hint paths do not read or write `nextChunkId` or
+   `pendingChunks` (LLP 0143 B3, LLP 0144 B4). So the writer ID is 2
+   in the run of `R` and in the run of `R0`, and the done payload is
+   the same `"$2"`.
+2. **Scheduler.** The hints add at most one scheduled flush and no
+   task. The done reaction does not depend on flushes.
+3. **Close.** B5.
+4. **Transport.** The writer row is a regular newline row. It is
+   queued in the regular FIFO, so it reaches the reader in push order,
+   once, before the done row.
+
+So with the hint rows erased the accepted word is `W0`.
+
+**Empty text successor.** In LLP 0143 B6 item 1 the successor of an
+empty text row `E` was the next yield or the done row. Now the regular
+row after the last yield is the writer row `2:…`. It exists for every
+`E`, because B3 queues it in every completed run, after every yield.
+Its first byte `b` is the hex digit `2`, followed by `:`, so `b` is
+never its last byte. The writer row is a newline row with a nonempty
+body, so it completes at its LF in both splits. So items 1–4 of
+LLP 0143 B6 hold with the writer row as the row after the last `E`.
+The re-split is a partition of `W0`, and each slice completes the same
+regular rows in the same order. In particular the writer row completes
+before the done row in every split, which B4 uses.
+
+**Not preserved.** As in LLP 0143 B6: parser state between slices,
+byte slices, host write results and the timing of hint dispatches.
+
+### B7: Fixed demand, service and the observation
+
+Prose-only. **Demand.** The consumer program is fixed before any
+schedule and does not depend on host hint effects (LLP 0143 B1 and
+B9). The return adds no demand: the server makes no `next` call after
+the done reaction, and the client reads chunk 2 only inside the
+initialization of the done cell, not by a consumer call. So the demand
+of the run of `R` is the demand of the run of `R0`, in the same
+positions between slices (LLP 0143 B6).
+
+**Service.** The service premises are those of LLP 0126 B4 and
+LLP 0141 B11 for the yields and the done cell. The writer row adds no
+premise: its chunk needs no listener, and S3 for the done cell is
+derived in B4.
+
+**Observation.** With demand through ordinal `n + 1` and those service
+premises, the observed iterator gives `t[1], …, t[n]` and then
+`{done: true, value: r}`, and the root record has field `h` equal to
+`null`. Without demand of ordinal `n + 1`, `r` is not observed, and
+complete receipt or EOF does not change that. Surplus demand observes
+done with value `undefined` (B4). The client hint dispatches are
+`Hcert` of LLP 0144 B3, once each and in order, and before the start
+row under the accepting writable or the byte bound (LLP 0143 B5).
+
+### B8: Open branches
+
+Prose-only. Each of these is outside the family and stays open:
+
+- Returns outside Rscalar: `-0`, `NaN`, the infinities, strings that
+  begin with `$`, strings of 1024 units or more (they add a text
+  definition and a second reference), objects, arrays, binary leaves,
+  Blob (LLP 0127), Date, symbols, bigints, elements and every other
+  value whose walk can reserve an ID, suspend or run user code.
+- A return expression or a body step after the first suspension that
+  makes a hint call (LLP 0144 B6, P-ALS), and every other open branch
+  of LLP 0143 B10 and LLP 0144 B7.
+- Rejecting X, other rejections, abort, cancellation and stopped
+  paths.
+- Development, profiling, ledgers, a debug destination and the tee.
+- Security, runtime, build, wire and boundary probes.
+
+## Boundary contract
+
+**Producer.** LLP 0144 B1 for `E`, `S`, `d1..dk` and the yields, B1
+here for `r`, admission D for the joined program, and the language
+premises of B1.
+
+**Transport.** As in LLP 0143. The B6 projection uses the counter,
+scheduler, close and transport facts listed there.
+
+**Client.** As in LLP 0143. The consumer program is fixed and does not
+depend on host hint effects.
+
+**Not covered.** B8.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`
+  build the done row and order it after the writer.
+- `Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4231@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`
+  create the outline task, its ID and its pending unit.
+- `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7746@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6214@f732f2ad70f3`
+  retry the outline and emit the writer row.
+- `Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4576@f732f2ad70f3`
+  walk a scalar.
+- `Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6124@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6084@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`
+  frame and dispatch the writer and done rows.
+- `Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`
+  write the done cell and the surplus cells.
+- `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6527@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
+  initialize the done cell from chunk 2.
+- `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+  settles chunks at EOF.
+
+## Invariants
+
+The writer row has ID 2 in the runs with and without hints, and the
+done payload is `"$2"`. No flush submits the writer row before the
+done row is queued, so a cut between them is a pressure cut. The
+client completes the writer row before the done row in every split.
+Only the done cell refers to ID 2, and it initializes to
+`{done: true, value: r}`. Surplus cells get done with `undefined`.
+With the hint rows erased, the accepted word is the base word, and
+the decoded observation is that of the base input.
+
+## Model
+
+`FlightIteratorReturn` extends `FlightIteratorHintsFlush`
+(LLP 0143 B8). Its last two regular entries are the writer row and the
+done row. `RetSpec` allows only a push or a client read while the done
+job is between its two pushes, so the job is atomic. Every behaviour of
+`RetSpec` is a behaviour of `Spec` of LLP 0143 with the same
+constants. The model does not rely on that: the check script checks
+every property of LLP 0143, `Completes` under `RetFairSpec` included,
+at the return profiles. The tree configuration checks `WriterWithDone`
+and `WriterBeforeDone`. The tree profile is the main profile of
+LLP 0143 with a writer row before the done row.
+
+The check script runs every property of LLP 0143 and the two return
+properties on five profiles: tree, no yields, an accepting writable
+with a direct hint row and a direct writer row, `Gap = 2` (LLP 0144)
+and free hint sizes. Four witnesses show a regular stop on the writer
+row with the done row queued, a hint row between the writer row and
+the done row, hint rows between an empty text pair and the writer row,
+and both rows submitted while a hint row is still queued. The control
+`splitjob` shows that `WriterWithDone` fails under `FairSpec`, where a
+flush can run between the two pushes. `FlightHintResplit` runs with
+the writer row after two empty text rows, and after one empty text
+row with three 1-byte hint rows. Two mutants break one property each.
+
+The model omits the content of rows, the scalar, the JSON text, the
+client cells and the dispatcher. The proof is B2–B7. A pass shows only
+that the finite profiles satisfy the rules.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
+and no Q66 claim. The [decision index](../docs/decisions.md) names the
+next question.
+
+## Verification and completion
+
+1. **Proof.** B2–B7 with the cited lines and LLPs 0126, 0135, 0141,
+   0143 and 0144.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-iterator-return.sh <new report dir>
+   ```
+
+   `pnpm check` runs the tree profile with its two mutants. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.
