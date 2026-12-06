@@ -1,5 +1,7 @@
 const module = 'FlightOrdinaryHints.tla';
 const alt = 'FlightOrdinaryHints.alt.cfg';
+const flush = 'FlightOrdinaryHintsFlush.tla';
+const flushAlt = 'FlightOrdinaryHintsFlush.alt.cfg';
 export default [
   { name: 'ordinary-hints-no-dedupe', file: module,
     find: 'IF Key(pc) \\in seen', replace: 'IF FALSE', property: 'RegisteredCert' },
@@ -19,4 +21,22 @@ export default [
     find: "THEN /\\ disp' = Append(disp, wire[rd + 1][2])", replace: "THEN /\\ disp' = disp", property: 'EofComplete' },
   { name: 'ordinary-hints-no-drain', file: module,
     find: '/\\ piped /\\ ~dest /\\ ~closed /\\ dest\' = TRUE', replace: '/\\ FALSE /\\ dest\' = TRUE', property: 'Completes' },
+  { name: 'hints-flush-all-writes', file: flush,
+    find: 'ELSE IF st + b < View THEN <<st + b, 0, FALSE>>', replace: 'ELSE IF st + b < View THEN <<st + b, 0, TRUE>>', property: 'NoHintStop' },
+  { name: 'hints-flush-tail-lost', file: flush,
+    find: "wire' = wire \\o sub /\\ acc' = acc + st", replace: "wire' = wire \\o sub /\\ acc' = acc", property: 'StagedBytes' },
+  { name: 'hints-flush-close-uncounted', file: flush,
+    find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (reg = NReg)", property: 'SafeClose' },
+  { name: 'hints-flush-in-render', file: flush,
+    find: '/\\ ~rendering /\\ Idle /\\ dest /\\ ~closed', replace: '/\\ Idle /\\ dest /\\ ~closed', property: 'RenderAtomic' },
+  { name: 'hints-flush-no-dedupe', file: flush,
+    find: 'IF Key(pc) \\in seen', replace: 'IF FALSE', property: 'RenderAtomic' },
+  { name: 'hints-flush-skip-hint-loop', file: flush,
+    find: `/\\ fl = "hint" /\\ hq = <<>> /\\ fl' = "reg"`, replace: `/\\ fl = "hint" /\\ fl' = "reg"`, property: 'CutShape' },
+  { name: 'hints-flush-regular-first', file: flush, config: flushAlt,
+    find: "wire' = wire \\o sub /\\ acc'", replace: `wire' = wire \\o SelectSeq(sub, LAMBDA x : x[1] = "R") \\o SelectSeq(sub, LAMBDA x : x[1] = "H") /\\ acc'`, property: 'HintsFirst' },
+  { name: 'hints-flush-wrong-dispatch', file: flush,
+    find: "THEN disp' = Append(disp, wire[rd + 1][2])", replace: "THEN disp' = Append(disp, 1)", property: 'Refines' },
+  { name: 'hints-flush-no-drain', file: flush,
+    find: "/\\ ~rendering /\\ Idle /\\ piped /\\ ~dest /\\ ~closed /\\ dest' = TRUE", replace: "/\\ FALSE /\\ dest' = TRUE", property: 'Completes' },
 ];
