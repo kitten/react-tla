@@ -64,7 +64,7 @@ claim of illegality or a failing runtime test.
 | Lazy, arbitrary thenable, weak status and suspended component outcomes | Ordinary strong task slot is not a general certificate for feature-gated weak/lazy handles or contextual retries | W/P when produced, no general certificate | Designated fulfilled/rejected result or legitimately retained non-settlement; missing service is not proof of the latter | LLP 0093 source inventory and successful cases, LLP 0090 boundary | Classify enabled roles, trace writer/retention at normal and partial close and prove outcome and aliases under demand |
 | Successful object ReadableStream, audited plain Blob/view first item, direct text/view second item; also one direct nonempty text control | Start installs handle, item ordinals own distinct offers, local C owns terminal. Writers belong to item/Blob destinations. Direct item is not an ordinary result; C supplies later bytes for empty direct item | P in LLPs 0101/0103 and 0104, W/L under their own premises elsewhere | Actual controller enqueue and close, then full reader drain to done. Keep item boundaries and retained aliases | Across words for certified shape; LLP 0106 direct-text control; LLP 0094 and 0093 B11 local prefix argument | Retargeted tail with multiple blocked successors, other direct/final empty placements, non-addressable shared items and identity outside the certified shapes |
 | Failing object ReadableStream after fixed successful producer prefix; local reader cancel after successful close as separate action | Same ordinal owners, but controller error or local discard changes unread queue, not fulfilled reads. Reader cancel is not request abort | W/P in audited prefix shapes with their legal read/effect cuts | Reads through rejection or local done. Keep already observed prefix, not discarded items | LLP 0094 B1/B4 and LLP 0108 local proof. Success drain is not the failure/cancel projection | Fix which observations the completed comparison includes at different legal consumed cuts. Prove general rejected item model, early cancellation and producer/cancel interactions separately |
-| Single-shot async generator with fixed successful items and explicit return, or audited ordinary producer error | Same-handle item ordinals and terminal own indexed slots. Return has its own writer closure. Error frontier is max(terminal ordinal, calls at receipt) | W/P under audited shapes; L for certified slots | Demand and settle indexed items and return or rejection; extras as assigned. Do not compare settlement order or wrapper identity | LLPs 0094, 0101–0103 and 0108 B6. Successful certified shape agrees across words; error law is conditional on frontier | General item/return writers; classify different legal frontiers for completed observations instead of treating them as the same certificate |
+| Single-shot async generator with fixed successful items and explicit return, or audited ordinary producer error | Same-handle item ordinals and terminal own indexed slots. Return has its own writer closure. Error frontier is max(terminal ordinal, calls at receipt) | W/P under audited shapes; L for certified slots | Demand and settle indexed items and return or rejection; extras as assigned. Do not compare settlement order or wrapper identity | LLPs 0094, 0101–0103 and 0108 B6. Successful certified shape agrees across words; error law is conditional on frontier. LLPs 0126 and 0143–0154 in the [iterator family ledger](#iterator-family-ledger) | General item/return writers; classify different legal frontiers for completed observations instead of treating them as the same certificate |
 | Repeatable async iterable, fixed yields/return or error | Start kind and per-reader logical indices need a mapping. Single-shot slot proof cannot establish repeatability | W in constructor controls | Per-reader result sequence, repeatability, terminal, aliases and all serviced `next()` outcomes, including late reads of retained slots | LLP 0130 gives shared storage and separate cursors for the audited family. B6–B8 show a completed-pair disagreement under Q63 | Current pinned behavior fails convergence in the audited rejecting case. Wider correspondence remains open |
 | Native byte ReadableStream, fixed ordered windows, success or ordinary error | Handle ID and byte-row ordinal identify receipt; semantic observation uses concatenated byte offsets, not enqueue boundaries. Local C/E owns terminal | W, including owned split buffers, with audited BYOB demand conditions | Actual default/BYOB drains to done or observed prefix through error. Retain BYOB capability, not arbitrary read boundaries (R-089) | LLP 0094 B5–B6 local prefix/fill and LLP 0102 style offset induction. Error need not drain unread bytes | Native pending BYOB/minimum and terminal cases outside the audit, error/cancel cut comparison and wider cross-handle effects |
 | Paired ordinary byte and two-item object streams, fixed success and disjoint handle/writer closures | Role edges, owned byte windows and object sites yield one certificate despite different relative publication | P on shared main FIFO, not D; LLP 0104 B3 BYOB restrictions | Observe root and handles, both actual drains and done. Product of byte word and ordered object observations | Across words LLP 0104 under joint projection. Abstract prefix product works at any finite size once the projection is proved | Joint projection with shared writers/identities, broader byte demand, active metadata, or another endpoint |
@@ -263,6 +263,79 @@ client-refinement proof. The public fixture extends the preceding
 static coverage snapshot, whose SHA256SUMS digest is
 `797191347de6c84198e434e8b83ba8a97fa5c6a252c7274f18d8d7fb0391eaa6`.
 
+## Iterator family ledger
+
+This ledger sorts the iterator families by kind of support. It applies
+the Q62 pair quantifier and the Q63 observation, which counts every
+serviced `next()` outcome, surplus and late calls included. Other roles
+stay in the table above. A family is covered only where every
+dimension of its row has an **S** or an **M** with its premises. No row
+has one.
+
+- **S**: all-size source proof in prose, under the premises named.
+- **M**: all-size hand proof over the TLA models only. The link from
+  model to source is the prose of the same LLP.
+- **F**: finite check at fixed profiles. It is not a Q60 bound.
+- **X**: exact counted FAIL.
+- **O**: open.
+
+| Family | Word, blocks and slicing | Calls through the terminal ordinal | Surplus calls past it | Attachments and callbacks | Completion | Composition and Q61 |
+| --- | --- | --- | --- | --- | --- | --- |
+| LLP 0126 single-shot generator, fresh ordinary outcomes | S, B3, every byte partition | S, B4 | S, B4: reserved extras get done with `undefined` at C, later extras take the fast path | S for cell outcomes under B4 and LLP 0141. Callback order O | S under B4 service | S only inside LLP 0134 B7, F for its model. Q61 O |
+| LLPs 0143–0144, text yields beside hints | S, erasure and re-split, LLP 0143 B6. F, LLP 0143 B8 | S, reduced to LLP 0126 by LLP 0143 B6 | S by the same reduction | As LLP 0126 | As LLP 0126 | O. Hints after a later suspension and `$` keys O. Q61 O |
+| LLPs 0145, 0147, 0148 returns | S, LLP 0146 block lemma. Cut reachability O | S | S: LLP 0145 B4, LLP 0147 B4, LLP 0148 B7 | As LLP 0126 | S under the cited service | O. Q61 O |
+| LLP 0149 record return with long fields | S. Cut reachability O | S, B8 | O, not stated | As LLP 0126 | S under the cited service | O. Q61 O |
+| LLPs 0150–0151 record yields, `undefined` return | S, LLP 0151 B3 and B5, LLP 0146 B5 for every partition, B7 successor. F, B11 | S, B4 and B8. F, B12–B13 with early and late terminal calls | O, LLP 0151 B13 limits | S for cell states. F with a listener flag. Delivery O | S, B7–B8. F, B11 | O. Q61 O |
+| LLP 0152 scalar return beside yields | S, B3–B5 | S, B4 and B7. F, B6 | O, B10 | S for cell states. No split model | S, B7 | O. Q61 O |
+| LLP 0153 record return beside yields | S, B3–B5 | S, B4 and B7. M, B12–B13. F, B11 | O, B10 | S: attachments fix the object creation order (B4). M, B12–B13. Delivery O | M, B14 with `Want = NItems + 1`. Item 5 `QSMFair` only in the checked reading. Source liveness O | O. Q61 O |
+| LLP 0154 long text return beside yields | S, B3–B5 | S, B4. M, LLP 0153 B12–B13 with `RetText` (B11). F | O, B10 | As LLP 0153 | M, LLP 0153 B14 with `RetText`. F certificate only. No concrete completion run | O. Q61 O |
+| LLP 0130 and LLPs 0136–0141, Ordinary Rejecting X | S per flush, LLPs 0135–0137. Whole runs O, except the LLP 0138 pipe-time pair | S, LLP 0130 B6–B10. M, LLP 0139. X: Q65, a designated call of the LLP 0138 pair | X: Q64. Other inputs with a call past `t` O (LLP 0134 B7) | S and F, LLP 0141 normal service domain. Throwing callbacks O | M, LLP 0140 under fairness. Final empty owed item O | Inside LLP 0134 only with an accepting writable. Other authors and larger high-water marks O. Q61 O |
+
+Premises of the S and M cells, in addition to the bounds in each B1:
+
+- **Producer.** Each LLP's B1. For LLPs 0151–0154 these include
+  distinct fresh flat records, each `pi ≥ 1`, the ID bound of LLP 0126
+  B3, no user code in a yield or done job, the host and realm premises
+  of LLP 0148 B1, admitted synchronous hint sites, no `$` hint key, and
+  the ledger flag with no authored ledger use.
+- **Transport.** The healthy writable of LLP 0135: ordered acceptance,
+  a later `drain` and no early error or close.
+- **Client service.** LLP 0126 B4 and LLP 0141 B11: returning
+  listeners, successful initialization and host job service.
+  LLP 0126 B4 also needs representable growth at each reservation.
+- **Demand.** A consumer program fixed before the schedule. For
+  LLPs 0149–0154 it makes no call past the terminal ordinal.
+- **Models.** For M cells, the `ASSUME` clauses, the stated fairness and
+  the `ENABLED` reading of LLP 0153 B14. Source liveness, that the
+  server, host and consumer supply that fairness, is a premise.
+
+No row gives a Q60 cutoff. The F cells are regressions. Q61 needs the
+completed decoded equality of a row first and then a render proof;
+only the R-088 primary tree has one (LLP 0111 B5).
+
+### Plan for benign proofs
+
+This order adds no proof, probe or gate grade by itself.
+
+1. **Successful surplus and late calls for LLPs 0149–0154.** Lift
+   LLP 0126 B4 to these families. Check representable growth with
+   record cells, the `close` loop over reserved extras, the fast path
+   at the closed boundary, and that only ordinal `M + 1` reads a
+   writer chunk where there is one. Check that an extra makes no object beside the LLP 0153
+   terminal object. Check reentrant calls from record cell listeners
+   inside a yield row and the `close` loop. Then extend the demand and
+   split models past `NItems + 1` and carry LLP 0153 B12–B14 to them.
+2. **Callback delivery.** Replace the listener flag with delivered
+   callbacks in the LLP 0141 normal service domain, with only listed
+   order facts.
+3. **LLP 0152 split consumer.** Carry LLP 0153 B11–B14 to the scalar
+   return.
+4. **Composition.** Put the LLP 0150–0154 families into the LLP 0134
+   joint root, where yields with first-seen identities are open.
+5. **Q61.** Lift each covered row to the final tree.
+
+Concrete completion runs with `RetText` would add regressions only.
+
 ## Q63 rejecting repeatable iterable
 
 [LLP 0130 B6–B8](../../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal)
@@ -368,8 +441,10 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
 3. Extend terminal and joint service correspondence beyond the audited
    sequence shapes. Cover native default/BYOB service, broader item and
    return writers, failing and canceled stream consumed cuts and cross-handle
-   or cross-endpoint dependencies. LLPs 0126–0130 cover named iterator and
-   product families only. Compare complete observations (including
+   or cross-endpoint dependencies. LLPs 0126–0130 and 0143–0154 cover
+   named iterator and product families only. The
+   [iterator family ledger](#iterator-family-ledger) lists their open
+   cells. Compare complete observations (including
    late and surplus calls), not just retained slots or EOF. If a concrete
    completed stream pair needs an observation ruling, bring that pair as a
    separate question.

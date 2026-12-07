@@ -448,8 +448,9 @@ split models under stated fairness, with full demand only at
 replaces that return with a long text string of LLP 0148. The done job
 puts the outline task at ID `2 + P` with no dedupe entry, the text pair
 at `3 + P`, the writer row and `C` in one job. The terminal value is the
-string, and no object is made for it. It checks the same models with
-the text return at fixed sizes. It adds no gate result.
+string, and no object is made for it. Its B11 carries the hand proofs
+of LLP 0153 B12–B14 to the text return. Its finite completion checks
+run on the certificate only. It adds no gate result.
 
 ### Round-wide obligation ledger
 
@@ -457,5 +458,9 @@ The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
 and observation roles to their separate delivery, readiness and
 completion arguments. It records the shared ordinary installation,
 retention and service proof and its limits at the framing and
-shared-error abort boundaries. It neither changes the pair quantifier
-nor supplies a new Q60 cutoff.
+shared-error abort boundaries. Its
+[iterator family ledger](flight-wire-coverage-matrix.md#iterator-family-ledger)
+separates source proofs, model-only theorems, finite checks, counted
+FAILs and open cells for LLP 0126, LLP 0130 and the iterator
+families of LLPs 0136–0154, surplus calls included. It
+neither changes the pair quantifier nor supplies a new Q60 cutoff.
