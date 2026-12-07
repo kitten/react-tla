@@ -289,6 +289,7 @@ has one.
 | LLP 0152 scalar return beside yields | S, B3–B5 | S, B4 and B7. F, B6 | S, LLP 0155 B2–B7. F, LLP 0155 B11 producer composition with the plain writer (`FlightSurplusReturn`); no B10 configuration has a plain writer. M, LLP 0155 B13: the B10 laws at every size of the abstract model with the plain writer, not of the composition. Demand models bounded through `M + 1` | S for cell states. No split model. Surplus delivery as LLPs 0150–0151 | S, B7 | O. Q61 O |
 | LLP 0153 record return beside yields | S, B3–B5 | S, B4 and B7. M, B12–B13. F, B11 | S, LLP 0155 B2–B7: no surplus object beside the result object, only `M + 1` reads `U`. F, LLP 0155 B10 and B11 (`FlightSurplusRecordReturn`). M, LLP 0155 B12: the composition refines B10 for every admitted profile with `p ≥ 1`, safety-only hand proof. M, LLP 0155 B13: the B10 safety laws for every such profile, safety-only hand proof. Demand and split models bounded through `M + 1` | S: attachments fix the object creation order (B4). M, B12–B13. Delivery O, except surplus sites (LLP 0155 B8) | M, B14 with `Want = NItems + 1`. Item 5 `QSMFair` only in the checked reading. Source liveness O | O. Q61 O |
 | LLP 0154 long text return beside yields | S, B3–B5 | S, B4. M, LLP 0153 B12–B13 with `RetText` (B11). F | S, LLP 0155 B2–B7 and B12: only `M + 1` reads `U` and `U + 1`, and no object is made for `r`. M, LLP 0155 B12: the text composition refines B10 for every admitted profile, safety-only hand proof. M, LLP 0155 B13: the B10 safety laws and `TextTerminalOnly` for every such profile, safety-only hand proof. F, LLP 0155 B12 (`FlightSurplusTextReturn`, text writer kind). Demand and split models bounded through `M + 1` | As LLP 0153 | M, LLP 0153 B14 with `RetText`. F certificate only. No concrete completion run | O. Q61 O |
+| [LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md), `k ≥ 2` LLP 0126 single-shot fields with fresh disjoint outcomes and one reader each | S, B2–B5: isolated jobs, one shared counter, per-handle blocks, a stop unit per handle, every cut and partition. F, B8 | S, B4 projection and B6 per-handle routing. F, B8 | S, B6: LLP 0126 B4 per handle, cross-handle calls at step boundaries. LLPs 0151–0155 per handle only within B9, with renamed IDs. F, B8 | As LLP 0126 per handle. Cross-handle listener calls S, B6 | S, B7 under the cited service. F, B8 | S with the LLP 0134 Promise, collection, Date and symbol parts (B10). Hints across generators, `X`, rejection beside other handles and shared identities O. Q61 O |
 | LLP 0130 and LLPs 0136–0141, Ordinary Rejecting X | S per flush, LLPs 0135–0137. Whole runs O, except the LLP 0138 pipe-time pair | S, LLP 0130 B6–B10. M, LLP 0139. X: Q65, a designated call of the LLP 0138 pair | X: Q64. Other inputs with a call past `t` O (LLP 0134 B7) | S and F, LLP 0141 normal service domain. Throwing callbacks O | M, LLP 0140 under fairness. Final empty owed item O | Inside LLP 0134 only with an accepting writable. Other authors and larger high-water marks O. Q61 O |
 
 Premises of the S and M cells, in addition to the bounds in each B1:
@@ -354,6 +355,11 @@ This order adds no proof, probe or gate grade by itself.
    return.
 4. **Composition.** Put the LLP 0150–0154 families into the LLP 0134
    joint root, where yields with first-seen identities are open.
+   LLP 0156 proves a root with `k ≥ 2` LLP 0126 single-shot fields,
+   the LLP 0151–0154 families per handle with renamed IDs (B9), and the
+   LLP 0134 Promise, collection, Date and symbol parts beside them
+   (B10). What is left: hints across generators, `X` and rejection
+   beside other handles, and shared identities.
 5. **Q61.** Lift each covered row to the final tree.
 
 Concrete completion runs with `RetText` would add regressions only.

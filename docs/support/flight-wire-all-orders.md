@@ -468,6 +468,18 @@ induction for every size, and B12 carries them to those profiles only.
 The compositions of LLPs 0151 and 0152 stay finite checks. The demand
 and split models stay bounded through `M + 1`. It adds no gate result.
 
+[LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md)
+proves a root with two or more LLP 0126 single-shot iterator fields,
+with fresh disjoint outcomes and one reader per handle. The jobs of
+different handles read no identity-keyed state of each other. The
+shared counter gives fresh IDs in every job order, each stream task
+holds its own stop unit so the response does not close early, and each
+row at a stream ID routes to its own controller. Its B10 composes the
+class with the LLP 0134 Promise, collection, Date and symbol parts and
+leaves hints, `X`, rejection and shared identities open. Its
+`FlightMultiHandle` model is a finite regression. It adds no gate
+result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
