@@ -16,12 +16,56 @@
 # reachable checks of SInd of LLP 0153 B12. The text section runs the
 # long text return of LLP 0154 on the same models with RetText.
 # Usage: check-flight-record-return.sh <new report dir> [record|text]
+#   [--quick] [--jobs N] [--java WORKERS] [--list] [label...]
+# With no options this runs every case of the section in order. --quick
+# leaves out the deep cases; labels select cases and fail when one names no
+# case; either one is a partial run and says so. --jobs runs N cases at once,
+# each in its own directory. --java runs the cases in java_ok on Nix Java
+# TLC 2.19 with WORKERS workers and the rest on tla-ts. --list prints the
+# cases and runs none. See scripts/check-iteration.md.
 set -eu
-test "$#" = 1 || test "$#" = 2
-section=${2:-record}
-case $section in record|text) ;; *) exit 2 ;; esac
-mkdir "$1"
-reports=$(cd "$1" && pwd)
+test "$#" -ge 1
+out=$1
+shift
+section=record
+if test "$#" -gt 0; then
+  case $1 in record|text) section=$1; shift ;; -*) ;; *) exit 2 ;; esac
+fi
+quick= jobs=1 java= list= selected=
+while test "$#" -gt 0; do
+  case $1 in
+    --quick) quick=1 ;;
+    --list) list=1 ;;
+    --jobs) test "$#" -ge 2; jobs=$2; shift ;;
+    --java) test "$#" -ge 2; java=$2; shift ;;
+    -*) echo "unknown option $1" >&2; exit 2 ;;
+    *) selected="$selected $1" ;;
+  esac
+  shift
+done
+case $jobs in ''|0*|*[!0-9]*) echo "--jobs takes a positive integer" >&2; exit 2 ;; esac
+case $java in *[!0-9]*|0*) echo "--java takes a positive worker count" >&2; exit 2 ;; esac
+# Cases that took over 150 s each in the sealed run of the full sections at
+# 00dfa89 (tla-ts 0.0.10, -workers 4). --quick does not run them.
+deep='split-refines-two split-fair two-records split-service fair resplit resplit-short
+  text-two-records text-fair'
+# Cases with the same verdict and distinct state count on Java TLC 2.19 as
+# on tla-ts at 00dfa89 (scripts/check-iteration.md).
+java_ok='split-refines split-terminal-first text-split-refines'
+mkdir "$out"
+reports=$(cd "$out" && pwd)
+if test -n "$selected"; then
+  sh "$0" "$reports/cases" "$section" --list >"$reports/cases.txt"
+  for l in $selected; do
+    grep -qx "$l" "$reports/cases.txt" || { echo "no $section case $l" >&2; exit 2; }
+  done
+fi
+if test -n "$java"; then
+  tlaplus=$(nix build --no-link --print-out-paths nixpkgs#tlaplus)
+  jar=$tlaplus/share/java/tla2tools.jar
+  jvm=$(sed -n 's/^exec "\([^"]*\)".*/\1/p' "$tlaplus/bin/tlc")
+  test -f "$jar" && test -x "$jvm"
+fi
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
 cli=$root/node_modules/tla-ts/dist/cli.js
@@ -166,21 +210,87 @@ NoCalledUnobserved == ~(closed /\ rd = Len(wire) /\ cr = NItems + 1 /\ DoneIs("r
 =============================================================================
 TLA
 
-run() { # label module expected
-  label=$1 module=$2 expected=$3 status=0
-  node "$cli" -workers 4 -config "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
+# Each case runs in check, which reports its result through its status and
+# does not rely on set -e, so that it can run in the background.
+check() { # label module expected
+  label=$1 module=$2 expected=$3 status=0 dir=$reports ok=
+  if test "$jobs" != 1; then
+    dir=$reports/run/$label
+    mkdir -p "$dir"
+    for f in "$reports"/*.tla; do ln -s "$f" "$dir/"; done
+    cp "$label.cfg" "$dir/"
+  fi
+  start=$(date +%s)
+  case " $java_ok " in
+    *" $label "*) engine=${java:+java} ;;
+    *) engine= ;;
+  esac
+  if test "$engine" = java; then
+    mkdir "$dir/$label.jtmp"
+    (cd "$dir" && "$jvm" -XX:+UseParallelGC -Djava.io.tmpdir="$dir/$label.jtmp" -cp "$jar" tlc2.TLC \
+      -workers "$java" -metadir "$dir/$label.meta" -config "$label.cfg" "$module.tla") >"$label.log" 2>&1 || status=$?
+    rm -rf "$dir/$label.jtmp" "$dir/$label.meta"
+  else
+    (cd "$dir" && node "$cli" -workers 4 -config "$label.cfg" "$module.tla") >"$label.log" 2>&1 || status=$?
+  fi
+  printf '%s\n' "$(( $(date +%s) - start ))" >"$label.seconds"
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
+    pass) test "$status" = 0 && grep -q 'Model checking completed. No error has been found' "$label.log" && ok=1 ;;
+    *) test "$status" != 0 &&
+      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" && ok=1 ;;
   esac
+  if test "$engine" = java && ! grep -q '^TLC2 Version 2\.19 ' "$label.log"; then ok=; fi
+  if test -z "$ok"; then
+    printf '%s: %s UNEXPECTED (exit %s), see %s.log\n' "$label" "$expected" "$status" "$label" >&2
+    return 1
+  fi
   printf '%s: %s ' "$label" "$expected"
   grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  printf '%s\n' "${engine:+(Java TLC) }"
+}
+
+total=0 ran=0 matched= notrun= order=
+if test "$jobs" != 1; then
+  mkfifo "$reports/slots"
+  exec 3<>"$reports/slots"
+  i=0
+  while test "$i" -lt "$jobs"; do printf '\n' >&3; i=$((i + 1)); done
+fi
+run() { # label module expected
+  total=$((total + 1))
+  if test -n "$list"; then printf '%s\n' "$1"; return 0; fi
+  if test -n "$selected"; then
+    case " $selected " in *" $1 "*) matched="$matched $1" ;; *) return 0 ;; esac
+  elif test -n "$quick"; then
+    case " $(echo $deep) " in *" $1 "*) notrun="$notrun $1"; return 0 ;; esac
+  fi
+  ran=$((ran + 1))
+  if test "$jobs" = 1; then
+    check "$@"
+    return
+  fi
+  order="$order $1"
+  read -r token <&3
+  ( if check "$@" >"$1.line" 2>&1; then echo 0; else echo 1; fi >"$1.verdict"; printf '\n' >&3 ) &
+}
+
+finish() {
+  test -z "$list" || return 0
+  failed=
+  if test "$jobs" != 1; then
+    wait
+    for l in $order; do
+      cat "$l.line"
+      test "$(cat "$l.verdict")" = 0 || failed=1
+    done
+    rm -rf "$reports/run" "$reports/slots"
+  fi
+  test -z "$failed" || exit 1
+  if test -n "$selected$quick"; then
+    for l in $notrun; do echo "NOT RUN (deep) $l"; done
+    echo "PARTIAL RUN of the $section section: $ran of $total cases ran. This is not a section pass."
+  fi
 }
 
 with() { # label base spec constant-edit checks...
@@ -385,6 +495,7 @@ for s in SCallSpec SHandlerSpec SUnservedSpec; do
 done
 with split-service split SServiceSpec s/^// 'PROPERTIES QSMDrained QSMTransport'
 run split-service FlightRecordReturnSplitDemand pass
+finish
 exit 0
 fi
 
@@ -475,3 +586,4 @@ with text-split-refines split-text SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
 run text-split-refines FlightRecordReturnSplitDemand pass
 # LLP 0153 B12 with RetText on the split certificate profile.
 iprof text-split-ind 's/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  RetText = .*/  RetText = TRUE/'
+finish

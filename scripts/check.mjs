@@ -2,8 +2,33 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { checkModuleAsync } from './checker.mjs';
+import { deep } from './check-deep.mjs';
 import { annotation, configuredSpecs, filesUnder, moduleIndex, moduleLibraries, read, tlaPackage } from './specs.mjs';
+
+// With no options this is the exhaustive check. --quick skips the deep
+// items of check-deep.mjs and --only selects items by name; either one is
+// a partial check and says so. See scripts/check-iteration.md.
+const { values: options } = parseArgs({
+  options: {
+    quick: { type: 'boolean', default: false },
+    only: { type: 'string', multiple: true, default: [] },
+    list: { type: 'boolean', default: false },
+    timings: { type: 'boolean', default: false },
+    'timings-json': { type: 'string' },
+    jobs: { type: 'string', default: '4' },
+    workers: { type: 'string', default: '4' },
+  },
+});
+const count = (name) => {
+  const value = Number(options[name]);
+  if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} takes a positive integer`);
+  return value;
+};
+const jobs = count('jobs');
+const workers = count('workers');
+const partial = options.quick || options.only.length > 0;
 
 const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
 const tree = fileURLToPath(new URL('../tree/', import.meta.url));
@@ -14,6 +39,7 @@ const configs = new Map(specs.map((spec) => [spec.cfg, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
 const modules = moduleIndex(tree);
+const modelKey = (spec) => relative(tree, spec.cfg);
 
 function compileModel(sourcePath, output, cfg, verify = false) {
   const compiled = compile(read(sourcePath), sourcePath);
@@ -43,6 +69,40 @@ async function pool(items, width, task) {
   return results;
 }
 
+const timings = [];
+async function timed(kind, key, run) {
+  const start = performance.now();
+  const result = await run();
+  const seconds = (performance.now() - start) / 1000;
+  timings.push({ kind, key, seconds: Math.round(seconds * 10) / 10 });
+  return { ...result, seconds };
+}
+const took = (result) => (options.timings ? ` (${result.seconds.toFixed(1)}s)` : '');
+
+// A selector matches a model by its cfg name or tree-relative cfg path,
+// and a mutant by its name, its key or the name of the model it checks.
+const selectors = options.only.map((pattern) => ({ pattern, used: false }));
+function selected(names) {
+  if (!selectors.length) return true;
+  let hit = false;
+  for (const selector of selectors) {
+    if (names.includes(selector.pattern)) {
+      selector.used = true;
+      hit = true;
+    }
+  }
+  return hit;
+}
+const deepModels = new Map(deep.models.map((entry) => [entry.key, { ...entry, used: false }]));
+const deepMutants = new Map(deep.mutants.map((entry) => [entry.key, { ...entry, used: false }]));
+// --quick skips a deep item unless --only names it.
+function runs(names, deepEntry) {
+  if (deepEntry) deepEntry.used = true;
+  const explicit = selectors.length > 0 && selected(names);
+  if (options.quick && deepEntry && !explicit) return false;
+  return selectors.length ? explicit : true;
+}
+
 try {
   const baseline = join(scratch, 'baseline');
   cpSync(tree, baseline, { recursive: true, verbatimSymlinks: true });
@@ -55,20 +115,16 @@ try {
     const config = inCopy(spec.cfg, baseline);
     if (spec.alternate && spec.source !== spec.tla) throw new Error(`Generated module cannot use an alternate cfg: ${spec.cfg}`);
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
-    return { ...spec, module, config, libraries: moduleLibraries(baseline, modules, module) };
-  });
-  const modelResults = await pool(prepared, 4, ({ module, config, libraries }) =>
-    checkModuleAsync(basename(module), basename(config), dirname(module), 4, libraries));
-  prepared.forEach(({ name }, index) => {
-    const result = modelResults[index];
-    if (result.status !== 0 || !result.output.includes('No error has been found')) {
-      throw new Error(`${name}\n${result.output}`);
-    }
-    console.log(`PASS ${name}`);
+    const key = modelKey(spec);
+    const deepEntry = deepModels.get(key);
+    return { ...spec, key, deep: Boolean(deepEntry), run: runs([spec.name, key], deepEntry), module, config,
+      libraries: moduleLibraries(baseline, modules, module) };
   });
 
   const altCovered = new Set();
   const covered = new Map(specs.map(({ tla }) => [tla, new Set()]));
+  const declaredAlt = new Set();
+  const declared = new Map(specs.map(({ tla }) => [tla, new Set()]));
   const mutants = [];
   for (const list of filesUnder(tree).filter((file) => file.endsWith('.mutants.mjs'))) {
     const { default: entries } = await import(pathToFileURL(list).href);
@@ -87,52 +143,100 @@ try {
       if (!relative(tree, target) || relative(tree, target).startsWith('..')) {
         throw new Error(`${name}: mutant target must be within tree/`);
       }
-
-      const copy = join(scratch, `mutant-${mutants.length}`);
-      cpSync(baseline, copy, { recursive: true, verbatimSymlinks: true });
-      const changed = inCopy(target, copy);
-      const original = read(changed);
+      const original = read(target);
       if (!find || original.split(find).length !== 2 || find === replace) {
         throw new Error(`${name}: expected one changed source match`);
       }
-      writeFileSync(changed, original.replace(find, () => replace));
-      if (target.endsWith('.ts')) {
-        if (!targetSpec) throw new Error(`${name}: mutant TypeScript target has no module`);
-        compileModel(changed, inCopy(targetSpec.tla, copy), inCopy(targetSpec.cfg, copy));
-      }
+      if (target.endsWith('.ts') && !targetSpec) throw new Error(`${name}: mutant TypeScript target has no module`);
+      declared.get(checked.tla).add(property);
+      if (checked.alternate) declaredAlt.add(checked.cfg);
+
+      const key = `${relative(tree, list)}:${name}`;
+      if (mutants.some((other) => other.key === key)) throw new Error(`${key}: duplicate mutant name`);
+      const deepEntry = deepMutants.get(key);
+      const mutant = { name, key, property, section, checked, deep: Boolean(deepEntry),
+        run: runs([name, key, checked.name, modelKey(checked)], deepEntry) };
+      mutants.push(mutant);
+      if (!mutant.run || options.list) continue;
+
+      const copy = join(scratch, `mutant-${mutants.length - 1}`);
+      cpSync(baseline, copy, { recursive: true, verbatimSymlinks: true });
+      const changed = inCopy(target, copy);
+      writeFileSync(changed, read(changed).replace(find, () => replace));
+      if (target.endsWith('.ts')) compileModel(changed, inCopy(targetSpec.tla, copy), inCopy(targetSpec.cfg, copy));
 
       const moduleFile = inCopy(checked.tla, copy);
       const config = join(dirname(moduleFile), 'Mutant.cfg');
       writeFileSync(config, [...checked.rest, `${section} ${property}`, ''].join('\n'));
-      const libraries = moduleLibraries(copy, modules, moduleFile);
-      mutants.push({ name, property, section, checked, moduleFile, config, libraries });
+      Object.assign(mutant, { moduleFile, config, libraries: moduleLibraries(copy, modules, moduleFile) });
     }
   }
-  const mutantResults = await pool(mutants, 4, ({ moduleFile, config, libraries }) =>
-    checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), 4, libraries));
-  mutants.forEach(({ name, property, section, checked }, index) => {
-    const result = mutantResults[index];
-    const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
-    const unnamedViolation = section === 'PROPERTY' &&
-      /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
-    if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
-      throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
-    }
-    covered.get(checked.tla).add(property);
-    if (checked.alternate) altCovered.add(checked.cfg);
-    console.log(`PASS ${name} caught by ${property}${checked.alternate ? ` (${checked.name})` : ''}`);
-  });
-  const count = mutants.length;
 
-  for (const { tla, source, name, properties, alternate, cfg } of specs) {
-    if (alternate && !altCovered.has(cfg)) throw new Error(`${name}: no mutant run against the alternate cfg`);
-    for (const property of properties.keys()) {
-      if (!covered.get(tla).has(property) && !/@invariant INV-[A-Z]+\b/.test(annotation(source, property))) {
-        throw new Error(`${name}.${property}: no mutant`);
+  const stale = [...deepModels.values(), ...deepMutants.values()].filter(({ used }) => !used).map(({ key }) => key);
+  if (stale.length) throw new Error(`check-deep.mjs names unknown items:\n${stale.join('\n')}`);
+  const unmatched = selectors.filter(({ used }) => !used).map(({ pattern }) => pattern);
+  if (unmatched.length) throw new Error(`--only matched nothing: ${unmatched.join(', ')}`);
+
+  if (options.list) {
+    for (const { key, name, deep: isDeep, run } of prepared) {
+      console.log(`model\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${name}`);
+    }
+    for (const { key, name, checked, deep: isDeep, run } of mutants) {
+      console.log(`mutant\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${checked.name}`);
+    }
+  } else {
+    const models = prepared.filter(({ run }) => run);
+    const modelResults = await pool(models, jobs, ({ key, module, config, libraries }) =>
+      timed('model', key, () => checkModuleAsync(basename(module), basename(config), dirname(module), workers, libraries)));
+    models.forEach(({ name }, index) => {
+      const result = modelResults[index];
+      if (result.status !== 0 || !result.output.includes('No error has been found')) {
+        throw new Error(`${name}\n${result.output}`);
+      }
+      console.log(`PASS ${name}${took(result)}`);
+    });
+
+    const running = mutants.filter(({ run }) => run);
+    const mutantResults = await pool(running, jobs, ({ key, moduleFile, config, libraries }) =>
+      timed('mutant', key, () => checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), workers, libraries)));
+    running.forEach(({ name, property, section, checked }, index) => {
+      const result = mutantResults[index];
+      const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
+      const unnamedViolation = section === 'PROPERTY' &&
+        /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
+      if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
+        throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
+      }
+      covered.get(checked.tla).add(property);
+      if (checked.alternate) altCovered.add(checked.cfg);
+      console.log(`PASS ${name} caught by ${property}${checked.alternate ? ` (${checked.name})` : ''}${took(result)}`);
+    });
+
+    // A partial check verifies that each property has a declared mutant; only
+    // the exhaustive check verifies that each one was caught.
+    const [coveredAlt, coveredBy] = partial ? [declaredAlt, declared] : [altCovered, covered];
+    for (const { tla, source, name, properties, alternate, cfg } of specs) {
+      if (alternate && !coveredAlt.has(cfg)) throw new Error(`${name}: no mutant run against the alternate cfg`);
+      for (const property of properties.keys()) {
+        if (!coveredBy.get(tla).has(property) && !/@invariant INV-[A-Z]+\b/.test(annotation(source, property))) {
+          throw new Error(`${name}.${property}: no mutant`);
+        }
       }
     }
+    if (options['timings-json']) writeFileSync(options['timings-json'], `${JSON.stringify(timings, null, 1)}\n`);
+    if (partial) {
+      const skipped = [...prepared.filter(({ run }) => !run), ...mutants.filter(({ run }) => !run)];
+      for (const { key, name, deep: isDeep } of skipped.filter(({ deep: isDeep }) => isDeep)) {
+        console.log(`NOT RUN (deep) ${key} ${name}`);
+      }
+      console.log(`PARTIAL CHECK: ran ${models.length} of ${specs.length} modules and ${running.length} of ` +
+        `${mutants.length} mutants; ${skipped.filter(({ deep: isDeep }) => isDeep).length} deep items and ` +
+        `${skipped.filter(({ deep: isDeep }) => !isDeep).length} unselected items not run. ` +
+        'Mutant coverage was checked by declaration only. This is not a pnpm check pass.');
+    } else {
+      console.log(`Checked ${specs.length} modules and ${mutants.length} mutants`);
+    }
   }
-  console.log(`Checked ${specs.length} modules and ${count} mutants`);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

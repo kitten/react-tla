@@ -1,0 +1,71 @@
+# Iteration checks
+
+The exhaustive commands are unchanged and stay the gate for an exact commit:
+`pnpm check` and each focused script with no options. The commands below
+are for iteration. Each one prints a `PARTIAL` line, lists the deep items
+that it did not run, and is not a pass of the exhaustive command.
+
+```sh
+pnpm check:quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1
+node scripts/check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
+node scripts/check.mjs --quick --list  # run/skip and deep marks, runs nothing
+sh scripts/check-flight-record-return.sh <new dir> record --quick --jobs 8
+sh scripts/check-flight-record-return.sh <new dir> text --quick --jobs 8 --java 8
+sh scripts/check-flight-record-return.sh <new dir> record split-refines-two   # one deep case
+sh scripts/check-flight-record-return.sh <new dir> record --list
+```
+
+`check.mjs --only` takes a model cfg name (`FlightX`, `FlightX.alt`), a
+tree-relative cfg path, a mutant name, or a `<mutants file>:<name>` key. A
+model name also selects the mutants checked against it. A selector that
+matches nothing is an error. An explicit selector runs a deep item. A
+partial check still compiles and compares every generated model, validates
+every mutant and checks that each property has a declared mutant; only the
+exhaustive check proves that each mutant was caught.
+
+Focused-script labels are the report labels. A label that names no case of
+the section is an error before any case runs. `--jobs N` runs N cases at
+once, each in `run/<label>` with links to the modules. `--java W` runs only
+the cases in `java_ok` on Nix `nixpkgs#tlaplus` (TLC 2.19, checked in each
+log) with W workers, a private `-metadir` and `java.io.tmpdir`; every other
+case stays on tla-ts. Java TLC is not used for any other case or for
+`pnpm check`.
+
+## Deep items
+
+`scripts/check-deep.mjs` lists the 11 models and 6 mutants that took over
+60 s in the full check; `deep` in the focused script lists the cases that
+took over 150 s in the sealed sections. A stale entry is an error. Run them
+by name, or run the exhaustive command.
+
+## Measurements at 00dfa89
+
+All on `git archive 00dfa89` with the edited runners, a 28-core arm64 host,
+tla-ts 0.0.10. Sealed figures are from the 00dfa89 seal.
+
+| Command | Wall | Result |
+| --- | --- | --- |
+| `pnpm check` (jobs 4, workers 4), sealed | 24 min 40 s | 224 modules, 668 mutants |
+| `pnpm check` with the new runner | 24 min 7 s | same 892 PASS lines as sealed |
+| `check.mjs --quick --jobs 16 --workers 1` | 2 min 56 s | 213 modules, 662 mutants |
+| same, `--jobs 24 --workers 1` | 3 min 1 s | same |
+| same, `--jobs 8 --workers 2` | 3 min 15 s | same |
+| record section, sealed | 1 h 47 min | 96 cases |
+| record `--quick --jobs 8` | 2 min 52 s | 89 cases |
+| record `--quick --jobs 8 --java 8` | 1 min 33 s | 89 cases, 2 on Java |
+| text section, sealed | 22 min | 57 cases |
+| text `--quick --jobs 8` | 2 min 29 s | 55 cases |
+| text `--quick --jobs 8 --java 8` | 56 s | 55 cases, 1 on Java |
+
+Every quick case had the exit status, verdict and distinct-state count of
+the sealed run. Java parity, `--java 16`, one case at a time: split-refines
+18,180 states, pass, 13 s (tla-ts 118 s); text-split-refines 18,108 states,
+pass, 13 s (tla-ts 129 s); split-terminal-first fails TerminalLast, 2 s.
+
+Deep record cases, sealed tla-ts seconds: split-refines-two 3252, split-fair
+733, two-records 621, split-service 441, fair 285, resplit-short 244,
+resplit 239; text: text-two-records 622, text-fair 288. Java TLC is not a
+general speedup: on split-refines-two (170,040 states) Java at 16 workers
+had about 14k distinct states after 64 s against 13k on tla-ts, and those
+Java runs were stopped, not passed. No content-keyed reuse of results is
+implemented.
