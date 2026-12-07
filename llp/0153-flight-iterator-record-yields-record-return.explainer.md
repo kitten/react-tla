@@ -37,8 +37,10 @@ steps, against a split certificate. B12 proves the safety invariants of
 that certificate by induction for every admitted profile, and checks
 one step from arbitrary invariant states at fixed profiles. B13 proves
 by induction that the concrete split model maps to that certificate,
-for every admitted profile. Liveness under the mapping stays a finite
-check.
+for every admitted profile. B14 proves the liveness of the split
+certificate and of the concrete split model under stated fairness, for
+every admitted profile, and shows that full demand needs
+`Want = NItems + 1`.
 
 The proof holds for every finite number of items, record fields and
 return fields under the bounds of B1. The models check fixed sizes
@@ -712,8 +714,8 @@ listener order are not modelled. Calls past `M + 1` are not modelled.
 The listener rules are those of the production client only. The checks
 of this section are finite. B12 gives the proof of the safety
 invariants of the certificate, and B13 the proof of `QSRefines`. They
-are not a proof for every admitted source. The concrete completion
-properties stay finite checks.
+are not a proof for every admitted source. B14 gives the hand proof of
+the completion properties of the two split models.
 
 ### B12: Induction for the split certificate
 
@@ -891,7 +893,7 @@ section runs them on the text profile of LLP 0154.
 
 **Limits.** The induction covers only the certificate. B13 carries its
 safety invariants to the concrete `SplitSpec`. It says nothing about
-`STerminates`, `SDrained` or other liveness, which stay finite checks. It covers no
+`STerminates`, `SDrained` or other liveness. B14 proves these. It covers no
 call past `M + 1` and no repeated, aliased, nested or cyclic record,
 and it does not model callback delivery. It gives no Q60 cutoff: it
 does not claim that a check at one size represents another size.
@@ -1095,11 +1097,295 @@ iteration.
 `QSMFair`, `QSMDrained` or `QSMTransport`. These need a premise that is
 not proved: for each certificate action with a fairness obligation,
 when that action stays enabled on the image, some concrete step under
-`Service`, `SCallsC` or `SHandlersC` eventually maps to it. They stay
-finite checks. B13 relates two models. It does not relate the concrete
+`Service`, `SCallsC` or `SHandlersC` eventually maps to it. B14 proves
+them without that premise, by eventual disablement on the image. B13
+relates two models. It does not relate the concrete
 model to the production client or server, which is the prose of B4,
 B5 and B11. It covers no call past `M + 1`, no development client and
 no callback delivery. It gives no Q60 cutoff and no Q62 qualified pass.
+
+### B14: Liveness of the split certificate and of the concrete split model
+
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
+
+**Claim.** Fix an admitted profile, as in B12 and B13, with `RetText`
+`FALSE` or `TRUE`. The consumer makes no call past `M + 1`.
+
+1. `STransportSpec` implies `SDrained`.
+2. `SFullSpec` implies `STerminates`.
+3. `SServiceSpec` implies `QSMDrained` and `QSMTransport`, for every
+   `Want` in `0 … NItems + 1`.
+4. With `Want = NItems + 1`, `SFairSpec` implies `QSMTerminates` and
+   `QSMFair`.
+5. With `Want ≤ NItems`, no behaviour of `SplitSpec` satisfies
+   `QSMTerminates` or `QSMFair`. Items 3 and 1 still hold.
+
+The proof is a hand argument over the two models, not TLAPS. It uses
+the definitions, the `ASSUME` clauses, `SInd` of B12 and `SRel` and
+`QSRefines` of B13. It uses no finite check as a premise. The models
+are the benign successful runs of B1: they have no error, abort or
+rejected write. A false host result only postpones a write, and the
+proof holds for every choice in `Rets`. B14 makes no claim about the
+production server, the host, the production client or callback
+delivery.
+
+**Method.** Each part uses this pattern, or a short chain of it. A
+measure in `Nat` does not increase on any step of the spec and decreases
+on each step of a named set of fair actions. In every state that is not
+the goal, one action of that set is enabled, and its enablement depends
+only on variables that only steps of that set change. Suppose that the
+goal never holds. Then the measure is eventually constant. After that
+point no step of the set occurs, so those variables are constant and
+that action stays enabled forever with no step. This breaks its weak
+fairness. So the goal eventually holds. Each goal below is stable: once
+it holds, it holds in each later state. Steps of other actions, also
+infinitely many, do not change this argument, because they do not change
+the measure or the enablement. This is the interleaving with the calls
+and the attachments.
+
+**ENABLED.** In this section `ENABLED ⟨A⟩_v` of a certificate action `A`
+at an image state is read in the certificate: some certificate state `t`
+makes the image state and `t` an `A` step that changes `v`. The two
+checkers read a fairness conjunct of an instantiated spec in this way,
+as far as a probe shows. The probe (`enabled-image` in the `record`
+section) maps an abstract counter to the constant 0 of a model that only
+stutters. Its property `P0`, the instantiated spec with weak fairness of
+the increment, fails on tla-ts 0.0.10, and a scratch run on Nix TLC 2.19
+also fails it. If `ENABLED` were the enablement of a concrete step with
+that image, `P0` would hold. The parts below use only one fact:
+`ENABLED ⟨A⟩_v` implies the guard of `A`, the conjuncts of `A` with no primed
+variable, on the image. This holds in both readings. So each result
+below holds in both readings, but only the first reading is checked.
+
+#### Part a: the certificate
+
+Let `L = Len(Word(NItems + 2))`, the number of rows of the whole word,
+and let `GT` be `closed ∧ rd = Len(wire)`.
+
+- T1, **measure.** `μ = 3L − Len(wire ∘ q) − Len(wire) − rd`. By A1,
+  `wire ∘ q = Word(it)` with `it ≤ NItems + 2`, and `rd ≤ Len(wire)`.
+  So `μ ∈ Nat`. A `QYield` step adds at least one row to `q`, a
+  `QReturn` step adds `RetP + 2` rows, a `QFlush` step moves at least
+  one row to `wire`, and an `SRead` step adds one to `rd`. So each of
+  these four decreases `μ`. `SDemand`, `SDemandDone`, `SAttach(c)` and
+  `SAttachDone` keep `it`, `q`, `wire`, `closed` and `rd`. So no step
+  increases `μ`.
+- T2, **enablement.** Assume `SInd` and not `GT`. If `it ≤ NItems`,
+  `QYield` is enabled: `dd = {0}` (A1), so `it ∉ dd`, and `it` changes.
+  If `it = NItems + 1`, `QReturn` is enabled. If `it = NItems + 2`, `C`
+  is pushed, so `debt = Units(q)` (A1). Every row has `u ≥ 1`. If
+  `q ≠ ⟨⟩`, then `debt > 0`, so `closed` is false and `QFlush` with
+  `n = 1` is enabled. If `q = ⟨⟩`, then `debt = 0` and `closed` holds,
+  so `rd < Len(wire)`. Then one disjunct of `SRead` is enabled for the
+  row `wire[rd + 1]`: `Read` for `X`, `M0`, an item `T` row or a `V`
+  row, whose job is not `RObj`; `ReadRT` for a return pair, whose ID is
+  in `RetIds` (W1); `SReadY`, `ReadW` and `SReadC` for `Y`, `W` and
+  `C`. Each of them changes `rd`. The guard of each of the four actions
+  reads only `it`, `dd`, `q`, `closed`, `wire` and `rd`, and only the
+  four actions change these variables.
+- T3, **stability.** Only `QFlush` changes `closed` and `wire`, and it
+  needs `¬closed`. So `GT` is stable. In a `GT` state `C` is pushed, so
+  `it = NItems + 2` (A1), and `q = ⟨⟩`. So the guards of `QYield`,
+  `QReturn`, `QFlush` and `SRead` are false in every later state.
+- T4, **the drained state.** Assume `SInd` and `GT`. Then
+  `wire = Word(NItems + 2)` and every row is read. A3 gives
+  `wi = NItems`, A2 gives `xch[d] = "init"` for each `d ∈ RetIds`, and
+  `W` is read, so `wch ≠ "none"` and, by `SWriterReady`,
+  `wch ∈ {"resolved", "init"}`. `SReservation` gives
+  `Len(cells) = NItems`, because `ItemRi ≤ NItems`, and each cell
+  `c ≤ wi` is resolved or initialized. This is the body of `SDrained`.
+
+**Item 1.** `STransport` is weak fairness of the four actions of T2.
+By the method with `μ`, `STransportSpec` reaches `GT`, and T4 gives the
+body of `SDrained` there. No call or attachment is assumed.
+
+**Item 2.** By item 1 a behaviour of `SFullSpec` reaches `GT`, and by
+T3 only `SDemand`, `SDemandDone`, `SAttach(c)` and `SAttachDone` steps
+change the state after that. Let
+`ν = (NItems + 1 − ri) + |{c ∈ 1 … NItems : cells[c].st ≠ "init"}| +
+(IF tc.st = "init" THEN 0 ELSE 1)`. After `GT`, `wi = NItems`, so no
+item cell is pending (`SReservation`), and `C` is read, so `tc` is
+resolved while `ri ≤ NItems`, and resolved or initialized after that
+(`SDoneCell`). So, after `GT`:
+
+- if `ri < NItems`, `SDemand` is enabled. It appends no cell, because
+  `ri < Len(cells)`;
+- if `ri = NItems`, `SDemandDone` is enabled and keeps `tc`;
+- if `ri = NItems + 1` and some cell `c ≤ NItems` is resolved,
+  `SAttach(c)` is enabled and initializes it;
+- if `ri = NItems + 1`, every item cell is initialized and `tc` is
+  resolved, `SAttachDone` is enabled and initializes `tc`.
+
+Each of these steps decreases `ν` by one, and their guards read only
+`ri`, `cells` and `tc`. The pending branches of `SAttach(c)` and
+`SAttachDone` cannot run after `GT`. By the method with `ν` and
+`SCalls ∧ SHandlers`, a state comes where `ri = NItems + 1`, every item
+cell is initialized and `tc` is initialized. There `SWriterReady` gives
+`wch = "init"`, and T4 gives the return definitions. With `GT` this is
+the body of `STerminates`.
+
+**Each obligation is needed, for every admitted profile.** Without
+`STransport`: make every call, then a `then` on every called cell, then
+stutter. No action of `SCalls` or `SHandlers` is enabled at the end,
+because each cell is pending with a listener, and `closed` stays false.
+Without `SCalls`: make no call. `SAttach(c)` needs `c ≤ ri` and
+`SAttachDone` needs `ri = NItems + 1`, so `SHandlers` is never enabled,
+and `ri = 0`. Without `SHandlers`: run the transport to `GT`, then make
+every call. `C` is read with `ri ≤ NItems`, so `tc` is resolved and stays
+resolved. The finite controls of B11 fail at these places.
+
+#### Part b: the concrete split model
+
+The concrete steps are the steps of `SplitSpec`. The fairness is
+`Service` and, in item 4, `SCallsC` and `SHandlersC`. Each concrete
+state below satisfies `SRel` (B13), and its image under `QS` satisfies
+`SInd` (B12 and `QSRefines`).
+
+- C0, **independence.** `SCall` and `SThen(c)` steps keep every
+  variable of `vars`. `ClientStep` can always be met, because each case
+  of `Absorb` and of `Settle` can be met. So the enablement of each
+  conjunct of `Service` depends only on `vars`. The calls and the
+  attachments do not enable or disable a transport step, and the
+  transport steps do not change `cl` or `cr` except through `Read`.
+- C1, **frames.** `rendering` implies `Idle`: `StartRender` needs
+  `Idle`, and `Begin` needs `¬rendering`. `InJob` implies `Idle`: the
+  first `Push` of a job needs `Idle`, and inside a job only `Push` and
+  `Read` run (`JobNext`). By R1, `Idle` implies `sub = ⟨⟩`, `rq` is
+  `EntryWord(N + 1, reg)` and `wire` is a word of blocks. By R2, `rd`
+  is at the end of a block. So `Lift(Read)` is enabled exactly when
+  `rd < Len(wire)`, and `RegEntry` takes a whole block.
+- C2, **every flush ends.** Assume `fl ≠ "idle"`. Then `rendering` is
+  false and no `Push`, `Call`, `RootRow`, `Pipe`, `Drain` or `Begin` can
+  run. So only the flush steps change `fl`, `hq` and `rq`. Let
+  `φ = 3 + Len(hq) + Len(rq)` in `"hint"`, `2 + Len(rq)` in `"reg"`, `1`
+  in `"end"` and `0` in `"idle"`. In each state of a flush exactly one
+  flush action is enabled: `HintEntry` or `HintDone`, `RegEntry` or
+  `RegDone`, or `End`. Each decreases `φ`, also a step with a false
+  sample, which moves to the next loop. By the method, `fl = "idle"`
+  comes.
+- C3, **render.** At `DInit`, `StartRender` is enabled, and no other
+  service action can disable it (`Begin` needs a queued row). While
+  `rendering` holds, `Call` and `RootRow` are enabled one at a time, in
+  the order of the guards with `Gap`, and only `Call` and `RootRow`
+  change `pc`, `reg` and `rendering`. The measure is
+  `(NCalls + 1 − pc) + (NRoot − reg)` and one for `StartRender`. So a
+  state with `¬rendering`, `reg = NRoot` and `pc > NCalls` comes, with
+  the hint queue of every call.
+- C4, **producer.** Suppose that `reg < NReg` stays constant after C3.
+  Then no `Push` and no `Call` runs, so `hq` and `rq` do not grow. A
+  flush begins only with a queued chunk (`reg < NReg`), and it submits
+  at least one chunk: `HintDone` needs `hq = ⟨⟩` and `RegDone` needs
+  `rq = ⟨⟩`, and a step with a false sample submits its chunk. So only
+  finitely many flushes begin, and the last one ends (C2). After that
+  `Idle` holds, and `Lift(Push)` is enabled forever: `¬rendering`,
+  `pc > NCalls` and `NRoot ≤ reg < NReg`. This breaks
+  `WF(Lift(Push))`. So `reg` grows, and `reg = NReg` comes. This covers
+  the partial pushes: inside a job only `Push` and `Read` run, `fl`
+  stays `"idle"`, and `Push` stays enabled until the job is complete.
+  Each completing push is the image step `QYield` or `QReturn` (B13).
+- C5, **the actual close.** After `reg = NReg`, `InJob` is false in
+  every state, because every job ends at or before `Done = NReg`. So the
+  guards `¬InJob` of `Service` are true. Suppose that `closed` never
+  holds. A flush that begins with `hq = rq = ⟨⟩` has no entry, keeps
+  `dest` and ends with `closed' = dest ∧ reg = NReg ∧ rq = ⟨⟩`, which is
+  true. So every flush begins with a queued chunk and submits at least
+  one, and no step adds one. So only finitely many flushes begin, and
+  `Idle` holds forever after the last one. If `piped` stays false,
+  `Lift(Pipe ∧ ¬InJob)` is enabled forever. If `dest` stays false,
+  `Lift(Drain ∧ ¬InJob)` is enabled forever. Otherwise `dest` becomes
+  true and stays true, because only an entry sets it false, and then
+  `Lift(Begin ∧ ¬InJob)` is enabled forever. Each case breaks a
+  conjunct of `Service`. So `closed` comes. This covers the retained
+  suffix: an entry with a false sample is submitted, the flush ends
+  with `dest` false and the rest of `hq` and `rq` kept, `Drain` sets
+  `dest`, and a later `Begin` resumes. It covers the C submission with
+  a false sample: `End` does not close, and a later empty flush closes.
+  The order of the false samples does not matter.
+- C6, **read to the end.** `End` sets `fl = "idle"`, and after
+  `closed` no `Begin` runs. So `wire` is constant. By C1 `Lift(Read)`
+  stays enabled while `rd < Len(wire)`, and only `Read` changes `rd`.
+  So `GC`, `closed ∧ rd = Len(wire)`, comes, and it is stable.
+
+**The image of `GC`.** At `GC`, `Idle` gives `sub = ⟨⟩`, `closed` gives
+`N = Done` (R1), and R2 gives `m = Len(RIds(wire)) = N`. So the image
+has `YClosed`, `Len(dec) = Len(YWire)`, `YReg = Done` and
+`YIt = NItems + 2`: the image satisfies `GT`. It satisfies `SInd`. So T4
+gives the body of `SDrained` on the image, and T3 makes the guards of
+the four transport actions false on the image in every later state.
+
+**The image of `sub` and the concrete read.** Before `GC` the image can
+show a row that no concrete step can read. `YWire` holds the entries in
+`sub` of a running flush, so `SRead` can be enabled on the image while
+`Read` cannot read that entry before `End`. C2 gives `End`. In the same
+way `QYield` is enabled on the image during the render, during a flush
+and during a partial job, and `QFlush` is enabled on the image while
+`dest` is false. So the image does not satisfy, state by state, the
+premise of B13 that some concrete step is enabled when an image action
+is enabled. Part b does not use that premise. It uses the eventual
+disablement at `GC`.
+
+**Item 3.** C3 to C6 use only `Service`. So `SServiceSpec` reaches `GC`,
+and the image of `GC` gives `QSMDrained`. For `QSMTransport`:
+`QS!SSpec` is `QSRefines` (B13). For each of the four transport
+actions, the guard is false on the image from `GC` on, so its `ENABLED`
+is false in both readings, and its weak fairness holds. `Want` is not
+used, so this holds for every `Want`.
+
+**Item 4.** Let `Want = NItems + 1`. After `GC`, no `Read` runs, so only
+`SCall` and `SThen(c)` change `cl` and `cr` (C0). At `GC`,
+`cw = NItems + 1` (R3), so `Len(cl) = NItems + 1` and each cell has its
+row. Under `QS`, `QSMReservation` and `QSMDoneCell` give that each item
+cell is resolved or initialized and that the terminal cell is resolved
+while `cr ≤ NItems`, and resolved or initialized after that. Let
+`ν' = (Want − cr) + |{c ∈ 1 … NItems + 1 : cl[c].st ≠ "init"}|`.
+`SCall` is enabled while `cr < Want` and appends no cell. `SThen(c)`
+with `c ≤ cr` is enabled on a resolved cell and initializes it. Each
+step decreases `ν'` by one. `SHandlersC` has a conjunct for each
+`c ∈ 1 … Want`, so for every cell. By the method with `SCallsC ∧
+SHandlersC`, a state comes with `cr = NItems + 1` and every cell
+initialized. Its image has `ri = NItems + 1`, every item cell and the
+terminal cell initialized, `wch = "init"` (`QSMWriterReady`) and the
+image of `GC`. This is the body of `STerminates`, so `QSMTerminates`
+holds. In that state and after it, the guards of `SDemand`,
+`SDemandDone`, `SAttach(c)` and `SAttachDone` are false on the image:
+`ri = NItems + 1`, and each `CASE` has only its `OTHER` branch. With
+item 3, each conjunct of `QS!SFullSpec` holds, so `QSMFair` holds.
+
+**Item 5: lower `Want`.** With `Want ≤ NItems`, `cr ≤ Want < NItems + 1`
+in every state. So the image never has `ri = NItems + 1`, and
+`QSMTerminates` fails on every behaviour. `cr` does not decrease, so it
+is eventually a constant `k ≤ NItems`. After that, the guard of
+`SDemand` (`k < NItems`) or of `SDemandDone` (`k = NItems`) is true on
+the image forever, and that action can change `ri` in the certificate.
+So it is enabled forever in the checked reading with no step, and
+`QS!SCalls` fails: `QSMFair` fails on every behaviour. `SCallsC` is
+then met at no cost, because `SCall` is disabled at `cr = Want`. So a
+lower `Want` gives no full demand and no mapped call fairness. The
+transport still completes: items 1 and 3 hold. So the full-demand
+transfer needs `Want = NItems + 1` exactly.
+
+**Checks.** The `record` section adds three cases. `enabled-image` is
+the probe of the `ENABLED` paragraph and fails `P0`, as expected.
+`split-service-one` runs `SServiceSpec` at `Want = 1` with `QSMDrained`
+and `QSMTransport`, and passes. `split-fair-low` runs `SFairSpec` at
+`Want = 1` with `QSMFair`, and fails it, as item 5 states: its trace
+ends closed, with every row read and `cr = 1`, and stutters. The
+earlier runs of B11 (`split-fair`, `split-service`, the controls) are
+regressions. They are finite and are not the proof.
+
+**Missing lemmas and limits.** Each of these is outside B14:
+
+- source liveness: that the production server and host give `Service`,
+  that a healthy writable drains (LLP 0135), and that a real consumer
+  makes its calls and attachments. These are premises, not results;
+- callback delivery and listener order: a listener is a flag (B10);
+- calls past `M + 1`, a development client, and the gaps of B10;
+- the TLA+ semantics of `ENABLED` under `INSTANCE` beyond the two
+  checkers: B14 uses only the implication to the guard;
+- a pointwise version of the premise of B13. The paragraph on `sub`
+  shows that it is false state by state.
+
+B14 gives no Q60 cutoff, no Q62 qualified pass and no Q66 claim.
 
 ## Boundary contract
 
@@ -1179,7 +1465,9 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
 1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0146, 0147, 0148, 0149, 0151 and 0152. B12 for the
-   safety invariants of the split certificate. B13 for `QSRefines`.
+   safety invariants of the split certificate. B13 for `QSRefines`. B14
+   for the liveness of the split certificate and of the concrete split
+   model under its stated fairness.
 2. **Regressions.**
 
    ```sh
@@ -1189,7 +1477,8 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
    `pnpm check` runs the two tree cfgs with their eighteen faults, the
    two split cfgs of B11 with their eighteen faults, the induction
    cfg of B12 with its four controls and two listener faults, and the
-   relation cfg of B13 with its one fault. Run
+   relation cfg of B13 with its one fault. The `record` section adds the
+   three cases of B14. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

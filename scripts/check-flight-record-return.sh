@@ -14,7 +14,8 @@
 # not reachability in admitted runs. The record section also runs the split
 # consumer of LLP 0153 B11 and its certificate, the one-step and
 # reachable checks of SInd of LLP 0153 B12 with the A5 control, and the
-# concrete relation SRel of LLP 0153 B13. The text section runs the
+# concrete relation SRel of LLP 0153 B13, and the lower-Want cases and
+# the ENABLED probe of LLP 0153 B14. The text section runs the
 # long text return of LLP 0154 on the same models with RetText.
 # Usage: check-flight-record-return.sh <new report dir> [record|text]
 #   [--quick] [--jobs N] [--java WORKERS] [--list] [label...]
@@ -523,6 +524,35 @@ for s in SCallSpec SHandlerSpec SUnservedSpec; do
 done
 with split-service split SServiceSpec s/^// 'PROPERTIES QSMDrained QSMTransport'
 run split-service FlightRecordReturnSplitDemand pass
+# LLP 0153 B14: a lower Want keeps the transport (Want = 1, Service) and
+# loses the mapped call fairness (Want = 1, all three obligations).
+with split-service-one split SServiceSpec 's/^  Want = .*/  Want = 1/' 'PROPERTIES QSMDrained QSMTransport'
+run split-service-one FlightRecordReturnSplitDemand pass
+with split-fair-low split SFairSpec 's/^  Want = .*/  Want = 1/' 'PROPERTIES QSMFair'
+run split-fair-low FlightRecordReturnSplitDemand QSMFair
+# LLP 0153 B14: how the checker reads ENABLED in a fairness conjunct of an
+# instantiated spec. The image is the constant 0 and the model only
+# stutters, so no concrete step can increment it. P0 fails: ENABLED is
+# read on the image, not as the enablement of a concrete step.
+cat >EnabledAbs.tla <<'TLA'
+-------------------------------- MODULE EnabledAbs --------------------------------
+EXTENDS Naturals
+VARIABLE a
+Inc == a' = a + 1
+ASpec == a = 0 /\ [][Inc]_a /\ WF_a(Inc)
+=============================================================================
+TLA
+cat >EnabledImage.tla <<'TLA'
+------------------------------- MODULE EnabledImage -------------------------------
+EXTENDS Naturals
+VARIABLE c
+CSpec == c = 0 /\ [][c' = c]_c
+I0 == INSTANCE EnabledAbs WITH a <- 0 * c
+P0 == I0!ASpec
+=============================================================================
+TLA
+printf 'SPECIFICATION CSpec\nPROPERTY P0\n' >enabled-image.cfg
+run enabled-image EnabledImage P0
 finish
 exit 0
 fi

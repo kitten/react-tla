@@ -194,6 +194,7 @@ SListenerLaw == [][ListenerStep]_qvars
    terminal cell, chunk U and the return definitions initialize and the
    debt reaches zero.
    @ref LLP 0153#b11
+   @ref LLP 0153#b14
    @ref LLP 0154#b11 *)
 STerminates == QTerminates
 

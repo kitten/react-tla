@@ -440,8 +440,9 @@ sizes, and a split consumer, with each call and its resolve handler as
 separate steps, against a split certificate. Its B12 proves the safety
 invariants of that certificate by induction at every admitted size. Its
 B13 proves by induction at every admitted size that the concrete split
-model refines that certificate. Concrete liveness stays a finite check.
-It adds no gate result.
+model refines that certificate. Its B14 proves the liveness of both
+split models under stated fairness, with full demand only at
+`Want = NItems + 1`. It adds no gate result.
 
 [LLP 0154](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
 replaces that return with a long text string of LLP 0148. The done job

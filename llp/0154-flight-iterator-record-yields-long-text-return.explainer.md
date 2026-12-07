@@ -514,13 +514,16 @@ the `Settle` case has no object, and the done job writes no dedupe
 entry. So `QSRefines` and the five `QSM` invariants hold on the
 concrete split model for every admitted profile with `RetText`.
 
-The completion claims for the text return are certificate-only. On the
-split certificate, under the transport, call and attachment obligations
+The finite completion checks for the text return are certificate-only.
+On the split certificate, under the transport, call and attachment obligations
 every cell, chunk `U` and the text definition initialize
 (`STerminates`), and under transport alone the demand-free completion
 holds (`SDrained`). No concrete completion property (`QSMTerminates`,
 `QSMFair`, `QSMDrained` or `QSMTransport`) is run with `RetText`. The
-callbacks are not delivered in the models.
+hand proof of LLP 0153 B14 covers `RetText`: the steps it uses do not
+depend on the object of `Settle`. So these properties hold under the
+fairness that B14 states, with `Want = NItems + 1` for `QSMTerminates`
+and `QSMFair`. The callbacks are not delivered in the models.
 
 `pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg`,
 `FlightRecordReturnSplitDemand.alt.cfg` and
