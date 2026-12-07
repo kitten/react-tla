@@ -25,8 +25,10 @@ This LLP proves one reusable law for those five families from the
 pinned client source at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It is a source proof in
 prose for every finite program and every finite `M`, under the
-premises of B1. It adds no model, fixture, probe or ruling. The models
-of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
+premises of B1. It adds no fixture, probe or ruling. B10 adds one
+bounded abstract model of the controller and its reader as finite
+evidence. The models of LLPs 0151 and 0153 stay bounded through
+`M + 1` (B9).
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -34,7 +36,8 @@ close loop. B4 gives the fast path. B5 gives the outcome law. B6 gives
 object identity and role separation. B7 covers reentrant calls and
 listeners that are attached at any time. B8 gives delivery, only under
 the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
-B8. B9 gives the observation equality and the limits.
+B8. B9 gives the observation equality and the limits. B10 gives the
+bounded model.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -194,21 +197,55 @@ invocation ordinal `k`. Then `k > L ≥ M + 1`, so `k ≥ M + 2`.
 
 ### B5: The outcome law
 
-Prose-only. Under P1–P5, the call with invocation ordinal `k` gets
-this site:
+Prose-only. **Cursor after the latch.** Let `d_C` be the read index
+when the dispatch of `s:C` sets the latch, and let `L_C = max(M + 1, d_C)`.
+Under P1–P5, at every point after the latch where a call can run:
+
+1. the buffer length is `L_C`, and it does not change again;
+2. if the read index `d` is at least `M + 1`, then `d = L_C`;
+3. if `d ≤ M`, then `d < L_C`. In particular, if `d = M`, the next
+   call is the terminal call and reads the terminal cell.
+
+*Proof.* At the latch `w = M` (B3), so `L = max(M, d_C)` by B2. `close`
+sets the latch and then writes the terminal cell at index `M`, with
+no function of the program between the two steps. The write either
+makes a new recipe or resolves the reserved cell at `M`
+(`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+Making the recipe calls no program function. A wake of the reserved
+cell runs after the write. So every call after the latch sees the
+terminal cell and the length `L_C`, which B3 keeps fixed. That is
+item 1. The read index only grows, so `d ≥ d_C`. After the latch it
+is at most `L_C` (B4). If `d ≥ M + 1`, then `d ≥ max(M + 1, d_C) = L_C`,
+so `d = L_C`. That is item 2. If `d ≤ M`, then `d < M + 1 ≤ L_C`. That
+is item 3. ∎
+
+So every cell past index `M` is a reservation that a call before the
+latch appended, and that same call moved the read index past it (B2).
+Each reserved extra is made and taken by one call before `s:C`. A call
+at or after the latch never gets a reserved extra. When it is a
+surplus call, its read index is at least `M + 1`, so it takes the fast
+path. This holds for a call after EOF and for a reentrant call inside
+the dispatch of `s:C` (B7).
+
+**The outcome law.** Under P1–P5, the call with invocation ordinal `k`
+gets this site:
 
 - `k ≤ M`: the cell of item `k`;
 - `k = M + 1`: the terminal cell;
-- `k ≥ M + 2`: a reserved extra if the call came before `s:C`, or the
-  cell `k - 1` that the loop resolved if the call came after `s:C` with
-  `k - 1 < L`, or a fast-path chunk otherwise.
+- `k ≥ M + 2`: the reserved extra at index `k - 1` if the call came
+  before the latch, and a fast-path chunk if it came at or after the
+  latch.
 
 *Proof.* By B2 and B4 the read index before the call is `k - 1`, or
 the call takes the fast path. A call that is not on the fast path gets
 index `k - 1`, by a read or an append. By B2 and B3, index `k - 1 < M`
 is item `k`, index `M` is the terminal cell, and every index past `M`
 is a reserved extra, because no step appends after the latch. A
-fast-path call has `k ≥ M + 2` (B4). ∎
+fast-path call has `k ≥ M + 2` (B4). For `k ≥ M + 2`, a call before
+the latch is not on the fast path, because the latch is not set. A
+call at or after the latch has read index `k - 1 ≥ M + 1`, so it takes
+the fast path by item 2 of the cursor lemma. ∎
 
 So a call never gets the terminal cell or an item cell by its timing.
 Its ordinal decides its role. The outcome of each site is fixed once
@@ -243,11 +280,12 @@ LLP 0141 B8 for a reserved extra is derived, not assumed.
 gives `{done: true, value: undefined}` with an own `value` member. With
 the unmodified intrinsics of LLP 0145 B1, reading `value` gives
 `undefined` from both. Whether a surplus call gets a reserved extra or
-the fast path depends on the schedule. The two differ only in the
-shape of the iterator-result wrapper. LLP 0126 B1 says that these
-wrappers are not named allocations, LLP 0145 B4 excludes their shapes
-from the observation, and R-087 projects out own `undefined` fields of
-plain records. This LLP applies those existing rulings and adds none.
+the fast path depends only on whether it comes before the latch, so on
+the schedule. The two differ only in the shape of the iterator-result
+wrapper. LLP 0126 B1 says that iterator-result wrappers are not named
+allocations, and LLP 0145 B4 says that their object shapes are not
+part of the observation. This LLP applies those two statements as they
+stand. It does not use R-087 for the wrapper, and it adds no ruling.
 
 ### B6: Distinct objects, identity and role separation
 
@@ -304,21 +342,27 @@ larger `d`.
 **The terminal.** The latch is set before the terminal write (B3). If
 the terminal cell has a resolve listener, its initialization reads
 chunk `U` for LLPs 0152–0154 (LLP 0152–0154 B4), and then its list
-wakes. During that wake the write index is still `M`. A reentrant call
-gets an index of at least `M + 1`. That is a reserved extra that the
-loop has not yet resolved, or the fast path. No call appends after the
-latch. So the loop starts at `M + 1` and resolves the same cells as
-without the call.
+wakes. During that wake the write index is still `M`. A listener
+needs a `then` on a chunk that a call returned, and a cell that
+`close` appends has no listener. So a call before the latch reserved
+the terminal cell, and `d_C ≥ M + 1`. By the cursor lemma of B5 the read
+index equals the buffer length. So a reentrant call takes the fast
+path. It gets no reserved extra, and it changes no cell, index or
+buffer length. No call appends after the latch. So the loop starts at
+`M + 1` and resolves the same cells as without the call.
 
 **The close loop.** The loop increments the write index before it
 resolves each extra (B3 step 4). During the wake of extra `j` the write
-index is `j + 1`. A reentrant call gets a later reserved extra or the
-fast path. A `then` on a later extra appends to its list, and the loop
-reaches that extra later with done/`undefined`. The call cannot change
-the buffer length, the write index or a cell that the loop has passed.
-So the loop resolves each reserved extra exactly once, in index order.
-By NT and a finite program each wake returns, so the loop reaches the
-end (LLP 0141 B5).
+index is `j + 1`. A reserved extra exists only when `d_C ≥ M + 2`, so
+by the cursor lemma of B5 the read index equals the buffer length. A
+reentrant call takes the fast path. It never gets a later reserved
+extra: a call before the latch already holds each of them. A `then`
+on a later extra, through the site of that earlier call, appends to
+its list, and the loop reaches that extra later with done/`undefined`.
+Neither changes the buffer length, the write index or a cell that the
+loop has passed. So the loop resolves each reserved extra exactly once,
+in index order. By NT and a finite program each wake returns, so the
+loop reaches the end (LLP 0141 B5).
 
 **Late attachment.** A `then` on a written cell with no resolve
 listener initializes it at that `then` (LLP 0141 B3). For an item cell
@@ -379,9 +423,10 @@ no Q63, Q64 or Q65 result.
 **The models stay bounded.** `FlightYieldDemand` of LLP 0151 B12–B13
 and the demand and split models of LLP 0153 B11–B14 have no call past
 `NItems + 1`. Their checks and hand proofs are unchanged. They do not
-model the loop of `close`, the fast path or a surplus listener. This
-LLP is the only support for the surplus law of `F`. It is a proof in
-prose, not a model theorem and not a check.
+model the loop of `close`, the fast path or a surplus listener. The
+all-size support for the surplus law of `F` is the prose proof of
+B2–B9. The model of B10 is a finite check of an abstract client, not
+a model theorem about these models.
 
 **Limits.** This LLP does not cover:
 
@@ -400,6 +445,87 @@ prose, not a model theorem and not a check.
 - a time bound, concrete reachability of a schedule, a Q60 cutoff or
   a Q62 qualified pass.
 
+### B10: A bounded model of the controller and its reader
+
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#CursorLaw
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#SharpCursor
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#SurplusSplit
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#OutcomeLaw
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#OnlyTerminalReadsWriter
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#DistinctSites
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#WriteOnce
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#ExcludeWitness
+
+**Model.** `FlightSurplusNext` models the client side of B2–B7 for one
+family profile: the buffer, the write index, the read index, the
+latch, the return writer chunk `U` and the result site of each call by
+program ordinal. A cell has its state, its payload, a resolve-listener
+flag, the step that made it, the chunks that its parse read and its
+object. The rows are an abstract word that meets P1: the `M` item rows
+in order, the row of `U` at any point before `C`, then `C`. `Recs`
+names the record items; the other items are texts. `Ret` is `"none"`
+for LLPs 0150–0151, `"plain"` for LLP 0152 and `"ref"` for LLPs
+0153–0154, where `U` reads a return definition.
+
+The program is any program of at most `K` calls of `next()` and
+any number of `then` calls with a resolve function, at any time. It
+is not fixed in advance, so it covers every program of P8 at these
+bounds. A controller write to a cell with a resolve listener starts a
+**wake**. The program can call `next` and `then` during the wake, and
+the controller step ends only when the wake ends. As in the source, an
+item row and the terminal write move the write index after the wake,
+and the loop moves it before the write. `close` sets the latch and
+writes the terminal in one step, because no program function runs
+between the two (B5). A text row initializes its cell at once. A
+record cell, the terminal and an extra initialize at the write when a
+listener waits, and otherwise at the first `then`. A `then` on the
+terminal reads `U`.
+
+**Properties.** `CursorLaw` gives the program ordinal and the cursor:
+equal while open, and from the latch the cursor is the smaller of the
+ordinal and the buffer length, so the fast path does not move the
+cursor. It also gives the open equations of B2. `SharpCursor` is the
+cursor lemma of B5. `SurplusSplit` says that every cell past `M` was
+reserved before the latch at the index of its call's ordinal minus
+one, and that each surplus call after the latch takes the fast path.
+`OutcomeLaw` is the outcome law of B5. `OnlyTerminalReadsWriter` is
+B6 items 3 and 4. `DistinctSites` is B6 items 1 and 2. `WriteOnce`
+says that each cell is written once, in write-index order, so the
+close loop resolves each reserved extra once (B3 and B7).
+
+**Profiles.** The tree configuration has a record item and a text
+item, `Ret = "ref"` and `K = 6`, so three surplus calls. It has
+216,792 distinct states. The alternate configuration has one record
+item, `Ret = "none"` and `K = 4`, with 3,176 distinct states.
+
+**Witnesses.** Each witness mutant makes `ExcludeWitness` exclude one
+state, and the checker reaches it: a reserved extra that the close
+loop wakes (early), a terminal call after the latch with `d = M`
+(terminal), a fast-path call after the loop ends (late), and a
+fast-path call from a listener inside the dispatch of `s:C`
+(reentrant).
+
+**Faults.** Each fault mutant breaks one property. **Advance after
+latch**: the fast path moves the cursor (`CursorLaw`, on both
+configurations). **Append after latch**: a call at the closed boundary
+appends a cell (`SurplusSplit`). **Terminal past reservations**:
+`close` appends the terminal instead of writing it at `M`
+(`SharpCursor`). **Overwrite terminal**: the loop writes the cell
+before the write index, so the terminal (`OutcomeLaw`). **Payload in
+extra**: the loop writes the terminal payload (`OnlyTerminalReadsWriter`).
+**Fast path reuses an object** (`DistinctSites`). **Loop rewrites**:
+the loop does not move the write index (`WriteOnce`).
+
+**Limits.** This is a check of finite profiles, not a proof, and not a
+Q60 bound. The model is a new abstract model. No refinement links
+`FlightYieldDemand`, the demand and split models of LLP 0153 or the
+producer models to it. The transfer from those models is missing: they
+give the row word of P1, and this model assumes it. The link from the
+model to the pinned source is the prose of B2–B7. The model does not
+cover item definitions as rows, a `then` with only a reject function,
+the order or count of notifications (B8), EOF, the observation
+equality of B9 or the wrapper shape. It covers no limit of B9.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
@@ -407,9 +533,11 @@ and listeners. P7 for path N. P8 for the observation equality.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
-`k ≥ M + 2`, in every order of rows, calls and attachments. Only the
-terminal cell reads the return writer. Surplus sites are distinct and
-read no chunk. Delivery and order only as in B8.
+`k ≥ M + 2`, in every order of rows, calls and attachments. A surplus
+call before the latch gets its reserved extra, and a surplus call at
+or after the latch takes the fast path. Only the terminal cell reads
+the return writer. Surplus sites are distinct and read no chunk.
+Delivery and order only as in B8.
 
 **Not covered.** The limits of B9.
 
@@ -446,20 +574,24 @@ Prose-only. While open, the buffer length is the larger of the write
 and read indexes, and every cell past the write index is a `PENDING`
 reservation. From the latch on, no cell is appended. The terminal is
 the cell at index `M`, and only it reads the return writer. Each cell
-past `M` is resolved once by the close loop, to done with `undefined`.
-After the latch the read index never passes the buffer length.
+past `M` was reserved by a call before the latch and is resolved once
+by the close loop, to done with `undefined`. After the latch the read
+index never passes the buffer length, and a read index of at least
+`M + 1` equals it.
 
 ## Model
 
-Prose-only. No new module. The models of LLPs 0151 and 0153 stay
-bounded through `M + 1` (B9).
+`FlightSurplusNext` (B10) is a bounded abstract model of the controller
+and its reader, with surplus calls, wakes and independent `then`
+calls. The models of LLPs 0151 and 0153 stay bounded through `M + 1`
+(B9), and no refinement links them to `FlightSurplusNext`.
 
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no
 qualified pass. No Q60 cutoff and no Q66 claim. The wrapper shape uses
-LLP 0126 B1, LLP 0145 B4 and R-087 as they stand. The
+LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 [decision index](../docs/decisions.md) names the next question.
 
 ## Verification and completion
@@ -467,6 +599,9 @@ LLP 0126 B1, LLP 0145 B4 and R-087 as they stand. The
 1. **Proof.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
    0150–0154.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
-   the exact committed archive. No runtime, wire or boundary probe,
-   callback fixture or new model is part of this LLP.
+   the exact committed archive. Check `FlightSurplusNext` with both
+   configurations and its mutants
+   (`node scripts/check.mjs --only FlightSurplusNext --only FlightSurplusNext.alt`),
+   and `pnpm check:quick`. No runtime, wire or boundary probe or
+   callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.

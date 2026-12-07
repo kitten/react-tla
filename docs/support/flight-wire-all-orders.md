@@ -456,8 +456,10 @@ run on the certificate only. It adds no gate result.
 proves in source prose the successful surplus law for LLPs 0150–0154:
 call `k` gets item `k`, the terminal at `M + 1` or done with
 `undefined`, in every order of rows, calls and attachments, and only
-the terminal reads the return writer. The models stay bounded through
-`M + 1`. It adds no gate result.
+the terminal reads the return writer. A surplus call at or after the
+latch of `C` always takes the fast path. Its B10 checks an abstract
+client model at fixed profiles. The demand and split models stay
+bounded through `M + 1`. It adds no gate result.
 
 ### Round-wide obligation ledger
 
