@@ -12,7 +12,8 @@
 # controls. FlightHintResplit with a return pair after empty text rows. The
 # mutants are in pnpm check. Regressions at fixed sizes, not the proof, and
 # not reachability in admitted runs. The record section also runs the split
-# consumer of LLP 0153 B11 and its certificate. The text section runs the
+# consumer of LLP 0153 B11 and its certificate, and the one-step and
+# reachable checks of SInd of LLP 0153 B12. The text section runs the
 # long text return of LLP 0154 on the same models with RetText.
 # Usage: check-flight-record-return.sh <new report dir> [record|text]
 set -eu
@@ -28,7 +29,7 @@ cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
   "$dir/FlightRecordReturnSplitCertificate.tla" "$dir/FlightRecordReturnSplitDemand.tla" \
-  "$dir/FlightHintResplit.tla" "$reports/"
+  "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightRecordReturnCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightRecordReturnDemand.cfg" "$reports/tree.cfg"
 cp "$dir/FlightRecordReturnCertificate.alt.cfg" "$reports/cert-text.cfg"
@@ -37,6 +38,7 @@ cp "$dir/FlightRecordReturnSplitCertificate.cfg" "$reports/split-cert.cfg"
 cp "$dir/FlightRecordReturnSplitCertificate.alt.cfg" "$reports/split-cert-text.cfg"
 cp "$dir/FlightRecordReturnSplitDemand.cfg" "$reports/split.cfg"
 cp "$dir/FlightRecordReturnSplitDemand.alt.cfg" "$reports/split-text.cfg"
+cp "$dir/FlightRecordReturnSplitInduction.cfg" "$reports/split-ind.cfg"
 cp "$dir/FlightHintResplit.cfg" "$reports/resplit-base.cfg"
 cd "$reports"
 
@@ -199,6 +201,15 @@ live='PROPERTIES QMTerminates QMDrained QMProducerFair QMDoneFair Completes'
 # The split invariants of LLP 0153 B11, on the certificate and mapped.
 sinv='INVARIANT SReservation SDoneCell SWriterReady SDefsReady SCellIdentity'
 sall='INVARIANT QSMReservation QSMDoneCell QSMWriterReady QSMDefsReady QSMCellIdentity'
+# LLP 0153 B12: one SNext step from every SInd state of a finite domain,
+# reachable or not, with SListenerLaw on the step; then SInd and
+# SListenerLaw on the reachable states of SSpec.
+iprof() { # label constant-edit
+  sed -e "$2" split-ind.cfg >"$1.cfg"
+  run "$1" FlightRecordReturnSplitInduction pass
+  sed -e "$2" -e '/^INIT /d' -e 's/^NEXT .*/SPECIFICATION ReachSpec/' split-ind.cfg >"$1-reach.cfg"
+  run "$1-reach" FlightRecordReturnSplitInduction pass
+}
 
 if test "$section" = record; then
 # The certificate: the tree cfg (an empty text, a record with two fields, an
@@ -344,6 +355,11 @@ for w in NoTerminalFirst NoOutOfOrder NoCalledUnobserved NoReservedBareAtC NoSpl
   with split-cert-witness-$w split-cert SSpec s/^// "INVARIANT $w"
   run split-cert-witness-$w SplitCertWitness $w
 done
+# LLP 0153 B12 on the four split certificate profiles.
+iprof split-ind-main 's/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  RetP = .*/  RetP = 2/'
+iprof split-ind-adjacent 's/^  Recs = .*/  Recs = {101, 202, 301}/;s/^  RetP = .*/  RetP = 2/'
+iprof split-ind-one 's/^  Recs = .*/  Recs = {201}/;s/^  RetP = .*/  RetP = 2/'
+iprof split-ind-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/;s/^  RetP = .*/  RetP = 3/'
 
 # The concrete split model: the refinement and the mapped invariants on the
 # tree profile, then witnesses, then completion under Service, SCallsC and
@@ -351,6 +367,10 @@ done
 # QSMTerminates fails. Service alone keeps the demand-free completion.
 with split-refines split SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
 run split-refines FlightRecordReturnSplitDemand pass
+# The refinement and the mapped invariants on two records with a text
+# between (U = 5, Want = 4).
+with split-refines-two split SplitSpec "$two" "$sall" 'PROPERTY QSRefines'
+run split-refines-two FlightRecordReturnSplitDemand pass
 for w in NoTerminalFirst NoCalledUnobserved; do
   with split-witness-$w split SplitSpec s/^// "INVARIANT $w"
   run split-witness-$w SplitDemandWitness $w
@@ -453,3 +473,5 @@ for w in NoTerminalFirst NoCalledUnobserved NoSplitEager NoSplitLate; do
 done
 with text-split-refines split-text SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
 run text-split-refines FlightRecordReturnSplitDemand pass
+# LLP 0153 B12 with RetText on the split certificate profile.
+iprof text-split-ind 's/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  RetText = .*/  RetText = TRUE/'

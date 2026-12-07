@@ -490,6 +490,9 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SWriterReady
 TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SDefsReady
 TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SCellIdentity
 TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SListenerLaw
+TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SInd
+TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SIndListenerLaw
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSRefines
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMReservation
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDoneCell
@@ -498,21 +501,36 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDefsReady
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMCellIdentity
 
 The split consumer and its certificate are those of LLP 0153 B11, with
-`RetText`. In every order of calls, rows and attachments, chunk `U` is
-initialized exactly when the terminal cell is, after the text
-definition, and no object is made for `r`. Under the transport, call
-and attachment obligations every cell, chunk `U` and the text definition
-initialize. Under transport alone the demand-free completion holds. The
+`RetText`. The listener rules are those of the production client only.
+An attachment step is the first `then` that changes the cell, so it is
+not necessarily the first `then` call on that cell. In every order of
+calls, rows and attachments, chunk `U` is initialized exactly when the
+terminal cell is, after the text definition, and no object is made for
+`r`. The induction of LLP 0153 B12 covers `RetText`, so these safety
+invariants and `SListenerLaw` hold on the split certificate for every
+admitted profile.
+
+The completion claims for the text return are certificate-only. On the
+split certificate, under the transport, call and attachment obligations
+every cell, chunk `U` and the text definition initialize
+(`STerminates`), and under transport alone the demand-free completion
+holds (`SDrained`). No concrete completion property (`QSMTerminates`,
+`QSMFair`, `QSMDrained` or `QSMTransport`) is run with `RetText`. The
 callbacks are not delivered in the models.
 
-`pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg` and
-`FlightRecordReturnSplitDemand.alt.cfg`, with one fault each: a `then`
-on the resolved terminal cell that does not read chunk `U`
-(`SWriterReady`), and a call that attaches a resolve listener
-(`QSRefines`). The `text` section of
+`pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg`,
+`FlightRecordReturnSplitDemand.alt.cfg` and
+`FlightRecordReturnSplitInduction.alt.cfg`. Faults: a `then` on the
+resolved terminal cell that does not read chunk `U` (`SWriterReady`); a
+close that initializes a reserved terminal cell with no resolve
+listener (`SListenerLaw`); a call that attaches a resolve listener
+(`QSRefines`); and, as a control of LLP 0153 B12, a step check without
+the auxiliary invariant A4 (`SInd`). The `text` section of
 `scripts/check-flight-record-return.sh` runs the split certificate with
 `STerminates`, `SDrained`, a control without the attachment obligation
-and four witnesses, and the concrete split refinement.
+and four witnesses, the concrete split refinement, and the step check
+and the reachable `SInd` and `SIndListenerLaw` on the certificate profile
+with `RetText`.
 
 ## Boundary contract
 

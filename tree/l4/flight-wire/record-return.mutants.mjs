@@ -17,6 +17,10 @@ const splitCert = 'FlightRecordReturnSplitCertificate.tla';
 const splitDemand = 'FlightRecordReturnSplitDemand.tla';
 const splitCertText = 'FlightRecordReturnSplitCertificate.alt.cfg';
 const splitDemandText = 'FlightRecordReturnSplitDemand.alt.cfg';
+// LLP 0153 B12: the one-step check of the strengthened invariant SInd. Each
+// control drops one auxiliary invariant, so SInd is no longer inductive.
+const splitInd = 'FlightRecordReturnSplitInduction.tla';
+const splitIndText = 'FlightRecordReturnSplitInduction.alt.cfg';
 export default [
   { name: 'rec-ret-field-at-writer-id', file: cert,
     find: 'Row(base + j, "T", {}, it, 2)', replace: 'Row(base + j - 1, "T", {}, it, 2)',
@@ -147,6 +151,40 @@ export default [
   { name: 'split-client-then-reuses-object', file: demand, module: splitDemand,
     find: '![c].st = "init", ![c].val = Fresh]', replace: '![c].st = "init", ![c].val = alloc]',
     property: 'QSMCellIdentity' },
+  { name: 'split-close-ignores-listener', file: splitCert,
+    find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF tc.st = "pending"\n',
+    property: 'SListenerLaw' },
+  { name: 'split-close-drops-listener', file: splitCert,
+    find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF FALSE\n',
+    property: 'SListenerLaw' },
+  { name: 'split-row-eager-without-handler', file: splitCert,
+    find: 'IF wi < Len(cells) /\\ cells[wi + 1].lis', replace: 'IF wi < Len(cells)',
+    property: 'SListenerLaw' },
+  { name: 'split-text-close-ignores-listener', file: splitCert, config: splitCertText,
+    find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF tc.st = "pending"\n',
+    property: 'SListenerLaw' },
+  { name: 'split-client-close-ignores-listener', file: demand, module: splitDemand,
+    find: "         /\\ IF Waiting\n              THEN /\\ cl' = [cl EXCEPT ![cw + 1].st = \"init\", ![cw + 1].row = k]\n",
+    replace: "         /\\ IF cw < Len(cl)\n              THEN /\\ cl' = [cl EXCEPT ![cw + 1].st = \"init\", ![cw + 1].row = k]\n",
+    property: 'QSRefines' },
+  { name: 'split-ind-close-ignores-listener', file: splitCert, module: splitInd,
+    find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF tc.st = "pending"\n',
+    property: 'SIndListenerLaw' },
+  { name: 'split-ind-no-chunk-frame', file: splitInd,
+    find: 'AuxChunks ==\n', replace: 'AuxChunks == TRUE\nAuxChunksDropped ==\n',
+    property: 'SInd' },
+  { name: 'split-ind-no-write-frame', file: splitInd,
+    find: 'AuxWrite == wi = CellRows', replace: 'AuxWrite == TRUE',
+    property: 'SInd' },
+  { name: 'split-ind-no-wrefs-frame', file: splitInd,
+    find: 'AuxWrefs == wrefs = (IF WRead THEN RetIds ELSE {})', replace: 'AuxWrefs == TRUE',
+    property: 'SInd' },
+  { name: 'split-ind-no-object-bound', file: splitInd,
+    find: 'AuxObject(c, x) == x.val <= objs /\\', replace: 'AuxObject(c, x) ==',
+    property: 'SInd' },
+  { name: 'split-ind-text-no-wrefs-frame', file: splitInd, config: splitIndText,
+    find: 'AuxWrefs == wrefs = (IF WRead THEN RetIds ELSE {})', replace: 'AuxWrefs == TRUE',
+    property: 'SInd' },
   { name: 'split-text-call-attaches', file: demand, module: splitDemand, config: splitDemandText,
     find: 'ELSE Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> FALSE])',
     replace: 'ELSE Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> TRUE])',

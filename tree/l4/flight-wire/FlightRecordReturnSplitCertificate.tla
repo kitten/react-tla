@@ -167,6 +167,20 @@ SDefsReady == QDefsReady
    @ref LLP 0154#b11 *)
 SCellIdentity == QCellIdentity
 
+\* A step that keeps the listener rule of the rows.
+ListenerStep ==
+  /\ \A c \in 1 .. Len(cells) :
+       IsRec(c) /\ cells[c].st = "pending" /\ cells'[c].st # "pending" =>
+         (cells'[c].st = "init") = cells[c].lis
+  /\ tc.st = "pending" /\ tc'.st # "pending" => (tc'.st = "init") = tc.lis
+
+(* A reserved record cell or terminal cell leaves pending only at its row,
+   and then it is initialized exactly when it has a resolve listener. A
+   reserved text cell is not a model chunk and is not constrained.
+   @ref LLP 0153#b11
+   @ref LLP 0154#b11 *)
+SListenerLaw == [][ListenerStep]_qvars
+
 (* With the transport, call and handler obligations: every item cell, the
    terminal cell, chunk U and the return definitions initialize and the
    debt reaches zero.

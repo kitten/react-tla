@@ -437,7 +437,9 @@ that no item cell holds. The order in which that object and the record
 cell objects are made depends on the `then` attachments, not on the
 calls alone. It checks a refinement to a certificate model at fixed
 sizes, and a split consumer, with each call and its resolve handler as
-separate steps, against a split certificate. It adds no gate result.
+separate steps, against a split certificate. Its B12 proves the safety
+invariants of that certificate by induction at every admitted size; the
+link to the concrete model stays a finite check. It adds no gate result.
 
 [LLP 0154](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
 replaces that return with a long text string of LLP 0148. The done job
