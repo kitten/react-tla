@@ -418,6 +418,16 @@ Its B13 extends that consumer to the terminal ordinal, with early and
 late terminal calls around the client dispatch of `C`, at fixed sizes.
 The Q62 coverage requirement is still unmet. It adds no gate result.
 
+[LLP 0152](../../llp/0152-flight-iterator-record-yields-scalar-return.explainer.md)
+replaces the `undefined` return of LLP 0151 with a scalar return of
+LLP 0145. The done job puts the writer row at ID `2 + P`, directly
+before `C`, and only the terminal cell reads it. It keeps the C
+submission, the server completion, the actual close and the client
+dispatch of `C` apart: a `false` sample on the last entry postpones the
+close until `drain`, and the client can dispatch `C` before or after
+the close. It checks a refinement to a certificate model at fixed
+sizes. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

@@ -530,10 +530,10 @@ Prose-only. Each of these is outside the family and stays open:
 - a yield of the same record twice, a record that holds another record,
   and cycles. The walk writes no dedupe entry for `yi`, so a repeated
   record is walked again; this LLP does not derive that case;
-- record yields beside a non-undefined return, including a scalar,
-  record or long text return. Its outline task would take the ID
-  `2 + P`, and its dedupe entries and `modelRoot` case are not derived
-  here;
+- record yields beside a record or long text return.
+  [LLP 0152](0152-flight-iterator-record-yields-scalar-return.explainer.md)
+  derives the scalar return of Rscalar, with the outline task at the
+  ID `2 + P`;
 - nested records or arrays, long strings as keys or array entries,
   binary leaves, and short values outside Rscalar;
 - a long value with a lone surrogate, a length over `2^31 - 1`, more IDs
