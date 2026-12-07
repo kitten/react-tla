@@ -32,8 +32,11 @@ producer models of LLPs 0151, 0152 and 0153, and checks a refinement
 to the B10 model with calls past `M + 1`. B12 adds the text writer of
 LLP 0154 as its own writer kind and composition, and proves by
 induction on the composition, for every admitted profile, that the
-record and text compositions refine the B10 model. The demand and split
-models of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
+record and text compositions refine the B10 model. B13 proves the
+safety laws of the B10 model by hand induction for every size, and
+carries them through that refinement to the record compositions with
+`p ≥ 1` and the text compositions. The demand and split models of
+LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -43,7 +46,8 @@ listeners that are attached at any time. B8 gives delivery, only under
 the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
 B8. B9 gives the observation equality and the limits. B10 gives the
 bounded model. B11 gives the producer compositions. B12 gives the text
-writer and the induction.
+writer and the induction of the compositions. B13 gives the induction
+of the B10 laws.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -560,8 +564,9 @@ its initialization (`WakeReady`). **Call between close steps**: `next`
 is enabled outside a wake while the loop is still owed
 (`CloseMicrostep`).
 
-**Limits.** This is a check of finite profiles, not a proof, and not a
-Q60 bound. The model is a new abstract model. Its rows are an assumed
+**Limits.** These are checks of finite profiles, not a Q60 bound. B13
+proves the laws, without `ExcludeWitness`, for every size of the model.
+The model is a new abstract model. Its rows are an assumed
 word; B11 derives that word from producer steps at fixed profiles. No
 refinement links the bounded clients of `FlightYieldDemand` or of the
 demand and split models of LLP 0153 to it. The link from the model to
@@ -852,13 +857,15 @@ loop. The cases follow L1.
   entry and `Writer` are at most `m` (L1), so `SRows = NItems` and
   `uSt ≠ "none"`. The latch is set, and the C row is written at `qwi`
   with the payload `Term`. The write is eager exactly when the cell has
-  a listener, in both models. No cell holds the C row before (C6), so
-  `qwst = "resolved"`. An eager write reads `U` and `RetIdSet`. That
-  set is not empty (`RetP ≥ 1`), and its IDs are above `U` (L2). So the
-  mapped read set is `{U, rdef}` or `{U, tdef}`, which is
-  `Reads(Term)`. `qwst` and `uSt` become `"init"`. The record kind
-  makes two objects, the result object and `o`, in both models. The
-  text kind makes one. The return definitions come before `Done`, so
+  a listener, in both models. By C3, `qwst ≠ "none"`. An eager write
+  reads `U` and `RetIdSet`. That set is not empty (`RetP ≥ 1`), and its
+  IDs are above `U` (L2). So the mapped read set is `{U, rdef}` or
+  `{U, tdef}`, which is `Reads(Term)`. `qwst` and `uSt` become
+  `"init"`. The client tests `qwst = "resolved"` for the writer object,
+  and the model tests `uSt = "resolved"`. `SN` maps `qwst` to `uSt`,
+  so both models take the same branch, whichever it is. In that branch
+  the record kind makes two objects, the result object and `o`, in both
+  models, and otherwise one. The text kind makes one. The return definitions come before `Done`, so
   `RetIdSet ⊆ qdefs` (C2), and `qbad` stays false. A lazy write reads
   nothing and changes neither `qwst` nor the writer object. C4 and C6
   hold.
@@ -891,14 +898,13 @@ other rows read nothing. So `m = Done` (C6), the latch is set (C4),
 `RetIdSet ⊆ qdefs` (C2) and `qwrefs = RetIdSet` (C3). The parse of the
 C row set `qwst` to `"init"`, and no step resets it. The clause of
 `TextTerminalOnly` that the cell is at index `M` is not part of this
-claim. It needs the cursor laws of B10 on the image, which are finite
-checks at the model level.
+claim. B13 gives it.
 
 **What the induction gives and does not give.** Every invariant of
 `FlightSurplusNext` at given constants holds on the image of the
-composition at the same constants. The laws of B10 are model checks at
-fixed constants. No induction here proves them for every `M` and `K`,
-so `MappedLaws` is not claimed for every profile. For the pinned
+composition at the same constants. This section proves no law of B10.
+B13 proves the safety laws of B10 for every `M` and `K` and carries
+them to the compositions through this refinement. For the pinned
 source, B2–B7 give these laws in prose. The induction covers only the
 compositions over `FlightRecordReturnDemand`, where R1 and R2 of
 LLP 0153 B13 are proved. `FlightSurplusYield` and `FlightSurplusReturn`
@@ -970,14 +976,268 @@ and B11 and of LLP 0154 B4. The finite checks cover the three profiles
 only. None of the three parts gives completion, delivery, callback
 order, EOF, a Q60 cutoff or a Q62 qualified pass.
 
+### B13: An induction for the safety laws of B10
+
+TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SurplusInd
+TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SafetyLaws
+
+This section has three parts: a hand induction on `FlightSurplusNext`,
+the results that the refinement of B12 carries to the compositions, and
+a bounded step check. The induction is not TLAPS. The step check is not
+a premise of the induction.
+
+**Claim.** Fix constants that meet the `ASSUME` of `FlightSurplusNext`:
+any `M ∈ Nat`, any `Recs ⊆ 1 .. M`, any writer kind and any `K ∈ Nat`.
+Let `J` be `SurplusInd` of `FlightSurplusNextInduction`. Then `Init`
+satisfies `J`, each `Next` step from a state that satisfies `J` goes to
+a state that satisfies `J`, and `J` implies each of the ten safety laws
+of B10: `CursorLaw`, `SharpCursor`, `SurplusSplit`, `OutcomeLaw`,
+`OnlyTerminalReadsWriter`, `DistinctSites`, `WriterObject`,
+`WriteOnce`, `WakeReady` and `CloseMicrostep` (`SafetyLaws`). So the
+ten laws hold in every reachable state of `Spec`. `ExcludeWitness` is
+not a law. It is a device to reach a witness, and B13 says nothing
+about it.
+
+**Notation.** `L = Len(buf)`, `n = Len(sites)`, and `w` is the
+effective write index `EffW`: `wi + 1` while a row or terminal wake
+owes its move (`bump`), else `wi`.
+
+**The invariant J.**
+
+- J0 (type): `buf` and `sites` are sequences of records of the B10
+  fields; the indexes and object counts are natural numbers; `rows ≤ M`.
+- J1 (indexes, `IndexShape`): `w ≤ L` and `cr ≤ n`. While open,
+  `w = rows`, `cr = n` and `L = Max(w, cr)`. From the latch,
+  `rows = M`, `M + 1 ≤ w`, `L = Max(M + 1, cr)` and
+  `cr = Min(n, L)`.
+- J2 (wake, `WakeShape`): with no wake, no move is owed. A wake is a
+  cell below `L`. With `bump`, it is `wi` and at most `M`. Without
+  `bump`, the latch is set, the wake is `wi - 1` and above `M`.
+- J3 (cells, `CellOK`): a cell `c < w` has `wr = 1`, the payload
+  `Expected(c)` and the state resolved or initialized. A cell `c ≥ w`
+  is a pending reservation with `wr = 0`, no payload and the tag
+  `"early"`. An initialized cell has the read set `Reads(pay)` and an
+  object in `1 .. objs`. Any other cell reads nothing and has no
+  object. A resolved cell has no listener. A text cell is initialized
+  if it is written. The tag of a cell below `M` is `"row"` or
+  `"early"`, at `M` it is `"close"` or `"early"`, and past `M` it is
+  `"early"`. The wake cell is initialized and has a listener.
+- J4 (calls, `SiteOK`): call `k ≤ cr` has the cell `k - 1` and no
+  object. Call `k > cr` has the cell `-1`, was made after the latch and
+  has an object in `1 .. objs`. A call `k ≤ cr` with `k ≥ M + 2` was
+  made before the latch. A call records a wake exactly when its wake
+  cell is not `-1`. A call made before the latch records no finished
+  close and a wake below `M`. A call made from the latch records the
+  clause of `CloseMicrostep`.
+- J5 (writer, `WriterShape`): with no writer, `uSt = "none"`. With a
+  writer and the latch, `uSt ≠ "none"`. `uSt = "init"` exactly when
+  there is a writer and the cell at `M` exists and is initialized.
+  `uObj` is that cell's object plus one when `Ret = "ref"` and
+  `uSt = "init"`, and 0 otherwise.
+- J6 (objects, `ObjectShape`): the nonzero objects of the cells, the
+  calls and `uObj` are distinct, at most `objs`, and `objs` counts them.
+
+Two facts follow. (a) A controller write (`Row`, `Close`, `Loop`) needs
+no wake, so no move is owed (J2), and it writes the cell `c = wi = w`.
+That cell is a pending reservation, or `c = L` and the write appends.
+(b) Every object that a step makes is `objs + 1` or `objs + 2`, so it
+is new (J6).
+
+**Base.** `Init` has no cells or calls, both indexes 0, no latch, no
+rows, `uSt = "none"`, no wake, no owed move and no objects. `w = 0`.
+Every clause of J holds.
+
+**Row.** Open, no wake, `rows < M`. By J1, `w = rows < M`, so the
+payload `Item(rows + 1)` is `Expected(w)`. The write is eager exactly
+when the cell had a listener or the item is a text. An eager cell
+initializes with `Reads(Item(rows + 1))` and the object `objs + 1`,
+and `objs` grows by one. Item payloads do not read `U`. A lazy cell is
+resolved with no listener. An appended cell has the tag `"row"`, below
+`M`. After the step `w' = w + 1 = rows'`, with or without a wake.
+`L' = Max(w', cr)`: if the write appends, `c = L` and `cr ≤ w`, and
+otherwise `L = cr > w`. A wake starts exactly at a cell with a
+listener, owes the move and is at `wi' = c < M`. The cell at `M` is
+still pending or absent, so `uSt ≠ "init"` by J5 before and after.
+
+**URow.** A writer, `uSt = "none"`, open, no wake. Only `uSt` changes,
+to `"resolved"`. The latch is not set, and the cell at `M` is not
+initialized, since `w ≤ M` while open. J5 holds.
+
+**Close.** Open, no wake, `rows = M`, and with a writer
+`uSt ≠ "none"`. So `w = wi = M`, and `Term = Expected(M)` is written
+at `M`. `L' = Max(M + 1, cr)` as in Row, `w' = M + 1`, and
+`cr = n ≤ L'`, so `cr = Min(n, L')`. The write is eager exactly when
+the cell had a listener. Then the cell reads `Reads(Term)` and gets
+`objs + 1`. With a writer, `uSt` was not `"none"` (guard) and not
+`"init"` (J5, the cell at `M` was pending), so it was `"resolved"`. It
+becomes `"init"`. With `Ret = "ref"`, `uObj' = objs + 2`, which is the
+cell's object plus one, and `objs` grows by two; with the other kinds
+`uObj` stays 0 and `objs` grows by one. A lazy write leaves `uSt` and
+`uObj`, and the cell is resolved with no listener. A wake is at
+`wi' = M` and owes the move. An appended cell has the tag `"close"`.
+
+**Loop.** Latch, no wake, `wi < L`. So `w = wi ≥ M + 1`, and the cell
+`wi` is a pending reservation past `M`. It gets `Undef =
+Expected(wi)`. `wi' = wi + 1` with no owed move, so `w' = w + 1 ≤ L`.
+`L`, `cr` and `n` do not change. An eager cell reads `Reads(Undef) =
+{}` and gets `objs + 1`. A wake is `wi' - 1 > M` with no owed move.
+
+**EndWake.** The wake ends and an owed move is made, so `w` does not
+change. Nothing else changes.
+
+**Call.** At most `K - 1` calls so far, and `ProgramRuns`. The new call
+is `k = n + 1`.
+
+- Open, `cr = L`: a pending reservation is appended at `L ≥ w` with
+  the tag `"early"`. `cr = n`, so the call has the cell `cr = k - 1`,
+  and `cr' = k = n'`. `L' = cr' = Max(w, cr')`.
+- Open, `cr < L`: `L = Max(w, cr)`, so `L = w ≥ cr + 1`. The call has
+  the cell `cr = k - 1`, and `cr' = n'` with `L = Max(w, cr')`.
+- In both open cases the call is made before the latch and records no
+  finished close. A wake while open owes the move and is
+  `wi = w - 1 = rows - 1 < M`.
+- Latch, `cr < L`: `cr = Min(n, L) < L` gives `cr = n`, and
+  `L = Max(M + 1, cr) > cr` gives `L = M + 1`. So `k = cr + 1 ≤ M + 1`,
+  the call has the cell `k - 1`, `cr' = k = Min(n', L)` and
+  `L = Max(M + 1, cr')`. The clause on calls `k ≥ M + 2` does not
+  apply.
+- Latch, `cr = L`: the fast path. `cr = Min(n, L) = L` gives `n ≥ L`.
+  The call has the cell `-1` and the new object `objs + 1`, and `objs`
+  grows by one. `cr` does not change, and `Min(n', L) = L = cr`.
+- In both latched cases `ProgramRuns` gives a wake or `wi = L`. With a
+  wake that owes its move, J2 and J1 give `wake = wi ≤ M` and
+  `wi + 1 ≥ M + 1`, so the wake is `M`. A loop wake is above `M`.
+  Close has not finished, since a wake runs. With no wake no move is
+  owed, so `w = wi = L` and close has finished. This is the clause of
+  `CloseMicrostep`.
+
+No other variable changes. The old calls do not change. The bounds on
+their objects hold, since `objs` does not shrink.
+
+**Then.** `Then(k)` needs `ProgramRuns` and a call `k` with a cell, so
+`k ≤ cr` (J4) and the cell `c = k - 1 < L`.
+
+- Eager attachment: a pending cell with no listener gets one. It is a
+  reservation `c ≥ w` (J3). Only `lis` changes.
+- Lazy attachment: a resolved cell, so `c < w`, with no listener,
+  initializes with `Reads(Expected(c))` and `objs + 1`. If `c ≠ M` the
+  payload is an item or `Undef` and does not read `U`. If `c = M`, the
+  latch is set (`w > M`, and `w ≤ M` while open). With a writer, `uSt`
+  is `"resolved"` as in Close, and the writer facts follow as in the
+  eager Close case.
+- A `then` on an initialized cell or on a pending cell with a listener
+  is not a step.
+
+**Stutters.** A step that changes no variable keeps `J`.
+
+**The laws from J.**
+
+- `CursorLaw`: J1, and J3 for the pending cells past `w`.
+- `SharpCursor`: from the latch `L = Max(M + 1, cr)` (J1).
+- `SurplusSplit`: cells past `M` have the tag `"early"` (J3). Take a
+  call `k ≥ M + 2`. If it was made before the latch, it is not a fast
+  path (J4), so `k ≤ cr` and its cell is `k - 1`. If it was made from
+  the latch, J4 rules out `k ≤ cr`, so its cell is `-1`.
+- `OutcomeLaw`: each payload is `None` or `Expected(c)` (J3). A call
+  `k ≤ cr` has the cell `k - 1`. A call `k > cr` means `n > cr`, so the
+  latch is set (J1 while open gives `cr = n`), `cr = L ≥ M + 1`, and
+  `k ≥ M + 2`. Its outcome `Undef` is `Expected(k - 1)`. A read
+  outcome is the payload of an initialized, so written, cell `k - 1`.
+- `OnlyTerminalReadsWriter`: a nonempty read set is `Reads` of the
+  payload of a written cell (J3). Only `Term = Expected(M)` reads `U`,
+  and only cell `M` holds `Term`. If cell `M` reads `U`, there is a
+  writer and the cell is initialized, so `uSt = "init"` (J5). `Reads`
+  of `Item(c + 1)` is at most `<<"def", c + 1>>`, and `Reads(Undef)`
+  is empty.
+- `DistinctSites`: calls with cells have the distinct cells `k - 1`
+  (J4), and the objects are distinct (J6).
+- `WriterObject`: J5. With `uSt = "init"`, the object of cell `M` is
+  at least 1, so `uObj ≠ 0`.
+- `WriteOnce`: by J3, `wr = 1` exactly for `c < w`, and `wr ≤ 1`. With
+  an owed move, `w = wi + 1` and the wake is `wi` (J2).
+- `WakeReady`: J2, with the wake clause of J3.
+- `CloseMicrostep`: J4. ∎
+
+**Coverage of the actions.** The cases are every disjunct of `Next`:
+row and writer row, close, each loop turn, a wake end, a reservation, a
+read before and after the latch, the fresh fast path, and an eager or
+lazy `then`, with program steps inside a row, terminal or loop wake.
+The writer kind enters only through `Reads(Term)`, `MakesObj` and J5,
+so the plain and text kinds make no object for `U`, and the record kind
+makes exactly one.
+
+**What B12 carries.** Fix an admitted profile of
+`FlightSurplusRecordReturn` (`RetText` false, `RetP ≥ 1`) or of
+`FlightSurplusTextReturn` (LLP 0154: `RetText`, `RetP = 1`). B12 maps
+every behaviour of `CSpec` under `SC!SN` to a behaviour of `Spec` of
+`FlightSurplusNext` with `M = NItems`, `Recs` the record items, `Ret`
+the writer kind and `K = Calls`. These constants meet the `ASSUME` of
+`FlightSurplusNext`. So the image of every reachable state of the
+composition is a reachable state of `Spec`. The ten laws hold there.
+This carries, for every such profile and safety only:
+
+- `MappedLaws`, which is the ten laws on the image;
+- `WriterObjectMade` of the record composition: `SN` maps `qwst` to
+  `uSt` and `qwobj` to `uObj`, and `WriterObject` gives `uObj ≠ 0`
+  when `uSt = "init"`;
+- `TextTerminalOnly` of the text composition. B12 shows that a cell
+  that reads an ID of `RetIdSet` holds the C row, so its mapped payload
+  is `Term`, and gives the other clauses. `OutcomeLaw` on the image
+  then puts the cell at index `M`, so it is cell `NItems + 1` of
+  `qbuf`.
+
+**What it does not carry.** `ExcludeWitness` is not a law, and the
+witnesses stay finite checks. `FlightSurplusYield` and
+`FlightSurplusReturn` have no induction of their refinement, so their
+`MappedLaws` stay finite checks, though the laws of the abstract model
+hold at their constants. A record return with `p = 0` is not an
+admitted profile of the record composition. The bounded clients of
+`FlightYieldDemand` and of the demand and split models of LLPs 0151
+and 0153 are not linked to `FlightSurplusNext`. The results are about
+models. The link to the pinned client is the prose of B2–B7. There is
+no liveness, completion, delivery or callback order, no source
+refinement, no TLAPS proof and no Q60 cutoff.
+
+**Step check.** `FlightSurplusNextInduction` checks one step from every
+state of a finite domain that satisfies `J`, reachable or not, as in
+LLP 0153 B12. `StepInit` is `Init` or such a state, and `StepNext` is
+one `Next` step. The domain has at most `K` calls, `Max(M + 1, K)`
+cells, every payload, tag and read set of the profile, and up to
+`MaxObj` objects. Each filter of `IndState` is a conjunct of `J`. The
+check also checks `SafetyLaws` on every state of the domain.
+
+| Profile | Items | Writer | Calls | States that satisfy `J` | Distinct states |
+| --- | --- | --- | --- | --- | --- |
+| `FlightSurplusNextInduction` | one record | record | 3 | 51,050 | 88,646 |
+| `FlightSurplusNextInduction.alt` | one record | text | 3 | 51,050 | 88,646 |
+
+The two profiles have the same counts. They differ in the read set of
+the terminal and in the object of `U`. Neither has `Ret = "none"` or
+`Ret = "plain"`. The third call is a surplus call.
+
+**Faults.** **Fast path advances**: `J` is not kept by one step (both
+profiles). Two controls each drop one conjunct of `J`, and a state of
+the domain breaks a law: **late read past the terminal** drops the J4
+clause for calls `k ≥ M + 2` (`SafetyLaws`, through `SurplusSplit`),
+and **free extra tag** drops the J3 tag clause past `M` (`SafetyLaws`,
+alternate profile).
+
+**Limits.** The induction holds for every size of the abstract model.
+The step check covers the two small profiles only and is not a Q60
+bound. The transfer covers the record and text compositions of B12
+only. The finite profiles of B10–B12 are regressions, and no finite
+profile stands in for the induction.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
 and listeners. P7 for path N. P8 for the observation equality. At the
 finite profiles of B11 and B12, the row word of P1 comes from the
 producer model steps and is checked, not assumed. For every admitted
-profile of the record and text compositions, B12 derives it by
-induction from R1 and R2 of LLP 0153 B13.
+profile of the record compositions with `p ≥ 1` and of the text
+compositions, B12 derives it by induction from R1 and R2 of LLP 0153
+B13, and B13 gives the safety laws of B10 on it. Both are hand proofs
+about models, safety only.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -1038,7 +1298,9 @@ rows. `FlightSurplusYield`, `FlightSurplusReturn` and
 of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`.
 `FlightSurplusTextReturn` (B12) composes it with the producer model of
 LLP 0154. `FlightSurplusRecordRelation` states the relation of the
-induction of B12. The demand and split models of LLPs 0151 and 0153
+induction of B12. `FlightSurplusNextInduction` (B13) states the
+strengthened invariant of the B10 laws and checks one step from it at
+two small profiles. The demand and split models of LLPs 0151 and 0153
 stay bounded through `M + 1` (B9), and no refinement links their
 clients to `FlightSurplusNext`.
 
@@ -1053,7 +1315,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 ## Verification and completion
 
 1. **Proof.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
-   0150–0154. The induction of B12, with LLP 0153 B13.
+   0150–0154. The induction of B12, with LLP 0153 B13. The induction
+   of B13.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
@@ -1062,6 +1325,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYield --only FlightSurplusYield.alt --only FlightSurplusReturn --only FlightSurplusRecordReturn`),
    the compositions of B12 and their mutants
    (`--only FlightSurplusTextReturn --only FlightSurplusTextReturn.alt`),
+   the step check of B13 and its mutants
+   (`--only FlightSurplusNextInduction --only FlightSurplusNextInduction.alt`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.
