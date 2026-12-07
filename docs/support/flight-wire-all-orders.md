@@ -481,9 +481,22 @@ a total ID bound and outcome objects disjoint from the other walks in
 both directions. Its B12 bridges the pinned ledger flag for that mixed
 input with no authored ledger use: an inductive invariant shows that
 the flag adds no ID, pending unit, row, wait or service dependency.
-Hints, `X`, rejection, aliases across iterator outcomes, authored
+Hints, `X` (until LLP 0157), rejection, aliases across iterator outcomes, authored
 ledger use and the excluded lanes stay open. Its `FlightMultiHandle`
 model is a finite regression. It adds no gate result.
+
+[LLP 0157](../../llp/0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+adds successful repeatable `X` fields, each with any finite number of
+readers, to that mixed root beside another admitted successful field.
+The iterable is the handle key, and readers reach no server state. Each
+`X` handle has one slot array and each reader its own cursor. Every
+call settles with the outcome at its ordinal, and readers share the
+designated cells. Surplus cells are shared only when reserved before
+`C`, so a call after `C` can read a retained cell. Wrapper and chunk
+identity stay outside the observation by LLP 0126 B1, and the LLP
+states the exact dependency. Its B8 extends the ledger bridge. Its
+`FlightRepeatableReaders` model is a finite regression. It adds no
+gate result.
 
 ### Round-wide obligation ledger
 

@@ -25,7 +25,8 @@ LLPs 0151–0155 carry over to a handle, and with which change. B10
 states which other families of the LLP 0134 joint root compose with
 this class and which stay open. B11 separates proof, family lemmas and
 premises. B12 bridges the pinned ledger flag for the mixed input of
-B10.
+B10. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+extends B10 and B12 to successful repeatable `X` fields.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -496,10 +497,13 @@ this class only when its jobs touch that state in the same way.
   The first missing premise is an inventory of the hint queue across
   generators, with key deduplication between fields and its order
   against the regular queue.
-- **Repeatable `X`, Ordinary Rejecting X and rejecting generators.**
-  Open with `k ≥ 2`. The first missing premise is a per-reader call
-  program across several handles for `X`, and an order fact for E
-  against the regular rows of other handles.
+- **Successful repeatable `X`.** Covered by
+  [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+  for its mixed input `MX`, with any finite number of readers per `X`
+  field.
+- **Ordinary Rejecting X and rejecting generators.** Open with
+  `k ≥ 2` or beside other fields. The first missing premise is an
+  order fact for E against the regular rows of other handles.
 - **Shared or aliased identities across fields, and first-seen objects
   in yields.** Open. B2 item 2 fails: a job could hit an entry that a
   job of another handle wrote, and read a stale `modelRoot`.
@@ -530,16 +534,48 @@ Prose-only.
 
 Prose-only. Take the mixed input `M` of B10 with its premises, in the
 pinned build with the Flight ledger flag on. Add the premise of
-**no authored ledger use** of LLP 0148 B2, read for every code of the
-request: no ledger API call, no ledger data or ledger total in any
-model, and no call of a function that React `cache` wraps. Authored
-code makes no React or Flight API call. B1 item 3 states this for the
-generators. For Promise executors and all other authored code it is
-part of this premise. As in
-LLP 0112 B7, Node request storage is supported, `run` and context
-capture are synchronous and schedule no job, and no external async
-hook acts on the request or its units. This is a source proof in prose.
-No model checks it.
+**no authored ledger use** of LLP 0148 B2. No model holds ledger data
+or a ledger total. The rest of the premise is about executions, not
+about which code is lexically part of the request:
+
+- **Execution under this request.** Call an execution **under this
+  request** when `resolveRequest` would return this request, or the
+  running unit would be a unit of this request
+  (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`).
+  The first holds when `currentRequest` is this request, or it is
+  `null` and the async store holds a unit of this request. The second
+  holds when `currentUnit` is a unit of this request, or it is `null`
+  and the async store holds a unit of this request.
+- **No cache, ledger or React call under this request.** No execution
+  under this request calls a function that React `cache` wraps, a
+  ledger API, a hint, or another React or Flight API. This covers
+  code that is not part of the request: library code, and callbacks
+  that inherit the async store from a frame of this request, such as
+  timers and Promise reactions that a generator, a method function or
+  a Promise executor creates. The async dispatcher and its unit cache
+  hooks are one module-wide object for every request
+  (`Source packages/react-server/src/ReactFlightServer.js:834@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1436@f732f2ad70f3`),
+  so the code that calls `cache` does not decide which request it
+  reaches. The running unit decides it. A miss reserves an ID on the
+  request of the running unit
+  (`Source packages/react-server/src/ReactFlightServer.js:1463@f732f2ad70f3`),
+  and a hit records a reference only for a running unit of the same
+  request as the entry.
+- **Code of the request elsewhere.** A call of a `cache` wrapped
+  function by code of this request in an execution that is not under
+  this request does not reach this request. With no running unit the
+  miss hook only applies the function. With the unit of another
+  request it reserves on that request. This premise does not restrict
+  such calls, and this LLP makes no claim about the other request.
+
+B1 item 3 states the premise for the generators. For Promise executors
+and all other code it is part of this premise. As in LLP 0112 B7, Node
+request storage is supported, `run` and context capture are
+synchronous and schedule no job, and no external async hook acts on
+the request or its units. This is a source proof in prose. No model
+checks it.
 
 **Flag steps that `M` reaches.**
 
@@ -598,11 +634,13 @@ No model checks it.
      frame.
    - **Cache.** Only React `cache` calls the unit cache hooks
      (`Source packages/react/src/ReactCacheImpl.js:135@f732f2ad70f3`).
-     By the premise no code of the request calls a wrapped function.
+     By the premise no execution under this request calls a wrapped
+     function, so no hook reads a unit of this request.
    - **Request resolution.** The flag branch of `resolveRequest`
      (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`)
-     serves hints and the cache dispatcher. `M` emits no hint and
-     makes no React call, so it does not reach the branch.
+     serves hints and the cache dispatcher. By the premise no
+     execution under this request emits a hint or makes a React call,
+     so no step of `M` reaches the branch for this request.
    Only `emitUnitDeclaration` and `declareUnit` read a creator, and
    item 5 shows that they do not run.
 4. **Alias references.** A walk that meets an object or Promise with
@@ -652,11 +690,32 @@ No model checks it.
   of IDs, and each is an ID that is already reserved.
 - **J4.** A unit is in the dirty list exactly when its dirty
   references are not `null`, and then it is there once.
-- **J5.** Every field that the ledger-off build also has is equal in
-  the two builds: the ID counter, the pending counter, the import,
+- **J5.** These fields, which the ledger-off build also has, are equal
+  in the two builds: the ID counter, the pending counter, the import,
   hint, debug, regular and error queues, the dedupe map, the written
   symbols, the task sets, the status and model of each task,
-  `modelRoot`, the row size, the flush flag and the destination.
+  `modelRoot`, the row size, the flush flag and the destination. J5
+  does not include the request context or the value of the async
+  store. Both builds have them, but they differ by design.
+- **J6.** The request context and the async store are related, not
+  equal. `startWork` captures the caller's context with the root unit
+  as the store in the pinned build, and with the request as the store
+  in the ledger-off build
+  (`Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`).
+  Work that Flight schedules runs in that context
+  (`Source packages/react-server/src/ReactFlightServer.js:8311@f732f2ad70f3`).
+  Only the pinned build runs each retry inside `unitStorage.run` with
+  the task unit
+  (`Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+  So in every frame that the source fixes, the pinned store is a unit
+  of this request where the ledger-off store is the request. In an
+  iterator reaction the source fixes the store in neither build
+  (B12 item 3), and J6 claims nothing there. Each build reads its own
+  store only through `resolveRequest`, and the pinned build also
+  through `resolveRunningUnit`. By the premise and items 3–4, no step
+  of `M` reaches such a read for this request, except the creator
+  read of a new task. That read writes only the creator field of the
+  new unit.
 
 Consider the pinned run and the ledger-off run of `M` with the same
 order of jobs and flushes. The flag steps schedule no job (items 2–3
@@ -667,9 +726,10 @@ the flag adds only fields of its own (item 1). Each step keeps `J`:
 - **A new task** makes a clean unit with the task ID (J3). Its creator
   read changes nothing.
 - **A context frame** changes only `currentUnit` and the async store,
-  and restores both on exit. Only the running unit and request
-  resolution read them. The running unit feeds only a creator and
-  `recordUnitReference`. Request resolution is not reached (item 3).
+  and restores both on exit, so it keeps J6. It changes no field of
+  J5. Only the running unit and request resolution read them. The
+  running unit feeds only a creator and `recordUnitReference`. Request
+  resolution is not reached for this request (item 3).
 - **`recordUnitReference`** returns at once for a `null` unit or a
   reference to the unit's own row
   (`Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`).
@@ -726,7 +786,8 @@ stay open, each with its first missing premise:
 - **Rejection,** of a Promise or a generator, and Ordinary Rejecting
   X. The error path runs `onError` in its own frame and queues E.
   No bridge exists for it.
-- **Repeatable `X`.** It is outside `M` (B10).
+- **Repeatable `X`.** It is outside `M` (B10). LLP 0157 B8 extends
+  this bridge to its successful `X` fields.
 - **Aliases across iterator outcomes** and first-seen objects in
   yields. An item job could reach an arm of item 4 with a running
   unit taken from the async store.
@@ -739,7 +800,8 @@ stay open, each with its first missing premise:
 The covered class is B1, and the composed class is the mixed input
 `M` of the first item of B10. Its composition is proved for the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
-no authored ledger use. Every other input is open, as in LLP 0134 B7. The open items of
+no authored ledger use. LLP 0157 widens it to successful repeatable
+`X` fields. Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 

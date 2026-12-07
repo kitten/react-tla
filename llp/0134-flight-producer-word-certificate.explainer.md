@@ -374,6 +374,13 @@ complete FIFO delivery, and service of demand, grants and calls.
 These premises restrict the proof, not
 Q62's legal schedules.
 
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and
+B12 and [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+widen this domain under their added premises: several returning
+iterator fields, successful `X` fields with any finite number of
+readers, and the pinned build with the ledger flag on and no authored
+ledger use. Rejecting X stays as stated here.
+
 ### Open roles
 
 Each row is outside the joint domain. The second column is the first
