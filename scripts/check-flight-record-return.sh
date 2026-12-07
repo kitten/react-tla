@@ -12,8 +12,8 @@
 # controls. FlightHintResplit with a return pair after empty text rows. The
 # mutants are in pnpm check. Regressions at fixed sizes, not the proof, and
 # not reachability in admitted runs. The record section also runs the split
-# consumer of LLP 0153 B4. The text section runs the long text return of
-# LLP 0154 on the same models with RetText.
+# consumer of LLP 0153 B11 and its certificate. The text section runs the
+# long text return of LLP 0154 on the same models with RetText.
 # Usage: check-flight-record-return.sh <new report dir> [record|text]
 set -eu
 test "$#" = 1 || test "$#" = 2
@@ -27,11 +27,16 @@ cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
+  "$dir/FlightRecordReturnSplitCertificate.tla" "$dir/FlightRecordReturnSplitDemand.tla" \
   "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightRecordReturnCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightRecordReturnDemand.cfg" "$reports/tree.cfg"
 cp "$dir/FlightRecordReturnCertificate.alt.cfg" "$reports/cert-text.cfg"
 cp "$dir/FlightRecordReturnDemand.alt.cfg" "$reports/text.cfg"
+cp "$dir/FlightRecordReturnSplitCertificate.cfg" "$reports/split-cert.cfg"
+cp "$dir/FlightRecordReturnSplitCertificate.alt.cfg" "$reports/split-cert-text.cfg"
+cp "$dir/FlightRecordReturnSplitDemand.cfg" "$reports/split.cfg"
+cp "$dir/FlightRecordReturnSplitDemand.alt.cfg" "$reports/split-text.cfg"
 cp "$dir/FlightHintResplit.cfg" "$reports/resplit-base.cfg"
 cd "$reports"
 
@@ -72,9 +77,10 @@ NoResolvedDone == ~(DoneIs("resolved") /\ wst = "resolved")
 NoLateDone == ~(DoneIs("init") /\ ~cl[NItems + 1].lis /\ wst = "init" /\ (RetText \/ tobj > 0))
 \* The terminal object beside an initialized record cell object.
 NoTwoKinds == ~(tobj > 0 /\ \E c \in 1 .. NItems : cl[c].val > 0)
-\* A checked invariant of DSpec, not a witness: the terminal object is made
-\* after every record cell object. It holds only for this consumer, whose
-\* call attaches the first then at once. Under SplitSpec it is a witness.
+\* A checked invariant of DSpec only, not a witness: the terminal object is
+\* made after every record cell object. It holds only for this consumer,
+\* whose call attaches a resolve handler at once. Under SplitSpec it is a
+\* witness.
 TerminalLast == tobj > 0 => \A c \in 1 .. NItems : cl[c].val < tobj
 \* The text terminal value beside a record cell object, with no object made
 \* for the terminal (RetText).
@@ -122,6 +128,42 @@ NoTextBeside == ~(wch = "init" /\ tval = 0 /\ Cardinality({c \in 1 .. Len(cells)
 =============================================================================
 TLA
 
+cat >SplitCertWitness.tla <<'TLA'
+--------------------------- MODULE SplitCertWitness ---------------------------
+EXTENDS FlightRecordReturnSplitCertificate
+\* The terminal cell initialized while a record cell is still resolved.
+NoTerminalFirst == ~(tc.st = "init" /\ \E c \in 1 .. Len(cells) : cells[c].st = "resolved")
+\* A later record cell initialized while an earlier one is still resolved.
+NoOutOfOrder == ~(\E c, d \in 1 .. Len(cells) : c < d /\ cells[c].st = "resolved"
+  /\ cells[d].st = "init" /\ IsRec(d))
+\* Every row read and every call made, with no then: the terminal cell and
+\* chunk U stay resolved.
+NoCalledUnobserved == ~(closed /\ rd = Len(wire) /\ ri = NItems + 1 /\ tc.st = "resolved"
+  /\ wch = "resolved")
+\* The terminal cell reserved with no resolve listener and C next.
+NoReservedBareAtC == ~(tc.st = "pending" /\ ~tc.lis /\ rd < Len(wire) /\ wire[rd + 1].k = "C")
+\* A then with a resolve callback before C: the cell initializes at C.
+NoSplitEager == ~(tc.st = "init" /\ tc.lis)
+\* A then after C initializes the cell.
+NoSplitLate == ~(tc.st = "init" /\ ~tc.lis)
+=============================================================================
+TLA
+
+cat >SplitDemandWitness.tla <<'TLA'
+-------------------------- MODULE SplitDemandWitness --------------------------
+EXTENDS FlightRecordReturnSplitDemand
+DoneIs(s) == Len(cl) > NItems /\ cl[NItems + 1].st = s
+\* The terminal cell initialized while a record cell is still resolved.
+NoTerminalFirst == ~(DoneIs("init") /\ \E c \in 1 .. NItems : cl[c].st = "resolved")
+\* A later record cell initialized while an earlier one is still resolved.
+NoOutOfOrder == ~(\E c, d \in 1 .. Min(Len(cl), NItems) : c < d /\ cl[c].st = "resolved"
+  /\ cl[d].st = "init" /\ IsOwner(cl[d].row))
+\* Every row read and every call made, with no then on the terminal cell.
+NoCalledUnobserved == ~(closed /\ rd = Len(wire) /\ cr = NItems + 1 /\ DoneIs("resolved")
+  /\ wst = "resolved")
+=============================================================================
+TLA
+
 run() { # label module expected
   label=$1 module=$2 expected=$3 status=0
   node "$cli" -workers 4 -config "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
@@ -154,6 +196,9 @@ last='s/^  Recs = .*/  Recs = {201}/;s/^  PBytes = .*/  PBytes = {303, 403, 603}
 two='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {102, 301}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 703, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 505, 602, 706, 805, 905, 1005, 1106}/;s/^  Want = .*/  Want = 4/'
 hints='s/^  NCalls = .*/  NCalls = 7/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/;s/^  Want = .*/  Want = 0/'
 live='PROPERTIES QMTerminates QMDrained QMProducerFair QMDoneFair Completes'
+# The split invariants of LLP 0153 B11, on the certificate and mapped.
+sinv='INVARIANT SReservation SDoneCell SWriterReady SDefsReady SCellIdentity'
+sall='INVARIANT QSMReservation QSMDoneCell QSMWriterReady QSMDefsReady QSMCellIdentity'
 
 if test "$section" = record; then
 # The certificate: the tree cfg (an empty text, a record with two fields, an
@@ -275,6 +320,51 @@ with split-two tree SplitSpec "$two" 'INVARIANT QMCellIdentity QMDefsReady'
 run split-two RecordReturnWitness pass
 with split-terminal-first tree SplitSpec s/^// 'INVARIANT TerminalLast'
 run split-terminal-first RecordReturnWitness TerminalLast
+
+# LLP 0153 B11: the split certificate on four profiles (the tree, three
+# adjacent records, one record alone, records of three and two fields)
+# with its invariants, STerminates under the transport, call and handler
+# obligations, and SDrained under transport alone. Controls: STerminates
+# fails without each obligation. Witnesses of out-of-order attachment.
+sprof() { # label base constant-edit
+  with "$1" "$2" SFullSpec "$3" "$sinv" 'PROPERTIES STerminates'
+  run "$1" FlightRecordReturnSplitCertificate pass
+  with "$1-drained" "$2" STransportSpec "$3" 'PROPERTIES SDrained'
+  run "$1-drained" FlightRecordReturnSplitCertificate pass
+}
+sprof split-cert-main split-cert s/^//
+sprof split-cert-adjacent split-cert 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/'
+sprof split-cert-one split-cert 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {201}/'
+sprof split-cert-wide split-cert 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/;s/^  RetP = .*/  RetP = 3/'
+for s in STransportSpec SCallSpec SHandlerSpec SUntransportedSpec; do
+  with split-cert-ctl-$s split-cert $s s/^// 'PROPERTIES STerminates'
+  run split-cert-ctl-$s FlightRecordReturnSplitCertificate STerminates
+done
+for w in NoTerminalFirst NoOutOfOrder NoCalledUnobserved NoReservedBareAtC NoSplitEager NoSplitLate; do
+  with split-cert-witness-$w split-cert SSpec s/^// "INVARIANT $w"
+  run split-cert-witness-$w SplitCertWitness $w
+done
+
+# The concrete split model: the refinement and the mapped invariants on the
+# tree profile, then witnesses, then completion under Service, SCallsC and
+# SHandlersC with the mapped obligations. Controls: without each one,
+# QSMTerminates fails. Service alone keeps the demand-free completion.
+with split-refines split SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
+run split-refines FlightRecordReturnSplitDemand pass
+for w in NoTerminalFirst NoCalledUnobserved; do
+  with split-witness-$w split SplitSpec s/^// "INVARIANT $w"
+  run split-witness-$w SplitDemandWitness $w
+done
+with split-witness-NoOutOfOrder split SplitSpec "$two" 'INVARIANT NoOutOfOrder'
+run split-witness-NoOutOfOrder SplitDemandWitness NoOutOfOrder
+with split-fair split SFairSpec s/^// 'PROPERTIES QSMTerminates QSMFair'
+run split-fair FlightRecordReturnSplitDemand pass
+for s in SCallSpec SHandlerSpec SUnservedSpec; do
+  with split-ctl-$s split $s s/^// 'PROPERTIES QSMTerminates'
+  run split-ctl-$s FlightRecordReturnSplitDemand QSMTerminates
+done
+with split-service split SServiceSpec s/^// 'PROPERTIES QSMDrained QSMTransport'
+run split-service FlightRecordReturnSplitDemand pass
 exit 0
 fi
 
@@ -348,3 +438,18 @@ with text-fair-zero text ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES QM
 run text-fair-zero FlightRecordReturnDemand pass
 with text-split text SplitSpec s/^// 'INVARIANT QMCellIdentity QMDefsReady'
 run text-split RecordReturnWitness pass
+
+# LLP 0154 B11: the split certificate and the concrete split model with the
+# text return.
+with text-split-cert split-cert-text SFullSpec s/^// "$sinv" 'PROPERTIES STerminates'
+run text-split-cert FlightRecordReturnSplitCertificate pass
+with text-split-cert-drained split-cert-text STransportSpec s/^// 'PROPERTIES SDrained'
+run text-split-cert-drained FlightRecordReturnSplitCertificate pass
+with text-split-cert-ctl split-cert-text SCallSpec s/^// 'PROPERTIES STerminates'
+run text-split-cert-ctl FlightRecordReturnSplitCertificate STerminates
+for w in NoTerminalFirst NoCalledUnobserved NoSplitEager NoSplitLate; do
+  with text-split-cert-witness-$w split-cert-text SSpec s/^// "INVARIANT $w"
+  run text-split-cert-witness-$w SplitCertWitness $w
+done
+with text-split-refines split-text SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
+run text-split-refines FlightRecordReturnSplitDemand pass

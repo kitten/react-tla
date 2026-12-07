@@ -436,7 +436,8 @@ the writer row and `C` in one job. The terminal cell makes a new object
 that no item cell holds. The order in which that object and the record
 cell objects are made depends on the `then` attachments, not on the
 calls alone. It checks a refinement to a certificate model at fixed
-sizes. It adds no gate result.
+sizes, and a split consumer, with each call and its resolve handler as
+separate steps, against a split certificate. It adds no gate result.
 
 [LLP 0154](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
 replaces that return with a long text string of LLP 0148. The done job

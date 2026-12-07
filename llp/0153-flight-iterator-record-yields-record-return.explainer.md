@@ -31,7 +31,9 @@ new object that no item cell holds. B5 keeps the C submission, the
 server completion, the actual close and the client dispatch of `C`
 apart. B6 states a finite checked link from a block and flush model
 with a client to a certificate model. B7 gives demand, service and
-completion. B8 gives the empty predecessor, erasure and delay.
+completion. B8 gives the empty predecessor, erasure and delay. B11
+checks a split consumer, whose calls and resolve handlers are separate
+steps, against a split certificate.
 
 The proof holds for every finite number of items, record fields and
 return fields under the bounds of B1. The models check fixed sizes
@@ -243,21 +245,28 @@ writer row, then `s:C`, in every split. `s:C` reaches `stopStream` and
 **Two branches.** As in LLP 0152 B4. A call of `next()` reserves a
 pending cell with no listener, or returns the written cell as it is
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`,
-lines 4207–4219). Only a `then` adds a listener to a pending cell
+lines 4207–4219). Only a `then` with a resolve callback adds a resolve
+listener to a pending cell
 (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
-lines 372–379). **Early**: a call reserved the cell and a `then`
-attached its listener before the dispatch of `C`. `close` resolves it
-(`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`),
-and with the listener it initializes at once
+lines 375–380). A `then` with only a reject callback adds a reject
+listener and no resolve listener (lines 381–388). The production client
+does not run the `__DEV__` wrapper of lines 344–364. `resolveModelChunk`
+initializes the cell at once only when it has a resolve listener
 (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
-lines 1034–1040). **Late**: `C` comes first, and `close` makes a new
-resolved cell with no listener
+lines 1034–1041). **Early**: a call reserved the cell and a `then` with
+a resolve callback attached its listener before the dispatch of `C`.
+`close` resolves it
+(`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`),
+and with the resolve listener it initializes at once. **Late**: `C`
+comes first, and `close` makes a new resolved cell with no listener
 (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`).
-A later call returns it, and its first `then` initializes it
+A later call returns it, and its first `then`, with or without a
+resolve callback, initializes it
 (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
-lines 333–335). A cell that a call reserved with no listener before `C`
-is also resolved with no listener at `C`, and its first `then`
-initializes it, as in the late branch.
+lines 333–335). A cell that a call reserved before `C` with no resolve
+listener, also one with only reject-only `then` calls, is resolved with
+no resolve listener at `C`. Its next `then` initializes it, as in the
+late branch.
 
 **Initialization.** In both branches `initializeModelChunk` parses the
 terminal cell
@@ -295,11 +304,12 @@ record cell object `oi` is made by the parse of its own item cell
 when `r` and `yi` have equal contents. This holds in every order of
 calls and `then` attachments. The order in which the objects are made
 does not follow from the order of the calls. A cell initializes at the
-row that resolves it when it has a listener, and otherwise at its first
-`then`. So a program that makes all `M + 1` calls first and attaches a
+row that resolves it when it has a resolve listener, and otherwise at
+its first `then` after that row. So a program that makes all `M + 1` calls first and attaches a
 `then` to the terminal cell before the other cells, after `C`, makes `o`
 before each `oi` that is still resolved. Each record cell object is made
-before `o` only when each call attaches its first `then` at once, as in
+before `o` only when each call attaches a `then` with a resolve callback
+at once, as in
 the consumer program of the models (B9, `TerminalLast`), or when the
 program attaches every item `then` before the terminal `then`. The
 terminal cell and chunk `U` hold the same `o`. Its observation is that
@@ -376,12 +386,13 @@ pushed a strict prefix of its entries, only a push or a client read can
 run. The client and the consumer are those of LLP 0152 B6, with the
 return definition entries and the object of chunk `U`. The loop model
 has the actual close, as in LLP 0152 B6. A row that resolves a reserved
-cell initializes it only when the cell has a listener. The consumer of
-`DSpec` reserves each cell with its listener, so in `DSpec` this is
-every reserved cell. `SplitSpec` replaces the consumer with a split
-one: `SCall` reserves a cell with no listener or returns the written
-cell, and `SThen` is a later first `then` on any called cell, in any
-order. No refinement is claimed for `SplitSpec`. The constant
+cell initializes it only when the cell has a resolve listener. The
+consumer of `DSpec` reserves each cell with its listener, so in `DSpec`
+this is every reserved cell. `SplitSpec` replaces the consumer with a
+split one: `SCall` reserves a cell with no listener or returns the
+written cell, and `SThen` is a later first `then` on any called cell,
+in any order. B11 links `SplitSpec` to a split certificate. The
+constant
 `RetText` is `FALSE` here. LLP 0154 sets it.
 
 **Mapping.** As in LLP 0152 B6, with these changes. A return pair maps
@@ -533,7 +544,9 @@ runs:
 - the split consumer `SplitSpec` on the tree profile and on two records
   with a text between: `QMCellIdentity` and `QMDefsReady` hold, and on
   the tree profile `TerminalLast` fails. In its counterexample the
-  terminal object is made before a record cell object.
+  terminal object is made before a record cell object. So
+  `TerminalLast` is checked only for `DSpec`. B11 lists the split
+  certificate runs.
 
 **Limits.** A pass shows only that these finite profiles satisfy the
 rules. The largest model ID is 10, and no model encodes an ID as hex
@@ -561,10 +574,105 @@ Prose-only. Each of these stays open:
   run user code. A long text return beside record yields is
   [LLP 0154](0154-flight-iterator-record-yields-long-text-return.explainer.md);
 - calls past the terminal ordinal, the loop of `close` over extra
-  reservations, and listener delivery order (LLP 0151 B13). The models
-  check the split consumer only for identity, readiness and the order
-  witness of B9;
+  reservations, and listener delivery order (LLP 0151 B13). B11 checks
+  the split consumer for refinement, readiness, identity and completion
+  under explicit obligations. It does not model callback delivery: a
+  resolve listener is a flag, and no callback is called in the models;
 - the other gaps of LLP 0149 B10, LLP 0151 B10 and LLP 0152 B10.
+
+### B11: The split consumer
+
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SReservation
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SDoneCell
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SCellIdentity
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSRefines
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMReservation
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDoneCell
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMCellIdentity
+
+**Consumer.** A program calls `next()` for ordinals `1, …, M + 1` in
+order. It can attach a `then` to each returned cell later, in any
+order, also the terminal cell before an item cell. B4 gives the two
+steps. A call reserves a pending cell with no listener, or returns the
+written cell. A `then` with a resolve callback on a pending cell adds a
+resolve listener. The first `then` on a resolved cell initializes it,
+with or without a resolve callback. A `then` with only a reject
+callback on a pending cell adds no resolve listener. A row that
+resolves a reserved cell initializes it at once only when it has a
+resolve listener.
+
+**Certificate.** `FlightRecordReturnSplitCertificate` extends the
+certificate of B6. The producer and the transport do not change.
+`SDemand` and `SDemandDone` are the calls. `SAttach(c)` and
+`SAttachDone` are the `then` attachments: on a pending cell with no
+resolve listener they set the flag, and on a resolved cell they
+initialize it. `SReadY` and `SReadC` initialize a reserved cell at its
+row only when the flag is set. A reject-only `then` on a pending cell,
+a second `then` on a marked cell and a `then` on an initialized cell
+change no modelled variable, so they are stutters.
+
+**Mapping.** `FlightRecordReturnSplitDemand` maps `SplitSpec` of B6 by
+the mapping of B6. `SCall` maps to `SDemand` or `SDemandDone`, and
+`SThen(c)` to `SAttach(c)` or `SAttachDone`. Each other concrete step
+maps as in B6, and a step that changes no mapped variable is a stutter.
+`QSRefines` is the refinement. The five `QSM` invariants are the
+certificate invariants under the mapping.
+
+**Readiness and identity.** In every order of calls, rows and
+attachments: a written record cell with a resolve listener is
+initialized, and one with no listener is resolved until a `then`
+(`SReservation`); the terminal cell is pending after the call before
+`C`, initialized at `C` with a resolve listener, and otherwise resolved
+until a `then` (`SDoneCell`); chunk `U` is initialized exactly when the
+terminal cell is, after the return definitions (`SWriterReady`,
+`SDefsReady`); and `o` is new and differs from each `oi`
+(`SCellIdentity`). The order of `o` and the `oi` is not fixed, so
+`TerminalLast` of B9 is checked only for `DSpec`.
+
+**Obligations.** Three separate weak fairness obligations. Transport:
+the producer, the flush and the client reads. Calls: every `next()`
+through ordinal `M + 1`. Attachments: a `then` on every called cell.
+`STerminates` is `QTerminates` under all three. Without any one of them
+it fails. `SDrained` is `QDrained` under transport alone: the
+demand-free completion, with no call or attachment assumed. `QSMFair`
+and `QSMTransport` state that the concrete obligations map to those of
+the certificate. The models do not deliver callbacks. They state which
+cells are initialized, not when a callback runs.
+
+**Checks.** `pnpm check` runs the split certificate on the tree profile
+of B9 with the five invariants and `STerminates` under all three
+obligations, and the concrete split model on the tree profile with
+`QSRefines` and the five `QSM` invariants. Both are run again on the
+alternate cfgs of LLP 0154. `record-return.mutants.mjs` has fourteen
+split faults. Certificate: a yield row that ignores the resolve listener
+(`SReservation`); a `then` on the resolved terminal cell that only sets
+the flag (`SDoneCell`); a `then` on the resolved terminal cell that
+does not read chunk `U` (`SWriterReady`, also on the alternate cfg); a
+client that drops a return definition (`SDefsReady`); a `then` that
+reuses the last object (`SCellIdentity`); and a `then` that leaves a
+resolved record cell resolved (`STerminates`). Concrete: a call that
+attaches a resolve listener (`QSRefines`, also on the alternate cfg);
+a yield row that ignores the resolve listener (`QSMReservation`); a
+reserved terminal cell with a resolve listener left resolved at `C`
+(`QSMDoneCell`); a terminal `then` that does not read chunk `U`
+(`QSMWriterReady`); a client that drops a return definition
+(`QSMDefsReady`); and a `then` that reuses the last object
+(`QSMCellIdentity`). The `record` section of
+`scripts/check-flight-record-return.sh` adds the runs listed there:
+more certificate profiles, `SDrained`, the controls, witnesses of
+out-of-order attachment, and the concrete completion properties
+`QSMTerminates`, `QSMFair`, `QSMDrained` and `QSMTransport`, with
+controls. These run only in that script.
+
+**Limits.** As in B9. A listener is a flag. Callback delivery and
+listener order are not modelled. Calls past `M + 1` are not modelled.
+The checks are finite and are not a proof for every program or every
+admitted source.
 
 ## Boundary contract
 
@@ -608,7 +716,8 @@ return pair before the writer row and the writer row before `C`. Chunk
 `U` is initialized exactly when the terminal cell is, after every return
 definition, to a new object `o` that no item cell holds. The order in
 which `o` and the record cell objects are made depends on the `then`
-attachments, not on the calls alone. The writable
+attachments, not on the calls alone. A reserved cell initializes at its
+row only with a resolve listener. The writable
 closes only after the C submission, with the destination set. The
 terminal cell does not depend on the server completion or the actual
 close.
@@ -620,10 +729,12 @@ close.
 and the terminal object. `FlightRecordReturnDemand` extends
 `FlightIteratorHintsFlush` (LLP 0143) with the derived entries of
 LLP 0151, the return pairs, the writer row, `C`, a client and a
-consumer, and maps to `FlightRecordReturnCertificate` (B6). Both omit
+consumer, and maps to `FlightRecordReturnCertificate` (B6).
+`FlightRecordReturnSplitCertificate` and `FlightRecordReturnSplitDemand`
+are the split consumer of B11. All four omit
 the text, `r`, the byte content of the rows and the dispatcher. B9 lists
 the profiles, witnesses, controls and faults. The proof is B2–B8. The
-modules of LLPs 0151 and 0152 are unchanged. Both modules have the
+modules of LLPs 0151 and 0152 are unchanged. The four modules have the
 constant `RetText`, which is `FALSE` in this LLP and `TRUE` in
 LLP 0154.
 
@@ -644,7 +755,8 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
    sh scripts/check-flight-record-return.sh <new report dir> record
    ```
 
-   `pnpm check` runs the two tree cfgs with their eighteen faults. Run
+   `pnpm check` runs the two tree cfgs with their eighteen faults, and
+   the two split cfgs of B11 with their twelve faults. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

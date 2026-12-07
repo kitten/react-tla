@@ -224,18 +224,22 @@ with the payload `"$U"`
 **Branches.** As in LLP 0153 B4. A call of `next()` reserves a pending
 cell with no listener, or returns the written cell
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
-Only a `then` adds a listener
-(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
-**Early**: the cell has a listener at the dispatch of `C`. `close`
-resolves it
+Only a `then` with a resolve callback adds a resolve listener; a `then`
+with only a reject callback adds none
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+lines 375–388).
+**Early**: the cell has a resolve listener at the dispatch of `C`.
+`close` resolves it
 (`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`),
-and it initializes at once
-(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
-**Late**: the cell has no listener at `C`. `close` makes a new resolved
-cell
+and it initializes at once, because `resolveModelChunk` initializes only
+when a resolve listener is present
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+lines 1034–1041).
+**Late**: the cell has no resolve listener at `C`. `close` makes a new
+resolved cell
 (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`),
-or resolves the reserved cell with no listener. Its first `then`
-initializes it.
+or resolves the reserved cell with no resolve listener. Its next
+`then`, with or without a resolve callback, initializes it.
 
 **Initialization and value.** In both branches `initializeModelChunk`
 parses the terminal cell
@@ -449,7 +453,7 @@ with the section `text` runs:
   each fail `QMTerminates`. `Service` with `Want = 0` keeps
   `QMDrained`, `QMProducerFair` and `Completes`;
 - the split consumer `SplitSpec` of LLP 0153 B6 on the tree profile, with
-  `QMCellIdentity` and `QMDefsReady`.
+  `QMCellIdentity` and `QMDefsReady`; and the split runs of B11.
 
 The `FlightHintResplit` profile with the pair after empty text rows is
 the profile of LLP 0153 B9. The resplit model does not depend on the
@@ -474,8 +478,41 @@ Prose-only. Each of these stays open:
 - repeated, aliased, nested and cyclic records of LLP 0151 B10, and a
   return that is or holds an object;
 - calls past the terminal ordinal, the loop of `close` over extra
-  reservations, and listener delivery order (LLP 0151 B13);
+  reservations, listener delivery order and callback delivery
+  (LLP 0151 B13, LLP 0153 B11);
 - the other gaps of LLP 0151 B10, LLP 0152 B10 and LLP 0153 B10.
+
+### B11: The split consumer
+
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SReservation
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SDoneCell
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#SCellIdentity
+TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSRefines
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMReservation
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDoneCell
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMCellIdentity
+
+The split consumer and its certificate are those of LLP 0153 B11, with
+`RetText`. In every order of calls, rows and attachments, chunk `U` is
+initialized exactly when the terminal cell is, after the text
+definition, and no object is made for `r`. Under the transport, call
+and attachment obligations every cell, chunk `U` and the text definition
+initialize. Under transport alone the demand-free completion holds. The
+callbacks are not delivered in the models.
+
+`pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg` and
+`FlightRecordReturnSplitDemand.alt.cfg`, with one fault each: a `then`
+on the resolved terminal cell that does not read chunk `U`
+(`SWriterReady`), and a call that attaches a resolve listener
+(`QSRefines`). The `text` section of
+`scripts/check-flight-record-return.sh` runs the split certificate with
+`STerminates`, `SDrained`, a control without the attachment obligation
+and four witnesses, and the concrete split refinement.
 
 ## Boundary contract
 
@@ -526,7 +563,8 @@ does not depend on the server completion or the actual close.
 
 No new module. `FlightRecordReturnCertificate` and
 `FlightRecordReturnDemand` of LLP 0153 have the constant `RetText`. With
-`RetText` and `RetP = 1` they model this done job (B6). Both omit the
+`RetText` and `RetP = 1` they model this done job (B6). The split
+modules of LLP 0153 B11 use the same constant. Both omit the
 text, `r`, the byte content of the rows and the dispatcher. B9 lists the
 profiles, witnesses, controls and faults. The proof is B2–B8.
 
@@ -547,7 +585,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
    sh scripts/check-flight-record-return.sh <new report dir> text
    ```
 
-   `pnpm check` runs the two alternate cfgs with their five faults. Run
+   `pnpm check` runs the four alternate cfgs with their seven faults. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

@@ -9,7 +9,7 @@
 \* state to FlightRecordReturnCertificate. A pass covers only the finite
 \* profiles. The proof is LLP 0153. With RetText, r is the long text string
 \* of LLP 0154: one text pair, the writer row and C, no dedupe entry and no
-\* object. SplitSpec separates each call from its first then (LLP 0153 B4).
+\* object. SplitSpec separates each call from its then (LLP 0153 B4, B11).
 EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 
 CONSTANTS
@@ -189,9 +189,11 @@ DSpec == DInit /\ [][DNext]_dvars
 
 \* A split consumer (LLP 0153 B4). SCall is next() alone: it reserves a cell
 \* with no listener past the write index, or returns the written cell as it
-\* is. SThen(c) is the first then on the cell of ordinal c, at any later
-\* time: it adds the listener of a reserved cell, or initializes a resolved
-\* cell. Then attachments run in any order. No refinement is claimed.
+\* is. SThen(c) is a then on the cell of ordinal c, at any later time: with a
+\* resolve handler it adds the listener of a reserved cell, and any first
+\* then initializes a resolved cell. Then attachments run in any order.
+\* FlightRecordReturnSplitDemand maps it to a split certificate (LLP 0153
+\* B11).
 SCall ==
   /\ cr < Want
   /\ cl' = IF cr < Len(cl) THEN cl
