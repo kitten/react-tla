@@ -189,6 +189,14 @@ CellIdentity ==
   /\ \A c, d \in 1 .. Len(cells) :
        c # d /\ cells[c].val > 0 => cells[c].val # cells[d].val
 
+(* Without demand: the request closes, the client has read every accepted
+   row and each authored item has its cell, resolved or initialized. It
+   asserts no demand and no observer service.
+   @ref LLP 0151#b11 *)
+Drained ==
+  <>(closed /\ rd = Len(wire) /\ Len(cells) = NItems
+     /\ \A c \in 1 .. NItems : cells[c].st \in {"resolved", "init"})
+
 (* With service and full demand, every item cell initializes and the
    request closes.
    @ref LLP 0151#b8 *)

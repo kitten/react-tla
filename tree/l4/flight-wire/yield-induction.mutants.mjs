@@ -4,7 +4,8 @@ const cert = 'FlightYieldCertificate.tla';
 // The tree cfg of FlightPublicationBlocks authors four items: an empty text,
 // a record with two fields, an empty text and a record with one field. The
 // derived blocks are entries 4-6 and 8-9 (LLP 0151). The last four mutants
-// are checked against the refinement to FlightYieldCertificate.
+// are checked against the refinement to FlightYieldCertificate, and the
+// five after them against the certificate invariants under its mapping.
 export default [
   { name: 'blocks-split-second', file: blocks,
     find: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b)',
@@ -63,4 +64,23 @@ export default [
   { name: 'refine-close-before-return', file: flush, module: blocks,
     find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (dest /\\ rq = <<>> /\\ hq = <<>>)",
     property: 'YieldRefines' },
+  { name: 'mapped-defs-swap-across', file: flush, module: blocks,
+    find: "rq' = rq \\o Chunks(reg + 1)",
+    replace: "rq' = rq \\o Chunks(IF reg + 1 = 5 THEN 8 ELSE IF reg + 1 = 8 THEN 5 ELSE reg + 1)",
+    property: 'YIdsMonotone' },
+  { name: 'mapped-owner-before-pair', file: flush, module: blocks,
+    find: "rq' = rq \\o Chunks(reg + 1)",
+    replace: "rq' = rq \\o Chunks(IF reg + 1 = 8 THEN 9 ELSE IF reg + 1 = 9 THEN 8 ELSE reg + 1)",
+    property: 'YOwnRefs' },
+  { name: 'mapped-close-before-return', file: flush, module: blocks,
+    find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (dest /\\ rq = <<>> /\\ hq = <<>>)",
+    property: 'YDebit' },
+  { name: 'mapped-pair-read-twice', file: flush, module: blocks,
+    find: "/\\ rd + 2 <= Len(wire) /\\ rd' = rd + 2",
+    replace: "/\\ rd + 2 <= Len(wire) /\\ rd' \\in {rd, rd + 2}",
+    property: 'YDefsReady' },
+  { name: 'mapped-row-dropped', file: flush, module: blocks,
+    find: "/\\ rd' = rd + 1 /\\ dec' = Append(dec, wire[rd + 1][2])",
+    replace: "/\\ rd' = rd + 1 /\\ dec' \\in {dec, Append(dec, wire[rd + 1][2])}",
+    property: 'YCellIdentity' },
 ];

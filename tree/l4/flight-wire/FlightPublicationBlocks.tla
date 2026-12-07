@@ -94,6 +94,10 @@ ItemRows == SelectSeq(DecRows, LAMBDA r : r.k \in {"V", "Y"})
 YChunk == [d \in 2 .. MaxId |->
                IF \E j \in 1 .. Len(DecRows) : DecRows[j].k = "T" /\ DecRows[j].id = d
                  THEN "init" ELSE "none"]
+\* A definition read twice: the certificate Read sets bad for a reused ID.
+\* No cell is reserved, so the other cause of bad cannot occur here.
+YBad == \E i, j \in 1 .. Len(DecRows) :
+          i < j /\ DecRows[i].k = "T" /\ DecRows[j].k = "T" /\ DecRows[i].id = DecRows[j].id
 YCells == [c \in 1 .. Len(ItemRows) |->
                [st |-> IF ItemRows[c].k = "V" THEN "init" ELSE "resolved",
                 refs |-> ItemRows[c].refs, rec |-> ItemRows[c].job, val |-> 0,
@@ -130,7 +134,7 @@ BlocksInOrder ==
 Y == INSTANCE FlightYieldCertificate WITH
        it <- YIt, nid <- YNid, debt <- YDebt, dd <- {0}, q <- YQ,
        wire <- YWire, closed <- YClosed, rd <- Len(dec), chunk <- YChunk,
-       cells <- YCells, wi <- Len(ItemRows), ri <- 0, objs <- 0, bad <- FALSE
+       cells <- YCells, wi <- Len(ItemRows), ri <- 0, objs <- 0, bad <- YBad
 
 (* Under the mapping above, every behaviour of the blocks is a behaviour of
    the safety spec of FlightYieldCertificate with demand erased: each step
@@ -140,10 +144,35 @@ Y == INSTANCE FlightYieldCertificate WITH
    @ref LLP 0151#b11 *)
 YieldRefines == Y!Spec
 
-(* With the weak fairness of BlocksFairSpec, the mapped behaviour also meets
-   weak fairness of the certificate's Yield, Return, Flush and Read: no
-   certificate step stays enabled forever under the mapping without being
-   taken. Demand is erased, so its fairness is not claimed.
+(* The certificate invariants of B3 and B4, evaluated on the mapped state
+   of every reachable block state.
+   @ref LLP 0151#b11 *)
+YIdsMonotone == Y!IdsMonotone
+
+(* @ref LLP 0151#b11 *)
+YOwnRefs == Y!OwnRefs
+
+(* @ref LLP 0151#b11 *)
+YDebit == Y!Debit
+
+(* @ref LLP 0151#b11 *)
+YDefsReady == Y!DefsReady
+
+(* @ref LLP 0151#b11 *)
+YCellIdentity == Y!CellIdentity
+
+(* Under BlocksFairSpec, the mapped behaviour meets weak fairness of the
+   certificate's Yield, Return, Flush and Read. ENABLED is that of the
+   certificate: some valuation of the primed certificate variables satisfies
+   the action from the mapped state. It does not ask for a concrete
+   successor. A pass is a checked obligation of the concrete fairness, not an
+   assumption. Demand is erased, so its fairness is not claimed.
    @ref LLP 0151#b11 *)
 YieldFair == Y!ProducerFair
+
+(* Under BlocksFairSpec, the mapped request closes, the client reads every
+   accepted row and every authored item has its cell. No demand or observer
+   service is asserted.
+   @ref LLP 0151#b11 *)
+YDrained == Y!Drained
 =============================================================================

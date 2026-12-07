@@ -1,14 +1,16 @@
 #!/bin/sh
 # LLP 0151: finite regressions of the many-record-yield induction.
 # FlightPublicationBlocks under BlocksFairSpec with every property of LLP 0143,
-# the five block properties and the refinement to FlightYieldCertificate, at
-# two and three record yield blocks with and without text between them. Each
-# profile authors only the item sequence (NItems, Recs) and byte sizes; the
-# entries, pairs and blocks are derived. FlightYieldCertificate under FairSpec
-# at several item sequences. Then model witnesses, split-job controls and the
-# named mutants of yield-induction.mutants.mjs. Regressions at fixed sizes,
-# not the proof for every number of yields, and not reachability in admitted
-# runs.
+# the five block properties, the refinement to FlightYieldCertificate and the
+# certificate invariants under its mapping, at two and three record yield
+# blocks with and without text between them. Each profile authors only the
+# item sequence (NItems, Recs) and byte sizes; the entries, pairs and blocks
+# are derived. FlightYieldCertificate under FairSpec at several item
+# sequences. The mapped fairness and demand-free completion at three
+# profiles, with controls that fail them. Then model witnesses, split-job
+# controls and the named mutants of yield-induction.mutants.mjs. Regressions
+# at fixed sizes, not the proof for every number of yields, and not
+# reachability in admitted runs.
 # Usage: check-flight-yield-induction.sh <new report dir>
 set -eu
 test "$#" = 1
@@ -24,10 +26,11 @@ cp "$dir/FlightPublicationBlocks.cfg" "$reports/tree.cfg"
 cp "$dir/FlightYieldCertificate.cfg" "$reports/cert.cfg"
 cd "$reports"
 
-all='INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder'
+mapped='YIdsMonotone YOwnRefs YDebit YDefsReady YCellIdentity'
+all="INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder $mapped"
 live='PROPERTIES Refines Completes YieldRefines'
 call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity'
-clive='PROPERTIES Completes'
+clive='PROPERTIES Completes Drained'
 
 # Each witness is violated when the named situation is reachable. B1 and B2
 # are the first and the second block of Spans.
@@ -195,13 +198,20 @@ run splitjob FlightPublicationBlocks BlocksWhole
 with splitjob-refines free FairSpec s/^// 'PROPERTY YieldRefines'
 run splitjob-refines FlightPublicationBlocks action
 
-# Enabledness: the tree profile under YieldFair. Controls: without fairness,
-# and with a client that never reads the done row, the certificate Read
-# stays enabled under the mapping while the safety refinement still holds.
-with fair tree BlocksFairSpec s/^// 'PROPERTY YieldFair'
-run fair FlightPublicationBlocks pass
-with fair-unfair tree BlocksSpec s/^// 'PROPERTY YieldFair'
+# The mapped fairness and the demand-free completion under BlocksFairSpec on
+# the tree, adjacent and three profiles. Controls: without fairness, and
+# with a client that never reads the done row, both fail while the safety
+# refinement still holds.
+with fair-main tree BlocksFairSpec s/^// 'PROPERTIES YieldFair YDrained'
+run fair-main FlightPublicationBlocks pass
+with fair-adjacent tree BlocksFairSpec "$adj" 'PROPERTIES YieldFair YDrained'
+run fair-adjacent FlightPublicationBlocks pass
+with fair-three tree BlocksFairSpec "$three" 'PROPERTIES YieldFair YDrained'
+run fair-three FlightPublicationBlocks pass
+with fair-unfair tree BlocksSpec s/^// 'PROPERTIES YieldRefines YieldFair'
 run fair-unfair FlightPublicationBlocks YieldFair
+with drained-unfair tree BlocksSpec s/^// 'PROPERTIES YieldRefines YDrained'
+run drained-unfair FlightPublicationBlocks YDrained
 mkdir unread-done
 cp FlightOrdinaryHints.tla FlightPublicationBlocks.tla FlightYieldCertificate.tla \
   FlightYieldJobs.tla unread-done/
@@ -210,6 +220,8 @@ sed 's/^  \/\\ rd < Len(wire) \/\\ Lead(wire\[rd + 1\])$/& \/\\ wire[rd + 1][2] 
 grep -q '# NReg$' unread-done/FlightIteratorHintsFlush.tla
 with unread-done/unread-done tree BlocksFairSpec s/^// 'PROPERTIES YieldRefines YieldFair'
 (cd unread-done && run unread-done FlightPublicationBlocks YieldFair)
+with unread-done/unread-done-drained tree BlocksFairSpec s/^// 'PROPERTIES YieldRefines YDrained'
+(cd unread-done && run unread-done-drained FlightPublicationBlocks YDrained)
 
 # The named mutants, each on its module's tree cfg with its one property.
 node --input-type=module - "$dir/yield-induction.mutants.mjs" <<'JS' >mutants.list

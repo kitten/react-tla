@@ -452,13 +452,14 @@ do not supply it.
   pairs and the blocks are derived from the items (B11). Its tree cfg
   is two record yields, with `p1 = 2` and `p2 = 1`, after an empty text
   yield and with an empty text yield between them. It checks the five
-  properties of B5 and `YieldRefines` of B11.
+  properties of B5, `YieldRefines` and the five mapped certificate
+  invariants of B11.
 - `FlightYieldCertificate` is a job-level model of B3 and B4 with IDs,
   debt, dedupe entries, item cells and demand. A flush accepts any
   nonempty prefix of whole rows. Its tree cfg is a text item, a record
   with two fields, a text item and a record with one field.
 
-`yield-induction.mutants.mjs` has sixteen mutants, one or more for each
+`yield-induction.mutants.mjs` has twenty-one mutants, one or more for each
 property: the second block without its own atomic job, a flush that
 stops on `true`, a close without the destination, the second owner
 before its pair, the first owner swapped with the first pair of the
@@ -469,7 +470,11 @@ object, and a yield row that the client never reads. Four more are
 checked against `YieldRefines` (B11): the return pays the stop unit when
 `s:C` is pushed, the decoder writes a record into a cell with the wrong
 ordinal, a definition pair carries one unit, and the source closes
-before the return.
+before the return. Five more change the loop model and are checked
+against the mapped certificate invariants (B11): definitions of two
+blocks pushed in swapped order, the second owner pushed before its
+pair, a close before the return, a client that reads a pair twice, and
+a client that drops a single row.
 
 [`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
 runs every property of LLP 0143 and the block properties on two
@@ -484,8 +489,10 @@ pressure cut after the first owner, hint rows between an empty text row
 and the second block, and the second record cell initialized at its row
 or resolved for later demand. Split-job controls show that
 `BlocksWhole` and `YieldRefines` fail without the atomic jobs. Every
-block profile also checks `YieldRefines`. The tree profile checks
-`YieldFair` of B11, with two controls that must fail it.
+block profile also checks `YieldRefines` and the mapped certificate
+invariants of B11. The tree, the adjacent and the three profiles check
+`YieldFair` and `YDrained` of B11, with two controls that must fail
+each. Every certificate profile also checks `Drained`.
 
 A pass shows only that these finite profiles satisfy the rules. It is
 not a reduction for every number of blocks or every block length. The
@@ -522,6 +529,11 @@ Prose-only. Each of these is outside the family and stays open:
 ### B11: The checked link from the blocks to the certificate
 
 TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YieldRefines
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YIdsMonotone
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YOwnRefs
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YDebit
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YDefsReady
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YCellIdentity
 
 **Derived blocks.** Before this section was added, each cfg of
 `FlightPublicationBlocks` entered `NReg`, `RPair` and the block spans
@@ -561,12 +573,15 @@ the block properties of B5 do not apply to the certificate.
   certificate `Yield` builds its rows from `nid` and `P(it)`, so a
   check step compares the two numberings and the item ordinals.
 - **Reservation and debit.** `nid` maps to 2 plus the definitions of
-  finished jobs. The debt maps to the chunks of the entries that finished
-  jobs pushed and no flush has submitted, plus one stop unit until `s:C`
-  is pushed. A pair has two chunks and a single row one. The
-  certificate adds `1 + 2pi` per record and debits the `u` units of
-  each row, so a check step compares its units with the chunks of the
-  loop model.
+  finished jobs. The loop model has no debt variable, so the mapped
+  debt is derived. It is the chunks of the entries that finished jobs
+  pushed and no flush has submitted, plus one stop unit until `s:C` is
+  pushed. A pair has two chunks and a single row one. The mapped queue
+  is derived from the same entries, so the equation of `Debit` holds
+  under the mapping by construction. The content is in the steps: the
+  certificate `Yield` adds `1 + 2pi` per record and `Flush` debits the
+  `u` units of each row. A check step compares that change with the
+  change of the derived debt.
 - **Hint erasure.** Hint rows are erased. A hint step is a stutter, so
   the certificate has no hint, staged byte or capacity state.
 - **Flush and pressure.** The certificate wire is the regular entries
@@ -583,34 +598,66 @@ the block properties of B5 do not apply to the certificate.
   processed. The chunks and the cells are derived from those rows. The
   dedupe map is the constant `{0}`, because the loop model has no
   dedupe state.
-- **Demand erased.** `ri`, `objs` and `bad` map to `0`, `0` and
-  `FALSE`. The loop model has no consumer, so a check covers only the
-  branch of B4 where no reader reserved a cell. The reserved branch is
-  covered only by the certificate model alone.
+- **Demand erased.** `ri` and `objs` map to `0`. `bad` maps to a
+  definition row that the client has read twice. With no reserved
+  cell, that is the only cause of `bad` in the certificate. The loop
+  model has no consumer, so a check covers only the branch of B4 where
+  no reader reserved a cell. The reserved branch is covered only by the
+  certificate model alone.
 
-**Enabledness.** `YieldFair` is `Y!ProducerFair`: the safety spec with
-weak fairness of `Yield`, `Return`, `Flush` and `Read`. Under
-`BlocksFairSpec` no mapped certificate step stays enabled forever
-without being taken. `ENABLED` is evaluated under the mapping, over the
-concrete next states. Two controls fail it: the spec without fairness,
-and a client that never reads `s:C`, where the safety refinement still
-holds. Demand has no fairness here. `YieldFair` takes about three
-minutes, so only the script runs it.
+**Mapped invariants.** The tree cfg and every block profile of the
+script also check `YIdsMonotone`, `YOwnRefs`, `YDebit`, `YDefsReady`
+and `YCellIdentity`. Each is the certificate invariant of B3 or B4
+(`Y!IdsMonotone` and so on), evaluated on the mapped state of every
+reachable block state. So these results do not depend on the
+refinement argument. Some parts have little content under this
+mapping. The equation of `YDebit` compares two derived terms; its
+close conjunct has content. `YDefsReady` covers only a reused ID.
+`YCellIdentity` finds no initialized record cell, so only its ordinal
+part has content. One concrete mutant of the loop model fails each of
+them (B9).
+
+**Fairness.** `YieldFair` is `Y!ProducerFair`: the safety spec with
+weak fairness of `Yield`, `Return`, `Flush` and `Read`. In it,
+`ENABLED` is that of the certificate. An action is enabled when some
+valuation of the primed certificate variables satisfies it from the
+mapped state. It does not quantify over the concrete successors. A pass
+shows that every behaviour of `BlocksFairSpec` meets this weak fairness
+under the mapping. That is an obligation that the per-action fairness
+of `BlocksFairSpec` must discharge. No check assumes the mapped
+fairness. Demand has no fairness here.
+
+**Demand-free completion.** `YDrained` is `Y!Drained`. Eventually the
+mapped request is closed, the client has read every accepted row, and
+each of the `NItems` authored items has its cell, resolved or
+initialized. It asserts no demand and no observer service. It is
+checked directly under `BlocksFairSpec`, not derived from `YieldFair`.
+`Completes` of B8 needs full demand and initialized cells, so it does
+not transfer to the block runs, and this LLP does not claim it for
+them. The script checks `YieldFair` and `YDrained` on the tree, the
+adjacent and the three profiles. Two controls fail each of them while
+`YieldRefines` holds: the spec without fairness, and a client that
+never reads `s:C`. These runs take minutes, so only the script runs
+them.
 
 **Fault controls.** The split-job controls run the loop model without
 the atomic jobs, and `YieldRefines` fails at a flush that submits the
 first pair of a block before its owner is pushed. Four mutants are
-checked against `YieldRefines`, and each fails it. **Stop debt**: the return debits the
-stop unit when `s:C` is pushed, not when it is submitted. **Wrong cell
-ordinal**: the decoder stores the record of a yield row in a cell with
-the wrong ordinal. **Pair units**: a definition pair carries one unit
-in the certificate. **Early close**: the loop model closes when the
-queues are empty before the return.
+checked against `YieldRefines`, and each fails it. One changes the
+concrete model. **Early close**: the loop model closes when the queues
+are empty before the return. Three change the abstract side, the
+certificate. They show that the check compares the two models at that
+point. They are not faults of the block model. **Stop debt**: the
+return debits the stop unit when `s:C` is pushed, not when it is
+submitted. **Wrong cell ordinal**: the decoder stores the record of a
+yield row in a cell with the wrong ordinal. **Pair units**: a
+definition pair carries one unit in the certificate.
 
 **Limits.** This is a check of finite profiles, not a proof. It does
 not show that I(a) or J(r) is inductive for every state, and no
 bounded induction check from arbitrary starting states is part of this
-LLP. It supplies no Q60 bound. The concrete IDs, the item ordinals and
+LLP. It covers no unbounded number of items and is not a TLAPS proof.
+It supplies no Q60 bound. The concrete IDs, the item ordinals and
 the dedupe map of the mapping come from the derivation, not from
 source. So the check links two models. It does not link either model
 to the pinned source. That link is the prose of B3 and B4.
@@ -685,7 +732,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    sh scripts/check-flight-yield-induction.sh <new report dir>
    ```
 
-   `pnpm check` runs both tree cfgs with their sixteen mutants. Run
+   `pnpm check` runs both tree cfgs with their twenty-one mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.
