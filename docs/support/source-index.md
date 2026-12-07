@@ -453,6 +453,7 @@
 
 - `Source packages/react-server/src/ReactFlightServer.js:2656@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L2656)
 - `Source packages/react-server/src/ReactFlightServer.js:5200@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5200)
+- `Source packages/react-server/src/ReactFlightServer.js:5202@f732f2ad70f3` — [Accept only plain records](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5202)
 - `Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7394)
 - `Source packages/react-server/src/ReactFlightServer.js:441@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L441)
 - `Source packages/react-server/src/ReactFlightServer.js:2224@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L2224)

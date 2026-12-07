@@ -535,8 +535,14 @@ root waits for the model at `b` of each direct field, so the root is
 granted late, in the dispatch of the last missing `b`. It does not
 wait for a Promise result. A late root grant only removes schedules in
 which a call comes early, so the handle lemmas hold. Its B9 extends
-the ledger bridge. Blobs in collections and in nested slots stay open.
-It has no model and adds no gate result.
+the ledger bridge. Its B12 admits fresh, singly held, acyclic nested
+records and dense arrays with only Blob leaves below such a field or
+Promise result. The containers are inline in the holder row and
+reserve nothing. Each holder row is one dependency group at every
+depth, so the root waits also for each Blob of a nested field. Its
+B6 now counts the base dependencies of the root parse and separates
+the eager fill from the lazy parse. Blobs in collections and in other
+nested slots stay open. It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 

@@ -23,13 +23,14 @@ isolation. B5 gives tokens, IDs, pending units, close, pressure and
 framing. B6 gives client routing, rank composition and the late root
 grant. B7 gives outcomes and identity, B8 service and B9 the ledger
 flag bridge. B10 lists open cases and B11 separates proof, family
-lemmas and premises.
+lemmas and premises. B12 admits Blob leaves at the end of fresh nested
+record and dense array paths below a root field or a Promise result.
 
 This is a source proof in prose for every finite number of such
-fields, iterator fields, readers, items, Blob leaves and windows under
-the premises of B1. It advances Q62 coverage for this class only. The
-Q62 coverage requirement is still unmet. This LLP gives no qualified
-pass and no Q60 cutoff.
+fields, iterator fields, readers, items, Blob leaves, containers and
+windows under the premises of B1 and B12. It advances Q62 coverage for
+this class only. The Q62 coverage requirement is still unmet. This
+LLP gives no qualified pass and no Q60 cutoff.
 
 ## Behaviour
 
@@ -71,9 +72,10 @@ of its B13. Let `MR` be the base input with these additions:
    execution premise of LLP 0156 B12. Host read code is not authored
    code of the request and adds no such execution.
 
-Blobs in collections, below a root field in a nested record or array,
-in a Promise that is held elsewhere or shared, shared Blobs, failed or
-canceled reads and the other open cases of B10 are outside the class.
+Blobs in collections, in a Promise that is held elsewhere or shared,
+shared Blobs, failed or canceled reads and the other open cases of B10
+are outside the class. B12 admits Blobs below a root field or a Promise
+result in fresh nested records and dense arrays.
 
 ### B2: The server work of a root Blob
 
@@ -303,32 +305,52 @@ The program gets the root through chunk 0
 The root row precedes the model at `b` of every direct field (B3). So
 the parse of the root has one of two forms:
 
-1. **In the fill of row 0.** The program subscribed before row 0
-   arrived, so the fill initializes the root at once. No model at a
-   direct `b` is dispatched yet. For each direct field,
-   `waitForReference` adds one dependency to the one handler of the
-   root
+1. **In the fill of row 0.** A `then` on chunk 0 ran before row 0
+   arrived, so chunk 0 has resolve listeners, and the fill initializes
+   the root at once
+   (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   No model at a direct `b` is dispatched yet (B3). For each direct
+   field, `waitForReference` adds one dependency to the one handler of
+   the root
    (`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
-   The root stays blocked.
-2. **At a later subscription.** The first `then` initializes the root.
-   Each direct field whose model at `b` is dispatched makes its Blob at
-   once
-   (`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
-   Each other one adds one dependency.
+   With at least one direct field, the root stays blocked.
+2. **At a later subscription.** No `then` on chunk 0 ran before row 0
+   arrived, so the fill keeps row 0 as a recipe, and the first `then`
+   initializes the root
+   (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   A model at `b` that is dispatched before that parse has no listener,
+   so its fill also keeps it as a recipe. `getOutlinedModel`
+   initializes that recipe inside the parse of the root. Its
+   definitions precede it, so it completes with no dependency, and the
+   Blob is made at once
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
+   Each other direct field adds one dependency.
 
-So the handler of the root counts exactly the direct fields whose model
-is missing at the parse. Each later row at a missing `b` initializes
-its chunk from its definitions, makes the Blob, fills its own field and
-removes one dependency
+So the handler of the root counts the dependencies of the root parse
+of the base input and the direct fields whose model is missing at the
+parse. The base dependencies are those of the root in the base class:
+the start rows of the handles precede the root model (LLP 0156 B4),
+and a registry symbol of the ordinary part can arrive after its
+reader, which then waits and is woken (LLP 0134 B8). Each later row at
+a missing `b` has the reference as a listener, so its fill initializes
+its chunk from its definitions at once (1014), makes the Blob, fills
+its own field and removes one dependency
 (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
-The row that removes the last one completes the root and wakes the
-listeners of the program. That wake runs in the dispatch of a row at
-`b`, and row dispatch is not reentrant. So no fill and no `close` of
-any controller is active, and the wake is at a step boundary of every
-controller. If the count is zero at the parse, the root completes in
-the call of the program. This is the release of LLP 0158 B13 with the
-root in place of the outline `u`. The order of the rows at the `b`
-changes which row completes the root, not the value.
+The row that removes the last dependency, a row at some `b` or a late
+writer of the base input, completes the root and wakes the listeners
+of the program
+(`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+That wake runs in the dispatch of that row, and row dispatch is not
+reentrant. So no fill and no `close` of any controller is active, and
+the wake is at a step boundary of every controller. If the count is
+zero at the parse, the root completes in that parse. In the first
+form, this needs no direct field, and it is the root release of the
+base class, in the dispatch of row 0. In the second form, the root
+completes in the call of the program. This is the release of
+LLP 0158 B13 with the root in place of the outline `u`. The order of
+the rows at the `b` changes which row completes the root, not the
+value.
 
 **Effect on the handles.** The program can make a call on a handle
 only after it observes the root. A late root grant removes the
@@ -432,10 +454,9 @@ missing premise. The list is not complete.
   list that waits on a later regular writer. LLP 0117 B2 takes the
   outline list as a completed ordered input at its parse, and the
   model at `b` follows the outline row.
-- **Blobs below a root field in a nested record or array, or in a
-  Promise result below its root.** An identity premise for the
-  ordinary containers on the path. LLP 0134 B8 lets them be shared, and
-  a shared container makes a second path to the Blob.
+- **Blobs below a root field or a Promise result in containers
+  outside the grammar of B12.** B12 lists these cases with their first
+  missing premises.
 - **A Promise-result Blob whose Promise is held at another slot, is
   shared, or is found by a Promise retry or a collection outline.** An
   alias certificate for the Blob through a shared Promise chunk, and
@@ -458,24 +479,288 @@ Prose-only.
   Blob units (B5), rank composition, the late root grant and its
   effect on the handles, and the Promise-result release (B6), the
   observation and completed agreement (B7), service (B8) and the
-  extension of the ledger bridge (B9).
+  extension of the ledger bridge (B9). The nested walk with no hidden
+  writer, the dependency groups with their eager and lazy parses, the
+  fill in place and the counts, order, observation, service and bridge
+  of nested paths (B12).
 - **Taken from family LLPs.** The Blob work, order facts, debt terms
   and ledger steps of LLP 0158 B2–B9 and B13, the Blob yields of
   LLP 0128 B2–B5, the mixed root of LLP 0156 B2–B7, B10 and B12, the
   `X` results of LLP 0157 B4–B8, LLP 0100 framing, the LLP 0135 flush
   cut and the LLP 0134 B8 inductions.
 - **Assumed.** The premises of the base class, the host read premise
-  of B1 item 4, the bounds of B1 item 5 and B5, and service of each
-  read step, ping, fulfillment and batch. They restrict the proof, not
-  Q62's legal schedules.
+  of B1 item 4, the bounds of B1 item 5 and B5, the container premises
+  of B12, and service of each read step, ping, fulfillment and batch.
+  They restrict the proof, not Q62's legal schedules.
+
+### B12: Nested record and array paths to Blob leaves
+
+Prose-only. A **Blob tree** is a value `T` of this grammar:
+
+`T ::= β | {k1: T1, …, kn: Tn} | [T1, …, Tn]`, with `n ≥ 1`.
+
+Here `β` is a Blob, `{…}` is a record with the own keys `k1 … kn` in
+its own key order, and `[…]` is a dense array of length `n`. A
+**path tree** is a Blob tree that is not a single Blob. So each leaf of
+a path tree is a Blob, and each container is on a path from the top of
+the tree to at least one Blob. Let `MRN` be `MR` with these additions:
+
+1. **Tree fields.** Any finite number of new own fields of `R`. Each
+   holds one of two values:
+   - **Nested field.** A path tree `T`.
+   - **Nested Promise result.** A native Promise `p` that fulfills
+     with a path tree `T`, with the premise of B1 item 1 for `p`.
+
+   The new keys satisfy B1 item 1.
+2. **Records.** The prototype of each record of `T` is the unmodified
+   `Object.prototype`. The record has only own enumerable data fields
+   with string keys: no accessor, no symbol key and no other own
+   field. Its keys satisfy the key restrictions of the LLP 0107
+   boundary contract: no colon, no empty key, and no special model or
+   revival field, such as `__proto__`, `then`, `toJSON` or `$$typeof`.
+3. **Arrays.** The prototype of each array of `T` is the unmodified
+   `Array.prototype`. The array has an own data element at each index
+   below its length and no other own enumerable field.
+4. **Leaves.** Each Blob of `T` satisfies B1 items 2, 4 and 5.
+5. **Identity.** `T` is a tree. Each container and each Blob of `T`
+   occurs once in the input, at one slot of one parent. The top of `T`
+   occurs only at its field or as the result of its `p`. No node of
+   `T` is reachable from another field, another tree, the base input,
+   an outcome of a handle, another Promise result, a collection list
+   or a key. Each `p` is held only by its field. No authored code
+   changes `T` or `p` after the request starts. So each node of `T` is
+   fresh, singly held and on no cycle.
+6. **Ledger flag.** B1 item 6 holds.
+
+**Server walk with no hidden writer.** The walk of a record visits its
+own keys in own key order, and the walk of an array visits its
+indices in order. Each visit calls `renderModel` for the value
+(`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`).
+No value of `T` has a `toJSON` method, because the keys exclude it and
+the prototypes are unmodified. For a container `c` of `T`,
+`renderModelDestructive`
+(`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`)
+takes no early branch. `c` has no `$$typeof`, so no element, lazy or
+ledger case applies, and it is no client, server or temporary
+reference, as for a record of LLP 0107. It has no `then` function.
+`c` is fresh, so the dedupe lookup misses
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
+Its key has no colon. If its parent has an entry, the walk writes a
+path entry for `c` below that parent
+(`Source packages/react-server/src/ReactFlightServer.js:5059@f732f2ad70f3`).
+Then an array takes `renderFragment`, which returns the array itself,
+because the task has no key path
+(`Source packages/react-server/src/ReactFlightServer.js:2656@f732f2ad70f3`).
+A record passes the plain-object check and returns itself
+(`Source packages/react-server/src/ReactFlightServer.js:5202@f732f2ad70f3`).
+Neither step creates a task, reserves an ID, adds a pending unit or
+queues a row. Then the walk visits the fields of `c`. A Blob of `T`
+takes the steps of B2 for a direct field, with its parent container in
+place of `R`: a miss, a path entry if the parent has an entry, and
+`serializeBlob`
+(`Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`).
+
+So the containers of `T` are inline in one row, its **holder row**.
+The walk of `T` reserves only the Blob tasks of its Blobs, in the
+depth-first order of `T`, and the holder row holds one `$B` marker at
+the slot of each Blob. There is no new writer site. The only new
+reservations are the Blob tasks and, in their retries, the
+definitions of B5.
+
+- **Nested field.** The holder row is the root row. The root retry
+  walks the fields of `R` below its own root (B2), so each top of a
+  tree gets a path entry below `R`, and each lower container a path
+  entry below its parent.
+- **Nested Promise result.** The holder row is the row at `q`. The
+  walk of `f` takes the default arm and creates the task `q`, as in B2.
+  The retry of `q` renders `T` from the shared empty root
+  (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+  The entry at `q` is the entry of `p`, not of `T`
+  (`Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
+  So this first render misses, writes no path entry, because the empty
+  root has no entry, and returns `T` as above. Then the retry writes
+  the by-value entry of `T` at `q`
+  (`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`)
+  and emits the row at `q` through a second walk of `T`
+  (`Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`).
+  That walk hits the own entry of `T` with the by-value ID of `q` and
+  clears `modelRoot`
+  (`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
+  Each lower container and each Blob then misses and gets a path entry
+  below its parent. So the row at `q` and the Blob tasks of `T` are
+  made in one retry.
+
+**Dedupe and isolation.** The new keys are the containers of each `T`
+with their path entries, the top of each nested Promise result with
+its entry at `q`, the Blobs, each `p`, the task arrays and the
+windows. A path entry is a plain map write
+(`Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3`).
+By items 4 and 5 the keys are fresh and belong to one tree. No walk of
+the base input or of another new field meets them, and no walk of `T`
+meets a key of another owner. The only hits of the new work are the
+own root of `T` in the second walk of `q` and the own roots of the
+Blob retries. So no path entry of `T` is ever read, and no path
+reference is written. B4 holds as stated, with these keys added.
+
+**Tokens, IDs and debt.** A container reserves no token and no ID, and
+it adds no pending unit. So B5 holds with its sums over every new
+Blob, also the Blobs of trees, and with `nP` counting every Promise
+field, also the nested Promise results. Each Blob task holds one unit
+until its retry, so the response does not close while a Blob of a tree
+is read.
+
+**Order.** The prescheduled dependency of a Blob of `T` is fixed when
+the job of its holder row walks it. Its input block follows that job
+by O2. So B3 holds with the holder row of `T` in place of the holder
+row of a single Blob, and the writers of B3 are unchanged.
+
+**Client parse and dependency groups.** A model row is parsed as one
+unit. `parseModel` parses the JSON, and `reviveModel` walks the parsed
+records and arrays in place, with the container as the parent object
+and the field name or index as the key
+(`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+A `$B` marker at any depth calls `getOutlinedModel` with that parent
+and key (3185, 2664). All waits of one parse go to one handler. The
+start of the parse clears the current handler, the first wait creates
+it, and each later wait adds one dependency to it
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
+At the end of the parse, the chunk completes if the handler has no
+dependency, and otherwise it stays blocked
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`).
+So each holder row is one **dependency group**. Depth makes no new
+group, because the containers are inline and have no chunk of their
+own.
+
+A model at `b` that the parse finds as a recipe is initialized inside
+the parse, with its own handler. `initializeModelChunk` saves the
+current handler and restores it at the end
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+The definitions precede the model at `b`, so it completes with no
+dependency, and the Blob is made at once (2902). So a nested
+initialization does not add to or remove from the group of the holder.
+
+- **The root group.** It is the count of B6 with the Blobs of the
+  nested fields added: the base dependencies of the root parse, and
+  each Blob of a direct or nested field whose model at `b` is missing
+  at the parse. In the fill form of B6, every such model is missing
+  (B3). In the form of a later subscription, the count has only the
+  missing ones. A nested Promise result is not in the root group,
+  because `$@` adds no dependency
+  (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
+- **A Promise group.** The row at `q` is parsed in its fill, if a
+  `then` on chunk `q` ran before the row arrived (1014), and otherwise
+  at the first later `then` (325). The count is the number of Blobs of
+  `T` whose model at `b` is missing at that parse. In the fill form, it
+  is every Blob of `T`, because each input block follows the retry of
+  `q` (B3).
+
+**Fill in place.** A waiting slot holds the placeholder `null`.
+`reviveModel` keeps it: a record keeps the key at its position, and an
+array keeps the index. It deletes a field only when the revived value
+is `undefined`, and a marker never revives to `undefined` (6515). The
+row at a missing `b` has the reference as a listener, so its fill
+initializes the chunk at once (1014). `fulfillReference` makes the
+Blob, writes it into the slot of the waiting container and removes one
+dependency
+(`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+That write goes to the authored slot. The key is not `__proto__`. The
+key is not empty, so the write does not replace the value of the
+handler. Index 0 of an array holds a Blob, the placeholder or a
+container, and field `0` of a record likewise, so no parent is taken
+for an element tuple. The row that removes the last dependency of a
+group completes its chunk and wakes its listeners
+(`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+That wake is in the dispatch of a row, at a step boundary of every
+controller, as in B6. The program reads the value of a group only
+after its chunk completes, so it never reads a placeholder.
+
+**Rank.** Add slot edges from each field of `R` to the top of its tree,
+from each container to each of its children, and from each Promise
+`p` to the top of its tree. Each Blob has the owner node and the edges
+of B6. Each tree is finite and has no cycle, and no new node has an
+edge to a handle, to another tree, to the base input or to `R`. So the
+joint graph stays a finite DAG, and the rank induction of LLP 0134 B8
+holds.
+
+**Effect on the handles.** The root group can now complete later. A
+group completes in a row dispatch or in a call of the program. As in
+B6, a later grant only removes the schedules in which a call comes
+before it. It adds no row to a controller and no call between the
+steps of a controller. So the lemmas of LLP 0156 B6, LLP 0157 B4 and
+LLP 0158 B6 hold.
+
+**Observation.** For a nested field `f`, the decoded root has `f` as an
+own field. Its value is a fresh client container of the same kind as
+the top of `T`. It has the same own keys in the same order, or the
+same length, and the same shape at each depth. Each leaf is a native
+Blob with the fixed bytes and normalized type of its `β`. For a nested
+Promise result, the value at `f` is a thenable that fulfills with such
+a tree. Each container and each Blob is one allocation, in its own
+class of the alias partition. The containers are ordinary data of
+LLP 0107, each Blob has the observation of LLP 0128 B1, and each
+Promise the observation of LLP 0134 B1 item 5. The completed agreement
+of B7 holds with these additions.
+
+**Service.** B8 holds for each Blob of each tree. After every missing
+`b` arrives, the root group is granted, and each Promise group of a
+subscribed Promise is granted.
+
+**Ledger flag.** B9 holds with these additions. The root unit is the
+creator of each Blob task of a nested field. The unit of `q` is the
+creator of each Blob task of its nested Promise result. A path entry
+makes no ledger call (4004). The own-root hit of `T` in the second walk
+of `q` takes the branch of the current root, with no call of
+`recordUnitReference` (5038). No other hit occurs.
+
+**Claim.** B2–B9 hold for `MRN`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7 and the additions
+above.
+
+**Beyond the grammar.** Each case is outside `MRN`. The second part
+names its first missing premise.
+
+- **A tree with other leaves.** A container that also holds a value of
+  the LLP 0107 leaf grammar, or an empty container. A charge
+  statement for such a container. This section counts only Blob tasks
+  and their definitions, and it does not apply the LLP 0107 leaf
+  charges, the long-text slot tokens or the undefined projection of
+  R-087 to the containers of `T`.
+- **A shared container, or a second path to a node.** An alias
+  certificate for a path reference into a holder that can still be
+  blocked. The second visit hits the path entry and writes a path
+  reference, and LLP 0107 B2 reads such a path only through
+  initialized data.
+- **A key with a colon, an empty key or a special field.** A key
+  escape certificate. The server writes no path entry at a colon
+  (5059), the client deletes `__proto__` at revival (6515), a `then`
+  function takes the thenable arm, and an empty key meets the rule of
+  `fulfillReference` for the value of the handler (2083).
+- **Accessors, mutation, other prototypes, sparse arrays and extra
+  array fields.** An inventory of authored code and changes in the
+  root job or in the retry of `q`. An accessor runs authored code in
+  the walk, which B1 item 6 does not cover.
+- **A Promise, a Map or Set, an element or another special value inside
+  a tree, or a tree in a Promise that is held elsewhere.** The premises
+  of B10 for that value. B1 item 1 and item 1 of this section place
+  each new Promise directly at a root field.
+- **Shared Blobs, failed or canceled reads, abort, and the dirty or
+  stopped lanes.** As in B10.
+
+No model run checks `MRN`.
 
 ## Boundary contract
 
-The covered class is `MR` of B1, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134. Its certified observation is that of B7. Every other input
-is open, as in LLP 0134 B7. B10 names the first missing premise of the
-known open cases. The list is not complete.
+The covered class is `MR` of B1 and `MRN` of B12, in the pinned build
+with the ledger flag on and no authored ledger use, and in the
+ledger-off profile of LLP 0134. Its certified observation is that of
+B7, with the additions of B12 for nested paths. Every other input
+is open, as in LLP 0134 B7. B10 and B12 name the first missing
+premise of the known open cases. The list is not complete.
 
 ## Sources
 
@@ -508,28 +793,52 @@ known open cases. The list is not complete.
 - `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
   add a dependency for a missing model and fulfill it.
+- `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`
+  parse a model in its fill or at a later `then`, keep one handler per
+  parse and complete the chunk at zero dependencies.
+- `Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2656@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5202@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3`
+  walk nested records and arrays inline and write their path entries.
+- `Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`
+  write the entry of a Promise result object and emit its row.
+- `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  parse a row and revive its records and arrays in place.
 
 ## Invariants
 
 The holder row of each new Blob precedes its input block. Each Blob
 task holds one pending unit until its retry, so the response does not
 close while a Blob is read. The root waits for the model at `b` of each
-direct field and for no Promise result. Each new Blob is made once, in
-its own alias class.
+direct field and each Blob of a nested field, and for no Promise
+result. Each holder row is one dependency group, at every depth. Each
+new Blob and each new container is made once, in its own alias class.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks `MR`.
+classes. No model run checks `MR` or `MRN`.
 
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
-Promise result observation of LLP 0134 B1 item 5 to each Promise-result field, with
-no new observation. The [decision index](../docs/decisions.md) names
+Promise result observation of LLP 0134 B1 item 5 to each
+Promise-result field, with no new observation. B12 adds the ordinary
+records and arrays of LLP 0107 around such Blobs, which is no new
+observation either. The [decision index](../docs/decisions.md) names
 the next question and the counted failures.
 
 ## Verification and completion
@@ -537,7 +846,7 @@ the next question and the counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 with the cited source lines and
-   family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
+2. **Source correspondence.** B2–B9 and B12 with the cited source
+   lines and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

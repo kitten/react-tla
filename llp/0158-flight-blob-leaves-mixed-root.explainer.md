@@ -28,7 +28,8 @@ client routing, installation, readiness and local rank. B7 gives
 outcomes and identity, B8 service and B9 the ledger flag bridge. B10
 lists open cases and B11 separates proof, family lemmas and premises.
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) adds Blob leaves
-at root fields and Promise results.
+at root fields and Promise results, also at the end of fresh nested
+record and array paths.
 
 This is a source proof in prose for every finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
@@ -519,8 +520,10 @@ The list is not complete.
 - **Blob leaves outside iterator outcomes.** LLP 0159 covers a fresh
   unshared Blob held directly by a root field, and one that is the
   whole result of an unshared native Promise held directly by a root
-  field. The other placements, in collections and in nested ordinary
-  slots, stay open with the first missing premises of LLP 0159 B10.
+  field. Its B12 covers fresh nested record and dense array paths
+  below such a field or Promise result. The other placements, in
+  collections and in other nested slots, stay open with the first
+  missing premises of LLP 0159 B10 and B12.
 - **Shared Blobs,** one Blob at two positions or in two handles. A
   constructor identity certificate (LLP 0134 open roles).
 - **Failed or canceled reads, and abort.** The error path of
