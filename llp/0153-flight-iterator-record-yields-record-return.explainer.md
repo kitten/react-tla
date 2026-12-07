@@ -1118,7 +1118,9 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
 4. With `Want = NItems + 1`, `SFairSpec` implies `QSMTerminates` and
    `QSMFair`.
 5. With `Want ≤ NItems`, no behaviour of `SplitSpec` satisfies
-   `QSMTerminates` or `QSMFair`. Items 3 and 1 still hold.
+   `QSMTerminates`. No such behaviour satisfies `QSMFair` under the
+   checked certificate-enablement reading described below. Items 3
+   and 1 still hold.
 
 The proof is a hand argument over the two models, not TLAPS. It uses
 the definitions, the `ASSUME` clauses, `SInd` of B12 and `SRel` and
@@ -1154,8 +1156,10 @@ the increment, fails on tla-ts 0.0.10, and a scratch run on Nix TLC 2.19
 also fails it. If `ENABLED` were the enablement of a concrete step with
 that image, `P0` would hold. The parts below use only one fact:
 `ENABLED ⟨A⟩_v` implies the guard of `A`, the conjuncts of `A` with no primed
-variable, on the image. This holds in both readings. So each result
-below holds in both readings, but only the first reading is checked.
+variable, on the image. This holds in both readings and suffices for
+items 1–4 and the `QSMTerminates` part of item 5. The `QSMFair` part
+of item 5 also needs an enabled certificate successor and is stated
+only for the checked reading.
 
 #### Part a: the certificate
 
@@ -1358,11 +1362,11 @@ is eventually a constant `k ≤ NItems`. After that, the guard of
 `SDemand` (`k < NItems`) or of `SDemandDone` (`k = NItems`) is true on
 the image forever, and that action can change `ri` in the certificate.
 So it is enabled forever in the checked reading with no step, and
-`QS!SCalls` fails: `QSMFair` fails on every behaviour. `SCallsC` is
-then met at no cost, because `SCall` is disabled at `cr = Want`. So a
-lower `Want` gives no full demand and no mapped call fairness. The
-transport still completes: items 1 and 3 hold. So the full-demand
-transfer needs `Want = NItems + 1` exactly.
+`QS!SCalls` fails: `QSMFair` fails on every behaviour in that reading.
+Even a concrete consumer that uses all of its demand can stop at
+`cr = Want`, where `SCall` is disabled. The transport still completes
+under the premises of items 1 and 3. Full-demand transfer needs
+`Want = NItems + 1` exactly.
 
 **Checks.** The `record` section adds three cases. `enabled-image` is
 the probe of the `ENABLED` paragraph and fails `P0`, as expected.
