@@ -8,7 +8,12 @@
 # are derived. FlightYieldCertificate under FairSpec at several item
 # sequences. The mapped fairness and demand-free completion at three
 # profiles, with controls that fail them. Then model witnesses, split-job
-# controls and the named mutants of yield-induction.mutants.mjs. Regressions
+# controls and the named mutants of yield-induction.mutants.mjs.
+# FlightYieldDemand adds a consumer that calls next() Want times and a client
+# with its own cells, objects and definitions: the refinement with demand,
+# the mapped reservation, readiness and identity, demand-dependent completion
+# under explicit service and demand fairness, controls that fail it, and
+# witnesses of reserved, eager and lazy cells. Regressions
 # at fixed sizes, not the proof for every number of yields, and not
 # reachability in admitted runs.
 # Usage: check-flight-yield-induction.sh <new report dir>
@@ -21,15 +26,16 @@ dir=$root/tree/l4/flight-wire
 cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" \
-  "$dir/FlightYieldJobs.tla" "$reports/"
+  "$dir/FlightYieldJobs.tla" "$dir/FlightYieldDemand.tla" "$reports/"
 cp "$dir/FlightPublicationBlocks.cfg" "$reports/tree.cfg"
 cp "$dir/FlightYieldCertificate.cfg" "$reports/cert.cfg"
+cp "$dir/FlightYieldDemand.cfg" "$reports/demand.cfg"
 cd "$reports"
 
 mapped='YIdsMonotone YOwnRefs YDebit YDefsReady YCellIdentity'
 all="INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder $mapped"
 live='PROPERTIES Refines Completes YieldRefines'
-call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity'
+call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity Reservation'
 clive='PROPERTIES Completes Drained'
 
 # Each witness is violated when the named situation is reachable. B1 and B2
@@ -86,6 +92,29 @@ NoEagerSecond == ~(Len(cells) >= R2 /\ cells[R2].st = "pending"
   /\ \E j \in rd + 1 .. Len(wire) : wire[j].k = "Y" /\ wire[j].job = R2)
 \* The cell of the second record is resolved with no listener.
 NoLazySecond == ~(Len(cells) >= R2 /\ cells[R2].st = "resolved")
+=============================================================================
+TLA
+
+cat >DemandWitness.tla <<'TLA'
+--------------------------- MODULE DemandWitness ---------------------------
+EXTENDS FlightYieldDemand
+RecCell(c) == IsRec(c) /\ c <= Len(cl)
+\* A reader reserved a record cell before its row.
+NoReservedRecord == ~(\E c \in 1 .. NItems : RecCell(c) /\ cl[c].st = "pending")
+\* A reserved record cell initialized eagerly at its row.
+NoEagerRecord == ~(\E c \in 1 .. NItems : RecCell(c) /\ cl[c].st = "init" /\ cl[c].lis)
+\* A resolved record cell initialized lazily at its read.
+NoLazyRecord == ~(\E c \in 1 .. NItems : RecCell(c) /\ cl[c].st = "init" /\ ~cl[c].lis)
+\* A record row read with no reader: the cell is resolved and waits.
+NoResolvedRecord == ~(\E c \in 1 .. NItems : RecCell(c) /\ cl[c].st = "resolved")
+\* A reserved text cell written at its row.
+NoReservedText == ~(\E c \in 1 .. NItems :
+  ~IsRec(c) /\ c <= Len(cl) /\ cl[c].st = "init" /\ cl[c].lis)
+\* Two record cells hold two objects.
+NoTwoObjects == ~(alloc = 2)
+\* Closed with every row read and every cell read and initialized.
+NoAllInit == ~(closed /\ rd = Len(wire) /\ cr = NItems /\ Len(cl) = NItems
+  /\ \A c \in 1 .. NItems : cl[c].st = "init")
 =============================================================================
 TLA
 
@@ -223,21 +252,78 @@ with unread-done/unread-done tree BlocksFairSpec s/^// 'PROPERTIES YieldRefines 
 with unread-done/unread-done-drained tree BlocksFairSpec s/^// 'PROPERTIES YieldRefines YDrained'
 (cd unread-done && run unread-done-drained FlightPublicationBlocks YDrained)
 
+# Demand. The tree cfg of FlightYieldDemand: a record with two fields, a text
+# and a record with one field, one hint call and Want = 3. Then the tree
+# items of FlightPublicationBlocks with one hint call and Want = 4, and
+# Want = 2 there. Each checks the refinement with demand and the mapped
+# reservation, readiness and identity.
+dinv='INVARIANT DReservation DDefsReady DCellIdentity'
+dref='PROPERTY DemandRefines'
+four='s/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  PBytes = .*/  PBytes = {303, 403, 503, 703, 803}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 700, 805, 906, 1002}/'
+run demand FlightYieldDemand pass
+with demand-four demand DSpec "$four;s/^  Want = .*/  Want = 4/" "$dinv" "$dref"
+run demand-four FlightYieldDemand pass
+with demand-four-two demand DSpec "$four;s/^  Want = .*/  Want = 2/" "$dinv" "$dref"
+run demand-four-two FlightYieldDemand pass
+# Want = 0 keeps the demand-free profile: the client state is then a
+# function of dec, and the distinct state count equals that of
+# FlightPublicationBlocks on the same constants.
+with demand-zero demand DSpec 's/^  Want = .*/  Want = 0/' "$dinv" "$dref"
+run demand-zero FlightYieldDemand pass
+sed -e 's/^SPECIFICATION .*/SPECIFICATION BlocksSpec/' -e '/^  Want = /d' -e '/^INVARIANT/d' \
+  -e '/^PROPERT/d' demand.cfg >blocks-zero.cfg
+printf '%s\n' "INVARIANT $mapped" 'PROPERTY YieldRefines' >>blocks-zero.cfg
+run blocks-zero FlightPublicationBlocks pass
+count() { sed -n 's/^[0-9]* states generated, \([0-9]*\) distinct states found, 0 states left on queue\.$/\1/p' "$1.log"; }
+test -n "$(count demand-zero)"
+test "$(count demand-zero)" = "$(count blocks-zero)"
+printf 'demand-zero = blocks-zero: %s distinct states\n' "$(count demand-zero)"
+
+# Witnesses on the demand model: a reserved record cell, eager and lazy
+# record initialization, a resolved record that waits, a reserved text, two
+# objects, and a closed run with every cell read and initialized.
+for w in NoReservedRecord NoEagerRecord NoLazyRecord NoResolvedRecord NoReservedText NoTwoObjects NoAllInit; do
+  with demand-witness-$w demand DSpec s/^// "INVARIANT $w"
+  run demand-witness-$w DemandWitness $w
+done
+
+# Completion with demand. Service is the fairness of BlocksFairSpec, Demand
+# the weak fairness of the consumer's calls. With both and Want = NItems,
+# DCompletes and the mapped fairness with demand hold. Controls: service
+# without Demand, Demand without service and Want = NItems - 1 each fail
+# DCompletes; Want = NItems - 1 also fails DDemandFair. DDrained and
+# DProducerFair hold under service at every Want.
+dlive='PROPERTIES DCompletes DDemandFair DDrained DProducerFair'
+with demand-fair demand DFairSpec s/^// "$dlive"
+run demand-fair FlightYieldDemand pass
+with demand-fair-short demand DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES DDrained DProducerFair'
+run demand-fair-short FlightYieldDemand pass
+with demand-fair-zero demand ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES DDrained DProducerFair'
+run demand-fair-zero FlightYieldDemand pass
+with demand-short-completes demand DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES DCompletes'
+run demand-short-completes FlightYieldDemand DCompletes
+with demand-short-fair demand DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES DDemandFair'
+run demand-short-fair FlightYieldDemand DDemandFair
+with demand-no-demand demand ServiceSpec s/^// 'PROPERTIES DemandRefines DCompletes'
+run demand-no-demand FlightYieldDemand DCompletes
+with demand-no-service demand DemandSpec s/^// 'PROPERTIES DemandRefines DCompletes'
+run demand-no-service FlightYieldDemand DCompletes
+
 # The named mutants, each on its module's tree cfg with its one property.
 node --input-type=module - "$dir/yield-induction.mutants.mjs" <<'JS' >mutants.list
 import { pathToFileURL } from 'node:url';
 const { default: list } = await import(pathToFileURL(process.argv[2]).href);
 for (const m of list) {
   const module = (m.module ?? m.file).replace(/\.tla$/, '');
-  const base = module === 'FlightYieldCertificate' ? 'cert' : 'tree';
-  const section = ['Completes', 'YieldRefines'].includes(m.property) ? 'PROPERTIES' : 'INVARIANT';
+  const base = { FlightYieldCertificate: 'cert', FlightYieldDemand: 'demand' }[module] ?? 'tree';
+  const section = ['Completes', 'YieldRefines', 'DemandRefines'].includes(m.property) ? 'PROPERTIES' : 'INVARIANT';
   console.log([m.name, module, m.property, base, section].join(' '));
 }
 JS
 while read -r name module property base section; do
   mkdir "$name"
   cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla \
-    FlightYieldCertificate.tla FlightYieldJobs.tla "$name/"
+    FlightYieldCertificate.tla FlightYieldJobs.tla FlightYieldDemand.tla "$name/"
   node --input-type=module - "$dir/yield-induction.mutants.mjs" "$name" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -251,6 +337,6 @@ JS
   spec=$(sed -n 's/^SPECIFICATION //p' "$base.cfg")
   with "$name/$name" "$base" "$spec" s/^// "$section $property"
   expect=$property
-  test "$property" = YieldRefines && expect=action
+  case $property in YieldRefines | DemandRefines) expect=action ;; esac
   (cd "$name" && run "$name" "$module" "$expect")
 done <mutants.list

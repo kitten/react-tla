@@ -31,7 +31,8 @@ local conditions for cuts. B7 gives the empty predecessor between
 blocks, erasure, delay and service. B8 gives demand and completion.
 B9 separates the proof from the finite regressions. B10 lists the
 gaps. B11 states the finite checked link from the block and flush
-model to the certificate model, and its limits.
+model to the certificate model, and its limits. B12 adds a bounded
+consumer and a concrete client to that link.
 
 This LLP advances Q62 coverage for this family only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
@@ -425,6 +426,7 @@ byte and then EOF.
 ### B8: Demand, listeners and completion
 
 TLA tree/l4/flight-wire/FlightYieldCertificate.tla#Completes
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#Reservation
 
 The yields add no demand. A definition chunk is read only inside the
 initialization of its own item cell (B4), and it never has a listener.
@@ -433,7 +435,11 @@ its row. With demand through ordinal `M + 1` and the service premises
 of LLP 0126 B4 and LLP 0141 B11, the observed iterator gives the items
 in order: each text item as LLP 0143 gives it, each record item as
 `{done: false, value: oi}`, and then `{done: true, value: undefined}`.
-The root record has field `h` equal to `null`. Without demand of
+The root record has field `h` equal to `null`. The cells always run to
+the larger of the write and read indexes. A cell past the write index
+is pending with a listener. A written cell that no reader reached is a
+resolved record or an initialized text, with no listener. A written cell
+that a reader reached is initialized (`Reservation`). Without demand of
 ordinal `a(i)`, `oi` is not observed. The client hint dispatches are
 `Hcert` of LLP 0144 B3, once each and in order.
 
@@ -444,7 +450,7 @@ Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1` and
 premises of B1. The induction of B3 and B4 is the argument. The models
 do not supply it.
 
-**Finite regressions.** `pnpm check` runs the tree cfgs of two models:
+**Finite regressions.** `pnpm check` runs the tree cfgs of three models:
 
 - `FlightPublicationBlocks` extends the loop model of LLP 0143 B8 with
   several blocks. A cfg authors only the item sequence, as `NItems` and
@@ -457,9 +463,15 @@ do not supply it.
 - `FlightYieldCertificate` is a job-level model of B3 and B4 with IDs,
   debt, dedupe entries, item cells and demand. A flush accepts any
   nonempty prefix of whole rows. Its tree cfg is a text item, a record
-  with two fields, a text item and a record with one field.
+  with two fields, a text item and a record with one field. It checks
+  the five invariants of B3 and B4, `Reservation` and `Completes`.
+- `FlightYieldDemand` adds a consumer and a client to
+  `FlightPublicationBlocks` (B12). Its tree cfg is a record with two
+  fields, a text item and a record with one field, one hint call and a
+  consumer that calls `next()` three times. It checks `DemandRefines`,
+  `DReservation`, `DDefsReady` and `DCellIdentity`.
 
-`yield-induction.mutants.mjs` has twenty-one mutants, one or more for each
+`yield-induction.mutants.mjs` has twenty-nine mutants, one or more for each
 property: the second block without its own atomic job, a flush that
 stops on `true`, a close without the destination, the second owner
 before its pair, the first owner swapped with the first pair of the
@@ -474,7 +486,11 @@ before the return. Five more change the loop model and are checked
 against the mapped certificate invariants (B11): definitions of two
 blocks pushed in swapped order, the second owner pushed before its
 pair, a close before the return, a client that reads a pair twice, and
-a client that drops a single row.
+a client that can skip any regular row that it reads, any number of
+times. That last control fails `YCellIdentity` because a skipped item
+row moves the ordinals of the later cells. One more is checked against
+`Reservation`: a reserved cell with no listener. Seven more are checked
+against the demand model (B12).
 
 [`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
 runs every property of LLP 0143 and the block properties on two
@@ -492,7 +508,11 @@ or resolved for later demand. Split-job controls show that
 block profile also checks `YieldRefines` and the mapped certificate
 invariants of B11. The tree, the adjacent and the three profiles check
 `YieldFair` and `YDrained` of B11, with two controls that must fail
-each. Every certificate profile also checks `Drained`.
+each. The five certificate profiles of the script with fairness
+(`cert-main` to `cert-wide`) also check `Drained` and `Reservation`. The
+certificate tree cfg in `pnpm check` checks `Completes` and not
+`Drained`. The script also runs the profiles, witnesses, controls and
+mutants of B12.
 
 A pass shows only that these finite profiles satisfy the rules. It is
 not a reduction for every number of blocks or every block length. The
@@ -544,7 +564,9 @@ entries in push order: the start row, the root model row, then for
 each item its text pair, or the `pi` pairs and the yield row of its
 record, then `s:C`. The cfg substitutes `NReg` and `RPair` of the loop
 model with `JobNReg` and `JobRPair`, and `Spans` is a definition, so
-no cfg can enter a block. A cfg still enters the byte sizes of the
+no cfg can enter a block. So the shape of each block (its pairs, then
+its owner, one block for each record) holds by construction. No check
+tests a block of another shape. A cfg still enters the byte sizes of the
 entries. An ASSUME requires a size for each derived entry and a
 nonempty content for each definition.
 
@@ -600,10 +622,13 @@ the block properties of B5 do not apply to the certificate.
   dedupe state.
 - **Demand erased.** `ri` and `objs` map to `0`. `bad` maps to a
   definition row that the client has read twice. With no reserved
-  cell, that is the only cause of `bad` in the certificate. The loop
+  cell, that is the only cause of `bad` in the certificate. The mapped
+  cells take their state, references and listener flag from the kind of
+  each row, so their shape holds by construction. The loop
   model has no consumer, so a check covers only the branch of B4 where
-  no reader reserved a cell. The reserved branch is covered only by the
-  certificate model alone.
+  no reader reserved a cell. Under this mapping the reserved branch is
+  covered only by the certificate model alone. B12 covers it under a
+  second mapping, with a consumer.
 
 **Mapped invariants.** The tree cfg and every block profile of the
 script also check `YIdsMonotone`, `YOwnRefs`, `YDebit`, `YDefsReady`
@@ -614,8 +639,8 @@ refinement argument. Some parts have little content under this
 mapping. The equation of `YDebit` compares two derived terms; its
 close conjunct has content. `YDefsReady` covers only a reused ID.
 `YCellIdentity` finds no initialized record cell, so only its ordinal
-part has content. One concrete mutant of the loop model fails each of
-them (B9).
+part has content: the order in which the client reads the item rows.
+One concrete mutant of the loop model fails each of them (B9).
 
 **Fairness.** `YieldFair` is `Y!ProducerFair`: the safety spec with
 weak fairness of `Yield`, `Return`, `Flush` and `Read`. In it,
@@ -633,8 +658,9 @@ each of the `NItems` authored items has its cell, resolved or
 initialized. It asserts no demand and no observer service. It is
 checked directly under `BlocksFairSpec`, not derived from `YieldFair`.
 `Completes` of B8 needs full demand and initialized cells, so it does
-not transfer to the block runs, and this LLP does not claim it for
-them. The script checks `YieldFair` and `YDrained` on the tree, the
+not transfer to the block runs of this section. B12 checks it on block
+runs with a consumer, under explicit demand and service premises. The
+script checks `YieldFair` and `YDrained` on the tree, the
 adjacent and the three profiles. Two controls fail each of them while
 `YieldRefines` holds: the spec without fairness, and a client that
 never reads `s:C`. These runs take minutes, so only the script runs
@@ -661,6 +687,103 @@ It supplies no Q60 bound. The concrete IDs, the item ordinals and
 the dedupe map of the mapping come from the derivation, not from
 source. So the check links two models. It does not link either model
 to the pinned source. That link is the prose of B3 and B4.
+
+### B12: Bounded demand on the block runs
+
+TLA tree/l4/flight-wire/FlightYieldDemand.tla#DemandRefines
+TLA tree/l4/flight-wire/FlightYieldDemand.tla#DReservation
+TLA tree/l4/flight-wire/FlightYieldDemand.tla#DDefsReady
+TLA tree/l4/flight-wire/FlightYieldDemand.tla#DCellIdentity
+
+**Consumer and client.** `FlightYieldDemand` extends
+`FlightPublicationBlocks` with a consumer and an iterator client. The
+consumer program calls `next()` `Want` times, for the ordinals
+`1 .. Want`, with `0 ≤ Want ≤ NItems`. The client has its own state:
+the cells, each with its status, the entry that was written into it, its
+object and its listener flag; the write index; the read index; the
+count of objects made; the set of definition entries that are
+initialized; and a flag that records a record cell initialized before
+one of its definitions, or a definition read twice. The client changes
+this state when the loop model's `Read` appends a regular entry, and
+the consumer changes it at each call. The mapping reads this state. It
+does not compute it from the decoded entries. The role of an entry
+(definition, text pair or owner) and the definitions of an owner (the
+other entries of its block) come from the derived job sequence of B11,
+not from row content.
+
+**Mapping.** `YD` maps the producer, the transport and the wire as in
+B11. The certificate client comes from the concrete client: `chunk`
+from the initialized definition entries through their IDs; each cell
+from a client cell, with the record ordinal and the references of the
+certificate row of its entry; and `wi`, `ri`, `objs` and `bad` from the
+write index, the read index, the object count and the flag. A consumer
+call is a certificate `Demand` step. So a check step compares the
+readiness test of the client, over entries, with that of the
+certificate, over IDs; the ordinal of each written cell with its item;
+and the object of each initialized record cell with the certificate
+count.
+
+**Checked.** `DemandRefines` is `YD!Spec`. `DReservation`, `DDefsReady`
+and `DCellIdentity` are `YD!Reservation`, `YD!DefsReady` and
+`YD!CellIdentity`, checked on every reachable state. Under this mapping
+they have content in both branches of B4: a reserved record cell that
+initializes at its row (eager), and a resolved record cell that
+initializes at its read (lazy). The tree cfg is a record with two
+fields, a text item and a record with one field, one hint call and
+`Want = 3`. The script also runs the items of the tree cfg of
+`FlightPublicationBlocks` with one hint call at `Want = 4` and
+`Want = 2`.
+
+**Demand-free profiles.** `FlightPublicationBlocks`, its cfg and its
+profiles do not change. With `Want = 0` the client state is a function
+of the decoded entries. The script checks that the distinct state
+count is then equal to that of `FlightPublicationBlocks` on the same
+constants (2716 distinct states on the tree cfg).
+
+**Demand and service.** These are two separate premises. `Service` is
+the weak fairness of `BlocksFairSpec`, for the same actions with the
+client step. `Demand` is weak fairness of the consumer call. `Want`
+sets how many calls the program makes, and `Demand` says that each of
+these calls occurs. The script checks, on the tree cfg:
+
+- with `Service`, `Demand` and `Want = NItems`: `DCompletes`
+  (`YD!Completes`), `DDemandFair` (`YD!FairSpec`, the mapped fairness
+  with `Demand`), `DDrained` and `DProducerFair`;
+- with `Service`, `Demand` and `Want = 2`: `DDrained` and
+  `DProducerFair` hold, and `DCompletes` and `DDemandFair` each fail;
+- with `Service` and `Want = 0`: `DDrained` and `DProducerFair`;
+- with `Service` and no `Demand`, and with `Demand` and no `Service`:
+  `DCompletes` fails while `DemandRefines` holds.
+
+As in B11, `ENABLED` in `DDemandFair` and `DProducerFair` is that of
+the certificate, and a pass is a checked obligation of the concrete
+fairness, not an assumption.
+
+**Witnesses.** Each is a reachable model state of the tree cfg: a
+reserved record cell, an eager and a lazy record initialization, a
+resolved record cell that waits, a reserved text cell, two objects, and
+a closed run with every row read and every cell read and initialized.
+
+**Faults.** Seven mutants are checked against the tree cfg, and each
+fails its property. `DReservation`: a reserved cell with no listener,
+and a read of a resolved cell that does not initialize it. `DCellIdentity`:
+an owner row that ignores a reserved cell and appends a new one, and a
+client that gives every record the same object. `DDefsReady`: a client
+that initializes a reserved record cell at the first definition of its
+block, and a loop model that pushes the second owner before its pair.
+`DemandRefines`: a consumer that calls `next()` once more than its
+bound.
+
+**Limits.** The consumer makes one call at a time, in ordinal order,
+and calls at most `NItems` times. Demand of ordinal `M + 1` and the
+done result are not modeled, because the certificate has no `Demand`
+step for the return. `DCompletes` covers the item cells and the close,
+not `{done: true, value: undefined}`. A listener is a flag; no
+scheduling of `then` callbacks is modeled. Objects are counted, not
+built, so their content is the prose of B4. The text values are not
+modeled. This is a check of finite profiles. It is not unbounded, not a
+TLAPS proof and not a link to source. It supplies no Q60 bound and no
+Q62 qualified pass.
 
 ## Boundary contract
 
@@ -711,7 +834,9 @@ object that is the observation of its record.
 extends `FlightIteratorHintsFlush` with the blocks `Spans` derived from
 it, each pushed by one job, and maps its state to
 `FlightYieldCertificate`, the job-level model of the producer and
-decoder certificate (B11).
+decoder certificate (B11). `FlightYieldDemand` adds a bounded consumer
+and a client with its own cells and maps to the certificate with
+demand (B12).
 Both omit the text, the byte content of the rows and the dispatcher, and
 the certificate model also omits hints and the staged view. B9 lists the
 profiles, witnesses, controls and mutants. The proof is B2–B8.
@@ -732,7 +857,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    sh scripts/check-flight-yield-induction.sh <new report dir>
    ```
 
-   `pnpm check` runs both tree cfgs with their twenty-one mutants. Run
+   `pnpm check` runs the three tree cfgs with their twenty-nine mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

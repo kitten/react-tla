@@ -1,11 +1,15 @@
 const blocks = 'FlightPublicationBlocks.tla';
 const flush = 'FlightIteratorHintsFlush.tla';
 const cert = 'FlightYieldCertificate.tla';
+const demand = 'FlightYieldDemand.tla';
 // The tree cfg of FlightPublicationBlocks authors four items: an empty text,
 // a record with two fields, an empty text and a record with one field. The
 // derived blocks are entries 4-6 and 8-9 (LLP 0151). The last four mutants
 // are checked against the refinement to FlightYieldCertificate, and the
 // five after them against the certificate invariants under its mapping.
+// The tree cfg of FlightYieldDemand authors a record with two fields (entries
+// 3-5), a text (6) and a record with one field (7-8), and a consumer that
+// calls next() three times. The last eight mutants are checked against it.
 export default [
   { name: 'blocks-split-second', file: blocks,
     find: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b)',
@@ -83,4 +87,39 @@ export default [
     find: "/\\ rd' = rd + 1 /\\ dec' = Append(dec, wire[rd + 1][2])",
     replace: "/\\ rd' = rd + 1 /\\ dec' \\in {dec, Append(dec, wire[rd + 1][2])}",
     property: 'YCellIdentity' },
+  { name: 'reserve-without-listener', file: cert,
+    find: 'Append(cells, [st |-> "pending", refs |-> {}, rec |-> 0,\n                             val |-> 0, lis |-> TRUE])',
+    replace: 'Append(cells, [st |-> "pending", refs |-> {}, rec |-> 0,\n                             val |-> 0, lis |-> FALSE])',
+    property: 'Reservation' },
+  { name: 'demand-reserve-without-listener', file: demand,
+    find: 'Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> TRUE])',
+    replace: 'Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> FALSE])',
+    property: 'DReservation' },
+  { name: 'demand-read-not-initialized', file: demand,
+    find: 'THEN IF cl[cr + 1].st = "resolved"', replace: 'THEN IF FALSE',
+    property: 'DReservation' },
+  { name: 'demand-reservation-ignored', file: demand,
+    find: '    [] IsOwner(k) ->\n         /\\ IF cw < Len(cl)', replace: '    [] IsOwner(k) ->\n         /\\ IF FALSE',
+    property: 'DCellIdentity' },
+  { name: 'demand-shared-object', file: demand,
+    find: 'Fresh == alloc + 1', replace: 'Fresh == 1',
+    property: 'DCellIdentity' },
+  { name: 'demand-init-at-first-definition', file: demand,
+    find: "         /\\ chk' = chk \\cup {k} /\\ cbad' = (cbad \\/ k \\in chk)\n         /\\ UNCHANGED <<cl, cw, cr, alloc>>",
+    replace: "         /\\ chk' = chk \\cup {k}\n" +
+      "         /\\ IF cw < Len(cl) /\\ cl[cw + 1].st = \"pending\"\n" +
+      "              THEN /\\ cl' = [cl EXCEPT ![cw + 1].st = \"init\", ![cw + 1].row = ELast(ItemOf(k)),\n" +
+      "                                       ![cw + 1].val = Fresh]\n" +
+      "                   /\\ alloc' = Fresh\n" +
+      "                   /\\ cbad' = (cbad \\/ k \\in chk \\/ ~(OwnDefs(ELast(ItemOf(k))) \\subseteq chk \\cup {k}))\n" +
+      "              ELSE /\\ cbad' = (cbad \\/ k \\in chk) /\\ UNCHANGED <<cl, alloc>>\n" +
+      "         /\\ UNCHANGED <<cw, cr>>",
+    property: 'DDefsReady' },
+  { name: 'demand-owner-before-pair', file: flush, module: demand,
+    find: "rq' = rq \\o Chunks(reg + 1)",
+    replace: "rq' = rq \\o Chunks(IF reg + 1 = 7 THEN 8 ELSE IF reg + 1 = 8 THEN 7 ELSE reg + 1)",
+    property: 'DDefsReady' },
+  { name: 'demand-call-past-items', file: demand,
+    find: '  /\\ cr < Want\n', replace: '  /\\ cr <= Want\n',
+    property: 'DemandRefines' },
 ];

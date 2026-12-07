@@ -189,6 +189,19 @@ CellIdentity ==
   /\ \A c, d \in 1 .. Len(cells) :
        c # d /\ cells[c].val > 0 => cells[c].val # cells[d].val
 
+(* The cells run to the larger of the write and read indexes. A cell past
+   the write index was reserved: it is pending with a listener. A written
+   cell past the read index is a resolved record or an initialized text with
+   no listener. A written cell that was read is initialized.
+   @ref LLP 0151#b8 *)
+Reservation ==
+  /\ Len(cells) = (IF wi > ri THEN wi ELSE ri)
+  /\ \A c \in 1 .. Len(cells) :
+       /\ c > wi => cells[c].st = "pending" /\ cells[c].lis /\ c <= ri
+       /\ c <= wi /\ c > ri =>
+            cells[c].st = (IF IsRec(c) THEN "resolved" ELSE "init") /\ ~cells[c].lis
+       /\ c <= wi /\ c <= ri => cells[c].st = "init"
+
 (* Without demand: the request closes, the client has read every accepted
    row and each authored item has its cell, resolved or initialized. It
    asserts no demand and no observer service.

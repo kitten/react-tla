@@ -411,8 +411,10 @@ covers every finite size. The models check fixed sizes only, and the
 cut conditions stay conditional. Its B11 derives the blocks from the
 authored items and checks, at those sizes, that the block and flush
 model refines its certificate model and meets its invariants and a
-demand-free completion under the mapping. The Q62 coverage requirement is
-still unmet. It adds no gate result.
+demand-free completion under the mapping. Its B12 adds a bounded
+consumer with its own client state and checks reservation, readiness,
+identity and, under separate demand and service premises, completion.
+The Q62 coverage requirement is still unmet. It adds no gate result.
 
 ### Round-wide obligation ledger
 
