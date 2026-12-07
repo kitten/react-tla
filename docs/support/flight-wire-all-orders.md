@@ -433,8 +433,17 @@ replaces that return with a distinct fresh flat record of LLP 0147 and
 LLP 0149. The done job writes the dedupe entry of the record at ID
 `2 + P`, puts its long fields at the next IDs, and pushes their pairs,
 the writer row and `C` in one job. The terminal cell makes a new object
-that no item cell holds. It checks a refinement to a certificate model
-at fixed sizes. It adds no gate result.
+that no item cell holds. The order in which that object and the record
+cell objects are made depends on the `then` attachments, not on the
+calls alone. It checks a refinement to a certificate model at fixed
+sizes. It adds no gate result.
+
+[LLP 0154](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
+replaces that return with a long text string of LLP 0148. The done job
+puts the outline task at ID `2 + P` with no dedupe entry, the text pair
+at `3 + P`, the writer row and `C` in one job. The terminal value is the
+string, and no object is made for it. It checks the same models with
+the text return at fixed sizes. It adds no gate result.
 
 ### Round-wide obligation ledger
 

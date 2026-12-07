@@ -7,12 +7,16 @@ const flush = 'FlightIteratorHintsFlush.tla';
 // and 7. The concrete tree cfg authors a record with one field (entries
 // 3-4) and an empty text (5), then the return pair (6, ID 4), the writer
 // row (7, ID 3) and C (8), with a consumer that calls next() three times.
+// LLP 0154. The alt cfgs are the same items with a long text return
+// (RetText): one text pair at U + 1, no dedupe entry and no terminal object.
+const certText = 'FlightRecordReturnCertificate.alt.cfg';
+const demandText = 'FlightRecordReturnDemand.alt.cfg';
 export default [
   { name: 'rec-ret-field-at-writer-id', file: cert,
     find: 'Row(base + j, "T", {}, it, 2)', replace: 'Row(base + j - 1, "T", {}, it, 2)',
     property: 'QIdsMonotone' },
   { name: 'rec-ret-no-dedupe', file: cert,
-    find: "  /\\ dd' = dd \\cup {RObj}\n", replace: "  /\\ dd' = dd\n",
+    find: "  /\\ dd' = IF RetText THEN dd ELSE dd \\cup {RObj}\n", replace: "  /\\ dd' = dd\n",
     property: 'QIdsMonotone' },
   { name: 'rec-ret-writer-refs-self', file: cert,
     find: 'Row(nid, "W", {nid + j : j \\in 1 .. RetP}, it, 1)',
@@ -52,8 +56,8 @@ export default [
     find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (reg = NReg /\\ rq = <<>>)",
     property: 'QCloseOrder' },
   { name: 'rec-client-terminal-skips-writer', file: demand,
-    find: "                   /\\ Settle\n              ELSE /\\ cl' = Append",
-    replace: "                   /\\ UNCHANGED <<wst, alloc, tobj, cbad>>\n              ELSE /\\ cl' = Append",
+    find: "                   /\\ Settle\n              ELSE /\\ cl' = Resolve(k)",
+    replace: "                   /\\ UNCHANGED <<wst, alloc, tobj, cbad>>\n              ELSE /\\ cl' = Resolve(k)",
     property: 'QMWriterReady' },
   { name: 'rec-client-drops-return-def', file: demand,
     find: "/\\ chk' = chk \\cup {k} /\\ cbad' = (cbad \\/ k \\in chk)",
@@ -71,4 +75,22 @@ export default [
     find: '/\\ wst\' = IF wst = "none" THEN "resolved" ELSE wst',
     replace: '/\\ wst\' = "init"',
     property: 'QRefines' },
+  { name: 'text-ret-dedupe', file: cert, config: certText,
+    find: "  /\\ dd' = IF RetText THEN dd ELSE dd \\cup {RObj}\n", replace: "  /\\ dd' = dd \\cup {RObj}\n",
+    property: 'QIdsMonotone' },
+  { name: 'text-ret-terminal-object', file: cert, config: certText,
+    find: "THEN /\\ wch' = \"init\" /\\ UNCHANGED <<objs, tval>>",
+    replace: "THEN /\\ wch' = \"init\" /\\ objs' = objs + 1 /\\ tval' = objs + 1",
+    property: 'QWriterReady' },
+  { name: 'text-ret-pair-at-writer', file: cert, config: certText,
+    find: 'Row(base + j, "T", {}, it, 2)', replace: 'Row(base + j - 1, "T", {}, it, 2)',
+    property: 'QIdsMonotone' },
+  { name: 'text-client-terminal-object', file: demand, config: demandText,
+    find: "THEN /\\ wst' = \"init\" /\\ UNCHANGED <<alloc, tobj>>",
+    replace: "THEN /\\ wst' = \"init\" /\\ alloc' = Fresh /\\ tobj' = Fresh",
+    property: 'QMWriterReady' },
+  { name: 'text-client-terminal-skips-writer', file: demand, config: demandText,
+    find: "                   /\\ Settle\n              ELSE /\\ cl' = Resolve(k)",
+    replace: "                   /\\ UNCHANGED <<wst, alloc, tobj, cbad>>\n              ELSE /\\ cl' = Resolve(k)",
+    property: 'QMWriterReady' },
 ];

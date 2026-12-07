@@ -11,10 +11,14 @@
 # done job. Completion under service and demand on the tree profile, with
 # controls. FlightHintResplit with a return pair after empty text rows. The
 # mutants are in pnpm check. Regressions at fixed sizes, not the proof, and
-# not reachability in admitted runs.
-# Usage: check-flight-record-return.sh <new report dir>
+# not reachability in admitted runs. The record section also runs the split
+# consumer of LLP 0153 B4. The text section runs the long text return of
+# LLP 0154 on the same models with RetText.
+# Usage: check-flight-record-return.sh <new report dir> [record|text]
 set -eu
-test "$#" = 1
+test "$#" = 1 || test "$#" = 2
+section=${2:-record}
+case $section in record|text) ;; *) exit 2 ;; esac
 mkdir "$1"
 reports=$(cd "$1" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -26,6 +30,8 @@ cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightRecordReturnCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightRecordReturnDemand.cfg" "$reports/tree.cfg"
+cp "$dir/FlightRecordReturnCertificate.alt.cfg" "$reports/cert-text.cfg"
+cp "$dir/FlightRecordReturnDemand.alt.cfg" "$reports/text.cfg"
 cp "$dir/FlightHintResplit.cfg" "$reports/resplit-base.cfg"
 cd "$reports"
 
@@ -53,20 +59,27 @@ NoPostponedClose == ~(CSubmitted /\ ~closed /\ ~dest /\ fl = "idle")
 \* The client has dispatched C while the close still waits for drain.
 NoCReadOpen == ~(CRead /\ ~closed /\ ~dest /\ fl = "idle")
 \* ... and a reserved terminal cell initialized there, with its object.
-NoEagerOpen == ~(DoneIs("init") /\ cl[NItems + 1].lis /\ tobj > 0 /\ ~closed /\ ~dest)
+NoEagerOpen == ~(DoneIs("init") /\ cl[NItems + 1].lis /\ wst = "init" /\ (RetText \/ tobj > 0)
+  /\ ~closed /\ ~dest)
 \* The writable is closed and the client has not dispatched C.
 NoCReadAfterClose == ~(closed /\ ~CRead)
 \* ... with a reserved terminal cell.
 NoReservedAfterClose == ~(closed /\ ~CRead /\ DoneIs("pending"))
 \* C dispatched with no terminal call: the cell and chunk U are resolved.
 NoResolvedDone == ~(DoneIs("resolved") /\ wst = "resolved")
-\* A terminal call after C initializes the cell and chunk U, with its object.
-NoLateDone == ~(DoneIs("init") /\ ~cl[NItems + 1].lis /\ wst = "init" /\ tobj > 0)
+\* A terminal call after C initializes the cell and chunk U, with its object
+\* (a record) or its text (RetText).
+NoLateDone == ~(DoneIs("init") /\ ~cl[NItems + 1].lis /\ wst = "init" /\ (RetText \/ tobj > 0))
 \* The terminal object beside an initialized record cell object.
 NoTwoKinds == ~(tobj > 0 /\ \E c \in 1 .. NItems : cl[c].val > 0)
-\* A checked invariant, not a witness: the terminal object is made after
-\* every record cell object.
+\* A checked invariant of DSpec, not a witness: the terminal object is made
+\* after every record cell object. It holds only for this consumer, whose
+\* call attaches the first then at once. Under SplitSpec it is a witness.
 TerminalLast == tobj > 0 => \A c \in 1 .. NItems : cl[c].val < tobj
+\* The text terminal value beside a record cell object, with no object made
+\* for the terminal (RetText).
+NoTextBeside == ~(DoneIs("init") /\ wst = "init" /\ tobj = 0
+  /\ \E c \in 1 .. NItems : cl[c].val > 0)
 \* Closed, every row read, no terminal call: chunk U waits, r unobserved.
 NoWriterWaits == ~(closed /\ rd = Len(wire) /\ CRead /\ wst = "resolved" /\ cr <= NItems)
 \* Closed with every row read and every cell and chunk U initialized.
@@ -97,13 +110,15 @@ EXTENDS FlightRecordReturnCertificate
 \* The terminal cell reserved when the debt is already zero.
 NoPendingAtZero == ~(closed /\ tc.st = "pending")
 \* The reserved terminal cell initialized at C, with chunk U and its object.
-NoEagerDone == ~(tc.st = "init" /\ tc.lis /\ wch = "init" /\ tval > 0)
+NoEagerDone == ~(tc.st = "init" /\ tc.lis /\ wch = "init" /\ (RetText \/ tval > 0))
 \* A terminal call after C initializes the cell and chunk U.
-NoLateDone == ~(tc.st = "init" /\ ~tc.lis /\ wch = "init" /\ tval > 0)
+NoLateDone == ~(tc.st = "init" /\ ~tc.lis /\ wch = "init" /\ (RetText \/ tval > 0))
 \* Every row read with the debt zero and chunk U resolved.
 NoWriterWaits == ~(closed /\ rd = Len(wire) /\ wch = "resolved")
 \* The terminal object beside two record cell objects.
 NoThreeObjects == ~(tval > 0 /\ Cardinality({c \in 1 .. Len(cells) : cells[c].val > 0}) >= 2)
+\* The text terminal value beside two record cell objects, with no new object.
+NoTextBeside == ~(wch = "init" /\ tval = 0 /\ Cardinality({c \in 1 .. Len(cells) : cells[c].val > 0}) >= 2)
 =============================================================================
 TLA
 
@@ -132,6 +147,15 @@ with() { # label base spec constant-edit checks...
   printf '%s\n' "$@" >>"$label.cfg"
 }
 
+# Profile edits shared by both sections: a record last; two records with a
+# text between (U = 5, Want = 4); seven 1-byte direct hint rows with
+# Want = 0; the completion properties.
+last='s/^  Recs = .*/  Recs = {201}/;s/^  PBytes = .*/  PBytes = {303, 403, 603}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 404, 505, 605, 705, 806}/'
+two='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {102, 301}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 703, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 505, 602, 706, 805, 905, 1005, 1106}/;s/^  Want = .*/  Want = 4/'
+hints='s/^  NCalls = .*/  NCalls = 7/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/;s/^  Want = .*/  Want = 0/'
+live='PROPERTIES QMTerminates QMDrained QMProducerFair QMDoneFair Completes'
+
+if test "$section" = record; then
 # The certificate: the tree cfg (an empty text, a record with two fields, an
 # empty text, a record with one field, and a return with two long fields:
 # U = 5, return definitions 6 and 7); the tree items with a return of scalar
@@ -185,10 +209,8 @@ run scalar RecordReturnWitness pass
 wide='s/^  RetP = .*/  RetP = 2/;s/^  PBytes = .*/  PBytes = {303, 503, 603, 703}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 404, 500, 605, 704, 805, 906}/;s/^  Want = .*/  Want = 2/'
 with wide tree DSpec "$wide" "$all" "$refs"
 run wide RecordReturnWitness pass
-last='s/^  Recs = .*/  Recs = {201}/;s/^  PBytes = .*/  PBytes = {303, 403, 603}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 404, 505, 605, 705, 806}/'
 with record-last tree DSpec "$last" "$all" "$refs"
 run record-last RecordReturnWitness pass
-two='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {102, 301}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 703, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 505, 602, 706, 805, 905, 1005, 1106}/;s/^  Want = .*/  Want = 4/'
 with two-records tree DSpec "$two" "$all" "$refs"
 run two-records RecordReturnWitness pass
 with accepting tree DSpec 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDirect = .*/  HDirect = {1}/;s/^  RDirect = .*/  RDirect = {6, 7}/' "$all" "$refs"
@@ -212,7 +234,6 @@ for w in NoPostponedClose NoCReadOpen NoEagerOpen NoCReadAfterClose NoReservedAf
 done
 # Seven 1-byte direct hint rows and Want = 0, so hint stops can delay hint
 # rows past the empty text row and past the return pair.
-hints='s/^  NCalls = .*/  NCalls = 7/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/;s/^  Want = .*/  Want = 0/'
 for w in NoHintInReturn NoEmptyHintRet; do
   with witness-$w tree DSpec "$hints" "INVARIANT $w"
   run witness-$w RecordReturnWitness $w
@@ -223,7 +244,6 @@ done
 # fairness holds and the writable closes. Controls: Want = 2, Service alone
 # and Demand alone each fail QMTerminates. Service with Want = 0 keeps the
 # demand-free completion.
-live='PROPERTIES QMTerminates QMDrained QMProducerFair QMDoneFair Completes'
 with fair tree DFairSpec s/^// "$live"
 run fair FlightRecordReturnDemand pass
 with fair-items tree DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES QMTerminates'
@@ -243,3 +263,88 @@ with resplit resplit-base Spec 's/^  NReg = .*/  NReg = 5/;s/^  EmptyRows = .*/ 
 run resplit FlightHintResplit pass
 with resplit-short resplit-base Spec 's/^  NReg = .*/  NReg = 5/;s/^  EmptyRows = .*/  EmptyRows = {2}/;s/^  NHint = .*/  NHint = 3/;s/^  HLen = .*/  HLen = 1/' "$r"
 run resplit-short FlightHintResplit pass
+
+# LLP 0153 B4: the split consumer. Each call reserves or returns a cell
+# with no listener, and each first then comes later, in any order. The
+# terminal object can then be made before a record cell object, so
+# TerminalLast fails, while the identity and readiness invariants under the
+# mapping hold.
+with split-identity tree SplitSpec s/^// 'INVARIANT QMCellIdentity QMDefsReady'
+run split-identity RecordReturnWitness pass
+with split-two tree SplitSpec "$two" 'INVARIANT QMCellIdentity QMDefsReady'
+run split-two RecordReturnWitness pass
+with split-terminal-first tree SplitSpec s/^// 'INVARIANT TerminalLast'
+run split-terminal-first RecordReturnWitness TerminalLast
+exit 0
+fi
+
+# LLP 0154: a long text return after the record yields (RetText, one text
+# pair at U + 1). The certificate on six profiles: the tree items (U = 5,
+# text 6), three adjacent records, a record first with texts between, a
+# text last (empty predecessor), one record alone (U = 3) and records of
+# three and two fields (U = 7). Every invariant, completion with the
+# terminal call, the demand-free completion, a control and witnesses.
+run cert-text FlightRecordReturnCertificate pass
+tprof() { # label constant-edit
+  with "$1" cert-text QDoneFairSpec "$2" "$cinv" 'PROPERTIES Completes QTerminates'
+  run "$1" FlightRecordReturnCertificate pass
+  with "$1-drained" cert-text QProducerFair "$2" 'PROPERTIES Drained QDrained'
+  run "$1-drained" FlightRecordReturnCertificate pass
+}
+tprof text-cert-main s/^//
+tprof text-cert-adjacent 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/'
+tprof text-cert-first 's/^  NItems = .*/  NItems = 5/;s/^  Recs = .*/  Recs = {102, 301, 501}/'
+tprof text-cert-one 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {201}/'
+tprof text-cert-single 's/^  NItems = .*/  NItems = 1/;s/^  Recs = .*/  Recs = {101}/'
+tprof text-cert-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/'
+with text-cert-done-unfair cert-text QFairSpec s/^// 'PROPERTIES QTerminates'
+run text-cert-done-unfair FlightRecordReturnCertificate QTerminates
+for w in NoPendingAtZero NoEagerDone NoLateDone NoWriterWaits NoTextBeside; do
+  with text-cert-witness-$w cert-text QFairSpec s/^// "INVARIANT $w"
+  run text-cert-witness-$w RecordCertWitness $w
+done
+
+# The concrete model: the tree items with the text pair (entry 6, ID 4),
+# the writer row (7, ID 3) and C (8), at Want = 3, 2 and 0; a record last;
+# two records with a text between (U = 5); an accepting writable with a
+# direct text content and writer row; a direct text content; a direct C;
+# a generator call. Then the witnesses, completion with controls, and the
+# split consumer.
+with text-all text DSpec s/^// "$all" "$refs"
+run text-all RecordReturnWitness pass
+with text-want-two text DSpec 's/^  Want = .*/  Want = 2/' "$all" "$refs"
+run text-want-two RecordReturnWitness pass
+with text-want-zero text DSpec 's/^  Want = .*/  Want = 0/' "$all" "$refs"
+run text-want-zero RecordReturnWitness pass
+with text-record-last text DSpec "$last" "$all" "$refs"
+run text-record-last RecordReturnWitness pass
+with text-two-records text DSpec "$two" "$all" "$refs"
+run text-two-records RecordReturnWitness pass
+with text-accepting text DSpec 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDirect = .*/  HDirect = {1}/;s/^  RDirect = .*/  RDirect = {6, 7}/' "$all" "$refs"
+run text-accepting RecordReturnWitness pass
+with text-direct-content text DSpec 's/^  RDirect = .*/  RDirect = {6}/' "$all" "$refs"
+run text-direct-content RecordReturnWitness pass
+with text-direct-done text DSpec 's/^  RDirect = .*/  RDirect = {8}/' "$all" "$refs"
+run text-direct-done RecordReturnWitness pass
+with text-gap text DSpec 's/^  Gap = .*/  Gap = 1/' "$all" "$refs"
+run text-gap RecordReturnWitness pass
+for w in NoPostponedClose NoCReadOpen NoEagerOpen NoCReadAfterClose NoReservedAfterClose \
+  NoResolvedDone NoLateDone NoTextBeside NoWriterWaits NoAllDone \
+  NoCutAfterPair NoCutBetween; do
+  with text-witness-$w text DSpec s/^// "INVARIANT $w"
+  run text-witness-$w RecordReturnWitness $w
+done
+for w in NoHintInReturn NoEmptyHintRet; do
+  with text-witness-$w text DSpec "$hints" "INVARIANT $w"
+  run text-witness-$w RecordReturnWitness $w
+done
+with text-fair text DFairSpec s/^// "$live"
+run text-fair FlightRecordReturnDemand pass
+with text-fair-items text DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES QMTerminates'
+run text-fair-items FlightRecordReturnDemand QMTerminates
+with text-fair-no-service text DemandSpec s/^// 'PROPERTIES QRefines QMTerminates'
+run text-fair-no-service FlightRecordReturnDemand QMTerminates
+with text-fair-zero text ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES QMDrained QMProducerFair Completes'
+run text-fair-zero FlightRecordReturnDemand pass
+with text-split text SplitSpec s/^// 'INVARIANT QMCellIdentity QMDefsReady'
+run text-split RecordReturnWitness pass

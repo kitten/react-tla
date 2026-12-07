@@ -10,14 +10,21 @@
 \* when the terminal cell initializes; that makes one new object. Here
 \* `closed` is the server completion, as in FlightReturnCertificate. A pass
 \* covers only the finite profiles. The proof is LLP 0153.
+\* With RetText, r is a long text string of LLP 0154 instead: no dedupe entry,
+\* one text pair at U + 1, the writer row at U refers to it, and the terminal
+\* value is that text, so no object is made.
 EXTENDS FlightYieldCertificate
 
-CONSTANT RetP \* long text fields of r; 0 is a record of scalar fields only
-ASSUME RetP \in Nat
+CONSTANTS
+  RetP,   \* long text fields of r; 0 is a record of scalar fields only
+  RetText \* r is a long text string (LLP 0154), not a record
+ASSUME RetP \in Nat /\ RetText \in BOOLEAN /\ (RetText => RetP = 1)
 
 U == 2 + PTotal
 RetIds == {U + j : j \in 1 .. RetP}
-RObj == NItems + 1 \* the dedupe key of r
+RObj == NItems + 1 \* the dedupe key of r, and the job of the done job
+\* The dedupe map after the done job: a string gets no entry.
+RetDd == IF RetText THEN {0} ELSE {0, RObj}
 
 VARIABLES
   wch,   \* client chunk U: "none", "resolved", "init", or "missing" when the
@@ -41,7 +48,7 @@ QReturn ==
             \o <<Row(nid, "W", {nid + j : j \in 1 .. RetP}, it, 1), Row(S, "C", {nid}, it, 1)>>
   /\ nid' = nid + 1 + RetP
   /\ debt' = debt + 1 + 2 * RetP
-  /\ dd' = dd \cup {RObj}
+  /\ dd' = IF RetText THEN dd ELSE dd \cup {RObj}
   /\ it' = it + 1
   /\ UNCHANGED <<wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc, rcl>>
 
@@ -52,9 +59,13 @@ DefReady(d) ==
 
 \* Initialize the terminal cell: parse "$U" and read chunk U. A resolved
 \* chunk U parses its JSON, reads each definition it refers to and makes one
-\* new object.
+\* new object. With RetText its JSON is one reference, and its value is the
+\* string of that text chunk: no object.
 Settle ==
-  IF wch = "resolved"
+  IF wch = "resolved" /\ RetText
+    THEN /\ wch' = "init" /\ UNCHANGED <<objs, tval>>
+         /\ bad' = (bad \/ \E d \in wrefs : ~DefReady(d))
+  ELSE IF wch = "resolved"
     THEN /\ wch' = "init" /\ objs' = objs + 1 /\ tval' = objs + 1
          /\ bad' = (bad \/ \E d \in wrefs : ~DefReady(d))
     ELSE IF wch = "init" THEN UNCHANGED <<wch, objs, tval, bad>>
@@ -130,10 +141,12 @@ WRead == \E j \in 1 .. rd : wire[j].k = "W"
    records. The done job writes the dedupe entry of r, takes U first and then
    U + 1 .. U + RetP for the long fields in field order, so nextChunkId ends
    at U + 1 + RetP. The item definitions have the IDs 2 .. 1 + PTotal in push
-   order. The writer row is the only row at U.
-   @ref LLP 0153#b3 *)
+   order. The writer row is the only row at U. A text return writes no
+   dedupe entry.
+   @ref LLP 0153#b3
+   @ref LLP 0154#b3 *)
 QIdsMonotone ==
-  /\ dd = IF it > NItems + 1 THEN {0, RObj} ELSE {0}
+  /\ dd = IF it > NItems + 1 THEN RetDd ELSE {0}
   /\ nid = 2 + PBefore(it) + (IF it > NItems + 1 THEN 1 + RetP ELSE 0)
   /\ \A j \in 1 .. Len(ItemDefs) : ItemDefs[j].id = 1 + j
   /\ \A j \in 1 .. Len(RetDefs) : RetDefs[j].id = U + j
@@ -145,7 +158,8 @@ QIdsMonotone ==
    which refers to exactly their IDs, then C, which refers to exactly U. No
    other row refers to U or to a return definition, and every return
    definition comes before the writer row.
-   @ref LLP 0153#b3 *)
+   @ref LLP 0153#b3
+   @ref LLP 0154#b3 *)
 QReturnRefs ==
   \A j \in 1 .. Len(Pushed) :
     /\ Pushed[j].k = "W" =>
@@ -161,26 +175,30 @@ QReturnRefs ==
 (* The client reads every return definition before the writer row and the
    writer row before C. Chunk U is read only when the terminal cell
    initializes, and then it is there: the terminal cell is initialized
-   exactly when chunk U is, and then chunk U has its object.
-   @ref LLP 0153#b4 *)
+   exactly when chunk U is, and then chunk U has its object. A text return
+   makes no object: its value is the string of chunk U + 1.
+   @ref LLP 0153#b4
+   @ref LLP 0154#b4 *)
 QWriterReady ==
   /\ wch # "missing"
   /\ (tc.st = "init") = (wch = "init")
   /\ (wch # "none") = WRead
   /\ CRead => WRead
   /\ WRead => \A d \in RetIds : xch[d] = "init"
-  /\ (wch = "init") = (tval > 0)
+  /\ (wch = "init" /\ ~RetText) = (tval > 0)
 
 (* Every definition, of an item or of the return, is initialized once, and
    every record cell and chunk U, whenever it initializes, finds each
    definition it reads initialized.
-   @ref LLP 0153#b4 *)
+   @ref LLP 0153#b4
+   @ref LLP 0154#b4 *)
 QDefsReady == ~bad
 
 (* Each cell holds the item of its ordinal and each initialized record cell
    its own object, and the object of the terminal value is new: no item cell
    holds it.
-   @ref LLP 0153#b4 *)
+   @ref LLP 0153#b4
+   @ref LLP 0154#b4 *)
 QCellIdentity ==
   /\ CellIdentity
   /\ tval > 0 => \A c \in 1 .. Len(cells) : cells[c].val # tval
@@ -189,26 +207,31 @@ QCellIdentity ==
 (* The debt is the queued units plus the stop unit until C is pushed. Each
    return pair carries two units and the writer row the outline unit. The
    completion comes only after C, with nothing queued.
-   @ref LLP 0153#b3 *)
+   @ref LLP 0153#b3
+   @ref LLP 0154#b3 *)
 QDebit == Debit
 
 (* The terminal cell follows from the dispatch of C and the terminal call
    alone, as in LLP 0151 B13. The server completion is not a condition.
-   @ref LLP 0153#b4 *)
+   @ref LLP 0153#b4
+   @ref LLP 0154#b4 *)
 QDoneCell == DoneCell
 
 (* With service and demand through the terminal ordinal, every item cell,
    the terminal cell, chunk U and the return definitions initialize and the
    debt reaches zero.
-   @ref LLP 0153#b7 *)
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QTerminates ==
   <>(closed /\ rd = Len(wire) /\ ri = NItems + 1 /\ tc.st = "init" /\ wch = "init"
      /\ (\A d \in RetIds : xch[d] = "init")
      /\ \A c \in 1 .. NItems : cells[c].st = "init")
 
-(* Without the terminal call: every row is read, the return definitions are
-   initialized and chunk U waits, resolved.
-   @ref LLP 0153#b7 *)
+(* Under service with no fairness of the terminal call: every row is read,
+   the return definitions are initialized, and chunk U is resolved, or
+   initialized when the terminal call has run.
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QDrained ==
   <>(closed /\ rd = Len(wire) /\ wch \in {"resolved", "init"} /\ Len(cells) = NItems
      /\ (\A d \in RetIds : xch[d] = "init")

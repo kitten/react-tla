@@ -7,13 +7,17 @@
 \* return definition entries and the object of chunk U. The loop model keeps
 \* the actual close of the writable apart from the C submission. QD maps this
 \* state to FlightRecordReturnCertificate. A pass covers only the finite
-\* profiles. The proof is LLP 0153.
+\* profiles. The proof is LLP 0153. With RetText, r is the long text string
+\* of LLP 0154: one text pair, the writer row and C, no dedupe entry and no
+\* object. SplitSpec separates each call from its first then (LLP 0153 B4).
 EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 
 CONSTANTS
-  Want, \* next() calls of the consumer program, for ordinals 1 .. Want
-  RetP  \* long text fields of r
-ASSUME Want \in 0 .. NItems + 1 /\ RetP \in Nat
+  Want,   \* next() calls of the consumer program, for ordinals 1 .. Want
+  RetP,   \* long text fields of r
+  RetText \* r is a long text string (LLP 0154), not a record
+ASSUME Want \in 0 .. NItems + 1 /\ RetP \in Nat /\ RetText \in BOOLEAN
+ASSUME RetText => RetP = 1
 
 \* Entries 1 and 2 are the start row and the root model row. Item a has one
 \* entry, a text pair, or the p pairs and the yield row of its record. Then
@@ -97,13 +101,25 @@ ReadyC(k) == OwnDefs(k) \subseteq chk
 RetDefs == RetStart .. Writer - 1
 Fresh == alloc + 1
 \* The terminal cell initializes: it parses "$U" and reads chunk U. A
-\* resolved chunk U reads the return definitions and makes one new object.
+\* resolved chunk U reads the return definitions and makes one new object,
+\* or, with RetText, gives the string of its one text chunk.
 Settle ==
-  IF wst = "resolved"
+  IF wst = "resolved" /\ RetText
+    THEN /\ wst' = "init" /\ UNCHANGED <<alloc, tobj>>
+         /\ cbad' = (cbad \/ ~(RetDefs \subseteq chk))
+  ELSE IF wst = "resolved"
     THEN /\ wst' = "init" /\ alloc' = Fresh /\ tobj' = Fresh
          /\ cbad' = (cbad \/ ~(RetDefs \subseteq chk))
     ELSE IF wst = "init" THEN UNCHANGED <<wst, alloc, tobj, cbad>>
     ELSE wst' = "missing" /\ UNCHANGED <<alloc, tobj, cbad>>
+
+\* Write a resolved cell at the write index: into a reserved cell with no
+\* listener, or as a new cell.
+Resolve(k) ==
+  IF cw < Len(cl) THEN [cl EXCEPT ![cw + 1].st = "resolved", ![cw + 1].row = k]
+  ELSE Append(cl, [st |-> "resolved", row |-> k, val |-> 0, lis |-> FALSE])
+\* A reserved cell with a listener at the write index.
+Waiting == cw < Len(cl) /\ cl[cw + 1].lis
 
 \* The client reads regular entry k.
 Absorb(k) ==
@@ -117,12 +133,12 @@ Absorb(k) ==
          /\ cw' = cw + 1
          /\ UNCHANGED <<cr, alloc, chk, cbad, wst, tobj>>
     [] IsOwner(k) ->
-         /\ IF cw < Len(cl)
+         /\ IF Waiting
               THEN /\ cl' = [cl EXCEPT ![cw + 1].st = "init", ![cw + 1].row = k,
                                        ![cw + 1].val = Fresh]
                    /\ alloc' = Fresh
                    /\ cbad' = (cbad \/ ~ReadyC(k))
-              ELSE /\ cl' = Append(cl, [st |-> "resolved", row |-> k, val |-> 0, lis |-> FALSE])
+              ELSE /\ cl' = Resolve(k)
                    /\ UNCHANGED <<alloc, cbad>>
          /\ cw' = cw + 1
          /\ UNCHANGED <<cr, chk, wst, tobj>>
@@ -133,10 +149,10 @@ Absorb(k) ==
     \* close("$U"): the terminal cell at the write index, resolved, or the
     \* reserved cell, which its waiting reader initializes at once.
     [] k = Done ->
-         /\ IF cw < Len(cl)
+         /\ IF Waiting
               THEN /\ cl' = [cl EXCEPT ![cw + 1].st = "init", ![cw + 1].row = k]
                    /\ Settle
-              ELSE /\ cl' = Append(cl, [st |-> "resolved", row |-> k, val |-> 0, lis |-> FALSE])
+              ELSE /\ cl' = Resolve(k)
                    /\ UNCHANGED <<wst, alloc, tobj, cbad>>
          /\ cw' = cw + 1
          /\ UNCHANGED <<cr, chk>>
@@ -170,6 +186,35 @@ Lift(Act) == Act /\ ClientStep
 JobNext == Next /\ (InJob => Push \/ Read)
 DNext == Lift(JobNext) \/ (Consume /\ UNCHANGED vars)
 DSpec == DInit /\ [][DNext]_dvars
+
+\* A split consumer (LLP 0153 B4). SCall is next() alone: it reserves a cell
+\* with no listener past the write index, or returns the written cell as it
+\* is. SThen(c) is the first then on the cell of ordinal c, at any later
+\* time: it adds the listener of a reserved cell, or initializes a resolved
+\* cell. Then attachments run in any order. No refinement is claimed.
+SCall ==
+  /\ cr < Want
+  /\ cl' = IF cr < Len(cl) THEN cl
+           ELSE Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> FALSE])
+  /\ cr' = cr + 1
+  /\ UNCHANGED <<cw, alloc, chk, cbad, wst, tobj>>
+SThen(c) ==
+  /\ c <= cr
+  /\ CASE cl[c].st = "pending" /\ ~cl[c].lis ->
+            /\ cl' = [cl EXCEPT ![c].lis = TRUE]
+            /\ UNCHANGED <<alloc, cbad, wst, tobj>>
+       [] cl[c].st = "resolved" /\ cl[c].row = Done ->
+            /\ cl' = [cl EXCEPT ![c].st = "init"]
+            /\ Settle
+       [] cl[c].st = "resolved" ->
+            /\ cl' = [cl EXCEPT ![c].st = "init", ![c].val = Fresh]
+            /\ alloc' = Fresh
+            /\ cbad' = (cbad \/ ~ReadyC(cl[c].row))
+            /\ UNCHANGED <<wst, tobj>>
+       [] OTHER -> FALSE
+  /\ UNCHANGED <<cw, cr, chk>>
+SplitNext == Lift(JobNext) \/ ((SCall \/ \E c \in 1 .. Want : SThen(c)) /\ UNCHANGED vars)
+SplitSpec == DInit /\ [][SplitNext]_dvars
 \* Service: weak fairness of the producer, transport and client steps, with
 \* no flush, pipe or drain inside a job.
 Service ==
@@ -204,7 +249,7 @@ YDebt == ChunkCount(Unsub) + (IF YReg < Done THEN 1 ELSE 0)
 YQ == CRows(Unsub)
 YWire == CRows(SubIds)
 YClosed == closed \/ \E j \in 1 .. Len(SubIds) : SubIds[j] = Done
-YDd == IF YReg = Done THEN {0, RObj} ELSE {0}
+YDd == IF YReg = Done /\ ~RetText THEN {0, RObj} ELSE {0}
 DChunk == [d \in 2 .. MaxId |-> IF \E m \in chk : IsItemDef(m) /\ DefId(m) = d
                                   THEN "init" ELSE "none"]
 DXch == [d \in RetIdSet |-> IF \E m \in chk : IsRetDef(m) /\ RetId(m) = d
@@ -232,60 +277,71 @@ QD == INSTANCE FlightRecordReturnCertificate WITH
 (* No flush submits an entry of a job before the whole job is queued. For
    the done job: no return pair, and not the writer row, is submitted
    before C is queued, so a cut inside the done job is a pressure cut.
-   @ref LLP 0153#b5 *)
+   @ref LLP 0153#b5
+   @ref LLP 0154#b5 *)
 QJobsWhole == \A b \in Jobs : Submitted(b) => reg >= b[2]
 
 (* The writable closes only in a flush that kept the destination, after the
    C submission. A false sample on the last entry leaves it open until a
    drain and a later flush.
-   @ref LLP 0153#b5 *)
+   @ref LLP 0153#b5
+   @ref LLP 0154#b5 *)
 QCloseOrder == closed => dest /\ CSubmitted /\ reg = Done /\ rq = <<>>
 
 (* Under the mapping QD, every behaviour is a behaviour of the safety spec
    of FlightRecordReturnCertificate. The last push of the done job is
    QReturn, the client steps of the return pairs, the writer row and C are
    ReadRT, ReadW and ReadC, and the terminal call is QDemandDone.
-   @ref LLP 0153#b6 *)
+   @ref LLP 0153#b6
+   @ref LLP 0154#b6 *)
 QRefines == QD!QSpec
 
 (* The concrete writer chunk, return definitions and terminal object meet
    QWriterReady under QD.
-   @ref LLP 0153#b6 *)
+   @ref LLP 0153#b6
+   @ref LLP 0154#b6 *)
 QMWriterReady == QD!QWriterReady
 
 (* The concrete client meets QDefsReady under QD: chunk U initializes only
    with every return definition initialized.
-   @ref LLP 0153#b6 *)
+   @ref LLP 0153#b6
+   @ref LLP 0154#b6 *)
 QMDefsReady == QD!QDefsReady
 
 (* The concrete objects meet QCellIdentity under QD: the terminal object is
    new and no item cell holds it.
-   @ref LLP 0153#b6 *)
+   @ref LLP 0153#b6
+   @ref LLP 0154#b6 *)
 QMCellIdentity == QD!QCellIdentity
 
 (* The concrete terminal cell meets DoneCell under QD.
-   @ref LLP 0153#b6 *)
+   @ref LLP 0153#b6
+   @ref LLP 0154#b6 *)
 QMDoneCell == QD!QDoneCell
 
 (* Under Service and Demand with Want = NItems + 1: every item cell, the
    terminal cell, chunk U and the return definitions initialize and the C
    submission comes.
-   @ref LLP 0153#b7 *)
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QMTerminates == QD!QTerminates
 
 (* Under Service, for every Want: the C submission comes, every row is read,
    and every item cell, the return definitions and chunk U exist.
-   @ref LLP 0153#b7 *)
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QMDrained == QD!QDrained
 
 (* Under Service, the mapped behaviour meets weak fairness of the producer,
    transport and client steps of the certificate. ENABLED is that of the
    certificate.
-   @ref LLP 0153#b7 *)
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QMProducerFair == QD!QProducerFair
 
 (* Under Service and Demand with Want = NItems + 1, it also meets weak
    fairness of the certificate item calls and terminal call.
-   @ref LLP 0153#b7 *)
+   @ref LLP 0153#b7
+   @ref LLP 0154#b7 *)
 QMDoneFair == QD!QDoneFairSpec
 =============================================================================

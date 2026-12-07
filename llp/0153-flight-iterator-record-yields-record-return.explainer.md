@@ -240,16 +240,24 @@ writer row, then `s:C`, in every split. `s:C` reaches `stopStream` and
 `M + 1`
 (`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
 
-**Two branches.** As in LLP 0152 B4. **Early**: a call reserved the
-cell before the dispatch of `C`. `close` resolves it
+**Two branches.** As in LLP 0152 B4. A call of `next()` reserves a
+pending cell with no listener, or returns the written cell as it is
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`,
+lines 4207–4219). Only a `then` adds a listener to a pending cell
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+lines 372–379). **Early**: a call reserved the cell and a `then`
+attached its listener before the dispatch of `C`. `close` resolves it
 (`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`),
-and with a listener it initializes at once
-(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
-**Late**: `C` comes first, and `close` makes a new resolved cell with no
-listener
+and with the listener it initializes at once
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+lines 1034–1040). **Late**: `C` comes first, and `close` makes a new
+resolved cell with no listener
 (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`).
 A later call returns it, and its first `then` initializes it
-(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+lines 333–335). A cell that a call reserved with no listener before `C`
+is also resolved with no listener at `C`, and its first `then`
+initializes it, as in the late branch.
 
 **Initialization.** In both branches `initializeModelChunk` parses the
 terminal cell
@@ -259,9 +267,10 @@ Its member `value` is `"$U"`, a reference
 `getOutlinedModel` reads chunk `U` with `parseInt(…, 16)` and, because
 chunk `U` is resolved, initializes it at once
 (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
-lines 2672 and 2696–2697). In the early branch the dispatch of `C`
-comes after the writer row and after every return pair. In the late
-branch the call comes after the dispatch of `C`. So, in both branches,
+lines 2672 and 2696–2697). In the early branch the initialization is
+the dispatch of `C`, which comes after the writer row and after every
+return pair. In the late branch it is the first `then`, which comes
+after the dispatch of `C`. So, in both branches,
 chunk `U` is resolved and each chunk `uj` is initialized at this read.
 The initialization of chunk `U` is that of LLP 0149 B4: `JSON.parse`
 gives a new plain object `o` with the keys of `r` in creation order;
@@ -277,17 +286,25 @@ terminal cell is derived.
 **Dependency.** Chunk `U` is read only inside the initialization of the
 terminal cell, and each chunk `uj` only inside the initialization of
 chunk `U`. So chunk `U` is initialized exactly when the terminal cell
-is. Without a call of ordinal `M + 1`, chunk `U` stays resolved and `o`
-is not made.
+is. Without a `then` on the cell of ordinal `M + 1`, chunk `U` stays
+resolved and `o` is not made. A call alone does not make it.
 
 **Cross-cell identity.** `o` is made by the parse of chunk `U`. Each
 record cell object `oi` is made by the parse of its own item cell
 (LLP 0151 B4). So `o` is a new object, and `o ≠ oi` for each `i`, also
-when `r` and `yi` have equal contents. The item calls come before the
-terminal call, and every yield row before `C`, so each record cell
-object is made before `o`. The terminal cell and chunk `U`
-hold the same `o`. Its observation is that of LLP 0149 B4: `o` is the
-observation of `r` in the ordinary data graph of
+when `r` and `yi` have equal contents. This holds in every order of
+calls and `then` attachments. The order in which the objects are made
+does not follow from the order of the calls. A cell initializes at the
+row that resolves it when it has a listener, and otherwise at its first
+`then`. So a program that makes all `M + 1` calls first and attaches a
+`then` to the terminal cell before the other cells, after `C`, makes `o`
+before each `oi` that is still resolved. Each record cell object is made
+before `o` only when each call attaches its first `then` at once, as in
+the consumer program of the models (B9, `TerminalLast`), or when the
+program attaches every item `then` before the terminal `then`. The
+terminal cell and chunk `U` hold the same `o`. Its observation is that
+of LLP 0149 B4: `o` is the observation of `r` in the ordinary data
+graph of
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md), which does not
 compare object identity across the wire.
 
@@ -358,7 +375,14 @@ pairs, the writer row and `C`, all derived from `NItems`, `Recs` and
 pushed a strict prefix of its entries, only a push or a client read can
 run. The client and the consumer are those of LLP 0152 B6, with the
 return definition entries and the object of chunk `U`. The loop model
-has the actual close, as in LLP 0152 B6.
+has the actual close, as in LLP 0152 B6. A row that resolves a reserved
+cell initializes it only when the cell has a listener. The consumer of
+`DSpec` reserves each cell with its listener, so in `DSpec` this is
+every reserved cell. `SplitSpec` replaces the consumer with a split
+one: `SCall` reserves a cell with no listener or returns the written
+cell, and `SThen` is a later first `then` on any called cell, in any
+order. No refinement is claimed for `SplitSpec`. The constant
+`RetText` is `FALSE` here. LLP 0154 sets it.
 
 **Mapping.** As in LLP 0152 B6, with these changes. A return pair maps
 to the certificate row `T` at `U + j` with the job `NItems + 1`. The
@@ -381,11 +405,12 @@ TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QTerminates
 The return adds no demand. Chunk `U` and the return definition chunks
 are read only inside the initialization of the terminal cell (B4), and
 they never have a listener. Demand and service are the separate premises
-of LLP 0151 B12. With service and demand through ordinal `M + 1`, the
-observed iterator gives the items of LLP 0151 B8 in order and then
-`{done: true, value: o}`. The root record has field `h` equal to `null`.
-Without demand of ordinal `M + 1`, `o` is not made, and complete receipt
-or EOF does not change that. A call past `M + 1` is not modelled
+of LLP 0151 B12. A demanded ordinal is a call with its `then`. With
+service and demand through ordinal `M + 1`, the observed iterator gives
+the items of LLP 0151 B8 in order and then `{done: true, value: o}`.
+The root record has field `h` equal to `null`. Without a `then` on the
+cell of ordinal `M + 1`, `o` is not made, and complete receipt or EOF
+does not change that. A call past `M + 1` is not modelled
 (LLP 0151 B13). The client hint dispatches are `Hcert` of
 [LLP 0144](0144-flight-generator-hints.explainer.md) B3, once each and
 in order.
@@ -393,9 +418,12 @@ in order.
 `QTerminates` states that, with service and demand through the terminal
 ordinal, the debt reaches zero, every row is read, and every item cell,
 the terminal cell, chunk `U` and every return definition are
-initialized. `QDrained` states that, without the terminal call, every
-row is read, every return definition is initialized and chunk `U`
-waits.
+initialized. `QDrained` states that, under service with no fairness of
+the terminal call, every row is read, every return definition is
+initialized, and chunk `U` is resolved, or initialized if the terminal
+call has run. That call can still run there, so `QDrained` does not
+state that chunk `U` waits. With no terminal call chunk `U` stays
+resolved (B4).
 
 ### B8: Empty predecessor, erasure and delay
 
@@ -441,7 +469,8 @@ argument. The models do not supply it.
   `QJobsWhole`, `QCloseOrder`, `QMWriterReady`, `QMDefsReady`,
   `QMCellIdentity`, `QMDoneCell` and `QRefines`.
 
-`record-return.mutants.mjs` has eighteen named faults. Certificate: a
+`record-return.mutants.mjs` has eighteen named faults for this LLP, and
+five for LLP 0154 on the alternate cfgs. Certificate: a
 return pair at the writer ID and no dedupe entry for `r`
 (`QIdsMonotone`); a writer row that refers to `U` itself
 (`QReturnRefs`); the return pairs pushed after `C` (`QDefsReady`); a
@@ -479,7 +508,9 @@ runs:
   with every property of LLP 0143, `QJobsWhole`, `QCloseOrder`,
   `Refines`, `QRefines`, nine certificate invariants under the
   mapping, and `TerminalLast`: the terminal object is made after every
-  record cell object;
+  record cell object. This is a property of the consumer program of
+  `DSpec`, whose call attaches its first `then` at once. It is not a
+  property of every program (B4);
 - fourteen witnesses on the concrete model: the C submission with the
   writable open and the destination cleared; the client dispatch of `C`
   in that state, also with the terminal cell initialized at `C`; the
@@ -498,7 +529,11 @@ runs:
   `Service` with `Want = 0` keeps `QMDrained`, `QMProducerFair` and
   `Completes`;
 - `FlightHintResplit` with a return pair after two empty text rows, and
-  after one empty text row with three 1-byte hints.
+  after one empty text row with three 1-byte hints;
+- the split consumer `SplitSpec` on the tree profile and on two records
+  with a text between: `QMCellIdentity` and `QMDefsReady` hold, and on
+  the tree profile `TerminalLast` fails. In its counterexample the
+  terminal object is made before a record cell object.
 
 **Limits.** A pass shows only that these finite profiles satisfy the
 rules. The largest model ID is 10, and no model encodes an ID as hex
@@ -522,11 +557,13 @@ Prose-only. Each of these stays open:
   not derive;
 - nested records or arrays, in the return or in a yield, and every
   repeated or cyclic record of LLP 0151 B10;
-- a long text return beside record yields (LLP 0148 beside LLP 0151),
-  and every return whose walk can reserve another kind of ID, suspend or
-  run user code;
+- every return whose walk can reserve another kind of ID, suspend or
+  run user code. A long text return beside record yields is
+  [LLP 0154](0154-flight-iterator-record-yields-long-text-return.explainer.md);
 - calls past the terminal ordinal, the loop of `close` over extra
-  reservations, and listener delivery order (LLP 0151 B13);
+  reservations, and listener delivery order (LLP 0151 B13). The models
+  check the split consumer only for identity, readiness and the order
+  witness of B9;
 - the other gaps of LLP 0149 B10, LLP 0151 B10 and LLP 0152 B10.
 
 ## Boundary contract
@@ -569,7 +606,9 @@ at `U`, which refers to exactly those IDs, and `s:C`, which refers to
 exactly `U`, in one job, with `1 + 2p` units. The client completes every
 return pair before the writer row and the writer row before `C`. Chunk
 `U` is initialized exactly when the terminal cell is, after every return
-definition, to a new object `o` that no item cell holds. The writable
+definition, to a new object `o` that no item cell holds. The order in
+which `o` and the record cell objects are made depends on the `then`
+attachments, not on the calls alone. The writable
 closes only after the C submission, with the destination set. The
 terminal cell does not depend on the server completion or the actual
 close.
@@ -584,7 +623,9 @@ LLP 0151, the return pairs, the writer row, `C`, a client and a
 consumer, and maps to `FlightRecordReturnCertificate` (B6). Both omit
 the text, `r`, the byte content of the rows and the dispatcher. B9 lists
 the profiles, witnesses, controls and faults. The proof is B2–B8. The
-modules of LLPs 0151 and 0152 are unchanged.
+modules of LLPs 0151 and 0152 are unchanged. Both modules have the
+constant `RetText`, which is `FALSE` in this LLP and `TRUE` in
+LLP 0154.
 
 ## Rulings
 
@@ -600,7 +641,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-record-return.sh <new report dir>
+   sh scripts/check-flight-record-return.sh <new report dir> record
    ```
 
    `pnpm check` runs the two tree cfgs with their eighteen faults. Run
