@@ -18,7 +18,9 @@ read jobs from the jobs of other handles and of the ordinary part.
 This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class: benign public Blob leaves in the successful outcomes of
 single-shot and `X` fields of the mixed root, beside at least one other
-iterator field. B2 traces the Blob work in the source. B3 separates the
+iterator field. B12 gives the corollary for one iterator field as the
+only root field, and B13 admits several Blob leaves in one return.
+B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
 client routing, installation, readiness and local rank. B7 gives
@@ -73,9 +75,10 @@ changes:
    execution premise of LLP 0156 B12. By item 5, host read code is not
    authored code of the request and adds no such execution.
 
-Shared Blobs, Blob leaves outside iterator outcomes, two Blob leaves in
-one return, failed or canceled reads and the other open cases of B10
-are outside the class.
+Shared Blobs, Blob leaves outside iterator outcomes, failed or canceled
+reads and the other open cases of B10 are outside the class. B12
+replaces item 1 for one iterator field, and B13 widens item 2 to
+several Blob leaves in one return.
 
 ### B2: Blob work in the source
 
@@ -84,9 +87,26 @@ or in the outline retry of a done job. An item job walks the wrapper
 `{'': v}`. A done job with a non-undefined return outlines it in a
 synchronous retry
 (`Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`).
-The walk misses the dedupe map at the Blob, because the Blob is fresh
-(`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`),
-and the Blob branch calls `serializeBlob`
+The dedupe lookup comes before the Blob branch
+(`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5163@f732f2ad70f3`).
+Its result depends on the position of the leaf:
+
+- **A leaf in a yield, or a leaf below the root of a return tree.**
+  The Blob is fresh (B1 item 4), so the lookup misses. If the parent
+  has an entry, the walk writes a path entry for the Blob under it.
+- **A Blob as the whole return.** The outline task has the Blob as its
+  model. `createTaskWithID` writes the by-value entry of that model at
+  the outline ID, because the task has no key path and no implicit
+  slot
+  (`Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
+  The outline retry sets `modelRoot` to the Blob. So the lookup at the
+  root hits the entry of its own task, with the by-value ID of that
+  task. It clears `modelRoot` and does not return. This is the
+  own-root hit of LLP 0127 B2.
+
+In both cases the walk then takes the Blob branch, which calls
+`serializeBlob`
 (`Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`).
 That function does these steps in the walk:
 
@@ -199,7 +219,10 @@ touches it as follows.
    handle. So a walk of an iterator job, an outline, a Promise retry or
    a collection outline meets no key of another owner. The only hit of
    a Blob retry is its own array at its root, with the by-value ID of
-   the task. The keys of LLP 0157 B2 keep their facts.
+   the task. The only hit at a leaf is in the outline retry of a Blob
+   that is the whole return: the Blob at the root, with the by-value
+   ID of the outline task (B2). It is a hit of the own root of the
+   task. The keys of LLP 0157 B2 keep their facts.
 3. **The model root.** A Blob retry sets `modelRoot` before its walk,
    clears it at its root and leaves the value of its own walk. A later
    iterator job starts with that value and reads it only after a hit.
@@ -242,17 +265,36 @@ and LLP 0100 frames every row.
 The lifetime pending count adds `Σβ (1 + 2(mβ + hβ))` to that of `MX`:
 one unit for each Blob task and two for each definition (LLP 0128 B3).
 
-**No early close.** At every point, `pendingChunks` is the units of the
-queued rows, plus one for each handle whose `C` is not yet written, plus
-one for each Blob task that has not been retried, plus the units of
-the pending Promise tasks of the ordinary part. So while any generator
-owes a job or any Blob is still read, the count is at least one. The
-response closes and the cache signal aborts only at a flush end with
-zero units
+**No early close.** A unit is added when a task or a definition
+reserves its row, and a flush debits it when it writes that row. The
+stream task of a handle holds the unit of its `C`. The done job queues
+`C` with no new unit
+(`Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`).
+So at each job boundary, `pendingChunks` is the sum of these terms:
+
+- the units of the queued rows that no flush has written yet;
+- one for each handle whose `C` is not yet queued;
+- one for each Blob task that has not been retried;
+- the units of the pending Promise tasks of the ordinary part.
+
+A `C` that is queued and not yet written counts in the first term
+only. Inside a job the equation can fail between an increment and the
+queue push that follows it. The zero test is at a flush end
 (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
-So the signal reaches no Blob that is still read, and the done step has
-already removed each abort listener. This holds also after every `C`
-has flushed, when only a Blob of a return is still read (LLP 0127 B2).
+A flush only writes rows and debits their units. A batch flushes after
+all of its retries and its `completeWork`. So at the zero test the
+equation holds, with the rows of that flush removed.
+
+While a generator owes a job, its `C` is not queued. While a Blob is
+read, its task is not retried. In either case the count is at least
+one. So the response closes and the cache signal aborts only after
+every Blob task is retried. The signal reaches no Blob that is still
+read, and the done step has already removed each abort listener. This
+holds also after every `C` has flushed, when only a Blob of a return
+is still read (LLP 0127 B2). The same terms show that the signal is
+not aborted when `serializeBlob` runs (B2 item 2). An item job runs
+before `C` of its handle is queued. A done job walks its return before
+it queues `C`.
 
 **Pressure.** An iterator job does not schedule a flush while tasks are
 pinged
@@ -310,14 +352,68 @@ first.
 **Grant wakes.** `$B` calls `getOutlinedModel` with `createBlob`
 (`Source packages/react-client/src/ReactFlightClient.js:3185@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
-When the model at `b` arrives after a subscription, its dispatch makes
-`new Blob(model.slice(1), {type: model[0]})`
-(`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`),
-fills the waiting position and can wake listeners of the program. That
-wake runs in the dispatch of the row at `b`, not in a fill or a `close`
-of any controller. So a call from such a listener is a call at a step
-boundary of every controller, where the open lemma of LLP 0157 B4
-holds with its pending clause.
+The marker is revived when the cell that holds it is parsed. For an
+item, that cell is the item cell. For a return, the terminal cell holds
+`$` and the outline ID, and the parse of the outline revives the
+marker. A cell is parsed at one of two times:
+
+- **In the fill.** If a call subscribed to the cell before its row
+  arrives, the fill resolves the cell and initializes it at once,
+  because the cell has a resolve listener
+  (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+  This is the item fill or the terminal write of `close`.
+- **At a later subscription.** Otherwise the cell keeps its recipe.
+  The first `then` on it initializes it, in a call of the program,
+  outside every fill.
+
+The wake of the cell then depends on the order of the row at `b` and
+that parse:
+
+1. **`b` before the parse.** The chunk at `b` is resolved or
+   initialized. Its definitions precede it in its block, so
+   `getOutlinedModel` initializes it, makes
+   `new Blob(model.slice(1), {type: model[0]})` at once
+   (`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`)
+   and adds no dependency. If no other dependency is missing, the
+   parse completes the cell. With a parse in the fill, the cell wakes
+   its listeners inside the fill. That is the wake transient of
+   LLP 0157 B4: cell `w` is written and `w` is not yet incremented, or
+   for the terminal the latch is set and `w = n`. The equations, the
+   latch and closed lemmas and the site law hold, and the pending
+   clause is not claimed. With a parse at a later subscription, no
+   fill is active, and the Blob is made inside the call of the program.
+2. **`b` after the parse.** `getOutlinedModel` calls
+   `waitForReference`, which adds one dependency to the handler of the
+   parse
+   (`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
+   The cell stays blocked. In a fill, the wake attaches the listeners
+   again and calls no function of the program before the fill
+   increments `w` (LLP 0157 B4). Later the row at `b` resolves the
+   chunk at `b`. That chunk has the reference as a listener, so it
+   initializes at once, makes the Blob and fulfills the reference
+   (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+   When that removes the last dependency, the cell completes and wakes
+   the listeners of the program. This wake runs in the dispatch of the
+   row at `b`. Row dispatch is not reentrant, so no fill or `close` of
+   any controller is active. The wake is at a step boundary of every
+   controller. For the handle of the cell, the open lemma of LLP 0157
+   B4 with its pending clause holds if `C` of that handle has not yet
+   dispatched. Otherwise the latch is set, `LC` is fixed, and the
+   closed lemma and the site law hold.
+
+**Deferred return.** A return outline is pushed before `C` in the done
+job, so its row precedes `C`. Its models at `b` can follow `C`. The
+terminal cell is parsed in `close` or at a later subscription, so after
+the latch. If that parse finds the model at some `b` missing, the cell
+is blocked. In `close`, the write of the blocked terminal calls no
+function of the program, and the loop resolves every reserved surplus
+cell with done before the Blob exists. The wake of the terminal cell is
+then in the dispatch of a row at `b`, after the latch. So a listener of a deferred
+return runs under the closed lemma of LLP 0157 B4, which a single-shot
+handle satisfies with its one reader: a call with
+`dρ < LC` takes the retained cell `dρ`, and a call with `dρ = LC` takes
+a fast-path chunk. Its outcome follows the site law, not the time of
+the wake.
 
 ### B7: Outcomes, identity and completed agreement
 
@@ -358,14 +454,24 @@ Prose-only. Take `MB` in the pinned build with the flag on and the
 premise of B1 item 7. The Blob work adds these steps to those of
 LLP 0157 B8:
 
-1. **Task creation.** A Blob task gets a new unit with its ID. In an
-   item job `currentUnit` is `null`, and `resolveCreatorUnit` reads the
-   async store. If the store holds no unit of this request, the creator
-   is the root unit
-   (`Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`).
-   In an outline retry the creator is the unit of the outline task. In
-   both cases the creator read writes only the creator field of the new
-   unit (LLP 0156 B12, J3).
+1. **Task creation.** A Blob task gets a new unit with its ID. The
+   creator is `currentUnitForRequest`: the running unit if it belongs
+   to this request, and otherwise the root unit
+   (`Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`).
+   In an item job `currentUnit` is `null`, so the running unit is the
+   value of the async store, or `null` when the store is empty
+   (`Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`).
+   The pinned source does not fix the store in an iterator reaction
+   (LLP 0156 B12 item 3), and this LLP does not assume which value it
+   holds. Whatever it holds, the creator is a unit of this request. The
+   outline task of a done job gets its creator in the same way. In an
+   outline retry, `retryTask` has set `currentUnit` to the unit of the
+   outline task, so that unit is the creator of each Blob task of the
+   return, also of a Blob that is the whole return. In every case the
+   creator read writes only the creator field of the new unit (LLP 0156
+   B12, J3). Only `emitUnitDeclaration` and `declareUnit` read a
+   creator, and they do not run (LLP 0156 B12 item 5).
 2. **Host calls.** The `type` getter, `stream`, `getReader` and the
    reads are host code. By B1 item 5 they call no `cache` wrapped
    function, no ledger API and no hint.
@@ -380,7 +486,11 @@ LLP 0157 B8:
    own root with the by-value ID of the task, which takes the branch of
    the current root and does not call `recordUnitReference`
    (`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
-   The windows miss, and a string has no entry.
+   The windows miss, and a string has no entry. The outline retry of a
+   Blob that is the whole return hits the Blob at its root with the
+   by-value ID of the outline task (B2). It takes the same branch and
+   makes no call. This is the one hit of a handle in LLP 0156 B12
+   item 4, with a Blob as the outline root.
 5. **Completion.** The batch calls `completeWork`, which returns at the
    first two tests of `completeLedgerWork` by J1.
 6. **Client.** The rows are model rows, `o` pairs and `T` pairs. The
@@ -399,21 +509,19 @@ item 1 above treats them.
 
 ### B10: Open cases
 
-Prose-only. Each case is outside `MB`. The second part names its first
-missing premise. The list is not complete.
+Prose-only. Each case is outside `MB`, `MB1` of B12 and the widening of
+B13. The second part names its first missing premise. The list is not
+complete.
 
-- **One iterator field with Blob leaves, with or without an ordinary
-  part.** The class requires `k ≥ 2`. This LLP makes no check for
-  `k = 1`. LLPs 0127, 0128 and 0130 cover their own single-handle
-  classes with ledgers off.
+- **One iterator field with Blob leaves beside an ordinary part.** A
+  check of B12 with the Promise, collection, Date and symbol parts of
+  LLP 0156 B10. B12 makes that check only with no ordinary part.
 - **Blob leaves outside iterator outcomes,** in root fields, Promise
   results or collections. A Blob token in the induction of LLP 0134 B8,
   and the order of a Blob retry against ordinary Promise blocks that
   read it.
 - **Shared Blobs,** one Blob at two positions or in two handles. A
   constructor identity certificate (LLP 0134 open roles).
-- **Two or more Blob leaves in one return.** An outline proof with
-  several Blob tasks (LLPs 0127–0128).
 - **Failed or canceled reads, and abort.** The error path of
   `serializeBlob` queues an error row. No rejection certificate exists
   in the mixed root (LLP 0157 B10).
@@ -427,29 +535,153 @@ missing premise. The list is not complete.
 
 Prose-only.
 
-- **Proved here.** The trace of the Blob work (B2), the writers and
-  the order facts O1–O4 (B3), the isolation (B4), the ID and pending
-  counts, the stop by Blob units, pressure, empty rows and the
-  projection (B5), routing, installation, local rank and grant wakes
-  (B6), shared Blob identity at the designated cells of an `X` and
-  completed agreement (B7), service (B8) and the extension of the
-  ledger bridge (B9).
+- **Proved here.** The trace of the Blob work with the own-root hit of
+  a whole-return Blob (B2), the writers and the order facts O1–O4
+  (B3), the isolation (B4), the ID and pending counts, the debt at job
+  boundaries and the stop by Blob units, pressure, empty rows and the
+  projection (B5), routing, installation, local rank, grant wakes in a
+  fill and at a step boundary, and the deferred return (B6), shared
+  Blob identity at the designated cells of an `X` and completed
+  agreement (B7), service (B8), the extension of the ledger bridge
+  (B9), the corollary for one iterator field (B12) and several Blob
+  leaves in one return (B13).
 - **Taken from family LLPs.** The single Blob return of LLP 0127, the
   Blob yields of LLP 0128 B2–B5, the mixed root of LLP 0156 B2–B7, B10
-  and B12, the `X` results of LLP 0157 B2–B8, LLP 0100 framing, the
-  LLP 0135 flush cut and the LLP 0134 B8 rank induction.
+  and B12, the `X` results of LLP 0157 B2–B8 and B12, LLP 0100
+  framing, the LLP 0135 flush cut and the LLP 0134 B8 rank induction.
 - **Assumed.** The premises of LLP 0157 B11, the host read premise of
   B1 item 5, the bounds of B1 item 6 and B5, and service of each read
   step, ping and batch. They restrict the proof, not Q62's legal
   schedules.
 
+### B12: Corollary for one iterator field
+
+Prose-only. Let `MB1` be `MB` with B1 item 1 replaced by this: the root
+`R` has exactly one own field. It holds a single-shot field of LLP 0156
+B1 with its one reader, or an `X` field of LLP 0157 B1 with any finite
+number `r ≥ 0` of readers with fixed call counts. `R` has no other
+iterator field and no ordinary part. Items 2–7 of B1 are unchanged, so
+the outcomes of the field can hold Blob leaves.
+
+**Claim.** B2–B9 hold for `MB1`, in the pinned build with the flag on
+and no authored ledger use, and in the ledger-off profile of LLP 0134.
+The certified observation is that of B7.
+
+*Check that no step uses a second field.* No step of B2–B9 cites
+B1 item 1 for a second field. Each step that mentions other handles or
+the ordinary part becomes vacuous or keeps its argument with `k = 1`:
+
+1. **B2.** The trace is a trace of one leaf. Its task, reader, pings
+   and retry name no other field. A batch then holds only Blob tasks of
+   the one handle.
+2. **B3.** The writers are the root job, the chain of iterator jobs of
+   the one handle, the read steps, the batches and the flushes. O1, O2
+   and O4 do not mention a second handle. O3 is the one chain. The
+   clauses about blocks of another handle and Promise retry blocks are
+   vacuous.
+3. **B4.** Isolation from other handles and from the ordinary part is
+   vacuous. Isolation of each leaf from the other leaves and from the
+   walks of its own handle uses only B1 items 4 and 5.
+4. **B5.** `MB1` without Blob leaves is `MX1` of LLP 0157 B12, or for a
+   single-shot field the input `M` of LLP 0156 B10 with `k = 1` and an
+   empty ordinary part. The induction of LLP 0156 B3 has one handle and
+   gives `AX`, and `AB` adds the Blob terms. The debt terms have one
+   handle and no Promise task. The projection removes no row, so the
+   edges of LLP 0128 B2 hold for the word itself.
+5. **B6.** Routing is by ID. The new rank edges stay inside the one
+   handle. The wake cases are facts about one controller and the rows
+   at `b`.
+6. **B7–B8.** The outcomes are those of LLP 0128 B4–B5 for a
+   single-shot field and of LLP 0157 B4–B5 for an `X`. Service is per
+   handle and per read. The clauses for the ordinary part are vacuous.
+7. **B9.** LLP 0157 B12 item 5 states that the LLP 0156 B12 induction
+   holds for `k ≥ 1`. Its alias arms run only in the ordinary part,
+   which is empty. The hits of the one handle are its return outline
+   root and the roots of its Blob retries, which take the branch of the
+   current root with no call. For an `X`, the three steps of LLP 0157 B8
+   are steps of the one field. The steps of B9 are per leaf.
+
+So `MB1` is covered in both profiles. A single-shot `MB1` with ledgers
+off and at most one Blob leaf in the return is inside the class of
+LLPs 0127–0128. The corollary adds the pinned flag-on build, an `X`
+with any finite number of readers and Blob leaves, and, with B13,
+several Blob leaves in one return. No model run checks `MB1`.
+
+### B13: Several Blob leaves in one return
+
+Prose-only. Widen B1 item 2 for `MB` and for `MB1`: the return of a
+field can hold any finite number `p ≥ 2` of Blob leaves. Then the
+return is not itself a Blob. Items 3–7 of B1 hold for each leaf. Fix
+one such field and its return tree `r`.
+
+**Server.** The done job outlines `r` in a task `u` and retries `u`
+synchronously in the frame of its unit, before it queues `C`. The root
+of `r` hits its own entry with the by-value ID of `u`, as in LLP 0127
+B2. The walk is synchronous, and its visit order is fixed by `r`. Each
+Blob leaf misses the dedupe map, because it is fresh, and gets a path
+entry under its parent if the parent has an entry. Then `serializeBlob`
+reserves its task ID `bj` (B2). So the IDs `b1 < … < bp` follow the
+visit order, with definition IDs of other leaves of `r` between them.
+No step of the proof uses which leaf gets which ID. The model at `u`
+holds `p` markers, and the block of the done job is the definitions of
+`r`, the model at `u` and `C`.
+
+Each leaf has its own task, model array, reader, abort listener and
+unit, with the unit of `u` as creator (B9 item 1). The read chains of
+different leaves are independent, and the host decides their order.
+Each done step pings its own task. The pings of several leaves, and of
+other tasks, can share one batch. The retries then run in ping order,
+and each pushes its whole input block (O1). By O2 each input block
+follows the block of the done job. No order among the `p` input blocks
+follows from the source, and none is assumed. The counts of B5 sum over
+the leaves, so `AB` and the pending sum hold. By the debt terms of B5,
+the response stays open until each of the `p` tasks is retried, also
+after `C` has flushed.
+
+**Client.** The terminal cell holds `$` and the ID `u`. The row at `u`
+precedes `C`, so the parse of the terminal finds the chunk at `u`
+resolved or initialized. The parse of `u` revives each of its `p`
+markers with `getOutlinedModel` (B6):
+
+1. For each leaf whose model at `bj` is already dispatched, the parse
+   makes the Blob at once.
+2. For each other leaf, `waitForReference` adds one dependency to the
+   one handler of the parse of `u`. So the handler counts exactly the
+   leaves whose model is missing at that parse. If the count is zero,
+   `u` completes in that parse. Otherwise `u` stays blocked, and the
+   parse of the terminal waits on `u` with one dependency.
+3. Each later row at a missing `bj` initializes its chunk from its
+   definitions, makes the Blob, fills its own position in `u` and
+   removes one dependency. The row that removes the last one completes
+   `u`. That fulfills the reference of the terminal, which completes
+   the terminal cell and wakes its listeners. This is the release
+   through the outline to the `C` recipe of LLP 0128 B4, with `p`
+   dependencies on one handler.
+
+Each position gets the Blob of its own marker. Each marker is read once,
+so each Blob is made once. The order of the rows at the `bj` changes
+which row completes `u`, not the value. The wake is the deferred return
+of B6 when the last missing row follows `C`, and otherwise one of the
+wake cases of B6. Rank: `u` has an edge to each `bj`, and each `bj` to
+its own definitions, so the graph stays acyclic and local to the
+handle.
+
+**Claim.** With this widening, B2–B9 hold for `MB` and, by the check of
+B12, for `MB1`, in both profiles, with the certified observation of B7.
+In B5 and B7, LLP 0128 B3–B5 apply with the return outline of this
+section in place of the single Blob return of LLP 0127. Their counts
+are by role, and the dependency argument of LLP 0128 B4 already admits
+several missing inputs of one model. The certified observation of each
+leaf is that of LLP 0128 B1.
+
 ## Boundary contract
 
-The covered class is `MB` of B1, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134. Its certified observation is that of B7. Every other input
-is open, as in LLP 0134 B7. B10 names the first missing premise of the
-known open cases. The list is not complete.
+The covered class is `MB` of B1, `MB1` of B12 and their widening by
+B13, in the pinned build with the ledger flag on and no authored
+ledger use, and in the ledger-off profile of LLP 0134. Its certified
+observation is that of B7. Every other input is open, as in LLP 0134
+B7. B10 names the first missing premise of the known open cases. The
+list is not complete.
 
 ## Sources
 
@@ -469,6 +701,19 @@ known open cases. The list is not complete.
 - `Source packages/react-client/src/ReactFlightClient.js:3185@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`
   revive `$B` and make the Blob.
+- `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`
+  writes the by-value entry of a task model, also of a Blob that is the
+  whole return, and
+  `Source packages/react-server/src/ReactFlightServer.js:5163@f732f2ad70f3`
+  takes the Blob branch after the dedupe lookup.
+- `Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`
+  choose the creator unit of a new task.
+- `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
+  initialize a subscribed cell in its fill, add a dependency for a
+  missing model and fulfill it.
 
 ## Invariants
 
@@ -482,12 +727,14 @@ the readers of an `X` share the Blob of a designated cell.
 
 Prose-only composition. No new finite model. The order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
+No model run checks `MB1` of B12 or the several Blob leaves of B13.
 
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
-applies the Blob observation of LLP 0128 B1 as it stands. The
+applies the Blob observation of LLP 0128 B1 as it stands, and B12–B13
+use it for each leaf with no new observation. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -496,7 +743,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 with the cited source lines and
+2. **Source correspondence.** B2–B9, B12 and B13 with the cited source lines and
    family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

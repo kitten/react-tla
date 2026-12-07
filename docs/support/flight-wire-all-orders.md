@@ -512,9 +512,15 @@ retry Blob tasks of several handles and Promise tasks in ping order. The
 proof uses only four order facts: whole blocks, each input block after
 the job that made its task, the chain of each handle and the FIFO
 queue. Blob edges stay inside the outcome subgraph of one handle, and
-the readers of an `X` share the Blob of a designated cell. Its B9
-extends the ledger bridge to Blob tasks. It has no model and adds no
-gate result.
+the readers of an `X` share the Blob of a designated cell. If a
+subscribed fill parses the cell after the model at `b`, the grant wake
+runs inside that fill. If the model at `b` follows the parse, the wake
+runs in its dispatch, at a step boundary, and for a deferred return
+after the latch. Its B9 extends the ledger bridge
+to Blob tasks. Its B12 checks that the proof does not use a second
+field, and gives the corollary for one single-shot or `X` field as the
+only root field, in both ledger profiles. Its B13 admits several Blob
+leaves in one return. It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 
