@@ -358,7 +358,9 @@ through ordinal `M + 1`, the observed iterator gives the items of
 LLP 0151 B8 in order and then `{done: true, value: r}`. The root record
 has field `h` equal to `null`. Without a `then` on the cell of ordinal
 `M + 1`, `r` is not observed, and complete receipt or EOF does not
-change that. A call past `M + 1` is not modelled (LLP 0151 B13). The
+change that. A call past `M + 1` gets done with value `undefined` and
+does not read chunk `U` ([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The
+models have no such call (LLP 0151 B13). The
 client hint dispatches are `Hcert` of
 [LLP 0144](0144-flight-generator-hints.explainer.md) B3, once each and
 in order.
@@ -477,9 +479,12 @@ Prose-only. Each of these stays open:
 - every input that B1 excludes, with the gaps of LLP 0148 B11;
 - repeated, aliased, nested and cyclic records of LLP 0151 B10, and a
   return that is or holds an object;
-- calls past the terminal ordinal, the loop of `close` over extra
-  reservations, listener delivery order and callback delivery
-  (LLP 0151 B13, LLP 0153 B11);
+- calls past the terminal ordinal and the loop of `close` over extra
+  reservations in the models, which stay bounded through `M + 1`
+  (LLP 0151 B13). LLP 0155 gives them in source prose;
+- listener delivery order and callback delivery in the models
+  (LLP 0153 B11). LLP 0155 B8 gives delivery for surplus sites only
+  under the premises of LLP 0141 B8;
 - the other gaps of LLP 0151 B10, LLP 0152 B10 and LLP 0153 B10.
 
 ### B11: The split consumer

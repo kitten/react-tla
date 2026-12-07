@@ -1,0 +1,472 @@
+# Surplus next calls on Flight iterators with record yields
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production client (Q18)
+
+## Intent and status
+
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B4 proves the
+successful surplus law of a single-shot iterator: reserved extras get
+done with `undefined` at `C`, and later extras take the fast path.
+[LLPs 0145](0145-flight-iterator-scalar-return.explainer.md),
+[0147](0147-flight-iterator-record-return.explainer.md),
+[0148](0148-flight-iterator-long-text-return.explainer.md) and
+[0149](0149-flight-iterator-record-long-fields.explainer.md) carry that
+law to their returns. The record yield families of
+[LLPs 0150](0150-flight-iterator-record-yield.explainer.md),
+[0151](0151-flight-iterator-record-yields.explainer.md),
+[0152](0152-flight-iterator-record-yields-scalar-return.explainer.md),
+[0153](0153-flight-iterator-record-yields-record-return.explainer.md)
+and [0154](0154-flight-iterator-record-yields-long-text-return.explainer.md)
+leave calls past the terminal ordinal `M + 1` open.
+
+This LLP proves one reusable law for those five families from the
+pinned client source at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. It is a source proof in
+prose for every finite program and every finite `M`, under the
+premises of B1. It adds no model, fixture, probe or ruling. The models
+of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
+
+B1 fixes the families and the premises. B2 gives the index equations
+while the controller is open. B3 gives the terminal at `M + 1` and the
+close loop. B4 gives the fast path. B5 gives the outcome law. B6 gives
+object identity and role separation. B7 covers reentrant calls and
+listeners that are attached at any time. B8 gives delivery, only under
+the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
+B8. B9 gives the observation equality and the limits.
+
+This LLP advances Q62 coverage for these families only. The Q62
+coverage requirement is still unmet. It gives no qualified pass and no
+Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the families and the premises
+
+Prose-only. Let `F` be one of the families of LLP 0150 B1, LLP 0151 B1,
+LLP 0152 B1, LLP 0153 B1 or LLP 0154 B1, with exactly the inputs that
+it admits. Let `M` be its number of items. For LLP 0150, `M = n + 1 + q`.
+The terminal ordinal is `M + 1`. The **return writer** is the chunk
+`U` of LLPs 0152–0154, with the return definitions of LLPs 0153 and
+0154. LLPs 0150 and 0151 have no return writer: their `C` is empty.
+
+The premises are these. Each is used where it is named.
+
+- **P1, source and producer.** The pinned production client, and the
+  producer, transport and service premises of `F`. They give the
+  regular word of `F`, and the client dispatches its rows in order,
+  each once. The `M` item rows at the stream ID come before `s:C`, and
+  no row at the stream ID comes after it (LLP 0151 B3 and B5,
+  LLP 0152–0154 B3 and B5).
+- **P2, one reader.** The stream chunk holds the one iterator that
+  `startAsyncIterable` makes for `x`. Its async-iterator method returns
+  the iterator itself
+  (`Source packages/react-client/src/ReactFlightClient.js:4077@f732f2ad70f3`).
+  So every call of `next` uses one read index
+  (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+- **P3, calls.** Each call is `next()` with no argument or with
+  `undefined`. Another argument throws before any state change. The
+  program does not write the iterator, its `next`, a chunk or the
+  buffer. It uses only `next` and `then`, and the methods of
+  `Promise.prototype` that call `then` (LLP 0141 B1).
+- **P4, no reentrant input.** No program step and no callback gives
+  bytes to the response, ends it or reports an error to it while a
+  client step is running. Calls of `next` and `then` can be reentrant
+  (B7). Input cannot.
+- **P5, representation.** The designated prefix fits in an array:
+  `M + 1 ≤ 2^32 - 1`. Each call that appends a reservation at index
+  `L` while the controller is open needs `L + 1 ≤ 2^32 - 1`. These are
+  the two conditions of LLP 0126 B4. Neither follows from the other or
+  from the ID bound of `F`. Host allocation of each chunk and object
+  succeeds.
+- **P6, normal service.** For B7 and B8: the domain of LLP 0141 B6.
+  Every function that the client calls returns normally (NT), the
+  program is finite, and every cell is in an admitted state.
+- **P7, host.** For a path-N registration only: H1–H3 of LLP 0141 B7.
+- **P8, program.** For B9: the consumer program is fixed before the
+  schedule, as in the Boundary contract of `F`. Which call or `then`
+  it makes next depends only on the outcomes that it has observed. It
+  does not depend on timing, row dispatch, EOF or host hint effects.
+
+The source facts are those of the production client. The development
+wrapper of `then` is outside this LLP (LLP 0141 B3).
+
+### B2: The index equations while the controller is open
+
+Prose-only. Let `w` be the number of item rows that the client has
+dispatched, `d` the number of calls of `next`, and `L` the buffer
+length. The **open equations** at a step boundary before the dispatch
+of `s:C` are:
+
+1. the write index is `w`, the read index is `d`, and `L = max(w, d)`;
+2. the cells `0, …, w - 1` hold the items `1, …, w`;
+3. each cell `w, …, L - 1` is a `PENDING` chunk that a call made.
+
+They hold at the start. A text item row calls `enqueueValue`
+(`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`).
+A record item row calls `enqueueModel` (LLP 0151 B4). Each appends at
+index `w` when `w = L`, and otherwise fills the cell at `w`. Then it
+increments the write index
+(`Source packages/react-client/src/ReactFlightClient.js:4133@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:4150@f732f2ad70f3`).
+An append needs `w + 1 ≤ M + 1`, which P5 gives. A record fill calls
+`resolveModelChunk` on the cell
+(`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+By item 3 and P3 that cell is `PENDING`: only a call made it, and a
+production `then` on a `PENDING` cell only appends to its lists
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+So `resolveModelChunk` takes its pending branch and does not pass the
+row to the controller again
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+
+A call with `d < L` returns cell `d` and increments the read index. A
+call with `d = L` appends a new `PENDING` cell at index `d` and then
+returns it
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+P5 makes that append a real array element. The new cell has no
+listener. In production, making a pending chunk changes no counter
+(`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
+
+So the equations hold again after each step. Reentrant calls inside a
+fill are B7. The equations do not depend on the kind of item, on
+listeners or on the order of rows and calls.
+
+### B3: The terminal at M + 1 and the close loop
+
+Prose-only. By P1 the client dispatches `s:C` after the `M` item rows.
+So at that step `w = M`. Let `d_C` be the number of calls before it.
+By B2, `L = max(M, d_C)`. `s:C` reaches `stopStream` and `close`, with
+`"$undefined"` for LLPs 0150 and 0151 and `"$U"` for LLPs 0152–0154
+(`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+
+`close` does these steps in this order
+(`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`):
+
+1. It sets the `closed` latch.
+2. It writes the terminal cell at index `M`, which is ordinal `M + 1`.
+   It appends a new recipe when `L = M`. Otherwise it resolves the
+   reserved cell at `M`, which is `PENDING` as in B2
+   (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+3. It increments the write index to `M + 1`
+   (`Source packages/react-client/src/ReactFlightClient.js:4171@f732f2ad70f3`).
+4. While the write index is less than the buffer length, it increments
+   the write index and then resolves the cell that it passed with the
+   done JSON `{"done":true,"value":"$undefined"}`
+   (`Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`).
+
+After step 1 no call appends a cell, because a call appends only when
+the latch is not set (B4). The client dispatches no later row at the
+stream ID (P1), and a second `close` returns at the latch. So the
+buffer length is `max(M + 1, d_C)` from step 2 on, and it does not
+change again. The loop of step 4 resolves exactly the cells
+`M + 1, …, d_C - 1`, once each, in increasing index order. These are
+the **reserved extras**: the calls of ordinals `M + 2, …, d_C` that
+came before `s:C`. Each one is `PENDING` when the loop reaches it,
+because only a call made it and only `then` touched it. The
+payload `"$U"` is written only at index `M`. The loop writes only
+`"$undefined"`.
+
+The normal EOF sweep after `s:C` visits only the entries of
+`response._chunks`. No iterator cell is one of them, and the
+controller returns at its latch
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+LLP 0151 B13 fact 5). So EOF changes no cell of this LLP. This law
+needs the dispatch of `s:C`. EOF without it is an error path, and this
+LLP does not cover it.
+
+### B4: The fast path at the closed boundary
+
+Prose-only. After the latch, a call with read index `d < L` returns
+cell `d` and increments the read index. A call with `d = L` returns a
+new `INITIALIZED` chunk with the new result object
+`{done: true, value: undefined}`. It does not append a cell, and it
+does not change the read index
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+
+So after the latch the read index is at most `L`, and once it is `L`
+every later call takes the fast path. This holds for any number of
+later calls. They need no representation premise, only allocation.
+A fast-path chunk has no backing cell, is not an entry of
+`response._chunks`, and reads no chunk. Name a fast-path call by its
+invocation ordinal `k`. Then `k > L ≥ M + 1`, so `k ≥ M + 2`.
+
+### B5: The outcome law
+
+Prose-only. Under P1–P5, the call with invocation ordinal `k` gets
+this site:
+
+- `k ≤ M`: the cell of item `k`;
+- `k = M + 1`: the terminal cell;
+- `k ≥ M + 2`: a reserved extra if the call came before `s:C`, or the
+  cell `k - 1` that the loop resolved if the call came after `s:C` with
+  `k - 1 < L`, or a fast-path chunk otherwise.
+
+*Proof.* By B2 and B4 the read index before the call is `k - 1`, or
+the call takes the fast path. A call that is not on the fast path gets
+index `k - 1`, by a read or an append. By B2 and B3, index `k - 1 < M`
+is item `k`, index `M` is the terminal cell, and every index past `M`
+is a reserved extra, because no step appends after the latch. A
+fast-path call has `k ≥ M + 2` (B4). ∎
+
+So a call never gets the terminal cell or an item cell by its timing.
+Its ordinal decides its role. The outcome of each site is fixed once
+it settles:
+
+- an item cell: the outcome that `F` derives, by LLP 0150 B4 or
+  LLP 0151 B4;
+- the terminal cell: `done` with the return value that `F` derives,
+  `undefined` for LLPs 0150 and 0151 (LLP 0151 B13) and the value of
+  LLP 0152–0154 B4;
+- a reserved extra or a fast-path chunk: `done` with the value
+  `undefined`.
+
+A reserved extra initializes once. That happens in the loop if it has
+a resolve listener, and otherwise at its first `then`
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+`initializeModelChunk` parses the done JSON
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`).
+The member `"$undefined"` goes to `parseModelString`, and its case `u`
+returns `undefined` with no chunk read
+(`Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`).
+`reviveModel` deletes a member whose value is `undefined`
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+No reference is read, so no handler is made, and the cell becomes
+`INITIALIZED` with a new object `{done: true}`. So premise S3 of
+LLP 0141 B8 for a reserved extra is derived, not assumed.
+
+**Wrapper shape.** A reserved extra and the terminal of LLPs 0150 and
+0151 give `{done: true}` with no own `value` member. A fast-path call
+gives `{done: true, value: undefined}` with an own `value` member. With
+the unmodified intrinsics of LLP 0145 B1, reading `value` gives
+`undefined` from both. Whether a surplus call gets a reserved extra or
+the fast path depends on the schedule. The two differ only in the
+shape of the iterator-result wrapper. LLP 0126 B1 says that these
+wrappers are not named allocations, LLP 0145 B4 excludes their shapes
+from the observation, and R-087 projects out own `undefined` fields of
+plain records. This LLP applies those existing rulings and adds none.
+
+### B6: Distinct objects, identity and role separation
+
+Prose-only. Under P1–P5:
+
+1. **Distinct sites.** Two calls never share a chunk. A call that is
+   not on the fast path gets its own index (B5), and each fast-path
+   call makes a new chunk. So two surplus sites never alias, unlike the
+   readers of a repeatable `X` (LLP 0130 B4).
+2. **Distinct objects.** Each reserved extra makes one new object, by
+   its own parse. Each fast-path call makes one new object. No surplus
+   object is an item value `oi`, the terminal object `o` of LLP 0153, a
+   result object of another site or a value of the root record.
+3. **Only the terminal reads the return writer.** The reference to `U`
+   is only in the payload of `s:C`, and `close` writes that payload
+   only into the cell at index `M` (B3). The loop and the fast path
+   write no reference. A surplus site reads no chunk: not `U`, not a
+   return definition, not an item definition and not an item cell. So
+   chunk `U` is read only in the initialization of the terminal cell,
+   as LLP 0152–0154 B4 state, also when surplus calls are made.
+4. **Role separation.** An item cell reads only its own definitions
+   (LLP 0151 B4). The terminal cell reads only chunk `U` and, through
+   it, the return definitions (LLP 0152–0154 B4). A surplus site reads
+   nothing. These sets do not overlap. So a surplus call adds no
+   dependency, no listener and no read to an item cell or to the
+   return writer. It does not change when `U` initializes, or which
+   object is `o`.
+5. **Creation order.** A surplus object can be made before or after
+   `o` and each `oi`. That depends on when the program attaches `then`
+   (LLP 0153 B4). This LLP claims no creation order.
+
+### B7: Reentrant calls and independently attached listeners
+
+Prose-only. Assume P1–P6. A function that the client calls can call
+`next` and `then` again. The program can attach `then` to any site at
+any time, or never. Three kinds of client step run functions of the
+program.
+
+**Item fills.** A record row that fills a reserved cell with a resolve
+listener initializes the cell at once. Its parse reads only its own
+definitions, which are initialized before its row (LLP 0151 B4). Then
+the step wakes the resolve list in order
+(`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+A text row that fills a reserved cell wakes its list in the same way.
+During the wake the write index is still the filled index `w`. The call
+that reserved that cell already moved the read index past `w`. So a
+reentrant call gets an index after `w`. While the controller is open,
+it can append under P5. It never gets cell `w`, and it does not change
+the write index or remove a cell. When the wake returns, the fill
+increments the write index, and the open equations of B2 hold with the
+larger `d`.
+
+**The terminal.** The latch is set before the terminal write (B3). If
+the terminal cell has a resolve listener, its initialization reads
+chunk `U` for LLPs 0152–0154 (LLP 0152–0154 B4), and then its list
+wakes. During that wake the write index is still `M`. A reentrant call
+gets an index of at least `M + 1`. That is a reserved extra that the
+loop has not yet resolved, or the fast path. No call appends after the
+latch. So the loop starts at `M + 1` and resolves the same cells as
+without the call.
+
+**The close loop.** The loop increments the write index before it
+resolves each extra (B3 step 4). During the wake of extra `j` the write
+index is `j + 1`. A reentrant call gets a later reserved extra or the
+fast path. A `then` on a later extra appends to its list, and the loop
+reaches that extra later with done/`undefined`. The call cannot change
+the buffer length, the write index or a cell that the loop has passed.
+So the loop resolves each reserved extra exactly once, in index order.
+By NT and a finite program each wake returns, so the loop reaches the
+end (LLP 0141 B5).
+
+**Late attachment.** A `then` on a written cell with no resolve
+listener initializes it at that `then` (LLP 0141 B3). For an item cell
+the parse reads only its own definitions, which stay initialized. For
+the terminal cell it reads chunk `U`, which is resolved or initialized
+after `s:C`. For a reserved extra it reads nothing. So the outcome of
+each site is the outcome of B5, whether its listener was attached
+before its row, during a wake or after EOF. A `then` with only a
+reject function adds no resolve listener. So a cell with only such
+registrations initializes lazily, as LLP 0153 B4 states. Under S3 of
+B5 its dropped reject function was not the matching function.
+
+So, under P1–P6, the outcome law of B5 holds for each call, also for a
+reentrant one. Each cell is written once and settles at most once. This
+covers synchronous demand from listeners that return. It does not cover
+a listener that throws, reentrant input (P4) or a write to client state
+(P3).
+
+### B8: Delivery only under the premises of LLP 0141 B8
+
+Prose-only. Take a registration on a surplus site under P1–P6, and
+P7 for path N. The premises of LLP 0141 B8 hold for that site:
+
+- **S1.** A fast-path chunk is settled at the call. A reserved extra
+  becomes a recipe in the loop of `close` (B3), after the dispatch of
+  `s:C` that P1 gives.
+- **S2.** No cell of `F` is `HALTED`: `F` has no halt path.
+- **S3.** Derived in B5: the done JSON has no dependency.
+- **NT, finite program, admitted states.** P6.
+
+So LLP 0141 B8 gives: the registration gets at most one call, only of
+its present matching function, with the outcome done/`undefined`. A
+path-N registration, and a path-D registration with its resolve
+function present, gets exactly one notification. A registration with
+only a reject function gets none.
+
+Only the order facts of LLP 0141 B9 hold. In particular, the loop
+handles the extras in increasing index order, and all functions of one
+extra return before the next extra is resolved. No other callback
+order is claimed: not between surplus sites and designated sites, not
+between path D and path N, and not between calls. Without the
+premises of LLP 0141 B8 this LLP claims no delivery.
+
+### B9: Observation equality and limits
+
+Prose-only. **Equality.** Take an input of `F` and two completing
+schedules with any byte partition, any interleaving of row dispatch
+with calls and attachments, any reentrant demand of B7 and EOF at any
+time after `s:C`. Assume P1–P8 in both. By B5 the site and outcome of
+each call depend only on its invocation ordinal. By P8 the program
+then makes the same calls, in the same order, in both schedules, by
+induction on the calls. So the two schedules agree on the outcome of
+every serviced `next()`, the surplus calls included, up to the
+wrapper shape of B5. This is the surplus part of the Q63 observation
+for `F`. It changes no other part of the observation, and it changes
+no Q63, Q64 or Q65 result.
+
+**The models stay bounded.** `FlightYieldDemand` of LLP 0151 B12–B13
+and the demand and split models of LLP 0153 B11–B14 have no call past
+`NItems + 1`. Their checks and hand proofs are unchanged. They do not
+model the loop of `close`, the fast path or a surplus listener. This
+LLP is the only support for the surplus law of `F`. It is a proof in
+prose, not a model theorem and not a check.
+
+**Limits.** This LLP does not cover:
+
+- Rejecting X, other rejections, the error path of the controller,
+  EOF or abort before `s:C`, halt, cancellation and stopped paths;
+- a listener that throws, reentrant input, an argument to `next`, a
+  write to client state, or more than one reader of a single-shot
+  handle;
+- the development client, profiling, debug rows, ledgers in use and
+  the tee;
+- inputs that `F` excludes, malformed inputs, other lanes, security,
+  and every gap of LLP 0150 B10, LLP 0151 B10 and LLP 0152–0154 B10
+  other than surplus calls;
+- callback order beyond LLP 0141 B9, and delivery without its B8
+  premises;
+- a time bound, concrete reachability of a schedule, a Q60 cutoff or
+  a Q62 qualified pass.
+
+## Boundary contract
+
+**Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
+and listeners. P7 for path N. P8 for the observation equality.
+
+**Guarantee.** Call `k` of the single reader gets item `k` for
+`k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
+`k ≥ M + 2`, in every order of rows, calls and attachments. Only the
+terminal cell reads the return writer. Surplus sites are distinct and
+read no chunk. Delivery and order only as in B8.
+
+**Not covered.** The limits of B9.
+
+## Sources
+
+- `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4133@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4150@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4171@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`
+  are the controller and `next`.
+- `Source packages/react-client/src/ReactFlightClient.js:4077@f732f2ad70f3`
+  is the async-iterator method of the iterator.
+- `Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`
+  make, resolve and initialize the cells.
+- `Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  decode the done value.
+- `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`
+  are `then` and the wake.
+- The other cited lines are those of LLPs 0126, 0141 and 0151–0154.
+
+## Invariants
+
+Prose-only. While open, the buffer length is the larger of the write
+and read indexes, and every cell past the write index is a `PENDING`
+reservation. From the latch on, no cell is appended. The terminal is
+the cell at index `M`, and only it reads the return writer. Each cell
+past `M` is resolved once by the close loop, to done with `undefined`.
+After the latch the read index never passes the buffer length.
+
+## Model
+
+Prose-only. No new module. The models of LLPs 0151 and 0153 stay
+bounded through `M + 1` (B9).
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. The Q62 coverage requirement is still unmet, with no
+qualified pass. No Q60 cutoff and no Q66 claim. The wrapper shape uses
+LLP 0126 B1, LLP 0145 B4 and R-087 as they stand. The
+[decision index](../docs/decisions.md) names the next question.
+
+## Verification and completion
+
+1. **Proof.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
+   0150–0154.
+2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+   the exact committed archive. No runtime, wire or boundary probe,
+   callback fixture or new model is part of this LLP.
+3. **Gate grading.** Unchanged.

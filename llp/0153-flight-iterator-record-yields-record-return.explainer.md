@@ -430,8 +430,10 @@ service and demand through ordinal `M + 1`, the observed iterator gives
 the items of LLP 0151 B8 in order and then `{done: true, value: o}`.
 The root record has field `h` equal to `null`. Without a `then` on the
 cell of ordinal `M + 1`, `o` is not made, and complete receipt or EOF
-does not change that. A call past `M + 1` is not modelled
-(LLP 0151 B13). The client hint dispatches are `Hcert` of
+does not change that. A call past `M + 1` gets done with value
+`undefined`, reads no chunk and makes no object beside its result
+object ([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The models have no such
+call (LLP 0151 B13). The client hint dispatches are `Hcert` of
 [LLP 0144](0144-flight-generator-hints.explainer.md) B3, once each and
 in order.
 
@@ -582,8 +584,10 @@ Prose-only. Each of these stays open:
 - every return whose walk can reserve another kind of ID, suspend or
   run user code. A long text return beside record yields is
   [LLP 0154](0154-flight-iterator-record-yields-long-text-return.explainer.md);
-- calls past the terminal ordinal, the loop of `close` over extra
-  reservations, and listener delivery order (LLP 0151 B13). B11 checks
+- calls past the terminal ordinal and the loop of `close` over extra
+  reservations in the models, which stay bounded through `M + 1`
+  (LLP 0151 B13). LLP 0155 gives them in source prose;
+- listener delivery order beyond LLP 0141 B9. B11 checks
   the split consumer for refinement, readiness, identity and completion
   under explicit obligations. It does not model callback delivery: a
   resolve listener is a flag, and no callback is called in the models;

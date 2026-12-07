@@ -412,8 +412,10 @@ LLP 0141 B11, the observed iterator gives `t[1], …, t[n]`, then
 `{done: false, value: o}`, then `u[1], …, u[q]`, then
 `{done: true, value: undefined}`, and the root record has field `h`
 equal to `null`. Without demand of ordinal `n + 1`, `o` is not
-observed. The client hint dispatches are `Hcert` of LLP 0144 B3, once
-each and in order.
+observed. A call past ordinal `n + 1 + q + 1` gets done with value
+`undefined` and reads no chunk ([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The
+client hint dispatches are `Hcert` of LLP 0144 B3, once each and in
+order.
 
 ### B9: Model profiles and admitted producers
 

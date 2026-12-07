@@ -441,7 +441,9 @@ the larger of the write and read indexes. A cell past the write index
 is pending with a listener. A written cell that no reader reached is a
 resolved record or an initialized text, with no listener. A written cell
 that a reader reached is initialized (`Reservation`). Without demand of
-ordinal `a(i)`, `oi` is not observed. The client hint dispatches are
+ordinal `a(i)`, `oi` is not observed. A call past ordinal `M + 1`
+gets done with value `undefined` and reads no chunk
+([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The client hint dispatches are
 `Hcert` of LLP 0144 B3, once each and in order.
 
 ### B9: Proof and finite regressions
@@ -951,7 +953,8 @@ The script also runs `done-missing-settlement` as a liveness control:
   several calls can be outstanding. The model has no call past the
   terminal ordinal. So it does not cover the loop of `close` over extra
   reservations or the fresh done result of an extra call, and this LLP
-  claims nothing about them.
+  claims nothing about them. LLP 0155 proves them in source prose,
+  under its premises. The model still has no such call.
 - **Listeners.** A reserved cell has the listener flag set, as in B12.
   This stands for a `then` that the caller attached before the cell
   was resolved. In a run where the caller attaches `then` only after

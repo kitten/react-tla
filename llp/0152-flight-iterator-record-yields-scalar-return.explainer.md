@@ -326,8 +326,8 @@ iterator gives the items of LLP 0151 B8 in order and then
 `{done: true, value: r}`. The root record has field `h` equal to
 `null`. Without demand of ordinal `M + 1`, `r` is not observed, and
 complete receipt or EOF does not change that. A call past `M + 1` gets
-a done result with value `undefined` (LLP 0145 B4), which this LLP
-does not model. The client hint dispatches are `Hcert` of
+a done result with value `undefined` and does not read chunk `U`
+([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The models have no such call. The client hint dispatches are `Hcert` of
 [LLP 0144](0144-flight-generator-hints.explainer.md) B3, once each and
 in order.
 
@@ -449,8 +449,10 @@ Prose-only. Each of these stays open:
   [LLP 0148](0148-flight-iterator-long-text-return.explainer.md);
 - a return that is or holds a yielded record, and every repeated or
   nested record of LLP 0151 B10;
-- calls past the terminal ordinal, the loop of `close` over extra
-  reservations, and listener delivery order (LLP 0151 B13);
+- calls past the terminal ordinal and the loop of `close` over extra
+  reservations in the models, which stay bounded through `M + 1`
+  (LLP 0151 B13). LLP 0155 gives them in source prose;
+- listener delivery order beyond LLP 0141 B9;
 - the other gaps of LLP 0145 B8 and LLP 0151 B10.
 
 ## Boundary contract

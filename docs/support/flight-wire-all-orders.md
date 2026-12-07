@@ -452,6 +452,13 @@ string, and no object is made for it. Its B11 carries the hand proofs
 of LLP 0153 B12–B14 to the text return. Its finite completion checks
 run on the certificate only. It adds no gate result.
 
+[LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md)
+proves in source prose the successful surplus law for LLPs 0150–0154:
+call `k` gets item `k`, the terminal at `M + 1` or done with
+`undefined`, in every order of rows, calls and attachments, and only
+the terminal reads the return writer. The models stay bounded through
+`M + 1`. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
