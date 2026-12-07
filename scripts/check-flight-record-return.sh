@@ -57,7 +57,7 @@ reports=$(cd "$out" && pwd)
 if test -n "$selected"; then
   sh "$0" "$reports/cases" "$section" --list >"$reports/cases.txt"
   for l in $selected; do
-    grep -qx "$l" "$reports/cases.txt" || { echo "no $section case $l" >&2; exit 2; }
+    grep -Fqx -e "$l" "$reports/cases.txt" || { echo "no $section case $l" >&2; exit 2; }
   done
 fi
 if test -n "$java"; then
@@ -290,6 +290,9 @@ finish() {
   if test -n "$selected$quick"; then
     for l in $notrun; do echo "NOT RUN (deep) $l"; done
     echo "PARTIAL RUN of the $section section: $ran of $total cases ran. This is not a section pass."
+  fi
+  if test -n "$java" || test "$jobs" != 1; then
+    echo "NON-DEFAULT RUN of the $section section: jobs=$jobs, Java workers=${java:-off}. This is not the default gate command."
   fi
 }
 

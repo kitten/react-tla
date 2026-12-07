@@ -20,7 +20,8 @@ tree-relative cfg path, a mutant name, or a `<mutants file>:<name>` key. A
 model name also selects the mutants checked against it. A selector that
 matches nothing is an error. An explicit selector runs a deep item. A
 partial check still compiles and compares every generated model, validates
-every mutant and checks that each property has a declared mutant; only the
+mutant declarations and checks that each property has a declared mutant.
+It does not compile skipped mutant variants. Only the
 exhaustive check proves that each mutant was caught.
 
 Focused-script labels are the report labels. A label that names no case of
@@ -29,13 +30,16 @@ once, each in `run/<label>` with links to the modules. `--java W` runs only
 the cases in `java_ok` on Nix `nixpkgs#tlaplus` (TLC 2.19, checked in each
 log) with W workers, a private `-metadir` and `java.io.tmpdir`; every other
 case stays on tla-ts. Java TLC is not used for any other case or for
-`pnpm check`.
+`pnpm check`. The Nix package is resolved locally, not pinned by this script.
+Parity was benchmarked, not checked on each invocation. Runs using Java
+or multiple jobs are marked non-default even when they run the whole section.
 
 ## Deep items
 
 `scripts/check-deep.mjs` lists the 11 models and 6 mutants that took over
 60 s in the full check; `deep` in the focused script lists the cases that
-took over 150 s in the sealed sections. A stale entry is an error. Run them
+took over 150 s in the sealed sections. A stale entry in
+`check-deep.mjs` is an error. Run deep items
 by name, or run the exhaustive command.
 
 ## Measurements at 00dfa89
