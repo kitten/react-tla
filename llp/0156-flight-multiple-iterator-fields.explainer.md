@@ -503,10 +503,14 @@ this class only when its jobs touch that state in the same way.
   field.
 - **Blob leaves in iterator outcomes.** Covered by
   [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
-  benign public Blob leaves with at least two iterator fields, and by
-  its B12 with one iterator field and no ordinary part. An item job
-  then makes Blob tasks, and LLP 0158 B9 extends item 3 of B12 for
-  them.
+  benign public Blob leaves with at least two iterator fields, by its
+  B12 with one iterator field and no ordinary part, and by its B14
+  with one iterator field beside an ordinary part. An item job then
+  makes Blob tasks, and LLP 0158 B9 extends item 3 of B12 for them.
+- **Blob leaves at root fields.** Covered by
+  [LLP 0159](0159-flight-blob-root-fields.explainer.md) for a fresh
+  unshared Blob held directly by a root field or as the whole result
+  of an unshared native Promise held directly by a root field.
 - **Ordinary Rejecting X and rejecting generators.** Open with
   `k ≥ 2` or beside other fields. The first missing premise is an
   order fact for E against the regular rows of other handles.

@@ -520,7 +520,23 @@ after the latch. Its B9 extends the ledger bridge
 to Blob tasks. Its B12 checks that the proof does not use a second
 field, and gives the corollary for one single-shot or `X` field as the
 only root field, in both ledger profiles. Its B13 admits several Blob
-leaves in one return. It has no model and adds no gate result.
+leaves in one return, and its B14 one iterator field beside an
+ordinary part. It has no model and adds no gate result.
+
+[LLP 0159](../../llp/0159-flight-blob-root-fields.explainer.md) adds
+fresh unshared benign public Blobs at root fields of that mixed root:
+held directly by a field, or as the whole result of an unshared native
+Promise held directly by a field. The walk that visits the Blob fixes
+the dependency of its holder row on the model at `b` in advance. The
+input block is published later, after that holder row, in any order
+against the other blocks. A Blob task is one more token of the
+LLP 0134 B8 induction and holds a pending unit until its retry. The
+root waits for the model at `b` of each direct field, so the root is
+granted late, in the dispatch of the last missing `b`. It does not
+wait for a Promise result. A late root grant only removes schedules in
+which a call comes early, so the handle lemmas hold. Its B9 extends
+the ledger bridge. Blobs in collections and in nested slots stay open.
+It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 

@@ -19,13 +19,16 @@ This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class: benign public Blob leaves in the successful outcomes of
 single-shot and `X` fields of the mixed root, beside at least one other
 iterator field. B12 gives the corollary for one iterator field as the
-only root field, and B13 admits several Blob leaves in one return.
+only root field, B13 admits several Blob leaves in one return, and B14
+admits one iterator field beside an ordinary part.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
 client routing, installation, readiness and local rank. B7 gives
 outcomes and identity, B8 service and B9 the ledger flag bridge. B10
 lists open cases and B11 separates proof, family lemmas and premises.
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) adds Blob leaves
+at root fields and Promise results.
 
 This is a source proof in prose for every finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
@@ -76,8 +79,8 @@ changes:
    authored code of the request and adds no such execution.
 
 Shared Blobs, Blob leaves outside iterator outcomes, failed or canceled
-reads and the other open cases of B10 are outside the class. B12
-replaces item 1 for one iterator field, and B13 widens item 2 to
+reads and the other open cases of B10 are outside the class. B12 and
+B14 replace item 1 for one iterator field, and B13 widens item 2 to
 several Blob leaves in one return.
 
 ### B2: Blob work in the source
@@ -509,17 +512,15 @@ item 1 above treats them.
 
 ### B10: Open cases
 
-Prose-only. Each case is outside `MB`, `MB1` of B12 and the widening of
-B13. The second part names its first missing premise. The list is not
-complete.
+Prose-only. Each case is outside `MB`, `MB1` of B12, `MB1+` of B14 and
+the widening of B13. The second part names its first missing premise.
+The list is not complete.
 
-- **One iterator field with Blob leaves beside an ordinary part.** A
-  check of B12 with the Promise, collection, Date and symbol parts of
-  LLP 0156 B10. B12 makes that check only with no ordinary part.
-- **Blob leaves outside iterator outcomes,** in root fields, Promise
-  results or collections. A Blob token in the induction of LLP 0134 B8,
-  and the order of a Blob retry against ordinary Promise blocks that
-  read it.
+- **Blob leaves outside iterator outcomes.** LLP 0159 covers a fresh
+  unshared Blob held directly by a root field, and one that is the
+  whole result of an unshared native Promise held directly by a root
+  field. The other placements, in collections and in nested ordinary
+  slots, stay open with the first missing premises of LLP 0159 B10.
 - **Shared Blobs,** one Blob at two positions or in two handles. A
   constructor identity certificate (LLP 0134 open roles).
 - **Failed or canceled reads, and abort.** The error path of
@@ -543,8 +544,9 @@ Prose-only.
   fill and at a step boundary, and the deferred return (B6), shared
   Blob identity at the designated cells of an `X` and completed
   agreement (B7), service (B8), the extension of the ledger bridge
-  (B9), the corollary for one iterator field (B12) and several Blob
-  leaves in one return (B13).
+  (B9), the corollary for one iterator field (B12), several Blob
+  leaves in one return (B13) and one iterator field beside an ordinary
+  part (B14).
 - **Taken from family LLPs.** The single Blob return of LLP 0127, the
   Blob yields of LLP 0128 B2–B5, the mixed root of LLP 0156 B2–B7, B10
   and B12, the `X` results of LLP 0157 B2–B8 and B12, LLP 0100
@@ -674,10 +676,61 @@ are by role, and the dependency argument of LLP 0128 B4 already admits
 several missing inputs of one model. The certified observation of each
 leaf is that of LLP 0128 B1.
 
+### B14: One iterator field beside an ordinary part
+
+Prose-only. Let `MB1+` be `MB` with B1 item 1 replaced by this: the
+root has exactly one iterator field, a single-shot field of LLP 0156
+B1 with its one reader or an `X` field of LLP 0157 B1 with any finite
+number `r ≥ 0` of readers, and a nonempty ordinary part of LLP 0156
+B10 item 3. Items 2–7 of B1 and the widening of B13 are unchanged.
+
+**The base without Blob leaves is covered.** For a single-shot field
+it is the mixed input `M` of LLP 0156 B10 with `k = 1`, which that
+item admits, with the bridge of LLP 0156 B12, which is stated for
+`k ≥ 1`. For an `X` field it is `MX` of LLP 0157 B1, whose item 2
+admits one `X` beside a field of the ordinary part, with the bridge of
+LLP 0157 B8.
+
+**Claim.** B2–B9 and B13 hold for `MB1+`, in the pinned build with the
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134. The certified observation is that of B7.
+
+*Check.* B12 shows that no step of B2–B9 uses a second iterator
+field. The steps that name the ordinary part keep their argument as
+in `MB`, because none of them uses `k ≥ 2`:
+
+1. **B2–B3.** The trace of a leaf names only its own task, reader,
+   pings and retry. The writers are those of B3 with one chain of
+   iterator jobs. Work batches can hold Blob tasks and Promise tasks
+   of the ordinary part, as B3 item 4 states. O1–O4 are unchanged.
+2. **B4.** Isolation from the ordinary part uses B1 items 4 and 5 and
+   LLP 0156 B10 item 3. The Blob keys are fresh and belong to one leaf,
+   so no walk of the ordinary part meets them, and no Blob walk meets
+   a key of the ordinary part. The `modelRoot`, row size and abort
+   facts are per task and per leaf.
+3. **B5.** `AX` is the bound `AM` of LLP 0156 B10 item 2 with `k = 1`,
+   with the `X` cost of LLP 0157 B3. The debt terms have one handle
+   and the Promise tasks of the ordinary part. The projection removes
+   the rows of the ordinary part.
+4. **B6.** Routing is by ID. The rank edges of the Blob leaves stay
+   inside the one handle. The root and the ordinary part have no edge
+   to any `b`.
+5. **B7–B8.** The handle has the outcomes of LLP 0128 B4–B5 or
+   LLP 0157 B4–B5, and the ordinary part the observation of LLP 0156
+   B10. Service is per handle, per Promise and per read.
+6. **B9.** The induction of LLP 0156 B12 holds for `M` with `k = 1`.
+   Its alias arms run only in the ordinary part, whose keys are
+   disjoint from the Blob keys. For an `X` the three steps of
+   LLP 0157 B8 are steps of the one field. The steps of B9 are per
+   leaf.
+
+So, with B12 and B14, the class covers every `k ≥ 1` iterator fields,
+with or without an ordinary part. No model run checks `MB1+`.
+
 ## Boundary contract
 
-The covered class is `MB` of B1, `MB1` of B12 and their widening by
-B13, in the pinned build with the ledger flag on and no authored
+The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14 and their
+widening by B13, in the pinned build with the ledger flag on and no authored
 ledger use, and in the ledger-off profile of LLP 0134. Its certified
 observation is that of B7. Every other input is open, as in LLP 0134
 B7. B10 names the first missing premise of the known open cases. The
@@ -727,13 +780,14 @@ the readers of an `X` share the Blob of a designated cell.
 
 Prose-only composition. No new finite model. The order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
-No model run checks `MB1` of B12 or the several Blob leaves of B13.
+No model run checks `MB1` of B12, the several Blob leaves of B13 or
+`MB1+` of B14.
 
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
-applies the Blob observation of LLP 0128 B1 as it stands, and B12–B13
+applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
@@ -743,7 +797,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12 and B13 with the cited source lines and
+2. **Source correspondence.** B2–B9 and B12–B14 with the cited source lines and
    family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

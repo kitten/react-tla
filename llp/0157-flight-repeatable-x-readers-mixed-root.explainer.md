@@ -447,7 +447,8 @@ missing premise. The list is not complete.
 - **Blob leaves in `X` outcomes.** Covered by
   [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
   benign public Blob leaves beside at least one other iterator field,
-  and by its B12 for one `X` as the only root field.
+  by its B12 for one `X` as the only root field, and by its B14 for
+  one `X` beside an ordinary part.
   Other Blob cases stay open with the first missing premises of
   LLP 0158 B10.
 - **Call programs that depend on outcomes or identity.** A program
