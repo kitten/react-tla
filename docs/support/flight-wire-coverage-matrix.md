@@ -287,8 +287,8 @@ has one.
 | LLP 0149 record return with long fields | S. Cut reachability O | S, B8 | S, inherited: B8 → LLP 0147 B7 → LLP 0145 B7 and B4 | As LLP 0126 | S under the cited service | O. Q61 O |
 | LLPs 0150–0151 record yields, `undefined` return | S, LLP 0151 B3 and B5, LLP 0146 B5 for every partition, B7 successor. F, B11 | S, B4 and B8. F, B12–B13 with early and late terminal calls | S, [LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md) B2–B7. F, LLP 0155 B10 abstract client model. F, LLP 0155 B11 producer composition (`FlightSurplusYield`). Demand models bounded through `M + 1` (LLP 0151 B13) | S for cell states. F with a listener flag. Delivery O, except surplus sites under LLP 0141 B8 premises (LLP 0155 B8) | S, B7–B8. F, B11 | O. Q61 O |
 | LLP 0152 scalar return beside yields | S, B3–B5 | S, B4 and B7. F, B6 | S, LLP 0155 B2–B7. F, LLP 0155 B11 producer composition with the plain writer (`FlightSurplusReturn`); no B10 configuration has a plain writer. Demand models bounded through `M + 1` | S for cell states. No split model. Surplus delivery as LLPs 0150–0151 | S, B7 | O. Q61 O |
-| LLP 0153 record return beside yields | S, B3–B5 | S, B4 and B7. M, B12–B13. F, B11 | S, LLP 0155 B2–B7: no surplus object beside the result object, only `M + 1` reads `U`. F, LLP 0155 B10 and B11 (`FlightSurplusRecordReturn`). Demand and split models bounded through `M + 1` | S: attachments fix the object creation order (B4). M, B12–B13. Delivery O, except surplus sites (LLP 0155 B8) | M, B14 with `Want = NItems + 1`. Item 5 `QSMFair` only in the checked reading. Source liveness O | O. Q61 O |
-| LLP 0154 long text return beside yields | S, B3–B5 | S, B4. M, LLP 0153 B12–B13 with `RetText` (B11). F | S, LLP 0155 B2–B7. F, LLP 0155 B10 for common surplus behavior only. B11 models the LLP 0153 object-making writer, not the LLP 0154 text writer. Demand and split models bounded through `M + 1` | As LLP 0153 | M, LLP 0153 B14 with `RetText`. F certificate only. No concrete completion run | O. Q61 O |
+| LLP 0153 record return beside yields | S, B3–B5 | S, B4 and B7. M, B12–B13. F, B11 | S, LLP 0155 B2–B7: no surplus object beside the result object, only `M + 1` reads `U`. F, LLP 0155 B10 and B11 (`FlightSurplusRecordReturn`). M, LLP 0155 B12: the composition refines B10 for every admitted profile with `p ≥ 1`, safety only; B10 laws F only. Demand and split models bounded through `M + 1` | S: attachments fix the object creation order (B4). M, B12–B13. Delivery O, except surplus sites (LLP 0155 B8) | M, B14 with `Want = NItems + 1`. Item 5 `QSMFair` only in the checked reading. Source liveness O | O. Q61 O |
+| LLP 0154 long text return beside yields | S, B3–B5 | S, B4. M, LLP 0153 B12–B13 with `RetText` (B11). F | S, LLP 0155 B2–B7 and B12: only `M + 1` reads `U` and `U + 1`, and no object is made for `r`. M, LLP 0155 B12: the text composition refines B10 for every admitted profile, safety only; B10 laws F only. F, LLP 0155 B12 (`FlightSurplusTextReturn`, text writer kind). Demand and split models bounded through `M + 1` | As LLP 0153 | M, LLP 0153 B14 with `RetText`. F certificate only. No concrete completion run | O. Q61 O |
 | LLP 0130 and LLPs 0136–0141, Ordinary Rejecting X | S per flush, LLPs 0135–0137. Whole runs O, except the LLP 0138 pipe-time pair | S, LLP 0130 B6–B10. M, LLP 0139. X: Q65, a designated call of the LLP 0138 pair | X: Q64. Other inputs with a call past `t` O (LLP 0134 B7) | S and F, LLP 0141 normal service domain. Throwing callbacks O | M, LLP 0140 under fairness. Final empty owed item O | Inside LLP 0134 only with an accepting writable. Other authors and larger high-water marks O. Q61 O |
 
 Premises of the S and M cells, in addition to the bounds in each B1:
@@ -312,10 +312,13 @@ Premises of the S and M cells, in addition to the bounds in each B1:
   models of LLPs 0151 and 0153 make no such call (`Want ≤ NItems + 1`),
   so no M cell covers surplus calls. The F cells for surplus calls are
   the abstract client model of LLP 0155 B10, which assumes the row
-  word, and the producer compositions of LLP 0155 B11, which derive it
-  from the producer models of LLPs 0151–0153 and refine to B10 at
-  fixed profiles. No refinement links the bounded clients of the
-  demand and split models to B10.
+  word, and the producer compositions of LLP 0155 B11 and B12, which
+  derive it from the producer models of LLPs 0151–0154 and refine to
+  B10 at fixed profiles. The M cells for surplus calls of LLPs 0153
+  (`p ≥ 1`) and 0154 are the induction of LLP 0155 B12: safety
+  refinement to B10 for every admitted profile, not the B10 laws at
+  every size. No refinement links the bounded clients of the demand
+  and split models to B10.
 - **Models.** For M cells, the `ASSUME` clauses, the stated fairness and
   the `ENABLED` reading of LLP 0153 B14. Source liveness, that the
   server, host and consumer supply that fairness, is a premise.
@@ -333,8 +336,10 @@ This order adds no proof, probe or gate grade by itself.
    LLP 0147 B7, and LLP 0155 proves the law for LLPs 0150–0154 in
    prose. LLP 0155 B10 checks an abstract client model with surplus
    calls, wakes and independent `then` calls at fixed profiles.
-   LLP 0155 B11 composes that client with the producer models of
-   LLPs 0151–0153 and checks a refinement to B10 at fixed profiles.
+   LLP 0155 B11 and B12 compose that client with the producer models
+   of LLPs 0151–0154 and check a refinement to B10 at fixed profiles.
+   LLP 0155 B12 proves that refinement for LLPs 0153 and 0154 at every
+   admitted profile.
    What is left: carry LLP 0151 B12–B13 and LLP 0153 B11–B14 past
    `NItems + 1`, either in the demand and split models or through B11,
    with fairness and completion, as regressions and model theorems.

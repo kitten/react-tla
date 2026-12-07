@@ -13,9 +13,9 @@ CONSTANT Calls \* bound on the next() calls of the program
 ASSUME Calls \in Nat /\ Want = 0
 
 VARIABLES qbuf, qwi, qcr, qlatch, qsites, qobjs, qwake, qbump, qdefs, qwst, qwrefs,
-          qroot, qbad
+          qroot, qbad, qwobj
 qvars == <<qbuf, qwi, qcr, qlatch, qsites, qobjs, qwake, qbump, qdefs, qwst, qwrefs,
-           qroot, qbad>>
+           qroot, qbad, qwobj>>
 zvars == <<dvars, qvars>>
 
 RecItems == {i \in 1 .. NItems : IsRec(i)}
@@ -45,7 +45,8 @@ DispatchReady == ~qbad
 (* @ref LLP 0155#b11 *)
 MappedLaws ==
   /\ SC!SN!CursorLaw /\ SC!SN!SharpCursor /\ SC!SN!SurplusSplit /\ SC!SN!OutcomeLaw
-  /\ SC!SN!OnlyTerminalReadsWriter /\ SC!SN!DistinctSites /\ SC!SN!WriteOnce
+  /\ SC!SN!OnlyTerminalReadsWriter /\ SC!SN!DistinctSites /\ SC!SN!WriterObject
+  /\ SC!SN!WriteOnce
   /\ SC!SN!WakeReady /\ SC!SN!CloseMicrostep
 
 (* @ref LLP 0155#b11 *)

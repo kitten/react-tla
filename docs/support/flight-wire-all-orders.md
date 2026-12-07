@@ -460,8 +460,10 @@ the terminal reads the return writer. A surplus call at or after the
 latch of `C` always takes the fast path. Its B10 checks an abstract
 client model at fixed profiles. Its B11 composes that client with the
 producer models of LLPs 0151–0153 at fixed profiles with calls past
-`M + 1`, and checks a refinement to the B10 model. The demand and
-split models stay bounded through `M + 1`. It adds no gate result.
+`M + 1`, and checks a refinement to the B10 model. Its B12 adds the
+text writer of LLP 0154 and proves that refinement for LLPs 0153 and
+0154 by induction for every admitted profile. The demand and split
+models stay bounded through `M + 1`. It adds no gate result.
 
 ### Round-wide obligation ledger
 

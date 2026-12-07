@@ -29,8 +29,11 @@ premises of B1. It adds no fixture, probe or ruling. B10 adds one
 bounded abstract model of the controller and its reader as finite
 evidence. B11 composes a client over the dispatched rows with the
 producer models of LLPs 0151, 0152 and 0153, and checks a refinement
-to the B10 model with calls past `M + 1`. The demand and split models
-of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
+to the B10 model with calls past `M + 1`. B12 adds the text writer of
+LLP 0154 as its own writer kind and composition, and proves by
+induction on the composition, for every admitted profile, that the
+record and text compositions refine the B10 model. The demand and split
+models of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -39,7 +42,8 @@ object identity and role separation. B7 covers reentrant calls and
 listeners that are attached at any time. B8 gives delivery, only under
 the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
 B8. B9 gives the observation equality and the limits. B10 gives the
-bounded model. B11 gives the producer compositions.
+bounded model. B11 gives the producer compositions. B12 gives the text
+writer and the induction.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -53,8 +57,13 @@ Prose-only. Let `F` be one of the families of LLP 0150 B1, LLP 0151 B1,
 LLP 0152 B1, LLP 0153 B1 or LLP 0154 B1, with exactly the inputs that
 it admits. Let `M` be its number of items. For LLP 0150, `M = n + 1 + q`.
 The terminal ordinal is `M + 1`. The **return writer** is the chunk
-`U` of LLPs 0152–0154, with the return definitions of LLPs 0153 and
-0154. LLPs 0150 and 0151 have no return writer: their `C` is empty.
+`U` of LLPs 0152–0154, with the return definitions of LLP 0153 and the
+text chunk `U + 1` of LLP 0154. LLPs 0150 and 0151 have no return
+writer: their `C` is empty. The **writer kind** is none (LLPs 0150 and
+0151), plain (LLP 0152), record (LLP 0153) or text (LLP 0154). Only
+the record writer makes an object `o` when chunk `U` initializes
+(LLP 0153 B4). The plain and text writers give a value that is not an
+object (LLP 0152 B4, LLP 0154 B4).
 
 The premises are these. Each is used where it is named.
 
@@ -430,7 +439,7 @@ all-size support for the surplus law of `F` is the prose proof of
 B2–B9. The model of B10 is a finite check of an abstract client, not
 a model theorem about these models. B11 replaces their bounded client
 with the client of B10 over the same producer steps; it does not
-refine their client to it.
+refine their client to it. B12 lists how the clients differ.
 
 **Limits.** This LLP does not cover:
 
@@ -457,6 +466,7 @@ TLA tree/l4/flight-wire/FlightSurplusNext.tla#SurplusSplit
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#OutcomeLaw
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#OnlyTerminalReadsWriter
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#DistinctSites
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#WriterObject
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#WriteOnce
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#WakeReady
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#CloseMicrostep
@@ -469,9 +479,11 @@ program ordinal. A cell has its state, its payload, a resolve-listener
 flag, the step that made it, the chunks that its parse read and its
 object. The rows are an abstract word that meets P1: the `M` item rows
 in order, the row of `U` at any point before `C`, then `C`. `Recs`
-names the record items; the other items are texts. `Ret` is `"none"`
-for LLPs 0150–0151, `"plain"` for LLP 0152 and `"ref"` for LLPs
-0153–0154, where `U` reads a return definition.
+names the record items; the other items are texts. `Ret` is the writer
+kind of B1: `"none"` for LLPs 0150–0151, `"plain"` for LLP 0152,
+`"ref"` for LLP 0153, where `U` reads its return definitions and makes
+the object `o` (`uObj`), and `"text"` for LLP 0154, where `U` reads
+its text chunk and makes no object.
 
 The program is any program of at most `K` calls of `next()` and
 any number of `then` calls with a resolve function. It is not fixed in
@@ -500,7 +512,10 @@ cursor lemma of B5. `SurplusSplit` says that every cell past `M` was
 reserved before the latch at the index of its call's ordinal minus
 one, and that each surplus call after the latch takes the fast path.
 `OutcomeLaw` is the outcome law of B5. `OnlyTerminalReadsWriter` is
-B6 items 3 and 4. `DistinctSites` is B6 items 1 and 2. `WriteOnce`
+B6 items 3 and 4. `DistinctSites` is B6 items 1 and 2, with `o` among
+the objects. `WriterObject` says that only the record writer makes `o`,
+once, in the initialization of the terminal cell, and that the other
+writer kinds make no object for `U`. `WriteOnce`
 says that each cell is written once, in write-index order, so the
 close loop resolves each reserved extra once (B3 and B7). `WakeReady`
 says that a wake runs on an initialized cell with a resolve listener:
@@ -514,8 +529,10 @@ the microsteps of close.
 item, `Ret = "ref"` and `K = 6`, so three surplus calls. It has
 143,680 distinct states. The alternate configuration has one record
 item, `Ret = "none"` and `K = 4`, with 2,312 distinct states. Neither
-has `Ret = "plain"`. The plain writer of LLP 0152 is checked only
-through the producer composition of B11 (`FlightSurplusReturn`).
+has `Ret = "plain"` or `Ret = "text"`. The plain writer of LLP 0152 is
+checked only through the producer composition of B11
+(`FlightSurplusReturn`), and the text writer of LLP 0154 only through
+that of B12 (`FlightSurplusTextReturn`).
 
 **Witnesses.** Each witness mutant makes `ExcludeWitness` exclude one
 state, and the checker reaches it in both configurations: a reserved
@@ -535,7 +552,8 @@ appends a cell (`SurplusSplit`). **Terminal past reservations**:
 (`SharpCursor`). **Overwrite terminal**: the loop writes the cell
 before the write index, so the terminal (`OutcomeLaw`). **Payload in
 extra**: the loop writes the terminal payload (`OnlyTerminalReadsWriter`).
-**Fast path reuses an object** (`DistinctSites`). **Loop rewrites**:
+**Fast path reuses an object** (`DistinctSites`). **Record writer
+makes no object** (`WriterObject`). **Loop rewrites**:
 the loop does not move the write index (`WriteOnce`). **Wake
 unready**: a write to a record cell with a listener wakes it without
 its initialization (`WakeReady`). **Call between close steps**: `next`
@@ -565,6 +583,7 @@ TLA tree/l4/flight-wire/FlightSurplusReturn.tla#ExcludeWitness
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#SurplusRefines
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#DispatchReady
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#MappedLaws
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#WriterObjectMade
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#ExcludeWitness
 
 **Boundary.** The reusable boundary is the sequence of **dispatched
@@ -581,7 +600,9 @@ composition supplies the sequence as the certificate rows of `dec`:
 - `FlightSurplusReturn` extends `FlightReturnDemand` (LLP 0152, the
   plain writer row);
 - `FlightSurplusRecordReturn` extends `FlightRecordReturnDemand`
-  (LLP 0153, the writer row with return definitions).
+  through `FlightSurplusRecordRelation` (LLP 0153 with `RetText` false
+  and `RetP ≥ 1`, the writer row with return definitions). B12 gives
+  the text writer of LLP 0154.
 
 The producer, transport and decoder steps are those of the extended
 model. Its own bounded client and consumer do not step: they stay at
@@ -637,7 +658,11 @@ call after close has finished is one too.
 of `FlightSurplusNext`, with `M = NItems`, the record items of the
 profile, `Ret` of the family and `K` the call bound. `MappedLaws` is
 the conjunction of the B10 laws on the mapped state, so they are
-checked at the constants of each composition. `ExcludeWitness` is
+checked at the constants of each composition. `WriterObjectMade` says
+that the record composition makes `o` when chunk `U` initializes. The
+writer kind is a constant of the client, chosen for the family. The
+rows do not carry it: with `RetP = 1`, `CRow` gives the same rows with
+and without `RetText`. `ExcludeWitness` is
 that of B10. Each of its five witnesses is reached from producer
 steps in each default configuration. The alternate yield profile
 cannot reach the loop-wake fast path, which needs a fifth call.
@@ -652,10 +677,7 @@ cannot reach the loop-wake fast path, which needs a fifth call.
 | `FlightSurplusRecordReturn` | one record | one return definition | 4 | 50,337 |
 
 The constants of `FlightSurplusYield` map to those of the alternate
-configuration of B10. Changing `RetText` does not change the row roles
-used by this composition. The client still models the object-making
-writer of LLP 0153, so this is not distinct evidence for the text
-writer of LLP 0154.
+configuration of B10. The text writer of LLP 0154 is B12.
 
 **Faults.** **Records as texts**: the mapping names no record item, so
 the lazy write of a yield row is not a step of B10 (`SurplusRefines`,
@@ -666,7 +688,10 @@ and record return). **Writer unresolved**: the writer row does not
 resolve chunk `U` (`DispatchReady`). **Terminal appended**: the client
 appends the terminal past the reservations (`MappedLaws`). **Wrong
 writer**: the mapping names another writer kind (`SurplusRefines` or
-`MappedLaws`). Five witness mutants for each composition.
+`MappedLaws`, and `WriterObjectMade` for the text kind in the record
+composition). **Writer references dropped**: the writer row records no
+references (`SurplusRelation` of B12, record return). Five witness
+mutants for each composition.
 
 **Limits.** This is a check of finite profiles: one or two items,
 four calls, one hint call. It is not a proof for every word, and not a
@@ -680,19 +705,287 @@ with only a reject function and no split model of LLP 0152. The
 premises and limits of each producer model apply. The link from the
 client to the pinned source is the prose of B2–B7.
 
+### B12: The text writer and an induction for the record and text compositions
+
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#SurplusRefines
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#SurplusRelation
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#DispatchReady
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#MappedLaws
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#TextTerminalOnly
+TLA tree/l4/flight-wire/FlightSurplusTextReturn.tla#ExcludeWitness
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#SurplusRelation
+
+This section has three parts. The source part is prose about the pinned
+client. The induction is a hand proof about two TLA modules. The finite
+part is model checks. No part is a premise of another part.
+
+**Source: the text writer.** LLP 0154 B4 derives the client side of the
+done job of LLP 0154. The text pair at `U + 1` initializes its chunk at
+its row, with the string `r`. The writer row makes chunk `U` resolved.
+Only the initialization of the terminal cell reads chunk `U`, and only
+the initialization of chunk `U` reads chunk `U + 1`. That
+initialization gives the string `r` and makes no object. So the text
+writer kind of B1 has these facts: the terminal cell is the only site
+that reads `U` or `U + 1`; at that read the text chunk is initialized
+and `U` is resolved; and no object is made for the return value. B6
+items 3 and 4 hold for it as for the other kinds. A surplus site reads
+no chunk.
+
+**Model: the text writer kind.** In `FlightSurplusNext`, `Ret = "text"`
+gives the terminal the read set `{U, tdef}`. Only `Ret = "ref"` makes
+`uObj`. In `FlightSurplusClient` the C row reads chunk `U` and the
+references of the writer row, and only the client with `Ret = "ref"`
+makes `qwobj`. The mapping `SN` names the references of the writer row
+`tdef` for the text kind and `rdef` for the record kind.
+
+**Composition.** `FlightSurplusTextReturn` is the composition of B11
+over `FlightRecordReturnDemand` with `RetText` and `RetP = 1`, and the
+client of the text kind. It extends `FlightSurplusRecordRelation`, as
+`FlightSurplusRecordReturn` does. The text pair is a definition row,
+so a stutter. The writer row is `URow` and `C` is `Close`.
+`TextTerminalOnly` says that no object is made for `U`, and that a cell
+that reads the text chunk is the cell at index `M`, holds `C`, and
+reads it after the latch, with the text chunk recorded, the writer
+references recorded and chunk `U` initialized.
+
+**Claim (induction).** Fix an admitted profile of
+`FlightSurplusRecordReturn` or `FlightSurplusTextReturn`: constants
+that meet every `ASSUME` of the module and of the modules that it
+extends. So `NItems ≥ 1`, `Want = 0`, `Calls` is any natural number,
+and `RetP ≥ 1` without `RetText`, or `RetText` with `RetP = 1`. Let
+`Z` be `ZRel` of `FlightSurplusRecordRelation`. Then:
+
+1. `CInit` satisfies `Z`, and each `CNext` step from a state that
+   satisfies `Z` goes to a state that satisfies `Z`.
+2. Under `SC!SN`, `CInit` maps to the `Init` state of
+   `FlightSurplusNext` with `M = NItems`, `Recs` the record items,
+   `Ret` the writer kind and `K = Calls`. Each `CNext` step from a
+   state that satisfies `Z` maps to a `Next` step of that module or to
+   a step that changes none of its variables.
+
+By induction on the length of a behaviour, every behaviour of `CSpec`
+maps to a behaviour of `Spec` of `FlightSurplusNext`. This is
+`SurplusRefines` for every admitted profile. `DispatchReady` is clause
+C5 of `Z`. The proof is a hand case analysis, not TLAPS. It uses the
+definitions, the `ASSUME` clauses, the layout lemmas L1, L2 and L5 of
+LLP 0153 B13, and the preservation of R1 and R2 that LLP 0153 B13
+proves.
+
+**Projection direction.** The mapping goes from the composition to
+`FlightSurplusNext` only. `SN` reads `drows = CRows(dec)` and the
+client variables. It reads no other producer variable and no variable
+of the client of `FlightRecordReturnDemand`. The claim does not say
+that each behaviour of `FlightSurplusNext` is the image of a behaviour
+of the composition, and it gives no fairness of the image. As in
+LLP 0153 B13, the guard of each abstract action is shown true only for
+a concrete step that happened.
+
+**The relation Z.** Let `m = Len(dec)`.
+
+- R1 and R2: `SRelTransport` and `SRelRead` of LLP 0153 B13. So
+  `dec = ⟨1, …, m⟩`, and `m` is at most the number of submitted
+  regular entries.
+- C1: `qroot` holds exactly when `m ≥ 2`.
+- C2: `qdefs` is the set of `DefId(k)` for the item definition entries
+  `k ≤ m` and of `RetId(k)` for the return definition entries `k ≤ m`.
+- C3: `qwst = "none"` exactly when `m < Writer`. `qwrefs` is `RetIdSet`
+  when `m ≥ Writer`, and empty otherwise.
+- C4: `qlatch` holds exactly when `m = Done`.
+- C5: `qbad` is false.
+- C6: the row of each cell is the empty row, the done row of the loop,
+  or `CRow(k)` for some `k ≤ m`.
+
+**R1 and R2 carry over.** In LLP 0153 B13, R1 and R2 name only
+producer, transport and decoder variables. B13 shows that `DInit`
+satisfies them and that each `JobNext` step keeps them. Those cases use
+R1, R2 and the layout lemmas, not the client clause R3. A producer
+step of the composition is a `JobNext` step with more conjuncts: a Read
+waits for `SC!Idle`, `SC!DispatchStep` constrains only client
+variables, and the old client variables do not change. A conjunct only
+removes steps. A client step changes no producer variable. So R1 and
+R2 hold in every reachable state of the composition. R3 of B13 is not
+used: the old client stays at its initial state.
+
+**Base.** In `CInit`, `m = 0`. `QInit` gives no root, no definitions,
+`qwst = "none"`, no references, no latch, no bad flag and no cell.
+`Writer ≥ 4` and `Done = Writer + 1`. So C1–C6 hold. The image has the
+empty buffer, both indexes 0, no latch, no rows, `uSt = "none"`, no
+sites, no objects, no wake, no owed move and `uObj = 0`. This is
+`Init`.
+
+**Steps that read no row.** A producer, transport or decoder step that
+does not append to `dec` takes the `ELSE` branch of `DispatchStep`. So
+it changes no client variable, and `drows` does not change. Its image
+changes no variable. This covers every render, push, flush, pipe,
+drain and end step, and a Read of a hint chunk. C1–C6 depend only on
+`dec` and the client variables.
+
+**A Read of a regular row.** By R1 and R2, as in LLP 0153 B13, the
+Read appends `k = m + 1`, not 0, and the client dispatches `CRow(k)`.
+Before the step `SC!Idle` holds: no wake, and `close` is not inside its
+loop. The cases follow L1.
+
+- `k = 1` or `k = 2`: the start row changes nothing. The root model
+  row sets `qroot`, which the image does not read. Stutters. C1 holds.
+- A definition entry, of an item or of the return: a `T` row. With
+  `RetText` the text pair at `U + 1` is such a row. `qdefs` gains its
+  ID. By C2 and L2 the ID was not in `qdefs`, so `qbad` stays false.
+  The image does not read `qdefs`. A stutter. C2 holds.
+- The entry of item `a`, a `V` row or the owner `Y` row: `Row`. The
+  latch is not set (C4). No wake runs (`SC!Idle`). By L1 the items
+  before `a` have their last entry at most `m`, and the later items
+  have theirs past `m + 1`. So `SRows = a - 1 < NItems` before the
+  step, and `SRows = a` after it. The payload is `Item(a)`. The cell
+  index is `qwi`, which is `wi`. The write is eager in the client
+  exactly when it is eager in the model: `V` is `IsText(Item(a))`,
+  because `Recs` is the set of record items. An eager `Y` reads its
+  references, which are not empty and are the definitions of `a`
+  (L1, L5), so its mapped read set is `Reads(Item(a))`. The
+  definitions of `a` come before `k`, so they are in `qdefs` (C2), and
+  `qbad` stays false. One object is made in each model. `qwst`, `uSt`
+  and the writer object do not change. The wake and the index move are
+  the same.
+- `Writer`: `URow`. The writer kind is not none. `m = Writer - 1`, so
+  `qwst = "none"` (C3), which is `uSt`. No latch and no wake. After the
+  step `qwst = "resolved"` and `qwrefs = RetIdSet`. C3 holds.
+- `Done`: `Close`. No latch (C4) and no wake (`SC!Idle`). Every item
+  entry and `Writer` are at most `m` (L1), so `SRows = NItems` and
+  `uSt ≠ "none"`. The latch is set, and the C row is written at `qwi`
+  with the payload `Term`. The write is eager exactly when the cell has
+  a listener, in both models. No cell holds the C row before (C6), so
+  `qwst = "resolved"`. An eager write reads `U` and `RetIdSet`. That
+  set is not empty (`RetP ≥ 1`), and its IDs are above `U` (L2). So the
+  mapped read set is `{U, rdef}` or `{U, tdef}`, which is
+  `Reads(Term)`. `qwst` and `uSt` become `"init"`. The record kind
+  makes two objects, the result object and `o`, in both models. The
+  text kind makes one. The return definitions come before `Done`, so
+  `RetIdSet ⊆ qdefs` (C2), and `qbad` stays false. A lazy write reads
+  nothing and changes neither `qwst` nor the writer object. C4 and C6
+  hold.
+
+**Client steps.** They change no producer variable, so `drows` does not
+change.
+
+- `QLoop` is `Loop` and `QEndWake` is `EndWake`. Their guards and
+  effects are the same under the mapping. The loop writes the done row,
+  whose payload is `Undef` and whose parse reads nothing.
+- `QCall` is `Call`. Its guard also needs `qroot`, so it implies the
+  guard of `Call`. A reservation is made only while the latch is not
+  set, so its mark is `"early"` in both models.
+- `QThen(k)` is `Then(k)`. A pending cell gets the listener in both. A
+  resolved cell initializes. A `Y` row is `CRow(j)` with `j ≤ m` (C6),
+  so its definitions are in `qdefs`. The C row is in a cell only when
+  `m = Done` (C6), so `qwrefs = RetIdSet ⊆ qdefs` (C2, C3). The read
+  set and the objects are as in the `Done` case.
+
+These steps change no clause of C1–C6, except that `qwst` can go from
+`"resolved"` to `"init"`, which C3 allows. New cells hold the empty row
+or the done row of the loop. So `Z` holds after each step, and both
+parts of the claim follow. ∎
+
+**The text clauses for every admitted profile.** For
+`FlightSurplusTextReturn`, `qwobj` stays 0: only the record kind sets
+it. A cell reads an ID of `RetIdSet` only when its row is the C row: a
+`Y` row reads item definition IDs, which are below `U` (L2), and the
+other rows read nothing. So `m = Done` (C6), the latch is set (C4),
+`RetIdSet ⊆ qdefs` (C2) and `qwrefs = RetIdSet` (C3). The parse of the
+C row set `qwst` to `"init"`, and no step resets it. The clause of
+`TextTerminalOnly` that the cell is at index `M` is not part of this
+claim. It needs the cursor laws of B10 on the image, which are finite
+checks at the model level.
+
+**What the induction gives and does not give.** Every invariant of
+`FlightSurplusNext` at given constants holds on the image of the
+composition at the same constants. The laws of B10 are model checks at
+fixed constants. No induction here proves them for every `M` and `K`,
+so `MappedLaws` is not claimed for every profile. For the pinned
+source, B2–B7 give these laws in prose. The induction covers only the
+compositions over `FlightRecordReturnDemand`, where R1 and R2 of
+LLP 0153 B13 are proved. `FlightSurplusYield` and `FlightSurplusReturn`
+stay finite evidence (B11). A record return with `p = 0` (LLP 0153 B1)
+is excluded by the `ASSUME` `RetP ≥ 1`. Its terminal would read only
+`U`, and the record kind of B10 reads `{U, rdef}`. B2–B7 still cover
+it in source prose. The induction is safety only.
+
+**Substitution, not refinement of the older clients.** The compositions
+of B11 and B12 replace the client and consumer of
+`FlightRecordReturnDemand` once: `Want = 0`, the old client variables
+never change, and the client of `FlightSurplusClient` reads the same
+`dec`. They do not refine the older clients to `FlightSurplusNext`, and
+the older clients do not refine to them. The definitions differ:
+
+- `Consume` attaches a resolve listener at the call and initializes a
+  resolved cell at the call. `SCall` and `QCall` attach no listener;
+  `SThen` and `QThen` attach it.
+- In `Absorb` a write to a waiting cell initializes it in the same
+  step. There is no wake, and no program step runs inside it. The
+  surplus client starts a wake, allows calls and `then` inside it, and
+  a Read waits for `SC!Idle`.
+- `Want ≤ NItems + 1` in `FlightRecordReturnDemand`. `Calls` has no
+  such bound.
+- `alloc` counts the record values and `tobj`. `qobjs` counts every
+  result object and `o`.
+
+The one shared object is the accepted row prefix. By R2, `dec` is
+`⟨1, …, m⟩` in every reachable state of the composition, and LLP 0153
+B13 gives the same for `SplitSpec`. So both clients read the same row
+prefix from the same producer steps. This LLP claims no equality of
+the outcomes of calls `1, …, M + 1` between the two clients as models.
+The outcome law of B5 for those calls is source prose. The cell facts
+of LLP 0153 B6 and B11–B13 are about the older clients only.
+
+**Finite evidence.** `SurplusRelation` is `ZRel`. It is checked on the
+reachable states of the profiles below, beside `SurplusRefines`,
+`DispatchReady` and `MappedLaws`. No one-step check from arbitrary
+states of `Z` was run.
+
+| Model | Items | Writer | Calls | Distinct states |
+| --- | --- | --- | --- | --- |
+| `FlightSurplusRecordReturn` | one record | one return definition | 4 | 50,337 |
+| `FlightSurplusTextReturn` | one record | text | 4 | 50,337 |
+| `FlightSurplusTextReturn.alt` | a record, then an empty text | text | 4 | 119,438 |
+
+The alternate text profile is the profile of
+`FlightRecordReturnDemand.alt.cfg` (LLP 0154 B9) with `Want = 0`. The
+five witnesses of B10 are reached from producer steps in the tree text
+profile. In the alternate text profile `M = 2`, so a fast path inside
+the wake of an extra needs a fifth call, and a run with the loop-wake
+witness excluded finds no such state at four calls. The witness
+mutants run only on the tree profile.
+
+**Faults.** **Text as plain**: the client names the plain kind
+(`SurplusRefines`, on both text profiles). **Text as record**: the
+client makes `o` (`TextTerminalOnly`). **Text writer makes an object**
+(`MappedLaws`, through `WriterObject`). **Item reads the writer**: a
+record cell reads the writer references (`TextTerminalOnly`). **Writer
+references dropped** (`SurplusRelation`, alternate text profile).
+**Text pair unrecorded**: a definition row does not record its chunk
+(`DispatchReady`, alternate text profile). Five witness mutants on the
+tree text profile.
+
+**Limits.** The source part has the premises of B1 and LLP 0154 B1. The
+induction relates two models. It does not relate the composition to the
+pinned client or server, which is the prose of B2–B7, of LLP 0153 B4
+and B11 and of LLP 0154 B4. The finite checks cover the three profiles
+only. None of the three parts gives completion, delivery, callback
+order, EOF, a Q60 cutoff or a Q62 qualified pass.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
 and listeners. P7 for path N. P8 for the observation equality. At the
-finite profiles of B11, the row word of P1 comes from the producer
-model steps and is checked, not assumed.
+finite profiles of B11 and B12, the row word of P1 comes from the
+producer model steps and is checked, not assumed. For every admitted
+profile of the record and text compositions, B12 derives it by
+induction from R1 and R2 of LLP 0153 B13.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
 `k ≥ M + 2`, in every order of rows, calls and attachments. A surplus
 call before the latch gets its reserved extra, and a surplus call at
 or after the latch takes the fast path. Only the terminal cell reads
-the return writer. Surplus sites are distinct and read no chunk.
+the return writer. Only the record writer makes an object for `U`.
+Surplus sites are distinct and read no chunk.
 Delivery and order only as in B8.
 
 **Not covered.** The limits of B9.
@@ -742,10 +1035,12 @@ and its reader, with surplus calls, wakes and independent `then`
 calls. `FlightSurplusClient` is the same client over the dispatched
 rows. `FlightSurplusYield`, `FlightSurplusReturn` and
 `FlightSurplusRecordReturn` (B11) compose it with the producer models
-of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`. The
-demand and split models of LLPs 0151 and 0153 stay bounded through
-`M + 1` (B9), and no refinement links their clients to
-`FlightSurplusNext`.
+of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`.
+`FlightSurplusTextReturn` (B12) composes it with the producer model of
+LLP 0154. `FlightSurplusRecordRelation` states the relation of the
+induction of B12. The demand and split models of LLPs 0151 and 0153
+stay bounded through `M + 1` (B9), and no refinement links their
+clients to `FlightSurplusNext`.
 
 ## Rulings
 
@@ -758,13 +1053,15 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 ## Verification and completion
 
 1. **Proof.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
-   0150–0154.
+   0150–0154. The induction of B12, with LLP 0153 B13.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
    (`node scripts/check.mjs --only FlightSurplusNext --only FlightSurplusNext.alt`),
    the compositions of B11 and their mutants
    (`--only FlightSurplusYield --only FlightSurplusYield.alt --only FlightSurplusReturn --only FlightSurplusRecordReturn`),
+   the compositions of B12 and their mutants
+   (`--only FlightSurplusTextReturn --only FlightSurplusTextReturn.alt`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.

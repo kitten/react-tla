@@ -20,6 +20,8 @@ export default [
     find: 'Fill(wi, Undef, "loop")', replace: 'Fill(wi, Term, "loop")', property: 'OnlyTerminalReadsWriter' },
   { name: 'surplus-fast-path-reuses-object', file,
     find: "/\\ objs' = objs + 1 \\* fast path object", replace: "/\\ objs' = objs", property: 'DistinctSites' },
+  { name: 'surplus-record-writer-makes-no-object', file,
+    find: 'MakesObj == Ret = "ref"', replace: 'MakesObj == FALSE', property: 'WriterObject' },
   { name: 'surplus-loop-rewrites', file,
     find: "  /\\ wi' = wi + 1\n  /\\ Fill(wi, Undef", replace: "  /\\ wi' = wi\n  /\\ Fill(wi, Undef",
     property: 'WriteOnce' },

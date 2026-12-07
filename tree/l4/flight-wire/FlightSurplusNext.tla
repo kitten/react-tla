@@ -14,10 +14,10 @@ EXTENDS Integers, Sequences
 CONSTANTS
   M,           \* items; the terminal ordinal is M + 1
   Recs,        \* the record items; the other items are texts
-  Ret,         \* "none" (LLPs 0150-0151), "plain" (0152), "ref" (0153-0154)
+  Ret,         \* "none" (LLPs 0150-0151), "plain" (0152), "ref" (0153), "text" (0154)
   K,           \* bound on the next() calls of the program
   WitnessKind  \* "off", or the witness that ExcludeWitness excludes
-ASSUME M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref"} /\ K \in Nat
+ASSUME M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat
 
 VARIABLES
   buf,    \* cells: [st, pay, lis, by, rd, obj, wr]
@@ -30,8 +30,9 @@ VARIABLES
           \* [cell, early, during, wc (the woken cell, or -1), fin, obj]
   objs,   \* objects made
   wake,   \* the cell whose listeners run, or -1
-  bump    \* the write index moves when the wake ends
-vars == <<buf, wi, cr, closed, rows, uSt, sites, objs, wake, bump>>
+  bump,   \* the write index moves when the wake ends
+  uObj    \* the object that the initialization of U makes, or 0
+vars == <<buf, wi, cr, closed, rows, uSt, sites, objs, wake, bump, uObj>>
 
 None == <<"none", 0>>
 Term == <<"term", 0>>
@@ -43,15 +44,27 @@ Max(a, b) == IF a < b THEN b ELSE a
 
 \* The payload that the source writes at cell c.
 Expected(c) == IF c < M THEN Item(c + 1) ELSE IF c = M THEN Term ELSE Undef
-\* The chunks that the parse of a payload reads.
+\* The chunks that the parse of a payload reads. The record writer of
+\* LLP 0153 reads its return definitions; the text writer of LLP 0154 reads
+\* its one text chunk.
 Reads(p) ==
   CASE p[1] = "item" -> IF p[2] \in Recs THEN {<<"def", p[2]>>} ELSE {}
     [] p[1] = "term" -> CASE Ret = "none" -> {}
                           [] Ret = "plain" -> {UChunk}
+                          [] Ret = "text" -> {UChunk, <<"tdef", 0>>}
                           [] OTHER -> {UChunk, <<"rdef", 0>>}
     [] OTHER -> {}
 IsText(p) == p[1] = "item" /\ p[2] \notin Recs
 ReadsU(p) == UChunk \in Reads(p)
+\* Only the record writer makes an object when U initializes. The plain and
+\* text writers give a value that is not an object.
+MakesObj == Ret = "ref"
+\* The objects made by the initialization of payload p: its result object,
+\* and the object of U the first time that the record writer initializes.
+NewObjs(p) == IF ReadsU(p) /\ uSt = "resolved" /\ MakesObj THEN 2 ELSE 1
+InitU(p) ==
+  /\ uSt' = IF ReadsU(p) THEN "init" ELSE uSt
+  /\ uObj' = IF ReadsU(p) /\ uSt = "resolved" /\ MakesObj THEN objs + 2 ELSE uObj
 
 Inited(cel) == [cel EXCEPT !.st = "init", !.rd = Reads(cel.pay), !.obj = objs + 1]
 
@@ -66,8 +79,8 @@ Fill(c, p, by) ==
       eager == old.lis \/ IsText(p)
       new == IF eager THEN Inited(w) ELSE w
   IN /\ buf' = IF c < Len(buf) THEN [buf EXCEPT ![c + 1] = new] ELSE Append(buf, new)
-     /\ objs' = IF eager THEN objs + 1 ELSE objs
-     /\ uSt' = IF eager /\ ReadsU(p) THEN "init" ELSE uSt
+     /\ objs' = IF eager THEN objs + NewObjs(p) ELSE objs
+     /\ IF eager THEN InitU(p) ELSE UNCHANGED <<uSt, uObj>>
      /\ wake' = IF old.lis THEN c ELSE -1
 
 \* A row or the terminal write moves the write index after the write.
@@ -75,7 +88,7 @@ After == IF wake' = -1 THEN wi' = wi + 1 /\ bump' = FALSE ELSE wi' = wi /\ bump'
 
 Init ==
   /\ buf = <<>> /\ wi = 0 /\ cr = 0 /\ closed = FALSE /\ rows = 0
-  /\ uSt = "none" /\ sites = <<>> /\ objs = 0 /\ wake = -1 /\ bump = FALSE
+  /\ uSt = "none" /\ sites = <<>> /\ objs = 0 /\ wake = -1 /\ bump = FALSE /\ uObj = 0
 
 \* Program code runs between client steps or inside a wake. From the latch
 \* until the close loop ends, close runs with no program code outside a
@@ -98,7 +111,7 @@ Row ==
 URow ==
   /\ Ret # "none" /\ uSt = "none" /\ ~closed /\ wake = -1
   /\ uSt' = "resolved"
-  /\ UNCHANGED <<buf, wi, cr, closed, rows, sites, objs, wake, bump>>
+  /\ UNCHANGED <<buf, wi, cr, closed, rows, sites, objs, wake, bump, uObj>>
 
 \* close: the latch, then the terminal write at the write index M. No
 \* program code runs between the two.
@@ -122,7 +135,7 @@ EndWake ==
   /\ wake # -1
   /\ wake' = -1 /\ bump' = FALSE
   /\ wi' = IF bump THEN wi + 1 ELSE wi
-  /\ UNCHANGED <<buf, cr, closed, rows, uSt, sites, objs>>
+  /\ UNCHANGED <<buf, cr, closed, rows, uSt, sites, objs, uObj>>
 
 \* next(): a read of cell cr, a reservation while open, or the fast path.
 Call ==
@@ -142,7 +155,7 @@ Call ==
        ELSE /\ sites' = Append(sites, Site(cr, 0))
             /\ cr' = cr + 1
             /\ UNCHANGED <<buf, objs>>
-  /\ UNCHANGED <<wi, closed, rows, uSt, wake, bump>>
+  /\ UNCHANGED <<wi, closed, rows, uSt, wake, bump, uObj>>
 
 \* then() with a resolve function on the cell of call k: a listener on a
 \* pending cell, or the lazy initialization of a resolved cell. A then() on
@@ -152,11 +165,11 @@ Then(k) ==
   /\ LET c == sites[k].cell IN
        \/ /\ buf[c + 1].st = "pending" /\ ~buf[c + 1].lis
           /\ buf' = [buf EXCEPT ![c + 1].lis = TRUE]
-          /\ UNCHANGED <<objs, uSt>>
+          /\ UNCHANGED <<objs, uSt, uObj>>
        \/ /\ buf[c + 1].st = "resolved"
           /\ buf' = [buf EXCEPT ![c + 1] = Inited(@)]
-          /\ objs' = objs + 1
-          /\ uSt' = IF ReadsU(buf[c + 1].pay) THEN "init" ELSE uSt
+          /\ objs' = objs + NewObjs(buf[c + 1].pay)
+          /\ InitU(buf[c + 1].pay)
   /\ UNCHANGED <<wi, cr, closed, rows, sites, wake, bump>>
 
 Next ==
@@ -225,13 +238,25 @@ OnlyTerminalReadsWriter ==
     /\ c < M => buf[c + 1].rd \subseteq {<<"def", c + 1>>}
     /\ c > M => buf[c + 1].rd = {}
 
-(* Two calls never share a cell, and every object made is new.
+(* Two calls never share a cell, and every object made is new: no surplus
+   object is the object of U.
    @ref LLP 0155#b10 *)
 DistinctSites ==
   LET os == [i \in 1 .. Len(buf) |-> buf[i].obj] \o [k \in 1 .. Len(sites) |-> sites[k].obj]
+            \o <<uObj>>
   IN /\ \A j, k \in 1 .. Len(sites) :
           j # k /\ sites[j].cell # -1 => sites[j].cell # sites[k].cell
      /\ \A i, j \in 1 .. Len(os) : i # j /\ os[i] # 0 => os[i] # os[j]
+
+(* Only the record writer makes an object for U, once, when the terminal
+   cell initializes; the plain and text writers make none. The object of U
+   is made with the result object of the terminal cell, and no cell past M
+   or before M holds it.
+   @ref LLP 0155#b10 *)
+WriterObject ==
+  /\ Ret # "ref" => uObj = 0
+  /\ Ret = "ref" => ((uObj # 0) = (uSt = "init"))
+  /\ uObj # 0 => Len(buf) > M /\ buf[M + 1].st = "init" /\ uObj = buf[M + 1].obj + 1
 
 (* Each cell is written once, and exactly the cells before the write index
    are written, with the cell of an unfinished wake: the close loop

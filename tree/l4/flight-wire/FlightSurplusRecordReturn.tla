@@ -1,21 +1,14 @@
 ------------------------- MODULE FlightSurplusRecordReturn ------------------------
 \* LLP 0155 B11: the producer, transport and decoder steps of
-\* FlightRecordReturnDemand (LLP 0153, and LLP 0154 with RetText: a return
-\* through the writer row U with return definitions) composed with the
-\* client of FlightSurplusClient and a program of at most Calls next()
-\* calls, as FlightSurplusReturn. A pass covers only the finite profiles.
-EXTENDS FlightRecordReturnDemand
+\* FlightRecordReturnDemand (LLP 0153: a record return through the writer
+\* row U with return definitions) composed with the client of
+\* FlightSurplusClient and a program of at most Calls next() calls, as
+\* FlightSurplusReturn. The text return of LLP 0154 is FlightSurplusTextReturn.
+\* A pass covers only the finite profiles.
+EXTENDS FlightSurplusRecordRelation
 
-CONSTANT Calls \* bound on the next() calls of the program
-ASSUME Calls \in Nat /\ Want = 0
+ASSUME ~RetText /\ RetP >= 1
 
-VARIABLES qbuf, qwi, qcr, qlatch, qsites, qobjs, qwake, qbump, qdefs, qwst, qwrefs,
-          qroot, qbad
-qvars == <<qbuf, qwi, qcr, qlatch, qsites, qobjs, qwake, qbump, qdefs, qwst, qwrefs,
-           qroot, qbad>>
-zvars == <<dvars, qvars>>
-
-RecItems == {i \in 1 .. NItems : IsRec(i)}
 \* The witness that ExcludeWitness excludes; each witness mutant names one.
 CWitness == "off"
 SC == INSTANCE FlightSurplusClient WITH
@@ -37,14 +30,26 @@ CSpec == CInit /\ [][CNext]_zvars
    @ref LLP 0155#b11 *)
 SurplusRefines == SC!SN!Spec
 
+(* The relation of the induction of LLP 0155 B12: the transport and read
+   point clauses of LLP 0153 B13 and the client clauses.
+   @ref LLP 0155#b12 *)
+SurplusRelation == ZRel
+
 (* @ref LLP 0155#b11 *)
 DispatchReady == ~qbad
 
 (* @ref LLP 0155#b11 *)
 MappedLaws ==
   /\ SC!SN!CursorLaw /\ SC!SN!SharpCursor /\ SC!SN!SurplusSplit /\ SC!SN!OutcomeLaw
-  /\ SC!SN!OnlyTerminalReadsWriter /\ SC!SN!DistinctSites /\ SC!SN!WriteOnce
+  /\ SC!SN!OnlyTerminalReadsWriter /\ SC!SN!DistinctSites /\ SC!SN!WriterObject
+  /\ SC!SN!WriteOnce
   /\ SC!SN!WakeReady /\ SC!SN!CloseMicrostep
+
+(* The record writer makes the object of chunk U when the terminal cell
+   initializes it. The writer kind is a constant of the client, matched to
+   the family by LLP 0153 B4, not read from the rows.
+   @ref LLP 0155#b11 *)
+WriterObjectMade == qwst = "init" => qwobj # 0
 
 (* @ref LLP 0155#b11 *)
 ExcludeWitness == SC!SN!ExcludeWitness
