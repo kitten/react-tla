@@ -24,7 +24,8 @@ an abstract model with fault controls. B9 states which results of
 LLPs 0151–0155 carry over to a handle, and with which change. B10
 states which other families of the LLP 0134 joint root compose with
 this class and which stay open. B11 separates proof, family lemmas and
-premises.
+premises. B12 bridges the pinned ledger flag for the mixed input of
+B10.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -123,10 +124,17 @@ The shared server state that a job can read or write is this:
    ID, as in LLP 0126 B2.
 3. **The model root.** `modelRoot` is one module variable
    (`Source packages/react-server/src/ReactFlightServer.js:4619@f732f2ad70f3`).
-   Only a task retry sets it
+   Only a task retry gives it a value: the task model
    (`Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`),
-   so an item job starts with the value that an earlier job of any
-   handle left. The walk reads it only after a dedupe hit
+   or a resolved model after a component or lazy value
+   (`Source packages/react-server/src/ReactFlightServer.js:7778@f732f2ad70f3`),
+   which the class excludes. A walk only clears it to `null`, when it
+   meets the current root at a hit
+   (`Source packages/react-server/src/ReactFlightServer.js:5015@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5039@f732f2ad70f3`).
+   So an item job starts with the value that an earlier job of any
+   handle left: an object of a finished walk, or `null`. The walk
+   reads it only after a dedupe hit
    (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
    An item job has no hit (item 2), so the stale value is never read.
    The outline task of a return sets it before its walk.
@@ -361,10 +369,12 @@ item with a record return, beside a text item with a scalar return,
 and calls `4` and `3`, one surplus call each. The alt profile has
 three handles: a record item with an `undefined` return, no item with a
 long text return, and an empty text item with an `undefined` return,
-with one surplus call each. The zero profile has two handles with no
-items and `undefined` returns. Witnesses show that a row of another
-handle can fall between two rows of one handle, and that a surplus call
-can reserve a slot before `C`.
+and calls `3`, `2` and `2`. So the first two handles have one surplus
+call each, and the third has none. The zero profile has two handles
+with no items and `undefined` returns, and calls `0` and `2`, so only
+the second handle has a surplus call. Witnesses show that a row of
+another handle can fall between two rows of one handle, and that a
+surplus call can reserve a slot before `C`.
 
 Fault controls break one cross-handle fact each: one shared cursor, one
 shared write index, a stream task without its own stop unit (the
@@ -415,21 +425,71 @@ LLP 0126 domain (LLP 0151 B2), so `gi` is admitted by B1.
 Prose-only. B2 names every shared server state. A family composes with
 this class only when its jobs touch that state in the same way.
 
-- **Promises, collections, Dates and registry symbols of LLP 0134.**
-  These compose, under the LLP 0134 joint domain and premises, with
-  its iterator item replaced by `k ≥ 1` fields of this class. A
-  Promise or collection job is a task retry, which sets `modelRoot`
-  before its walk and restores the row size. Its walk reaches no
-  iterator identity, by the disjointness premise of LLP 0134, and no
-  iterator job reaches a base key or registry key, since outcome trees
-  are fresh, disjoint and free of symbols. So the LLP 0134 B8 token
-  induction holds with one private key set per handle, the joint DAG
-  has outcome edges per handle, and the root waits for all `k` handles,
-  whose start rows precede it (B4). Symbols are import rows, which have
-  no order edge with regular rows in LLP 0134. There is no E. The
-  inherited profile and premises are those of LLP 0134, including its
-  ledger profile. This LLP does not give the B2 ledger bridge for
-  Promise, collection, Date or symbol walks.
+- **Promises, collections, Dates and registry symbols of LLP 0134,
+  with ledgers off.** Let the **mixed input** `M` be an input of the
+  LLP 0134 joint covered domain whose iterator field is replaced by
+  `k ≥ 1` fields of this class. So `M` has no repeatable `X`, no
+  rejection and no hint, and every Promise of `M` fulfills. Add these
+  premises to those of LLP 0134:
+  1. **Host.** Each Promise is a native Promise of the realm, with
+     unmodified built-ins and no `status` field set before its
+     discovery, so the walk takes the default thenable arm
+     (`Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
+     Each Date is a valid native Date with the native `toJSON`, so a
+     slot that holds it gets `$D` and an ISO string (LLP 0133 B1).
+  2. **Bounds.** Let `AM` be the LLP 0134 B8 total of the ordinary
+     part, the tokens of `P`, `B`, `L`, `C` and `S`, plus
+     `k + Σi (Ri + Di)` for the handles (B3). Require
+     `AM ≤ 2^31 - 1`, so every row ID is a lowercase hex number of at
+     most eight digits. Require that every length of a text or binary
+     definition is at most `2^31 - 1`, as in LLP 0134 B8. LLP 0100
+     then frames every row.
+  3. **Disjointness in both directions.** Call the root walk outside
+     the fields `fi`, every Promise retry and every collection outline
+     the **ordinary part**. No walk of the ordinary part reaches a
+     generator or an outcome object of a handle. No item or done job
+     of a handle reaches `R`, an object of the ordinary part, a
+     Promise, a collection, a Date, a symbol or an outcome object of
+     another handle. Each generator is held only by its field `fi`.
+
+  Two kinds of identity must be kept apart here. An outcome object is
+  **fresh**: its generator allocates it, and no other authored value
+  holds it. Objects of the ordinary part can be **shared across
+  families**: an ordinary field, a Promise result and a collection
+  list can all reach one Promise, binary leaf or container
+  (LLP 0134 B8). Item 3 allows that sharing inside the ordinary part
+  and forbids it across the boundary to the handles.
+
+  A Promise job is a ping batch. Its retry sets `modelRoot` before
+  its walk and restores the row size. A collection is not a job of
+  its own. The walk that reaches it creates its outline task and
+  retries that task at once, inside the same job
+  (`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`).
+  That walk is the root walk, a Promise retry or the outline of an
+  enclosing collection, so a nested collection gives nested outline
+  frames. Each frame restores `currentUnit` and the row size on exit,
+  but not `modelRoot`. An outline leaves `modelRoot` at `null`,
+  because its walk meets its own list as the current root.
+  The enclosing walk then reads `modelRoot` only at a later hit. The
+  joint graph is acyclic, so that hit is not the enclosing root, and
+  the test is false both with `null` and with the earlier value.
+
+  By item 3 the keys of the dedupe map are `R`, the generators, the
+  objects of the ordinary part and the objects of the return trees of
+  each handle (B2 item 2). Each walk hits only keys of its own part. So B2 holds for the handles,
+  the LLP 0134 B8 token induction holds with one private key set per
+  handle, the joint DAG has outcome edges per handle, and the root
+  waits for all `k` handles, whose start rows precede it (B4).
+  Symbols are import rows, which have no order edge with regular rows
+  in LLP 0134. There is no E.
+
+  This item uses the LLP 0134 profile, which has Flight ledgers off.
+  The pinned build has the flag on (B1 item 5). Without a bridge the
+  item is a result about the ledger-off profile only. The B2 bridge
+  covers only the walks of this class, not the walks of the ordinary
+  part. B12 gives the bridge for `M`. Every other mixed input of
+  LLP 0134 stays a ledger-off result until a bridge covers it.
 - **Hints.** Open. A generator can emit a hint before its first
   suspension, in the root walk (LLP 0144). With several generators the
   hint sites of different fields share one hint queue and one key set.
@@ -452,22 +512,236 @@ Prose-only.
   shared counter of B3, the word, install order and ordinals of B4,
   the stop units and early close, pressure and empty rows of B5, the
   per-handle routing and cross-handle calls of B6, the projection used
-  in B9, and the composition argument of B10.
+  in B9, the composition argument of B10 with ledgers off, and the
+  ledger flag bridge of B12 for the mixed input.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
-  B9, and the LLP 0134 B8 inductions within B10.
+  B9, the LLP 0134 B8 inductions within B10, and the Date and symbol
+  steps of LLP 0133 within B10 and B12.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
-  complete FIFO delivery, and service of demand, grants and calls. They
-  restrict the proof, not Q62's legal schedules.
+  complete FIFO delivery, and service of demand, grants and calls. For
+  B10 and B12 also native Promises, valid native Dates, the bound on
+  `AM` and synchronous Node request storage with no external async
+  hook. They restrict the proof, not Q62's legal schedules.
+
+### B12: The ledger flag bridge for the mixed input
+
+Prose-only. Take the mixed input `M` of B10 with its premises, in the
+pinned build with the Flight ledger flag on. Add the premise of
+**no authored ledger use** of LLP 0148 B2, read for every code of the
+request: no ledger API call, no ledger data or ledger total in any
+model, and no call of a function that React `cache` wraps. Authored
+code makes no React or Flight API call. B1 item 3 states this for the
+generators. For Promise executors and all other authored code it is
+part of this premise. As in
+LLP 0112 B7, Node request storage is supported, `run` and context
+capture are synchronous and schedule no job, and no external async
+hook acts on the request or its units. This is a source proof in prose.
+No model checks it.
+
+**Flag steps that `M` reaches.**
+
+1. **Request.** The constructor installs the unit cache hooks on the
+   async dispatcher and an empty ledger queue. The ledger state and
+   the root unit start `null`
+   (`Source packages/react-server/src/ReactFlightServer.js:834@f732f2ad70f3`).
+2. **Units.** Each task gets a new unit with the ID of the task
+   (`Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1261@f732f2ad70f3`).
+   The first task gets the root unit. The creator is the running unit
+   if it belongs to this request, and otherwise the root unit
+   (`Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`).
+   The other sites that make a unit are the cache miss hook, which
+   also reserves an ID
+   (`Source packages/react-server/src/ReactFlightServer.js:1463@f732f2ad70f3`),
+   ledger data
+   (`Source packages/react-server/src/ReactFlightServer.js:1361@f732f2ad70f3`)
+   and a forwarded ledger total
+   (`Source packages/react-server/src/ReactFlightServer.js:6154@f732f2ad70f3`).
+   `M` reaches none of them.
+3. **Contexts.** `currentUnit` is one module variable. Each frame that
+   sets it restores it in a `finally` block, so every job starts with
+   `null`. The frames are these:
+   - **First pass.** `startWork` captures the caller's context with
+     the root unit as the store, and `performFirstPass` sets
+     `currentUnit` to the root unit around the root walk
+     (`Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`).
+   - **Ping and work.** A Promise found by any walk gets a task in
+     the default arm, whose creator is the unit of the walking task.
+     The arm adds two native reactions. The value reaction sets the
+     task model and calls `pingTask`, which reads no unit. It
+     schedules `performWork` in the captured context
+     (`Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:8311@f732f2ad70f3`).
+     `performWork` retries each pinged task, then completes the work
+     and flushes
+     (`Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`).
+   - **Retry.** `retryTask` sets `currentUnit` to the task unit and
+     runs the retry inside `unitStorage.run` with that unit
+     (`Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+     A collection outline is such a retry inside the walk that
+     reaches it, and a nested collection nests one more frame (B10).
+     So in the root walk, a Promise retry and every collection
+     outline, the running unit is `currentUnit`, the unit of that
+     task, and no read of the async store takes place.
+   - **Iterator jobs.** An item job makes no task. A done job with a
+     non-undefined return makes one outline task in a Promise
+     reaction, where `currentUnit` is `null`. Its creator comes from
+     the async store. The pinned source does not fix the store in
+     that reaction, and this LLP does not assume that a unit reaches
+     it (LLP 0148 B2 item 8). Whatever the store holds, the creator is
+     a unit of this request. The outline retry then runs in its own
+     frame.
+   - **Cache.** Only React `cache` calls the unit cache hooks
+     (`Source packages/react/src/ReactCacheImpl.js:135@f732f2ad70f3`).
+     By the premise no code of the request calls a wrapped function.
+   - **Request resolution.** The flag branch of `resolveRequest`
+     (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`)
+     serves hints and the cache dispatcher. `M` emits no hint and
+     makes no React call, so it does not reach the branch.
+   Only `emitUnitDeclaration` and `declareUnit` read a creator, and
+   item 5 shows that they do not run.
+4. **Alias references.** A walk that meets an object or Promise with
+   an entry takes one of three arms. The Promise arm, the arm for a
+   current root that has another reference, and the plain object arm
+   each call `recordUnitReference` with the running unit before they
+   return the existing reference
+   (`Source packages/react-server/src/ReactFlightServer.js:5021@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5043@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5054@f732f2ad70f3`).
+   The element arm is excluded, since `M` has no element. In `M` these
+   arms run only in the ordinary part: at a second visit of a shared
+   object, Promise, binary leaf or collection, and in a Promise retry
+   whose result already has an entry. By B10 item 3 the walks of the
+   handles reach no such arm. The one hit of a handle is its return
+   outline root, which takes the branch for the current root without
+   a call. A registry symbol that is already written returns its ID
+   from `writtenSymbols` and calls no ledger code
+   (`Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`).
+   A Date never gets a dedupe entry, so no walk hits one
+   (LLP 0133 B1).
+5. **Completion and flush.** Every completion calls
+   `completeLedgerWork`, which returns before any work when the
+   ledger state is `null` or has no declarations
+   (`Source packages/react-server/src/ReactFlightServer.js:7941@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`).
+   The ledger loop of a flush runs over the ledger queue
+   (`Source packages/react-server/src/ReactFlightServer.js:8078@f732f2ad70f3`).
+   Only `emitLedgerChunk` pushes to that queue
+   (`Source packages/react-server/src/ReactFlightServer.js:5859@f732f2ad70f3`),
+   and only declarations, ledger totals and the loop of
+   `completeLedgerWork` past its two tests call it.
+6. **Walk cases.** The ledger data and total cases of the walk
+   (`Source packages/react-server/src/ReactFlightServer.js:4942@f732f2ad70f3`)
+   read `$$typeof`. The key restrictions of LLP 0107 forbid a
+   `$$typeof` field, and the built-ins are unmodified, so no value of
+   `M` reaches these cases.
+
+**Inductive invariant.** Let `J` be the conjunction of these facts:
+
+- **J1.** The ledger state is `null`, or it has `null` declarations
+  and `null` forwarded totals.
+- **J2.** The ledger queue is empty.
+- **J3.** Each unit is the unit of one task and has the ID of that
+  task. Its totals are `null`, it is not declared, and its dirty
+  deltas are `null`. Its dirty references are `null`, one ID or a set
+  of IDs, and each is an ID that is already reserved.
+- **J4.** A unit is in the dirty list exactly when its dirty
+  references are not `null`, and then it is there once.
+- **J5.** Every field that the ledger-off build also has is equal in
+  the two builds: the ID counter, the pending counter, the import,
+  hint, debug, regular and error queues, the dedupe map, the written
+  symbols, the task sets, the status and model of each task,
+  `modelRoot`, the row size, the flush flag and the destination.
+
+Consider the pinned run and the ledger-off run of `M` with the same
+order of jobs and flushes. The flag steps schedule no job (items 2–3
+and the host premise), so both runs have the same jobs. `J` holds
+after the constructor: the ledger state and the queue are empty, and
+the flag adds only fields of its own (item 1). Each step keeps `J`:
+
+- **A new task** makes a clean unit with the task ID (J3). Its creator
+  read changes nothing.
+- **A context frame** changes only `currentUnit` and the async store,
+  and restores both on exit. Only the running unit and request
+  resolution read them. The running unit feeds only a creator and
+  `recordUnitReference`. Request resolution is not reached (item 3).
+- **`recordUnitReference`** returns at once for a `null` unit or a
+  reference to the unit's own row
+  (`Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`).
+  Otherwise it can create the ledger state with `null` declarations
+  and `null` forwarded totals (J1). It appends the unit to the dirty
+  list only when the dirty references and the dirty deltas are both
+  `null`, and the deltas are always `null` (J3), so J4 holds. It adds
+  the entry ID, which a task or definition reserved earlier (J3). It
+  changes no counter, queue or dedupe entry. The arm then returns the
+  same reference as in the ledger-off build (J5).
+- **A completion** returns at the first or the second test by J1.
+- **A flush** finds the ledger queue empty by J2. It writes nothing,
+  samples no write result, keeps the destination and does not return
+  early.
+- **Every other step** is code of both builds. Its conditions read no
+  ledger field, so it acts in the same way on equal fields (J5).
+  Items 2, 3 and 6 name the flag code that is not reached.
+
+**Consequences.** By J5 the two runs reserve the same IDs, add and
+debit the same pending units and queue the same rows in the same
+queues. So the flag-only bookkeeping adds no ID, no debt and no row.
+The close test reads only the pending counter, so the response closes
+at the same flush. By J2 the ledger loop is never a stop point, so a
+false write result stops the same loop as in the ledger-off build, and
+no new drain or service dependency appears. The client gets the same
+word. It has no ledger row tag `K`, `Y`, `Q`, `Z` or `F`
+(`Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`),
+because only `emitLedgerChunk` makes such rows. It has no `$y` model
+string
+(`Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`),
+because only a ledger total makes it. The `$D` of a Date, the `$S` row
+of a symbol, the `$Q` and `$W` of a collection and the `$@` of a
+Promise take their own cases. Only ledger branches create the client
+ledger state, so it stays `null`, and the close step returns at once
+(`Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`).
+So the waits, grants and the observation of B10 and LLP 0134,
+including Date materialization per slot and symbol identity by
+registry key (LLP 0133), are those of the ledger-off build.
+
+The dirty list and the dirty references are never sent or cleared.
+They hold at most one entry per unit and one ID per reuse hit, and
+the successful allocation premise covers them.
+
+So B10's first item holds in the pinned build for `M`. These cases
+stay open, each with its first missing premise:
+
+- **Authored ledger use,** including ledger data, a ledger total, a
+  call to `addToLedger` and a call of a `cache` wrapped function. A
+  declaration makes `completeLedgerWork` emit unit rows, and a cache
+  miss reserves an ID. LLP 0112 B12–B13 covers one capture family
+  only.
+- **Hints after a suspension.** The store of a later Promise job is
+  not fixed by the source, and this LLP does not assume it.
+- **Rejection,** of a Promise or a generator, and Ordinary Rejecting
+  X. The error path runs `onError` in its own frame and queues E.
+  No bridge exists for it.
+- **Repeatable `X`.** It is outside `M` (B10).
+- **Aliases across iterator outcomes** and first-seen objects in
+  yields. An item job could reach an arm of item 4 with a running
+  unit taken from the async store.
+- **A stopped writable,** abort, taint and the other lanes that
+  LLP 0134 excludes: debug, development, profiling, timing, replay,
+  split endpoints, tee and temporary references.
 
 ## Boundary contract
 
-The covered class is B1, and the composed class is the first item of
-B10. Every other input is open, as in LLP 0134 B7. The open items of
-B10 name the first missing premise of the known cases. The list is not
-complete.
+The covered class is B1, and the composed class is the mixed input
+`M` of the first item of B10. Its composition is proved for the
+ledger-off profile of LLP 0134 and, by B12, for the pinned build with
+no authored ledger use. Every other input is open, as in LLP 0134 B7. The open items of
+B10 and the open list of B12 name the first missing premise of the
+known cases. The lists are not complete.
 
 ## Sources
 
@@ -486,6 +760,18 @@ complete.
   are the module state that jobs share.
 - `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`
   closes the response at zero pending units.
+- `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`
+  outline a collection inside the walk that reaches it.
+- `Source packages/react-server/src/ReactFlightServer.js:5021@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5043@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5054@f732f2ad70f3`
+  record a unit reference at a reused entry.
+  `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5859@f732f2ad70f3`
+  complete ledger work and queue ledger rows.
+- `Source packages/react/src/ReactCacheImpl.js:135@f732f2ad70f3`
+  is the only caller of the unit cache hooks.
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`
   make one controller per start row.
@@ -496,7 +782,8 @@ Each reservation takes a fresh ID of the one counter. The word has each
 start row before the root, each definition before its reader, and the
 rows at `si` are the items of `gi` and then `C`. The response does not
 close while a handle owes a row. Each reader's call `m` gets the
-certified outcome of its own handle at `m`.
+certified outcome of its own handle at `m`. For the mixed input with the
+ledger flag on, the flag adds no ID, pending unit or row (B12).
 
 ## Model
 
@@ -519,8 +806,8 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7 and B9–B10 with the cited source
-   lines and family LLPs. No model run checks it. Run
+2. **Source correspondence.** B2–B7, B9–B10 and B12 with the cited
+   source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

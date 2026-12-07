@@ -475,10 +475,15 @@ different handles read no identity-keyed state of each other. The
 shared counter gives fresh IDs in every job order, each stream task
 holds its own stop unit so the response does not close early, and each
 row at a stream ID routes to its own controller. Its B10 composes the
-class with the LLP 0134 Promise, collection, Date and symbol parts and
-leaves hints, `X`, rejection and shared identities open. Its
-`FlightMultiHandle` model is a finite regression. It adds no gate
-result.
+class with the LLP 0134 Promise, collection, Date and symbol parts in
+the ledger-off profile of LLP 0134, with native Promises, valid Dates,
+a total ID bound and outcome objects disjoint from the other walks in
+both directions. Its B12 bridges the pinned ledger flag for that mixed
+input with no authored ledger use: an inductive invariant shows that
+the flag adds no ID, pending unit, row, wait or service dependency.
+Hints, `X`, rejection, aliases across iterator outcomes, authored
+ledger use and the excluded lanes stay open. Its `FlightMultiHandle`
+model is a finite regression. It adds no gate result.
 
 ### Round-wide obligation ledger
 
