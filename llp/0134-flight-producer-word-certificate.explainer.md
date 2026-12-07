@@ -390,8 +390,9 @@ in the outcomes of one single-shot or `X` field as the only root field
 them in one return (LLP 0158 B13), fresh unshared Blobs at root fields,
 directly or as the whole result of an unshared native Promise
 ([LLP 0159](0159-flight-blob-root-fields.explainer.md)), also at the
-end of fresh nested record and dense array paths (LLP 0159 B12), and
-the pinned build with the ledger flag on and no authored ledger use.
+end of fresh nested record and dense array paths (LLP 0159 B12) and
+as Map values and Set members of fresh collections at root fields
+(LLP 0159 B13), and the pinned build with the ledger flag on and no authored ledger use.
 Rejecting X stays as stated here.
 
 ### Open roles

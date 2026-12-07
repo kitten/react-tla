@@ -25,10 +25,12 @@ grant. B7 gives outcomes and identity, B8 service and B9 the ledger
 flag bridge. B10 lists open cases and B11 separates proof, family
 lemmas and premises. B12 admits Blob leaves at the end of fresh nested
 record and dense array paths below a root field or a Promise result.
+B13 admits Blob values of a fresh Map and Blob members of a fresh Set
+held directly by a root field.
 
 This is a source proof in prose for every finite number of such
-fields, iterator fields, readers, items, Blob leaves, containers and
-windows under the premises of B1 and B12. It advances Q62 coverage for
+fields, iterator fields, readers, items, Blob leaves, containers,
+collections and windows under the premises of B1, B12 and B13. It advances Q62 coverage for
 this class only. The Q62 coverage requirement is still unmet. This
 LLP gives no qualified pass and no Q60 cutoff.
 
@@ -75,7 +77,9 @@ of its B13. Let `MR` be the base input with these additions:
 Blobs in collections, in a Promise that is held elsewhere or shared,
 shared Blobs, failed or canceled reads and the other open cases of B10
 are outside the class. B12 admits Blobs below a root field or a Promise
-result in fresh nested records and dense arrays.
+result in fresh nested records and dense arrays. B13 admits Blobs as
+values of a fresh Map or members of a fresh Set held directly by a
+root field.
 
 ### B2: The server work of a root Blob
 
@@ -450,10 +454,11 @@ word of the ledger-off build.
 Prose-only. Each case is outside `MR`. The second part names its first
 missing premise. The list is not complete.
 
-- **Blobs in Map or Set lists.** A client step for a closed outline
-  list that waits on a later regular writer. LLP 0117 B2 takes the
-  outline list as a completed ordered input at its parse, and the
-  model at `b` follows the outline row.
+- **Blobs in Map or Set lists.** B13 covers a Blob value of a fresh
+  Map and a Blob member of a fresh Set held directly by a root field,
+  with the client step for a list that waits on a later regular
+  writer. The other collection cases are listed in B13 with their
+  first missing premises.
 - **Blobs below a root field or a Promise result in containers
   outside the grammar of B12.** B12 lists these cases with their first
   missing premises.
@@ -482,7 +487,11 @@ Prose-only.
   extension of the ledger bridge (B9). The nested walk with no hidden
   writer, the dependency groups with their eager and lazy parses, the
   fill in place and the counts, order, observation, service and bridge
-  of nested paths (B12).
+  of nested paths (B12). The outline frame of a collection with Blob
+  values or members, its `modelRoot`, creators, paths, tokens, debt and
+  queue order, the list group that waits on each missing `b`, the root
+  that waits on the list, one construction per collection and the
+  observation, service and bridge of such collections (B13).
 - **Taken from family LLPs.** The Blob work, order facts, debt terms
   and ledger steps of LLP 0158 B2–B9 and B13, the Blob yields of
   LLP 0128 B2–B5, the mixed root of LLP 0156 B2–B7, B10 and B12, the
@@ -490,7 +499,7 @@ Prose-only.
   cut and the LLP 0134 B8 inductions.
 - **Assumed.** The premises of the base class, the host read premise
   of B1 item 4, the bounds of B1 item 5 and B5, the container premises
-  of B12, and service of each read step, ping, fulfillment and batch.
+  of B12, the collection premises of B13, and service of each read step, ping, fulfillment and batch.
   They restrict the proof, not Q62's legal schedules.
 
 ### B12: Nested record and array paths to Blob leaves
@@ -522,7 +531,11 @@ the tree to at least one Blob. Let `MRN` be `MR` with these additions:
    `Array.prototype`. The array has an own data element at each index
    below its length and no other own enumerable field.
 4. **Leaves.** Each Blob of `T` satisfies B1 items 2, 4 and 5.
-5. **Identity.** `T` is a tree. Each container and each Blob of `T`
+5. **No Proxy.** Each record and each array of `T` is an ordinary
+   object of the request realm, not a Proxy, and each `p` is not a
+   Proxy. So the walk reads each field with no trap and runs no
+   authored code.
+6. **Identity.** `T` is a tree. Each container and each Blob of `T`
    occurs once in the input, at one slot of one parent. The top of `T`
    occurs only at its field or as the result of its `p`. No node of
    `T` is reachable from another field, another tree, the base input,
@@ -530,12 +543,17 @@ the tree to at least one Blob. Let `MRN` be `MR` with these additions:
    or a key. Each `p` is held only by its field. No authored code
    changes `T` or `p` after the request starts. So each node of `T` is
    fresh, singly held and on no cycle.
-6. **Ledger flag.** B1 item 6 holds.
+7. **Ledger flag.** B1 item 6 holds.
 
 **Server walk with no hidden writer.** The walk of a record visits its
 own keys in own key order, and the walk of an array visits its
-indices in order. Each visit calls `renderModel` for the value
-(`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`).
+indices in order. Each visit goes through `resolveModel`, which calls
+`renderModel` for the value and then resolves each element of a
+returned array and each own key of a returned record
+(`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
 No value of `T` has a `toJSON` method, because the keys exclude it and
 the prototypes are unmodified. For a container `c` of `T`,
 `renderModelDestructive`
@@ -597,7 +615,7 @@ with their path entries, the top of each nested Promise result with
 its entry at `q`, the Blobs, each `p`, the task arrays and the
 windows. A path entry is a plain map write
 (`Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3`).
-By items 4 and 5 the keys are fresh and belong to one tree. No walk of
+By items 4 and 6 the keys are fresh and belong to one tree. No walk of
 the base input or of another new field meets them, and no walk of `T`
 meets a key of another owner. The only hits of the new work are the
 own root of `T` in the second walk of `q` and the own roots of the
@@ -746,21 +764,308 @@ names its first missing premise.
   the walk, which B1 item 6 does not cover.
 - **A Promise, a Map or Set, an element or another special value inside
   a tree, or a tree in a Promise that is held elsewhere.** The premises
-  of B10 for that value. B1 item 1 and item 1 of this section place
-  each new Promise directly at a root field.
+  of B10 and B13 for that value. B1 item 1 and item 1 of this section
+  place each new Promise directly at a root field, and B13 places each
+  new collection directly at a root field.
 - **Shared Blobs, failed or canceled reads, abort, and the dirty or
   stopped lanes.** As in B10.
 
 No model run checks `MRN`.
 
+### B13: Blob values of a Map and Blob members of a Set
+
+Prose-only. Let `MRC` be `MRN` with these additions:
+
+1. **Collection fields.** Any finite number of new own fields of `R`.
+   Each holds directly a native Map `μ` or a native Set `σ`. The new
+   keys satisfy B1 item 1.
+2. **Map entries.** `μ` has `n ≥ 1` entries. Each key is in the exact
+   scalar key domain of the LLP 0117 boundary contract: a string of
+   fewer than 1024 UTF-16 units, `null`, a boolean, or a finite number
+   other than negative zero. Each value is a Blob. No key is a Blob.
+3. **Set members.** `σ` has `n ≥ 1` members, and each member is a
+   Blob.
+4. **Collections.** Each `μ` and `σ` is a fresh object that the
+   realm's own `Map` or `Set` constructor made, not a Proxy and not an
+   instance of a subclass, with no own property. Its prototype is the
+   unmodified `Map.prototype` or `Set.prototype`. `Array.from`, the
+   Map, Set and Array iterators, and the client `Map` and `Set`
+   constructors are unmodified. So the walk of a collection runs no
+   authored code and calls no getter.
+5. **Leaves.** Each Blob of a collection satisfies B1 items 2, 4
+   and 5.
+6. **Identity.** Each collection and each of its Blobs occurs once in
+   the input, at one slot. No collection and no Blob of a collection
+   is reachable from another field, a tree of B12, the base input, an
+   outcome of a handle, a Promise result, another collection or a key.
+   No authored code changes a collection after the request starts.
+   So each collection and each of its Blobs is fresh, singly held and
+   on no cycle.
+7. **Ledger flag.** B1 item 6 holds.
+
+**Server: the outline frame.** The root walk reaches field `f` with
+`μ` through `resolveModel` (3558). `μ` has no `then` function and no
+`toJSON` method. `μ` is fresh, so the dedupe lookup misses (4998). The
+key has no colon and `R` has an entry, so the walk writes a path entry
+of `μ` below `R` (5059). Then the walk takes the Map branch, or for
+`σ` the Set branch
+(`Source packages/react-server/src/ReactFlightServer.js:5098@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5101@f732f2ad70f3`).
+`serializeMap` makes the list `E = Array.from(μ)`: a fresh dense array
+of fresh pairs `[k, β]` in insertion order. `serializeSet` makes the
+list `E` of the members in insertion order
+(`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`).
+`outlineModel` creates the list task with the model `E`, a `null` key
+path and a false implicit slot. That task takes the next ID `L`, one
+pending unit and the by-value entry of `E` at `L`. Then
+`outlineModel` retries the task at once, inside the root job
+(`Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`,
+3454, 3490).
+
+**Nested retry and `modelRoot`.** The retry of `L` runs in the frame of
+the unit of `L` (7713). It sets `modelRoot` to `E` (7741). The first
+render of `E` hits the entry of `E` with the by-value ID of `L`, takes
+the branch of the current root and sets `modelRoot` to `null` (5038).
+`renderFragment` returns `E`, because the task has no key path (2656).
+The retry sets `modelRoot` to `E` again, writes the entry of `E` at `L`
+again and emits the row at `L` through `resolveModel` from the holder
+`{'': E}` (7800, 7562, 7666). The root visit of `E` hits its own entry
+again and sets `modelRoot` to `null`. Then the walk visits each element
+of `E` once (3660):
+
+- **Map.** Each pair is fresh, so it misses, gets a path entry below
+  `E` with its index as key, and `renderFragment` returns it. Its
+  index 0 is the scalar key. It is an ordinary leaf of LLP 0107 and
+  reserves nothing. A string key takes no long-text branch, because
+  it has fewer than 1024 units
+  (`Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3`).
+  Its index 1 is `β`. It misses, gets a path entry below the pair and
+  takes the Blob branch, as in B2. `serializeBlob` creates the task `b`
+  and returns the marker (4496).
+- **Set.** Each member `β` misses, gets a path entry below `E` and
+  takes the Blob branch, as above.
+
+The retry queues the row at `L` with one `$B` marker at each Blob slot
+(`Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`).
+Then the frame restores `currentUnit` and the row size. `modelRoot` is
+`null` after the retry. It was `null` in the enclosing root walk too,
+since its own-root hit, and `E` is private, so no later hit of the root
+walk meets `E` (LLP 0156 B10). The root walk then returns `$Q` or `$W`
+with the hex ID `L` for `f`.
+
+**Paths and isolation.** The new keys are each collection with its
+path entry below `R`, each list `E` with its by-value entry at `L`,
+each pair with its path entry below `E`, each Blob with its path entry
+below its pair or below `E`, the task arrays and the windows. By items
+4 and 6 they are fresh, and each belongs to one collection. Each
+collection, pair and Blob is visited once. The only hits of the new
+work are the two own-root hits of `E` in the retry of `L` and the own
+roots of the Blob retries. So no path entry of a collection is read,
+no path reference is written, and B4 holds with these keys added.
+
+**Tokens, IDs and debt.** Each collection spends one collection token
+of LLP 0134 B8, once, because it is visited once. The list and the
+pairs reserve nothing (LLP 0117, joint reservation certificate). Each
+Blob of a list reserves as in B5. Let `nC` be the number of collection
+fields. Then
+
+`AR = A0 + nP + nC + Σβ (1 + mβ + hβ)`,
+
+with the sum over every new Blob, and the lifetime pending count of B5
+adds `nC`. The unit of `L` is the unit of its row. That row is queued
+in the root job, so at each job boundary the unit is in the term of
+queued rows of LLP 0158 B5 until a flush writes it. Each Blob task of
+a list holds one unit until its retry, so the response does not close
+while a Blob of a list is read.
+
+**Queue order.** The root job queues the row at `L` inside its walk of
+`R`, before it queues the root row at 0, because the root row is
+queued after the walk of every field. The Blob tasks of `E` are made
+in the root job, so by O2 of LLP 0158 B3 their input blocks are queued
+in later batches. So the regular queue has, for each collection, the
+row at `L`, then the root row, then the input block of each Blob of
+`E`. The blocks of different Blobs have any order that O1–O4 allow.
+
+**Client: the list group.** Only the root row names `L`, and the row at
+`L` precedes it. So no chunk for `L` exists at the dispatch of the row
+at `L`, and the row is kept as a recipe
+(`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+The root parse happens in the fill of row 0 or at a later subscription
+(B6). At `f` it reads `$Q` or `$W` and calls `getOutlinedModel` with
+`createMap` or `createSet`
+(3175,
+`Source packages/react-client/src/ReactFlightClient.js:3180@f732f2ad70f3`,
+2664). Chunk `L` is a recipe, so `getOutlinedModel` initializes it
+inside the root parse with its own handler (1337). That handler is the
+**list group**. Each `$B` of the list calls `getOutlinedModel` with
+`createBlob`. A model at `b` that has arrived is a recipe, because no
+parse named it before. It is initialized inline, its definitions
+precede it, and the Blob is made at once (2902). A missing model at `b`
+adds one dependency to the list group and leaves the placeholder
+`null` in its slot (2328). At the end of the list parse one of two
+cases holds:
+
+- **List complete.** No Blob of the list is missing. Chunk `L`
+  completes in its parse (1232). `getOutlinedModel` then calls the
+  mapper once on the list, which makes one `new Map(E')` or
+  `new Set(E')` from the decoded list `E'`
+  (`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
+  It returns the collection to `f`. The root group gets no dependency
+  from `f`.
+- **List waits on `b`.** At least one Blob of the list is missing.
+  Chunk `L` stays blocked, with one dependency for each missing Blob.
+  `initializeModelChunk` restores the handler of the root parse.
+  `getOutlinedModel` finds `L` blocked and calls `waitForReference`
+  with the mapper, the root record and the key `f`. This adds one
+  dependency to the root group (2328). So the holder waits on the
+  list, and the list waits on each missing `b`.
+
+In the fill form of B6 every Blob of each list is missing, by the
+queue order. So each collection field adds exactly one dependency to
+the root group, and the list group of `L` counts every Blob of `E`. In
+the form of a later subscription the counts include only the missing
+models.
+
+**Release chain.** A later row at a missing `b` has the reference of
+the list as a listener, so its fill initializes its chunk at once
+(1014). `fulfillReference` makes the Blob, writes it into its slot of
+the list, index 1 of its pair or its member index, and removes one
+dependency of the list group (2083). The slot key is a decimal index.
+It is not empty and not `__proto__`. Index 0 of a pair holds a scalar
+key, and index 0 of a Set list holds a Blob or the placeholder, so no
+parent is taken for an element tuple. The row that removes the last
+dependency of the list group initializes chunk `L` and wakes its only
+listener, the reference of the root
+(2041,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+`fulfillReference` then calls the mapper once on the filled list,
+writes the collection into `f` of the root record and removes one
+dependency of the root group (2083). If that was the last dependency,
+the root completes and wakes the program (2041). All these steps run
+in the dispatch of that row at `b`, at a step boundary of every
+controller, as in B6.
+
+**Root readiness.** So the root group counts the base dependencies of
+the root parse, each Blob of a direct or nested field whose model is
+missing at the parse, and each collection whose list has a missing
+Blob at the parse. If the count is zero, the root completes in its
+parse: in the fill of row 0, which needs that no collection and no
+direct or nested Blob is missing, or in the call of the program at a
+later subscription. Otherwise it completes in the dispatch of the row
+that removes its last dependency: the last missing row at some `b`,
+of any field or list, or a late writer of the base input.
+
+**One construction.** The marker of `L` occurs once, in the root row,
+and the root row is parsed once. So `getOutlinedModel` runs once for
+`L`. It calls the mapper inline only when `L` is complete, and
+otherwise it adds one reference and does not call the mapper. Chunk
+`L` leaves the blocked state once, because `initializeChunkIfUnblocked`
+first tests that the chunk is blocked (2041). So the one reference is
+woken once, and each collection is constructed exactly once. The row
+at `L` is parsed once, so each marker of a Blob of the list is read
+once, and each Blob is made once. The mapper reads the list only after
+the list group has no dependency, so the collection never holds a
+placeholder.
+
+**Observation.** For a Map field `f`, the decoded root has `f` as an
+own field. Its value is a fresh client Map with `n` entries in the
+authored insertion order. Each key is the authored scalar, by the leaf
+rules of LLP 0107. The keys are distinct by SameValueZero on the
+server, so they are distinct on the client, and no entry collapses
+into an earlier one (LLP 0117 B3). Each value is a native Blob with the
+fixed bytes and normalized type of its `β`. For a Set field, the value
+is a fresh client Set of `n` Blobs in the authored order. The Blobs are
+distinct allocations, so no member collapses. A Set compares members
+by identity, and B13 admits a Blob member only because it is a fresh
+allocation on each side. Each collection and each Blob is one
+allocation, in its own class of the alias partition. The list, the
+pairs, the windows and the placeholder are not observed (LLP 0117,
+observation). The completed agreement of B7 holds with these
+additions: every completing schedule gives the same collections with
+the same order, keys, bytes and types.
+
+**Rank.** Add a slot edge from each collection field of `R` to its
+collection, a list edge from the collection to each position of its
+list, and from each position to its Blob, with the owner node and edges
+of B6 for each Blob. The constructor reads only the list, and the list
+reads only the models at `b` (LLP 0117, writer certificate). No new
+node has an edge to a handle, a tree of B12, the base input or `R`. So
+the joint graph stays a finite DAG, and the rank induction of LLP 0134
+B8 holds.
+
+**Effect on the handles.** As in B6 and B12. The root group can
+complete later. A later grant only removes the schedules in which a
+call comes before it, so the lemmas of LLP 0156 B6, LLP 0157 B4 and
+LLP 0158 B6 hold.
+
+**Service.** B8 holds for each Blob of each list, under the host read
+service of B1 item 4. After every missing `b` arrives, each list group
+completes, and then the root group is granted.
+
+**Ledger flag.** B9 holds with these additions. The root unit is the
+creator of each list task, because the root walk runs with the root
+unit as `currentUnit` (B9 item 1). The unit of `L` is the creator of
+each Blob task of its list, because the retry of `L` sets
+`currentUnit` to that unit (LLP 0158 B9 item 1). The reader of each
+such Blob starts inside the `unitStorage.run` frame of `L`, and its
+read steps read no unit (LLP 0158 B9 item 3). The outline frame is the
+collection frame of LLP 0156 B12 item 3. A path entry makes no ledger
+call (4004). The two own-root hits of `E` take the branch of the
+current root, with no call of `recordUnitReference` (5038). No other
+hit occurs. On the client, `$Q`, `$W` and `$B` take their own cases,
+and none is a ledger tag or `$y`.
+
+**Joint root.** The claim holds beside the iterator fields of each base
+class of B1, for this reason only: by item 6 each collection and each
+of its Blobs is reached only by the root walk and the retry of its own
+list. So they are part of the ordinary part of LLP 0156 B10 item 3,
+with no key that another walk meets, and the outline is a frame of the
+root job, as for every collection of LLP 0156 B10. No step of the proof
+reads a row, key or controller of a handle.
+
+**Claim.** B2–B9 hold for `MRC`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7 and the additions of
+B12 and of this section.
+
+**Beyond B13.** Each case is outside `MRC`. The second part names its
+first missing premise.
+
+- **A Blob as a Map key.** An equality certificate for a key whose
+  value is made after the list parse. The LLP 0117 key domain admits
+  no Blob.
+- **A collection in a tree of B12, in a Promise result, in another
+  collection or in a handle outcome.** The order and creator facts of
+  that holder frame. This section derives them only for the root job.
+- **A collection with entries that are not Blob values or Blob
+  members, an empty collection beside these fields, or a Blob below a
+  container inside a list.** A charge statement for those entries, as
+  in B12, and the LLP 0117 same-row alias rules for the list.
+- **A shared collection, a second path to a collection or a Blob, or a
+  cycle.** An alias certificate for a path reference into a holder
+  that can still be blocked, as in B12. A second visit of a collection
+  hits its path entry below `R`.
+- **A Proxy, a subclass, own properties, modified built-ins or an
+  accessor.** An inventory of the authored code that `Array.from`, the
+  iterators or the client constructors can run in the root job or in
+  the list parse.
+- **Shared Blobs, failed or canceled reads, abort, and the dirty or
+  stopped lanes.** As in B10.
+
+No model run checks `MRC`.
+
 ## Boundary contract
 
-The covered class is `MR` of B1 and `MRN` of B12, in the pinned build
-with the ledger flag on and no authored ledger use, and in the
-ledger-off profile of LLP 0134. Its certified observation is that of
-B7, with the additions of B12 for nested paths. Every other input
-is open, as in LLP 0134 B7. B10 and B12 name the first missing
-premise of the known open cases. The list is not complete.
+The covered class is `MR` of B1, `MRN` of B12 and `MRC` of B13, in
+the pinned build with the ledger flag on and no authored ledger use,
+and in the ledger-off profile of LLP 0134. Every container and
+collection of the class is fresh and is not a Proxy. Its certified
+observation is that of B7, with the additions of B12 for nested paths
+and of B13 for collections. Every other input is open, as in LLP 0134
+B7. B10, B12 and B13 name the first missing premise of the known open
+cases. The list is not complete.
 
 ## Sources
 
@@ -814,21 +1119,49 @@ premise of the known open cases. The list is not complete.
 - `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
   parse a row and revive its records and arrays in place.
+- `Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`
+  render a value and resolve the elements and own keys of the result.
+- `Source packages/react-server/src/ReactFlightServer.js:5098@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5101@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`
+  take the Map and Set branches, make the list and retry its outline
+  task at once.
+- `Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`
+  test for a long string and queue a model row.
+- `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3180@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
+  keep an unread row as a recipe, revive `$W`, construct a Map or a
+  Set and initialize a blocked chunk.
 
 ## Invariants
 
-The holder row of each new Blob precedes its input block. Each Blob
-task holds one pending unit until its retry, so the response does not
-close while a Blob is read. The root waits for the model at `b` of each
-direct field and each Blob of a nested field, and for no Promise
-result. Each holder row is one dependency group, at every depth. Each
-new Blob and each new container is made once, in its own alias class.
+The holder row of each new Blob precedes its input block, and the row
+of each new list precedes the root row. Each Blob task holds one
+pending unit until its retry, so the response does not close while a
+Blob is read. The root group counts the base dependencies of the root
+parse, each Blob of a direct or nested field whose model is missing at
+the parse, and each collection whose list has a missing Blob at the
+parse. It counts no Promise result. With a zero count the root
+completes in its parse, in the fill of row 0 or in the call of the
+program at a later subscription. Otherwise it completes in the
+dispatch of the row that removes its last dependency, a row at some
+`b` or a late writer of the base input. Each holder row and each list
+is one dependency group, at every depth. Each new Blob, container and
+collection is made once, in its own alias class.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks `MR` or `MRN`.
+classes. No model run checks `MR`, `MRN` or `MRC`.
 
 ## Rulings
 
@@ -838,7 +1171,8 @@ applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each
 Promise-result field, with no new observation. B12 adds the ordinary
 records and arrays of LLP 0107 around such Blobs, which is no new
-observation either. The [decision index](../docs/decisions.md) names
+observation either. B13 adds the Map and Set observation of LLP 0117
+B3 around such Blobs, with no new observation. The [decision index](../docs/decisions.md) names
 the next question and the counted failures.
 
 ## Verification and completion
@@ -846,7 +1180,7 @@ the next question and the counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 and B12 with the cited source
+2. **Source correspondence.** B2–B9, B12 and B13 with the cited source
    lines and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

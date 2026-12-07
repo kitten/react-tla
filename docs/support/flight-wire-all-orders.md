@@ -531,18 +531,26 @@ the dependency of its holder row on the model at `b` in advance. The
 input block is published later, after that holder row, in any order
 against the other blocks. A Blob task is one more token of the
 LLP 0134 B8 induction and holds a pending unit until its retry. The
-root waits for the model at `b` of each direct field, so the root is
-granted late, in the dispatch of the last missing `b`. It does not
-wait for a Promise result. A late root grant only removes schedules in
-which a call comes early, so the handle lemmas hold. Its B9 extends
-the ledger bridge. Its B12 admits fresh, singly held, acyclic nested
+root waits only for the relevant dependencies that are missing at its
+parse: the base dependencies, and each direct Blob whose model at `b`
+has not arrived. It does not wait for a Promise result. With none
+missing, the root completes in its parse, in the fill of row 0 or in
+the call of the program at a lazy parse. Otherwise it completes in the
+dispatch of the final writer among the base writers and the Blob
+writers. A late root grant only removes schedules in which a call
+comes early, so the handle lemmas hold. Its B9 extends the ledger
+bridge. Its B12 admits fresh, singly held, acyclic, non-Proxy nested
 records and dense arrays with only Blob leaves below such a field or
 Promise result. The containers are inline in the holder row and
 reserve nothing. Each holder row is one dependency group at every
-depth, so the root waits also for each Blob of a nested field. Its
-B6 now counts the base dependencies of the root parse and separates
-the eager fill from the lazy parse. Blobs in collections and in other
-nested slots stay open. It has no model and adds no gate result.
+depth, so the root waits also for each missing Blob of a nested
+field. Its B13 admits Blob values of a fresh Map and Blob members of a
+fresh Set held directly by a root field. The list outline is retried
+inside the root job and queued before the root row. A list waits on
+each missing `b`, and the root waits on each such list. Each
+collection is constructed once. Blob keys, collections in other
+holders and Blobs in other nested slots stay open. It has no model
+and adds no gate result.
 
 ### Round-wide obligation ledger
 

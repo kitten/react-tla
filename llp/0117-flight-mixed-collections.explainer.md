@@ -382,7 +382,10 @@ or cyclic writers. Other constructor
 roles (e.g. FormData, Blob, Error, elements), streams and iterators,
 weak or unsuccessful results, partial delivery, ancillary development
 and ledger work, split routing and broader renderers require their own
-correspondence. A missing certificate is not evidence of a failed
+correspondence. [LLP 0159](0159-flight-blob-root-fields.explainer.md)
+B13 gives one for Blob values of a fresh Map and Blob members of a
+fresh Set held directly by a root field, where the list waits on
+later Blob rows. A missing certificate is not evidence of a failed
 round trip or completed-pair difference.
 
 `pnpm check` runs main and alt and the mutant in
