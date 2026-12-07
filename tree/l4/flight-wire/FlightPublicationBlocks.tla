@@ -98,6 +98,10 @@ YChunk == [d \in 2 .. MaxId |->
 \* No cell is reserved, so the other cause of bad cannot occur here.
 YBad == \E i, j \in 1 .. Len(DecRows) :
           i < j /\ DecRows[i].k = "T" /\ DecRows[j].k = "T" /\ DecRows[i].id = DecRows[j].id
+\* No call is made, so the terminal cell exists only once C is read, resolved.
+YDone == IF \E j \in 1 .. Len(dec) : dec[j] = JobNReg
+           THEN [st |-> "resolved", rec |-> NItems + 1, lis |-> FALSE]
+           ELSE [st |-> "none", rec |-> 0, lis |-> FALSE]
 YCells == [c \in 1 .. Len(ItemRows) |->
                [st |-> IF ItemRows[c].k = "V" THEN "init" ELSE "resolved",
                 refs |-> ItemRows[c].refs, rec |-> ItemRows[c].job, val |-> 0,
@@ -134,7 +138,8 @@ BlocksInOrder ==
 Y == INSTANCE FlightYieldCertificate WITH
        it <- YIt, nid <- YNid, debt <- YDebt, dd <- {0}, q <- YQ,
        wire <- YWire, closed <- YClosed, rd <- Len(dec), chunk <- YChunk,
-       cells <- YCells, wi <- Len(ItemRows), ri <- 0, objs <- 0, bad <- YBad
+       cells <- YCells, wi <- Len(ItemRows), ri <- 0, objs <- 0, bad <- YBad,
+       tc <- YDone
 
 (* Under the mapping above, every behaviour of the blocks is a behaviour of
    the safety spec of FlightYieldCertificate with demand erased: each step

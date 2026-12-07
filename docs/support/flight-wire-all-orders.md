@@ -414,6 +414,8 @@ model refines its certificate model and meets its invariants and a
 demand-free completion under the mapping. Its B12 adds a bounded
 consumer with its own client state and checks reservation, readiness,
 identity and, under separate demand and service premises, completion.
+Its B13 extends that consumer to the terminal ordinal, with early and
+late terminal calls around the client dispatch of `C`, at fixed sizes.
 The Q62 coverage requirement is still unmet. It adds no gate result.
 
 ### Round-wide obligation ledger

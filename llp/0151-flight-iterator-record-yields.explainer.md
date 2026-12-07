@@ -32,7 +32,8 @@ blocks, erasure, delay and service. B8 gives demand and completion.
 B9 separates the proof from the finite regressions. B10 lists the
 gaps. B11 states the finite checked link from the block and flush
 model to the certificate model, and its limits. B12 adds a bounded
-consumer and a concrete client to that link.
+consumer and a concrete client to that link. B13 extends that consumer
+to the terminal ordinal `M + 1`.
 
 This LLP advances Q62 coverage for this family only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
@@ -461,17 +462,19 @@ do not supply it.
   properties of B5, `YieldRefines` and the five mapped certificate
   invariants of B11.
 - `FlightYieldCertificate` is a job-level model of B3 and B4 with IDs,
-  debt, dedupe entries, item cells and demand. A flush accepts any
-  nonempty prefix of whole rows. Its tree cfg is a text item, a record
-  with two fields, a text item and a record with one field. It checks
-  the five invariants of B3 and B4, `Reservation` and `Completes`.
+  debt, dedupe entries, item cells, the terminal cell and demand. A
+  flush accepts any nonempty prefix of whole rows. Its tree cfg is a
+  text item, a record with two fields, a text item and a record with one
+  field. It checks the five invariants of B3 and B4, `Reservation`,
+  `DoneCell` (B13) and `Completes`.
 - `FlightYieldDemand` adds a consumer and a client to
   `FlightPublicationBlocks` (B12). Its tree cfg is a record with two
   fields, a text item and a record with one field, one hint call and a
-  consumer that calls `next()` three times. It checks `DemandRefines`,
-  `DReservation`, `DDefsReady` and `DCellIdentity`.
+  consumer that calls `next()` four times, the last time for the
+  terminal ordinal (B13). It checks `DemandRefines`, `DReservation`,
+  `DDefsReady`, `DCellIdentity` and `DDoneCell`.
 
-`yield-induction.mutants.mjs` has twenty-nine mutants, one or more for each
+`yield-induction.mutants.mjs` has thirty-four mutants, one or more for each
 property: the second block without its own atomic job, a flush that
 stops on `true`, a close without the destination, the second owner
 before its pair, the first owner swapped with the first pair of the
@@ -490,7 +493,8 @@ a client that can skip any regular row that it reads, any number of
 times. That last control fails `YCellIdentity` because a skipped item
 row moves the ordinals of the later cells. One more is checked against
 `Reservation`: a reserved cell with no listener. Seven more are checked
-against the demand model (B12).
+against the demand model (B12), and five more against the terminal
+cell (B13).
 
 [`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
 runs every property of LLP 0143 and the block properties on two
@@ -512,7 +516,7 @@ each. The five certificate profiles of the script with fairness
 (`cert-main` to `cert-wide`) also check `Drained` and `Reservation`. The
 certificate tree cfg in `pnpm check` checks `Completes` and not
 `Drained`. The script also runs the profiles, witnesses, controls and
-mutants of B12.
+mutants of B12 and B13.
 
 A pass shows only that these finite profiles satisfy the rules. It is
 not a reduction for every number of blocks or every block length. The
@@ -628,7 +632,9 @@ the block properties of B5 do not apply to the certificate.
   model has no consumer, so a check covers only the branch of B4 where
   no reader reserved a cell. Under this mapping the reserved branch is
   covered only by the certificate model alone. B12 covers it under a
-  second mapping, with a consumer.
+  second mapping, with a consumer. The terminal cell of B13 maps to a
+  resolved cell once the client has read `s:C`, and does not exist
+  before that.
 
 **Mapped invariants.** The tree cfg and every block profile of the
 script also check `YIdsMonotone`, `YOwnRefs`, `YDebit`, `YDefsReady`
@@ -698,7 +704,8 @@ TLA tree/l4/flight-wire/FlightYieldDemand.tla#DCellIdentity
 **Consumer and client.** `FlightYieldDemand` extends
 `FlightPublicationBlocks` with a consumer and an iterator client. The
 consumer program calls `next()` `Want` times, for the ordinals
-`1 .. Want`, with `0 ≤ Want ≤ NItems`. The client has its own state:
+`1 .. Want`, with `0 ≤ Want ≤ NItems + 1`. The call of ordinal
+`NItems + 1` is the terminal call of B13. The client has its own state:
 the cells, each with its status, the entry that was written into it, its
 object and its listener flag; the write index; the read index; the
 count of objects made; the set of definition entries that are
@@ -730,9 +737,9 @@ they have content in both branches of B4: a reserved record cell that
 initializes at its row (eager), and a resolved record cell that
 initializes at its read (lazy). The tree cfg is a record with two
 fields, a text item and a record with one field, one hint call and
-`Want = 3`. The script also runs the items of the tree cfg of
-`FlightPublicationBlocks` with one hint call at `Want = 4` and
-`Want = 2`.
+`Want = 4`, and the script also runs it at `Want = 3`. The script also
+runs the items of the tree cfg of `FlightPublicationBlocks` with one
+hint call at `Want = 5`, `Want = 4` and `Want = 2`.
 
 **Demand-free profiles.** `FlightPublicationBlocks`, its cfg and its
 profiles do not change. With `Want = 0` the client state is a function
@@ -746,9 +753,9 @@ client step. `Demand` is weak fairness of the consumer call. `Want`
 sets how many calls the program makes, and `Demand` says that each of
 these calls occurs. The script checks, on the tree cfg:
 
-- with `Service`, `Demand` and `Want = NItems`: `DCompletes`
-  (`YD!Completes`), `DDemandFair` (`YD!FairSpec`, the mapped fairness
-  with `Demand`), `DDrained` and `DProducerFair`;
+- with `Service`, `Demand` and `Want = NItems` or `Want = NItems + 1`:
+  `DCompletes` (`YD!Completes`), `DDemandFair` (`YD!FairSpec`, the
+  mapped fairness of the item calls), `DDrained` and `DProducerFair`;
 - with `Service`, `Demand` and `Want = 2`: `DDrained` and
   `DProducerFair` hold, and `DCompletes` and `DDemandFair` each fail;
 - with `Service` and `Want = 0`: `DDrained` and `DProducerFair`;
@@ -762,7 +769,8 @@ fairness, not an assumption.
 **Witnesses.** Each is a reachable model state of the tree cfg: a
 reserved record cell, an eager and a lazy record initialization, a
 resolved record cell that waits, a reserved text cell, two objects, and
-a closed run with every row read and every cell read and initialized.
+a closed run with every row read and every item cell read and
+initialized.
 
 **Faults.** Seven mutants are checked against the tree cfg, and each
 fails its property. `DReservation`: a reserved cell with no listener,
@@ -772,18 +780,191 @@ client that gives every record the same object. `DDefsReady`: a client
 that initializes a reserved record cell at the first definition of its
 block, and a loop model that pushes the second owner before its pair.
 `DemandRefines`: a consumer that calls `next()` once more than its
-bound.
+bound, past the terminal ordinal (`demand-call-past-terminal`).
 
-**Limits.** The consumer makes one call at a time, in ordinal order,
-and calls at most `NItems` times. Demand of ordinal `M + 1` and the
-done result are not modeled, because the certificate has no `Demand`
-step for the return. `DCompletes` covers the item cells and the close,
-not `{done: true, value: undefined}`. A listener is a flag; no
+**Limits.** Each call is one atomic step for the next ordinal, in
+ordinal order. A call does not wait for an earlier result to settle,
+so several calls can be outstanding at once. The consumer calls at most
+`NItems + 1` times. `DCompletes` covers the item cells and the close;
+B13 covers the terminal ordinal. A listener is a flag; no
 scheduling of `then` callbacks is modeled. Objects are counted, not
 built, so their content is the prose of B4. The text values are not
 modeled. This is a check of finite profiles. It is not unbounded, not a
 TLAPS proof and not a link to source. It supplies no Q60 bound and no
 Q62 qualified pass.
+
+### B13: The terminal ordinal on the block runs
+
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#DoneCell
+TLA tree/l4/flight-wire/FlightYieldDemand.tla#DDoneCell
+
+**Source.** These facts come from the pinned blobs at
+`f732f2ad70f3`:
+
+1. **Server.** The done reaction of an `undefined` return queues
+   `s:C` with no payload
+   (`Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`,
+   lines 2044–2045). Later, a flush submits it and the request closes
+   (B3, B7). The request close is a server step.
+2. **Client dispatch of C.** The client dispatches the row `s:C` to
+   `stopStream`
+   (`Source packages/react-client/src/ReactFlightClient.js:6084@f732f2ad70f3`).
+   That function calls `close` on the controller with `"$undefined"`
+   for the empty row
+   (`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`,
+   line 4255). This is a client step at the read of the row. It is
+   different from the server close and from EOF.
+3. **close.** `close` sets the `closed` latch and writes the terminal
+   cell at the write index
+   (`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
+   After the `M` item rows, the write index is `M`, so this is the cell
+   of ordinal `M + 1`. If no call reserved that cell, `close` makes a
+   new resolved cell with the JSON
+   `{"done":true,"value":"$undefined"}`
+   (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`).
+   If a call reserved it, `close` resolves the reserved cell
+   (`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+   When the cell has a listener, it initializes at once
+   (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   Then `close` increments the write index. Its loop over extra reserved
+   cells does nothing unless a call past `M + 1` was made.
+4. **next.** Each call of `next()` is synchronous and takes the next
+   read index
+   (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+   lines 4199–4219). If that index equals the buffer length and the
+   controller is not closed, the call pushes a new pending cell. In all
+   other cases it returns the cell at the index and increments the
+   index. The call does not wait for an earlier result. So several calls
+   can be outstanding at once. A fresh `{done: true, value: undefined}`
+   that is not a buffer cell comes only from a call at the buffer length
+   after `close`. Because `close` always writes the cell of ordinal
+   `M + 1`, only a call past `M + 1` can get one.
+5. **EOF.** After `s:C`, EOF reaches `close(response)`
+   (`Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`)
+   or `reportGlobalError`
+   (`Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`).
+   Both visit only the entries of `response._chunks`
+   (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+   The iterator cells are not entries there. For the stream chunk,
+   `close` and `error` of the controller return at the `closed` latch.
+   So EOF after `s:C` changes no iterator cell.
+
+So the terminal call has two branches. **Early**: the call comes
+before the client dispatches `s:C`. It reserves the cell of ordinal
+`M + 1` as a pending cell. The dispatch of `s:C` resolves it, and it
+initializes at once when it has a listener (eager). **Late**: the
+client dispatches `s:C` first. The cell is resolved, with no listener.
+A later call returns it, and its first `then` initializes it
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`)
+(lazy). In both branches the result is `{done: true, value: undefined}`.
+The server close is not a condition in either branch.
+
+**Certificate.** `FlightYieldCertificate` has a terminal cell `tc` with
+a status, the ordinal of the row written into it and a listener flag.
+The certificate `Read` of `C` resolves it, or initializes it when a
+call reserved it. `DemandDone` is the terminal call: it needs the read
+index at `NItems`, so it comes after the item calls. It reserves the
+cell, or initializes the resolved cell, and sets the read index to
+`NItems + 1`. `DoneCell` states that the terminal cell follows from two
+facts alone: whether the client has read `C`, and whether the terminal
+call was made. Once `C` is read, every item cell is written. The
+server close is not a condition. `Terminates` states that the request
+closes, every row is read, and every item cell and the terminal cell
+are initialized. `DoneFairSpec` is `FairSpec` with weak fairness of
+`DemandDone`. `FairSpec`, `ProducerFair` and `Drained` do not change.
+`Reservation` now reads the read index only up to `NItems`, and
+`Completes` now reads `ri ≥ NItems`, because the read index can count
+the terminal call. These two changes keep the item claims as they
+were.
+
+**Concrete terminal cell.** The client of `FlightYieldDemand` keeps the
+terminal cell in its own cell array, at ordinal `NItems + 1`. Two steps
+change it, by the same buffer rule as the item cells: the client read
+of the entry `C`, as `close` at the write index, and the consumer call
+of ordinal `NItems + 1`. `YD` maps `tc` from this cell, the item cells
+from the cells `1 .. NItems`, `wi` from the write index up to `NItems`,
+and `ri` from the call count. So `DemandRefines` compares each change
+of the concrete terminal cell with the certificate `Read` of `C` or
+`DemandDone`. A call past the terminal ordinal has no certificate step.
+`DDoneCell` is `YD!DoneCell`, checked on every reachable state.
+
+**Checked.** The tree cfg (three items, `Want = 4`) checks
+`DemandRefines`, `DReservation`, `DDefsReady`, `DCellIdentity` and
+`DDoneCell`. The script checks the same properties at `Want = 3` (no
+terminal call), and on four items at `Want = 5` and `Want = 4`. The
+certificate tree cfg checks `DoneCell`, and the five certificate
+profiles of the script check it too. Under `DoneFairSpec`, three
+certificate profiles check `Completes` and `Terminates`. Under
+`FairSpec`, `Terminates` fails.
+
+**Demand and service.** These are the premises of B12. The script
+checks:
+
+- three items: with `Service`, `Demand` and `Want = 4`, `DCompletes`,
+  `DDemandFair`, `DDrained`, `DProducerFair`, `DTerminates`
+  (`YD!Terminates`) and `DDoneFair` (`YD!DoneFairSpec`) hold;
+- three items: with `Service`, `Demand` and `Want = 3`, `DCompletes`,
+  `DDemandFair`, `DDrained` and `DProducerFair` hold, and `DTerminates`
+  and `DDoneFair` each fail;
+- three items: with `Service` and no `Demand`, and with `Demand` and
+  no `Service`, `DTerminates` fails while `DemandRefines` holds;
+- four items, with no hint call and an accepting writable: with
+  `Service`, `Demand` and `Want = 5`, the six properties of the first
+  item hold; with `Want = 4`, `DTerminates` fails. The four-item tree
+  profile with a hint call and `false` samples has too many states for
+  a practical liveness check, so its terminal runs check safety only.
+
+**Witnesses.** Each is a reachable state of the three-item tree cfg: a
+terminal cell reserved before `C` is read; a reserved terminal cell
+while the server has closed the request and the client has not read
+`C`; a reserved terminal cell initialized at the read of `C` (early); a
+resolved terminal cell after `C` with no call; a terminal cell
+initialized by a call after `C` (late); all four calls outstanding with
+no cell settled; and a closed run with every row read and every cell
+initialized, the terminal cell too. The certificate tree cfg has
+witnesses of a reserved, an early and a late terminal cell.
+
+**Faults.** Five mutants, each on its tree cfg:
+
+- `cert-done-before-c` (`DoneCell`): the certificate terminal call
+  before `C` gives the done result at once;
+- `cert-done-unsettled` (`DoneCell`): the certificate read of `C`
+  leaves a reserved terminal cell pending;
+- `done-early-before-c` (`DDoneCell`): the concrete terminal call
+  before `C` gives the done result at once;
+- `done-missing-settlement` (`DemandRefines`): the concrete client read
+  of `C` leaves a reserved terminal cell pending;
+- `done-settled-at-close` (`DDoneCell`): the concrete client settles a
+  reserved terminal cell at the server close, before it reads `C`.
+
+The script also runs `done-missing-settlement` as a liveness control:
+`DTerminates` fails under `Service` and `Demand` with `Want = 4`.
+
+**Limits and audit notes.**
+
+- **Calls.** "Atomic" means that a `next()` call and its reservation or
+  read are one step. A call does not wait for an earlier result, so
+  several calls can be outstanding. The model has no call past the
+  terminal ordinal. So it does not cover the loop of `close` over extra
+  reservations or the fresh done result of an extra call, and this LLP
+  claims nothing about them.
+- **Listeners.** A reserved cell has the listener flag set, as in B12.
+  This stands for a `then` that the caller attached before the cell
+  was resolved. In a run where the caller attaches `then` only after
+  the dispatch of `C`, the reserved cell resolves with no listener and
+  initializes at that `then`. The model does not have that order as a
+  separate case. "Settled" means the cell state. No listener delivery,
+  wake order or callback is modeled or claimed.
+- **Values.** The model does not count the terminal result object in
+  `objs`, and it does not model the `undefined` value. These come from
+  the source facts above.
+- **EOF.** EOF is not a model step. EOF is the state where the request
+  is closed and the client has read every accepted row. The EOF
+  argument is source fact 5 above, not a check.
+- **Scope.** This is a check of finite profiles: three items, and four
+  items with a lighter profile for liveness. It is not unbounded and
+  not a TLAPS proof. It is not a link to source. The source facts are
+  prose. It supplies no Q60 bound and no Q62 qualified pass.
 
 ## Boundary contract
 
@@ -836,7 +1017,7 @@ it, each pushed by one job, and maps its state to
 `FlightYieldCertificate`, the job-level model of the producer and
 decoder certificate (B11). `FlightYieldDemand` adds a bounded consumer
 and a client with its own cells and maps to the certificate with
-demand (B12).
+demand (B12), through the terminal ordinal (B13).
 Both omit the text, the byte content of the rows and the dispatcher, and
 the certificate model also omits hints and the staged view. B9 lists the
 profiles, witnesses, controls and mutants. The proof is B2–B8.
@@ -857,7 +1038,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    sh scripts/check-flight-yield-induction.sh <new report dir>
    ```
 
-   `pnpm check` runs the three tree cfgs with their twenty-nine mutants. Run
+   `pnpm check` runs the three tree cfgs with their thirty-four mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

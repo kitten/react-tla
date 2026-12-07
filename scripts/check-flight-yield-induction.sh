@@ -13,7 +13,10 @@
 # with its own cells, objects and definitions: the refinement with demand,
 # the mapped reservation, readiness and identity, demand-dependent completion
 # under explicit service and demand fairness, controls that fail it, and
-# witnesses of reserved, eager and lazy cells. Regressions
+# witnesses of reserved, eager and lazy cells. The consumer can also call
+# next() for the terminal ordinal NItems + 1, before or after the client
+# dispatches C: the terminal cell, its completion under service and demand,
+# witnesses of early and late terminal demand, and controls. Regressions
 # at fixed sizes, not the proof for every number of yields, and not
 # reachability in admitted runs.
 # Usage: check-flight-yield-induction.sh <new report dir>
@@ -35,7 +38,7 @@ cd "$reports"
 mapped='YIdsMonotone YOwnRefs YDebit YDefsReady YCellIdentity'
 all="INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder $mapped"
 live='PROPERTIES Refines Completes YieldRefines'
-call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity Reservation'
+call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity Reservation DoneCell'
 clive='PROPERTIES Completes Drained'
 
 # Each witness is violated when the named situation is reachable. B1 and B2
@@ -92,6 +95,11 @@ NoEagerSecond == ~(Len(cells) >= R2 /\ cells[R2].st = "pending"
   /\ \E j \in rd + 1 .. Len(wire) : wire[j].k = "Y" /\ wire[j].job = R2)
 \* The cell of the second record is resolved with no listener.
 NoLazySecond == ~(Len(cells) >= R2 /\ cells[R2].st = "resolved")
+\* The terminal call reserves the terminal cell before C is read, the reserved
+\* cell initializes at C, or C resolves it and a later call initializes it.
+NoEarlyDone == ~(tc.st = "pending")
+NoEagerDone == ~(tc.st = "init" /\ tc.lis)
+NoLateDone == ~(tc.st = "init" /\ ~tc.lis)
 =============================================================================
 TLA
 
@@ -112,9 +120,26 @@ NoReservedText == ~(\E c \in 1 .. NItems :
   ~IsRec(c) /\ c <= Len(cl) /\ cl[c].st = "init" /\ cl[c].lis)
 \* Two record cells hold two objects.
 NoTwoObjects == ~(alloc = 2)
-\* Closed with every row read and every cell read and initialized.
-NoAllInit == ~(closed /\ rd = Len(wire) /\ cr = NItems /\ Len(cl) = NItems
+\* Closed with every row read and every item cell read and initialized.
+NoAllInit == ~(closed /\ rd = Len(wire) /\ cr >= NItems /\ Len(cl) >= NItems
   /\ \A c \in 1 .. NItems : cl[c].st = "init")
+Done == NItems + 1
+DoneIs(s) == Len(cl) >= Done /\ cl[Done].st = s
+\* The terminal call before the client dispatches C: a reserved terminal cell.
+NoEarlyDone == ~DoneIs("pending")
+\* ... also after the server has closed the request.
+NoPendingAfterClose == ~(closed /\ DoneIs("pending"))
+\* The reserved terminal cell initialized at the dispatch of C.
+NoEagerDone == ~(DoneIs("init") /\ cl[Done].lis)
+\* C dispatched with no terminal call yet: the terminal cell is resolved.
+NoResolvedDone == ~DoneIs("resolved")
+\* A terminal call after C initializes the resolved terminal cell.
+NoLateDone == ~(DoneIs("init") /\ ~cl[Done].lis)
+\* Every call through the terminal ordinal outstanding, none settled.
+NoAllOutstanding == ~(cr = Done /\ Len(cl) = Done /\ \A c \in 1 .. Done : cl[c].st = "pending")
+\* Closed with every row read and every cell, terminal too, initialized.
+NoAllDone == ~(closed /\ rd = Len(wire) /\ cr = Done /\ Len(cl) = Done
+  /\ \A c \in 1 .. Done : cl[c].st = "init")
 =============================================================================
 TLA
 
@@ -195,6 +220,17 @@ with cert-one cert FairSpec 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Rec
 run cert-one FlightYieldCertificate pass
 with cert-wide cert FairSpec 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/' "$call" "$clive"
 run cert-wide FlightYieldCertificate pass
+# Demand through the terminal ordinal on three of them, and a control: with
+# no fairness of the terminal call, Terminates fails.
+cdone='PROPERTIES Completes Terminates'
+with cert-done-main cert DoneFairSpec s/^// "$call" "$cdone"
+run cert-done-main FlightYieldCertificate pass
+with cert-done-adjacent cert DoneFairSpec 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/' "$call" "$cdone"
+run cert-done-adjacent FlightYieldCertificate pass
+with cert-done-one cert DoneFairSpec 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {201}/' "$call" "$cdone"
+run cert-done-one FlightYieldCertificate pass
+with cert-done-unfair cert FairSpec s/^// 'PROPERTIES Terminates'
+run cert-done-unfair FlightYieldCertificate Terminates
 
 # Witnesses on the transport model: a pressure cut inside the second block,
 # the second block pushed while the first is partly or wholly queued, one
@@ -213,8 +249,9 @@ run witness-NoEmptyHintSecond Witness NoEmptyHintSecond
 
 # Witnesses on the certificate: a cut inside the second block, two blocks
 # queued at once, and the second record cell initialized eagerly at its
-# row or resolved lazily.
-for w in NoCutInSecond NoTwoBlocksQueued NoEagerSecond NoLazySecond; do
+# row or resolved lazily; the terminal cell reserved, initialized at C, or
+# initialized by a call after C.
+for w in NoCutInSecond NoTwoBlocksQueued NoEagerSecond NoLazySecond NoEarlyDone NoEagerDone NoLateDone; do
   with cert-witness-$w cert FairSpec s/^// "INVARIANT $w"
   run cert-witness-$w CertWitness $w
 done
@@ -253,14 +290,19 @@ with unread-done/unread-done-drained tree BlocksFairSpec s/^// 'PROPERTIES Yield
 (cd unread-done && run unread-done-drained FlightPublicationBlocks YDrained)
 
 # Demand. The tree cfg of FlightYieldDemand: a record with two fields, a text
-# and a record with one field, one hint call and Want = 3. Then the tree
-# items of FlightPublicationBlocks with one hint call and Want = 4, and
-# Want = 2 there. Each checks the refinement with demand and the mapped
-# reservation, readiness and identity.
-dinv='INVARIANT DReservation DDefsReady DCellIdentity'
+# and a record with one field, one hint call and Want = 4, the last call for
+# the terminal ordinal; and Want = 3 there, item calls only. Then the tree
+# items of FlightPublicationBlocks with one hint call and Want = 5, 4 and 2.
+# Each checks the refinement with demand and the mapped reservation,
+# readiness, identity and terminal cell.
+dinv='INVARIANT DReservation DDefsReady DCellIdentity DDoneCell'
 dref='PROPERTY DemandRefines'
 four='s/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  PBytes = .*/  PBytes = {303, 403, 503, 703, 803}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 700, 805, 906, 1002}/'
 run demand FlightYieldDemand pass
+with demand-items demand DSpec 's/^  Want = .*/  Want = 3/' "$dinv" "$dref"
+run demand-items FlightYieldDemand pass
+with demand-four-done demand DSpec "$four;s/^  Want = .*/  Want = 5/" "$dinv" "$dref"
+run demand-four-done FlightYieldDemand pass
 with demand-four demand DSpec "$four;s/^  Want = .*/  Want = 4/" "$dinv" "$dref"
 run demand-four FlightYieldDemand pass
 with demand-four-two demand DSpec "$four;s/^  Want = .*/  Want = 2/" "$dinv" "$dref"
@@ -281,21 +323,34 @@ printf 'demand-zero = blocks-zero: %s distinct states\n' "$(count demand-zero)"
 
 # Witnesses on the demand model: a reserved record cell, eager and lazy
 # record initialization, a resolved record that waits, a reserved text, two
-# objects, and a closed run with every cell read and initialized.
-for w in NoReservedRecord NoEagerRecord NoLazyRecord NoResolvedRecord NoReservedText NoTwoObjects NoAllInit; do
+# objects, and a closed run with every cell read and initialized. Terminal:
+# reserved before C (also after the server close), initialized at C,
+# resolved at C, initialized by a call after C, every call outstanding at
+# once, and a closed run with the terminal cell initialized.
+for w in NoReservedRecord NoEagerRecord NoLazyRecord NoResolvedRecord NoReservedText NoTwoObjects NoAllInit \
+  NoEarlyDone NoPendingAfterClose NoEagerDone NoResolvedDone NoLateDone NoAllOutstanding NoAllDone; do
   with demand-witness-$w demand DSpec s/^// "INVARIANT $w"
   run demand-witness-$w DemandWitness $w
 done
 
 # Completion with demand. Service is the fairness of BlocksFairSpec, Demand
-# the weak fairness of the consumer's calls. With both and Want = NItems,
-# DCompletes and the mapped fairness with demand hold. Controls: service
-# without Demand, Demand without service and Want = NItems - 1 each fail
-# DCompletes; Want = NItems - 1 also fails DDemandFair. DDrained and
-# DProducerFair hold under service at every Want.
+# the weak fairness of the consumer's calls. With both and Want = NItems + 1,
+# DCompletes, DTerminates and the mapped fairness with demand hold; with
+# Want = NItems, DCompletes and DDemandFair hold and DTerminates and
+# DDoneFair fail. Controls: service without Demand, Demand without service
+# and Want = NItems - 1 each fail DCompletes; Want = NItems - 1 also fails
+# DDemandFair; service without Demand, Demand without service and a client
+# that leaves a reserved terminal cell unsettled at C each fail DTerminates.
+# DDrained and DProducerFair hold under service at every Want.
 dlive='PROPERTIES DCompletes DDemandFair DDrained DProducerFair'
-with demand-fair demand DFairSpec s/^// "$dlive"
+with demand-fair demand DFairSpec s/^// "$dlive DTerminates DDoneFair"
 run demand-fair FlightYieldDemand pass
+with demand-fair-items demand DFairSpec 's/^  Want = .*/  Want = 3/' "$dlive"
+run demand-fair-items FlightYieldDemand pass
+with demand-items-terminates demand DFairSpec 's/^  Want = .*/  Want = 3/' 'PROPERTIES DTerminates'
+run demand-items-terminates FlightYieldDemand DTerminates
+with demand-items-donefair demand DFairSpec 's/^  Want = .*/  Want = 3/' 'PROPERTIES DDoneFair'
+run demand-items-donefair FlightYieldDemand DDoneFair
 with demand-fair-short demand DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES DDrained DProducerFair'
 run demand-fair-short FlightYieldDemand pass
 with demand-fair-zero demand ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES DDrained DProducerFair'
@@ -308,6 +363,26 @@ with demand-no-demand demand ServiceSpec s/^// 'PROPERTIES DemandRefines DComple
 run demand-no-demand FlightYieldDemand DCompletes
 with demand-no-service demand DemandSpec s/^// 'PROPERTIES DemandRefines DCompletes'
 run demand-no-service FlightYieldDemand DCompletes
+with demand-no-demand-done demand ServiceSpec s/^// 'PROPERTIES DemandRefines DTerminates'
+run demand-no-demand-done FlightYieldDemand DTerminates
+with demand-no-service-done demand DemandSpec s/^// 'PROPERTIES DemandRefines DTerminates'
+run demand-no-service-done FlightYieldDemand DTerminates
+mkdir done-unsettled
+cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla \
+  FlightYieldCertificate.tla FlightYieldJobs.tla done-unsettled/
+awk '/^    \[\] IsDone\(k\) ->$/ { d = 1 } d && /THEN \[cl EXCEPT/ { sub(/THEN \[cl EXCEPT.*$/, "THEN cl"); d = 0 } { print }' \
+  FlightYieldDemand.tla >done-unsettled/FlightYieldDemand.tla
+test "$(grep -c 'THEN cl$' done-unsettled/FlightYieldDemand.tla)" = 1
+with done-unsettled/done-unsettled demand DFairSpec s/^// 'PROPERTIES DTerminates'
+(cd done-unsettled && run done-unsettled FlightYieldDemand DTerminates)
+# The four items under Service and Demand, with no hint call and an
+# accepting writable to keep the liveness check practical: Want = 5 passes,
+# Want = 4 fails DTerminates.
+fourl="$four;s/^  NCalls = .*/  NCalls = 0/;s/^  HBytes = .*/  HBytes = {}/;s/^  HDirect = .*/  HDirect = {}/;s/^  Accepting = .*/  Accepting = TRUE/"
+with demand-four-fair demand DFairSpec "$fourl;s/^  Want = .*/  Want = 5/" "$dlive DTerminates DDoneFair"
+run demand-four-fair FlightYieldDemand pass
+with demand-four-items-terminates demand DFairSpec "$fourl;s/^  Want = .*/  Want = 4/" 'PROPERTIES DTerminates'
+run demand-four-items-terminates FlightYieldDemand DTerminates
 
 # The named mutants, each on its module's tree cfg with its one property.
 node --input-type=module - "$dir/yield-induction.mutants.mjs" <<'JS' >mutants.list

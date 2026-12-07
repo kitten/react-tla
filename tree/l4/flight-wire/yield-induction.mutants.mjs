@@ -8,8 +8,11 @@ const demand = 'FlightYieldDemand.tla';
 // are checked against the refinement to FlightYieldCertificate, and the
 // five after them against the certificate invariants under its mapping.
 // The tree cfg of FlightYieldDemand authors a record with two fields (entries
-// 3-5), a text (6) and a record with one field (7-8), and a consumer that
-// calls next() three times. The last eight mutants are checked against it.
+// 3-5), a text (6) and a record with one field (7-8), C (9), and a consumer
+// that calls next() four times, the last for the terminal ordinal. The eight
+// demand mutants after reserve-without-listener are checked against it, and
+// so are the last three terminal mutants; the two cert-done mutants are
+// checked against the certificate tree cfg.
 export default [
   { name: 'blocks-split-second', file: blocks,
     find: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b)',
@@ -54,8 +57,8 @@ export default [
     find: '  /\\ rd < Len(wire)\n', replace: '  /\\ rd < Len(wire) /\\ wire[rd + 1].k # "Y"\n',
     property: 'Completes' },
   { name: 'refine-stop-debt-at-return', file: cert, module: blocks,
-    find: '  /\\ UNCHANGED <<nid, debt, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>',
-    replace: "  /\\ debt' = debt - 1 /\\ UNCHANGED <<nid, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>",
+    find: '  /\\ UNCHANGED <<nid, debt, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc>>',
+    replace: "  /\\ debt' = debt - 1 /\\ UNCHANGED <<nid, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc>>",
     property: 'YieldRefines' },
   { name: 'refine-cell-wrong-ordinal', file: cert, module: blocks,
     find: 'refs |-> r.refs,\n                                    rec |-> r.job',
@@ -96,7 +99,7 @@ export default [
     replace: 'Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> FALSE])',
     property: 'DReservation' },
   { name: 'demand-read-not-initialized', file: demand,
-    find: 'THEN IF cl[cr + 1].st = "resolved"', replace: 'THEN IF FALSE',
+    find: '            ELSE IF cl[cr + 1].st = "resolved"', replace: '            ELSE IF FALSE',
     property: 'DReservation' },
   { name: 'demand-reservation-ignored', file: demand,
     find: '    [] IsOwner(k) ->\n         /\\ IF cw < Len(cl)', replace: '    [] IsOwner(k) ->\n         /\\ IF FALSE',
@@ -119,7 +122,30 @@ export default [
     find: "rq' = rq \\o Chunks(reg + 1)",
     replace: "rq' = rq \\o Chunks(IF reg + 1 = 7 THEN 8 ELSE IF reg + 1 = 8 THEN 7 ELSE reg + 1)",
     property: 'DDefsReady' },
-  { name: 'demand-call-past-items', file: demand,
+  { name: 'demand-call-past-terminal', file: demand,
     find: '  /\\ cr < Want\n', replace: '  /\\ cr <= Want\n',
     property: 'DemandRefines' },
+  { name: 'cert-done-before-c', file: cert,
+    find: 'ELSE [st |-> "pending", rec |-> 0, lis |-> TRUE]',
+    replace: 'ELSE [st |-> "init", rec |-> 0, lis |-> TRUE]',
+    property: 'DoneCell' },
+  { name: 'cert-done-unsettled', file: cert,
+    find: '/\\ tc\' = IF tc.st = "pending"', replace: '/\\ tc\' = IF FALSE',
+    property: 'DoneCell' },
+  { name: 'done-early-before-c', file: demand,
+    find: 'Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> TRUE])',
+    replace: 'Append(cl, [st |-> IF cr = NItems THEN "init" ELSE "pending",\n' +
+      '                        row |-> IF cr = NItems THEN JobNReg ELSE 0, val |-> 0, lis |-> TRUE])',
+    property: 'DDoneCell' },
+  { name: 'done-missing-settlement', file: demand,
+    find: '    [] IsDone(k) ->\n         /\\ cl\' = IF cw < Len(cl)\n                    THEN [cl EXCEPT ![cw + 1].st = "init", ![cw + 1].row = k]',
+    replace: '    [] IsDone(k) ->\n         /\\ cl\' = IF cw < Len(cl)\n                    THEN cl',
+    property: 'DemandRefines' },
+  { name: 'done-settled-at-close', file: demand,
+    find: 'THEN Absorb(dec\'[Len(dec\')]) ELSE UNCHANGED cvars',
+    replace: 'THEN Absorb(dec\'[Len(dec\')])\n' +
+      '  ELSE IF closed\' /\\ ~closed /\\ Len(cl) > NItems /\\ cl[NItems + 1].st = "pending"\n' +
+      '    THEN cl\' = [cl EXCEPT ![NItems + 1].st = "init"] /\\ UNCHANGED <<cw, cr, alloc, chk, cbad>>\n' +
+      '  ELSE UNCHANGED cvars',
+    property: 'DDoneCell' },
 ];

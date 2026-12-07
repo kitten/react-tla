@@ -3,7 +3,8 @@
 \* that yields text items and fresh flat records with long text fields, then
 \* returns undefined. One step is one job. The server state is the next ID,
 \* the pending debt, the dedupe entries and the regular queue; the client
-\* state is the chunks, the iterator cells and the write and read indexes.
+\* state is the chunks, the iterator cells, the terminal cell of ordinal
+\* NItems + 1 and the write and read indexes.
 \* The start row and the root model row are queued, as after the root task.
 \* A flush moves a nonempty prefix of whole rows to the wire, so a block can be
 \* cut and resumed after a drain. Byte sizes, hints and the staged view are in
@@ -29,8 +30,11 @@ VARIABLES
   wi,     \* write index of the controller
   ri,     \* read index of the consumer
   objs,   \* client objects made so far
-  bad     \* some read found a definition not initialized, or a row reused an ID
-vars == <<it, nid, debt, dd, q, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>
+  bad,    \* some read found a definition not initialized, or a row reused an ID
+  tc      \* the cell of the terminal ordinal NItems + 1: [st, rec, lis]
+vars == <<it, nid, debt, dd, q, wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc>>
+
+NoCell == [st |-> "none", rec |-> 0, lis |-> FALSE]
 
 Init ==
   /\ it = 1 /\ nid = 2 /\ dd = {0}
@@ -39,6 +43,7 @@ Init ==
   /\ wire = <<>> /\ closed = FALSE /\ rd = 0
   /\ chunk = [d \in 2 .. MaxId |-> "none"]
   /\ cells = <<>> /\ wi = 0 /\ ri = 0 /\ objs = 0 /\ bad = FALSE
+  /\ tc = NoCell
 
 \* The text definition pairs of record i, at the next p IDs in field order.
 Pairs(i, base) == [j \in 1 .. P(i) |-> Row(base + j - 1, "T", {}, i, 2)]
@@ -59,13 +64,13 @@ Yield ==
             /\ debt' = debt + 2
             /\ UNCHANGED <<nid, dd>>
   /\ it' = it + 1
-  /\ UNCHANGED <<wire, closed, rd, chunk, cells, wi, ri, objs, bad>>
+  /\ UNCHANGED <<wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc>>
 
 Return ==
   /\ it = NItems + 1
   /\ q' = Append(q, Row(S, "C", {}, it, 1))
   /\ it' = it + 1
-  /\ UNCHANGED <<nid, debt, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>
+  /\ UNCHANGED <<nid, debt, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad, tc>>
 
 RECURSIVE Units(_)
 Units(s) == IF s = <<>> THEN 0 ELSE Head(s).u + Units(Tail(s))
@@ -79,7 +84,7 @@ Flush ==
        /\ q' = SubSeq(q, n + 1, Len(q))
        /\ debt' = debt - Units(SubSeq(q, 1, n))
        /\ closed' = (debt' = 0)
-  /\ UNCHANGED <<it, nid, dd, rd, chunk, cells, wi, ri, objs, bad>>
+  /\ UNCHANGED <<it, nid, dd, rd, chunk, cells, wi, ri, objs, bad, tc>>
 
 \* Initialize a record cell: read each referenced definition, then make one
 \* new object.
@@ -94,14 +99,14 @@ Read ==
      CASE r.k = "T" ->
             /\ chunk' = [chunk EXCEPT ![r.id] = "init"]
             /\ bad' = (bad \/ chunk[r.id] # "none")
-            /\ UNCHANGED <<cells, wi, objs>>
+            /\ UNCHANGED <<cells, wi, objs, tc>>
        [] r.k = "V" ->
             /\ cells' = IF wi < Len(cells)
                           THEN [cells EXCEPT ![wi + 1].st = "init", ![wi + 1].rec = r.job]
                           ELSE Append(cells, [st |-> "init", refs |-> {},
                                  rec |-> r.job, val |-> 0, lis |-> FALSE])
             /\ wi' = wi + 1
-            /\ UNCHANGED <<chunk, objs, bad>>
+            /\ UNCHANGED <<chunk, objs, bad, tc>>
        [] r.k = "Y" ->
             \* enqueueModel: a new resolved cell, or a reserved cell that a
             \* waiting reader initializes at once.
@@ -114,8 +119,16 @@ Read ==
                                     rec |-> r.job, val |-> 0, lis |-> FALSE])
                       /\ UNCHANGED <<objs, bad>>
             /\ wi' = wi + 1
-            /\ UNCHANGED chunk
-       [] OTHER -> UNCHANGED <<chunk, cells, wi, objs, bad>>
+            /\ UNCHANGED <<chunk, tc>>
+       [] r.k = "C" ->
+            \* close: the terminal cell at the write index, a new resolved
+            \* cell, or the reserved cell that its waiting reader initializes
+            \* at once. No definition is read and no object is counted.
+            /\ tc' = IF tc.st = "pending"
+                       THEN [st |-> "init", rec |-> r.job, lis |-> TRUE]
+                       ELSE [st |-> "resolved", rec |-> r.job, lis |-> FALSE]
+            /\ UNCHANGED <<chunk, cells, wi, objs, bad>>
+       [] OTHER -> UNCHANGED <<chunk, cells, wi, objs, bad, tc>>
   /\ rd' = rd + 1
   /\ UNCHANGED <<it, nid, debt, dd, q, wire, closed, ri>>
 
@@ -133,12 +146,25 @@ Demand ==
                              val |-> 0, lis |-> TRUE])
             /\ UNCHANGED <<objs, bad>>
   /\ ri' = ri + 1
-  /\ UNCHANGED <<it, nid, debt, dd, q, wire, closed, rd, chunk, wi>>
+  /\ UNCHANGED <<it, nid, debt, dd, q, wire, closed, rd, chunk, wi, tc>>
 
-Next == Yield \/ Return \/ Flush \/ Read \/ Demand
+\* The consumer calls next() for the terminal ordinal NItems + 1, after its
+\* item calls. Before the client has dispatched C it reserves the terminal
+\* cell with a listener; after it, it reads the resolved cell and initializes
+\* it to {done: true, value: undefined}. No later call is modeled.
+DemandDone ==
+  /\ ri = NItems
+  /\ tc' = IF tc.st = "resolved" THEN [tc EXCEPT !.st = "init"]
+                                 ELSE [st |-> "pending", rec |-> 0, lis |-> TRUE]
+  /\ ri' = NItems + 1
+  /\ UNCHANGED <<it, nid, debt, dd, q, wire, closed, rd, chunk, cells, wi, objs, bad>>
+
+Next == Yield \/ Return \/ Flush \/ Read \/ Demand \/ DemandDone
 Spec == Init /\ [][Next]_vars
 FairSpec == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
   /\ WF_vars(Read) /\ WF_vars(Demand)
+\* FairSpec with demand of the terminal ordinal.
+DoneFairSpec == FairSpec /\ WF_vars(DemandDone)
 \* FairSpec without demand: the target of YieldFair in FlightPublicationBlocks.
 ProducerFair == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
   /\ WF_vars(Read)
@@ -189,13 +215,17 @@ CellIdentity ==
   /\ \A c, d \in 1 .. Len(cells) :
        c # d /\ cells[c].val > 0 => cells[c].val # cells[d].val
 
-(* The cells run to the larger of the write and read indexes. A cell past
-   the write index was reserved: it is pending with a listener. A written
-   cell past the read index is a resolved record or an initialized text with
-   no listener. A written cell that was read is initialized.
+\* The read index over the item ordinals: the terminal call is not an item cell.
+ItemRi == IF ri > NItems THEN NItems ELSE ri
+
+(* The cells run to the larger of the write index and the read index over
+   the item ordinals. A cell past the write index was reserved: it is
+   pending with a listener. A written cell past the read index is a resolved
+   record or an initialized text with no listener. A written cell that was
+   read is initialized.
    @ref LLP 0151#b8 *)
 Reservation ==
-  /\ Len(cells) = (IF wi > ri THEN wi ELSE ri)
+  /\ Len(cells) = (IF wi > ItemRi THEN wi ELSE ItemRi)
   /\ \A c \in 1 .. Len(cells) :
        /\ c > wi => cells[c].st = "pending" /\ cells[c].lis /\ c <= ri
        /\ c <= wi /\ c > ri =>
@@ -214,6 +244,34 @@ Drained ==
    request closes.
    @ref LLP 0151#b8 *)
 Completes ==
-  <>(closed /\ rd = Len(wire) /\ ri = NItems
+  <>(closed /\ rd = Len(wire) /\ ri >= NItems
+     /\ \A c \in 1 .. NItems : cells[c].st = "init")
+
+\* The client has dispatched C.
+CRead == \E j \in 1 .. rd : wire[j].k = "C"
+
+(* The terminal cell follows from the dispatch of C and the terminal call
+   alone: before both it does not exist; a call before C reserves it, pending
+   with a listener; C before the call resolves it, with no listener; with
+   both it is initialized. Once C is dispatched it holds the C row's ordinal
+   NItems + 1 and every item cell is written. The server close is not a
+   condition.
+   @ref LLP 0151#b13 *)
+DoneCell ==
+  /\ ri <= NItems + 1
+  /\ tc.st = CASE ~CRead /\ ri <= NItems -> "none"
+               [] ~CRead /\ ri > NItems -> "pending"
+               [] CRead /\ ri <= NItems -> "resolved"
+               [] OTHER -> "init"
+  /\ tc.st = "pending" => tc.lis
+  /\ tc.st \in {"none", "resolved"} => ~tc.lis
+  /\ CRead => tc.rec = NItems + 1 /\ wi = NItems
+  /\ ~CRead => tc.rec = 0
+
+(* With service and demand through the terminal ordinal, every item cell and
+   the terminal cell initialize and the request closes.
+   @ref LLP 0151#b13 *)
+Terminates ==
+  <>(closed /\ rd = Len(wire) /\ ri = NItems + 1 /\ tc.st = "init"
      /\ \A c \in 1 .. NItems : cells[c].st = "init")
 =============================================================================
