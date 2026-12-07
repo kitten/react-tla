@@ -167,15 +167,24 @@ SDefsReady == QDefsReady
    @ref LLP 0154#b11 *)
 SCellIdentity == QCellIdentity
 
-\* A step that keeps the listener rule of the rows.
+\* The step reads the next accepted row, of kind k.
+RowStep(k) == rd < Len(wire) /\ wire[rd + 1].k = k /\ rd' = rd + 1
+\* A step that keeps the listener rule of the rows: a reserved record cell
+\* leaves pending only in the step that reads the yield row of its own item,
+\* at the write index; the reserved terminal cell only in the step that
+\* reads C.
 ListenerStep ==
   /\ \A c \in 1 .. Len(cells) :
        IsRec(c) /\ cells[c].st = "pending" /\ cells'[c].st # "pending" =>
-         (cells'[c].st = "init") = cells[c].lis
-  /\ tc.st = "pending" /\ tc'.st # "pending" => (tc'.st = "init") = tc.lis
+         /\ RowStep("Y") /\ wire[rd + 1].job = c /\ c = wi + 1
+         /\ (cells'[c].st = "init") = cells[c].lis
+  /\ tc.st = "pending" /\ tc'.st # "pending" =>
+       /\ RowStep("C")
+       /\ (tc'.st = "init") = tc.lis
 
-(* A reserved record cell or terminal cell leaves pending only at its row,
-   and then it is initialized exactly when it has a resolve listener. A
+(* A reserved record cell leaves pending only in the step that reads the
+   yield row of its item, and the terminal cell only in the step that reads
+   C. Then it is initialized exactly when it has a resolve listener. A
    reserved text cell is not a model chunk and is not constrained.
    @ref LLP 0153#b11
    @ref LLP 0154#b11 *)

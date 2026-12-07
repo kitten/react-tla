@@ -499,6 +499,7 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDoneCell
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMWriterReady
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMDefsReady
 TLA tree/l4/flight-wire/FlightRecordReturnSplitDemand.tla#QSMCellIdentity
+TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
 
 The split consumer and its certificate are those of LLP 0153 B11, with
 `RetText`. The listener rules are those of the production client only.
@@ -508,7 +509,10 @@ calls, rows and attachments, chunk `U` is initialized exactly when the
 terminal cell is, after the text definition, and no object is made for
 `r`. The induction of LLP 0153 B12 covers `RetText`, so these safety
 invariants and `SListenerLaw` hold on the split certificate for every
-admitted profile.
+admitted profile. The induction of LLP 0153 B13 covers `RetText` too:
+the `Settle` case has no object, and the done job writes no dedupe
+entry. So `QSRefines` and the five `QSM` invariants hold on the
+concrete split model for every admitted profile with `RetText`.
 
 The completion claims for the text return are certificate-only. On the
 split certificate, under the transport, call and attachment obligations
@@ -530,7 +534,8 @@ the auxiliary invariant A4 (`SInd`). The `text` section of
 `STerminates`, `SDrained`, a control without the attachment obligation
 and four witnesses, the concrete split refinement, and the step check
 and the reachable `SInd` and `SIndListenerLaw` on the certificate profile
-with `RetText`.
+with `RetText`, and the concrete relation `SRel` of LLP 0153 B13 on the
+alternate profile (`text-split-relation`).
 
 ## Boundary contract
 

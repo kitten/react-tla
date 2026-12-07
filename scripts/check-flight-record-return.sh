@@ -12,8 +12,9 @@
 # controls. FlightHintResplit with a return pair after empty text rows. The
 # mutants are in pnpm check. Regressions at fixed sizes, not the proof, and
 # not reachability in admitted runs. The record section also runs the split
-# consumer of LLP 0153 B11 and its certificate, and the one-step and
-# reachable checks of SInd of LLP 0153 B12. The text section runs the
+# consumer of LLP 0153 B11 and its certificate, the one-step and
+# reachable checks of SInd of LLP 0153 B12 with the A5 control, and the
+# concrete relation SRel of LLP 0153 B13. The text section runs the
 # long text return of LLP 0154 on the same models with RetText.
 # Usage: check-flight-record-return.sh <new report dir> [record|text]
 #   [--quick] [--jobs N] [--java WORKERS] [--list] [label...]
@@ -73,7 +74,8 @@ cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
   "$dir/FlightRecordReturnSplitCertificate.tla" "$dir/FlightRecordReturnSplitDemand.tla" \
-  "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightHintResplit.tla" "$reports/"
+  "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightRecordReturnSplitRelation.tla" \
+  "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightRecordReturnCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightRecordReturnDemand.cfg" "$reports/tree.cfg"
 cp "$dir/FlightRecordReturnCertificate.alt.cfg" "$reports/cert-text.cfg"
@@ -473,6 +475,15 @@ iprof split-ind-main 's/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {20
 iprof split-ind-adjacent 's/^  Recs = .*/  Recs = {101, 202, 301}/;s/^  RetP = .*/  RetP = 2/'
 iprof split-ind-one 's/^  Recs = .*/  Recs = {201}/;s/^  RetP = .*/  RetP = 2/'
 iprof split-ind-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/;s/^  RetP = .*/  RetP = 3/'
+# The control of A5 (AuxCell): the step check with AuxCell dropped from SInd
+# and from the domain, on two records of one field and a return of scalar
+# fields only. A step from an SInd state then sets the bad flag.
+sed -e 's/MODULE FlightRecordReturnSplitInduction /MODULE SplitIndNoCell /' \
+  -e 's/^  IF c <= wi THEN x.rec = c .*/  TRUE/' FlightRecordReturnSplitInduction.tla >SplitIndNoCell.tla
+grep -q '^  TRUE$' SplitIndNoCell.tla
+sed -e 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {101, 201}/;s/^  RetP = .*/  RetP = 0/' \
+  -e 's/^INVARIANT .*/INVARIANT SDefsReady/' -e '/^PROPERT/d' split-ind.cfg >split-ind-no-cell-frame.cfg
+run split-ind-no-cell-frame SplitIndNoCell SDefsReady
 
 # The concrete split model: the refinement and the mapped invariants on the
 # tree profile, then witnesses, then completion under Service, SCallsC and
@@ -484,6 +495,20 @@ run split-refines FlightRecordReturnSplitDemand pass
 # between (U = 5, Want = 4).
 with split-refines-two split SplitSpec "$two" "$sall" 'PROPERTY QSRefines'
 run split-refines-two FlightRecordReturnSplitDemand pass
+# LLP 0153 B13: the concrete relation SRel on the reachable states of
+# SplitSpec: the tree, two records with a text between, seven direct hint
+# rows, a return of scalar fields, a generator call and an accepting
+# writable with direct chunks.
+srel() { # label constant-edit
+  with "$1" split SplitSpec "$2" 'INVARIANT SRel'
+  run "$1" FlightRecordReturnSplitRelation pass
+}
+srel split-relation s/^//
+srel split-relation-two "$two"
+srel split-relation-hints "$hints"
+srel split-relation-scalar "$scalar"
+srel split-relation-gap 's/^  Gap = .*/  Gap = 1/'
+srel split-relation-accepting 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDirect = .*/  HDirect = {1}/;s/^  RDirect = .*/  RDirect = {6, 7}/'
 for w in NoTerminalFirst NoCalledUnobserved; do
   with split-witness-$w split SplitSpec s/^// "INVARIANT $w"
   run split-witness-$w SplitDemandWitness $w
@@ -587,6 +612,8 @@ for w in NoTerminalFirst NoCalledUnobserved NoSplitEager NoSplitLate; do
 done
 with text-split-refines split-text SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
 run text-split-refines FlightRecordReturnSplitDemand pass
+with text-split-relation split-text SplitSpec s/^// 'INVARIANT SRel'
+run text-split-relation FlightRecordReturnSplitRelation pass
 # LLP 0153 B12 with RetText on the split certificate profile.
 iprof text-split-ind 's/^  NItems = .*/  NItems = 4/;s/^  Recs = .*/  Recs = {202, 401}/;s/^  RetText = .*/  RetText = TRUE/'
 finish

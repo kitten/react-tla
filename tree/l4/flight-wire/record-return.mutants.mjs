@@ -21,6 +21,8 @@ const splitDemandText = 'FlightRecordReturnSplitDemand.alt.cfg';
 // control drops one auxiliary invariant, so SInd is no longer inductive.
 const splitInd = 'FlightRecordReturnSplitInduction.tla';
 const splitIndText = 'FlightRecordReturnSplitInduction.alt.cfg';
+// LLP 0153 B13: the concrete state relation SRel of SplitSpec.
+const splitRel = 'FlightRecordReturnSplitRelation.tla';
 export default [
   { name: 'rec-ret-field-at-writer-id', file: cert,
     find: 'Row(base + j, "T", {}, it, 2)', replace: 'Row(base + j - 1, "T", {}, it, 2)',
@@ -160,6 +162,12 @@ export default [
   { name: 'split-row-eager-without-handler', file: splitCert,
     find: 'IF wi < Len(cells) /\\ cells[wi + 1].lis', replace: 'IF wi < Len(cells)',
     property: 'SListenerLaw' },
+  { name: 'split-then-resolves-reserved', file: splitCert,
+    find: "cells' = [cells EXCEPT ![c].lis = TRUE]", replace: "cells' = [cells EXCEPT ![c].st = \"resolved\"]",
+    property: 'SListenerLaw' },
+  { name: 'split-then-resolves-reserved-done', file: splitCert,
+    find: "tc' = [tc EXCEPT !.lis = TRUE]", replace: "tc' = [tc EXCEPT !.st = \"resolved\"]",
+    property: 'SListenerLaw' },
   { name: 'split-text-close-ignores-listener', file: splitCert, config: splitCertText,
     find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF tc.st = "pending"\n',
     property: 'SListenerLaw' },
@@ -169,6 +177,9 @@ export default [
     property: 'QSRefines' },
   { name: 'split-ind-close-ignores-listener', file: splitCert, module: splitInd,
     find: '  /\\ IF tc.st = "pending" /\\ tc.lis\n', replace: '  /\\ IF tc.st = "pending"\n',
+    property: 'SIndListenerLaw' },
+  { name: 'split-ind-then-resolves-reserved', file: splitCert, module: splitInd,
+    find: "cells' = [cells EXCEPT ![c].lis = TRUE]", replace: "cells' = [cells EXCEPT ![c].st = \"resolved\"]",
     property: 'SIndListenerLaw' },
   { name: 'split-ind-no-chunk-frame', file: splitInd,
     find: 'AuxChunks ==\n', replace: 'AuxChunks == TRUE\nAuxChunksDropped ==\n',
@@ -185,6 +196,9 @@ export default [
   { name: 'split-ind-text-no-wrefs-frame', file: splitInd, config: splitIndText,
     find: 'AuxWrefs == wrefs = (IF WRead THEN RetIds ELSE {})', replace: 'AuxWrefs == TRUE',
     property: 'SInd' },
+  { name: 'split-rel-pair-cut', file: flush, module: splitRel,
+    find: 'Width == IF Head(rq)[1] = "P" THEN 2 ELSE 1', replace: 'Width == 1',
+    property: 'SRel' },
   { name: 'split-text-call-attaches', file: demand, module: splitDemand, config: splitDemandText,
     find: 'ELSE Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> FALSE])',
     replace: 'ELSE Append(cl, [st |-> "pending", row |-> 0, val |-> 0, lis |-> TRUE])',

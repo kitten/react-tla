@@ -35,7 +35,10 @@ completion. B8 gives the empty predecessor, erasure and delay. B11
 checks a split consumer, whose calls and resolve handlers are separate
 steps, against a split certificate. B12 proves the safety invariants of
 that certificate by induction for every admitted profile, and checks
-one step from arbitrary invariant states at fixed profiles.
+one step from arbitrary invariant states at fixed profiles. B13 proves
+by induction that the concrete split model maps to that certificate,
+for every admitted profile. Liveness under the mapping stays a finite
+check.
 
 The proof holds for every finite number of items, record fields and
 return fields under the bounds of B1. The models check fixed sizes
@@ -626,8 +629,10 @@ step is the first `then` that changes the cell: the first one with a
 resolve callback on a pending cell, or the first one of any kind on a
 resolved cell. It is not necessarily the first `then` call on that
 cell. `SListenerLaw` states the rule of the rows as a step property: a
-reserved record cell or terminal cell leaves pending only at its row,
-and it is then initialized exactly when it has the flag.
+reserved record cell leaves pending only in the step that reads the `Y`
+row of its own item at the write index, and the reserved terminal cell
+only in the step that reads `C`. It is then initialized exactly when it
+has the flag.
 
 **Mapping.** `FlightRecordReturnSplitDemand` maps `SplitSpec` of B6 by
 the mapping of B6. `SCall` maps to `SDemand` or `SDemandDone`, and
@@ -636,7 +641,8 @@ the mapping of B6. `SCall` maps to `SDemand` or `SDemandDone`, and
 the first `then` call. Each other concrete step
 maps as in B6, and a step that changes no mapped variable is a stutter.
 `QSRefines` is the refinement. The five `QSM` invariants are the
-certificate invariants under the mapping.
+certificate invariants under the mapping. B13 proves `QSRefines` for
+every admitted profile. The runs of this section are finite.
 
 **Readiness and identity.** In every order of calls, rows and
 attachments: a written record cell with a resolve listener is
@@ -664,7 +670,7 @@ of B9 with the five invariants, `SListenerLaw` and `STerminates` under
 all three obligations, and the concrete split model on the tree profile
 with `QSRefines` and the five `QSM` invariants. Both are run again on
 the alternate cfgs of LLP 0154. `record-return.mutants.mjs` has
-nineteen split faults. Certificate: a yield row that ignores the resolve listener
+twenty-one split faults. Certificate: a yield row that ignores the resolve listener
 (`SReservation`); a `then` on the resolved terminal cell that only sets
 the flag (`SDoneCell`); a `then` on the resolved terminal cell that
 does not read chunk `U` (`SWriterReady`, also on the alternate cfg); a
@@ -674,9 +680,15 @@ resolved record cell resolved (`STerminates`); a close that initializes
 a reserved terminal cell with no resolve listener (`SListenerLaw`, also
 on the alternate cfg); a close that leaves a reserved terminal cell
 with a resolve listener resolved, and a yield row that initializes a
-reserved record cell with no resolve listener (`SListenerLaw`). The
-last three pass every state invariant of the certificate, so only
-`SListenerLaw` catches them. Concrete: a call that
+reserved record cell with no resolve listener (`SListenerLaw`). These
+three pass every state invariant of the certificate, so only
+`SListenerLaw` catches them. Two more faults resolve a reserved cell
+before its row: a `then` on a reserved record cell, and a `then` on the
+reserved terminal cell (`SListenerLaw`). Each also breaks
+`SReservation` or `SDoneCell` after the step, and its fault run checks
+only `SListenerLaw`. Both passed the earlier `ListenerStep`, which did
+not name the row, on the full state graph of the tree profile.
+Concrete: a call that
 attaches a resolve listener (`QSRefines`, also on the alternate cfg); a
 client close that initializes a reserved terminal cell with no resolve
 listener (`QSRefines`);
@@ -693,14 +705,15 @@ two records with a text between (`Want = 4`), and the concrete
 completion properties `QSMTerminates`, `QSMFair`, `QSMDrained` and
 `QSMTransport`, with controls. These run only in that script. B12
 proves the five split invariants and `SListenerLaw` for every admitted
-profile.
+profile, and B13 proves `QSRefines`.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
 listener order are not modelled. Calls past `M + 1` are not modelled.
 The listener rules are those of the production client only. The checks
 of this section are finite. B12 gives the proof of the safety
-invariants of the certificate. It is not a proof for every admitted
-source, and the concrete link `QSRefines` stays a finite check.
+invariants of the certificate, and B13 the proof of `QSRefines`. They
+are not a proof for every admitted source. The concrete completion
+properties stay finite checks.
 
 ### B12: Induction for the split certificate
 
@@ -715,8 +728,9 @@ step from a state that satisfies `SInd` goes to a state that satisfies
 `SInd`. By induction on the length of a behaviour, every state of every
 behaviour of `SSpec` satisfies `SInd`. `SInd` contains `SReservation`,
 `SDoneCell`, `SWriterReady`, `SDefsReady` and `SCellIdentity`, so these
-five hold on `SSpec` for every admitted profile. `SListenerLaw` holds
-on every `SNext` step.
+five hold on `SSpec` for every admitted profile. Each `SNext` step from
+a state that satisfies `SInd` meets `ListenerStep`, so `SListenerLaw`
+holds on `SSpec`.
 
 **Three kinds of evidence.** They are kept apart.
 
@@ -834,11 +848,15 @@ does not change.
   `SDoneCell` allows before `C`. A resolved terminal cell initializes
   as in `SReadC`, and its flag stays false.
 
-**Listener law.** `SListenerLaw` needs only the action definitions.
-Only `SReadY` and `SReadC` change the state of a pending record cell or
-of a pending terminal cell, and each initializes it exactly when it has
-the flag. A `V` row changes only text cells (W2). `SAttach` and
-`SAttachDone` only set the flag of a pending cell.
+**Listener law.** Only `SReadY` and `SReadC` change the state of a
+pending record cell or of a pending terminal cell, and each initializes
+it exactly when it has the flag. `SAttach` and `SAttachDone` only set
+the flag of a pending cell. A `V` row changes only text cells (W2).
+`SReadY` reads the `Y` row at `rd + 1` and changes only the cell
+`wi + 1`. By W2 and A3 that row is the `(wi + 1)`-th cell row, so its
+job is `wi + 1`, which is the item of the cell. `SReadC` reads `C`. So
+each exit from pending is at the row of the cell, as `ListenerStep`
+requires.
 
 **Auxiliary invariants are needed.** The five split invariants alone
 are not inductive. Each of A2, A3, A4 and the bound of A6 is used in
@@ -846,9 +864,15 @@ the steps above. `pnpm check` drops each of them in turn from the step
 check, and `SInd` then fails after one step. In scratch runs at three
 items with one record of two fields, the first conjunct to fail was
 `SDefsReady` for A2, A3 and A4, and `SCellIdentity` for the bound of
-A6. A5 is used in
-`SAttach`. A control that drops it did not finish at a two-record
-profile in the memory of one run, so A5 has no checked control.
+A6. A5 is used in `SAttach`. A control that drops A5 did not finish on
+the profile of the step check in the memory of one run. On two records
+of one field each and a return of scalar fields only (`NItems = 2`,
+`Recs = {101, 201}`, `RetP = 0`) the step check without A5 fails
+`SDefsReady`. From 1,313,680 initial states it finds a resolved record
+cell with the wrong refs that a `then` initializes with `bad` set,
+after 1,841,268 distinct states and about 100 s. An audit run found
+this control first. The `record` section of the script runs it as
+`split-ind-no-cell-frame`. It is not in `pnpm check`.
 
 **Checks.** `pnpm check` runs `FlightRecordReturnSplitInduction.cfg`:
 three items, a record with one field, a text and a record with two
@@ -858,18 +882,224 @@ fields, with one long return field. It checks `SInd` and
 `RetText`. The five controls of the paragraph above are faults in
 `record-return.mutants.mjs`, one of them on the alternate cfg. One more
 fault, a close that initializes a reserved terminal cell with no
-resolve listener, fails `SIndListenerLaw` on the step. The `record`
-section of `scripts/check-flight-record-return.sh` runs the step
-check, and `SInd` and `SIndListenerLaw` on the reachable states, on the
-four profiles of B11. The `text` section runs them on the text profile of LLP 0154.
+resolve listener, fails `SIndListenerLaw` on the step, and so does a
+`then` that resolves a reserved record cell before its row. The
+`record` section of `scripts/check-flight-record-return.sh` runs the
+step check, and `SInd` and `SIndListenerLaw` on the reachable states,
+on the four profiles of B11, and the control of A5. The `text`
+section runs them on the text profile of LLP 0154.
 
-**Limits.** The induction covers only the certificate. It reaches the
-concrete `SplitSpec` only through `QSRefines`, which is checked at the
-finite profiles of B11. It says nothing about `STerminates`,
-`SDrained` or other liveness, which stay finite checks. It covers no
+**Limits.** The induction covers only the certificate. B13 carries its
+safety invariants to the concrete `SplitSpec`. It says nothing about
+`STerminates`, `SDrained` or other liveness, which stay finite checks. It covers no
 call past `M + 1` and no repeated, aliased, nested or cyclic record,
 and it does not model callback delivery. It gives no Q60 cutoff: it
 does not claim that a check at one size represents another size.
+
+### B13: Induction from the concrete split model to the certificate
+
+TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
+
+**Claim.** Fix an admitted profile: constants that meet every `ASSUME`
+clause of `FlightRecordReturnSplitDemand` and of the modules it
+extends. Then `DInit` satisfies `SRel`, and each `SplitNext` step from
+a state that satisfies `SRel` goes to a state that satisfies `SRel`.
+Under the mapping `QS` of B11, `DInit` maps to a state of `QInit`, and
+each such step maps to an `SNext` step or to a step that changes no
+variable of `qvars`. By induction on the length of a behaviour, every
+behaviour of `SplitSpec` maps to a behaviour of `SSpec`. This is
+`QSRefines`, for every admitted profile. With B12, every state of
+`SplitSpec` satisfies the five `QSM` invariants, and every step meets
+`ListenerStep` under `QS`.
+
+The proof is a hand case analysis, not TLAPS. It uses only the
+definitions and the `ASSUME` clauses. It uses no checked property of
+LLP 0143 or of B6 as a premise.
+
+**Names.** `N` is the number of regular entries that some flush has
+submitted: `Len(RIds(wire ∘ sub))`. `m = Len(dec)` is the number of
+regular entries that the client has read. A block is one hint chunk,
+or `Chunks(k)` of one regular entry `k`. `EntryWord(a, b)` is
+`Chunks(a) ∘ … ∘ Chunks(b)`. The concrete step that pushes the last
+entry of a job completes the job. The other pushes of a job are inside
+the job.
+
+**The relation.** `SRel` has three groups.
+
+- R1, the transport: `wire` and `sub` are words of blocks; the regular
+  entries of `wire ∘ sub` are `1, …, N` in order; `N ≤ reg` and
+  `rq = EntryWord(N + 1, reg)`; with no running flush `sub` is empty;
+  `closed` implies `N = Done`; inside a record job no entry of that job
+  is submitted (`N < JobStart[1]`), and inside the done job no return
+  entry is (`N < RetStart`).
+- R2, the read point: `rd` ends a block of `wire`, and
+  `dec = RIds(SubSeq(wire, 1, rd))`. So `dec = ⟨1, …, m⟩` and
+  `m ≤ N`.
+- R3, the client: `cw` is the number of items whose last entry is at
+  most `m`, plus one when `Done ≤ m`; `cr ≤ Want`;
+  `Len(cl) = max(cw, cr)`; a cell `c ≤ cw` has the row `ELast(c)`
+  (or `Done` for `c = NItems + 1`); a cell `c > cw` has row `0`, is
+  pending and has no value; `wst ≠ "missing"`, and `wst = "none"`
+  exactly when `m < Writer`.
+
+**Layout lemmas.** These follow from the definitions of `EStart`,
+`ItemWidth`, `DefId`, `CRow` and `Chunks`, by induction on the item
+index, for every admitted profile.
+
+- L1: the spans of the items are consecutive from entry 3. A text item
+  `a` is the one entry `EStart(a) = ELast(a)`, in `RPair`. A record `a`
+  has `P(a) ≥ 1` definition entries in `RPair` and then the owner
+  `ELast(a)`, not in `RPair`. Then come the `RetP` return entries in
+  `RPair`, `Writer` and `Done = NReg`. Entries 1 and 2 are not in
+  `RPair`.
+- L2: the item definition entries up to `ELast(a)` number
+  `PBefore(a + 1)`. So the `j`-th definition entry of record `a` has
+  `DefId = 2 + PBefore(a) + j − 1`, and `DefId` is one-to-one from the
+  item definition entries onto `2 … MaxId`. `RetId` is one-to-one from
+  the return entries onto `RetIds`, which are above `MaxId`.
+- L3: `CRow(k).u = Len(Chunks(k))` for each entry `k ≤ Done`.
+- L4: `CRows(⟨EStart(a), …, ELast(a)⟩)` is the job that `Yield` pushes
+  for item `a` with `nid = 2 + PBefore(a)`: `Pairs(a, nid)` and the `Y`
+  row with `Ids(a, nid)`, or one `V` row. `CRows(⟨RetStart, …, Done⟩)`
+  is the block that `QReturn` pushes with `nid = U` and `it = RObj`.
+- L5: for an owner `k` of record `a`, `CRow(k).refs` is
+  `{DefId(n) : n ∈ OwnDefs(k)}`. With L2, `Ready(CRow(k).refs)` under
+  `DChunk` holds exactly when `OwnDefs(k) ⊆ chk`, which is
+  `ReadyC(k)`. For a text entry both are true.
+- L6: let `YReg` be as in the mapping. Then `N ≤ YReg`. Outside a job,
+  `YReg = reg` when `reg ≥ 2`. After the last entry of item `a − 1`,
+  `YIt = a` and `YNid = 2 + PBefore(a)`.
+
+**The image.** By R1, `YWire = CRows(⟨1, …, N⟩)`,
+`YQ = CRows(⟨N + 1, …, YReg⟩)`, `YDebt` is the units of `YQ` (L3) plus
+the stop unit while `YReg < Done`, and `YClosed` holds exactly when
+`N = Done`. By R2 the certificate read index is `m`, and the next
+certificate row is `CRow(m + 1)`. By R3, `Min(cw, NItems)` is `cw`
+before `C` is read, `DCells` and `DDone` show the rows of the cells,
+and `DWrefs` is `RetIds` exactly when `wst ≠ "none"`.
+
+**Base.** In `DInit`, `reg = 0`, so `YReg = 2`. `YIt = 1`, `YNid = 2`,
+`YDd = {0}`, `YQ` is the `X` and `M0` rows, `YDebt = 3`, `YWire` is
+empty and `YClosed` is false. The client is empty, `alloc = 0`,
+`cbad` is false and `wst = "none"`. This is `QInit`. `SRel` holds:
+every word is empty, `N = m = cw = cr = 0`, and `m < Writer`.
+
+**Producer and transport steps.** A step inside a job can only be
+`Push` or `Read` (`JobNext`).
+
+- `StartRender`, `Call`, `Pipe`, `Drain`, `HintDone` and `RegDone`
+  change no mapped variable. They keep `SRel`: `sub` changes only at
+  `Begin`, `HintEntry`, `RegEntry` and `End`.
+- `RootRow` takes `reg` from 0 to 1 or from 1 to 2 (`NRoot = 2`).
+  `YReg` stays 2, so this is a stutter. `rq` gains `Chunks(reg + 1)`.
+- `Push` inside a job, or into a record or done job, does not change
+  `YReg`, so it is a stutter. `rq` gains one block. R1 holds: when the
+  job starts, `N ≤ reg = JobStart[1] − 1`, and no step inside the job
+  changes `N`.
+- `Push` that completes a job is `QYield` (item `a`) or `QReturn`.
+  `N` does not change, and `YReg` grows by the whole job. With L4 and
+  L6, `YQ` gains the certificate job, and `YIt`, `YNid`, `YDebt` and
+  `YDd` change as the certificate requires. `YIt = a ≤ NItems` and
+  `a ∉ {0} = YDd` for a record, or `YIt = NItems + 1` for the return.
+  `YWire`, `YClosed` and the client do not change.
+- `Begin` needs no running flush, so `sub` is already empty (R1).
+- `HintEntry` appends one hint block to `sub`. `RIds` does not change.
+  This is a stutter. Hint rows are erased by the mapping.
+- `RegEntry` is outside a job. By R1 the head of `rq` is
+  `Chunks(N + 1)`, so `Width = Len(Chunks(N + 1))` and the entry moves
+  whole. `N + 1 ≤ reg ≤ YReg` (L6). This is `QFlush` with `n = 1`:
+  `YQ` is not empty, and `YClosed` is false because `N < Done`. The
+  debt loses `CRow(N + 1).u` (L3). The new `YClosed` is `N + 1 = Done`.
+  This holds exactly when the new debt is zero, because each entry has
+  at least one unit. This step is the C submission when `N + 1 = Done`.
+- `End` appends `sub` to `wire`. `wire ∘ sub` does not change, so
+  `YWire` and `YQ` do not change. When `End` sets `closed`, `reg = NReg
+  = Done` and `rq` is empty, so `N = Done` by R1, and `YClosed` was
+  already true. So the actual close is a stutter.
+- `Read` of a hint chunk adds to `disp` only. This is a stutter.
+
+**Client read steps.** `Read` of a regular lead chunk: by R1 and R2 the
+next block of `wire` is `Chunks(k)` with `k = m + 1 ≤ N`. A header is
+followed by its own content, so `dec` gains `k` and not 0, and `rd`
+moves past the block. The certificate row is `CRow(k)`, and
+`rd < Len(wire)` holds in the image. The cases are by L1:
+
+- `k ≤ 2`: `Absorb` changes nothing. In the certificate this is `Read`
+  of `X` or `M0`, which changes only `rd`.
+- An item definition: `Read` of a `T` row. `DChunk` gains `DefId(k)`.
+  `k ∈ chk` exactly when that chunk was initialized (L2), so `cbad` and
+  `bad` change together.
+- A text item `a`: `cw = a − 1 < NItems` (R3), so `Min(cw, NItems) = cw`
+  and `cw < Len(cl)` exactly when `wi < Len(cells)`. `Read` of the `V`
+  row: the cell `a` initializes with `rec = a`; a reserved cell keeps its
+  listener, its value 0 and its empty refs.
+- An owner of record `a`: `SReadY`. `Waiting` is the certificate guard
+  `wi < Len(cells) ∧ cells[wi + 1].lis`. Each branch sets the same state,
+  refs (L5), `rec` and value `alloc + 1 = objs + 1`, and `cbad` changes
+  as `bad` does (L5).
+- A return definition: `ReadRT`. `DXch` gains `RetId(k)`.
+- `Writer`: `ReadW`. `wst` becomes `"resolved"` from `"none"`, and
+  `DWrefs` becomes `RetIds`.
+- `Done`: `SReadC`. Every earlier entry is read, so `cw = NItems` and
+  `wst ≠ "none"`. By R3 a cell `NItems + 1` exists only when it is
+  reserved and pending, so `Waiting` is `tc.st = "pending" ∧ tc.lis`.
+  With it, the cell initializes and `Settle` runs. `Settle` is the same
+  in both models, because `wst = "resolved"` implies `DWrefs = RetIds`
+  and `RetDefs ⊆ chk` is `∀ d ∈ RetIds : DefReady(d)` (L2). With no
+  listener, the cell is resolved with `rec = RObj` and no listener, as a
+  new cell when `Len(cl) = NItems`. `cw` becomes `NItems + 1`, and
+  `Min(cw, NItems)` stays `NItems`.
+
+In each case R2 and R3 hold after the step: `cw` grows exactly at an
+item's last entry and at `Done`, and the cell `cw + 1` gets its row.
+
+**Consumer steps.** They change no variable of the transport.
+
+- `SCall` is the call of ordinal `cr + 1 ≤ Want ≤ NItems + 1`. For
+  `cr < NItems` it is `SDemand`: by R3, `cr < Len(cl)` exactly when
+  `ri < Len(cells)`, and a new cell is `NoHandler` in the image. For
+  `cr = NItems` it is `SDemandDone`: the terminal cell exists exactly
+  when `C` was read, and it then does not change; otherwise it is
+  appended as pending with no listener. R3 holds with `cr + 1`.
+- `SThen(c)` needs `c ≤ cr ≤ Len(cl)`. For `c ≤ NItems` it is
+  `SAttach(c)`: `c ≤ ri` and `c ≤ Len(cells)`, and the cases are the
+  same. A resolved cell `c` has `c ≤ cw` (R3), so its row is `ELast(c)`
+  and not `Done`; its refs and `ReadyC` agree by L5. For
+  `c = NItems + 1` it is `SAttachDone`, with `ri = NItems + 1`. Its row
+  is `0` or `Done` (R3), so a resolved cell is the branch that runs
+  `Settle`. The `OTHER` case is not a step in either model.
+- R3 holds: `SThen` changes only the state, the listener and the value
+  of one called cell, and only `Settle` changes `wst`, after `C` is read.
+
+**Abstract and derived enablement.** Each case shows that the guard of
+the certificate action is true of the image of the state before the
+concrete step. That is the actual abstract enablement of a step that
+happened. It is not the converse. A certificate action can be enabled
+on the image when no concrete step that maps to it is enabled: `QYield`
+during a partial job, `QFlush` with no destination or inside a job,
+`SDemand` past `Want`. So B13 gives no fairness of the image.
+
+**Kinds of evidence.** As in B12. B4 and B11 give source
+correspondence. B13 is mathematical induction for every admitted
+profile. The bounded checks are separate: `pnpm check` runs
+`FlightRecordReturnSplitRelation.cfg` (`SRel` on the 18,180 reachable
+states of the tree profile of B11) with one fault, an entry loop that
+moves one chunk of a pair (`SRel`). The `record` section of
+`scripts/check-flight-record-return.sh` runs `SRel` on six profiles
+and the `text` section on one. The bounded runs of `QSRefines` are
+those of B11. No one-step check from arbitrary `SRel` states was run, because
+the concrete state has too many variables for a finite domain in this
+iteration.
+
+**Limits.** B13 is a safety result. It does not give `QSMTerminates`,
+`QSMFair`, `QSMDrained` or `QSMTransport`. These need a premise that is
+not proved: for each certificate action with a fairness obligation,
+when that action stays enabled on the image, some concrete step under
+`Service`, `SCallsC` or `SHandlersC` eventually maps to it. They stay
+finite checks. B13 relates two models. It does not relate the concrete
+model to the production client or server, which is the prose of B4,
+B5 and B11. It covers no call past `M + 1`, no development client and
+no callback delivery. It gives no Q60 cutoff and no Q62 qualified pass.
 
 ## Boundary contract
 
@@ -935,6 +1165,8 @@ modules of LLPs 0151 and 0152 are unchanged. The four modules have the
 constant `RetText`, which is `FALSE` in this LLP and `TRUE` in
 LLP 0154. `FlightRecordReturnSplitInduction` extends the split
 certificate with `SInd` of B12 and its one-step check.
+`FlightRecordReturnSplitRelation` extends `FlightRecordReturnSplitDemand`
+with the concrete relation `SRel` of B13.
 
 ## Rulings
 
@@ -947,7 +1179,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
 1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0146, 0147, 0148, 0149, 0151 and 0152. B12 for the
-   safety invariants of the split certificate.
+   safety invariants of the split certificate. B13 for `QSRefines`.
 2. **Regressions.**
 
    ```sh
@@ -955,8 +1187,9 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
    ```
 
    `pnpm check` runs the two tree cfgs with their eighteen faults, the
-   two split cfgs of B11 with their sixteen faults, and the induction
-   cfg of B12 with its four controls and one listener fault. Run
+   two split cfgs of B11 with their eighteen faults, the induction
+   cfg of B12 with its four controls and two listener faults, and the
+   relation cfg of B13 with its one fault. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.
