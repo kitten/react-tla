@@ -458,8 +458,10 @@ call `k` gets item `k`, the terminal at `M + 1` or done with
 `undefined`, in every order of rows, calls and attachments, and only
 the terminal reads the return writer. A surplus call at or after the
 latch of `C` always takes the fast path. Its B10 checks an abstract
-client model at fixed profiles. The demand and split models stay
-bounded through `M + 1`. It adds no gate result.
+client model at fixed profiles. Its B11 composes that client with the
+producer models of LLPs 0151–0153 at fixed profiles with calls past
+`M + 1`, and checks a refinement to the B10 model. The demand and
+split models stay bounded through `M + 1`. It adds no gate result.
 
 ### Round-wide obligation ledger
 

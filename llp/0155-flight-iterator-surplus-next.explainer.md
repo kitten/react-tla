@@ -27,8 +27,10 @@ pinned client source at React
 prose for every finite program and every finite `M`, under the
 premises of B1. It adds no fixture, probe or ruling. B10 adds one
 bounded abstract model of the controller and its reader as finite
-evidence. The models of LLPs 0151 and 0153 stay bounded through
-`M + 1` (B9).
+evidence. B11 composes a client over the dispatched rows with the
+producer models of LLPs 0151, 0152 and 0153, and checks a refinement
+to the B10 model with calls past `M + 1`. The demand and split models
+of LLPs 0151 and 0153 stay bounded through `M + 1` (B9).
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -37,7 +39,7 @@ object identity and role separation. B7 covers reentrant calls and
 listeners that are attached at any time. B8 gives delivery, only under
 the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
 B8. B9 gives the observation equality and the limits. B10 gives the
-bounded model.
+bounded model. B11 gives the producer compositions.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -426,7 +428,9 @@ and the demand and split models of LLP 0153 B11–B14 have no call past
 model the loop of `close`, the fast path or a surplus listener. The
 all-size support for the surplus law of `F` is the prose proof of
 B2–B9. The model of B10 is a finite check of an abstract client, not
-a model theorem about these models.
+a model theorem about these models. B11 replaces their bounded client
+with the client of B10 over the same producer steps; it does not
+refine their client to it.
 
 **Limits.** This LLP does not cover:
 
@@ -454,6 +458,8 @@ TLA tree/l4/flight-wire/FlightSurplusNext.tla#OutcomeLaw
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#OnlyTerminalReadsWriter
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#DistinctSites
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#WriteOnce
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#WakeReady
+TLA tree/l4/flight-wire/FlightSurplusNext.tla#CloseMicrostep
 TLA tree/l4/flight-wire/FlightSurplusNext.tla#ExcludeWitness
 
 **Model.** `FlightSurplusNext` models the client side of B2–B7 for one
@@ -468,15 +474,20 @@ for LLPs 0150–0151, `"plain"` for LLP 0152 and `"ref"` for LLPs
 0153–0154, where `U` reads a return definition.
 
 The program is any program of at most `K` calls of `next()` and
-any number of `then` calls with a resolve function, at any time. It
-is not fixed in advance, so it covers every program of P8 at these
-bounds. A controller write to a cell with a resolve listener starts a
-**wake**. The program can call `next` and `then` during the wake, and
-the controller step ends only when the wake ends. As in the source, an
+any number of `then` calls with a resolve function. It is not fixed in
+advance, so it covers every program of P8 at these bounds. Program
+code runs between client steps or inside a wake (`ProgramRuns`). A
+controller write to a cell with a resolve listener starts a **wake**.
+The program can call `next` and `then` during the wake, and the
+controller step ends only when the wake ends. As in the source, an
 item row and the terminal write move the write index after the wake,
 and the loop moves it before the write. `close` sets the latch and
 writes the terminal in one step, because no program function runs
-between the two (B5). A text row initializes its cell at once. A
+between the two (B5). From the latch until the loop ends, no program
+code runs outside a wake: the loop turns follow each other and the
+end of the terminal wake with no program step between them (B3 step 4).
+Each call records whether the latch was set, whether a wake ran and of
+which cell, and whether close had finished. A text row initializes its cell at once. A
 record cell, the terminal and an extra initialize at the write when a
 listener waits, and otherwise at the first `then`. A `then` on the
 terminal reads `U`.
@@ -491,19 +502,30 @@ one, and that each surplus call after the latch takes the fast path.
 `OutcomeLaw` is the outcome law of B5. `OnlyTerminalReadsWriter` is
 B6 items 3 and 4. `DistinctSites` is B6 items 1 and 2. `WriteOnce`
 says that each cell is written once, in write-index order, so the
-close loop resolves each reserved extra once (B3 and B7).
+close loop resolves each reserved extra once (B3 and B7). `WakeReady`
+says that a wake runs on an initialized cell with a resolve listener:
+an item row or the terminal at the write index, with the index move
+still owed, or the extra that the loop has passed. `CloseMicrostep`
+says that a call at or after the latch runs inside the wake of the
+terminal or of an extra, or after close has finished, never between
+the microsteps of close.
 
 **Profiles.** The tree configuration has a record item and a text
 item, `Ret = "ref"` and `K = 6`, so three surplus calls. It has
-216,792 distinct states. The alternate configuration has one record
-item, `Ret = "none"` and `K = 4`, with 3,176 distinct states.
+143,680 distinct states. The alternate configuration has one record
+item, `Ret = "none"` and `K = 4`, with 2,312 distinct states. Neither
+has `Ret = "plain"`. The plain writer of LLP 0152 is checked only
+through the producer composition of B11 (`FlightSurplusReturn`).
 
 **Witnesses.** Each witness mutant makes `ExcludeWitness` exclude one
-state, and the checker reaches it: a reserved extra that the close
-loop wakes (early), a terminal call after the latch with `d = M`
-(terminal), a fast-path call after the loop ends (late), and a
-fast-path call from a listener inside the dispatch of `s:C`
-(reentrant).
+state, and the checker reaches it in both configurations: a reserved
+extra that the close loop wakes (early), a terminal call after the
+latch with `d = M` (terminal), a fast-path call made after close
+finished (late), a fast-path call from a listener of the terminal
+wake (reentrant), and a fast-path call from a listener of an extra
+that the loop wakes (loop wake). The call itself records the late and
+the wake cases, so a call between the microsteps of close cannot
+stand in for either.
 
 **Faults.** Each fault mutant breaks one property. **Advance after
 latch**: the fast path moves the cursor (`CursorLaw`, on both
@@ -514,22 +536,155 @@ appends a cell (`SurplusSplit`). **Terminal past reservations**:
 before the write index, so the terminal (`OutcomeLaw`). **Payload in
 extra**: the loop writes the terminal payload (`OnlyTerminalReadsWriter`).
 **Fast path reuses an object** (`DistinctSites`). **Loop rewrites**:
-the loop does not move the write index (`WriteOnce`).
+the loop does not move the write index (`WriteOnce`). **Wake
+unready**: a write to a record cell with a listener wakes it without
+its initialization (`WakeReady`). **Call between close steps**: `next`
+is enabled outside a wake while the loop is still owed
+(`CloseMicrostep`).
 
 **Limits.** This is a check of finite profiles, not a proof, and not a
-Q60 bound. The model is a new abstract model. No refinement links
-`FlightYieldDemand`, the demand and split models of LLP 0153 or the
-producer models to it. The transfer from those models is missing: they
-give the row word of P1, and this model assumes it. The link from the
-model to the pinned source is the prose of B2–B7. The model does not
+Q60 bound. The model is a new abstract model. Its rows are an assumed
+word; B11 derives that word from producer steps at fixed profiles. No
+refinement links the bounded clients of `FlightYieldDemand` or of the
+demand and split models of LLP 0153 to it. The link from the model to
+the pinned source is the prose of B2–B7. The model does not
 cover item definitions as rows, a `then` with only a reject function,
 the order or count of notifications (B8), EOF, the observation
 equality of B9 or the wrapper shape. It covers no limit of B9.
 
+### B11: Producer compositions
+
+TLA tree/l4/flight-wire/FlightSurplusYield.tla#SurplusRefines
+TLA tree/l4/flight-wire/FlightSurplusYield.tla#DispatchReady
+TLA tree/l4/flight-wire/FlightSurplusYield.tla#MappedLaws
+TLA tree/l4/flight-wire/FlightSurplusYield.tla#ExcludeWitness
+TLA tree/l4/flight-wire/FlightSurplusReturn.tla#SurplusRefines
+TLA tree/l4/flight-wire/FlightSurplusReturn.tla#DispatchReady
+TLA tree/l4/flight-wire/FlightSurplusReturn.tla#MappedLaws
+TLA tree/l4/flight-wire/FlightSurplusReturn.tla#ExcludeWitness
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#SurplusRefines
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#DispatchReady
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#MappedLaws
+TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#ExcludeWitness
+
+**Boundary.** The reusable boundary is the sequence of **dispatched
+rows**: the certificate rows of `FlightYieldJobs` that the client has
+dispatched, in order. `FlightSurplusClient` is the client of B10 over
+that sequence. It reads no producer state. A cell keeps the row that
+was written into it and the chunk IDs that its parse read. Its mapping
+`SN` derives the payload and the read set of B10 from them, and counts
+the dispatched item rows in the sequence, not in the client. Each
+composition supplies the sequence as the certificate rows of `dec`:
+
+- `FlightSurplusYield` extends `FlightPublicationBlocks` (LLP 0151,
+  no return writer);
+- `FlightSurplusReturn` extends `FlightReturnDemand` (LLP 0152, the
+  plain writer row);
+- `FlightSurplusRecordReturn` extends `FlightRecordReturnDemand`
+  (LLP 0153, the writer row with return definitions).
+
+The producer, transport and decoder steps are those of the extended
+model. Its own bounded client and consumer do not step: they stay at
+their initial state, with `Want = 0` where the model has one. The
+program makes at most `Want` or `Calls` calls, past `M + 1` in every
+profile. So the row word of P1 is not assumed here. The producer
+pushes it, the flushes write it and the decoder reads it, and the
+refinement to `FlightSurplusNext` checks it: `Row` needs the next item
+in order and an open latch, and `Close` needs all `M` item rows and,
+with a writer, the writer row.
+
+**Accepted and dispatched prefixes.** A Read takes the next complete
+row from the written chunks: a single chunk, or a pair header with its
+content. A header whose content is not yet written is not read. The
+read row is appended to `dec`, and the client dispatches it in the
+same step. So the read (accepted) row prefix and the dispatched row
+prefix are equal in every state. Inside a wake of an item row or the
+terminal, the row is dispatched and its write is done, but the write
+index move is still owed (`bump`). `CursorLaw` of B10 gives the
+effective write index as the number of dispatched item rows while the
+controller is open.
+
+**Writer and definitions.** A definition row has its own ID, not the
+stream ID. It initializes its chunk and changes no cell of the
+iterator. The producer pushes the definitions of a record item in the
+block of that item, before its yield row (LLP 0151 B5). The writer
+row has the ID of chunk `U`, not the stream ID. It resolves chunk `U`.
+One done job pushes the writer row and `C`, after the return
+definitions for LLP 0153. A record cell parses its definitions, and
+the terminal parses chunk `U` and the references of the writer row,
+when the cell initializes: at its write if a listener waits, or at its
+first `then`. `DispatchReady` says that every dispatched row is in
+the word, each definition is initialized once, and each parse finds
+its definitions initialized and chunk `U` resolved.
+
+**Stutters.** These steps map to stutters of `FlightSurplusNext`:
+every render, push, flush, pipe, drain and end step, a Read of a hint
+row, and the dispatch of the start row, of a definition row and of the
+root model row. The root model row gives the iterator to the program,
+so no call comes before it. Each item row is `Row`, the writer row is
+`URow` and `C` is `Close`. Each program step, loop turn and wake end
+is the step of the same name.
+
+**Wake and reentrant boundaries.** A Read is input. It is enabled only
+when no client step runs: no wake, and `close` not inside its loop
+(P4). Producer and transport steps can run during a wake. They change
+no client state. Program steps run between client steps or inside a
+wake, as in B10. So a reentrant call or `then` inside an item, a
+terminal or a loop wake is a program step of the composition, and a
+call after close has finished is one too.
+
+**Properties.** `SurplusRefines` is the refinement to the safety spec
+of `FlightSurplusNext`, with `M = NItems`, the record items of the
+profile, `Ret` of the family and `K` the call bound. `MappedLaws` is
+the conjunction of the B10 laws on the mapped state, so they are
+checked at the constants of each composition. `ExcludeWitness` is
+that of B10. Each of its five witnesses is reached from producer
+steps in each tree configuration.
+
+**Profiles.** All with one hint call and the byte sizes of the cfg.
+
+| Model | Items | Writer | Calls | Distinct states |
+| --- | --- | --- | --- | --- |
+| `FlightSurplusYield` | one record | none | 4 | 27,806 |
+| `FlightSurplusYield.alt` | a record, then a text | none | 4 | 70,078 |
+| `FlightSurplusReturn` | one record | plain | 4 | 40,589 |
+| `FlightSurplusRecordReturn` | one record | one return definition | 4 | 50,337 |
+
+The constants of `FlightSurplusYield` map to those of the alternate
+configuration of B10. With `RetText = TRUE`, the LLP 0154 reading,
+`FlightRecordReturnDemand` gives the same rows at these constants, and
+the composition has the same 50,337 states. It has no separate
+configuration.
+
+**Faults.** **Records as texts**: the mapping names no record item, so
+the lazy write of a yield row is not a step of B10 (`SurplusRefines`,
+on both yield configurations). **Input in a wake**: a Read does not
+wait for the client (`SurplusRefines`). **Definition unrecorded**: a
+definition row does not initialize its chunk (`DispatchReady`, yield
+and record return). **Writer unresolved**: the writer row does not
+resolve chunk `U` (`DispatchReady`). **Terminal appended**: the client
+appends the terminal past the reservations (`MappedLaws`). **Wrong
+writer**: the mapping names another writer kind (`SurplusRefines` or
+`MappedLaws`). Five witness mutants for each composition.
+
+**Limits.** This is a check of finite profiles: one or two items,
+four calls, one hint call. It is not a proof for every word, and not a
+Q60 bound. The bounded clients of `FlightYieldDemand` and of the
+demand and split models of LLP 0153 are replaced, not refined to
+`FlightSurplusNext`. Their certificate refinements stay bounded
+through `M + 1`, and LLP 0151 B12–B13 and LLP 0153 B11–B14 are not
+carried past it. The composition checks safety only: no fairness,
+completion of the loop or delivery. It has no EOF step, no `then`
+with only a reject function and no split model of LLP 0152. The
+premises and limits of each producer model apply. The link from the
+client to the pinned source is the prose of B2–B7.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
-and listeners. P7 for path N. P8 for the observation equality.
+and listeners. P7 for path N. P8 for the observation equality. At the
+finite profiles of B11, the row word of P1 comes from the producer
+model steps and is checked, not assumed.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -583,8 +738,13 @@ index never passes the buffer length, and a read index of at least
 
 `FlightSurplusNext` (B10) is a bounded abstract model of the controller
 and its reader, with surplus calls, wakes and independent `then`
-calls. The models of LLPs 0151 and 0153 stay bounded through `M + 1`
-(B9), and no refinement links them to `FlightSurplusNext`.
+calls. `FlightSurplusClient` is the same client over the dispatched
+rows. `FlightSurplusYield`, `FlightSurplusReturn` and
+`FlightSurplusRecordReturn` (B11) compose it with the producer models
+of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`. The
+demand and split models of LLPs 0151 and 0153 stay bounded through
+`M + 1` (B9), and no refinement links their clients to
+`FlightSurplusNext`.
 
 ## Rulings
 
@@ -602,6 +762,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
    (`node scripts/check.mjs --only FlightSurplusNext --only FlightSurplusNext.alt`),
+   the compositions of B11 and their mutants
+   (`--only FlightSurplusYield --only FlightSurplusYield.alt --only FlightSurplusReturn --only FlightSurplusRecordReturn`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.

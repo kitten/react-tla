@@ -23,6 +23,10 @@ export default [
   { name: 'surplus-loop-rewrites', file,
     find: "  /\\ wi' = wi + 1\n  /\\ Fill(wi, Undef", replace: "  /\\ wi' = wi\n  /\\ Fill(wi, Undef",
     property: 'WriteOnce' },
+  { name: 'surplus-wake-unready', file,
+    find: 'eager == old.lis \\/ IsText(p)', replace: 'eager == IsText(p)', property: 'WakeReady' },
+  { name: 'surplus-call-between-close-steps', file,
+    find: '/\\ Len(sites) < K /\\ ProgramRuns', replace: '/\\ Len(sites) < K', property: 'CloseMicrostep' },
   { name: 'surplus-early-witness', file,
     find: 'CASE WitnessKind = "early"', replace: 'CASE TRUE', property: 'ExcludeWitness' },
   { name: 'surplus-terminal-witness', file,
@@ -31,4 +35,6 @@ export default [
     find: '[] WitnessKind = "late"', replace: '[] TRUE', property: 'ExcludeWitness' },
   { name: 'surplus-reentrant-witness', file,
     find: '[] WitnessKind = "reentrant"', replace: '[] TRUE', property: 'ExcludeWitness' },
+  { name: 'surplus-loop-wake-witness', file,
+    find: '[] WitnessKind = "loopwake"', replace: '[] TRUE', property: 'ExcludeWitness' },
 ];

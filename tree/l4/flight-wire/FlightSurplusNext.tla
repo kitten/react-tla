@@ -4,9 +4,10 @@
 \* calls. The rows are an abstract word that meets premise P1: the M item
 \* rows in order, the return writer row U (if any) at any point before C,
 \* then C. The program is any finite program of at most K next() calls and
-\* then() attachments, made at any time, also inside a wake. A wake is the
-\* listener run of a controller write. The controller step finishes when
-\* the wake ends, as in the pinned source. Indexes are 0-based; cell c is
+\* then() attachments, made between client steps or inside a wake. A wake
+\* is the listener run of a controller write. The controller step finishes
+\* when the wake ends, as in the pinned source; no program code runs between
+\* the microsteps of close outside a wake. Indexes are 0-based; cell c is
 \* buf[c + 1]. A pass covers only the finite profiles.
 EXTENDS Integers, Sequences
 
@@ -25,7 +26,8 @@ VARIABLES
   closed, \* the latch of close
   rows,   \* item rows dispatched
   uSt,    \* the return writer chunk U: "none", "resolved" or "init"
-  sites,  \* the result of each call, by program ordinal: [cell, early, during, obj]
+  sites,  \* the result of each call, by program ordinal:
+          \* [cell, early, during, wc (the woken cell, or -1), fin, obj]
   objs,   \* objects made
   wake,   \* the cell whose listeners run, or -1
   bump    \* the write index moves when the wake ends
@@ -75,6 +77,15 @@ Init ==
   /\ buf = <<>> /\ wi = 0 /\ cr = 0 /\ closed = FALSE /\ rows = 0
   /\ uSt = "none" /\ sites = <<>> /\ objs = 0 /\ wake = -1 /\ bump = FALSE
 
+\* Program code runs between client steps or inside a wake. From the latch
+\* until the close loop ends, close runs with no program code outside a
+\* wake.
+ProgramRuns == wake # -1 \/ ~closed \/ wi = Len(buf)
+\* Close has finished: the latch is set, no wake runs and the loop is done.
+Finished == closed /\ wake = -1 /\ wi = Len(buf)
+Site(cell, obj) == [cell |-> cell, early |-> ~closed, during |-> wake # -1, wc |-> wake,
+                    fin |-> Finished, obj |-> obj]
+
 \* enqueueValue or enqueueModel for the next item row.
 Row ==
   /\ ~closed /\ wake = -1 /\ rows < M
@@ -115,23 +126,20 @@ EndWake ==
 
 \* next(): a read of cell cr, a reservation while open, or the fast path.
 Call ==
-  /\ Len(sites) < K
+  /\ Len(sites) < K /\ ProgramRuns
   /\ IF cr = Len(buf)
        THEN IF closed \* latched
-              THEN /\ sites' = Append(sites, [cell |-> -1, early |-> FALSE,
-                                              during |-> wake # -1, obj |-> objs + 1])
+              THEN /\ sites' = Append(sites, Site(-1, objs + 1))
                    /\ objs' = objs + 1 \* fast path object
                    /\ cr' = cr \* fast path: no cursor advance
                    /\ UNCHANGED buf
               ELSE /\ buf' = Append(buf, [st |-> "pending", pay |-> None, lis |-> FALSE,
                                           by |-> IF closed THEN "late" ELSE "early",
                                           rd |-> {}, obj |-> 0, wr |-> 0])
-                   /\ sites' = Append(sites, [cell |-> cr, early |-> ~closed,
-                                              during |-> wake # -1, obj |-> 0])
+                   /\ sites' = Append(sites, Site(cr, 0))
                    /\ cr' = cr + 1
                    /\ UNCHANGED objs
-       ELSE /\ sites' = Append(sites, [cell |-> cr, early |-> ~closed,
-                                       during |-> wake # -1, obj |-> 0])
+       ELSE /\ sites' = Append(sites, Site(cr, 0))
             /\ cr' = cr + 1
             /\ UNCHANGED <<buf, objs>>
   /\ UNCHANGED <<wi, closed, rows, uSt, wake, bump>>
@@ -140,7 +148,7 @@ Call ==
 \* pending cell, or the lazy initialization of a resolved cell. A then() on
 \* a settled site only notifies and changes no client state.
 Then(k) ==
-  /\ sites[k].cell # -1
+  /\ ProgramRuns /\ sites[k].cell # -1
   /\ LET c == sites[k].cell IN
        \/ /\ buf[c + 1].st = "pending" /\ ~buf[c + 1].lis
           /\ buf' = [buf EXCEPT ![c + 1].lis = TRUE]
@@ -234,23 +242,49 @@ WriteOnce ==
     /\ buf[c + 1].wr <= 1
     /\ (buf[c + 1].wr = 1) = (c < wi \/ (c = wi /\ bump /\ wake = c))
 
+(* A wake runs the listeners of an initialized cell with a resolve
+   listener. An item row or the terminal wakes the cell at the write index
+   and moves the write index when the wake ends; the close loop wakes the
+   extra that it has passed.
+   @ref LLP 0155#b10 *)
+WakeReady ==
+  wake # -1 =>
+    /\ wake < Len(buf) /\ buf[wake + 1].st = "init" /\ buf[wake + 1].lis
+    /\ bump => wake = wi /\ wake <= M
+    /\ ~bump => closed /\ wake = wi - 1 /\ wake > M
+
+(* A call at or after the latch runs inside the wake of the terminal or of
+   a reserved extra, or after close has finished; never between the
+   microsteps of close.
+   @ref LLP 0155#b10 *)
+CloseMicrostep ==
+  \A k \in 1 .. Len(sites) :
+    ~sites[k].early =>
+      \/ sites[k].during /\ sites[k].wc >= M /\ ~sites[k].fin
+      \/ ~sites[k].during /\ sites[k].fin
+
 \* Witnesses.
 EarlyW == \E k \in 1 .. Len(sites) :
             /\ k >= M + 2 /\ sites[k].early
             /\ buf[sites[k].cell + 1].lis /\ buf[sites[k].cell + 1].st = "init"
 TerminalW == Len(sites) >= M + 1 /\ ~sites[M + 1].early /\ Out(M + 1) = Term
-LateW == \E k \in 1 .. Len(sites) :
-           sites[k].cell = -1 /\ ~sites[k].during /\ wake = -1 /\ wi = Len(buf)
-ReentrantW == \E k \in 1 .. Len(sites) : sites[k].cell = -1 /\ sites[k].during
+\* The call itself records whether close had finished or which wake ran.
+LateW == \E k \in 1 .. Len(sites) : sites[k].cell = -1 /\ sites[k].fin
+ReentrantW == \E k \in 1 .. Len(sites) :
+                sites[k].cell = -1 /\ sites[k].during /\ sites[k].wc = M
+LoopWakeW == \E k \in 1 .. Len(sites) :
+               sites[k].cell = -1 /\ sites[k].during /\ sites[k].wc > M
 
 (* Each witness is reachable: a reserved extra woken by the close loop, a
-   terminal call after the latch, a fast path after the loop, and a fast
-   path from a listener inside close.
+   terminal call after the latch, a fast path made after close finished, a
+   fast path from a listener of the terminal wake, and a fast path from a
+   listener of a reserved extra that the loop wakes.
    @ref LLP 0155#b10 *)
 ExcludeWitness ==
   CASE WitnessKind = "early" -> ~EarlyW
     [] WitnessKind = "terminal" -> ~TerminalW
     [] WitnessKind = "late" -> ~LateW
     [] WitnessKind = "reentrant" -> ~ReentrantW
+    [] WitnessKind = "loopwake" -> ~LoopWakeW
     [] OTHER -> TRUE
 =============================================================================
