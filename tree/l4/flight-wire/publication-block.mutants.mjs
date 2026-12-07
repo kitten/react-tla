@@ -1,5 +1,8 @@
 const block = 'FlightPublicationBlock.tla';
 const flush = 'FlightIteratorHintsFlush.tla';
+// The alternate cfg is a block of two pairs, a writer row and its owner,
+// entries 4 to 7, that a later row follows.
+const nonterminal = 'FlightPublicationBlock.alt.cfg';
 export default [
   { name: 'block-split-job', file: block,
     find: 'InJob == BlockStart <= reg /\\ reg < BlockEnd', replace: 'InJob == FALSE', property: 'BlockWhole' },
@@ -14,4 +17,12 @@ export default [
     find: "rq' = rq \\o Chunks(reg + 1)",
     replace: "rq' = rq \\o Chunks(IF reg + 1 = NReg - 1 THEN NReg ELSE IF reg + 1 = NReg THEN NReg - 1 ELSE reg + 1)",
     property: 'OwnerAfterDefs' },
+  { name: 'block-early-owner-nonterminal', file: flush, module: block, config: nonterminal,
+    find: "rq' = rq \\o Chunks(reg + 1)",
+    replace: "rq' = rq \\o Chunks(IF reg + 1 = 6 THEN 7 ELSE IF reg + 1 = 7 THEN 6 ELSE reg + 1)",
+    property: 'OwnerAfterDefs' },
+  { name: 'block-interior-stop-nonterminal', file: flush, module: block, config: nonterminal,
+    find: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' = fl",
+    replace: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' \\in {fl, next}",
+    property: 'InteriorPressure' },
 ];

@@ -1,11 +1,11 @@
 #!/bin/sh
 # LLP 0146: FlightPublicationBlock under BlockFairSpec with every property of
-# LLP 0143 and the four block properties, at blocks of one, two and three
-# entries, terminal and followed by a later entry (LLP 0148). Then
-# reachability witnesses, split-job controls, the named mutants of
+# LLP 0143 and the four block properties, at blocks of one, two, three and
+# four entries, terminal and followed by a later entry (LLPs 0148 and 0149).
+# Then model witnesses, split-job controls, the named mutants of
 # publication-block.mutants.mjs and FlightHintResplit with a block after empty
-# text rows. Regressions at fixed sizes, not the proof and not a reduction for
-# every block length.
+# text rows. Regressions at fixed sizes, not the proof, not a reduction for
+# every block length and not reachability in admitted runs.
 # Usage: check-flight-publication-block.sh <new report dir>
 set -eu
 test "$#" = 1
@@ -17,6 +17,7 @@ cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlock.tla" "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightPublicationBlock.cfg" "$reports/tree.cfg"
+cp "$dir/FlightPublicationBlock.alt.cfg" "$reports/nonterminal.cfg"
 cp "$dir/FlightHintResplit.cfg" "$reports/resplit-base.cfg"
 cd "$reports"
 
@@ -32,6 +33,7 @@ CutAfter(k) == fl = "end" /\ ~cap /\ RIds(sub) # <<>> /\ LastReg(sub) = k
   /\ Queued
 NoCutAfterFirst == ~CutAfter(BlockStart)
 NoCutAfterSecond == ~CutAfter(BlockStart + 1)
+NoCutAfterThird == ~CutAfter(BlockStart + 2)
 NoHintInsideBlock == ~(\E j, k \in 1 .. Len(wire) :
   /\ InBlock(wire[j]) /\ InBlock(wire[k]) /\ wire[j][1] # "C"
   /\ \E m \in j + 1 .. k - 1 : wire[m][1] = "H")
@@ -122,6 +124,25 @@ lp="$lt;s/^  RPair = .*/  RPair = {3, 4, 7}/;s/^  PBytes = .*/  PBytes = {303, 4
 with later-pair tree BlockFairSpec "$lp" "$all" "$live"
 run later-pair FlightPublicationBlock pass
 
+# LLP 0149: a block of two text definition pairs, a writer row and its owner,
+# with staged contents, contents that fill the staged view, direct contents,
+# and one direct and one staged content.
+r2='s/^  NReg = .*/  NReg = 7/;s/^  RPair = .*/  RPair = {3, 4, 5}/;s/^  PBytes = .*/  PBytes = {303, 403, 503}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 702}/;s/^  BlockEnd = .*/  BlockEnd = 7/'
+with record-two tree BlockFairSpec "$r2" "$all" "$live"
+run record-two FlightPublicationBlock pass
+with record-two-wide tree BlockFairSpec "$r2;s/^  RBytes = .*/  RBytes = {102, 203, 300, 408, 508, 606, 702}/" "$all" "$live"
+run record-two-wide FlightPublicationBlock pass
+with record-two-direct tree BlockFairSpec "$r2;s/^  RDirect = .*/  RDirect = {4, 5}/" "$all" "$live"
+run record-two-direct FlightPublicationBlock pass
+# A direct first content leaves no staged bytes, so the staged second pair
+# (3 + 4 bytes) makes no write of its own.
+with record-two-mixed tree BlockFairSpec "$r2;s/^  RDirect = .*/  RDirect = {4}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 504, 606, 702}/" "$all" "$live"
+run record-two-mixed FlightPublicationBlock pass
+# The alternate cfg of pnpm check: the same block of four followed by a later
+# row. No admitted producer gives it (LLP 0148 B10).
+with nonterminal-all nonterminal BlockFairSpec s/^// "$all" "$live"
+run nonterminal-all FlightPublicationBlock pass
+
 # Witnesses. A pressure cut after the first and after the second entry of a
 # block of three, with the rest of the block queued.
 with witness-NoCutAfterFirst free BlockFairSpec s/^// 'INVARIANT NoCutAfterFirst'
@@ -141,6 +162,13 @@ run witness-NoOwnerWithHintQueued Witness NoOwnerWithHintQueued
 # Hint rows between an empty text row and the first byte of the block.
 with witness-NoEmptyHintBlock free BlockFairSpec "$d" 'INVARIANT NoEmptyHintBlock'
 run witness-NoEmptyHintBlock Witness NoEmptyHintBlock
+
+# A pressure cut after each of the three interior entries of the block of
+# four, with the rest of the block queued.
+for k in First Second Third; do
+  with witness-record-two-NoCutAfter$k free BlockFairSpec "$r2" "INVARIANT NoCutAfter$k"
+  run witness-record-two-NoCutAfter$k Witness NoCutAfter$k
+done
 
 # The same two interior cuts when a later entry follows the block. At the
 # boundary after the owner a flush can end with an empty queue or with a
@@ -162,14 +190,22 @@ with splitjob free FairSpec s/^// 'INVARIANT BlockWhole'
 run splitjob FlightPublicationBlock BlockWhole
 with splitjob-later free FairSpec "$lt" 'INVARIANT BlockWhole'
 run splitjob-later FlightPublicationBlock BlockWhole
+with splitjob-record-two free FairSpec "$r2" 'INVARIANT BlockWhole'
+run splitjob-record-two FlightPublicationBlock BlockWhole
 
-# The named mutants, each on the tree profile with its one property.
+# The named mutants, each on its cfg (the tree profile by default) with its
+# one property.
 node --input-type=module - "$dir/publication-block.mutants.mjs" <<'JS' >mutants.list
 import { pathToFileURL } from 'node:url';
 const { default: list } = await import(pathToFileURL(process.argv[2]).href);
-for (const m of list) console.log([m.name, m.file, m.property].join(' '));
+for (const m of list) {
+  const base = m.config === undefined ? 'tree'
+    : m.config === 'FlightPublicationBlock.alt.cfg' ? 'nonterminal' : null;
+  if (base === null) throw new Error(`${m.name}: unknown cfg ${m.config}`);
+  console.log([m.name, m.file, m.property, base].join(' '));
+}
 JS
-while read -r name file property; do
+while read -r name file property base; do
   mkdir "$name"
   cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlock.tla "$name/"
   node --input-type=module - "$dir/publication-block.mutants.mjs" "$name" <<'JS'
@@ -182,7 +218,7 @@ const text = readFileSync(path, 'utf8');
 if (text.split(m.find).length !== 2) throw new Error(`${m.name}: no single match`);
 writeFileSync(path, text.replace(m.find, () => m.replace));
 JS
-  with "$name/$name" tree BlockFairSpec s/^// "INVARIANT $property"
+  with "$name/$name" "$base" BlockFairSpec s/^// "INVARIANT $property"
   (cd "$name" && run "$name" FlightPublicationBlock "$property")
 done <mutants.list
 

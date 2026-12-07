@@ -234,8 +234,11 @@ Prose-only. Each of these is outside the family and stays open:
   are `__proto__`, `then`, `toJSON` or `@@iterator`;
 - records that are not fresh, are shared with a yield or the root, or
   have accessors, symbol keys, proxies or another prototype;
-- strings of 1024 units or more, as values or as keys ([LLP 0148](0148-flight-iterator-long-text-return.explainer.md)
-  covers only a top-level return string);
+- strings of 1024 units or more, as values or as keys
+  ([LLP 0148](0148-flight-iterator-long-text-return.explainer.md)
+  covers a top-level return string, and
+  [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md)
+  covers values of this record family that are such strings);
 - every open branch of LLP 0145 B8 and LLP 0146 B9.
 
 ## Boundary contract

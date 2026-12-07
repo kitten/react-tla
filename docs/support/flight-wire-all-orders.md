@@ -385,6 +385,13 @@ ledger statement of LLPs 0142–0147: the pinned experimental build has
 the Flight ledger flag on, and the families make no authored ledger
 use. It adds no gate result.
 
+[LLP 0149](../../llp/0149-flight-iterator-record-long-fields.explainer.md)
+applies it to a record return with `p ≥ 1` long text fields: a block of
+`p + 2`, the text definition pairs at IDs `3, …, p + 2` in field order,
+the writer row `2:{…}` and the done row. It states the local conditions
+for a pressure cut at each interior boundary, not their reachability in
+whole runs. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

@@ -98,13 +98,14 @@ next `next` call at line 2080. So the body between yield `j` and the
 next suspension runs with `currentRequest` equal to `null`. A step
 after an `await` inside the body is a Promise job too. In both cases
 `resolveRequest` reads `requestStorage`. Its store in those jobs is
-decided by the host. The first pass runs in the context that
-`captureRequestContext` captured with the request as the store
+decided by the host. With the ledger flag on, the first pass runs in
+the context that `startWork` captured with the root unit, not the
+request, as the store
 (`Source packages/react-server/src/ReactFlightServer.js:8276@f732f2ad70f3`,
-`Source packages/react-server/src/forks/ReactFlightServerConfig.dom-node.js:26@f732f2ad70f3`).
-Whether Node carries that store into the reactions and the resumed
-generator is not in the pinned source. B6 states it as a missing
-premise.
+`Source packages/react-server/src/forks/ReactFlightServerConfig.dom-node.js:26@f732f2ad70f3`,
+LLP 0148 B2 items 3 and 8). Whether Node carries that store into the
+reactions and the resumed generator is not in the pinned source. B6
+states it as a missing premise.
 
 The pending-task test does not depend on that premise. The stream
 task stays in the abortable set until the done reaction removes it
@@ -189,8 +190,9 @@ decide:
 
 P-ALS is stated for the branch with the ledger flag off. In the
 pinned build `resolveRequest` reads the unit in the same storage (B2),
-so the matching premise is that the stored unit belongs to the
-request. Either form stays a premise. If it fails for a call, there
+and Flight never stores the request itself (LLP 0148 B2 item 8). So
+this form cannot hold there, and the matching premise is that the
+stored unit belongs to the request. Either form stays a premise. If it fails for a call, there
 are two cases:
 
 - **No store.** The store is not set. `resolveRequest` returns `null`,
