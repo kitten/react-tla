@@ -401,6 +401,16 @@ dedupe entry, so its block is the text definition pairs at IDs
 follow it. It states cut conditions at each boundary, not their
 reachability in whole runs. It adds no gate result.
 
+[LLP 0151](../../llp/0151-flight-iterator-record-yields.explainer.md)
+extends it to any finite number of distinct fresh record yields with
+long text fields, between any admitted text yields. An induction over
+the items keeps the next ID, the dedupe map, the debt and the client
+cells in a fixed form, so block `i` has the next `pi` IDs and its own
+owner, and the client completes the blocks in push order. The proof
+covers every finite size. The models check fixed sizes only, and the
+cut conditions stay conditional. The Q62 coverage requirement is still
+unmet. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

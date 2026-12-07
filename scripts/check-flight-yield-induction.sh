@@ -1,0 +1,216 @@
+#!/bin/sh
+# LLP 0151: finite regressions of the many-record-yield induction.
+# FlightPublicationBlocks under BlocksFairSpec with every property of LLP 0143
+# and the five block properties, at two and three record yield blocks with
+# and without text between them. FlightYieldCertificate under FairSpec at
+# several item sequences. Then model witnesses, a split-job control and the
+# named mutants of yield-induction.mutants.mjs. Regressions at fixed sizes,
+# not the proof for every number of yields, and not reachability in admitted
+# runs.
+# Usage: check-flight-yield-induction.sh <new report dir>
+set -eu
+test "$#" = 1
+mkdir "$1"
+reports=$(cd "$1" && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+dir=$root/tree/l4/flight-wire
+cli=$root/node_modules/tla-ts/dist/cli.js
+cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
+  "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" "$reports/"
+cp "$dir/FlightPublicationBlocks.cfg" "$reports/tree.cfg"
+cp "$dir/FlightYieldCertificate.cfg" "$reports/cert.cfg"
+cd "$reports"
+
+all='INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder'
+live='PROPERTIES Refines Completes'
+call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity'
+clive='PROPERTIES Completes'
+
+# Each witness is violated when the named situation is reachable. B1 and B2
+# are the first and the second block of Spans.
+cat >Witness.tla <<'TLA'
+------------------------------ MODULE Witness ------------------------------
+EXTENDS FlightPublicationBlocks
+B1 == CHOOSE b \in Spans : \A c \in Spans : b <= c
+B2 == CHOOSE b \in Spans \ {B1} : \A c \in Spans \ {B1} : b <= c
+LastReg(s) == RIds(s)[Len(RIds(s))]
+\* A pressure cut after the first entry of the second block, with the rest of
+\* that block queued and the whole first block submitted.
+NoCutInSecond == ~(fl = "end" /\ ~cap /\ RIds(sub) # <<>>
+  /\ LastReg(sub) = First(B2) /\ Queued(B2) /\ ~Queued(B1))
+\* The second block is pushed while part of the first is still queued.
+NoTwoBlocksQueued == ~(Queued(B1) /\ Queued(B2))
+\* ... while the whole first block is still queued.
+NoBothWholeQueued == ~(\A k \in Block(B1) \cup Block(B2) :
+  \E j \in 1 .. Len(rq) : rq[j][2] = k)
+\* One flush, after a drain, submits the tail of the first block and entries
+\* of the second.
+NoFlushAcrossBlocks == ~(fl = "end" /\ (\E j \in 1 .. Len(sub) : In(B1, sub[j]))
+  /\ (\E j \in 1 .. Len(sub) : In(B2, sub[j])) /\ ~In(B1, sub[1]))
+\* At the boundary after the first owner a flush ends with an empty queue
+\* before the next entry is pushed, or with a false sample and the next entry
+\* queued.
+NoEmptyCutBetween == ~(fl = "end" /\ cap /\ RIds(sub) # <<>>
+  /\ LastReg(sub) = Last(B1) /\ rq = <<>> /\ reg = Last(B1))
+NoPressureBetween == ~(fl = "end" /\ ~cap /\ RIds(sub) # <<>>
+  /\ LastReg(sub) = Last(B1) /\ rq # <<>>)
+\* Hint rows between an empty text row and the first byte of the second block.
+NoEmptyHintSecond == ~(\E j, k \in 1 .. Len(wire) :
+  /\ j + 1 < k /\ wire[j][1] = "C" /\ RB(wire[j][2]) = 0
+  /\ wire[k][1] # "C" /\ wire[k][2] = First(B2)
+  /\ \A m \in j + 1 .. k - 1 : wire[m][1] = "H")
+=============================================================================
+TLA
+
+cat >CertWitness.tla <<'TLA'
+---------------------------- MODULE CertWitness ----------------------------
+EXTENDS FlightYieldCertificate
+R1 == CHOOSE i \in 1 .. NItems : IsRec(i) /\ \A j \in 1 .. i - 1 : ~IsRec(j)
+R2 == CHOOSE i \in R1 + 1 .. NItems : IsRec(i) /\ \A j \in R1 + 1 .. i - 1 : ~IsRec(j)
+QueuedJob(i) == \E j \in 1 .. Len(q) : q[j].job = i
+\* A flush stops after a pair of the second record with the rest of its block
+\* queued and the whole first block accepted.
+NoCutInSecond == ~(Len(wire) > 0 /\ wire[Len(wire)].k = "T"
+  /\ wire[Len(wire)].job = R2 /\ q # <<>> /\ Head(q).job = R2 /\ ~QueuedJob(R1))
+\* Rows of two record jobs are queued at once.
+NoTwoBlocksQueued == ~(QueuedJob(R1) /\ QueuedJob(R2))
+\* A reader reserved the cell of the second record and its yield row is
+\* accepted but not read, so the cell initializes inside that row.
+NoEagerSecond == ~(Len(cells) >= R2 /\ cells[R2].st = "pending"
+  /\ \E j \in rd + 1 .. Len(wire) : wire[j].k = "Y" /\ wire[j].job = R2)
+\* The cell of the second record is resolved with no listener.
+NoLazySecond == ~(Len(cells) >= R2 /\ cells[R2].st = "resolved")
+=============================================================================
+TLA
+
+run() { # label module expected
+  label=$1 module=$2 expected=$3 status=0
+  node "$cli" -workers 4 -config "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
+  printf '%s\n' "$status" >"$label.exit"
+  case $expected in
+    pass)
+      test "$status" = 0
+      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
+    *)
+      test "$status" != 0
+      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
+  esac
+  printf '%s: %s ' "$label" "$expected"
+  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
+  printf '\n'
+}
+
+with() { # label base spec constant-edit checks...
+  label=$1 base=$2 spec=$3 edit=$4
+  shift 4
+  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
+    -e '/^INVARIANT/d' -e '/^PROPERTIES/d' "$base.cfg" >"$label.cfg"
+  printf '%s\n' "$@" >>"$label.cfg"
+}
+
+# The tree profile: an empty text yield, a record yield with two long
+# fields (entries 4-6), an empty text yield, a record yield with one long
+# field (entries 8-9) and C. Then every rule of LLP 0143 on it.
+run tree FlightPublicationBlocks pass
+with main tree BlocksFairSpec s/^// "$all" "$live"
+run main FlightPublicationBlocks pass
+# Two adjacent record yields with no text between them.
+adj='s/^  NReg = .*/  NReg = 9/;s/^  RPair = .*/  RPair = {3, 4, 5, 7}/;s/^  PBytes = .*/  PBytes = {303, 403, 503, 703}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 705, 806, 902}/;s/^  Spans = .*/  Spans = {406, 708}/'
+with adjacent tree BlocksFairSpec "$adj" "$all" "$live"
+run adjacent FlightPublicationBlocks pass
+# A record yield first, a nonempty text yield, a second record yield.
+fy='s/^  NReg = .*/  NReg = 8/;s/^  RPair = .*/  RPair = {3, 5, 6}/;s/^  PBytes = .*/  PBytes = {303, 503, 603}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 502, 605, 706, 802}/;s/^  Spans = .*/  Spans = {304, 607}/'
+with first-yield tree BlocksFairSpec "$fy" "$all" "$live"
+run first-yield FlightPublicationBlocks pass
+# Three record yields of one long field each, with empty text yields
+# before the first and between the second and the third.
+three='s/^  NReg = .*/  NReg = 11/;s/^  RPair = .*/  RPair = {3, 4, 6, 8, 9}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 803, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 506, 605, 706, 800, 905, 1006, 1102}/;s/^  Spans = .*/  Spans = {405, 607, 910}/'
+with three tree BlocksFairSpec "$three" "$all" "$live"
+run three FlightPublicationBlocks pass
+# Contents of the second block that overflow the staged view, that are
+# direct, and a direct second owner; an accepting writable, generator calls
+# and free hint sizes.
+with wide tree BlocksFairSpec 's/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 700, 808, 906, 1002}/' "$all" "$live"
+run wide FlightPublicationBlocks pass
+with direct tree BlocksFairSpec 's/^  RDirect = .*/  RDirect = {4, 8}/' "$all" "$live"
+run direct FlightPublicationBlocks pass
+with owner-direct tree BlocksFairSpec 's/^  RDirect = .*/  RDirect = {6, 9}/' "$all" "$live"
+run owner-direct FlightPublicationBlocks pass
+with accepting tree BlocksFairSpec 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDirect = .*/  HDirect = {1}/;s/^  RDirect = .*/  RDirect = {5}/' "$all" "$live"
+run accepting FlightPublicationBlocks pass
+with gap tree BlocksFairSpec 's/^  Gap = .*/  Gap = 2/' "$all" "$live"
+run gap FlightPublicationBlocks pass
+with free tree BlocksFairSpec 's/^  HBytes = .*/  HBytes = {105, 204, 305, 402}/' "$all" "$live"
+run free FlightPublicationBlocks pass
+
+# The certificate: two records (p = 2, 1) with text between; three adjacent
+# records; a record first and texts between; one record (LLP 0150); and
+# records with three and two fields.
+run cert FlightYieldCertificate pass
+with cert-main cert FairSpec s/^// "$call" "$clive"
+run cert-main FlightYieldCertificate pass
+with cert-adjacent cert FairSpec 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/' "$call" "$clive"
+run cert-adjacent FlightYieldCertificate pass
+with cert-first cert FairSpec 's/^  NItems = .*/  NItems = 5/;s/^  Recs = .*/  Recs = {102, 301, 501}/' "$call" "$clive"
+run cert-first FlightYieldCertificate pass
+with cert-one cert FairSpec 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {201}/' "$call" "$clive"
+run cert-one FlightYieldCertificate pass
+with cert-wide cert FairSpec 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 202}/' "$call" "$clive"
+run cert-wide FlightYieldCertificate pass
+
+# Witnesses on the transport model: a pressure cut inside the second block,
+# the second block pushed while the first is partly or wholly queued, one
+# flush across both blocks, both cuts after the first owner, and hint rows
+# between the empty text row and the second block. Model states, not
+# reachability in admitted runs.
+for w in NoCutInSecond NoTwoBlocksQueued NoBothWholeQueued NoFlushAcrossBlocks NoEmptyCutBetween NoPressureBetween; do
+  with witness-$w free BlocksFairSpec s/^// "INVARIANT $w"
+  run witness-$w Witness $w
+done
+# The first-yield profile with an empty text row 5 between the blocks and
+# seven 1-byte direct hints, so hint stops can delay hint rows past row 5.
+eh="$fy;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 500, 605, 706, 802}/;s/^  NCalls = .*/  NCalls = 7/;s/^  Repeats = .*/  Repeats = {}/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/"
+with witness-NoEmptyHintSecond tree BlocksFairSpec "$eh" 'INVARIANT NoEmptyHintSecond'
+run witness-NoEmptyHintSecond Witness NoEmptyHintSecond
+
+# Witnesses on the certificate: a cut inside the second block, two blocks
+# queued at once, and the second record cell initialized eagerly at its
+# row or resolved lazily.
+for w in NoCutInSecond NoTwoBlocksQueued NoEagerSecond NoLazySecond; do
+  with cert-witness-$w cert FairSpec s/^// "INVARIANT $w"
+  run cert-witness-$w CertWitness $w
+done
+
+# Control: without the atomic jobs a flush can submit a strict prefix of a
+# block with the rest not yet queued.
+with splitjob free FairSpec s/^// 'INVARIANT BlocksWhole'
+run splitjob FlightPublicationBlocks BlocksWhole
+
+# The named mutants, each on its module's tree cfg with its one property.
+node --input-type=module - "$dir/yield-induction.mutants.mjs" <<'JS' >mutants.list
+import { pathToFileURL } from 'node:url';
+const { default: list } = await import(pathToFileURL(process.argv[2]).href);
+for (const m of list) {
+  const module = (m.module ?? m.file).replace(/\.tla$/, '');
+  const base = module === 'FlightYieldCertificate' ? 'cert' : 'tree';
+  const section = m.property === 'Completes' ? 'PROPERTIES' : 'INVARIANT';
+  console.log([m.name, module, m.property, base, section].join(' '));
+}
+JS
+while read -r name module property base section; do
+  mkdir "$name"
+  cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla FlightYieldCertificate.tla "$name/"
+  node --input-type=module - "$dir/yield-induction.mutants.mjs" "$name" <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const { default: list } = await import(pathToFileURL(process.argv[2]).href);
+const m = list.find((x) => x.name === process.argv[3]);
+const path = `${m.name}/${m.file}`;
+const text = readFileSync(path, 'utf8');
+if (text.split(m.find).length !== 2) throw new Error(`${m.name}: no single match`);
+writeFileSync(path, text.replace(m.find, () => m.replace));
+JS
+  spec=$(sed -n 's/^SPECIFICATION //p' "$base.cfg")
+  with "$name/$name" "$base" "$spec" s/^// "$section $property"
+  (cd "$name" && run "$name" "$module" "$property")
+done <mutants.list

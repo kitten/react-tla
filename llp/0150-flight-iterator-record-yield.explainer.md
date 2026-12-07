@@ -440,10 +440,11 @@ lemma only.
 
 Prose-only. Each of these is outside the family and stays open:
 
-- two or more record yields, a record yield beside a non-undefined
-  return, and a yield of the same record twice. The walk writes no
-  dedupe entry for `y`, so a second yield of `y` walks it again;
-  this LLP does not derive that case;
+- a record yield beside a non-undefined return, and a yield of the
+  same record twice. The walk writes no dedupe entry for `y`, so a
+  second yield of `y` walks it again; this LLP does not derive that
+  case. Two or more distinct fresh record yields are in
+  [LLP 0151](0151-flight-iterator-record-yields.explainer.md);
 - nested records or arrays, long strings as keys or array entries,
   binary leaves, and short values outside Rscalar;
 - a long value with a lone surrogate, `Lj > 2^31 - 1`, and any value

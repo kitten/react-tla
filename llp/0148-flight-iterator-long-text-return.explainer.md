@@ -92,7 +92,7 @@ Prose-only. LLPs 0142–0147 describe their profile as production with
 The correct premise is **no authored ledger use**: the program makes no
 ledger API call, no model holds ledger data or a ledger total, and no
 code uses the unit cache hooks. With the flag on, the families of
-LLPs 0142–0149 reach these flag steps, and no other:
+LLPs 0142–0151 reach these flag steps, and no other:
 
 1. **Request.** The constructor installs the unit cache hooks and an
    empty ledger queue
@@ -187,7 +187,7 @@ LLPs 0142–0149 reach these flag steps, and no other:
    suspension, depends on how the host carries the async context into
    it. The pinned source does not decide that. This LLP does not
    assume that the root unit, or any task unit, reaches those jobs.
-   In the families of LLPs 0142–0149 such a job reads the store only
+   In the families of LLPs 0142–0151 such a job reads the store only
    for the creator of the outline task (item 2), which changes nothing
    that these LLPs derive. A hint call in such a job stays outside the
    family (LLP 0144 B6).
@@ -204,7 +204,12 @@ LLPs 0142–0149 reach these flag steps, and no other:
    and their references are by-value or Promise references, so none
    is `$y`. In [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md)
    the references are `$2` and `$` followed by the hex ID of a text
-   definition, and `y` is no hex digit. Hint rows read no chunk
+   definition, and `y` is no hex digit. In
+   [LLP 0150](0150-flight-iterator-record-yield.explainer.md) and
+   [LLP 0151](0151-flight-iterator-record-yields.explainer.md) each
+   reference is `$` followed by the lowercase hex ID of a text
+   definition, and LLP 0151 B2 checks that no case of the switch is a
+   hex digit, `a` to `f` included. Hint rows read no chunk
    (LLP 0142 B4). The response ledger state stays `null`, so the close
    step returns at once
    (`Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`).
@@ -212,7 +217,7 @@ LLPs 0142–0149 reach these flag steps, and no other:
 So the IDs, pending units, queues, rows and decoded values are those
 that LLPs 0142–0147 derive. Their source steps hold in the pinned
 build with this correction. LLP 0107 and LLP 0126 state a
-ledgers-disabled profile. Their use in LLPs 0142–0149 relies on this
+ledgers-disabled profile. Their use in LLPs 0142–0151 relies on this
 bridge, for these families only.
 
 ### B3: The base certificate and its composition with field h

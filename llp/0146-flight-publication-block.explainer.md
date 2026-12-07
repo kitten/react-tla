@@ -215,6 +215,7 @@ Prose-only. These blocks are derived from source in this round:
 | Long text return of LLP 0148 | 3 | the text pair `3:T<len>,` and the writer row `2:"$3"` | `s:C"$2"` | LLP 0148 B4 |
 | Record return with `p` long text fields of [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md) | `p + 2` | the text pairs at IDs `3, …, p + 2` in field order and the writer row `2:{…}` | `s:C"$2"` | LLP 0149 B3 |
 | Record yield with `p` long text fields of [LLP 0150](0150-flight-iterator-record-yield.explainer.md) | `p + 1` | the text pairs at IDs `2, …, p + 1` in field order | the yield row `s:{…}` | LLP 0150 B3 |
+| Record yield `i` of `N` distinct records of [LLP 0151](0151-flight-iterator-record-yields.explainer.md) | `pi + 1` | the text pairs at the next `pi` IDs after the fields of the earlier records, in field order | the yield row `s:{…}` | LLP 0151 B3 |
 
 For the two returns of `k = 2`, premise 2 holds because the done
 reaction runs only the rest of the outline retry,
@@ -235,9 +236,10 @@ job calls no flush entry point between the pushes, and its first user
 code is the `next` call after the yield row.
 
 The return blocks are the last block of the regular word. The yield
-block of LLP 0150 is the one derived block of `k ≥ 2` that later
-regular entries follow: later text pairs and `s:C`, each pushed by its
-own later reaction. Other nonterminal shapes of the model, such as a
+blocks of LLP 0150 and LLP 0151 are the derived blocks of `k ≥ 2` that
+later regular entries follow: later text pairs, later yield blocks and
+`s:C`, each pushed by its own later reaction. LLP 0151 B5 adds FIFO
+across several blocks of one word. Other nonterminal shapes of the model, such as a
 block of single rows that a later entry follows, have no admitted
 producer in this round and are regressions of the lemma only
 (LLP 0148 B10).
@@ -349,7 +351,9 @@ after the empty rows.
 [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md) B9 and
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) B9 list the
 profiles, witnesses and controls that the script adds for their
-blocks, and the alternate cfg that `pnpm check` runs.
+blocks, and the alternate cfg that `pnpm check` runs. [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B9
+lists `FlightPublicationBlocks`, which checks several blocks in one
+word, and its own script.
 
 The model omits row content, IDs, the client cells and the
 dispatcher. A pass shows only that the finite profiles satisfy the

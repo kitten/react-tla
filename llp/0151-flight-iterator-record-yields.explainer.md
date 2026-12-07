@@ -1,0 +1,557 @@
+# Many record yields with long text fields of a Flight iterator beside resource hints
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+[LLP 0150](0150-flight-iterator-record-yield.explainer.md) proves one
+fresh record yield with long text fields. Its B10 leaves two or more
+record yields open. This LLP closes that gap for distinct fresh flat
+records, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
+single-shot generator yields any finite sequence of admitted text
+strings and `N ≥ 1` distinct fresh records, in any order, and then
+returns `undefined`. Each record `yi` has `pi ≥ 1` long text fields.
+
+The proof is an induction over the items. B3 states the producer state
+before each progress reaction and shows that each reaction keeps it.
+B4 does the same for the decoder. The step for a record is the job of
+LLP 0150 B3 with the IDs moved by the long fields of the earlier
+records. So the proof holds for every finite number of items and every
+finite `pi`, under the bounds of B1. It is not a finite check.
+
+B1 fixes the family. B2 gives the base certificate, the composition
+with field `h` and the ledger flag bridge. B3 gives the producer
+certificate: monotonic IDs, debit, disjoint definition and owner
+roles. B4 gives the decoder certificate: per-cell freshness and
+identity and the listeners. B5 applies the block lemma to each block
+and adds FIFO across blocks, partial flushes and drains. B6 gives the
+local conditions for cuts. B7 gives the empty predecessor between
+blocks, erasure, delay and service. B8 gives demand and completion.
+B9 separates the proof from the finite regressions. B10 lists the
+gaps.
+
+This LLP advances Q62 coverage for this family only. The Q62 coverage
+requirement is still unmet. This LLP gives no qualified pass and no
+Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the family
+
+Prose-only. Use the family of
+[LLP 0144](0144-flight-generator-hints.explainer.md) B1, which includes
+the hint site at field `h` of
+[LLP 0143](0143-flight-iterator-hints.explainer.md) B1 and the
+generator calls before the first suspension, with one change to the
+yields. The generator `g` yields the items `z[1], …, z[M]`, with
+`M ≥ 1`, in this order, and then returns `undefined`. Each item is one
+of these:
+
+- a **text item**: a text string as in LLP 0143 B1, which can be empty
+  and can have any length;
+- a **record item**: a record `yi`, for `i = 1, …, N`, in yield order,
+  with `N ≥ 1`.
+
+Let `T = M - N` be the number of text items, and let `a(i)` be the
+position of `yi` in the item sequence. Each `yi` satisfies the
+**Shape**, **String framing and allocation** and **Fixed** conditions
+of LLP 0150 B1 for `y`, with `pi ≥ 1` long values at the field
+positions `f(i,1) < … < f(i,pi)`. The IDs of B3 replace the IDs
+`2, …, p + 1` of LLP 0150 B1. In addition:
+
+- **Distinct and fresh.** For each `i`, no value before the yield of
+  `yi` in the run is `yi` or holds `yi`. This includes the root record,
+  the hint arguments, the earlier text items and the earlier records.
+  So `yi ≠ yj` for `i ≠ j`. The generator yields each `yi` once. The
+  expression that gives `yi` runs no user code, and nothing mutates
+  `yi` after its yield.
+- **ID bound.** Let `P(a)` be the sum of `pi` over the records before
+  item `a`, and `P = P(M + 1)`. Then `1 + P ≤ 2^31 - 1`. This is the ID
+  bound `1 + R + D` of
+  [LLP 0126](0126-flight-iterator-producer.explainer.md) B3 with
+  `R = 0` and `D = P`.
+
+The host premise is
+[LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B1
+item 6, and the realm premise is LLP 0148 B1 item 7. The hint sites are
+the admitted synchronous sites of LLP 0144 B1: the call at field `h`
+and the calls before the first suspension. Every progress reaction runs
+after a suspension of `g`, so no reaction makes a hint call. No hint key
+starts with `$`. The pinned ledger flag is on, B2 gives the bridge, and
+the program makes no ledger use.
+
+`R0 = {h: null, sequence: g0}` and `R1 = {sequence: g0}` are as in
+LLP 0144 B1, with these yields.
+
+### B2: The base certificate, field h and the ledger flag
+
+Prose-only. **LLP 0126 certifies `R1`.** Each `yi` is a fresh record
+whose leaves are scalars and strings, in the domain of LLP 0126 B1.
+Raw text is Unicode scalar strings. LLP 0126 B2 gives the block of a
+model item, "its definitions in traversal order followed by its
+model", at the stream ID. The `T` text items are direct items. The
+return block is `C` alone. LLP 0126 B3 counts `R = 0`, `D = P` and
+`J = T` direct items out of `M`. So the maximum ID is `1 + P`, and the
+lifetime count of pending units is `3 + M + T + 2P`. B3 re-derives
+these facts from the pinned source.
+
+**Composition with field `h`.** By B3 each record job reads only the
+three values of LLP 0150 B2 that the root walk could change:
+`nextChunkId`, the dedupe map at `yi` and at its new wrapper, and the
+row-size counter. A text job reads none of them (LLP 0143 B2). Field
+`h` reserves no ID and writes no dedupe entry at any `yi` (LLP 0143 B2
+item 1 and B3). So every job pushes the same entries in the runs of
+`R0`, `R` and `R1`. The base word `W0` of `R0` is the start row, the
+root model row with the extra member `"h":null`, then for each item in
+order its text pair or its block of B3, and then `s:C`. It has
+`3 + T + N + P` regular entries, and its push order is fixed by the
+author.
+
+**Ledger flag bridge.** LLP 0148 B2 gives the steps that the pinned
+flag adds. Of its items 2–6, a record job reaches only item 6. Flushes
+reach item 7 as before:
+
+1. It creates no task, so it makes no unit (item 2). The stream task
+   and its unit were made in the root render.
+2. Its walk reuses no dedupe entry (B3), so it does not call
+   `recordUnitReference` and does not reach `resolveRunningUnit`. On
+   the path of a plain record these calls are only at an entry hit
+   (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+   lines 5044 and 5055). The element and thenable cases, at lines 4789
+   and 5022, are not taken.
+3. It runs inside `runWithRequest`, which sets `currentRequest`, and
+   it makes no hint call. So it reads no async storage
+   (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`).
+4. `completeWork` returns before any push (item 6).
+
+On the client the references are `$` followed by the lowercase hex ID
+of a text definition (B3). For IDs of 10 or more, the first character
+after `$` can be `a` to `f`. The switch of `parseModelString` on the
+second character has no case for `0`–`9` or `a`–`f`
+(`Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`,
+lines 3061–3311). So no reference is the ledger case `$y` of LLP 0148
+B2 item 9. With this check, the bridge of LLP 0148 B2 holds for this
+family.
+
+### B3: The producer certificate
+
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#IdsMonotone
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#OwnRefs
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#Debit
+
+Let `s = 1` be the stream ID. For `a = 1, …, M + 1`, let **I(a)** be
+this statement about the server state just before the progress
+reaction for item `a` (for `a = M + 1`, the done reaction):
+
+1. **IDs.** `nextChunkId` is `2 + P(a)`. Each ID in `2, …, 1 + P(a)`
+   is the ID of exactly one pushed regular entry, a text definition
+   pair, and these pairs were pushed in ID order. No pushed row refers
+   to an ID of `nextChunkId` or more.
+2. **Dedupe.** The dedupe map holds the entries that the root task
+   wrote, and no others. No `yi` and no object that a job made is a key.
+3. **Debt.** `pendingChunks` is the stop unit plus the units of the
+   regular entries that are pushed and not yet submitted.
+4. **Stream task.** The stream task has ID `s`, is `PENDING` and is in
+   the abortable set. Its unit and its `abortIterable` listener are
+   those of the root render.
+5. **Word.** The pushed regular entries, in push order, are the prefix
+   of `W0` up to the end of item `a - 1`.
+6. **Generator.** `g` is suspended after the yield of `z[a-1]`, or
+   before its first yield for `a = 1`, and the reaction for item `a` is
+   the next reaction of the stream.
+
+**Base.** I(1) holds after the root task. The root task has ID 0 and
+the stream task ID 1, so `nextChunkId` is 2 and `P(1) = 0`
+(LLP 0143 B2). The root render queues the start row, makes the first
+`next` call and then queues the root model row
+(`Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`).
+Item 2 holds by definition, and item 3 by LLP 0126 B3.
+
+**Step for a text item.** The reaction finds the task `PENDING` and the
+entry not done. It adds the item unit and sends the string directly to
+`emitTextChunk` at `s`, which adds the header unit and pushes one pair
+(LLP 0143 B2,
+`Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`).
+It reserves no ID and reads and writes no dedupe entry. Then it calls
+`next`. So I(a + 1) holds.
+
+**Step for a record item.** Let `a = a(i)` and `b = 2 + P(a)`. The
+reaction finds the task `PENDING` (item 4) and the entry not done. It
+runs the steps of LLP 0150 B3 in the same order. Only these facts of
+that proof depend on the state, and I(a) gives each of them:
+
+- the dedupe read misses at `yi`: by item 2 the map holds only root
+  task entries, and by B1 no value of the root walk is `yi` or holds
+  it. The wrapper `{'': yi}` is new, so its read misses, and the walk
+  writes no entry
+  (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+  lines 5059–5092);
+- `nextChunkId` is `b` before the field walk (item 1), and the walk is
+  the only step that reads it. So the `j`-th long field reserves
+  `t(i,j) = b + j - 1`
+  (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`);
+- the row-size counter is saved and restored around the job, and
+  read only at element and lazy visits
+  (`Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`).
+
+So the job pushes the pairs `t(i,1):T…` to `t(i,pi):T…` in field
+order, and then the yield row `1:{…}`, whose member at field `f(i,j)`
+is the JSON string of `"$" + t(i,j)` in hex
+(`Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`).
+It adds `1 + 2pi` pending units, writes no dedupe entry and leaves the
+task `PENDING`. Its first user code is the `next` call after the last
+push
+(`Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`,
+line 2080). So I(a + 1) holds with `P(a + 1) = P(a) + pi`.
+
+**Step for the return.** The done reaction pushes `s:C`, which holds
+the stop unit, marks the task `COMPLETED` and removes it from the
+abortable set (LLP 0143 B2,
+`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`).
+
+**Consequences.** By induction, I(a) holds for every `a`. So:
+
+- **Monotonic IDs.** The record jobs reserve the IDs `2, …, 1 + P` in
+  push order, each once. Block `i` has the IDs
+  `Di = {2 + P(a(i)), …, 1 + P(a(i)) + pi}`. These sets are disjoint
+  and increasing in `i`. Equal long strings in two fields or two
+  records get two IDs, because a string has no dedupe entry.
+- **Disjoint roles.** Each definition is the only row at its ID, a fresh
+  ID of `Di`. Each owner is a yield row at `s`, which is never fresh.
+  The owner of block `i` refers to exactly the IDs `Di` and to no ID of
+  another block. No other row refers to an ID of `Di`. Text pairs and
+  `s:C` refer to no ID.
+- **Debit.** The lifetime count is `3 + M + T + 2P`, as in B2. The
+  regular loop debits two units for each pair and one for each newline
+  row
+  (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
+  The stop unit stays owed until `s:C` is submitted, so `pendingChunks`
+  is at least 1 at the end of every block and every text pair.
+
+### B4: The decoder certificate
+
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#DefsReady
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#CellIdentity
+
+Take the accepted regular rows in order (B5). Let **J(r)** be this
+statement about the client just before it processes the `r`-th row
+after the start row:
+
+1. **Stream.** Chunk 1 is the initialized stream chunk with the
+   controller of `startAsyncIterable`, which is not closed
+   (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+2. **Cells.** The write index is the number of item rows already
+   processed: text pairs at `s` and yield rows. The cell at each
+   smaller ordinal holds the item of that ordinal.
+3. **Definitions.** For each processed text definition pair at ID `t`,
+   chunk `t` exists and is initialized with its string, with no
+   listener. No other chunk with an ID of 2 or more exists.
+
+J holds for the first row after the start row. A text definition pair
+at `t` makes chunk `t` with `resolveText`. By B3 no earlier row has the
+ID `t`, and no earlier row refers to it, so no reference created chunk
+`t` as a pending chunk before
+(`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+A text item at `s` calls `enqueueValue`, which writes the next cell and
+increments the write index
+(`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+line 4106). The row `s:C` calls `close`.
+
+A yield row of block `i` reaches `enqueueModel`, as in LLP 0150 B4,
+and makes the item cell at ordinal `a(i)` from the row JSON
+(`Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`):
+
+- If no reader reserved that cell, it is a new resolved model with no
+  listener, and it initializes later on demand.
+- If a reader reserved it, it was a pending chunk with the reader's
+  listener. It becomes a resolved model and initializes at once,
+  inside the processing of the yield row.
+
+In both branches `initializeModelChunk` runs at the yield row or later.
+By B5 every pair of block `i` was processed before the yield row. By
+item 3 each chunk of `Di` is initialized then, and stays initialized:
+no later row has an ID of `Di`, and the EOF sweep does not change an
+initialized chunk
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+The JSON refers only to the IDs `Di` (B3). So `getOutlinedModel` finds
+each chunk initialized and returns its string, and no handler is
+created
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+The read adds no listener to a definition chunk. So J holds again.
+
+**Per-cell freshness and identity.** Each record cell initializes once,
+to `{done: false, value: oi}`. Later reads return the same `oi`. `oi`
+is a new plain object of that parse, with the keys of `yi` in creation
+order and the prototype `Object.prototype`. Its scalar members are
+those of [LLP 0147](0147-flight-iterator-record-return.explainer.md)
+B4, and its member at field `f(i,j)` is a string equal to the long value
+of `yi` at that field. No other cell holds `oi`, so `oi ≠ oj` for `i ≠ j`,
+also when `yi` and `yj` have equal contents. The observation of
+[LLP 0107](0107-flight-ordinary-certificate.explainer.md) is the
+ordinary data graph, so `oi` is the observation of `yi`. Premise S3 of
+[LLP 0141](0141-flight-observation-service.explainer.md) is derived for
+each record item.
+
+### B5: The blocks, FIFO across blocks, partial flush and drain
+
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#BlocksWhole
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#BlocksInteriorPressure
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#BlocksNoClose
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#OwnersAfterDefs
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#BlocksInOrder
+
+**Each block.** For each `i`, the `pi` pairs and the yield row of B3
+are a publication block of
+[LLP 0146](0146-flight-publication-block.explainer.md) with
+`k = pi + 1`. Premises 1–5 of LLP 0146 B1 hold as in LLP 0150 B5, with
+the definitions at `Di`: one job, no flush and no user code between the
+pushes, whole entries, and fresh definitions that only the owner refers
+to. So LLP 0146 B2–B5 hold for each block: the whole block is queued
+before any flush submits its first pair, a cut after any pair is a
+pressure cut, no close falls inside it, and the client completes its
+pairs in order and then its owner.
+
+**FIFO across blocks.** Each entry outside the blocks is pushed by its
+own reaction. The regular loop submits the queue in push order, each
+entry once, and the writable accepts the submitted sequences of all
+flushes in order
+([LLP 0135](0135-flight-flush-cut.explainer.md) B3). So, with the rows
+of the other queues erased, the accepted word is a prefix of `W0`, and
+the client completes the regular rows in push order (LLP 0146 B5). In
+particular it completes the whole of block `i` before any entry of
+block `i + 1`.
+
+**Partial flush and drain.** The reaction for item `a + 1` runs in a
+later job than the reaction for item `a`. It can run while entries of
+earlier blocks are still queued, after a pressure cut and before the
+`drain`. Then the queue holds a suffix of the earlier entries and then
+the whole new block. The first flush after the `drain` submits them in
+that order, and it can submit the end of one block and entries of the
+next. By LLP 0146 B2 for block `i + 1`, the whole of block `i + 1` is
+queued whenever a flush submits any of its entries.
+
+**Close.** The stop unit is owed until `s:C` is submitted (B3). So no
+flush closes at the end of a block or of a text pair, and LLP 0146 B4
+item 1 applies with the stop unit in place of a block unit.
+
+### B6: Cuts at the interior boundaries and between blocks
+
+Prose-only. **Interior.** LLP 0150 B6 applies to each pair of each
+block. The header `t:T<L in hex>,` has at least seven ASCII bytes,
+because `L ≥ 1024` needs three hex digits. It is always staged. With
+`s'` the staged count before the pair in the flush that submits it, the
+pair is write-bearing exactly when `|yi[…]| ≥ 1366` or
+`s' + h + L ≥ 4096`
+([LLP 0137](0137-flight-sampled-capacity.explainer.md) B3). A `false`
+sample after a pair is a pressure cut by B5.
+
+**Owners and the boundary between blocks.** Each yield row is one string
+chunk, and LLP 0150 B6 gives its write conditions. The boundary after
+an owner is not inside a block. A flush can end there with a `false`
+sample and the next entry queued, which is a pressure cut. It can also
+end there with an empty queue before the next reaction pushes, which
+is an empty-queue cut. Its continuation then needs the flush that the
+next reaction schedules
+(`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`).
+
+**What this does not claim.** These are conditions on one flush. This
+LLP does not claim that a run of an admitted producer reaches a given
+staged count, hint queue or order of the next push and the scheduled
+flush at a given boundary. The one exception is that of LLP 0148 B6: a
+long value of 1366 or more units is written directly in every completed
+run, and a `false` result of that write gives the cut after its pair.
+The witnesses of B9 are states of finite models, not reachability in
+admitted runs.
+
+### B7: Empty predecessor, erasure, delay and service
+
+Prose-only. **Empty predecessor.** Let `E` be the row of an empty text
+item. In `W0` the entry after `E` is one of these: a text pair, pair 1
+of a block, or `s:C`. Pair 1 of block `i` is at a hex ID with at least
+one digit, and its header has at least seven bytes, so its first byte
+is never its last byte. It is a length row with a nonempty body. So,
+for an empty text item before any record, between two records or after
+the last record, the next entry is the successor that LLP 0143 B6
+item 1 needs, in every completed run (LLP 0146 B5).
+
+**Erasure.** LLP 0146 B6 applies with every block. The hint paths do
+not read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,
+LLP 0144 B4), and they write no dedupe entry at any `yi` (B2). So the
+IDs, the lengths and the payloads are those of the run of `R0`. With
+the hint rows erased the accepted word is `W0`, and the re-split of
+LLP 0143 B6 holds with this successor for each empty text row.
+
+**Delay.** After a hint stop, a hint row can fall between two entries
+of a block or between two blocks on the wire, and an owner can be
+submitted while a hint row is still queued (LLP 0146 B5). This changes
+host write results and the timing of hint dispatches, not the regular
+word.
+
+**Service.** As in LLP 0148 B8: every flush with a nonempty queue
+submits at least one entry, a later `drain` resumes after each
+pressure cut, and each reaction schedules a flush after its push. So
+the request closes after `s:C`, and the reader receives every accepted
+byte and then EOF.
+
+### B8: Demand, listeners and completion
+
+TLA tree/l4/flight-wire/FlightYieldCertificate.tla#Completes
+
+The yields add no demand. A definition chunk is read only inside the
+initialization of its own item cell (B4), and it never has a listener.
+An item cell has a listener only when the consumer reserved it before
+its row. With demand through ordinal `M + 1` and the service premises
+of LLP 0126 B4 and LLP 0141 B11, the observed iterator gives the items
+in order: each text item as LLP 0143 gives it, each record item as
+`{done: false, value: oi}`, and then `{done: true, value: undefined}`.
+The root record has field `h` equal to `null`. Without demand of
+ordinal `a(i)`, `oi` is not observed. The client hint dispatches are
+`Hcert` of LLP 0144 B3, once each and in order.
+
+### B9: Proof and finite regressions
+
+Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1` and
+`pi ≥ 1`, in any order of text and record items, under the bounds and
+premises of B1. The induction of B3 and B4 is the argument. The models
+do not supply it.
+
+**Finite regressions.** `pnpm check` runs the tree cfgs of two models:
+
+- `FlightPublicationBlocks` extends the loop model of LLP 0143 B8 with
+  several blocks. Its tree cfg is two record yields, with `p1 = 2` and
+  `p2 = 1`, after an empty text yield and with an empty text yield
+  between them. It checks the five properties of B5.
+- `FlightYieldCertificate` is a job-level model of B3 and B4 with IDs,
+  debt, dedupe entries, item cells and demand. A flush accepts any
+  nonempty prefix of whole rows. Its tree cfg is a text item, a record
+  with two fields, a text item and a record with one field.
+
+`yield-induction.mutants.mjs` has twelve mutants, one or more for each
+property: the second block without its own atomic job, a flush that
+stops on `true`, a close without the destination, the second owner
+before its pair, the first owner swapped with the first pair of the
+second block, IDs that restart at 2 in each block, a dedupe entry written for
+a record, a reference to a definition of an earlier block, a missing
+header unit, the owner before its pairs, two cells that share one
+object, and a yield row that the client never reads.
+
+[`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
+runs every property of LLP 0143 and the block properties on two
+adjacent records, a record first, three records, wide and direct
+contents, direct owners, an accepting writable, generator calls and
+free hint sizes. It runs the certificate on three adjacent records, a
+record first with texts between, one record and records of three and
+two fields. Its witnesses are model states: a pressure cut inside the
+second block, the second block pushed while the first is partly or
+wholly queued, one flush across both blocks, an empty-queue cut and a
+pressure cut after the first owner, hint rows between an empty text row
+and the second block, and the second record cell initialized at its row
+or resolved for later demand. A split-job control shows that
+`BlocksWhole` fails without the atomic jobs.
+
+A pass shows only that these finite profiles satisfy the rules. It is
+not a reduction for every number of blocks or every block length. The
+witnesses are not reachability in admitted runs, and the cut conditions
+of B6 stay conditional.
+
+### B10: Gaps
+
+Prose-only. Each of these is outside the family and stays open:
+
+- a yield of the same record twice, a record that holds another record,
+  and cycles. The walk writes no dedupe entry for `yi`, so a repeated
+  record is walked again; this LLP does not derive that case;
+- record yields beside a non-undefined return, including a scalar,
+  record or long text return. Its outline task would take the ID
+  `2 + P`, and its dedupe entries and `modelRoot` case are not derived
+  here;
+- nested records or arrays, long strings as keys or array entries,
+  binary leaves, and short values outside Rscalar;
+- a long value with a lone surrogate, a length over `2^31 - 1`, more IDs
+  than the bound of B1, and any value that the host cannot allocate;
+- hint calls after the first suspension (the P-ALS sites of LLP 0144
+  B6), hint calls that LLP 0144 B1 excludes, hint keys that start with
+  `$`, authored ledger use, taint entries, development, profiling, a
+  debug destination and the tee;
+- rejection, abort, halt and stopped paths of the iterator, and the
+  Rejecting X producers;
+- whole-run reachability of a given staged count, hint queue or push
+  order at a boundary (B6).
+
+## Boundary contract
+
+**Producer.** LLP 0144 B1 for the hint sites and the text items, and B1
+here for the records. LLP 0148 B2 and B2 here for the pinned flag.
+
+**Transport.** As in LLP 0146 and LLP 0148, with the host premise of
+LLP 0148 B1 item 6.
+
+**Client.** As in LLP 0143. The consumer program is fixed and does not
+depend on host hint effects.
+
+**Not covered.** B10.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`
+  send each yield directly to the row emitter and call `next` after it.
+- `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
+  give the dedupe miss and the ID of each long field.
+- `Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`
+  are the only readers of async storage that the bridge needs.
+- `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`
+  write the item cells in order.
+- `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`
+  decodes a reference with a hex ID.
+- The other cited lines are those of LLPs 0143, 0146, 0148 and 0150.
+
+## Invariants
+
+Before each reaction, `nextChunkId` is 2 plus the long fields of the
+earlier records, the dedupe map holds only root task entries, and the
+debt is the stop unit plus the queued units. Each record job pushes its
+pairs at the next IDs in field order and then its yield row at the
+stream ID, which refers to exactly those IDs. The definition ID sets of
+the blocks are disjoint and increasing. Each block is a block of
+LLP 0146, and the client completes the blocks in push order. Each
+record cell initializes once, after all of its definitions, to a new
+object that is the observation of its record.
+
+## Model
+
+`FlightPublicationBlocks` extends `FlightIteratorHintsFlush` with a set
+`Spans` of blocks, each pushed by one job. `FlightYieldCertificate` is
+a separate job-level model of the producer and decoder certificate.
+Both omit the text, the byte content of the rows and the dispatcher, and
+the certificate model also omits hints and the staged view. B9 lists the
+profiles, witnesses, controls and mutants. The proof is B2–B8.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. The Q62 coverage requirement is still unmet, with no
+qualified pass. No Q60 cutoff and no Q66 claim.
+
+## Verification and completion
+
+1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0137,
+   0141, 0143, 0144, 0146, 0147, 0148 and 0150.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-yield-induction.sh <new report dir>
+   ```
+
+   `pnpm check` runs both tree cfgs with their twelve mutants. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.
