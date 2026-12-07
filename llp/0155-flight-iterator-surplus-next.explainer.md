@@ -639,7 +639,8 @@ profile, `Ret` of the family and `K` the call bound. `MappedLaws` is
 the conjunction of the B10 laws on the mapped state, so they are
 checked at the constants of each composition. `ExcludeWitness` is
 that of B10. Each of its five witnesses is reached from producer
-steps in each tree configuration.
+steps in each default configuration. The alternate yield profile
+cannot reach the loop-wake fast path, which needs a fifth call.
 
 **Profiles.** All with one hint call and the byte sizes of the cfg.
 
@@ -651,10 +652,10 @@ steps in each tree configuration.
 | `FlightSurplusRecordReturn` | one record | one return definition | 4 | 50,337 |
 
 The constants of `FlightSurplusYield` map to those of the alternate
-configuration of B10. With `RetText = TRUE`, the LLP 0154 reading,
-`FlightRecordReturnDemand` gives the same rows at these constants, and
-the composition has the same 50,337 states. It has no separate
-configuration.
+configuration of B10. Changing `RetText` does not change the row roles
+used by this composition. The client still models the object-making
+writer of LLP 0153, so this is not distinct evidence for the text
+writer of LLP 0154.
 
 **Faults.** **Records as texts**: the mapping names no record item, so
 the lazy write of a yield row is not a step of B10 (`SurplusRefines`,
