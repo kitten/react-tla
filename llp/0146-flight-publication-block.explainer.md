@@ -214,6 +214,7 @@ Prose-only. These blocks are derived from source in this round:
 | Record return of LLP 0147 | 2 | the writer row `2:{…}` | `s:C"$2"` | LLP 0147 B3 |
 | Long text return of LLP 0148 | 3 | the text pair `3:T<len>,` and the writer row `2:"$3"` | `s:C"$2"` | LLP 0148 B4 |
 | Record return with `p` long text fields of [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md) | `p + 2` | the text pairs at IDs `3, …, p + 2` in field order and the writer row `2:{…}` | `s:C"$2"` | LLP 0149 B3 |
+| Record yield with `p` long text fields of [LLP 0150](0150-flight-iterator-record-yield.explainer.md) | `p + 1` | the text pairs at IDs `2, …, p + 1` in field order | the yield row `s:{…}` | LLP 0150 B3 |
 
 For the two returns of `k = 2`, premise 2 holds because the done
 reaction runs only the rest of the outline retry,
@@ -228,12 +229,18 @@ line 2062). So premise 3 holds too.
 For the return of `k = 3`, LLP 0148 B5 derives premises 2 and 3 in
 the same way, with the rest of `serializeLargeTextString` before the
 writer row. For `k = p + 2`, LLP 0149 B5 does the same, with the rest
-of the field walk between the pairs.
+of the field walk between the pairs. For the yield block of `k = p + 1`,
+LLP 0150 B5 derives them for the direct route of `tryStreamTask`: the
+job calls no flush entry point between the pushes, and its first user
+code is the `next` call after the yield row.
 
-Every derived block of two or more entries is the last block of the
-regular word. A block of `k ≥ 2` that later regular entries follow has
-no admitted producer in this round. The model checks that shape as a
-regression of the lemma only (LLP 0148 B10).
+The return blocks are the last block of the regular word. The yield
+block of LLP 0150 is the one derived block of `k ≥ 2` that later
+regular entries follow: later text pairs and `s:C`, each pushed by its
+own later reaction. Other nonterminal shapes of the model, such as a
+block of single rows that a later entry follows, have no admitted
+producer in this round and are regressions of the lemma only
+(LLP 0148 B10).
 
 ### B8: Granularity of the proof
 
@@ -338,6 +345,11 @@ fails under `FairSpec`. The script then runs the four named mutants and
 and after one empty text row with three 1-byte hint rows. The
 re-split model has abstract rows, so a block there is only the rows
 after the empty rows.
+
+[LLP 0149](0149-flight-iterator-record-long-fields.explainer.md) B9 and
+[LLP 0150](0150-flight-iterator-record-yield.explainer.md) B9 list the
+profiles, witnesses and controls that the script adds for their
+blocks, and the alternate cfg that `pnpm check` runs.
 
 The model omits row content, IDs, the client cells and the
 dispatcher. A pass shows only that the finite profiles satisfy the

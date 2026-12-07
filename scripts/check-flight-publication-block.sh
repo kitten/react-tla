@@ -1,7 +1,7 @@
 #!/bin/sh
 # LLP 0146: FlightPublicationBlock under BlockFairSpec with every property of
 # LLP 0143 and the four block properties, at blocks of one, two, three and
-# four entries, terminal and followed by a later entry (LLPs 0148 and 0149).
+# four entries, terminal and followed by later entries (LLPs 0148-0150).
 # Then model witnesses, split-job controls, the named mutants of
 # publication-block.mutants.mjs and FlightHintResplit with a block after empty
 # text rows. Regressions at fixed sizes, not the proof, not a reduction for
@@ -45,6 +45,10 @@ NoEmptyHintBlock == ~(\E j, k \in 1 .. Len(wire) :
 \* After a block that later entries follow: a flush ends on the owner with an
 \* empty queue before the next entry is pushed, or with a false sample and
 \* the next entry queued. Neither is a cut inside the block.
+\* NoLaterWithWholeBlock: the next entry is pushed while the whole block is
+\* still queued, so no flush ran between the two jobs.
+NoLaterWithWholeBlock == ~(reg > BlockEnd
+  /\ \A k \in Block : \E j \in 1 .. Len(rq) : rq[j][2] = k)
 NoEmptyCutAfterOwner == ~(fl = "end" /\ cap /\ RIds(sub) # <<>>
   /\ LastReg(sub) = BlockEnd /\ rq = <<>> /\ reg = BlockEnd /\ reg < NReg)
 NoPressureAfterOwner == ~(fl = "end" /\ ~cap /\ RIds(sub) # <<>>
@@ -115,8 +119,8 @@ with long-wide tree BlockFairSpec 's/^  RBytes = .*/  RBytes = {102, 203, 300, 4
 run long-wide FlightPublicationBlock pass
 with long-direct tree BlockFairSpec 's/^  RDirect = .*/  RDirect = {4}/' "$all" "$live"
 run long-direct FlightPublicationBlock pass
-# A model shape with no admitted producer in this round: a block of three
-# that a later single row, or a later pair, follows.
+# A model shape with no admitted producer in this round: a pair and two
+# single rows that a later single row, or a later pair, follows.
 lt='s/^  NReg = .*/  NReg = 7/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 602, 702}/;s/^  BlockEnd = .*/  BlockEnd = 6/'
 with later tree BlockFairSpec "$lt" "$all" "$live"
 run later FlightPublicationBlock pass
@@ -138,8 +142,30 @@ run record-two-direct FlightPublicationBlock pass
 # (3 + 4 bytes) makes no write of its own.
 with record-two-mixed tree BlockFairSpec "$r2;s/^  RDirect = .*/  RDirect = {4}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 504, 606, 702}/" "$all" "$live"
 run record-two-mixed FlightPublicationBlock pass
-# The alternate cfg of pnpm check: the same block of four followed by a later
-# row. No admitted producer gives it (LLP 0148 B10).
+# The same block of four followed by a later row. No admitted producer gives
+# it (LLP 0148 B10).
+nm="$r2;s/^  NReg = .*/  NReg = 8/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 702, 802}/"
+with nonterminal-model tree BlockFairSpec "$nm" "$all" "$live"
+run nonterminal-model FlightPublicationBlock pass
+
+# LLP 0150: the record yield block, p pairs and the yield row, that later
+# entries follow. With p = 1 and p = 2 and C after it: staged, wide, direct
+# and mixed contents and a direct owner. The alternate cfg of pnpm check is
+# p = 2 with a later text pair and C.
+y1='s/^  BlockEnd = .*/  BlockEnd = 5/'
+with yield-one tree BlockFairSpec "$y1" "$all" "$live"
+run yield-one FlightPublicationBlock pass
+y2="$r2;s/^  BlockEnd = .*/  BlockEnd = 6/"
+with yield-two tree BlockFairSpec "$y2" "$all" "$live"
+run yield-two FlightPublicationBlock pass
+with yield-two-wide tree BlockFairSpec "$y2;s/^  RBytes = .*/  RBytes = {102, 203, 300, 408, 508, 606, 702}/" "$all" "$live"
+run yield-two-wide FlightPublicationBlock pass
+with yield-two-direct tree BlockFairSpec "$y2;s/^  RDirect = .*/  RDirect = {4, 5}/" "$all" "$live"
+run yield-two-direct FlightPublicationBlock pass
+with yield-two-mixed tree BlockFairSpec "$y2;s/^  RDirect = .*/  RDirect = {4}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 504, 606, 702}/" "$all" "$live"
+run yield-two-mixed FlightPublicationBlock pass
+with yield-two-owner-direct tree BlockFairSpec "$y2;s/^  RDirect = .*/  RDirect = {6}/" "$all" "$live"
+run yield-two-owner-direct FlightPublicationBlock pass
 with nonterminal-all nonterminal BlockFairSpec s/^// "$all" "$live"
 run nonterminal-all FlightPublicationBlock pass
 
@@ -184,6 +210,21 @@ with witness-later-NoPressureAfterOwner free BlockFairSpec \
   "$lt;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 702}/" 'INVARIANT NoPressureAfterOwner'
 run witness-later-NoPressureAfterOwner Witness NoPressureAfterOwner
 
+# The record yield block of LLP 0150: a pressure cut after each pair with the
+# rest queued, an empty-queue cut and a pressure cut after the owner, and the
+# next entry pushed while the whole block is still queued. Model states, not
+# reachability in admitted runs.
+with witness-yield-NoCutAfterFirst free BlockFairSpec "$y2" 'INVARIANT NoCutAfterFirst'
+run witness-yield-NoCutAfterFirst Witness NoCutAfterFirst
+with witness-yield-NoCutAfterSecond free BlockFairSpec "$y2" 'INVARIANT NoCutAfterSecond'
+run witness-yield-NoCutAfterSecond Witness NoCutAfterSecond
+with witness-yield-NoEmptyCutAfterOwner free BlockFairSpec "$y2" 'INVARIANT NoEmptyCutAfterOwner'
+run witness-yield-NoEmptyCutAfterOwner Witness NoEmptyCutAfterOwner
+with witness-yield-NoPressureAfterOwner free BlockFairSpec "$y2" 'INVARIANT NoPressureAfterOwner'
+run witness-yield-NoPressureAfterOwner Witness NoPressureAfterOwner
+with witness-yield-NoLaterWithWholeBlock free BlockFairSpec "$y2" 'INVARIANT NoLaterWithWholeBlock'
+run witness-yield-NoLaterWithWholeBlock Witness NoLaterWithWholeBlock
+
 # Controls: without the atomic job a flush can submit a strict prefix of the
 # block with the rest not yet queued.
 with splitjob free FairSpec s/^// 'INVARIANT BlockWhole'
@@ -192,6 +233,8 @@ with splitjob-later free FairSpec "$lt" 'INVARIANT BlockWhole'
 run splitjob-later FlightPublicationBlock BlockWhole
 with splitjob-record-two free FairSpec "$r2" 'INVARIANT BlockWhole'
 run splitjob-record-two FlightPublicationBlock BlockWhole
+with splitjob-yield free FairSpec "$y2" 'INVARIANT BlockWhole'
+run splitjob-yield FlightPublicationBlock BlockWhole
 
 # The named mutants, each on its cfg (the tree profile by default) with its
 # one property.

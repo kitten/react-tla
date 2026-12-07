@@ -392,6 +392,15 @@ the writer row `2:{…}` and the done row. It states the local conditions
 for a pressure cut at each interior boundary, not their reachability in
 whole runs. It adds no gate result.
 
+[LLP 0150](../../llp/0150-flight-iterator-record-yield.explainer.md)
+gives the first admitted producer of a block that later regular
+entries follow: a fresh record yield with `p ≥ 1` long text fields.
+The yield goes directly to the row emitter, with no outline and no
+dedupe entry, so its block is the text definition pairs at IDs
+`2, …, p + 1` and the yield row `1:{…}`. Later text pairs and `C`
+follow it. It states cut conditions at each boundary, not their
+reachability in whole runs. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

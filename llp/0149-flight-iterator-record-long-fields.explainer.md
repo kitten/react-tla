@@ -371,11 +371,12 @@ profiles `record-two`, `record-two-wide`, `record-two-direct` and
 second and third entry. These have admitted producers: this family
 with two long fields.
 
-`FlightPublicationBlock.alt.cfg`, which `pnpm check` runs, is a block
-of four that a later single row follows. No admitted producer of this
-round gives it (LLP 0148 B10). It is a regression of the lemma only.
-Its mutants swap the writer row and the owner, and let a flush end
-after a `true` sample, in that nonterminal block.
+The same block of four with a later single row after it is the
+script profile `nonterminal-model`. No admitted producer gives it
+(LLP 0148 B10). It is a regression of the lemma only. The nonterminal
+block that `FlightPublicationBlock.alt.cfg` now checks is the yield
+block of [LLP 0150](0150-flight-iterator-record-yield.explainer.md),
+which has an admitted producer.
 
 ### B10: Gaps
 
@@ -447,9 +448,7 @@ observation of `r`.
 ## Model
 
 No new module. The profiles of B9 are in
-[`scripts/check-flight-publication-block.sh`](../scripts/check-flight-publication-block.sh),
-and `FlightPublicationBlock.alt.cfg` runs in `pnpm check` with its two
-mutants. The model omits row content, IDs, the text, the client cells
+[`scripts/check-flight-publication-block.sh`](../scripts/check-flight-publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. The proof is B2–B8. A pass shows only that the
 finite profiles satisfy the rules.
 
@@ -469,8 +468,8 @@ and no Q66 claim.
    sh scripts/check-flight-publication-block.sh <new report dir>
    ```
 
-   `pnpm check` runs the tree profile and the alternate profile with
-   their mutants. Run `pnpm check:llp-refs` and `pnpm check:pairing`
+   `pnpm check` runs the tree profile with its mutants. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing`
    on the exact committed archive. No runtime, wire or boundary probe
    is part of this LLP.
 3. **Gate grading.** Unchanged.

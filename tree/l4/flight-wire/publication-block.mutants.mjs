@@ -1,7 +1,7 @@
 const block = 'FlightPublicationBlock.tla';
 const flush = 'FlightIteratorHintsFlush.tla';
-// The alternate cfg is a block of two pairs, a writer row and its owner,
-// entries 4 to 7, that a later row follows.
+// The alternate cfg is the record yield block of LLP 0150: two pairs and
+// the yield row, entries 4 to 6, that a later pair and C follow.
 const nonterminal = 'FlightPublicationBlock.alt.cfg';
 export default [
   { name: 'block-split-job', file: block,
@@ -19,7 +19,7 @@ export default [
     property: 'OwnerAfterDefs' },
   { name: 'block-early-owner-nonterminal', file: flush, module: block, config: nonterminal,
     find: "rq' = rq \\o Chunks(reg + 1)",
-    replace: "rq' = rq \\o Chunks(IF reg + 1 = 6 THEN 7 ELSE IF reg + 1 = 7 THEN 6 ELSE reg + 1)",
+    replace: "rq' = rq \\o Chunks(IF reg + 1 = 5 THEN 6 ELSE IF reg + 1 = 6 THEN 5 ELSE reg + 1)",
     property: 'OwnerAfterDefs' },
   { name: 'block-interior-stop-nonterminal', file: flush, module: block, config: nonterminal,
     find: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' = fl",

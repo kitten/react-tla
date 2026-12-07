@@ -509,14 +509,17 @@ them come from an admitted producer of this round:
 | `k = 2`, last | a scalar or record return (LLPs 0145 and 0147) |
 | `k = 3`, pair first, last | a long text return (this LLP), or a record return with one long text field (LLP 0149) |
 | `k = p + 2`, `p ≥ 2` pairs first, last | a record return with `p` long text fields (LLP 0149) |
+| `k = p + 1`, `p ≥ 1` pairs and then one single row, followed by later entries | a record yield with `p` long text fields ([LLP 0150](0150-flight-iterator-record-yield.explainer.md)) |
 | `k = 3`, three single rows | none |
-| `k ≥ 2`, followed by later entries | none |
+| `k ≥ 2` with a single row before the owner, followed by later entries | none |
 
-Every admitted block of two or more entries is the last block of the
-regular word. A block of `k ≥ 2` that later entries follow would come
-from a model item yield with definitions, which LLP 0143 B1 does not
-admit. The profiles `later` and `later-pair` check that shape as a
-regression of the lemma only.
+Every admitted return block of two or more entries is the last block
+of the regular word. A block of `k ≥ 2` that later entries follow
+comes from a model item yield with definitions, which LLP 0143 B1 does
+not admit. LLP 0150 admits one such yield: its block is `p` pairs and
+the yield row. The profiles `later` and `later-pair`, a pair and two
+single rows that a later entry follows, have no admitted producer and
+are regressions of the lemma only.
 
 ### B11: Gaps
 
