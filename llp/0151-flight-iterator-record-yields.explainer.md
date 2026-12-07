@@ -30,7 +30,8 @@ and adds FIFO across blocks, partial flushes and drains. B6 gives the
 local conditions for cuts. B7 gives the empty predecessor between
 blocks, erasure, delay and service. B8 gives demand and completion.
 B9 separates the proof from the finite regressions. B10 lists the
-gaps.
+gaps. B11 states the finite checked link from the block and flush
+model to the certificate model, and its limits.
 
 This LLP advances Q62 coverage for this family only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
@@ -72,6 +73,19 @@ positions `f(i,1) < … < f(i,pi)`. The IDs of B3 replace the IDs
   bound `1 + R + D` of
   [LLP 0126](0126-flight-iterator-producer.explainer.md) B3 with
   `R = 0` and `D = P`.
+
+**Scope of the no-user-code premise.** The generator body is user
+code. It runs only inside a `next` call, while `g` is not suspended,
+and that call is the last step of a reaction (B3). The premise is about
+the job of the yield of `yi`: from the reaction start to its last push
+no user code runs. The Shape conditions of LLP 0150 B1 give this: each
+read that the walk makes on `yi` is an own data property, or it reaches
+`Object.prototype`, which has no such property, so no getter, proxy
+trap, `toJSON` or `then` runs. The clause "nothing mutates `yi` after
+its yield" is stronger than the proof needs. The job copies every
+field into its rows before the first later user code, and no later job
+reads `yi`, because `yi` has no dedupe entry and no later item is `yi`
+or holds it.
 
 The host premise is
 [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B1
@@ -195,7 +209,18 @@ that proof depend on the state, and I(a) gives each of them:
   (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`);
 - the row-size counter is saved and restored around the job, and
   read only at element and lazy visits
-  (`Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`).
+  (`Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`);
+- `modelRoot` is stale: `retryTaskWithRequest` set it last, for the
+  root task
+  (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  lines 7754 and 7778), and `tryStreamTaskWithRequest` does not set it.
+  The job never reads it. Its only reads follow a dedupe hit, in the
+  element case or the object case
+  (`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`,
+  line 4776;
+  `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+  lines 5015 and 5039). The job takes no element case, and by the first
+  item above its dedupe reads miss. So the stale value has no effect.
 
 So the job pushes the pairs `t(i,1):T…` to `t(i,pi):T…` in field
 order, and then the yield row `1:{…}`, whose member at field `f(i,j)`
@@ -422,22 +447,29 @@ do not supply it.
 **Finite regressions.** `pnpm check` runs the tree cfgs of two models:
 
 - `FlightPublicationBlocks` extends the loop model of LLP 0143 B8 with
-  several blocks. Its tree cfg is two record yields, with `p1 = 2` and
-  `p2 = 1`, after an empty text yield and with an empty text yield
-  between them. It checks the five properties of B5.
+  several blocks. A cfg authors only the item sequence, as `NItems` and
+  `Recs` of `FlightYieldJobs`, and the byte sizes. The entries, the
+  pairs and the blocks are derived from the items (B11). Its tree cfg
+  is two record yields, with `p1 = 2` and `p2 = 1`, after an empty text
+  yield and with an empty text yield between them. It checks the five
+  properties of B5 and `YieldRefines` of B11.
 - `FlightYieldCertificate` is a job-level model of B3 and B4 with IDs,
   debt, dedupe entries, item cells and demand. A flush accepts any
   nonempty prefix of whole rows. Its tree cfg is a text item, a record
   with two fields, a text item and a record with one field.
 
-`yield-induction.mutants.mjs` has twelve mutants, one or more for each
+`yield-induction.mutants.mjs` has sixteen mutants, one or more for each
 property: the second block without its own atomic job, a flush that
 stops on `true`, a close without the destination, the second owner
 before its pair, the first owner swapped with the first pair of the
 second block, IDs that restart at 2 in each block, a dedupe entry written for
 a record, a reference to a definition of an earlier block, a missing
 header unit, the owner before its pairs, two cells that share one
-object, and a yield row that the client never reads.
+object, and a yield row that the client never reads. Four more are
+checked against `YieldRefines` (B11): the return pays the stop unit when
+`s:C` is pushed, the decoder writes a record into a cell with the wrong
+ordinal, a definition pair carries one unit, and the source closes
+before the return.
 
 [`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
 runs every property of LLP 0143 and the block properties on two
@@ -450,8 +482,10 @@ second block, the second block pushed while the first is partly or
 wholly queued, one flush across both blocks, an empty-queue cut and a
 pressure cut after the first owner, hint rows between an empty text row
 and the second block, and the second record cell initialized at its row
-or resolved for later demand. A split-job control shows that
-`BlocksWhole` fails without the atomic jobs.
+or resolved for later demand. Split-job controls show that
+`BlocksWhole` and `YieldRefines` fail without the atomic jobs. Every
+block profile also checks `YieldRefines`. The tree profile checks
+`YieldFair` of B11, with two controls that must fail it.
 
 A pass shows only that these finite profiles satisfy the rules. It is
 not a reduction for every number of blocks or every block length. The
@@ -472,7 +506,10 @@ Prose-only. Each of these is outside the family and stays open:
 - nested records or arrays, long strings as keys or array entries,
   binary leaves, and short values outside Rscalar;
 - a long value with a lone surrogate, a length over `2^31 - 1`, more IDs
-  than the bound of B1, and any value that the host cannot allocate;
+  than the bound of B1, and any value that the host cannot allocate.
+  No model encodes an ID as text: the lowercase hex IDs of B2 and the
+  header lengths of B6 and B7 rest on the cited source, not on a check,
+  and the largest model ID is 6;
 - hint calls after the first suspension (the P-ALS sites of LLP 0144
   B6), hint calls that LLP 0144 B1 excludes, hint keys that start with
   `$`, authored ledger use, taint entries, development, profiling, a
@@ -481,6 +518,102 @@ Prose-only. Each of these is outside the family and stays open:
   Rejecting X producers;
 - whole-run reachability of a given staged count, hint queue or push
   order at a boundary (B6).
+
+### B11: The checked link from the blocks to the certificate
+
+TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YieldRefines
+
+**Derived blocks.** Before this section was added, each cfg of
+`FlightPublicationBlocks` entered `NReg`, `RPair` and the block spans
+by hand, separately from the items of `FlightYieldCertificate`. Now
+both models read the same authored item sequence, `NItems` and `Recs`
+of `FlightYieldJobs`. `FlightPublicationBlocks` derives from it the
+entries in push order: the start row, the root model row, then for
+each item its text pair, or the `pi` pairs and the yield row of its
+record, then `s:C`. The cfg substitutes `NReg` and `RPair` of the loop
+model with `JobNReg` and `JobRPair`, and `Spans` is a definition, so
+no cfg can enter a block. A cfg still enters the byte sizes of the
+entries. An ASSUME requires a size for each derived entry and a
+nonempty content for each definition.
+
+**Direction.** The check is a refinement from the block and flush
+model (concrete) to the certificate model (abstract). `YieldRefines`
+is `Y!Spec`, the safety spec `Init /\ [][Next]_vars` of
+`FlightYieldCertificate` under a mapping of the concrete state. So
+each concrete step maps to one certificate step or to a stutter. The
+other direction is not checked: the certificate has behaviours that
+no block run has, for example a flush that stops on a `true` sample.
+So the decoder results of the certificate apply to the block runs, and
+the block properties of B5 do not apply to the certificate.
+
+**Mapping.**
+
+- **Jobs.** While a job has pushed a strict prefix of its block, the
+  certificate has not run that job: its queue and `it` stop before the
+  block. The last push of a block is the certificate `Yield` of that
+  record. The push of a text pair is a `Yield` of a text item, and the
+  push of `s:C` is `Return`. The root rows are in the certificate's
+  initial queue, so the concrete root render is a stutter.
+- **Ordinal roles.** Entry `k` maps to a certificate row from the
+  derived sequence: its item ordinal, its kind (`V`, `T`, `Y` or `C`),
+  and its ID. The definition ID counts the definitions pushed before
+  it, from 2. The owner refers to the IDs of its own block. The
+  certificate `Yield` builds its rows from `nid` and `P(it)`, so a
+  check step compares the two numberings and the item ordinals.
+- **Reservation and debit.** `nid` maps to 2 plus the definitions of
+  finished jobs. The debt maps to the chunks of the entries that finished
+  jobs pushed and no flush has submitted, plus one stop unit until `s:C`
+  is pushed. A pair has two chunks and a single row one. The
+  certificate adds `1 + 2pi` per record and debits the `u` units of
+  each row, so a check step compares its units with the chunks of the
+  loop model.
+- **Hint erasure.** Hint rows are erased. A hint step is a stutter, so
+  the certificate has no hint, staged byte or capacity state.
+- **Flush and pressure.** The certificate wire is the regular entries
+  that a flush has submitted, also before its `End`. Each `RegEntry`
+  maps to a certificate `Flush` of one row. A flush that stops after a
+  `false` sample, an empty-queue cut and a later `drain` are stutters.
+  The certificate `Flush` accepts any nonempty prefix, so it needs no
+  assumption about pressure. The concrete profiles allow `false` host
+  results except where `Accepting` is set.
+- **Close.** The certificate closes when `s:C` is submitted. The
+  mapping is also closed when the loop model closes, so a close before
+  `s:C` is submitted is a certificate step that does not exist.
+- **Decoder.** `rd` maps to the regular rows that the client has
+  processed. The chunks and the cells are derived from those rows. The
+  dedupe map is the constant `{0}`, because the loop model has no
+  dedupe state.
+- **Demand erased.** `ri`, `objs` and `bad` map to `0`, `0` and
+  `FALSE`. The loop model has no consumer, so a check covers only the
+  branch of B4 where no reader reserved a cell. The reserved branch is
+  covered only by the certificate model alone.
+
+**Enabledness.** `YieldFair` is `Y!ProducerFair`: the safety spec with
+weak fairness of `Yield`, `Return`, `Flush` and `Read`. Under
+`BlocksFairSpec` no mapped certificate step stays enabled forever
+without being taken. `ENABLED` is evaluated under the mapping, over the
+concrete next states. Two controls fail it: the spec without fairness,
+and a client that never reads `s:C`, where the safety refinement still
+holds. Demand has no fairness here. `YieldFair` takes about three
+minutes, so only the script runs it.
+
+**Fault controls.** The split-job controls run the loop model without
+the atomic jobs, and `YieldRefines` fails at a flush that submits the
+first pair of a block before its owner is pushed. Four mutants are
+checked against `YieldRefines`, and each fails it. **Stop debt**: the return debits the
+stop unit when `s:C` is pushed, not when it is submitted. **Wrong cell
+ordinal**: the decoder stores the record of a yield row in a cell with
+the wrong ordinal. **Pair units**: a definition pair carries one unit
+in the certificate. **Early close**: the loop model closes when the
+queues are empty before the return.
+
+**Limits.** This is a check of finite profiles, not a proof. It does
+not show that I(a) or J(r) is inductive for every state, and no
+bounded induction check from arbitrary starting states is part of this
+LLP. It supplies no Q60 bound. The concrete IDs, the item ordinals and
+the dedupe map of the mapping come from the derivation, not from
+source. So the check links two models. It does not link either model
+to the pinned source. That link is the prose of B3 and B4.
 
 ## Boundary contract
 
@@ -527,9 +660,11 @@ object that is the observation of its record.
 
 ## Model
 
-`FlightPublicationBlocks` extends `FlightIteratorHintsFlush` with a set
-`Spans` of blocks, each pushed by one job. `FlightYieldCertificate` is
-a separate job-level model of the producer and decoder certificate.
+`FlightYieldJobs` holds the authored item sequence. `FlightPublicationBlocks`
+extends `FlightIteratorHintsFlush` with the blocks `Spans` derived from
+it, each pushed by one job, and maps its state to
+`FlightYieldCertificate`, the job-level model of the producer and
+decoder certificate (B11).
 Both omit the text, the byte content of the rows and the dispatcher, and
 the certificate model also omits hints and the staged view. B9 lists the
 profiles, witnesses, controls and mutants. The proof is B2–B8.
@@ -550,7 +685,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    sh scripts/check-flight-yield-induction.sh <new report dir>
    ```
 
-   `pnpm check` runs both tree cfgs with their twelve mutants. Run
+   `pnpm check` runs both tree cfgs with their sixteen mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.

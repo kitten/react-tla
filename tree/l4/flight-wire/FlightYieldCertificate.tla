@@ -9,29 +9,11 @@
 \* cut and resumed after a drain. Byte sizes, hints and the staged view are in
 \* FlightPublicationBlocks. A pass covers only the finite profiles; it is not
 \* the proof for every number of items. The proof is LLP 0151.
-EXTENDS Naturals, Sequences, FiniteSets
+EXTENDS Naturals, Sequences, FiniteSets, FlightYieldJobs
 
-CONSTANTS
-  NItems, \* yielded items, in order
-  Recs    \* 100 * item + p for each record item with p long fields
-
-ASSUME NItems \in Nat /\ NItems >= 1 /\ Recs \subseteq Nat
-ASSUME \A x \in Recs : x \div 100 \in 1 .. NItems /\ x % 100 >= 1
-ASSUME \A x, y \in Recs : x \div 100 = y \div 100 => x = y
-IsRec(i) == \E x \in Recs : x \div 100 = i
-P(i) == IF IsRec(i) THEN (CHOOSE x \in Recs : x \div 100 = i) % 100 ELSE 0
-RECURSIVE PBefore(_)
-PBefore(i) == IF i <= 1 THEN 0 ELSE PBefore(i - 1) + P(i - 1)
-PTotal == PBefore(NItems + 1)
 NRec == Cardinality(Recs)
-MaxId == 1 + PTotal
 
 S == 1 \* the stream ID; the root model is at ID 0
-
-\* A row: its ID, kind, the IDs its JSON refers to, the job that pushed it
-\* and its pending units. Kinds: X start, M0 root model, T text pair, V text
-\* item, Y record yield row, C done row.
-Row(id, k, refs, job, u) == [id |-> id, k |-> k, refs |-> refs, job |-> job, u |-> u]
 
 VARIABLES
   it,     \* next item to yield; NItems + 1 is the return
@@ -157,6 +139,9 @@ Next == Yield \/ Return \/ Flush \/ Read \/ Demand
 Spec == Init /\ [][Next]_vars
 FairSpec == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
   /\ WF_vars(Read) /\ WF_vars(Demand)
+\* FairSpec without demand: the target of YieldFair in FlightPublicationBlocks.
+ProducerFair == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
+  /\ WF_vars(Read)
 
 Pushed == wire \o q
 Defs == SelectSeq(Pushed, LAMBDA r : r.k = "T")

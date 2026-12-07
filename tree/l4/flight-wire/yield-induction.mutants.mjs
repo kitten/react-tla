@@ -1,12 +1,14 @@
 const blocks = 'FlightPublicationBlocks.tla';
 const flush = 'FlightIteratorHintsFlush.tla';
 const cert = 'FlightYieldCertificate.tla';
-// The tree cfg of FlightPublicationBlocks has two record yield blocks,
-// entries 4-6 and 8-9, with an empty text pair between them (LLP 0151).
+// The tree cfg of FlightPublicationBlocks authors four items: an empty text,
+// a record with two fields, an empty text and a record with one field. The
+// derived blocks are entries 4-6 and 8-9 (LLP 0151). The last four mutants
+// are checked against the refinement to FlightYieldCertificate.
 export default [
   { name: 'blocks-split-second', file: blocks,
     find: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b)',
-    replace: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b) /\\ \\A c \\in Spans : b <= c',
+    replace: 'InJob == \\E b \\in Spans : First(b) <= reg /\\ reg < Last(b) /\\ \\A c \\in Spans : First(b) <= First(c)',
     property: 'BlocksWhole' },
   { name: 'blocks-interior-stop', file: flush, module: blocks,
     find: "IF cap /\\ r THEN UNCHANGED <<dest>> /\\ fl' = fl",
@@ -46,4 +48,19 @@ export default [
   { name: 'record-row-unread', file: cert,
     find: '  /\\ rd < Len(wire)\n', replace: '  /\\ rd < Len(wire) /\\ wire[rd + 1].k # "Y"\n',
     property: 'Completes' },
+  { name: 'refine-stop-debt-at-return', file: cert, module: blocks,
+    find: '  /\\ UNCHANGED <<nid, debt, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>',
+    replace: "  /\\ debt' = debt - 1 /\\ UNCHANGED <<nid, dd, wire, closed, rd, chunk, cells, wi, ri, objs, bad>>",
+    property: 'YieldRefines' },
+  { name: 'refine-cell-wrong-ordinal', file: cert, module: blocks,
+    find: 'refs |-> r.refs,\n                                    rec |-> r.job',
+    replace: 'refs |-> r.refs,\n                                    rec |-> wi',
+    property: 'YieldRefines' },
+  { name: 'refine-pair-one-unit', file: cert, module: blocks,
+    find: 'Pairs(i, base) == [j \\in 1 .. P(i) |-> Row(base + j - 1, "T", {}, i, 2)]',
+    replace: 'Pairs(i, base) == [j \\in 1 .. P(i) |-> Row(base + j - 1, "T", {}, i, 1)]',
+    property: 'YieldRefines' },
+  { name: 'refine-close-before-return', file: flush, module: blocks,
+    find: "closed' = (dest /\\ reg = NReg /\\ rq = <<>>)", replace: "closed' = (dest /\\ rq = <<>> /\\ hq = <<>>)",
+    property: 'YieldRefines' },
 ];

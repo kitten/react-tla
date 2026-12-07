@@ -353,7 +353,8 @@ after the empty rows.
 profiles, witnesses and controls that the script adds for their
 blocks, and the alternate cfg that `pnpm check` runs. [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B9
 lists `FlightPublicationBlocks`, which checks several blocks in one
-word, and its own script.
+word, and its own script. Its blocks are derived from an authored item
+sequence, and its B11 checks a refinement to its certificate model.
 
 The model omits row content, IDs, the client cells and the
 dispatcher. A pass shows only that the finite profiles satisfy the

@@ -1,23 +1,38 @@
 ----------------------- MODULE FlightPublicationBlocks -----------------------
 \* LLP 0151: several publication blocks of LLP 0146 in one regular word, as
-\* the record yields of a generator give them. Each element of Spans is
-\* 100 * first entry + owner entry of one block. Every block is pushed by one
-\* synchronous job with no flush, pipe, drain or user code between its pushes;
-\* each entry outside the blocks is pushed by its own job. A later block can
-\* be pushed while an earlier one is still queued. A pass covers only the
-\* finite profiles. It is not the proof for every number of blocks or every
-\* block length; the proof is LLP 0151.
-EXTENDS FlightIteratorHintsFlush
+\* the record yields of a generator give them. The authored job sequence is
+\* NItems and Recs of FlightYieldCertificate. The regular entries, the pairs
+\* and the blocks are derived from it: the cfg substitutes NReg and RPair of
+\* FlightIteratorHintsFlush with JobNReg and JobRPair, and Spans is defined.
+\* Every block is pushed by one synchronous job with no flush, pipe, drain or
+\* user code between its pushes; each entry outside the blocks is pushed by
+\* its own job. A later block can be pushed while an earlier one is still
+\* queued. YieldRefines maps this state to the producer and decoder state of
+\* FlightYieldCertificate (LLP 0151 B11). A pass covers only the finite
+\* profiles. It is not the proof for every number of blocks or every block
+\* length; the proof is LLP 0151.
+EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 
-CONSTANT Spans
-First(b) == b \div 100
-Last(b) == b % 100
-ASSUME Spans \subseteq Nat /\ Spans # {}
-ASSUME \A b \in Spans :
-  First(b) \in NRoot + 1 .. NReg /\ Last(b) \in First(b) .. NReg
-\* The blocks are disjoint.
-ASSUME \A b, c \in Spans : b # c => Last(b) < First(c) \/ Last(c) < First(b)
+\* Entries 1 and 2 are the start row and the root model row. Item a has one
+\* entry, a text pair, or the p pairs and the yield row of its record. The
+\* last entry is the done row C.
+ASSUME NRoot = 2
+Stream == 1
+ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
+RECURSIVE EStart(_)
+EStart(a) == IF a <= 1 THEN 3 ELSE EStart(a - 1) + ItemWidth(a - 1)
+ELast(a) == IF a = NItems + 1 THEN EStart(a) ELSE EStart(a + 1) - 1
+JobNReg == EStart(NItems + 1)
+ItemOf(k) == CHOOSE a \in 1 .. NItems + 1 : EStart(a) <= k /\ k <= ELast(a)
+IsOwner(k) == k \in 3 .. JobNReg - 1 /\ IsRec(ItemOf(k)) /\ k = ELast(ItemOf(k))
+JobRPair == {k \in 3 .. JobNReg - 1 : ~IsOwner(k)}
+Spans == {<<EStart(a), ELast(a)>> : a \in {a \in 1 .. NItems : IsRec(a)}}
+ASSUME NReg = JobNReg /\ RPair = JobRPair
+\* A definition carries a long value, so its content is not empty.
+ASSUME \A b \in Spans : \A k \in b[1] .. b[2] - 1 : RB(k) > 0
 
+First(b) == b[1]
+Last(b) == b[2]
 Block(b) == First(b) .. Last(b)
 Defs(b) == First(b) .. Last(b) - 1
 
@@ -38,6 +53,51 @@ Out == wire \o sub
 In(b, c) == c[1] # "H" /\ c[2] \in Block(b)
 Submitted(b) == \E j \in 1 .. Len(Out) : In(b, Out[j])
 Queued(b) == \E j \in 1 .. Len(rq) : In(b, rq[j])
+
+\* The certificate row of entry k. A definition ID counts the definitions
+\* pushed before it; the owner refers to the IDs of its own block.
+DefId(k) == 1 + Cardinality({m \in 3 .. k : m \in JobRPair /\ IsRec(ItemOf(m))})
+CRow(k) ==
+  IF k = 1 THEN Row(Stream, "X", {}, 0, 1)
+  ELSE IF k = 2 THEN Row(0, "M0", {}, 0, 1)
+  ELSE IF k = JobNReg THEN Row(Stream, "C", {}, NItems + 1, 1)
+  ELSE IF k \notin 3 .. JobNReg THEN Row(0, "bad", {}, 0, 0)
+  ELSE IF ~IsRec(ItemOf(k)) THEN Row(Stream, "V", {}, ItemOf(k), Len(Chunks(k)))
+  ELSE IF IsOwner(k)
+    THEN Row(Stream, "Y", {DefId(m) : m \in EStart(ItemOf(k)) .. k - 1}, ItemOf(k),
+               Len(Chunks(k)))
+    ELSE Row(DefId(k), "T", {}, ItemOf(k), Len(Chunks(k)))
+CRows(s) == [j \in 1 .. Len(s) |-> CRow(s[j])]
+
+\* The mapping. Inside a job the certificate has not run the job yet; the
+\* root rows are queued in its initial state. Hint rows are erased. The
+\* certificate wire is every regular entry that a flush has submitted, and
+\* its queue the pushed entries of finished jobs not yet submitted. The debt
+\* counts the chunks of that queue and the stop unit until C is pushed; the
+\* request is closed once C is submitted or the source closes.
+JobStart == CHOOSE b \in Spans : First(b) <= reg /\ reg < Last(b)
+YReg == IF InJob THEN First(JobStart) - 1 ELSE IF reg < 2 THEN 2 ELSE reg
+YIt == 1 + Cardinality({a \in 1 .. NItems + 1 : ELast(a) <= YReg})
+YNid == 2 + Cardinality({m \in 3 .. YReg : m \in JobRPair /\ IsRec(ItemOf(m))})
+SubIds == RIds(Out)
+Unsub == SelectSeq([k \in 1 .. YReg |-> k],
+                   LAMBDA k : \A j \in 1 .. Len(SubIds) : SubIds[j] # k)
+YQ == CRows(Unsub)
+YWire == CRows(SubIds)
+RECURSIVE ChunkCount(_)
+ChunkCount(s) == IF s = <<>> THEN 0 ELSE Len(Chunks(Head(s))) + ChunkCount(Tail(s))
+YDebt == ChunkCount(Unsub) + (IF YReg < JobNReg THEN 1 ELSE 0)
+YClosed == closed \/ \E j \in 1 .. Len(SubIds) : SubIds[j] = JobNReg
+\* The client: the rows processed so far, in order.
+DecRows == CRows(dec)
+ItemRows == SelectSeq(DecRows, LAMBDA r : r.k \in {"V", "Y"})
+YChunk == [d \in 2 .. MaxId |->
+               IF \E j \in 1 .. Len(DecRows) : DecRows[j].k = "T" /\ DecRows[j].id = d
+                 THEN "init" ELSE "none"]
+YCells == [c \in 1 .. Len(ItemRows) |->
+               [st |-> IF ItemRows[c].k = "V" THEN "init" ELSE "resolved",
+                refs |-> ItemRows[c].refs, rec |-> ItemRows[c].job, val |-> 0,
+                lis |-> FALSE]]
 
 (* No flush submits an entry of a block before that whole block is queued.
    @ref LLP 0151#b5 *)
@@ -66,4 +126,24 @@ BlocksInOrder ==
   \A b, c \in Spans : Last(b) < First(c) =>
     \A j \in 1 .. Len(dec) :
       dec[j] \in Block(c) => \A d \in Block(b) : \E i \in 1 .. j - 1 : dec[i] = d
+
+Y == INSTANCE FlightYieldCertificate WITH
+       it <- YIt, nid <- YNid, debt <- YDebt, dd <- {0}, q <- YQ,
+       wire <- YWire, closed <- YClosed, rd <- Len(dec), chunk <- YChunk,
+       cells <- YCells, wi <- Len(ItemRows), ri <- 0, objs <- 0, bad <- FALSE
+
+(* Under the mapping above, every behaviour of the blocks is a behaviour of
+   the safety spec of FlightYieldCertificate with demand erased: each step
+   is one certificate step or a stutter. The last push of a job is the
+   Yield or Return step, one regular entry moved into a flush is a Flush
+   step of one row, and one regular row read is a Read step.
+   @ref LLP 0151#b11 *)
+YieldRefines == Y!Spec
+
+(* With the weak fairness of BlocksFairSpec, the mapped behaviour also meets
+   weak fairness of the certificate's Yield, Return, Flush and Read: no
+   certificate step stays enabled forever under the mapping without being
+   taken. Demand is erased, so its fairness is not claimed.
+   @ref LLP 0151#b11 *)
+YieldFair == Y!ProducerFair
 =============================================================================

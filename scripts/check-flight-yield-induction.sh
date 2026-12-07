@@ -1,9 +1,11 @@
 #!/bin/sh
 # LLP 0151: finite regressions of the many-record-yield induction.
-# FlightPublicationBlocks under BlocksFairSpec with every property of LLP 0143
-# and the five block properties, at two and three record yield blocks with
-# and without text between them. FlightYieldCertificate under FairSpec at
-# several item sequences. Then model witnesses, a split-job control and the
+# FlightPublicationBlocks under BlocksFairSpec with every property of LLP 0143,
+# the five block properties and the refinement to FlightYieldCertificate, at
+# two and three record yield blocks with and without text between them. Each
+# profile authors only the item sequence (NItems, Recs) and byte sizes; the
+# entries, pairs and blocks are derived. FlightYieldCertificate under FairSpec
+# at several item sequences. Then model witnesses, split-job controls and the
 # named mutants of yield-induction.mutants.mjs. Regressions at fixed sizes,
 # not the proof for every number of yields, and not reachability in admitted
 # runs.
@@ -16,13 +18,14 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
 cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
-  "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" "$reports/"
+  "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" \
+  "$dir/FlightYieldJobs.tla" "$reports/"
 cp "$dir/FlightPublicationBlocks.cfg" "$reports/tree.cfg"
 cp "$dir/FlightYieldCertificate.cfg" "$reports/cert.cfg"
 cd "$reports"
 
 all='INVARIANT RenderAtomic NoHintStop StagedBytes CutShape PairAtomic Erasure RegularFifo SafeClose HintsFirst BlocksWhole BlocksInteriorPressure BlocksNoClose OwnersAfterDefs BlocksInOrder'
-live='PROPERTIES Refines Completes'
+live='PROPERTIES Refines Completes YieldRefines'
 call='INVARIANT IdsMonotone OwnRefs Debit DefsReady CellIdentity'
 clive='PROPERTIES Completes'
 
@@ -31,8 +34,8 @@ clive='PROPERTIES Completes'
 cat >Witness.tla <<'TLA'
 ------------------------------ MODULE Witness ------------------------------
 EXTENDS FlightPublicationBlocks
-B1 == CHOOSE b \in Spans : \A c \in Spans : b <= c
-B2 == CHOOSE b \in Spans \ {B1} : \A c \in Spans \ {B1} : b <= c
+B1 == CHOOSE b \in Spans : \A c \in Spans : First(b) <= First(c)
+B2 == CHOOSE b \in Spans \ {B1} : \A c \in Spans \ {B1} : First(b) <= First(c)
 LastReg(s) == RIds(s)[Len(RIds(s))]
 \* A pressure cut after the first entry of the second block, with the rest of
 \* that block queued and the whole first block submitted.
@@ -91,6 +94,9 @@ run() { # label module expected
     pass)
       test "$status" = 0
       grep -q 'Model checking completed. No error has been found' "$label.log" ;;
+    action)
+      test "$status" != 0
+      grep -Eq '^Error: Action property line .* of module FlightYieldCertificate is violated' "$label.log" ;;
     *)
       test "$status" != 0
       grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
@@ -104,27 +110,27 @@ with() { # label base spec constant-edit checks...
   label=$1 base=$2 spec=$3 edit=$4
   shift 4
   sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERTIES/d' "$base.cfg" >"$label.cfg"
+    -e '/^INVARIANT/d' -e '/^PROPERT/d' "$base.cfg" >"$label.cfg"
   printf '%s\n' "$@" >>"$label.cfg"
 }
 
 # The tree profile: an empty text yield, a record yield with two long
-# fields (entries 4-6), an empty text yield, a record yield with one long
-# field (entries 8-9) and C. Then every rule of LLP 0143 on it.
+# fields (derived entries 4-6), an empty text yield, a record yield with one
+# long field (entries 8-9) and C. Then every rule of LLP 0143 on it.
 run tree FlightPublicationBlocks pass
 with main tree BlocksFairSpec s/^// "$all" "$live"
 run main FlightPublicationBlocks pass
 # Two adjacent record yields with no text between them.
-adj='s/^  NReg = .*/  NReg = 9/;s/^  RPair = .*/  RPair = {3, 4, 5, 7}/;s/^  PBytes = .*/  PBytes = {303, 403, 503, 703}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 705, 806, 902}/;s/^  Spans = .*/  Spans = {406, 708}/'
+adj='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {202, 301}/;s/^  PBytes = .*/  PBytes = {303, 403, 503, 703}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 606, 705, 806, 902}/'
 with adjacent tree BlocksFairSpec "$adj" "$all" "$live"
 run adjacent FlightPublicationBlocks pass
 # A record yield first, a nonempty text yield, a second record yield.
-fy='s/^  NReg = .*/  NReg = 8/;s/^  RPair = .*/  RPair = {3, 5, 6}/;s/^  PBytes = .*/  PBytes = {303, 503, 603}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 502, 605, 706, 802}/;s/^  Spans = .*/  Spans = {304, 607}/'
+fy='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 301}/;s/^  PBytes = .*/  PBytes = {303, 503, 603}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 502, 605, 706, 802}/'
 with first-yield tree BlocksFairSpec "$fy" "$all" "$live"
 run first-yield FlightPublicationBlocks pass
 # Three record yields of one long field each, with empty text yields
 # before the first and between the second and the third.
-three='s/^  NReg = .*/  NReg = 11/;s/^  RPair = .*/  RPair = {3, 4, 6, 8, 9}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 803, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 506, 605, 706, 800, 905, 1006, 1102}/;s/^  Spans = .*/  Spans = {405, 607, 910}/'
+three='s/^  NItems = .*/  NItems = 5/;s/^  Recs = .*/  Recs = {201, 301, 501}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 803, 903}/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 506, 605, 706, 800, 905, 1006, 1102}/'
 with three tree BlocksFairSpec "$three" "$all" "$live"
 run three FlightPublicationBlocks pass
 # Contents of the second block that overflow the staged view, that are
@@ -181,10 +187,29 @@ for w in NoCutInSecond NoTwoBlocksQueued NoEagerSecond NoLazySecond; do
   run cert-witness-$w CertWitness $w
 done
 
-# Control: without the atomic jobs a flush can submit a strict prefix of a
-# block with the rest not yet queued.
+# Controls: without the atomic jobs a flush can submit a strict prefix of a
+# block with the rest not yet queued, and the blocks no longer refine the
+# certificate.
 with splitjob free FairSpec s/^// 'INVARIANT BlocksWhole'
 run splitjob FlightPublicationBlocks BlocksWhole
+with splitjob-refines free FairSpec s/^// 'PROPERTY YieldRefines'
+run splitjob-refines FlightPublicationBlocks action
+
+# Enabledness: the tree profile under YieldFair. Controls: without fairness,
+# and with a client that never reads the done row, the certificate Read
+# stays enabled under the mapping while the safety refinement still holds.
+with fair tree BlocksFairSpec s/^// 'PROPERTY YieldFair'
+run fair FlightPublicationBlocks pass
+with fair-unfair tree BlocksSpec s/^// 'PROPERTY YieldFair'
+run fair-unfair FlightPublicationBlocks YieldFair
+mkdir unread-done
+cp FlightOrdinaryHints.tla FlightPublicationBlocks.tla FlightYieldCertificate.tla \
+  FlightYieldJobs.tla unread-done/
+sed 's/^  \/\\ rd < Len(wire) \/\\ Lead(wire\[rd + 1\])$/& \/\\ wire[rd + 1][2] # NReg/' \
+  FlightIteratorHintsFlush.tla >unread-done/FlightIteratorHintsFlush.tla
+grep -q '# NReg$' unread-done/FlightIteratorHintsFlush.tla
+with unread-done/unread-done tree BlocksFairSpec s/^// 'PROPERTIES YieldRefines YieldFair'
+(cd unread-done && run unread-done FlightPublicationBlocks YieldFair)
 
 # The named mutants, each on its module's tree cfg with its one property.
 node --input-type=module - "$dir/yield-induction.mutants.mjs" <<'JS' >mutants.list
@@ -193,13 +218,14 @@ const { default: list } = await import(pathToFileURL(process.argv[2]).href);
 for (const m of list) {
   const module = (m.module ?? m.file).replace(/\.tla$/, '');
   const base = module === 'FlightYieldCertificate' ? 'cert' : 'tree';
-  const section = m.property === 'Completes' ? 'PROPERTIES' : 'INVARIANT';
+  const section = ['Completes', 'YieldRefines'].includes(m.property) ? 'PROPERTIES' : 'INVARIANT';
   console.log([m.name, module, m.property, base, section].join(' '));
 }
 JS
 while read -r name module property base section; do
   mkdir "$name"
-  cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla FlightYieldCertificate.tla "$name/"
+  cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla \
+    FlightYieldCertificate.tla FlightYieldJobs.tla "$name/"
   node --input-type=module - "$dir/yield-induction.mutants.mjs" "$name" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -212,5 +238,7 @@ writeFileSync(path, text.replace(m.find, () => m.replace));
 JS
   spec=$(sed -n 's/^SPECIFICATION //p' "$base.cfg")
   with "$name/$name" "$base" "$spec" s/^// "$section $property"
-  (cd "$name" && run "$name" "$module" "$property")
+  expect=$property
+  test "$property" = YieldRefines && expect=action
+  (cd "$name" && run "$name" "$module" "$expect")
 done <mutants.list

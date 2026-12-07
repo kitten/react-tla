@@ -408,8 +408,10 @@ the items keeps the next ID, the dedupe map, the debt and the client
 cells in a fixed form, so block `i` has the next `pi` IDs and its own
 owner, and the client completes the blocks in push order. The proof
 covers every finite size. The models check fixed sizes only, and the
-cut conditions stay conditional. The Q62 coverage requirement is still
-unmet. It adds no gate result.
+cut conditions stay conditional. Its B11 derives the blocks from the
+authored items and checks, at those sizes, that the block and flush
+model refines its certificate model. The Q62 coverage requirement is
+still unmet. It adds no gate result.
 
 ### Round-wide obligation ledger
 
