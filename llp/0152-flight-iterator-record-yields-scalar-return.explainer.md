@@ -438,11 +438,13 @@ supplies no Q60 bound.
 
 Prose-only. Each of these stays open:
 
-- record yields beside a return outside Rscalar: a record return
-  ([LLP 0147](0147-flight-iterator-record-return.explainer.md),
-  [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md)), a
-  long text return (LLP 0148), and every value whose walk can write a
-  dedupe entry, reserve another ID, suspend or run user code;
+- record yields beside a return outside Rscalar: a long text return
+  (LLP 0148), and every value whose walk can write a dedupe entry,
+  reserve another ID, suspend or run user code.
+  [LLP 0153](0153-flight-iterator-record-yields-record-return.explainer.md)
+  derives a distinct fresh flat record return of
+  [LLP 0147](0147-flight-iterator-record-return.explainer.md) and
+  [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md);
 - a return that is or holds a yielded record, and every repeated or
   nested record of LLP 0151 B10;
 - calls past the terminal ordinal, the loop of `close` over extra

@@ -1,0 +1,610 @@
+# Record yields of a Flight iterator beside a record return
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+
+## Intent and status
+
+[LLP 0152](0152-flight-iterator-record-yields-scalar-return.explainer.md)
+proves the record yields of
+[LLP 0151](0151-flight-iterator-record-yields.explainer.md) beside a
+scalar return. Its B10 leaves a record return open. This LLP closes
+that gap for one return family, at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`: a distinct fresh flat record
+`r` whose fields are scalars of Rscalar
+([LLP 0145](0145-flight-iterator-scalar-return.explainer.md)) and,
+optionally, strings of Rlong
+([LLP 0148](0148-flight-iterator-long-text-return.explainer.md)). This
+is the return family of
+[LLP 0147](0147-flight-iterator-record-return.explainer.md) (no long
+field) and [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md)
+(`p ≥ 1` long fields), now after the record yields.
+
+The done reaction reserves `U = 2 + P` for the outline task and writes
+the dedupe entry of `r`. The field walk then reserves `U + 1, …, U + p`
+for the long fields. The job pushes the `p` return definition pairs,
+the writer row at `U` and `s:C`. B3 derives this from I(M + 1) of
+LLP 0151 B3. B4 derives the client side: the definition chunks, the
+writer chunk, the terminal cell in its early and late branches, and a
+new object that no item cell holds. B5 keeps the C submission, the
+server completion, the actual close and the client dispatch of `C`
+apart. B6 states a finite checked link from a block and flush model
+with a client to a certificate model. B7 gives demand, service and
+completion. B8 gives the empty predecessor, erasure and delay.
+
+The proof holds for every finite number of items, record fields and
+return fields under the bounds of B1. The models check fixed sizes
+only. This LLP advances Q62 coverage for this family only. The Q62
+coverage requirement is still unmet. This LLP gives no qualified pass
+and no Q60 cutoff.
+
+## Behaviour
+
+### B1: Fix the family
+
+Prose-only. Use the family of LLP 0151 B1 with one change. The
+generator `g` returns a record `r` in place of `undefined`, after the
+last item `z[M]`. `r` satisfies the conditions of LLP 0149 B1 for the
+return record, with `p ≥ 0` long fields at the positions
+`f1 < … < fp` of its `m` fields. With `p = 0` these are the conditions
+of LLP 0147 B1. The other fields are in Rscalar. The keys satisfy
+LLP 0147 B1. The realm, host, allocation and string framing premises
+are those of LLP 0149 B1 and LLP 0151 B1 together.
+
+**Distinct and fresh.** No value before the return in the run is `r`
+or holds `r`. This includes the root record, the hint arguments, the
+text items and every record yield `yi`. So `r ≠ yi` for each `i`. `r`
+holds no record: each field value is a primitive. So `r` holds no
+`yi`, and, because each `yi` is flat (LLP 0151 B1), no `yi` holds `r`.
+The expression that gives `r` runs no user code, and nothing mutates
+`r` after the return.
+
+**Excluded.** A return that is a yielded record, a return that holds a
+yielded record or any other object, and every nested shape are outside
+the family (B10).
+
+**ID bound.** `2 + P + p ≤ 2^31 - 1`. This is the bound `1 + R + D` of
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B3 with `R = 1`
+and `D = P + p`. `R0` and `R1` are as in LLP 0151 B1, with this return.
+
+### B2: The base certificate, field h and the ledger flag
+
+Prose-only. **LLP 0126 certifies `R1`.** `r` is a fresh record whose
+leaves are scalars and strings, in the domain of LLP 0126 B1. LLP 0126
+B2 gives the return block "the return definitions, outline model and
+`C`". LLP 0126 B3 counts `R = 1`, `D = P + p` and `J = T`. So the
+maximum ID is `2 + P + p`, and the lifetime count of pending units is
+`4 + M + T + 2P + 2p`. B3 re-derives these facts from the pinned
+source.
+
+**Composition with field `h`.** The record and text jobs are those of
+LLP 0151 B2. The done job reads `nextChunkId`, the row-size counter,
+the dedupe map at `r` and the task context. Field `h` reserves no ID
+(LLP 0143 B2 item 1), writes no dedupe entry at `r`, and `r` is fresh
+(B1). So the done job pushes the same `p + 2` entries in the runs of
+`R0`, `R` and `R1`. The base word `W0` of `R0` is the base word of
+LLP 0151 B2 with the `p` return pairs and the writer row inserted
+directly before `s:C`: `4 + T + N + P + p` regular entries.
+
+**Ledger flag.** The record and text jobs reach the steps of LLP 0151
+B2. The done job reaches the steps of LLP 0149 B3: the outline task
+gets a unit and a creator, its retry runs in the unit frame, and
+`completeWork` returns before any push. Its walk takes the `modelRoot`
+case of the dedupe entry of `r` and no reuse case, so it does not call
+`recordUnitReference` (B3). On the client every reference is `$`
+followed by a lowercase hex ID. For IDs of 10 or more the first
+character can be `a` to `f`. LLP 0151 B2 checks that no case of
+`parseModelString` is a hex digit. So the bridge of LLP 0148 B2 holds
+for this family.
+
+### B3: The producer: the done job
+
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QIdsMonotone
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QReturnRefs
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QDebit
+
+By the induction of LLP 0151 B3, I(M + 1) holds before the done
+reaction. The item steps do not depend on the return, so they are
+those of LLP 0151 B3. I(M + 1) gives:
+
+1. `nextChunkId` is `2 + P`, and no pushed row refers to an ID of
+   `2 + P` or more.
+2. The dedupe map holds only the root task entries. No `yi` is a key.
+3. `pendingChunks` is the stop unit plus the units of the pushed
+   regular entries that are not yet submitted.
+4. The stream task is `PENDING` and in the abortable set.
+
+The reaction finds the entry done and the value not `undefined`, so it
+calls `outlineModel`
+(`Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`).
+The steps of LLP 0149 B3 follow in the same order. Only these facts of
+that proof depend on the state:
+
+- **Shifted ID.** `outlineModel` creates the task with `keyPath` null
+  and `implicitSlot` false
+  (`Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
+  lines 4231–4235). `createTask` takes `nextChunkId++`
+  (`Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`).
+  By item 1 this is `U = 2 + P`. It is larger than every item
+  definition ID `2, …, 1 + P`, and different from the stream ID 1 and
+  the root ID 0. The task adds one pending unit.
+- **Dedupe entry.** `r` is an object and the task is not contextual,
+  so `createTaskWithID` writes the entry `r → {U, "$" + hex(U)}`
+  (`Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
+  lines 3505–3514,
+  `Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`).
+  By item 2 and B1, no earlier entry is for `r`. So the map now holds
+  the root task entries and this one entry.
+- **modelRoot and the root visits.** The retry sets `modelRoot` to `r`
+  before the walk (line 7754 of
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+  So the stale value that LLP 0151 B3 notes is replaced before any
+  read. The walk takes the object branch. The dedupe read finds the
+  entry of `r`, `modelRoot` is `r`, and the reference is
+  `serializeByValueID(task.id)`, because the task ID is `U`. So the
+  walk sets `modelRoot` to `null` and continues
+  (`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`,
+  lines 5038–5050), and it returns `r`
+  (`Source packages/react-server/src/ReactFlightServer.js:5167@f732f2ad70f3`,
+  line 5247). The parent-entry branch at line 5059 is not taken,
+  because the entry exists. The retry sets `modelRoot` to `r` again,
+  writes the same entry again and calls `emitChunk`
+  (`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`,
+  lines 7778 and 7803–7812). `resolveModel` walks `r` from a new
+  wrapper, and the second visit repeats the first
+  (`Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`,
+  line 7685,
+  `Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`).
+  Each field value is a primitive, so the field walk makes no dedupe
+  read and does not read `modelRoot`. No visit is a reuse, so no step
+  calls `recordUnitReference`. If an earlier entry had another
+  reference, line 5040 would return that reference. B1 excludes that
+  case.
+- **Field IDs.** `nextChunkId` is `U + 1` after the outline task, and
+  only `serializeLargeTextString` reads it in the field walk
+  (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+  line 5265,
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`).
+  So the `j`-th long field reserves `uj = U + j`, adds two units and
+  pushes its pair `uj:T…` with `queueAtomicPair`
+  (`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`).
+  A string writes no dedupe entry, so equal long values in two fields
+  get two IDs. The member of field `kfj` is the JSON string of
+  `"$" + hex(uj)`.
+- **Writer row.** The retry pushes the row `U:{…}` and LF
+  (`Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6214@f732f2ad70f3`).
+  It adds no unit. Then the reaction pushes `s:C` with the payload
+  `"$" + hex(U)`, in the same job
+  (`Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`).
+
+**Consequences.**
+
+- **Allocation.** The done job reserves `U` first and then
+  `U + 1, …, U + p`, each once, so the maximum ID is `2 + P + p` and
+  `nextChunkId` ends at `3 + P + p`. In push order the return pairs
+  come before the writer row, so the IDs are increasing in reservation
+  order, not in push order: `U` is pushed after `U + 1, …, U + p`.
+- **Debt.** The job adds `1 + 2p` units: the outline unit and two for
+  each pair. The lifetime count is `4 + M + T + 2P + 2p`. The regular
+  loop debits two units for each pair and one for each newline row
+  (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
+  The stop unit stays owed until `s:C` is submitted.
+- **Roles.** Each return pair is the only row at its ID. The writer row
+  is the only row at `U` and refers to exactly `U + 1, …, U + p`. `s:C`
+  directly follows the writer row and refers to exactly `U`. No other
+  row refers to an ID of the done job. So the order is definition, then
+  owner, then `C`: every return pair precedes the writer row that reads
+  it, and the writer row precedes `s:C`.
+- **Dedupe after the job.** The done job is the last job of the stream,
+  so no later job reads the entry of `r` or the value of `modelRoot`.
+
+So the `p` pairs, the writer row and `s:C` form one publication block
+of [LLP 0146](0146-flight-publication-block.explainer.md) with
+`k = p + 2`, as in LLP 0149 B5, after the last item.
+
+### B4: The decoder: definitions, the writer chunk and the terminal cell
+
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QCellIdentity
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QDoneCell
+
+By LLP 0151 B4, J holds before the first entry of the done job: chunk 1
+is the open stream, the write index is `M`, and the only chunks with an
+ID of 2 or more are the initialized item definitions `2, …, 1 + P`.
+
+**Return pairs.** Each pair at `uj` is a `T` row with a nonempty body.
+The client reads the hex ID and the header, then exactly `Lj` bytes,
+and calls `resolveText`
+(`Source packages/react-client/src/ReactFlightClient.js:6209@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+No earlier row has the ID `uj` or refers to it (B3), so chunk `uj` is
+new and initialized with its string, with no listener
+(`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
+
+**Writer row.** The first byte after `U:` is `{`, so the row is an
+untagged model row at its only LF
+(`Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`).
+No chunk `U` exists, because no earlier row has the ID `U` or refers to
+it. So the client makes a new resolved chunk `U` with no listener. The
+row is not at the stream ID, so it changes no iterator cell.
+
+**C.** By LLP 0146 B5 the client completes every return pair, then the
+writer row, then `s:C`, in every split. `s:C` reaches `stopStream` and
+`close` with the payload `"$U"`
+(`Source packages/react-client/src/ReactFlightClient.js:6084@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+`close` writes the terminal cell at the write index `M`, the ordinal
+`M + 1`
+(`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
+
+**Two branches.** As in LLP 0152 B4. **Early**: a call reserved the
+cell before the dispatch of `C`. `close` resolves it
+(`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`),
+and with a listener it initializes at once
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+**Late**: `C` comes first, and `close` makes a new resolved cell with no
+listener
+(`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`).
+A later call returns it, and its first `then` initializes it
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+
+**Initialization.** In both branches `initializeModelChunk` parses the
+terminal cell
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+Its member `value` is `"$U"`, a reference
+(`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`).
+`getOutlinedModel` reads chunk `U` with `parseInt(…, 16)` and, because
+chunk `U` is resolved, initializes it at once
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+lines 2672 and 2696–2697). In the early branch the dispatch of `C`
+comes after the writer row and after every return pair. In the late
+branch the call comes after the dispatch of `C`. So, in both branches,
+chunk `U` is resolved and each chunk `uj` is initialized at this read.
+The initialization of chunk `U` is that of LLP 0149 B4: `JSON.parse`
+gives a new plain object `o` with the keys of `r` in creation order;
+`reviveModel` keeps each scalar member, and reads each member
+`"$" + hex(uj)` from the initialized chunk `uj` as its string
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+No dependency is pending, so chunk `U` becomes initialized with `o`,
+and the terminal cell becomes `{done: true, value: o}`. So premise S3
+of [LLP 0141](0141-flight-observation-service.explainer.md) for the
+terminal cell is derived.
+
+**Dependency.** Chunk `U` is read only inside the initialization of the
+terminal cell, and each chunk `uj` only inside the initialization of
+chunk `U`. So chunk `U` is initialized exactly when the terminal cell
+is. Without a call of ordinal `M + 1`, chunk `U` stays resolved and `o`
+is not made.
+
+**Cross-cell identity.** `o` is made by the parse of chunk `U`. Each
+record cell object `oi` is made by the parse of its own item cell
+(LLP 0151 B4). So `o` is a new object, and `o ≠ oi` for each `i`, also
+when `r` and `yi` have equal contents. The item calls come before the
+terminal call, and every yield row before `C`, so each record cell
+object is made before `o`. The terminal cell and chunk `U`
+hold the same `o`. Its observation is that of LLP 0149 B4: `o` is the
+observation of `r` in the ordinary data graph of
+[LLP 0107](0107-flight-ordinary-certificate.explainer.md), which does not
+compare object identity across the wire.
+
+**EOF.** The EOF sweep errors only pending chunks and open controllers
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+Chunk `U` is resolved or initialized, each chunk `uj` is initialized and
+the stream controller is closed. So a terminal cell first read after EOF
+still gives `{done: true, value: o}`.
+
+### B5: Submission, completion, close and dispatch
+
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QJobsWhole
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QCloseOrder
+
+**Cuts.** By LLP 0146 B2–B4 for the block of B3, the whole block is
+queued before a flush submits its first pair. A `false` sample after a
+return pair or after the writer row is a pressure cut, and no close
+falls inside the block. LLP 0149 B6 gives the local write conditions of
+each entry. The cuts of the item blocks are those of LLP 0151 B5 and
+B6.
+
+**Four events.** The four events of LLP 0152 B5 stay apart: the C
+submission, which brings the debt to zero
+(`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`);
+the server completion in the same flush
+(`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`);
+the actual close, which needs the destination and which a `false`
+result in that flush postpones until `drain` and `startFlowing`
+(`Source packages/react-server/src/ReactFlightServer.js:8261@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`);
+and the client dispatch of `C`, which the pinned source does not order
+with the actual close. The done job adds `p` pairs before the writer
+row. Each one carries its own units, so the stop unit is still the last
+unit owed when `s:C` is submitted. B4 uses only the dispatch of `C` and
+the terminal call. It does not use the server completion or the actual
+close.
+
+**Service.** Under the healthy writable and service premises of
+LLP 0135, as in LLP 0152 B5, a later `drain` resumes after each
+pressure cut. So the writable closes after the C submission, and the
+reader receives every accepted byte and then EOF.
+
+### B6: The checked link from the block runs to the certificate
+
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QRefines
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QMWriterReady
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QMDefsReady
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QMCellIdentity
+TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QMDoneCell
+
+**Certificate.** `FlightRecordReturnCertificate` extends the certificate
+of LLP 0151 B9 with the done job of B3 and the client of B4. `QReturn`
+writes the dedupe entry of `r`, reserves `nid` for the writer and
+`nid + 1, …, nid + RetP` for the return pairs, adds `1 + 2 RetP` units
+and queues the pairs, the writer row (kind `W`, refers to the pair IDs)
+and `C` (refers to `nid`). The client keeps the return definition chunks
+`xch`, the writer chunk `wch`, the IDs that chunk `U` refers to, and the
+object `tval` of chunk `U`. `ReadRT` initializes a return definition.
+`ReadW` resolves chunk `U`. The early branch of `ReadC` and the terminal
+call `QDemandDone` initialize it: it reads each definition that it
+refers to and makes one new object. If chunk `U` does not exist then,
+it becomes `"missing"`. Here `closed` is the server completion.
+
+**Concrete.** `FlightRecordReturnDemand` extends the loop model of
+LLP 0143 B8 with the entries of LLP 0151 B11, then the `RetP` return
+pairs, the writer row and `C`, all derived from `NItems`, `Recs` and
+`RetP`. The blocks and the done job are each atomic: while a job has
+pushed a strict prefix of its entries, only a push or a client read can
+run. The client and the consumer are those of LLP 0152 B6, with the
+return definition entries and the object of chunk `U`. The loop model
+has the actual close, as in LLP 0152 B6.
+
+**Mapping.** As in LLP 0152 B6, with these changes. A return pair maps
+to the certificate row `T` at `U + j` with the job `NItems + 1`. The
+writer row maps to `W` at `U` with the return IDs. While the done job
+has pushed a strict prefix, the certificate has not run `QReturn`. The
+dedupe map maps to `{0}`, and to `{0, NItems + 1}` after the done job.
+`xch` maps from the return definition entries that the client has read,
+and `tval` from the concrete object of chunk `U`.
+
+**Checked.** `QRefines` is `QD!QSpec`. `QMWriterReady`, `QMDefsReady`,
+`QMCellIdentity` and `QMDoneCell` are the certificate invariants under
+the mapping, on every reachable state. `QJobsWhole` and `QCloseOrder`
+are properties of the concrete model. The direction is from the
+concrete model to the certificate, as in LLP 0151 B11.
+
+### B7: Demand, service and completion
+
+TLA tree/l4/flight-wire/FlightRecordReturnCertificate.tla#QTerminates
+
+The return adds no demand. Chunk `U` and the return definition chunks
+are read only inside the initialization of the terminal cell (B4), and
+they never have a listener. Demand and service are the separate premises
+of LLP 0151 B12. With service and demand through ordinal `M + 1`, the
+observed iterator gives the items of LLP 0151 B8 in order and then
+`{done: true, value: o}`. The root record has field `h` equal to `null`.
+Without demand of ordinal `M + 1`, `o` is not made, and complete receipt
+or EOF does not change that. A call past `M + 1` is not modelled
+(LLP 0151 B13). The client hint dispatches are `Hcert` of
+[LLP 0144](0144-flight-generator-hints.explainer.md) B3, once each and
+in order.
+
+`QTerminates` states that, with service and demand through the terminal
+ordinal, the debt reaches zero, every row is read, and every item cell,
+the terminal cell, chunk `U` and every return definition are
+initialized. `QDrained` states that, without the terminal call, every
+row is read, every return definition is initialized and chunk `U`
+waits.
+
+### B8: Empty predecessor, erasure and delay
+
+Prose-only. **Empty predecessor.** In `W0` the entry after an empty text
+item is a text pair, pair 1 of an item block (LLP 0151 B7), or, when the
+empty text item is the last item, the first entry of the done job. For
+`p ≥ 1` that entry is the return pair at `U + 1`. Its header starts with
+a hex digit and has at least seven bytes, so its first byte is never its
+last byte, and it is a length row with a nonempty body (LLP 0149 B7).
+For `p = 0` it is the writer row, a newline row whose body is at least
+`{}` (LLP 0147 B6). In both cases it is the successor that LLP 0143 B6
+item 1 needs.
+
+**Erasure.** The hint paths do not read or write `nextChunkId` or
+`pendingChunks` (LLP 0143 B3, LLP 0144 B4), and they write no dedupe
+entry at `r`. So `U`, the IDs `U + j`, the lengths, the writer row and
+the payload of `s:C` are those of the run of `R0`. With the hint rows
+erased the accepted word is `W0`.
+
+**Delay.** After a hint stop, a hint row can fall between two entries of
+the done job on the wire, and `s:C` can be submitted while a hint row is
+still queued (LLP 0146 B5). This changes host write results and the
+timing of hint dispatches, not the regular word.
+
+### B9: Proof and finite regressions
+
+Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1`,
+`pi ≥ 1`, `m ≥ 0` and `p ≥ 0`, under the bounds and premises of B1. The
+induction of LLP 0151 B3 and B4, with the done job of B3, is the
+argument. The models do not supply it.
+
+**Finite regressions.** `pnpm check` runs the tree cfgs of two models:
+
+- `FlightRecordReturnCertificate`: an empty text, a record with two
+  fields, an empty text and a record with one field, and a return with
+  two long fields, so `U = 5` and the return IDs are 6 and 7. It checks
+  `QIdsMonotone`, `QReturnRefs`, `QWriterReady`, `QDefsReady`,
+  `QCellIdentity`, `QDebit` and `QDoneCell`, and, under fairness of the
+  terminal call, `QTerminates`.
+- `FlightRecordReturnDemand`: a record with one field, an empty text,
+  the return pair at ID 4, the writer row at `U = 3` and `C`, one hint
+  call and a consumer that calls `next()` three times. It checks
+  `QJobsWhole`, `QCloseOrder`, `QMWriterReady`, `QMDefsReady`,
+  `QMCellIdentity`, `QMDoneCell` and `QRefines`.
+
+`record-return.mutants.mjs` has eighteen named faults. Certificate: a
+return pair at the writer ID and no dedupe entry for `r`
+(`QIdsMonotone`); a writer row that refers to `U` itself
+(`QReturnRefs`); the return pairs pushed after `C` (`QDefsReady`); a
+done job that adds one unit for each return pair (`QDebit`); an early terminal cell that does
+not read chunk `U`, and chunk `U` initialized at the writer row
+(`QWriterReady`); a terminal object equal to the last object made
+(`QCellIdentity`); a terminal call before `C` that gives the done result
+at once (`QDoneCell`); and a client that never reads a return pair
+(`QTerminates`). Concrete: the done job without its atomic push, and
+with the writer row and `C` outside it (`QJobsWhole`); a close when the
+debt is zero without the destination (`QCloseOrder`); an early terminal
+cell that does not read chunk `U` (`QMWriterReady`); a client that drops
+a return definition (`QMDefsReady`); a terminal object equal to the last
+object made (`QMCellIdentity`); a reserved terminal cell left resolved
+at `C` (`QMDoneCell`); and chunk `U` initialized at the writer row
+(`QRefines`).
+
+[`scripts/check-flight-record-return.sh`](../scripts/check-flight-record-return.sh)
+runs:
+
+- the certificate on nine profiles (the tree, the tree items with a
+  return of scalar fields only and with one long field, three adjacent
+  records, a record first with texts between, one record after a text,
+  records of three and two fields with three long return fields, and
+  one record alone with zero and with one long return field) with
+  `OwnRefs`, `Reservation` and the seven invariants above; `Completes`
+  and `QTerminates` with the terminal call, and `Drained` and `QDrained`
+  without demand; a control where `QTerminates` fails without fairness
+  of the terminal call; and five witnesses;
+- the concrete model in eleven runs (the tree at `Want = 3`, 2 and 0, a
+  return of scalar fields only, a return with two long fields, a text
+  then a record, two records with a text between at `U = 5`, an
+  accepting writable with a direct return content and a direct writer
+  row, a direct return content, a direct `C`, and a generator call)
+  with every property of LLP 0143, `QJobsWhole`, `QCloseOrder`,
+  `Refines`, `QRefines`, nine certificate invariants under the
+  mapping, and `TerminalLast`: the terminal object is made after every
+  record cell object;
+- fourteen witnesses on the concrete model: the C submission with the
+  writable open and the destination cleared; the client dispatch of `C`
+  in that state, also with the terminal cell initialized at `C`; the
+  actual close before the dispatch of `C`, also with a reserved terminal
+  cell; a resolved and a late terminal cell; the terminal object beside
+  a record cell object; a closed run with every row
+  read and chunk `U` resolved; a closed run with every cell and chunk
+  `U` initialized; pressure cuts after the return pair and after the
+  writer row; and, with seven hint calls, a hint row between the return
+  pair and the writer row and hint rows between an empty text row and
+  the return pair;
+- completion on the tree profile under `Service` and `Demand` at
+  `Want = 3`: `QMTerminates`, `QMDrained`, `QMProducerFair`,
+  `QMDoneFair` and `Completes` of LLP 0143. Controls: `Want = 2`,
+  `Service` alone and `Demand` alone each fail `QMTerminates`.
+  `Service` with `Want = 0` keeps `QMDrained`, `QMProducerFair` and
+  `Completes`;
+- `FlightHintResplit` with a return pair after two empty text rows, and
+  after one empty text row with three 1-byte hints.
+
+**Limits.** A pass shows only that these finite profiles satisfy the
+rules. The largest model ID is 10, and no model encodes an ID as hex
+text: the hex IDs rest on the cited source, not on a check. The
+field values, keys, `r`, `o` and the JSON text are not modelled: the
+terminal value is the prose of B4, and objects are counted, not built.
+The number of scalar fields does not change any modelled step. A
+listener is a flag. The concrete IDs, the dedupe map and the mapping
+come from the derivation, not from source. The certificate `closed` is
+the server completion. EOF is not a model step. The witnesses are states
+of finite models, not reachability in admitted runs. This is not
+unbounded and not a TLAPS proof, and it supplies no Q60 bound.
+
+### B10: Gaps
+
+Prose-only. Each of these stays open:
+
+- a return that is a yielded record, that holds a yielded record or
+  another object, or that an earlier value holds: the dedupe read at
+  line 5040 can then return an earlier reference, which this LLP does
+  not derive;
+- nested records or arrays, in the return or in a yield, and every
+  repeated or cyclic record of LLP 0151 B10;
+- a long text return beside record yields (LLP 0148 beside LLP 0151),
+  and every return whose walk can reserve another kind of ID, suspend or
+  run user code;
+- calls past the terminal ordinal, the loop of `close` over extra
+  reservations, and listener delivery order (LLP 0151 B13);
+- the other gaps of LLP 0149 B10, LLP 0151 B10 and LLP 0152 B10.
+
+## Boundary contract
+
+**Producer.** LLP 0151 B1 for the items and B1 here for `r`. LLP 0148 B2
+and B2 here for the pinned flag.
+
+**Transport.** As in LLP 0152, with the four events of B5 kept apart.
+
+**Client.** As in LLP 0143. The consumer program is fixed and does not
+depend on host hint effects.
+
+**Not covered.** B10.
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`
+  give the outline task, its ID, its unit and the dedupe entry of `r`.
+- `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`
+  set `modelRoot`, visit the record root at the task ID `U` and emit the
+  object result.
+- `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`
+  outline each long field at the next ID.
+- `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`
+  reads chunk `U` and initializes it at the terminal read.
+- The other cited lines are those of LLPs 0147, 0149, 0151 and 0152.
+
+## Invariants
+
+The done job writes the dedupe entry of `r`, reserves `U = 2 + P` and
+then `U + 1, …, U + p`, and pushes the `p` return pairs, the writer row
+at `U`, which refers to exactly those IDs, and `s:C`, which refers to
+exactly `U`, in one job, with `1 + 2p` units. The client completes every
+return pair before the writer row and the writer row before `C`. Chunk
+`U` is initialized exactly when the terminal cell is, after every return
+definition, to a new object `o` that no item cell holds. The writable
+closes only after the C submission, with the destination set. The
+terminal cell does not depend on the server completion or the actual
+close.
+
+## Model
+
+`FlightRecordReturnCertificate` extends `FlightYieldCertificate`
+(LLP 0151) with the done job, the return definitions, the writer chunk
+and the terminal object. `FlightRecordReturnDemand` extends
+`FlightIteratorHintsFlush` (LLP 0143) with the derived entries of
+LLP 0151, the return pairs, the writer row, `C`, a client and a
+consumer, and maps to `FlightRecordReturnCertificate` (B6). Both omit
+the text, `r`, the byte content of the rows and the dispatcher. B9 lists
+the profiles, witnesses, controls and faults. The proof is B2–B8. The
+modules of LLPs 0151 and 0152 are unchanged.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. The Q62 coverage requirement is still unmet, with no
+qualified pass. No Q60 cutoff and no Q66 claim. The
+[decision index](../docs/decisions.md) names the next question.
+
+## Verification and completion
+
+1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
+   0143, 0144, 0146, 0147, 0148, 0149, 0151 and 0152.
+2. **Regressions.**
+
+   ```sh
+   sh scripts/check-flight-record-return.sh <new report dir>
+   ```
+
+   `pnpm check` runs the two tree cfgs with their eighteen faults. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive. No runtime, wire or boundary probe is part of
+   this LLP.
+3. **Gate grading.** Unchanged.

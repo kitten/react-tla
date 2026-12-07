@@ -428,6 +428,14 @@ close until `drain`, and the client can dispatch `C` before or after
 the close. It checks a refinement to a certificate model at fixed
 sizes. It adds no gate result.
 
+[LLP 0153](../../llp/0153-flight-iterator-record-yields-record-return.explainer.md)
+replaces that return with a distinct fresh flat record of LLP 0147 and
+LLP 0149. The done job writes the dedupe entry of the record at ID
+`2 + P`, puts its long fields at the next IDs, and pushes their pairs,
+the writer row and `C` in one job. The terminal cell makes a new object
+that no item cell holds. It checks a refinement to a certificate model
+at fixed sizes. It adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

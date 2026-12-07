@@ -533,7 +533,9 @@ Prose-only. Each of these is outside the family and stays open:
 - record yields beside a record or long text return.
   [LLP 0152](0152-flight-iterator-record-yields-scalar-return.explainer.md)
   derives the scalar return of Rscalar, with the outline task at the
-  ID `2 + P`;
+  ID `2 + P`, and
+  [LLP 0153](0153-flight-iterator-record-yields-record-return.explainer.md)
+  a distinct fresh flat record return;
 - nested records or arrays, long strings as keys or array entries,
   binary leaves, and short values outside Rscalar;
 - a long value with a lone surrogate, a length over `2^31 - 1`, more IDs
