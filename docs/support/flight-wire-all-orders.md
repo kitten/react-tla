@@ -496,6 +496,24 @@ designated cells. Surplus cells are shared only when reserved before
 identity stay outside the observation by LLP 0126 B1, and the LLP
 states the exact dependency. Its B8 extends the ledger bridge. Its
 `FlightRepeatableReaders` model is a finite regression. It adds no
+gate result. Its B4 states the wake transient: during the wake of a
+fill, cell `w` is already written and `w` is not yet incremented, so the
+pending clause of the open lemma holds only at step boundaries, while
+the site law holds also inside callbacks. Its B12 checks that the proof
+does not use the other field, and gives the corollary for one `X` as
+the only root field, with any finite number of readers, in both ledger
+profiles.
+
+[LLP 0158](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md)
+adds benign public Blob leaves to the outcomes of the single-shot and
+`X` fields of that mixed root, with at least two iterator fields. Each
+Blob task holds a pending unit until its retry, and a work batch can
+retry Blob tasks of several handles and Promise tasks in ping order. The
+proof uses only four order facts: whole blocks, each input block after
+the job that made its task, the chain of each handle and the FIFO
+queue. Blob edges stay inside the outcome subgraph of one handle, and
+the readers of an `X` share the Blob of a designated cell. Its B9
+extends the ledger bridge to Blob tasks. It has no model and adds no
 gate result.
 
 ### Round-wide obligation ledger

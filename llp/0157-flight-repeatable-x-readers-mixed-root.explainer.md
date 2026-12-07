@@ -24,7 +24,10 @@ shared slot array and the per-reader cursors from the client source for
 every number of readers. B5 separates outcomes from identity. B6 gives
 service, B7 the completed agreement and B8 the ledger flag bridge. B9
 is a finite abstract model. B10 lists the open cases and B11 separates
-proof, family lemmas and premises.
+proof, family lemmas and premises. B12 shows that the proof does not
+use the other field, and gives the corollary for one `X` as the only
+root field, with any finite number of readers, in both ledger
+profiles.
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -158,9 +161,13 @@ far. A reader that does not exist yet has `dρ = mρ = 0`, which is also
 the state of a new reader. Indices are zero-based and call ordinals are
 one-based.
 
-**Open lemma.** Before the latch, `L = max(w, maxρ dρ)` and `dρ = mρ`
-for each reader. Cell `j < w` holds the assignment of ordinal `j + 1`.
-Every cell `j ≥ w` is a pending cell that a call reserved.
+**Open lemma.** At each client step boundary before the latch,
+`L = max(w, maxρ dρ)` and `dρ = mρ` for each reader. Cell `j < w`
+holds the assignment of ordinal `j + 1`. Every cell `j ≥ w` is a
+pending cell that a call reserved. A step boundary is a point outside
+every wake that a fill or `close` of this handle starts. The last
+clause, the **pending clause**, is a step-boundary fact only (see the
+wake transient below).
 
 *Proof.* Induct on the steps. Initially all counts are `0`. An item
 fills cell `w` in place if `w < L`, and otherwise appends it, then
@@ -173,7 +180,43 @@ A call by `ρ` appends one pending cell only if `dρ = L`, returns cell
 A factory call adds a reader with `dρ = 0 ≤ L`. Each step keeps the
 equations. So a reader at an index below `L` takes the cell that is
 there, the same cell that another reader reserved or that an item
-filled, and adds no reservation. ∎
+filled, and adds no reservation. A call inside a wake is treated by
+the wake transient, and it also keeps the equations. ∎
+
+**Wake transient.** An item that fills a reserved cell `w` in place
+writes the cell first. A text or binary value sets the cell
+`INITIALIZED`
+(`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`).
+A model resolves the cell and, because the cell has a resolve listener,
+initializes it eagerly
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+Only then does the cell wake its listeners
+(`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`),
+and only after the wake returns does the fill increment `w`. So during
+the wake, cell `w` is already written and `w` is not yet incremented.
+The pending clause does not hold for `j = w` then, and this LLP does
+not claim it during a wake. If the eager initialization leaves the
+cell blocked, the wake attaches the listeners again and calls no
+function of the program before the increment.
+
+These facts hold during the wake:
+
+1. **Equations.** The write changed no cursor and no length. Cell `w`
+   exists because a call reserved it, so `L = maxρ dρ > w`. A nested
+   call keeps `L = max(w, maxρ dρ)` and `dρ = mρ`, as in the proof.
+2. **Site law.** A nested call by `ρ` takes cell `dρ` if `dρ < L`, and
+   otherwise appends a pending cell at `L`. If `dρ = w`, it takes the
+   cell that was just written, and that is the cell of its ordinal
+   `w + 1`. With one reader this cannot happen, because the call that
+   reserved cell `w` already moved the only cursor past `w`
+   (LLP 0155 B7). With several readers a reader that lags at `w` can
+   take the written cell inside its wake.
+3. **No other write.** Row dispatch is not reentrant, so a nested call
+   starts no fill. No nested call changes `w`, fills a cell or removes
+   one.
+
+When the wake returns, the fill increments `w`, and the open lemma
+holds again at the next step boundary.
 
 **Latch lemma.** By LLP 0156 B4 the `n` items of the handle precede
 its `C`, so `w = n` when `C` dispatches. `close` sets the latch, fills
@@ -187,6 +230,14 @@ counts at the latch. A call after the latch never appends, so `L`
 stays `LC`. The latch and the terminal write run with no program
 function between them, and a wake runs after the write of its cell
 (LLP 0155 B5).
+The terminal has the same transient. If a call reserved cell `n`,
+`close` writes it in place and wakes its listeners before it
+increments `w` to `t`. During that wake the latch is set, `w = n` and
+`L = LC` is fixed. A nested call with `dρ < LC` takes cell `dρ`, which
+is the written terminal cell for a reader at `n`. A call with
+`dρ = LC` takes the fast path. The close loop increments `w` before it
+resolves each surplus cell, so during the wake of surplus cell `j`,
+`w = j + 1`.
 
 **Closed lemma.** After the latch a call by `ρ` with `dρ < LC` returns
 cell `dρ` and increments `dρ`. A call with `dρ = LC` returns a new
@@ -203,12 +254,17 @@ never gets an item cell or the terminal cell by its timing. A fast-path
 call has `k > LC ≥ t`.
 
 **Reentrant calls.** A call from a listener that a fill or the close
-loop wakes is an ordinary call at that step boundary. Row dispatch is
-not reentrant, so it cannot start another fill. The close loop has
-already advanced `w` past the cell that it resolves, and `L` is fixed.
-So a nested call by another reader can select a surplus cell that the
-loop has not reached, and the loop still resolves it with done
-(LLP 0130 B3). The lemmas hold inside callbacks, not only between rows.
+loop wakes is an ordinary call of its reader at that point. Row
+dispatch is not reentrant, so it cannot start another fill. During the
+wake of an item or of the terminal, `w` still names the written cell
+(wake transient). During the wake of a surplus cell, the loop has
+already advanced `w` past that cell, and `L` is fixed. So a nested call
+by another reader can select the written cell, a surplus cell that the
+loop has not reached, or, after the latch, a fast-path chunk. The loop
+still resolves each reserved surplus cell with done (LLP 0130 B3).
+Inside callbacks, the length and cursor equations, the latch and
+closed lemmas and the site law hold. The pending clause of the open
+lemma holds only at step boundaries.
 
 **Bounds.** Require `t ≤ 2^32 - 1` and `L + 1 ≤ 2^32 - 1` at every
 append before the latch, for the combined demand of all readers of the
@@ -388,9 +444,11 @@ missing premise. The list is not complete.
   regular rows of other handles and of the ordinary part, and a bridge
   for the error path under the flag. Q64 stays the one counted FAIL
   for its exact input.
-- **Blob leaves in `X` outcomes.** Isolation of the Blob read jobs of
-  LLPs 0127–0128 from the jobs of other handles and of the ordinary
-  part.
+- **Blob leaves in `X` outcomes.** Covered by
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
+  benign public Blob leaves beside at least one other iterator field.
+  Other Blob cases stay open with the first missing premises of
+  LLP 0158 B10.
 - **Call programs that depend on outcomes or identity.** A program
   whose counts depend on settlement order or on whether two returned
   values are the same object. B7 then fails at its first step.
@@ -412,8 +470,9 @@ Prose-only.
   server facts with the iterable key (B3), the open, latch and closed
   lemmas and the site law for any number of readers (B4), the outcome
   law and the three identity relations with retained reads after `C`
-  (B5), service (B6), completed agreement (B7) and the extension of the
-  ledger bridge (B8).
+  (B5), service (B6), completed agreement (B7), the extension of the
+  ledger bridge (B8) and the corollary for one `X` as the only root
+  field (B12).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
@@ -425,11 +484,56 @@ Prose-only.
   service of each reader's demand, subscription and observation. They
   restrict the proof, not Q62's legal schedules.
 
+### B12: Corollary for one `X` as the only root field
+
+Prose-only. Let `MX1` be `MX` with B1 item 2 replaced by this: the root
+`R` has exactly one own field, and it holds an `X` field of B1 item 1.
+`R` has no other iterator field and no ordinary part. Items 1 and 3–6
+of B1 are unchanged. So the field has any finite number `r ≥ 0` of
+readers with fixed call counts, and its outcomes have no Blob leaf.
+
+**Claim.** B2–B8 hold for `MX1`, in the ledger-off profile of
+LLP 0134 and in the pinned build with the flag on and no authored
+ledger use. The certified observation is that of B5.
+
+*Check that no step uses B1 item 2.* No step of B2–B8 cites B1
+item 2. Each step that mentions other fields becomes vacuous or keeps
+its argument with `k = 1`:
+
+1. **B2.** The walk of the one field is the walk of B2. The keys of
+   the dedupe map are `R`, `I1` and the objects of the return tree of
+   the handle. Each lookup of the handle misses or hits its own outline
+   root. No argument uses a second key set.
+2. **B3.** `MX1` is in the mixed input `M` of LLP 0156 B10 with `k = 1`
+   and an empty ordinary part, with `I1` in place of the generator.
+   LLP 0134 admits a root with only one iterator field, and LLP 0156
+   B10 admits `k ≥ 1`. The induction of LLP 0156 B3 has one handle,
+   so `s1 = 1` and the maximum ID is `1 + R1 + D1`. The stop unit, the
+   empty-row successors and the flush facts of LLP 0156 B4–B5 do not
+   use a second handle. They give the single-field word of LLP 0130 B2.
+3. **B4–B5.** The lemmas, the wake transient, the site law, the outcome
+   law and the three identity relations are facts about one controller
+   and its readers. They read no other field.
+4. **B6–B7.** Service is per handle. In B7 the clauses for single-shot
+   handles and for the ordinary part are vacuous.
+5. **B8.** The three added steps are steps of the one field. The
+   LLP 0156 B12 induction is stated for `M` with `k ≥ 1`. Its alias
+   arms run only in the ordinary part, which is empty here, so they do
+   not run. `J1`–`J6` and the consequences hold.
+
+So `MX1` is covered in both profiles. With `r = 2` and ledgers off,
+`MX1` is inside the class of LLP 0130 B1. The corollary widens it to
+any finite `r` and to the pinned flag-on build. It does not cover
+Blob leaves (LLP 0130 B1 admits them, B1 item 1 here does not),
+Ordinary Rejecting `X` or the Q64 input, which stay as LLP 0130 and
+LLP 0134 B7 state them. The `FlightRepeatableReaders` profiles all
+have a second handle, so no model run checks `MX1`.
+
 ## Boundary contract
 
-The covered class is `MX` of B1, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134. Its certified observation is that of B5. Every other input
+The covered classes are `MX` of B1 and `MX1` of B12, each in the
+pinned build with the ledger flag on and no authored ledger use, and in
+the ledger-off profile of LLP 0134. Its certified observation is that of B5. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
@@ -481,7 +585,7 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 with the cited source lines and
+2. **Source correspondence.** B2–B8 and B12 with the cited source lines and
    family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

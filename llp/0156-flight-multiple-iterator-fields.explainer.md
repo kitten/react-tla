@@ -501,6 +501,11 @@ this class only when its jobs touch that state in the same way.
   [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
   for its mixed input `MX`, with any finite number of readers per `X`
   field.
+- **Blob leaves in iterator outcomes.** Covered by
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
+  benign public Blob leaves with at least two iterator fields. An item
+  job then makes Blob tasks, and LLP 0158 B9 extends item 3 of B12 for
+  them.
 - **Ordinary Rejecting X and rejecting generators.** Open with
   `k ≥ 2` or beside other fields. The first missing premise is an
   order fact for E against the regular rows of other handles.
@@ -801,7 +806,7 @@ The covered class is B1, and the composed class is the mixed input
 `M` of the first item of B10. Its composition is proved for the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
 no authored ledger use. LLP 0157 widens it to successful repeatable
-`X` fields. Every other input is open, as in LLP 0134 B7. The open items of
+`X` fields, and LLP 0158 to Blob leaves in iterator outcomes. Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 

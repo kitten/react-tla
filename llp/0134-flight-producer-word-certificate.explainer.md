@@ -363,7 +363,10 @@ are any finite combination of:
 Admitted call programs: for a single-shot handle, one reader with any
 finite number of calls, all on the one cursor. For a repeatable X,
 the two factory readers of LLP 0130 B1, each with its own cursor and
-a fixed call count. For Ordinary Rejecting X, every reader makes at most `t`
+a fixed call count. A successful X admits any finite number of such
+readers: with no Blob leaf as the only root field (LLP 0157 B12) or
+beside other fields (LLP 0157 B1), and with Blob leaves beside another
+iterator field (LLP 0158). For Ordinary Rejecting X, every reader makes at most `t`
 calls, and the Node writable accepts every write of the response, so
 no loop of any flush stops. This is stronger than the LLP 0130 B6
 premise, because here a stop in the import loop also makes the
@@ -375,11 +378,14 @@ These premises restrict the proof, not
 Q62's legal schedules.
 
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and
-B12 and [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-widen this domain under their added premises: several returning
-iterator fields, successful `X` fields with any finite number of
-readers, and the pinned build with the ledger flag on and no authored
-ledger use. Rejecting X stays as stated here.
+B12, [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+and [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) widen
+this domain under their added premises: several returning iterator
+fields, successful `X` fields with any finite number of readers, also
+one such `X` as the only root field (LLP 0157 B12), benign public Blob
+leaves in the outcomes of two or more iterator fields (LLP 0158), and
+the pinned build with the ledger flag on and no authored ledger use.
+Rejecting X stays as stated here.
 
 ### Open roles
 
