@@ -62,8 +62,11 @@ reader, with one `render` in `f0` that captures only the calls of
 `f0`, for every input of `D`. It names what is outside `ΠL`, with
 the first missing obligation of each case. B17 widens `ΠL` to `ΠN`
 with path-N nodes: `await` on an iterator site and one `for await`
-loop over a reader that no other node calls, under H1–H3, `EL` and a
-loop premise `FA`. It names what is outside `ΠN`.
+loop over a reader that only the loop and `f0` call, under H1–H3,
+`EL` and a loop premise `FA`. It names what is outside `ΠN`. B18
+lifts the direct carries of B11–B13 for `SR`, `SRH`, `SU`, `SUH`,
+`SW` and `SWH` from `ΠS` to `ΠL` and `ΠN`, with the slice transfer
+and the hint path checked against the nodes and the promise jobs.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -81,8 +84,9 @@ B8, B9 and B12. B15 also reuses LLP 0130 B1–B5, LLP 0157 B1, B4–B8
 and B12, and LLP 0160 B11. B16 also reuses LLP 0156 B1, LLP 0157 B1,
 B4, B5 and B7, LLP 0160 B2–B4, B6 and B7, and LLP 0161 B4 and B5. B17
 also reuses LLP 0110 B4, LLP 0141 B7 and B9, LLP 0155 B4, B5 and B7
-and LLP 0160 B5. B16 and B17 do not use the pairing of LLP 0160 B9
-for their later callbacks. This
+and LLP 0160 B5. B18 also reuses LLP 0143 B1 and B6, LLP 0155 B1 and
+B4–B7 and LLP 0160 B5–B7. B16–B18 do not use the pairing of LLP 0160
+B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
@@ -772,7 +776,10 @@ LLPs 0127–0128 from B8, through a checked membership in `D`, and B15
 for the standalone repeatable roots `SX` of LLP 0130 under `ΠX`. B16
 gets them for `D` under the wider program class `ΠL`, with L1 from
 `RJ` and `EX` for `ΠL`, and B17 under `ΠN`, with L1 from Lemmas NN
-and S and `RJ` and `EX` for `ΠN`. LLP 0111 B5 is the
+and S and `RJ` and `EX` for `ΠN`. B18 gets L1–L3 for `SR`, `SRH`,
+`SU`, `SUH`, `SW` and `SWH` under a direct program of `ΠL` or `ΠN`,
+from the outcome of each ordinal, the count of calls and the slice
+transfer with nodes. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -809,10 +816,12 @@ obligation.
   that the successful standalone roots `SX` of LLP 0130 are in `D`
   under the generator, ledger, Blob and delivery premises of its
   items 1–4, for the program `ΠX`. B16 widens the program of every
-  input of `D`, `SX` included, to `ΠL`, and B17 to `ΠN`. The other
+  input of `D`, `SX` included, to `ΠL`, and B17 to `ΠN`. B18 widens
+  the program of the direct carries of B11–B13 to `ΠL` and `ΠN`, with
+  no claim of membership in `D`. The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
-  and B17) are not examined here.
+  and B17, and the limits of B18) are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the own-key order of a record, Dates, symbols, binary leaves,
@@ -831,7 +840,8 @@ obligation.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, and for `SRH`, `SUH` and `SWH` also HD, HN, CD, HL
   and HE. For `SB` the premises of B14 also stay, and for `SX` those
-  of B15. For `ΠN`, H1–H3 and `FA` stay host premises. The search for
+  of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
+  direct programs of B18. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -2642,7 +2652,11 @@ through a binding that an ancestor made. These rules hold:
   identity. A node can read its argument, but its list does not depend
   on what it reads. So each reader makes a fixed finite number of
   calls, as LLP 0156 B1 item 4 and LLP 0157 B1 item 5 require, and P8
-  of LLP 0155 B1 holds. With item 1 and the next rule, P3 holds.
+  of LLP 0155 B1 holds for each node: its next call or `then` is fixed
+  by its list. Which node makes the next call of the trace can depend
+  on the order of callbacks, so B16 and B18 do not use an induction
+  over the trace order of calls. With item 1 and the next rule, P3
+  holds.
 - **No writes.** No node writes a decoded value, a result object, an
   iterator, a chunk, a buffer or an entry of `C`.
 - **No other API or trigger.** No node calls a React API other than
@@ -2823,10 +2837,9 @@ host observations. ∎
   reader per handle in place of `ΠS`. Item 4 of LLP 0156 B1 holds with
   a fixed count. `SU` is in `D` only under the premises of `M`
   (B12).
-- **Not lifted.** The direct carries of B11–B13 for `SR`, `SRH`,
-  `SUH`, `SW` and `SWH` use `ΠS`. Their `RJ`, `RJ-H` and `EX` steps
-  are stated for `ΠS`, so L1 is the first missing obligation for them
-  under `ΠL`.
+- **Direct carries.** The direct carries of B11–B13 for `SR`, `SRH`,
+  `SUH`, `SW` and `SWH` state their `RJ`, `RJ-H` and `EX` steps for
+  `ΠS`. B18 lifts them to `ΠL` and `ΠN`.
 
 **Outside `ΠL`.** Each case names its first missing obligation.
 
@@ -2872,10 +2885,10 @@ host observations. ∎
 
 Prose-only. B16 keeps path N out of `ΠL`. This section admits two
 path-N forms in the nodes of `ΠL` other than `f0`: `await` on an
-iterator site, and one `for await` loop over a reader that no other
-node calls. It uses the delivery of LLP 0160 B5, the host premises
-H1–H3 of LLP 0141 B7 as LLP 0160 B1 states them, and `EL` of B3. It
-adds one host premise, `FA`, for the loop.
+iterator site, and one `for await` loop over a reader that only the
+loop and `f0` call. It uses the delivery of LLP 0160 B5, the host
+premises H1–H3 of LLP 0141 B7 as LLP 0160 B1 states them, and `EL` of
+B3. It adds one host premise, `FA`, for the loop.
 
 **Program `ΠN`.** A program of `ΠN` is a program of `ΠL` with these
 changes.
@@ -2886,9 +2899,14 @@ changes.
    the rules of `ΠL` hold for it, except the ban on `await` and the
    additions of items 2 and 3. The first segment is the node of
    B16: the resolve function of a path-D registration. The client
-   ignores the promise that it returns
-   (`Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`,
-   L5 of LLP 0160 B2). Each later segment is a **path-N node**.
+   calls it in an expression statement and drops the promise that it
+   returns: inside `then`
+   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`)
+   and in a wake (line 732 of the same file, in `wakeChunk`,
+   `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+   L1 and L5 of LLP 0160 B2 state these two calls, and L5 states that
+   `wakeChunk` ignores the return value. Each later segment is a
+   **path-N node**.
 2. **Await.** The last action of a segment can be one `await c`. `c`
    is a chunk that a call of the segment or of an ancestor returned,
    as for a path-D registration of B16. The next segment of the
@@ -2906,6 +2924,14 @@ changes.
    no `await` and no loop. No node uses `catch`, `finally`,
    `Promise.resolve`, `Promise.all` or another combinator, `then` on a
    native promise, or a host job of B16.
+
+**Synchronous prefix.** The first segment of an async function runs
+in its grant, as a node of B16: in a row dispatch, or inside the
+`then` call of its parent. Its last action runs there too. An `await`
+reads the `then` of its chunk and queues J1 in that grant (H1). A loop
+that starts in the first segment reads the method and `next` and
+makes its first call in that grant (`FA`). Only the code after an
+`await`, and so each later step of a loop, runs in a J2.
 
 **Host premise `FA`.** ECMAScript `for await` on the Node host, for a
 loop of item 3. It reads the async-iterator method of `t` once and
@@ -2951,25 +2977,34 @@ completed run, the loop makes exactly `n` calls, with the ordinals
 `m0 + 1, …, m0 + n`, and the body runs `n − 1` times.
 
 *Proof.* The loop starts in a node other than `f0`, so after the last
-call of `f0` (Lemma O). No other node calls the loop reader (item 3),
+call of `f0` (Lemma O). Only the loop and `f0` call the loop reader
+(item 3),
 and the loop makes its call `j + 1` only after J2 of its call `j`
 (`FA`). So the call `j` of the loop has ordinal `m0 + j`. By the
 outcome law (LLP 0155 B5, LLP 0157 B5), ordinal `k` gets an item with
 `done` false for `k ≤ M`, the terminal with `done` true at `M + 1`,
 and a result with `done` true for `k ≥ M + 2`, in either surplus shape.
-The `await` of each step gets that result object (Lemma NN below). So
-the loop reads `done` false at each `j < n` and `done` true at
-`j = n`. ∎
+The `await` of each step gets that result object (Lemma NN below,
+joint induction). So the loop reads `done` false at each `j < n` and
+`done` true at `j = n`. ∎
 
 So for a fixed input the loop makes the same calls in every completed
 run, as a fixed chain of `n` calls does, each after J2 of the one
 before it, with one run of the body after each of the first `n − 1`
 J2. By induction on `j`, each run of the loop program is a run of that
-fixed chain. The counts of the chain are fixed and do not depend on
-the schedule, as LLP 0156 B1 item 4, LLP 0157 B1 item 5 and P8 of
-LLP 0155 B1 require. This is the exact structural result that the
-loop needs. It uses the exclusive reader. B17 does not claim it for
-other loops (below).
+fixed chain.
+
+**Fixed-chain reduction.** LLP 0156 B1 item 4 and LLP 0157 B1 item 5
+ask for counts that do not depend on outcomes. The count of the loop
+depends on the `done` that it reads. So B17 does not claim that the
+loop program meets those items as written. It reduces the loop for
+each input. `M` is fixed by the input and `m0` by the program, so
+`n` is fixed. The chain of `n` calls is a program whose counts depend
+on no outcome, so it meets those items and P8 of LLP 0155 B1. Each
+completed run of the loop program is a run of the chain, so the
+family claims for the chain hold for the run. This is the exact
+structural result that the loop needs. It uses the exclusive reader.
+B17 does not claim it for other loops (below).
 
 **Lemma NN: each node runs once.** In a completed run of an input of
 `D` under `ΠN` and `RS`, each node runs exactly once. A node in a loop
@@ -2989,6 +3024,14 @@ enqueues one job J2, the reaction of the `await`, which is the only
 reaction on `P`. H3 runs J2 once. So the segment after the `await` runs
 once, with `o`. The steps of a loop are such `await`s (`FA`), and
 Lemma S gives their number. ∎
+
+**Joint induction.** Lemma S uses Lemma NN for the result object that
+the `await` of each step gets, and Lemma NN uses Lemma S for the
+number of steps. The two proofs are one induction: on the depth of a
+node, and in a loop on the step `j`. Step `j` of Lemma S uses
+Lemma NN only for the `await`s of the steps `1, …, j`, and Lemma NN
+for a node of the body at step `j` uses Lemma S only for the steps
+`1, …, j`.
 
 **Direct delivery and promise jobs.** The two paths put the code of a
 node in different places.
@@ -3037,7 +3080,12 @@ runs in a job after `f0` returns.
 `ΠL`. The steps of B16 change as follows.
 
 1. **The call program.** Lemma NN gives each node once, and Lemma S
-   gives the calls of each loop. A call in J2 is at a step boundary of
+   gives the calls of each loop. A call of a first segment runs in the
+   grant of that segment (synchronous prefix), and so does the first
+   call of a loop that starts there. That grant is a grant of B16, so
+   item 1 of `EX` in B16 gives the site of the call, with LLP 0160 B6
+   for a call inside a callback and the wake transient of LLP 0157 B4
+   for a call inside a wake. A call in J2 is at a step boundary of
    every controller (`EL`), so its site is that of the site law
    (LLP 0155 B7, LLP 0157 B4, LLP 0156 B6). Each call has the outcome
    of its ordinal. So two completed runs make the same named calls.
@@ -3056,8 +3104,12 @@ runs in a job after `f0` returns.
 
 **Render input and later ordinals.** `f0` is synchronous and no
 path-N node runs before it returns. So Lemma O holds, and the render
-input `v` and `C` is captured in `f0` as in B16. A path-N node writes
-nothing and calls no React API, so the render capture of B16 holds.
+input `v` and `C` is captured in `f0` as in B16. A first segment, or
+the first step of a loop that starts in it, can run inside a late
+grant in a `then` call of `f0`, after the calls of `f0` and before
+`render`. It writes nothing, so Lemma O and the capture still hold. A
+path-N node writes nothing and calls no React API, so the render
+capture of B16 holds.
 The outcome at each position of `C` is that of its fixed ordinal.
 
 The ordinal of a call of a path-N node that is not a loop call can
@@ -3066,8 +3118,17 @@ of `then`: the order of the two J2 follows the order of the two
 resolve calls, and LLP 0160 B7 gives no order across handles. Path N
 also reorders one reader. LLP 0141 B9 gives a run in which a path-D
 callback of call 2 runs before J2 of call 1, though cell 1 settles
-first. So B17 names such a call by its ordinal only, and claims no
-equality at a node that makes it, as B16. Lemma S fixes the ordinals
+first. Its form with `Promise.resolve` is outside `ΠN` (item 4). This
+form is in `ΠN`: `f0` makes calls 1 and 2 on one reader and
+registers `then(a)` on chunk 1. The first segment of `a` registers
+`then(h)` on chunk 2 and ends with an `await` on chunk 1. The second
+segment of `a` and `h` each make one call. When the rows of items 1
+and 2 come after `f0` and in one data callback, `h` runs in the fill
+of item 2 before J1 and J2 (`EL`), and its call has ordinal 3. When
+item 2 comes in a later data callback after J2, the call of the second
+segment has ordinal 3. B18 states this example for a single-shot root.
+So B17 names such a call by its ordinal only, and claims no equality
+at a node that makes it, as B16. Lemma S fixes the ordinals
 of the loop calls. A loop chunk is in `C` only when it shares a cell
 with a call of `f0` (relations 1 and 3 of LLP 0157 B5), so the loop
 adds no chunk to the reads.
@@ -3090,8 +3151,7 @@ makes a new reader for each loop (LLP 0130 B3, LLP 0141 B7). For `SB`
 of B14 and `SU` of B12 in `D`, a program of `ΠN` with one reader per
 handle. A `for await` over the stream value continues the one reader,
 which is the serial drain of LLP 0110 B4. `SU` is in `D` only under
-the premises of `M` (B12). The direct carries of B11–B13 stay outside,
-with L1 first missing, as in B16.
+the premises of `M` (B12). B18 lifts the direct carries of B11–B13.
 
 **Outside `ΠN`.** Each case names its first missing obligation.
 
@@ -3125,6 +3185,263 @@ with L1 first missing, as in B16.
 - **Rejection and throwing nodes.** No iterator cell is rejected in
   the domain (LLP 0160 B1). A segment that throws is outside NS: L1,
   as in B10.
+
+### B18: Direct carries under `ΠL` and `ΠN`
+
+Prose-only. B16 and B17 prove B8 under `ΠL` and `ΠN` for the inputs
+of `D`. The direct carries of B11–B13 do not go through `D`, and they
+state their `RJ`, `RJ-H` and `EX` steps for `ΠS`. This section lifts
+them. It keeps each input set with the premises of its section,
+replaces `ΠS` by a program of `ΠL` or `ΠN`, and checks each step of
+the carry. It uses no membership in `D`, and it does not use
+LLPs 0134, 0159 or 0161.
+
+**Inputs and programs.** Let `Σ` be one of the input sets `SR` and
+`SRH` of B11, `SU` and `SUH` of B12, and `SW` and `SWH` of B13, with
+the premises that its section states. Each input has one single-shot
+field, `sequence`, with the stream ID `s = 1` and `M` items. A
+**direct program** of `Σ` is a program of `ΠL` or of `ΠN` for this
+input. The input has no `X` field, so the program makes no factory
+call, and each call is a `next()` call on the one iterator
+`it = v.sequence`. So the program has one reader (P2 of LLP 0155 B1),
+and its calls have no argument (P3). A loop of `ΠN` is over `it`, and
+its loop reader is `it`. So a program of `ΠN` with a loop has one
+loop, and every call outside `f0` is a call of that loop (item 3 of
+B17). P4 holds by the return rule of B16 and NS. P5 is read as in
+the section of `Σ`. `ΠS` is the direct program with no node other
+than `f0`.
+
+**Names and the count.** A call is named by its ordinal `k` on `it`.
+Lemma N of B16, or Lemmas NN and S of B17, give each node once and
+each loop its `n` calls in every completed run. So the number `N` of
+calls is the same in every completed run of the input: the sum of the
+counts of the lists of the nodes, and `n` for the loop. `≈S` of B11
+is the observation of the root contents and of the outcome of each
+call `k ≤ N`.
+
+These lemmas use LLP 0160 B3, B5 and B6 for one registration, and
+the root grant for `f0`. For `SR` and `SRH`, LLP 0160 B1 item 1 takes
+the handle of `F` with each input of `F`. For `SU`, `SUH`, `SW` and
+`SWH`, B12 and B13 read the facts of the proof of LLP 0160 B3 for the
+handle directly: the site law of LLP 0155 B2–B7, a cell parse with no
+wait and no halt or error path (B12 items 1–3, B13 steps 4–5). The
+proofs of LLP 0160 B5 and B6 add only these facts: a parse inside a
+callback reads the same definitions, chunk `U` or chunk `u`, and a
+call inside a wake gets the site of its ordinal (LLP 0155 B7). B12
+item 1 includes LLP 0155 B7. So the lemmas hold for each `Σ` with
+that reading. For the root, Claim B of B11 replaces LLP 0161 B5
+(step 1 below).
+
+**The steps for the hint-free inputs.** Take an input of `SR`, `SU`
+or `SW` and a direct program.
+
+1. **Root acquisition and delivery.** Claim A reads the rows and the
+   fact that the program holds only chunk 0 before the start row. A
+   direct program makes only `then(f0)` before `f0` runs, and `f0`
+   runs after the root row. So Claim A holds. Claim B reads the list
+   of chunk 0. No node registers on chunk 0 again (B16), and no
+   segment awaits it (end of B17). So the list holds only `f0`, and
+   Claim B holds: `f0` runs once, with `v`. This is the base case of
+   Lemmas N and NN.
+2. **The outcome of each ordinal.** LLP 0155 B5 and B7 give the
+   outcome of the call of ordinal `k`: item `k` for `k ≤ M`, the
+   terminal at `M + 1`, and done with `undefined` after it. LLP 0155
+   B7 covers a call inside a wake, inside the terminal wake and
+   inside the close loop, and a `then` before the row, during a wake
+   or after EOF. For `SU` and `SW` this is item 1 of B12, with the
+   terminal of B13 step 7 for `SW`.
+3. **Calls after EOF.** Under `ΠS` every call is in `f0`. `then(f0)`
+   comes before the first data event (step 1 of the proof of
+   Claim A), so `f0` runs in the dispatch of the root row, before
+   EOF. A node of a direct program can call after EOF. The row `s:C`
+   precedes EOF (P1), so the controller is closed at EOF. At EOF the
+   client writes `_closed` and `_closedReason` of the response
+   (`Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`),
+   and the sweep calls `error` of the controller, which returns at
+   once (`Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`).
+   The `next` function reads only `buffer`, `closed` and the read
+   index of its closure, and it makes a pending chunk only when
+   `closed` is false
+   (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+   So a call after EOF gets the site that a call at the same read
+   index gets after the latch: a retained cell or the fast path
+   (LLP 0155 B4–B5).
+4. **L1 without an order of calls.** By steps 2 and 3, each call has
+   the outcome of its ordinal, and each completed run makes `N`
+   calls. So two completed runs agree on `≈S`. This step uses no order
+   of calls. The equality step of LLP 0155 B9 orders the calls by an
+   induction under P8. For a direct program, P8 holds for each node:
+   its next call or `then` is fixed by its list, and for a loop by
+   `FA` and the `done` that it reads. But which node makes the next
+   call of the trace depends on the order of callbacks and jobs. So
+   B18 does not use that induction, and it uses only the outcome of
+   each ordinal and the count `N`. For a loop, Lemma S reduces the
+   loop to the fixed chain of B17 for the input.
+5. **Fixed capture.** Lemma O holds: `f0` makes its calls before its
+   registrations, and no other node runs before the last call of
+   `f0`. `f0` is synchronous. So the calls of `f0` have the ordinals
+   `1, …, c0` in every run, and the position (1, 1, `k`) of `C`
+   holds the chunk of ordinal `k`. No node writes, and no node calls
+   React. So the render capture of B16 holds, and the row `C[i][ρ][m]`
+   of B5 holds.
+6. **Site delivery (L2).** Each path-D registration of a node gets
+   one call with the result object of its site (LLP 0160 B3, with B6
+   inside a callback). Each path-N registration gets one resolve call
+   and one J2 (LLP 0160 B5 under H1–H3). No cell of `Σ` is deferred,
+   so each grant is eager or late.
+7. **`RJ`.** The proofs of `RJ` for `ΠL` (B16) and `ΠN` (B17) hold.
+   Their one input-dependent step is that the client calls no React
+   DOM dispatcher. The words of `SR`, `SU` and `SW` have no hint row
+   (B11, B12, B13 step 8).
+8. **`EX`.** The steps of `EX` in B16 and B17 hold with the parse
+   forms of B11 for `SR`, and of B12 for `SU` and `SW` (B13 step 8),
+   in place of those of LLPs 0158 and 0159. Two calls of a
+   single-shot handle never share a chunk (LLP 0155 B6, LLP 0160 B3).
+   So a node is on one resolve array with React entries only on a
+   chunk of a call of `f0`, which is in `C`. Each React entry returns
+   and acts on no Flight state, so item 2 of `EX` in B16 holds. A
+   parse at any step boundary, or inside a callback (LLP 0160 B6),
+   reads only initialized definitions, or chunk `U` or `u`, which is
+   resolved or initialized after `s:C`. So it gives the same value.
+9. **L3 and EOF.** No node writes, and no parse of `Σ` makes a
+   reference (B11, B12, B13 step 5). So L3 of B11–B13 holds. A call
+   adds only a cell or a fast-path chunk. A cell is not in
+   `response._chunks` (L2 of LLP 0160 B2), and a fast-path chunk is a
+   new chunk that only its call returns (line 4207 above). So the EOF
+   sweep finds the entries of B11–B13 and acts on them as those
+   sections state.
+
+**The inputs with hints.** Take an input of `SRH`, `SUH` or `SWH`
+and a direct program.
+
+1. **No nesting with the hint path.** The hint path runs only in the
+   dispatch of a hint row, which is a client step. It calls neither
+   the client nor the program, and it registers on no chunk (`RJ-H`
+   item 2). So no node runs inside a hint dispatch. A node makes only
+   `next()` and `then` calls and `await`s, also in a loop. None of
+   them dispatches a
+   row: each row is dispatched in a data callback of the Node stream
+   (LLP 0160 B7 item 8). So no hint dispatch runs inside a node. J1
+   and J2 are jobs. By `EL` they start outside every data callback,
+   so a hint dispatch and a path-N job do not nest.
+2. **No job from the hint path.** The hint path queues no microtask
+   and schedules no React work (`RJ-H` item 1). The executor of `_p`
+   only sets handlers, and no code of the program registers on `_p`
+   (item 4 of B17). So the hint path adds no job to the queue of H3.
+   The later React listeners of the new elements are inert (`RL`),
+   and HE covers the later host code.
+3. **`SRH`.** LLP 0155 B1 and LLP 0160 B1 item 1 take `R`. Claims A
+   and B read only the regular rows and chunk 0, and the hint case
+   ignores the row ID (B11). So steps 1–9 above hold for `R`, with
+   `RJ-H` in place of the input-dependent step of `RJ`. The hint path
+   acts on no chunk, so `EX` and L3 hold. P8 asks that the program
+   not depend on host hint effects. The lists of a direct program
+   depend on no read, so this holds.
+4. **`SUH` and `SWH`, steps 1–4.** The base input, the ledger flag,
+   the reduction to LLP 0143 and the dispatcher premise of B12 and
+   B13 read no step of the program. They hold as stated.
+5. **The consumer premise.** LLP 0143 B1 and B6 ask for a consumer
+   program that is fixed before the schedule and does not depend on
+   host hint effects. A direct program is fixed before the schedule,
+   and the lists of its nodes depend on no read. So each of its
+   steps reads the client state and makes the calls that its lists
+   fix.
+6. **Slice transfer with nodes.** `ST` of B13, and the preserved
+   observations of LLP 0143 B6 for `SUH`, hold with the state of the
+   program added to the claim: the controller and its read index, the
+   bindings of the nodes, and the set of nodes that have run. Inside
+   a slice a node runs only in a completion, as a listener call of
+   that completion or inside a `then` call of a node that runs there.
+   Its list is fixed. The handles, readers and chunks that it reaches
+   are bindings of its ancestors, which the induction carries. So,
+   with the same state after the previous completion, it makes the
+   same calls and registrations, with the same effects. A hint row
+   runs no node (item 1). So the induction of `ST` holds with the
+   nodes.
+7. **Jobs and slice boundaries.** By `EL` each job starts outside
+   every data callback, so it falls between two slices. These jobs
+   are J1, J2 with the path-D nodes that a J2 grants, React jobs, and
+   for hints only host tasks. J1 is queued by an `await` in a segment,
+   and J2 by a resolve call in a completion or in J1. By item 6 these
+   are the same in both runs. The React jobs are queued by the
+   `render` of `f0` and by `onResolution` and `settle` in the same
+   completions. By item 2 the hint path queues no job. So after each
+   slice the same jobs are queued in both runs, in the same order. H3
+   runs the promise jobs in FIFO order, and B8 takes any order of the
+   React jobs. So the steps of the program and of React between two
+   slices of the run of `R` are one schedule of the client run of the
+   re-split. An
+   empty text row completes in the same slice in both splits
+   (item 4 of LLP 0143 B6), so the grants in its completion and the
+   jobs that they queue are also in that slice. A slice-wise deletion
+   of the hint bytes would not keep this: a J2 between the two slices
+   could see the yield in one run and not in the other (LLP 0143 B6).
+8. **Erasure.** Step 6 of `SUH` in B12, or step 6 of `SWH` in B13,
+   then gives the run of the re-split under the direct program. The
+   steps above for `SU` or `SW` are client proofs for every byte
+   partition. So the run of `R` has the root, the sites, the
+   outcomes, the callback calls and the EOF sweep of that client run.
+
+**Claim.** B5–B8 hold for each `Σ` with a direct program of `ΠL` or
+`ΠN` in place of `ΠS`, and `≈S` over the `N` calls. For `SRH`, `SUH`
+and `SWH` the claim is for the container only, under HD, HN, CD, HL
+and HE. For `ΠN` it also takes H1–H3 for each path-N registration and
+`FA` for each loop. Take an input of `Σ`, a direct program, code of
+`PB` with `T`, and two schedules that complete and satisfy `RS`. Then
+the two sampled host observations are equal.
+
+*Proof.* Steps 1–9, and for hints items 1–8, give L1–L3, Claims A
+and B, site delivery, `RJ` and `EX` for the direct program. B5 holds
+with the row of `C` from step 5. B6 and B7 hold as they are, with one
+`render` in `f0`. B8 then gives equal sampled host observations. For
+the inputs with hints, the hint writes are outside the container
+(`RJ-H` item 3), the mutation tracking of the hint path changes no
+read of a render or a commit, `RL` and HE hold, as in B11–B13. ∎
+
+**Completed runs and liveness.** Steps 1–9, Lemmas N, NN, S and O and
+the outcome of each ordinal are facts of a completed run. Completion
+is a premise, as in B11–B13: both schedules complete, SV holds, and
+for `ΠN` H3 runs each job. B18 proves no liveness of the client, of
+React or of a job. No model result is a premise: not the demand,
+split and composition models of LLPs 0151–0155, LLP 0143 B8 or the
+models of LLPs 0145 and 0146. Their owed programs are programs of
+calls and `then` calls under the fairness of the models. B18 does not
+map a program of `ΠL` or `ΠN` to them.
+
+**Later ordinals.** `≈S` holds the outcome of each ordinal `k ≤ N`.
+The node that makes the call of ordinal `k`, and so the result object
+that a node gets, can depend on the schedule, also with one reader.
+Example: `f0` makes calls 1 and 2 on `it` and registers `then(a)` on
+chunk 1. `a` is an async function. Its first segment registers
+`then(h)` on chunk 2 and ends with an `await` on chunk 1. Its second
+segment makes one call, and `h` makes one call. `f0` runs in the
+dispatch of the root row, before the item rows. So both cells are
+reserved before their rows, and their grants are eager. When the rows
+of items 1 and 2 are in one data callback, `a` runs in the fill of
+item 1, `h` runs in the fill of item 2, and J1 and J2 of the `await`
+run only after that callback (`EL`). Then the call of `h` has
+ordinal 3. When the row of item 2 comes in a later data callback,
+after J2, the call of the second segment has ordinal 3. Both are
+completed schedules of B8. Neither call is in `C`, and the renderer
+reads no chunk outside `C`. So B18 claims no equality at a node other
+than `f0`, and it does not decide whether the ordinals of path-D
+nodes on one handle depend on the schedule. Lemma S fixes the
+ordinals of the loop calls in every completed run. Those calls are
+also outside `C`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Programs outside `ΠN`.** As at the end of B16 and B17: L1.
+- **Several readers and arguments.** A single-shot handle has one
+  reader, and another argument to `next` throws (P2 and P3 of
+  LLP 0155 B1). L1, as in the exclusions of B11.
+- **Hints after a later suspension and `$` keys.** As in the
+  exclusions of B11.
+- **Membership in `D`.** B18 does not put `SUH`, `SW` or `SWH` in
+  `D`. `SR` and `SU` are in `D` with the premises of `M`, and B16
+  and B17 cover them there.
+- **Other renderers and reads, the development profile.** L2–L6, as
+  in B10.
 
 ## Boundary contract
 
@@ -3172,7 +3489,10 @@ program of `ΠL` and the same renderer, React and host premises. For
 `SX`, `SB` and `SU`, the premises of B15, B14 and B12 that put the
 input in `D`. For B17, the premises of B16 with a program of `ΠN`,
 H1–H3 of LLP 0141 B7 for each path-N registration and `FA` for each
-loop.
+loop. For B18, an input of `SR`, `SRH`, `SU`, `SUH`, `SW` or `SWH`
+with the premises of B11, B12 or B13 for it, a direct program of
+`ΠL` or `ΠN` in place of `ΠS`, with H1–H3 and `FA` for `ΠN`, and the
+same renderer, React and host premises.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -3197,8 +3517,11 @@ roots `SX` of LLP 0130 under `ΠX`, with two readers and calls past the
 terminal. B16 gives it for `D` under a program of `ΠL`, with
 staggered calls and demand from returning listeners, and one render
 input captured in `f0`. B17 gives it under a program of `ΠN`, with
-`await` and `for await` nodes that run only in promise jobs.
-Completed decoded equality for `Π`, `ΠL` and `ΠN` alone is the
+`await` and `for await` nodes that run only in promise jobs. B18
+gives the guarantees of B11–B13 under a direct program of `ΠL` or
+`ΠN`, for the container with admitted hints, with no equality at a
+node other than `f0`. Completed decoded equality for `Π`, `ΠL` and
+`ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
@@ -3408,10 +3731,20 @@ exclusions. The list is not complete.
   LLP 0141 B7 and B9, LLP 0155 B4, B5 and B7 and LLP 0160 B5 give the
   serial drain, the path-N registration, the outcome law and the
   order facts of B17.
+- LLP 0155 B1 and B4–B7, LLP 0160 B1 and B3–B7, LLP 0143 B1 and B6,
+  `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`
+  give the outcome of each ordinal, the delivery in callbacks and
+  jobs, the consumer premise, the re-split and the calls after EOF of
+  B18. `Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`
+  give the calls of a resolve function that B17 item 1 reads.
 
 ## Invariants
 
-Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN` and code of `PB`,
+Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, or an input
+of B11–B13 under a direct program of B18, and code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -3444,7 +3777,8 @@ Q66.
    0156–0161. B15 with the cited lines and LLPs 0126–0128, 0130 and
    0155–0161. B16 with B3–B8, B12, B14, B15 and LLPs 0130 and
    0155–0161. B17 with B16, the cited lines and LLPs 0110, 0130, 0141
-   and 0155–0160.
+   and 0155–0160. B18 with B11–B13, B16, B17, the cited lines and
+   LLPs 0141, 0143, 0155 and 0160.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
