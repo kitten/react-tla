@@ -34,6 +34,9 @@ leaves of LLP 0159 B20–B26 (`MRQD`). B11 admits a shared Promise with
 its first home in the root row and other positions in the rows of
 other Promises (`MRQX`). B12 puts the shared Promises of B1 and B11
 in one input with the leaves of B10 (`MRQXD`).
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B36 puts
+`MRQXD` in one input with the shared records, arrays, Maps and Sets
+and the leaves of its `MRAMXD` (`MRAMQXD`).
 
 This is a source proof in prose for every finite input of `MRQ`,
 `MRQD`, `MRQX` and `MRQXD`. It advances Q62 coverage for `MRQ`,
@@ -393,7 +396,8 @@ first missing premise.
   `MRQD` (`MRQXD`).
 - **A shared Promise with the shared nodes of LLP 0159 B29–B33.** The
   unit of a holder then has other ledger steps, and the alias slots of
-  LLP 0161 B22–B26 are in the same row. No composition is given.
+  LLP 0161 B22–B26 are in the same row. No composition is given
+  here. LLP 0159 B36 gives one for the two kinds of B12 (`MRAMQXD`).
 - **A rejecting Promise, a thenable that is not a native Promise, a
   Promise with a `status` field before its first visit, a weak
   thenable, or a Promise resolved with a thenable.** The error path of
@@ -753,7 +757,8 @@ the ledger-off profile of LLP 0134. This advances Q62 coverage for
   `MRD` (B20, B21, B26).
 - **The shared nodes of B29–B34, `MRAMXD` of B35 included.** The alias
   slots and references of LLP 0161 B22–B28 and their ledger steps
-  beside `$@q` are not composed.
+  beside `$@q` are not composed here. LLP 0159 B36 composes them with
+  B12 (`MRAMQXD`).
 - **A Promise shared across holders, and the other cases of B9.** As
   in B9.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
@@ -1032,8 +1037,9 @@ only. It adds no ruling and no observation.
   B20–B26 (`MRQXD`). The leaves of B27 and B28 stay open, as in B10.
 - **Same-holder shared Promises of B1 in one input with `MRQX`.** Given
   by B12.
-- **The shared nodes of B29–B35 in one input with `MRQX`.** Their
-  ledger steps and alias slots beside `$@q` are not composed.
+- **The shared records, arrays, Maps and Sets of B29–B32 in one input
+  with `MRQX`.** Not composed here. LLP 0159 B36 composes them with
+  B12 (`MRAMQXD`).
 - **The other cases of B9.** As in B9.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRQX`. The renderer identity reads
@@ -1062,8 +1068,9 @@ one of two kinds:
 3. **Leaves.** The leaves are those of `MRD`, each with the premises of
    its section, as in item 2 of B10.
 4. **One position.** Every record, array, Blob, Map, Set, unshared
-   Promise and Date keeps one position. The input has no shared node
-   of B29–B35.
+   Promise and Date keeps one position. The input has no shared
+   record, array, Map or Set: none of the shared nodes of B29–B32,
+   also as combined in B33–B35.
 
 No position of a shared Promise of either kind is the result of a
 Promise (B19 item 4). A kind S Promise has one holder, and a kind X
@@ -1235,13 +1242,15 @@ pair indices, Map keys or values, Set members or Promise results
 (B21).
 
 **Maps and Sets.** Only a kind S Promise can be a Map value or a Set
-member, because a kind X Promise has no list holder. Map keys and Set
-members are leaves or short scalars, so no shared Promise is a key. The
-argument of B10 holds unchanged: each key and member is revived in the
-parse of the list row, before construction; a chunk is an object and
-no chunk is SameValueZero to a leaf; distinct Promises of either kind
-have distinct IDs and so distinct chunks; and the leaf keys and members
-are distinct as authored. So each decoded Map and Set has the authored
+member, because a kind X Promise has no list holder. Map keys are
+leaves or short scalars (B19 item 3), so no Promise is a key. A Set
+member is a leaf, a short scalar or a node, and a Promise member is
+allowed. The argument of B10 holds unchanged: each key and member is
+revived in the parse of the list row, before construction; a chunk is
+an object and no chunk is SameValueZero to a leaf or a scalar;
+distinct Promises of either kind have distinct IDs and so distinct
+chunks, and a native Set holds one Promise at most once; and the leaf
+and scalar keys and members are distinct as authored. So each decoded Map and Set has the authored
 keys or members, in order, with the authored size. The mapper runs once
 for each list (LLP 0159 B15).
 
@@ -1260,8 +1269,8 @@ depend on the holders of `P`.
 - **A1.** The readiness edges are those of `ρ(I)`, read by LLP 0161
   B13–B19 for the leaves, so they form the DAG of B19 N6. A1 does not
   restrict `$@`.
-- **A2.** `MRQXD` has no path reference, because it has no shared node
-  of B29–B35.
+- **A2.** `MRQXD` has no path reference, because it has no shared
+  record, array, Map or Set (item 4).
 - **A3–A6.** As in LLP 0161 B13–B19 at each leaf slot, and as in B6
   for `$@`.
 - **A7.** The value of each chunk `q` is the decoded result of `P`, a
@@ -1320,9 +1329,9 @@ observation.
   given.
 - **Invalid Dates (B27) and a Date at two slots (B28).** As in B10.
   Date keys and members and array holes are outside `MRD`.
-- **The shared nodes of B29–B35, `MRAMXD` of B35 included.** The alias
-  slots and references of LLP 0161 B22–B28 and their ledger steps
-  beside `$@q` are not composed.
+- **The shared records, arrays, Maps and Sets of B29–B32, also with
+  the leaves of B33–B35.** Not in `MRQXD`. LLP 0159 B36 composes them
+  with `MRQXD` (`MRAMQXD`), and LLP 0161 B29 gives the client steps.
 - **The other cases of B9.** As in B9.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRQXD`. The renderer identity reads
@@ -1365,7 +1374,8 @@ the unit of each row are the union of the IDs of the kind S Promises of
 that row and of the kind X Promises with a later position in it. Each
 leaf slot is visited once, each long-text pair precedes the one row
 that names it, and completed schedules agree on the observation of
-`MRD` with the same alias partition.
+`MRD` with the same alias partition. LLP 0159 B36 states the guarantee
+for `MRQXD` in one input with `MRAMXD` (`MRAMQXD`).
 
 ## Sources
 

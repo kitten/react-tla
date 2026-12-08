@@ -47,7 +47,10 @@ admits the cross-holder references to the shared Maps and Sets of
 reads B22 for the leaves of `MRD` in the shared records and arrays of
 `MRAD` of LLP 0159 B33. B27 admits the same-row aliases and the
 cross-holder references of `MRAMX` of LLP 0159 B34 together. B28
-reads B27 for the leaves of `MRD` in `MRAMXD` of LLP 0159 B35.
+reads B27 for the leaves of `MRD` in `MRAMXD` of LLP 0159 B35. B29
+reads B27 and B28 with the shared Promises of LLP 0164 B12 for
+`MRAMQXD` of LLP 0159 B36, with a root-first lemma that holds for any
+number of `$@`.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -93,7 +96,8 @@ The premises are these:
   same-row aliases of B22, for `MRAX` also the edges from rows at
   `q` to chunk 0 of B23, for `MRM` the same-row aliases of B24,
   for `MRMX` the edges from rows at `q` to chunk 0 of B25, for
-  `MRAD` the edges of B26, and for `MRAMX` the edges of B27.
+  `MRAD` the edges of B26, for `MRAMX` the edges of B27, and for
+  `MRAMQXD` the edges of B29.
   For the base input it is the rank induction of LLP 0134 B8 and the
   backward model order of LLP 0107, and its same-row aliases are those
   of B11. A1 does not restrict `$@`. The relation that also has the `$@` edges need not be
@@ -173,7 +177,10 @@ of `MRQX` (LLP 0164 B11) is named by one or more `$@` in row 0 and in
 the rows of other Promises, and by no other row. In `MRQXD`
 (LLP 0164 B12) each shared Promise is of one of these two kinds, and
 its chunk is named as for its kind, also when the leaves of LLP 0159
-B20–B26 are in the same input. A1 is unchanged,
+B20–B26 are in the same input. In `MRAMQXD` (LLP 0159 B36, B29)
+the chunk of each shared Promise is named as for its kind in
+`MRQXD`, beside the references of B27, which add no `$@`. A1 is
+unchanged,
 because it does not restrict `$@`.
 No row of the new work has a readiness edge to chunk 0 or names it,
 except the cross-holder references of `MRAX` (B23), which find
@@ -2051,6 +2058,177 @@ and deletions done. A leaf at a whole result is as in B13–B19. Across
 runs the certified comparison is the observation of LLP 0159 B35. The
 limits of B12 apply with the cases outside LLP 0159 B35.
 
+### B29: Shared Promises in `MRAMQXD`
+
+Prose-only. Take LLP 0159 B36 with A1–A7 of B1 as follows. This
+section reads B27 and B28 with the shared Promises of kind S and kind X
+of [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
+B12. A chunk `q` can now be named by several `$@`, in one row or in
+several rows: the row of its holder for kind S, and row 0 and the rows
+at other Promises for kind X. Each `$@q` can be in a first-home shell
+of a shared node, in a list row of a shared Map or Set, or at an
+ordinary slot.
+
+**Edges.** The readiness edges are those of B28: list markers, Blob
+markers, text edges, the self edges of the same-row aliases, and the
+cross-holder references from a row at `q` to chunk 0. `$@q` names its
+chunk and is not a readiness edge (3082), for any number of `$@q` in
+any number of rows. So the only edges into a chunk `q` are the self
+edges of the aliases in the row at `q`, and the DAG of B27 is
+unchanged. A1 holds. A2 holds: each path names own data fields of
+first-home records and arrays, and no path goes to or through a `$@`
+slot, a leaf, a deleted field, an alias slot, a read slot or a slot
+that waits (LLP 0159 B36, path lemma). A3 holds for each decoded Map
+and Set as in B25. A7 holds: the value of each chunk `q` is a leaf, an
+unshared node or a decoded cross-holder node `Z′`, none of which has a
+callable `then` (B25, LLP 0164 B12). A chunk at a nested slot is not
+the value of a chunk. A4–A6 are as in B28.
+
+**One chunk for each `q`.** Each `$@q` revives with `getChunk` for `q`
+(3082, 1966, 1988), and the receipt of the row at `q` resolves the
+chunk in the map or makes it (3738). The map has no step that removes
+it, and the normal close changes only a `PENDING` chunk (1539, B7 item
+5). The row at `q` arrives before the end (LLP 0159 B36, debt), so no
+`getChunk` for `q` takes the closed branch. So in every order of the
+parses and the receipt there is one chunk object for `q`. A
+cross-holder read returns `Z′` from the value of chunk 0. It makes no
+chunk, and each `$@q` slot inside `Z′` holds the chunk that the parse
+of row 0 put there. So each position of a shared Promise, also one read
+through a cross-holder node, holds the one chunk for `q`.
+
+**Root-first lemma with repeated `$@`.** At each parse of a row at a
+Promise chunk `q` of the new work, of either kind or unshared, chunk 0
+is `INITIALIZED`.
+
+B23 proves this when each `q` is named by one `$@`. The proof below
+does not use the number of `$@`. It uses the parse paths of the client,
+the edges above and the exposure of the chunks.
+
+1. **Parse paths.** A model chunk is parsed only at these sites: at a
+   `then` on a recipe (325); at the fill of its row when it has a
+   resolve list (1014); at the read of a lazy wrapper (516); at a
+   readiness edge to it (2697); at a lazy wrapper met on a path (2110,
+   2199, 2716, 2806); at the development debug and getter steps (1138,
+   2943); at a console row or an I/O info row (5351, 5437, 5441); and
+   in a stream, on its own chunks (4014).
+2. **No edge from another row.** By the edges above, no row other than
+   the row at `q` has a readiness edge to `q`. A self edge of the row
+   at `q` runs only in the parse of `q`, while `q` is `BLOCKED`, and
+   does not parse `q` (B11 S2). So 2697 never parses `q`, and no
+   `waitForReference` from another row puts a reference on the resolve
+   list of `q`.
+3. **No lazy wrapper of `q`.** `$@q` returns the chunk itself (3082),
+   not a wrapper. The client makes a lazy wrapper only for a `$L`
+   marker and for an element, and the class has no lazy value and no
+   element (B2 item 4, LLP 0164 B1). So 516, 2110, 2199,
+   2716 and 2806 never read `q`.
+4. **No development, profiling or stream parse.** As in B23: the
+   production bundle has no `__DEV__` and no profiling step, so 1138,
+   2943, 5351, 5437 and 5441 do not run, and a stream parses only its
+   own chunks, while `q` is a model chunk.
+
+So each parse of `q` is at 325 or at 1014. At 325 the program calls
+`then` on `q`. At 1014 the resolve list of `q` is not empty, and by
+item 2 and B2 item 4 each entry is a program function. So each parse
+of `q` follows a `then` on `q` by the program, and the program holds
+`q` before that call.
+
+5. **Exposure through a delivered value.** Under A3 the program does
+   not read a field of a chunk or of the response, so it gets a chunk
+   of the response in two ways only: chunk 0 from `getRoot` (B2 item
+   1), and a chunk that is reachable from a value that a resolve call
+   gives to it. Each resolve call passes the value of an `INITIALIZED`
+   exposed chunk (M1, M4). List, Blob and text chunks are
+   internal-only and pass no value to the program, and no value of the
+   base input reaches an ID of the new work (B2). The `$@q` slots are
+   in row 0, in rows at Promises, in list rows and in shells of shared
+   nodes, and a cross-holder read in a row at `q″` gives a node of
+   chunk 0. In each case the chunk `q` is reachable only from the
+   value of chunk 0 or from the value of a Promise chunk of the new
+   work.
+
+Take the first resolve call that gives the program a value from which
+a Promise chunk of the new work is reachable. Before that call the
+program holds no such chunk, so it has made no `then` on one, and no
+such chunk has passed a value. So that call passes the value of
+chunk 0, which is `INITIALIZED` at that call. No step leaves
+`INITIALIZED` (M6). So chunk 0 is `INITIALIZED` at each later step,
+and in particular at each parse of a row at `q`. The number of `$@q`
+and of rows that hold one changes none of these steps.
+
+This lemma is a safety fact. It does not say that a parse of `q` runs.
+A row at `q` that the program never subscribes to is never parsed.
+
+**Ready lists and first-home slots.** B27 holds with the Promise slots
+added. A `$@q` in a list row is not a use, so the parse of each list of
+a shared Map or Set still ends `INITIALIZED` at its one marker, and the
+mapper runs once (2821). A `$@q` slot gets its chunk at the revival. It
+is not a slot that waits, not an alias slot and not on a path. So each
+first-home slot on a path keeps its value from the revival on, each
+self patch reads only first-home slots, and B11 S4 puts all self
+patches of a row before that row is `INITIALIZED`. A Map value or a Set
+member that is a chunk is in the list before the mapper runs.
+
+**The reads.** At each cross-holder reference in a row at `q`,
+`getOutlinedModel` finds chunk 0 `INITIALIZED` by the lemma above, and
+walks the path from its value (2705). Each step reads an own field of a
+plain record or array at a first home (2783), and the end slot holds
+`Z′`. No step reads a `$@` slot. The read adds no handler, dependency,
+reference or resolve-list entry, and it parses no chunk. A late parse
+of a recipe `q` after the end finds chunk 0 in the map, so `getChunk`
+does not take the closed branch. In one row at `q` the reads, the
+`getChunk` calls of the `$@` markers and the self references are
+independent: each read and each `getChunk` is synchronous and writes
+only its own slot. So their order changes no value. A row at `q` that
+is a whole cross-holder result is the reference alone and completes in
+its parse with `Z′`.
+
+**R-087 and Sets.** A first-home key, an alias placeholder `null`, a
+read slot and a `$@` slot never revive to `undefined`, so R-087 deletes
+no key of a path, no alias slot and no Promise slot (LLP 0159 B36). The
+members of each decoded Set are distinct: primitives as authored,
+chunks by Promise identity, and nodes by allocation (LLP 0159 B36).
+
+**Delivery.** B2 holds with its `MRQXD` exception: the chunk of a kind
+S Promise is named by `$@` in the row of its holder only, and the chunk
+of a kind X Promise by `$@` in row 0 and in the rows at its `q′` only.
+A cross-holder read returns a node that holds the chunk, so a value of
+a Promise chunk can make the chunk of a Promise of row 0 reachable, but
+the read names no chunk and adds no entry. The resolve list of each
+`q` holds only program functions outside its own parse. Each path-D
+registration with a resolve function on an exposed chunk, chunk 0 or
+any `q`, through any position in any row, gets exactly one call with
+the value of that chunk and no receiver, and its reject function is
+never called. A registration with no resolve function gets no call. A
+path-N registration gets one resolve call and one J2. The count is per
+registration, not per position or per row. Each reference on a chunk
+of the domain is fulfilled once. Only the order facts of B9 hold.
+
+**Admitted cuts.** A model row is parsed only when it is complete
+([LLP 0100](0100-flight-row-completion.explainer.md)). Each list row
+precedes the row of its holder, and row 0 precedes each row at `q`.
+The parse of `q` follows a `then` of the program, after chunk 0 is
+`INITIALIZED`. So under every byte partition, batch composition, read
+completion order and flush cut, a cut changes the step in which a
+parse runs, not its value (B10).
+
+**Reachability, liveness and agreement.** These are separate results.
+The steps above are source steps for the admitted class. They do not
+show that a given input or schedule occurs, and this section runs no
+probe. Liveness is that of B4 and B23 under A2 and A5: `$@`, the
+references and the leaves add no wait, so each chunk that the program
+subscribes to completes when its row has arrived and its own Blob and
+list waits are released. Across completed runs the certified
+comparison is the observation of LLP 0159 B36. Agreement does not give
+liveness, and liveness does not give reachability.
+
+**Outside.** No claim is made on a list that can be `BLOCKED` at a
+first-home marker, a cross-holder position with a list holder, a first
+home in a Promise row, a path into a list `E` or through `Y′`, a shared
+Blob, a shared Promise as a whole result, cycles, and hostile or
+malformed rows. The limits of B12 apply with the cases outside
+LLP 0159 B36.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -2070,6 +2248,7 @@ B25: an input of `MRMX` of LLP 0159 B32 with A1–A7 read for it.
 B26: an input of `MRAD` of LLP 0159 B33 with A1–A7 read for it.
 B27: an input of `MRAMX` of LLP 0159 B34 with A1–A7 read for it.
 B28: an input of `MRAMXD` of LLP 0159 B35 with A1–A7 read for it.
+B29: an input of `MRAMQXD` of LLP 0159 B36 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -2088,7 +2267,10 @@ shell of its shared node with its leaves in place. Each alias and each
 cross-holder reference of B27 gets the one decoded shared node, by a
 self patch or by a read of an `INITIALIZED` chunk 0. Each alias and
 each cross-holder reference of B28 gets that node with its leaves in
-place. Only the order facts of B9 hold.
+place. In B29 each `$@` of a shared Promise, in any row, holds the one
+chunk for its ID, chunk 0 is `INITIALIZED` at each parse of a row at a
+Promise chunk, and each registration on that chunk is called once per
+registration. Only the order facts of B9 hold.
 
 ## Sources
 
@@ -2199,7 +2381,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B28 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B29 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

@@ -61,14 +61,15 @@ the leaves of B20–B26 in the shared nodes of B34. Outside this LLP,
 [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
 admits an exact native Promise of the trees of B19 at several nested
 slots of one holder (`MRQ`), under the premises of B1, B12–B15, B17
-and B19. Its proof is separate from B29–B34, and this LLP adds no
-section for it.
+and B19. Its proof is separate from B29–B35. B36 puts the shared
+Promises of its B12 in one input with the shared nodes and the leaves
+of B35 (`MRAMQXD`).
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
-B19–B26 and B29–B35. It
+B19–B26 and B29–B36. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -2498,7 +2499,8 @@ first missing premise.
   rows. B33 admits the leaves of B20–B26 in the shared records and
   arrays of B29, and B35 in the shared nodes of B34. LLP 0164 admits
   a shared Promise whose positions are all nested slots of one holder
-  (`MRQ`), with no other shared node.
+  (`MRQ`), with no other shared node. B36 admits the shared Promises
+  of LLP 0164 B12 with the shared nodes of B34 and the leaves of B35.
 - **Other keys.** A key escape certificate (B12, N4).
 - **A Proxy, a subclass, own properties, accessors or modified
   built-ins.** An inventory of the authored code that the walk,
@@ -5767,7 +5769,7 @@ coverage for `MRAMX` only. It adds no ruling.
   aliases into a list `E`.** As in B30 and B32.
 - **Shared Blobs and Promises, the leaves of B20–B28, cycles, and
   hostile or malformed inputs.** Not in this section. B35 composes the
-  leaves of B20–B26.
+  leaves of B20–B26, and B36 the shared Promises of LLP 0164 B12.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAMX`. The lift is deferred.
 
@@ -5965,14 +5967,384 @@ Q62 coverage for `MRAMXD` only. It adds no ruling.
 - **Invalid and shared Dates.** B27 and B28 in `MRAMX`, as in B33.
 - **A renderer rule for a Date below a shared node.** As in B28.
 - **Date keys and members.** As in B26.
-- **Shared Promises.** `MRQ` of
-  [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) is
-  not composed with `MRAMXD`.
+- **Shared Promises.** B36 composes the shared Promises of
+  [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) B12
+  with `MRAMXD` (`MRAMQXD`). Other shared Promises stay open.
 - **The cases outside B34.** As in B34.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAMXD`. The lift is deferred.
 
 No model run checks `MRAMXD`.
+
+### B36: Shared Promises of `MRQXD` in `MRAMXD`
+
+Prose-only. This section puts the shared Promises of
+[LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) B12
+in one input with the shared nodes and the leaves of B35. It adds no
+leaf kind, no holder kind and no shared kind. The kinds S and X are
+those of LLP 0164 B12.
+
+**The class.** Let `MRAMQXD` be `MRD` (B26) with this change to item 6
+of B19. Any finite number of records, arrays, Maps, Sets and Promises
+of the trees can be shared. Each Blob, each Date and each node that is
+not shared keeps one position. In addition:
+
+1. **Positions are authored slots.** A position is one slot `(p, k)`
+   of the authored graph: a field of `R`, a record key, an array
+   index, a Map value, a Set member or the result of a Promise. A slot
+   of a shared parent is one position, whatever the number of paths to
+   that parent. The holder of a slot is the holder of its parent at the
+   first home of that parent, by the rules of B34 and B35: 0 for a
+   slot of `R` or of a cross-holder record or array, `L` for a slot of
+   a list `E` or of a pair of a Map or a Set, `q` for the result of
+   `q` and for a slot of a node with the holder `q`, and `H` for a
+   slot of a same-holder node with the holder `H`. The paths through
+   which a slot is reachable do not change its holder.
+2. **Structural kinds.** Each shared record, array, Map or Set is a
+   same-holder node or collection or a cross-holder node or
+   collection, as in items 1 and 2 of B34, with the holders of item 1.
+   Each shared Map or Set has a ready list (item 2 of B31).
+3. **Promise kinds.** Each shared Promise is of kind S or of kind X
+   (LLP 0164 B12), with the holders of item 1. A kind S Promise has all
+   of its positions at nested slots of one holder `H`, which is 0, a
+   Promise task `q′` or a list task `L`. A kind X Promise has its first
+   home at a nested slot of holder 0, at least one position at a
+   nested slot of the holder `q′` of another Promise, and no position
+   with a list holder. No position of a Promise is the result of a
+   Promise (B19 item 4). Each Promise is exact, fresh and successful
+   (LLP 0164 B1 item 3).
+4. **Leaves.** The leaves are those of `MRD`, each with the premises
+   of its section, at the slots that B35 admits. A leaf is not a node,
+   so each leaf is at one slot.
+5. **Acyclic.** The union graph, with an edge from each parent to the
+   node at each of its positions and an edge from each Promise to its
+   result, is finite and acyclic.
+
+The two structural kinds are disjoint (B34), and the two Promise kinds
+are disjoint (LLP 0164 B12). A Promise is not a record, an array, a Map
+or a Set, so the four kinds are disjoint. `MRAMXD` (B35) and `MRQXD`
+(LLP 0164 B12) are subclasses of `MRAMQXD`. For example, `R` can have
+the fields `a: Z`, `b: [P, S, S]` and
+`p: Promise⟨{z: Z, x: P, y: [Y, Y]}⟩`. Here `Z = {s: S, t: τ}` is a
+cross-holder record with a long text `τ`, `S` is a kind S Promise with
+the holder 0 at three slots, one of them the slot `(Z, s)`, `P` is a
+kind X Promise, and `Y = Map⟨1n ↦ T, NaN ↦ T⟩` is a same-holder Map
+with the holder of `p`, whose two values hold the kind S Promise `T`
+with the holder `L` of `Y`. The slot `(Z, s)` has the holder 0, also
+when it is read through the row of `p`.
+
+**Reduction.** Let `ρ(I)` be the input of `MRD` that has a short string
+at each later position of each shared node and each shared Promise of
+an input `I`. Each leaf, each Blob and each Date is at the same slot in
+`ρ(I)`, with the same holder, and each node and Promise is at its first
+home. So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
+The proof reads each step of `I` as the step of `ρ(I)` at the same
+slot, plus the later visits below.
+
+**First homes.** These facts follow from the pin, by induction on the
+walk:
+
+- a walk visits the slots of a node only at the first visit of that
+  node. A later position of a shared node returns a reference string
+  (5043, 5057), a later position of a shared Promise returns `$@q`
+  (5021), and `resolveModel` does not descend into either (4636,
+  3653). The result of a Promise is walked only by the one retry of
+  its task (LLP 0164 B2). So each slot of the authored graph is
+  visited once, in the walk of its holder, at the first visit of its
+  parent;
+- each task is made in the walk of a holder: a Promise task at the
+  first visit of its Promise (LLP 0164 B2), a list task at the first
+  home of its Map or Set, which retries it at once in that walk (4226,
+  B31), and a Blob task at its one slot. By N2 and P2 of B19 the retry
+  of a Promise task runs in a work batch after the job in which the
+  task is made. By item 5 and induction on the nesting of Promises,
+  each Promise retry runs after the root job;
+- so the first home of each same-holder node, collection and kind S
+  Promise is its first position in the walk of its holder, and the
+  first home of each cross-holder node, collection and kind X Promise
+  is its first position in W1. Each visit of a position with the
+  holder `q′` is in the one retry of `q′`, after the root job.
+
+The walk order is fixed by the input (B29, first home), so each first
+home is the same in every schedule. A first home can be a slot of
+another shared node, at the first visit of that node. For example the
+first home of `S` above is `(Z, s)`, in W1 at the first home of `Z`.
+
+**Server: entries.** The dedupe map is keyed by the object. A shared
+node gets its path entry at its first home (5059). A shared Promise
+gets `{q, $@q}` (3512, 5034) and no path entry, because the thenable
+arm (5000) returns before the object arm. The writer audits of B30 and
+B32 for the nodes and collections, and of LLP 0164 B2 and B11 for the
+Promises, apply unchanged:
+
+- each writer writes the entry of its own value, and a path entry is
+  written only at a miss (5059);
+- the task entries (3512) are those of `R`, of a Promise at its first
+  visit, of a list `E` and of a Blob task array;
+- a retry writes the by-value entry of an object result only (7800).
+  The result of a Promise is a leaf, an unshared node or a
+  cross-holder node or collection, and the render of the last gives a
+  string (below). The value reaction writes no entry (1846);
+- the leaves add no key (B35).
+
+So each later visit of a shared node hits the entry of its first home,
+and each later visit of a shared Promise reads `{q, $@q}`
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
+
+**Path lemma.** The path lemma of B34 holds, with one addition. A
+Promise has no path entry, and its result is walked from the empty
+root by the retry of its task. So each path entry below a Promise
+result starts at `$q` (7800), or it is the first-home entry of a
+cross-holder node. So no path entry passes through a Promise slot, an
+alias slot, a cross-holder read slot or a slot that waits (a Blob slot
+or the marker of a list that can be `BLOCKED`), and no path goes to or
+through a leaf. Each path names a chain of first-home records and
+arrays that ends at the first-home slot of a shared node. That slot
+holds a record, an array or the marker of a ready list. A `$@q` slot
+is never on a path and never at its end.
+
+**Server: later visits.** Each later visit is one of these, and only
+these:
+
+- **A same-holder node or collection, or a later root position of a
+  cross-holder one.** The plain hit arm (5054, 5057) calls
+  `recordUnitReference` with the unit of the holder `H` and the ID
+  `H`, and the call returns at the own-row test
+  (`Source packages/react-server/src/ReactFlightServer.js:1279@f732f2ad70f3`).
+- **A cross-holder node or collection at a nested slot of `q′`.** The
+  plain hit arm in W2 calls `recordUnitReference` with the unit `uq′`
+  of `q′` and the ID 0, and returns `$0:k1:…:kn` (5057).
+- **A cross-holder node or collection as the whole result of `q′`.**
+  In W4 `modelRoot` is `Z`
+  (`Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`).
+  `Z` has no `then` function. The entry reference has a colon and
+  `$q′` has none, so the arm of the current root
+  (`Source packages/react-server/src/ReactFlightServer.js:5043@f732f2ad70f3`)
+  calls `recordUnitReference` with `uq′` and the ID 0, and returns
+  `$0:k1:…:kn`. The retry sets `modelRoot` to that string (7778),
+  writes no entry (7800), and queues the row at `q′` with `stringify`
+  of the string (7817, 7818). By the whole-result lemma of B34 that row
+  is the string alone. This holds when `q′` is unshared and when it is
+  a shared Promise of either kind, because each Promise has one retry.
+- **A shared Promise of either kind.** The lookup hits, the context
+  test is false (5006), and `modelRoot` is `R`, the result of the row,
+  a list `E` or `null`, never `P`, because no Promise result is a
+  Promise. So the visit takes the reuse arm (5015) and calls
+  `recordUnitReference` with the running unit and the ID `q`
+  (`Source packages/react-server/src/ReactFlightServer.js:5022@f732f2ad70f3`).
+  It returns `$@q` (5021), with no read of `P.status` and no descent.
+
+No later visit makes a task, ID, pending unit, reaction, outline, list,
+row, pair or path entry. A leaf step makes no lookup that hits and no
+ledger call (B35, LLP 0164 B10). Each other hit is an own-root hit with
+no call (B19, ledger item 3).
+
+**Ledger flag: the dirty references of each unit.** Each retry sets the
+running unit to the unit of its own task
+(`Source packages/react-server/src/ReactFlightServer.js:7720@f732f2ad70f3`)
+and restores the earlier unit on exit
+(`Source packages/react-server/src/ReactFlightServer.js:7724@f732f2ad70f3`),
+and a nested list retry restores the unit of the walk around it. So the
+running unit at a later visit is the unit of the row that holds the
+position (1176). Take the unit `u` of a row `r`. The calls
+`recordUnitReference(u, x)` with `x ≠ r` are exactly these:
+
+- **`u0`, with `r = 0`.** `x = q` for each kind S Promise with the
+  holder 0, and for each kind X Promise with a later position in
+  row 0. A structural hit in row 0 has `x = 0 = r` and returns at 1279;
+- **`uq′`.** `x = q` for each kind S Promise with the holder `q′` and
+  for each kind X Promise with a position in the row at `q′`, and
+  `x = 0` for each cross-holder node or collection with a position in
+  that row, at a nested slot or as the whole result. A same-holder hit
+  with the holder `q′` returns at 1279;
+- **`uL`.** `x = q` for each kind S Promise with the holder `L`. No
+  cross-holder node, collection or Promise has a list holder, and a
+  same-holder hit with the holder `L` returns at 1279.
+
+So the dirty references of `u` are the union of the IDs of the kind S
+Promises of its row, the IDs of the kind X Promises with a later
+position in its row, and the ID 0 when its row is a Promise row with a
+cross-holder position. The steps are those of
+`recordUnitReference`
+(`Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`).
+The first call for `u` appends `u` to the dirty list once, because its
+dirty deltas are `null` (1286), and stores the number `x`. A call with
+the same number returns at the test for a repeated reference (1291).
+A call with another ID replaces the number with a Set of both IDs
+(1294), and a later call adds a new ID once or returns. The test for
+no reference compares with `null`, and the test for one ID is a type
+test, so the number 0 is stored and kept like any other ID. A Promise
+unit that records 0 and the ID of a Promise, in either order, gets a
+Set that holds 0. This replaces the remark of B34 that no Set is
+made: in `MRAMQXD` a Set can be made, and it can hold 0.
+
+Each ID is reserved before its call: 0 at the start, and `q` at the
+first visit of its Promise, which precedes each later visit. So each
+call keeps `J1`–`J6` of LLP 0156 B12. J3 admits one reserved ID or a
+set of reserved IDs. The declarations stay `null`, so each completion
+returns at the buffered test
+(`Source packages/react-server/src/ReactFlightServer.js:6106@f732f2ad70f3`),
+before the loop over the dirty list. No unit is declared, no reference
+is emitted and no ledger row is queued (LLP 0112 B8, buffered edge).
+The order of the dirty list and of a Set depends on the order of the
+retries, and no step reads it. The ledger-off build makes no call and
+returns the same strings, so J5 holds. The flag adds no ID, pending
+unit, row, wait or service dependency.
+
+**Tokens, IDs and debt.** Each Promise, list and Blob is a chunk node
+and reserves once, at its first visit, and each long-text slot reserves
+once, at the first visit of its parent. So
+`AT = AR + nT ≤ 2^31 - 1`, where `AR` is the count of B19 for `ρ(I)`,
+with `nP` the number of distinct Promise nodes (LLP 0164 B4), and `nT`
+is the number of long-text slots of the authored graph, each counted
+once. The lifetime pending count adds `2 nT`. The later positions
+reserve nothing. The pending unit of each `q` is paid only when its row
+is written, and the two units of each pair at its flush. The response
+does not close while one of them is pending (B19, B20). So each row at
+`q` and each pair is written before the close.
+
+**Order and FIFO.** The rows, their IDs, their creators and P1–P4 are
+those of `ρ(I)`. Only the text of each row that holds a later position
+changes. Each reference is a JSON string with no raw newline, and each
+changed row stays a model row with a newline end and no length header,
+so LLP 0100 frames the word under every byte partition. The order
+facts are these:
+
+- each list row precedes the row of its holder (P1);
+- row 0 precedes each row at `q`, by P2 and induction. So the target
+  row of each cross-holder reference precedes the row that holds it;
+- for kind S the row of `H` precedes the row at `q` (P2). For kind X
+  only row 0 precedes the row at `q`, and a row at `q′` can come before
+  or after it (LLP 0164 B11). No step of the proof uses an order
+  between the row at `q′` and the row at `q`;
+- the pair of each long-text slot is pushed once, in the walk of the
+  holder of that slot, before the row of that holder (P4). The marker
+  `"$t"` is in that one row. No alias, cross-holder reference or `$@q`
+  names `t`. The regular queue is FIFO under every flush cut
+  (LLP 0135 B5), and the regular loop writes a pair in one step (B20).
+  So each pair precedes the one row that names it.
+
+**Client.** LLP 0161 B29 proves the parse and the delivery. In short:
+
+- each `$@q`, in any row, revives to the one chunk for `q`, which the
+  normal close keeps (LLP 0164 B12);
+- chunk 0 is `INITIALIZED` at each parse of a row at a Promise chunk,
+  of either kind or unshared, with any number of `$@` for that chunk.
+  The proof goes through the exposure of the chunk in a delivered
+  value, not through the number of `$@`;
+- each list of a shared Map or Set ends `INITIALIZED` at its one
+  marker, because `$@` is not a use;
+- each first-home slot keeps its value from the revival on, each self
+  patch runs before its chunk is `INITIALIZED`, and each cross-holder
+  read returns the decoded node with no wait.
+
+**Client: R-087.** The argument of B35 holds, with the Promise slots
+added. The plain-record branch deletes a field only when its revived
+value is `undefined` (6548, 6551). A `$@q` slot holds a chunk, which is
+an object, an alias slot holds the placeholder `null` until its patch,
+a cross-holder read slot holds the decoded node, and each key on a path
+holds a record, an array or a collection. An `undefined` result of `q`
+is the value of chunk `q`, not a record field. So R-087 deletes only an
+`undefined` field of a plain record, once, in the one shell of that
+record. It never deletes a path key, an alias slot, a read slot or a
+Promise slot.
+
+**Maps and Sets.** Map keys are leaves or short scalars (B19 item 3),
+distinct by SameValueZero, and no key is negative zero (B35). A Map
+value or a Set member can be a leaf, a short scalar, a node or a
+Promise. A kind S Promise with a list holder can be a Map value or a
+Set member. A kind X Promise and a cross-holder node or collection
+cannot, because they have no list holder. The decoded members of each
+Set are distinct:
+
+- the leaf and scalar members are distinct by SameValueZero as
+  authored, and they are primitives;
+- a Promise member decodes to its chunk. Distinct Promises have
+  distinct chunks (LLP 0164 B7), and a native Set holds one Promise at
+  most once;
+- a node member decodes to its one allocation, and distinct authored
+  nodes decode to distinct allocations (B34). A member at an alias slot
+  of the list row is patched before the mapper reads `E` (LLP 0161
+  B24).
+
+No primitive is SameValueZero to an object, and a chunk is not a
+decoded node. So `new Set` adds each member once and `new Map` adds
+each key once, in list order, with the authored size. The mapper runs
+once for each list (B15).
+
+**Dates.** Each Date is valid, fresh, at one value position, and not a
+key or a member (B26). A nested Date is converted once, with one
+`toJSON` call, in the walk of the holder of its slot, and a later
+position above it visits no slot (B35). A Date that is the whole result
+of a Promise, shared or not, misses the dedupe map, writes no path
+entry, and is one `$D` in the row at `q` (LLP 0164 B10). Each
+registration on that chunk gets that one Date. The certified comparison
+is kind and epoch. No Date identity observation is added.
+
+**Observation.** The observation of `MRD` holds at each leaf slot. The
+alias partition of B34 holds at each position of a record, an array, a
+Map or a Set, Promise results included. The Promise alias partition of
+LLP 0164 B7 holds at each Promise position of either kind, in every
+row. Two positions hold one decoded object or one chunk exactly when
+they hold one authored node or one authored Promise. A chunk is not a
+decoded node, so the two partitions do not mix. A Promise below a
+shared node is at one slot. It is read through each position of that
+node in one decoded object, so it is one chunk, by the node partition.
+R-087 is applied at plain-record fields only. This is the alias
+partition of LLP 0107 B3 and LLP 0117 B3 with the result slots and the
+Promise handle identity of LLP 0107 B1, with no new observation.
+
+**Completed agreement.** Take two completed schedules of an input of
+`MRAMQXD` with any job order, batch composition, read completion
+order, flush cut, byte partition, order of the retries of the Promises
+and interleaving of calls. Each decodes the same values, presence,
+order, R-087 projection, SameValue special numbers and BigInts, Date
+kind and epoch at each slot, keys and members in order, Promise
+outcomes, node alias partition and Promise alias partition, modulo the
+renaming of IDs. So B7 holds for `MRAMQXD`. Agreement is a claim on
+completed runs only.
+
+**Reachability and liveness.** These are separate results.
+
+- **Source reachability.** This section gives the arm of each admitted
+  step at the pin. It does not show that an input or a schedule
+  occurs. It runs no probe.
+- **Liveness.** It needs normal completion: A2 and A5 of LLP 0161 B1,
+  the service of B8 and B19, the fulfillment of each Promise
+  (LLP 0164 B1 item 3), and the flush service that writes each pair
+  (B20). Under these premises the one value reaction of each Promise
+  runs, each `q` is retried once, its row is written and its pending
+  unit is paid, each pair is written, and the close follows. `$@q`, the
+  references, the leaves and the buffered ledger edge add no wait, and
+  each list of a shared Map or Set is ready. So each group completes as
+  for `ρ(I)`, after its own Blob and list waits.
+
+Liveness does not give reachability, and agreement does not give
+liveness.
+
+**Claim.** B2–B9 hold for `MRAMQXD` in both ledger profiles, with the
+observation of `MRD`, the alias partition of B34 and the Promise alias
+partition of LLP 0164 B7. This advances Q62 coverage for `MRAMQXD`
+only. It adds no ruling and no observation.
+
+**First missing obligations.** Each case is outside `MRAMQXD`.
+
+- **A cross-holder position with a list holder,** for a node, a
+  collection or a Promise. As in B30, B32 and LLP 0164 B11.
+- **A first home in a Promise row** for a cross-holder node, a
+  collection or a Promise. As in B30 and LLP 0164 B11.
+- **A list of a shared Map or Set that can be `BLOCKED` at its
+  first-home marker.** As in B31 and B32.
+- **Shared Blobs.** As in B29.
+- **A shared Promise as the whole result of a Promise.** Excluded by
+  B19 item 4, as in LLP 0164 B9.
+- **Invalid Dates, Dates at two slots, and Date keys and members.** As
+  in B35.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAMQXD`. The renderer identity reads
+  stay undeclared. The lift is deferred.
+
+No model run checks `MRAMQXD`.
 
 ## Boundary contract
 
@@ -5980,8 +6352,8 @@ The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
 `MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26,
 `MRDN` of B27, `MRDS` of B28, `MRA` of B29, `MRAX` of B30, `MRM` of B31,
-`MRMX` of B32, `MRAD` of B33, `MRAMX` of B34 and `MRAMXD` of B35, in
-the pinned
+`MRMX` of B32, `MRAD` of B33, `MRAMX` of B34, `MRAMXD` of B35 and
+`MRAMQXD` of B36, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -6006,7 +6378,9 @@ included, and B33 the observation of `MRD` at each leaf slot below a
 shared record or array of `MRAD`, with the alias partition of B29,
 and B34 the alias partition of all shared nodes of `MRAMX` together,
 Promise results included, and B35 the observation of `MRD` at each
-leaf slot of `MRAMXD`, with the alias partition of B34. Every
+leaf slot of `MRAMXD`, with the alias partition of B34, and B36 the
+observation of `MRD` at each leaf slot of `MRAMQXD`, with the alias
+partition of B34 and the Promise alias partition of LLP 0164 B7. Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
@@ -6017,7 +6391,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B35 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B36 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -6295,7 +6669,12 @@ of a shared Map or Set is reserved once and is `INITIALIZED` at its
 one marker, and the unit of each Promise has at most one dirty
 reference, to row 0. In `MRAMXD` each leaf is at one slot with the
 holder of its parent, is visited once and adds no dependency, and each
-long-text slot reserves one ID and two pending units.
+long-text slot reserves one ID and two pending units. In `MRAMQXD`
+each shared Promise has one task, one ID and one pending unit, made at
+its first home, which is fixed by the input. The dirty references of
+the unit of each row are the IDs of the shared Promises that it
+records, with the ID 0 for a Promise row with a cross-holder position,
+as one ID or a Set, and they are never sent.
 
 ## Model
 
@@ -6303,7 +6682,8 @@ Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
-`MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX` or `MRAMXD`.
+`MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX`, `MRAMXD` or
+`MRAMQXD`.
 
 ## Rulings
 
@@ -6366,6 +6746,10 @@ ruling and no observation.
 B35 applies the observation of `MRD`, with R-087 only at plain-record
 fields, at each leaf slot of `MRAMXD`, with the alias partition of
 B34. It adds no ruling and no observation.
+B36 applies the observation of `MRD`, with R-087 only at plain-record
+fields, at each leaf slot of `MRAMQXD`, with the alias partition of B34
+and the Promise handle identity of LLP 0107 B1. It adds no ruling and
+no observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -6376,7 +6760,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B35 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B36 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
