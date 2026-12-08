@@ -903,7 +903,8 @@ obligation.
   fields and fresh trees of `MRF` of LLP 0159 B19 with such hints, in
   the same way, with SI when the base input has a Blob. B26 puts the
   inputs of `MRL` of LLP 0159 B20 in `D` and carries `MRLH` of
-  LLP 0156 B17 in the same way.
+  LLP 0156 B17 in the same way. The inputs of `MRU` of LLP 0159 B21
+  are not in `D` (limits of B26).
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
@@ -6207,18 +6208,22 @@ forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the long-text slots:
 
 - **B2 and B3.** A chunk `t` is internal-only (LLP 0161 B13), so it is
-  never an operand of `use` and React never registers on it. A `q` of
-  a tree with a long-text result is named by one `$@`, so it is an
+  never an operand of `use` and React never registers on it. A `q`
+  whose whole result is a long text is named by one `$@`, so it is an
   admitted chunk, and `use` returns its value, the string, after
-  `'fulfilled'` (B3). Its parse ends `INITIALIZED`, so each grant on
-  it is eager or late (LLP 0161 B13). `RJ` does not change: the
+  `'fulfilled'` (B3). Its parse makes no handler and ends
+  `INITIALIZED`, so each grant on it is eager or late (LLP 0161 B13).
+  A holder whose long texts sit in slots can still wait on its Blob
+  and list uses. So a grant on the root, or on a `q` with a record or
+  array result, takes the forms of B25. `RJ` does not change: the
   dispatch of a `T` row calls no function. `EX` reads the parse forms
   of LLP 0159 B6 and B15 for each holder. A long text adds no
   dependency, so these forms are those of the same holder with each
   long text present at the parse.
 - **B4.** The slot of a long text is written by the parse that makes
-  its container, the first write site of `WS`. The value of a `q` with
-  a long-text result is written once. A string has no slot. The marker
+  its container, the first write site of `WS`. The value of a `q`
+  whose whole result is a long text is written once. A string has no
+  slot. The marker
   `"$t"` is a readiness edge to a chunk that is `INITIALIZED` at the
   parse (LLP 0161 B13), so `t` is settled before every holder that
   reads it.
@@ -6392,8 +6397,9 @@ of B25 hold, with these readings:
 2. **Nodes and counts.** As in B25 item 2.
 3. **L1.** Server inventory item 7 gives the certified observation of
    `B`, with the leaf rule of LLP 0159 B20. React never registers on a
-   chunk `t`. A grant on a `q` with a long-text result is eager or
-   late.
+   chunk `t`. A grant on a `q` whose whole result is a long text is
+   eager or late. A holder with long texts in its slots keeps its other
+   dependencies, so its grant can still be deferred, as in B25.
 4. **L2.** `RJ` holds: the dispatch of a `T` row calls no function and
    starts no chain (LLP 0161 B13).
 5. **L3.** A long-text slot is written by the parse that makes its
@@ -6431,6 +6437,13 @@ effect of a hint.
   long string with a lone surrogate, a long string above the bounds
   of item 5 of that section, the other leaves of LLP 0107 and the
   other cases beyond B19.
+- **`undefined` of `MRU` (LLP 0159 B21).** LLP 0159 B21 proves B2–B9
+  of that LLP for `MRU`, with R-087 at plain-record fields only.
+  Without hints, `MRU` is not in `D`: LLP 0161 B1–B7 read for an input
+  of `MRU` is missing first, then the declared reads of B5 for an
+  `undefined` value and for a record field that the revival deletes.
+  With hints, the inventory of LLP 0156 B16 step 3 read for `MRU` is
+  missing first.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
 ## Boundary contract

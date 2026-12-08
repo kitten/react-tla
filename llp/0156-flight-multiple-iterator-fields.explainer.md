@@ -1959,6 +1959,8 @@ text chunks added, and puts the hint-free inputs of `MRL` in its set
 **Limits.** Each names its first missing obligation.
 
 - **Inputs outside `MRL`.** As in the list beyond B20 of LLP 0159.
+  For `undefined` of `MRU` of LLP 0159 B21 the first missing step is
+  the inventory of B16 step 3 read for `MRU`.
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
