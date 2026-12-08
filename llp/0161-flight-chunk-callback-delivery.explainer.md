@@ -26,8 +26,9 @@ registration on an exposed chunk. B6 gives one fulfillment per
 reference on an internal-only chunk. B7 gives the grant kinds and
 their exact boundaries. B8 covers reentry by callbacks that return.
 B9 lists the only order facts that hold. B10 separates
-schedule-dependent order from observation equality. B11 gives the
-limits.
+schedule-dependent order from observation equality. B11 admits the
+same-row aliases of LLPs 0107 and 0117 in the base input and proves
+their parser-local patches. B12 gives the limits.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -57,14 +58,25 @@ a mapper and a path
 A **program function** is a function that the program, or a job of the
 host for the program, passes to `then`.
 
+A **readiness edge** from `H` to `t` is a marker in the row of `H`
+that revives through `getOutlinedModel` with the ID `t`: a plain `$`
+reference, a path reference, `$B`, `$Q` or `$W` (2664). Only a
+readiness edge can make a parse wait. The marker `$@` **names** chunk
+`t` as a handle. It returns the chunk and adds no dependency and no
+list entry (3082), so it is not a readiness edge.
+
 The premises are these:
 
-- **A1, acyclic names.** No row names its own ID, and the relation
-  "the row of `H` names chunk `t`" is a finite DAG. For the new work
-  this is N6 and U2 of LLP 0159 B19. For the base input it is the rank
-  induction of LLP 0134 B8 and the backward model order of LLP 0107,
-  without the same-row aliases of LLP 0107. An input of the base class
-  with a same-row alias is outside the domain.
+- **A1, acyclic readiness.** The readiness edges between distinct
+  chunks form a finite DAG. The only readiness edges from a row to its
+  own ID are the same-row aliases of B11. For the new work this is N6
+  and U2 of LLP 0159 B19, with no same-row alias. For the base input it
+  is the rank induction of LLP 0134 B8 and the backward model order of
+  LLP 0107, and its same-row aliases are those of B11. A1 does not
+  restrict `$@`. The relation that also has the `$@` edges need not be
+  acyclic: a Promise result can refer by a path to its first copy in
+  the root (LLP 0107 B1 and Model), while the root names that Promise
+  by `$@`.
 - **A2, normal success.** No chunk of the domain becomes `ERRORED` or
   `HALTED`. No parse throws, no read fails, no Promise rejects, and the
   response is not a partial stream and is not aborted. Each path of a
@@ -122,20 +134,27 @@ Prose-only. A chunk is **exposed** when the program can hold it, and
    development row (LLP 0107, LLP 0134 B7), so none of these runs.
 
 So a program function is an entry only of a list of an exposed chunk,
-and a reference is an entry only of a list of a chunk that some row
-names. A chunk can be both. Then its list can hold both kinds of entry,
-in one array.
+and a reference is an entry only of a list of a chunk that is the
+target of a readiness edge. A self reference of B11 is an entry only
+during the parse of its own chunk. Naming by `$@` adds no entry.
 
 **The new work.** In the fresh trees of LLP 0159 B19, each `L` and each
-`b` is named once, by its one use (U2), so it is internal-only. Each
-Promise chunk `q` of a fresh tree is named once, by `$@` in the row of
-its holder, which adds no listener (3082). No row of the new work
-names chunk 0. No row of the base input names an ID of the new work,
-because these IDs are fresh (LLP 0159 B19, dedupe isolation). So in
-the new work the list of `L` or `b` holds at most one reference and no
-function, and the list of a `q` holds only program functions. Only a
-chunk that the base input both exposes and names can hold a mixed
-list. B3–B5 do not depend on which entries a list holds.
+`b` is the target of one readiness edge, from its one use (U2), so it
+is internal-only. Each Promise chunk `q` of a fresh tree is named only
+by one `$@` in the row of its holder, which is not a readiness edge.
+No row of the new work has a readiness edge to chunk 0 or names it.
+No row of the base input names an ID of the new work, because these
+IDs are fresh (LLP 0159 B19, dedupe isolation). So in the new work the
+list of `L` or `b` holds at most one reference and no function, and
+the list of a `q` holds only program functions.
+
+**Mixed lists are conditional.** A list holds both kinds of entry only
+if all of these hold: the base input exposes a chunk `c` and has a
+readiness edge to `c` from the row of another chunk `H`, the program
+registers on `c`, and the parse of `H` runs while `c` is `PENDING` or
+`BLOCKED`. This LLP does not show that an input and a schedule of the
+domain reach such a list, and it does not exclude one. B3–B5 do not
+depend on which entries a list holds, so they hold in both cases.
 
 ### B3: The list lemma for a model chunk
 
@@ -157,7 +176,9 @@ arrived and which no parse has read.
 - `waitForReference` appends one new reference to the resolve list
   and the same object to the reject list of its target, which is
   `PENDING` or `BLOCKED` (2328, 2664). It runs in the parse of another
-  chunk (A1).
+  chunk along a readiness edge (A1), or in the parse of `c` itself for
+  a same-row alias of `c`. Call the second kind a **self reference**
+  (B11).
 - The restoration of M3 puts back the arrays that a step detached.
 
 The walk of `fulfillReference` adds a reference only at a lazy wrapper
@@ -181,14 +202,18 @@ dependency
 (`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`)
 or from `initializeChunkIfUnblocked` at the last release
 (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+The last release can be the last self patch of B11, inside the
+completion of the parse of `c`.
 It reads `c.value` into a local and writes `INITIALIZED`, the value and
 the reason before it calls a function. So after a detachment, no
 `then` and no wait reaches the detached arrays.
 
 **M3, restoration on a block.** A fill with a resolve list parses `c`
-at once (1014). By A1 no reference to `c` is added during its own
-parse, and by A3 no program function runs in it. So at the end of the
-parse `c.value` and `c.reason` are `null` (1232). Two cases follow.
+at once (1014). By A1 the only references that are added to `c`
+during its own parse are its self references, and by A3 no program
+function runs in it. The completion detaches them, puts nothing back
+and fulfills each of them (B11 S3). So at the end of the parse
+`c.value` and `c.reason` are `null` (1232). Two cases follow.
 
 - The parse ends `INITIALIZED`. `wakeChunkIfInitialized` dispatches the
   detached resolve array (M4)
@@ -198,8 +223,9 @@ parse `c.value` and `c.reason` are `null` (1232). Two cases follow.
   (`Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`).
   The scan follows the handler chunk of the reference and the
   references on its list, and it returns a handler only if it reaches
-  `c` again. That is a cycle of names through `c`, which A1 excludes.
-  So the scan changes nothing. The step then writes the detached
+  `c` again. No list outside a parse holds a self reference (B11 S3),
+  so that is a cycle of readiness edges between distinct chunks
+  through `c`, which A1 excludes. So the scan changes nothing. The step then writes the detached
   resolve array itself back into `c.value`, and the reject array into
   `c.reason`. A later `then` or wait appends to that same array.
 
@@ -211,13 +237,15 @@ chunk has at most one resolve array, with its entries in the order in
 which they were added.
 
 **M4, dispatch.** Every call of a function entry and every
-`fulfillReference` of a reference entry of a list of `c` is made by
-`wakeChunk`
+`fulfillReference` of a reference entry of a list of `c`, other than a
+self reference, is made by `wakeChunk`
 (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`)
 on that array, after `c` is `INITIALIZED` with the value `v`. Two steps
 call it in the domain: `wakeChunkIfInitialized` after a fill whose
 parse ends `INITIALIZED`, and `initializeBlockedChunk` when the stored
-array is not `null`. The cycle paths of 785 and 1232 do not run (A1).
+array is not `null`. The cycle path of 785 does not run (A1). The
+cycle branch of 1232 runs exactly for the self references, and it
+fulfills them before `c` is `INITIALIZED` (B11 S3).
 `wakeChunk` visits the entries in array order. It calls a function
 entry as `f(v)`, with one argument and no receiver, and it ignores the
 return value. It passes a reference entry to `fulfillReference` with
@@ -237,17 +265,27 @@ rejected.
 chunk (1014), and each ID has one model row (LLP 0159 B5). A recipe is
 parsed by its first `then` or first `getOutlinedModel`, which moves it
 to `BLOCKED`. `initializeChunkIfUnblocked` acts only on a `BLOCKED`
-chunk, and no step leaves `INITIALIZED`. So `c` is parsed once and
+chunk, and no step leaves `INITIALIZED`. When the last self patch
+initializes `c` inside the completion, the completion returns at once,
+because `c` is no longer `BLOCKED` (1232). So `c` is parsed once and
 initialized once, and each of its arrays is dispatched at most once.
 
 ### B4: Transitive synchronous fulfillment
 
-Prose-only. **W, no wake inside a parse.** A parse calls only client
+Prose-only. In this section a reference entry of a dispatched array
+is never a self reference (M4).
+
+**W, no wake inside a parse.** A parse calls only client
 functions and, through the mappers, the constructors of A3. A nested
 parse of a recipe ends with `c.value` `null` (M3), so its
 `initializeBlockedChunk` wakes nothing. `getOutlinedModel` on another
-state reads or waits and wakes nothing. So no `wakeChunk` runs inside a
-parse. A wake runs in a row dispatch after the parse of the fill has
+state reads or waits and wakes nothing. The completion of a parse,
+outer or nested, can run `fulfillReference` for its own self
+references and, at the last of them, `initializeBlockedChunk` on its
+own chunk. That chunk then holds no array (B11 S3), so this wakes
+nothing either. So no `wakeChunk` runs inside a parse. W is refined in
+its proof, not in its statement: a `fulfillReference` can run inside a
+parse, but only for a self reference. A wake runs in a row dispatch after the parse of the fill has
 returned, or inside another wake. A program function runs inside a
 wake or inside its `then`, after the parse of that `then` has returned.
 So no parse is active at any wake.
@@ -281,7 +319,8 @@ once (B6), A1 excludes a cycle, and each program function returns
 **State at a call.** When the wake of `H` calls `f(v)`:
 
 - `H` is `INITIALIZED` and `v` is its value, with every waiting slot
-  filled, because `h.deps` is zero;
+  and every same-row alias slot filled, because `h.deps` is zero
+  (B11 S4);
 - each chunk that the chain initialized below `H` is `INITIALIZED`;
 - each entry of the array of `H` before `f` has run with all its work,
   and no entry after `f` has run.
@@ -318,8 +357,10 @@ The count is per registration. A function that is registered twice on
 `H` is called twice.
 
 *Proof.* First, every chunk of the domain that is parsed reaches
-`INITIALIZED`. By induction on the rank of A1: a parse waits only on a
-chunk that its row names. That chunk is `PENDING`, and its row arrives
+`INITIALIZED`. By induction on the rank of A1: a parse waits on its
+own chunk only for its self references, which its completion
+discharges (B11 S4). Otherwise it waits only on the target of a
+readiness edge of its row. That chunk is `PENDING`, and its row arrives
 by A5 and is parsed at the fill, because the wait is on its list; or it
 is `BLOCKED` after its own parse. In both cases it has a lower rank, so
 it reaches `INITIALIZED`, and M4 dispatches the array that holds the
@@ -359,7 +400,8 @@ the `await` or the reaction. J2 never runs inside a client step.
 ### B6: One fulfillment per reference, and internal-only chunks
 
 Prose-only. Let `t` be a chunk of the domain and `r` a reference on its
-list. Then `r` is fulfilled exactly once:
+list, other than a self reference. B11 S3 and S4 give the same result
+for a self reference. Then `r` is fulfilled exactly once:
 
 - `waitForReference` puts `r` in exactly one resolve array of `t`, the
   live one (M1). That array is detached once and is put back as the
@@ -459,9 +501,10 @@ each such call returns.
   is dispatched at its release, which can be later in the same chain.
 - A `then` on a recipe parses it inside the callback. By W that parse
   wakes nothing. It can add references to the lists of `PENDING` or
-  `BLOCKED` chunks, along the names of A1 and never to its own list.
-  It ends `INITIALIZED`, and the `then` grants at once, or `BLOCKED`,
-  and the grant is deferred.
+  `BLOCKED` chunks, along the readiness edges of A1. It adds to its
+  own list only its self references, and its completion removes and
+  fulfills them (B11). It ends `INITIALIZED`, and the `then` grants at
+  once, or `BLOCKED`, and the grant is deferred.
 - A `next()` gets the site of its ordinal (LLP 0160 B6).
 
 So B5 and B6 hold for each registration and each reference made inside
@@ -496,6 +539,11 @@ Prose-only. Under B1 only these order facts hold:
    which that chunk is reachable (B2).
 8. **Jobs.** For path N, J2 runs after J1 and after the step that
    calls the resolve function (LLP 0141 B9 item 4).
+9. **Self patches.** The self patches of a chunk run in the
+   completion of its parse, in revival order. They come after the
+   whole revival of its row, before every fill of a waiting slot of
+   that chunk, before the chunk is `INITIALIZED` and so before every
+   grant on it and every read of it by another row (B11 S4).
 
 Nothing else is ordered. In particular there is no order between the
 root and a Promise chunk apart from fact 7, because `$@` adds no
@@ -523,7 +571,8 @@ position in the trace, because the interleaving differs. By induction
 on the program, both schedules make the same named registrations, and
 B5 gives each the same number of calls. Each call gets the value of the
 same position, which decodes to the same observation in both schedules
-(LLP 0159 B7 and B19), with the same alias partition.
+(LLP 0159 B7 and B19), with the same alias partition. Each same-row
+alias slot holds the same target in both schedules (B11 S6).
 
 The schedules need not agree on the grant kind (B7), the step of a
 grant, the step that makes `vH`, the ID of a chunk, which row ends a
@@ -532,7 +581,115 @@ facts. This LLP claims no order equality between schedules. It adds a
 delivery statement to the observation of LLP 0159 B7, and it changes no
 Q63, Q64 or Q65 result.
 
-### B11: Limits
+### B11: Parser-local self references of same-row aliases
+
+Prose-only. This section admits benign sharing inside one row of the
+base input and proves that its patches keep B3–B10. It adds no cyclic
+authored object.
+
+**S1, the class.** The server walk of a task `H` registers an object
+that has no dedupe entry at the entry of its parent plus the property
+name, when the parent has an entry and the name has no colon
+(`Source packages/react-server/src/ReactFlightServer.js:5059@f732f2ad70f3`).
+A later visit of that object returns the entry
+(`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
+When the entry starts at `$H`, the later visit writes a **same-row
+alias** `$H:k1:…:kn` with `n ≥ 1` into the row of `H`. The domain
+admits exactly the aliases that LLP 0107 (Model, installation and
+publication) and LLP 0117 (item 3) admit: the path starts at the value
+of the row of `H` and goes only through inline own slots, with no
+alias, constructor or deleted field on it, and it ends at an earlier
+inline record or array shell or at an installed binary slot of the
+same row. In this domain the rows with such aliases are rows of the
+base input: the root row, the rows of its strong Promise results and
+the rows of its collection lists. The new work of LLP 0159 B19 has
+none, because its trees are fresh and singly held. The path has at
+least one inline own slot, so the value of a row with such an alias is
+an inline record or array.
+
+**S2, the parse.** Let the row of `H` have `s ≥ 1` same-row aliases and
+let the parse of `H` add `e ≥ 0` waits on other chunks. Each parse
+starts with `initializingHandler` `null` and with `H` `BLOCKED` and
+no arrays (1205). A nested parse saves and restores
+`initializingHandler`
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`),
+so each wait of the parse of `H` counts on one handler `hH`, and the
+aliases of a nested chunk count on the handler of that chunk. The
+revival visits the row in a fixed order
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+At each alias, `getOutlinedModel` finds `H` `BLOCKED` and calls
+`waitForReference` (2664, 2328). This appends a self reference `ri`
+with the handler `hH` to a new resolve array of `H` and the same
+object to a new reject array, adds one to `hH.deps` and leaves the
+placeholder `null` in the alias slot. By A1 no nested parse waits on
+`H`, and by A3 no program function runs. So at the end of the
+revival the resolve array of `H` is exactly `r1, …, rs` in revival
+order, and `hH.deps` is `s + e`.
+
+**S3, the completion.** `completeChunkInitialization` (1232) runs with
+`hH` not errored (A2). It records `hH.value` and `hH.chunk = H`,
+detaches both arrays and sets both fields of `H` to `null`. For each
+`ri`, `resolveBlockedCycle` returns `hH` at its first test, because
+`ri.handler.chunk` is `H`, and it reads no list (758). So each `ri` is
+cyclic and its reject twin is removed. The deferred group of the
+documented scan is empty, so nothing is put back on `H` and the reject
+array is dropped. Then `fulfillReference` runs for each `ri` in
+revival order with the value of the row (2083). The path goes through
+own data slots and meets no lazy value, so the walk does not throw.
+The mapper returns the target unchanged
+(`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`),
+and the step writes it into the alias slot. The key is not empty and
+not `__proto__` (LLP 0107), so `hH.value` is unchanged. No parent is
+an element tuple (LLP 0107, LLP 0133), so the element branch does not
+run. Each patch reads only shells and binary slots that the revival
+allocated, never an alias slot and never a slot that waits, and it
+writes only its own slot. So the order of the patches does not change
+the value. A self reference is on a list only from its alias in the
+revival to the completion of the same parse. So no list holds a self
+reference outside a parse.
+
+**S4, accounting and publication.** `hH.deps` grows only during the
+parse of `H`: the parse restores the previous handler when it ends,
+and every later parse starts with no handler (1337, 1205). Each self
+patch removes one dependency, once. Each wait on another chunk is
+removed once, at the wake of its target (B6). So `hH.deps` reaches
+zero exactly once, and `initializeChunkIfUnblocked` then initializes
+`H` once with `hH.value` and the reason `null` (2041, 2016).
+
+- If `e = 0`, the last self patch initializes `H` inside the
+  completion. `H` holds no array, so nothing is woken, and the
+  completion returns because `H` is not `BLOCKED` (1232).
+- If `e > 0`, `H` stays `BLOCKED` with no array after the patches, and
+  the last wake of an external target initializes it, as in B4.
+
+A wake does not run inside a parse (B4 W), so every self patch of `H`
+comes before every fill of a waiting slot of `H`. `H` is `INITIALIZED`
+only after its last patch. So no grant and no read by another row
+gets the partial value of LLP 0107.
+
+**S5, detachment and restoration.** The array of self references is
+detached once, at the completion, and is never put back or
+dispatched. A fill detaches the array `L0` of `H` before the parse
+(1014). If the parse ends `INITIALIZED`, `L0` is dispatched (M4). If it
+ends `BLOCKED`, the scan of 785 reads only the references of `L0` and
+the lists outside the parse. The handler chunk of a reference of `L0`
+is a chunk whose parse ended before the fill, not `H`. These lists
+hold no self reference (S3), so the scan reaches `H` only through a
+cycle of readiness edges between distinct chunks, which A1 excludes.
+So `L0` goes back as the same array (M3). A first `then` and a nested
+parse start with no array, and after the completion `H` still has
+none, so the next entry makes a new array.
+
+**S6, consequences.** B3–B10 hold for inputs with these aliases, with
+the self references handled by S2–S5. The program and the other rows
+read `vH` only after all self patches, so every alias slot holds its
+target, the same identity as at the first home. This is the alias
+partition of LLP 0107 B3, so the observation of LLP 0159 B7 is
+unchanged. B11 is a proof for the admitted class. It does not show
+that a given input or schedule of the class occurs, and it adds no
+probe.
+
+### B12: Limits
 
 Prose-only. This LLP does not cover:
 
@@ -542,8 +699,13 @@ Prose-only. This LLP does not cover:
 - rejection of any chunk, a failed read, a rejecting Promise, an error
   or halt of a chunk, a partial stream, abort and EOF before every row
   of the domain;
-- a cycle of names, a same-row alias of LLP 0107 and every case in
-  which the cycle steps of 785 or 1232 run;
+- a cycle of readiness edges between distinct chunks, a cyclic
+  authored object, the cycle path of 785, and a cycle step of 1232
+  for a reference that is not a self reference of B11;
+- a same-row path that ends at or goes through a Map, Set or Blob
+  slot, a `$@` slot, a handle slot, a deleted field or another alias
+  slot, same-row aliases in the new work, and malformed or forged
+  rows;
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
 - the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
@@ -563,7 +725,9 @@ exposed chunk gets exactly one call, with the value of the chunk and no
 receiver. Its reject function is never called. A registration with no
 resolve function gets no call. A path-N registration gets one resolve
 call and one J2. Each reference on a chunk of the domain is fulfilled
-once and never rejected. Only the order facts of B9 hold.
+once and never rejected. Each self reference of an admitted same-row
+alias is fulfilled once, in the completion of the parse of its chunk,
+before that chunk is `INITIALIZED`. Only the order facts of B9 hold.
 
 ## Sources
 
@@ -601,9 +765,18 @@ once and never rejected. Only the order facts of B9 hold.
   and `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
   read the Node stream, close the response at its end and settle the
   chunks at close.
-- LLPs 0093, 0107, 0134, 0141, 0155, 0156, 0159 and 0160 give the
-  delivery relation, the order of names, the service, the path-N
-  premises and the release chains that this LLP composes.
+- `Source packages/react-server/src/ReactFlightServer.js:5059@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`
+  register an object at its parent path and reuse that entry.
+- `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`
+  save and restore the handler, revive a row in order and map an
+  alias to its target.
+- LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
+  give the delivery relation, the order of readiness edges, the
+  admitted same-row aliases, the service, the path-N premises and the
+  release chains that this LLP composes.
 
 ## Invariants
 
@@ -611,9 +784,11 @@ Prose-only. In the domain of B1, each resolve array of a model chunk is
 detached once, is put back as the same array at most once, and is
 dispatched at most once, in array order, with the value of its chunk.
 Program functions are entries only of exposed chunks, and references
-only of named chunks. Each path-D registration with a resolve function
-on an exposed chunk is called exactly once, each reference is fulfilled
-exactly once, and no reject entry is called. Eager and deferred grants
+only of targets of readiness edges. A self reference is an entry only
+during the parse of its own chunk, and is fulfilled in its completion.
+Each path-D registration with a resolve function on an exposed chunk
+is called exactly once, each reference is fulfilled exactly once, and
+no reject entry is called. Eager and deferred grants
 are inside row dispatches, at step boundaries of every controller, and
 before EOF.
 
@@ -631,7 +806,7 @@ and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B10 with the cited lines and LLPs.
+1. **Proof.** B2–B11 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

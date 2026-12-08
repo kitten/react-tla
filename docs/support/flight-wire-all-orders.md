@@ -588,11 +588,15 @@ hold. It has no model and adds no gate result.
 
 [LLP 0161](../../llp/0161-flight-chunk-callback-delivery.explainer.md)
 gives the same delivery for the root chunk, the Promise chunks and the
-list and Blob chunks of LLP 0159, for `MRF` with no same-row alias.
-The root and each `$@` chunk are exposed. A list or Blob chunk is
-internal-only and holds only references. One array can hold program
-functions and references, and a wake can initialize further chunks in
-the same synchronous step, depth first in array order. Each
+list and Blob chunks of LLP 0159, for `MRF` with the admitted base
+same-row aliases of LLPs 0107 and 0117. The root and each `$@` chunk
+are exposed. A list or Blob chunk is internal-only and holds only
+references. An array holds program functions and references together
+only on a chunk that the base input exposes and that another row
+waits on; this is proved if it occurs, not shown to occur. A wake can
+initialize further chunks in the same synchronous step, depth first in
+array order. The self references of same-row aliases are patched in
+the completion of their own parse, before the chunk is initialized. Each
 registration with a resolve function gets exactly one call with the
 value of its chunk, and each reference one fulfillment. Eager and
 deferred grants are inside row dispatches, before EOF. Only listed
