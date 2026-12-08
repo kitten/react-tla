@@ -192,9 +192,9 @@ offset. The byte order stays a literal or omitted, and B38 adds no
 premise. B39 lets the byte order of the eight getters with more than
 one byte be a read scalar, which `ToBoolean` converts, with no `LE`.
 It also declares the `undefined` result of an element read whose key
-is fixed and canonical but not a valid integer index, with no
-prototype read, and under `NC` of B40 of each canonical key that
-misses. Keys that are not canonical, symbols and objects stay
+passes the gate of its item 2 (fixed, or any key under `NC` of B40)
+and is canonical but not a valid integer index, with no prototype
+read. Keys that are not canonical, symbols and objects stay
 outside. B39 corrects the bounds of B38 for negative zero, large
 BigInts and the text of an integer, and adds no premise. B40 separates
 the numeric conversions that the language fixes, which need no
@@ -208,7 +208,13 @@ read scalar key, and `Object.keys(x)` of a record whose own-key order
 is in `≈`, with the reads `ks.length` and `ks[i]` of that list. It
 separates own presence from inherited presence, adds the global
 `Object` to SG and reads `NC` for a key that the language does not
-fix. A value read with a computed key, other receivers and other key
+fix. B42 adds the value read `x[k]` of a decoded plain record with a
+key operand of B41, only for an own key or a key that is missing on
+the prototype, so it reads no inherited property. It adds the premise
+`OP` that the `%Object.prototype%` of the two client realms agree at
+each key that the code reaches, with no claim that the two runs share
+one realm, and repairs the inherited reads of B5, B27 and B41 with
+it. Inherited values of a computed key, other receivers and other key
 forms stay outside.
 
 The proof reuses only proved completed equality and delivery:
@@ -253,7 +259,8 @@ LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
 LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
 LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37–B39 also reuse
 the same LLPs as B36. B41 also reuses LLP 0107, LLP 0157 B7,
-LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B16–B41 do not
+LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B42 reuses the
+same LLPs as B41. B16–B42 do not
 use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
@@ -529,16 +536,18 @@ its descendants that satisfies items 1–8.
    in bounds or its key passes the gate of B39 item 2, is canonical and
    misses, as B39 states, and for a read of B41 the kind of its
    receiver and key operand and that an index of a key list is less
-   than its length, as B41 states. Where `T` depends on a numeric conversion that the language
+   than its length, as B41 states, and for a read of B42 the kind of
+   its receiver and key operand and that its key is own or missing,
+   as B42 states. Where `T` depends on a numeric conversion that the language
    does not fix, it reads `NC` (B40). A string that `String` or
    a concatenation of item 7 makes, the string of `toISOString` of
    B35, a BigInt that `StringToBigInt` makes in a comparison, a
    BigInt element of B36, a BigInt result of B37 and the string of a
-   key of B38, B39 or B41 and a key list of B41, are values that
+   key of B38, B39, B41 or B42 and a key list of B41, are values that
    the host must allocate. The language bounds a string at `2^53 - 1`
    code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33–B41). So `T` does not
+   reads it for the values of the input (B33–B42). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -901,8 +910,9 @@ with the React registrations of the renderer.
 
 | Declared read | Congruence under `≈` |
 | --- | --- |
-| `x.k` for a literal key `k` on a record: an IdentifierName after `.`, or a string or numeric literal between brackets (B40) | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, both sides read the same inherited value of the unmodified `Object.prototype` (A3), for example `undefined`, or the same intrinsic for `constructor`. A numeric literal key is the text of its value, the same in both runs when the language fixes it, and otherwise under `NC` (B40). |
-| `k in x` and `Object.hasOwn(x, k)` on a decoded plain record `x`, `k` a literal or a read scalar, and `Object.keys(x)` on an ordered record `x`, with `ks.length` and `ks[i]` of its list, `i` a literal or traversal index less than `ks.length` (B41) | Corresponding records have the same own keys, and ordered records the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21). No write adds or deletes a key or sets a prototype after the parse (B4, `WS`). The key `ToPropertyKey(k)` is the same in both runs, with `NC` for a Number key that the language does not fix (B40). Under SG and IN the two methods are the built-ins. `Object.hasOwn` reads only own keys, and `in` also reads the same unmodified `Object.prototype` (A3). So the results are the same boolean, or lists with the same strings in the same order (B41). |
+| `x.k` for a literal key `k` on a record: an IdentifierName after `.`, or a string or numeric literal between brackets (B40) | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, each side reads the unmodified `%Object.prototype%` of its own client realm (A3). Under `OP` of B42 both give `undefined`, or both give a built-in function of their realm, for example for `constructor`: corresponding intrinsics, not SameValue when the realms differ, which only the kind tests take, with the same results (B27, B42). A key with an accessor on either side, such as `__proto__` where the host provides it, is outside. A numeric literal key is the text of its value, the same in both runs when the language fixes it, and otherwise under `NC` (B40). |
+| `k in x` and `Object.hasOwn(x, k)` on a decoded plain record `x`, `k` a literal or a read scalar, and `Object.keys(x)` on an ordered record `x`, with `ks.length` and `ks[i]` of its list, `i` a literal or traversal index less than `ks.length` (B41) | Corresponding records have the same own keys, and ordered records the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21). No write adds or deletes a key or sets a prototype after the parse (B4, `WS`). The key `ToPropertyKey(k)` is the same in both runs, with `NC` for a Number key that the language does not fix (B40). Under SG and IN the two methods are the built-ins. `Object.hasOwn` reads only own keys. For a key that is not own, `in` reads the unmodified `%Object.prototype%` of each client realm (A3), which have the key in both runs or in neither under `OP` of B42. So the results are the same boolean, or lists with the same strings in the same order (B41, B42). |
+| `x[k]` on a decoded plain record `x`, `k` a key operand of B41, when the key `ToPropertyKey(k)` is an own key of `x` or the `%Object.prototype%` of the client realm has no property with it (B42) | Corresponding records have the same own fields, each a data property, with corresponding values, and the key is the same in both runs, with `NC` for a Number key that the language does not fix (B40). An own key gives the corresponding values of that field, as `x.k` does. A missing key gives `undefined` in both runs under `OP`. No inherited property is read, and no getter or function of the program runs (B42). |
 | `a.length` and `a[i]` on a dense array, `i` a literal or traversal index | The same length and corresponding elements (LLP 0159 B19, LLP 0112). |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
@@ -929,7 +939,8 @@ record other than those of B41, among them `x.hasOwnProperty(k)`,
 `Object.getOwnPropertyNames`, `Reflect.has`, spread and
 serialization, and the reads of B41 with another receiver or key
 form; the own keys of a record that is not an ordered record of B41;
-a value read of a record with a computed key; the reads of a Date other than the kind tests and
+a value read of a record with a computed key other than those of B42, among them a key of
+`%Object.prototype%`; an inherited read of the row `x.k` without `OP` of B42 or at an accessor; the reads of a Date other than the kind tests and
 the reads of B35, among them its identity, a setter, a conversion and
 the local-time reads; symbols; the reads of a binary leaf other than
 the kind tests of any decoded value and the reads of B36, B38 and B39,
@@ -1154,10 +1165,15 @@ of a decoded `ArrayBuffer` and `DataView` and the getters of a decoded
 `DataView` in the same way, under SG, IN and `TS`. B38 adds a read
 scalar key of a typed array and a read scalar offset of a getter in
 the same way, under the premises of B36 and B37. B39 adds a read
-scalar byte order of a getter and the `undefined` result of a fixed
-canonical key that misses in the same way, under the premises of B37
-and B36. B40 states which numeric conversions of these reads and of
+scalar byte order of a getter and the `undefined` result of a
+canonical key that passes the gate of B39 item 2 and misses in the
+same way, under the premises of B37 and B36. B40 states which numeric conversions of these reads and of
 the text of B2 item 7 the language fixes, and adds `NC` for the others.
+B41 adds the presence reads of a decoded plain record and the own
+keys of an ordered record in the same way, under SG with `Object`.
+B42 adds the value read `x[k]` of a decoded plain record with an own
+or missing key in the same way, under `OP`, and makes the inherited
+reads of B5, B27 and B41 read `OP`.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1232,7 +1248,9 @@ obligation.
   object, the presence reads of a record other than those of B41
   (`x.hasOwnProperty(k)`, `for…in` and the other forms of the limits
   of B41), the own keys of a record that is not an ordered record of
-  B41, a value read of a record with a computed key, the reads of a
+  B41, a value read of a record with a computed key other than those
+  of B42 (an inherited value, another key form or receiver), an
+  inherited read without `OP` of B42 or at an accessor, the reads of a
   Date
   other than the kind tests and the reads of B35 (its identity,
   setters, conversions, local-time and locale reads, invalid Dates and
@@ -1279,7 +1297,8 @@ obligation.
   a read of B37, the same premises for a read of B38 or B39, `NC` of
   B40 for code with a numeric conversion that the language does not
   fix, SG with `Object` and IN for code that calls `Object.hasOwn` or
-  `Object.keys` (B41), and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  `Object.keys` (B41), `OP` of B42 for code whose reads reach
+  `%Object.prototype%` at a key that is not own, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -6884,24 +6903,27 @@ These are the readings for the `undefined` slots:
   - **A deleted field.** Take `x.k` on a decoded record where the
     authored value at `k` is `undefined`. The decoded record has no
     own field `k` (LLP 0159 B21, 6551), in both runs. So the row of
-    B5 for a key that is not an own field applies: both runs read the
-    same inherited value of the unmodified `Object.prototype` of the
-    client (A3). That value is `undefined` only when
-    `Object.prototype` has no property `k`. LLP 0107 excludes only
+    B5 for a key that is not an own field applies: each run reads the
+    unmodified `%Object.prototype%` of its client realm (A3), and
+    `OP` of B42 makes the two reads agree. The value is `undefined`
+    only when `%Object.prototype%` has no property `k`. LLP 0107 excludes only
     colons, the empty key and the special model and revival fields,
     so keys such as `constructor`, `toString`, `valueOf` and
     `hasOwnProperty` are admitted, and for them the read gives an
     intrinsic function. The congruence is between the two decoded
     runs. B27 does not claim that the read gives `undefined` or the
     authored value.
-  - **An inherited intrinsic.** The equality of the two reads comes
-    from A3, not from `≈`, so it does not make the intrinsic a decoded
-    value. B2 limits its uses: text is a string or `String(n)` of a
+  - **An inherited intrinsic.** The agreement of the two reads comes
+    from A3 and `OP` of B42, not from `≈`, so it does not make the
+    intrinsic a decoded value. The two runs give built-in functions of
+    their own realms, which are not SameValue when the realms differ
+    (B42). B2 limits its uses: text is a string or `String(n)` of a
     number (item 7), an operand of `use` is an admitted chunk
     (item 5), and a traversal goes over an array, a Map, a Set, `C` or
     a literal list (item 6). So the intrinsic is never text, an
     operand or a traversed value. The kind tests of B5 give the same
-    result in both runs under A3. No other row of B5 takes a function.
+    result in both runs under A3, IN and `OP` (B42 fact 6). No other
+    row of B5 takes a function.
   - **An `undefined` value.** A declared read gives `undefined` at a
     kept slot, at a key with no inherited property, or as the value
     of a `q` whose whole result is `undefined`. `undefined` is a leaf
@@ -6922,7 +6944,9 @@ These are the readings for the `undefined` slots:
     `Object.hasOwn(x, k)` and `Object.keys(x)`. They read the decoded
     record, and both runs delete the same fields. So a deleted field
     is not an own key in either run, and `in` gives the same inherited
-    presence in both runs. They do not tell `{}` from
+    presence in both runs under `OP` of B42. B42 adds `x[k]`, which
+    gives `undefined` at a deleted key only when it is missing on the
+    prototype. They do not tell `{}` from
     `{k: undefined}` (R-087).
 - **B6–B8.** The derivation and the commit argument read the new
   values only through the reads above. A text child of B2 item 7 is
@@ -7095,8 +7119,8 @@ route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
 and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
 of `B` as in B25, with the readings of Part 1: `undefined` compared by
 SameValue, and each deleted field absent in both runs, where a read
-at its key gives the same inherited value of the unmodified
-`Object.prototype`. LLP 0156 B18 step 7 carries the observation of `B`
+at its key reads the unmodified `%Object.prototype%` of each run,
+under `OP` of B42. LLP 0156 B18 step 7 carries the observation of `B`
 to `BH`. B6–B8 then give equal sampled host observations, with the
 hint writes outside the container as in B25. ∎
 
@@ -7634,7 +7658,8 @@ argument, and with these properties:
      `DataView` and the getters of a `DataView`, each also with the
      read scalar operands of B38 and the read scalar byte orders of
      B39, or the `undefined` of an element read of B39 whose key
-     misses, or `ks.length` or `ks[i]` of a key list of B41. Some of
+     misses, or `ks.length` or `ks[i]` of a key list of B41, or
+     `x[k]` of B42. Some of
      these results,
      such as `a.length`, `r.done`, `b.size` and the results of B35–B39
      and B41,
@@ -8809,7 +8834,7 @@ In the inputs of `D` these are:
    B35.
 3. **Booleans and `null`.** The leaves of LLP 0107 and `r.done`.
 4. **`undefined`.** A slot of `MRU` (LLP 0159 B21), an inherited read
-   with no value (B27), `r.value` of a surplus site (B5) and a `get`
+   with no value (B27), `x[k]` at a missing key (B42), `r.value` of a surplus site (B5) and a `get`
    with no match (B30).
 5. **BigInts.** The values of `MRI` and the keys and members of `MRG`
    (LLP 0159 B24 and B25).
@@ -10387,8 +10412,9 @@ no key rule, no premise and no ruling.
   arithmetic or of another operation, or a traversal index in item 2,
   needs a row of B5 for that form.
 - **Reads that are not elements.** B39 declares the `undefined`
-  result of a fixed canonical key that is not a valid index. A key
-  that is not canonical or not fixed needs the limits of B39.
+  result of a canonical key that passes its gate and is not a valid
+  index. A key that is not canonical, or not fixed without `NC`, needs
+  the limits of B39.
 - **Byte order.** B39 admits a read scalar byte order for the eight
   getters with more than one byte. Another byte order needs a row of
   B5 that fixes it by declared reads.
@@ -10541,8 +10567,9 @@ applies and item 2 gives `undefined`.
   does not decide it. B38 no longer states that a negative BigInt
   gives a canonical negative Number. An out-of-bounds BigInt key
   follows the exact rule of `CanonicalNumericIndexString` on its
-  text: item 2 gives `undefined` when the key is fixed and canonical,
-  and otherwise `T` of B38 and B39 fails. Every BigInt `x` with
+  text: item 2 gives `undefined` when the key passes the gate of
+  item 2 (fixed with no premise, any key under `NC`) and is
+  canonical, and otherwise `T` of B38 and B39 fails. Every BigInt `x` with
   `0 ≤ x < t.length` gives a canonical key, because
   `t.length ≤ 2^53 − 1`, so `x` is an integer below `2^53` and the
   text of `m` is its digits (fact 5).
@@ -11209,9 +11236,10 @@ which IN keeps unmodified. So no decoded field can shadow it.
   read scalar goes: text of B2 item 7, a comparison of B5 or B34, a
   lookup argument of B30, a key operand of B41 and an operand of B38
   or B39.
-- **No value read with a computed key.** `x[ks[i]]` and `x[k]` with a
+- **Value reads with a computed key.** `x[ks[i]]` and `x[k]` with a
   read scalar `k` read a value with a computed key. The row `x.k` of
-  B5 takes only a literal key (B40), so these stay outside.
+  B5 takes only a literal key (B40). B42 admits these reads for an own
+  or a missing key.
 
 **`T`.** On the decoded values of the input, the receiver of items
 1 and 2 is a decoded plain record, the receiver of item 3 is an
@@ -11233,19 +11261,22 @@ in each run, from the pinned client and facts 1–7 below:
    An object of the parse is an ordinary object with the prototype
    `%Object.prototype%` of the client realm, and its own properties are
    data properties with string keys that are enumerable and
-   configurable, made in the order of the text (fact 6). LLP 0107
-   excludes the key `__proto__`, so no member of the text sets a
-   prototype.
-2. **The revival.** In the same parse the plain-record branch writes
-   each field back with an ordinary assignment, or deletes it when it
-   revives to `undefined`
+   configurable, made in the order of the text (fact 6). In
+   `ParseJSON` no member sets a prototype, and a member `"__proto__"`
+   makes an own data property (B42 fact 4 and correction 1).
+2. **The revival.** In the same parse the plain-record branch deletes
+   an own key `__proto__`
+   (`Source packages/react-client/src/ReactFlightClient.js:6544@f732f2ad70f3`),
+   and writes each other field back with an ordinary assignment, or
+   deletes it when it revives to `undefined`
    (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`).
    An assignment to an existing writable own data property changes
    only its value: the key, its place in the order and its attributes
    stay (fact 6). A deletion removes one key and keeps the order of
-   the others. Both runs delete the same fields (B27, LLP 0161 B14).
+   the others. Both runs delete the same keys (B27, LLP 0161 B14, B42
+   correction 2).
 3. **No later change.** After the parse, the write sites of `WS` write
    only a slot that already holds a value: a slot that waits holds
    `null`, not `undefined`, so no fill adds or deletes a key
@@ -11311,22 +11342,25 @@ in each run, from the pinned client and facts 1–7 below:
 7. **Host properties.** A conforming implementation can provide
    properties that the specification does not describe. So the
    language does not fix the own keys of `%Object.prototype%`. A3 keeps
-   that object of the client unmodified, so it is the same in both
-   runs.
+   that object unmodified in each run. Each realm has its own
+   intrinsics, so two runs can have two such objects. `OP` of B42
+   states the agreement of their keys that `in` needs.
 
 The draft states facts 1–7 with renamed variables and the same steps.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T`, SG with `Object`, IN, A3 and
-`WS`, and `NC` of B40 for a key operand whose key the language does
-not fix. Then at corresponding positions:
+`WS`, `OP` of B42 for `in` at a key that is not own, and `NC` of B40
+for a key operand whose key the language does not fix. Then at
+corresponding positions:
 
 - **Own presence.** `Object.hasOwn(x, k)` gives the same boolean in
   both runs.
 - **Presence.** `k in x` gives the same boolean in both runs. It is
-  `true` for an own key. For a key that is not own, it is `true`
-  exactly when the key is an own key of the unmodified
-  `%Object.prototype%` of the client, which is the same in both runs.
+  `true` for an own key. For a key that is not own, it is `true` in
+  each run exactly when the key is an own key of the unmodified
+  `%Object.prototype%` of the client realm of that run, and `OP` makes
+  the two booleans the same.
 - **Own keys.** `Object.keys(x)` gives lists of the same length with
   the same strings in the same order, so `ks.length` and `ks[i]` give
   the same Number and the same strings in both runs.
@@ -11342,9 +11376,11 @@ F5 of B40 when it is fixed, and otherwise under `NC` (fact 2). By
 client facts 3 and 4 the two records have the same own keys at the
 read. So `HasOwnProperty` gives the same boolean (fact 4). When `P`
 is own, `in` gives `true` in both runs. When it is not, the prototype
-of both records is `%Object.prototype%` of the client (client facts 1
-and 3), which A3 keeps unmodified, so `in` gives the same boolean
-(facts 3 and 7). For an ordered record, the own keys are the same in
+of each record is the `%Object.prototype%` of the client realm of its
+run (client facts 1 and 3), which A3 keeps unmodified in that run. By
+`OP` item 1 of B42 both have an own property with the key or neither
+has, so `in` gives the same boolean (facts 3 and 7). The proof does
+not assume that the two runs share one realm. For an ordered record, the own keys are the same in
 the same order, each own property is an enumerable data property with
 a string key (client fact 1), and so `Object.keys` gives the same list
 (fact 5). `ks` is a new Array, and no step writes it after its
@@ -11360,9 +11396,9 @@ does not claim:
   `in` reads the own keys and then `%Object.prototype%`. For a field
   that the revival deletes, `Object.hasOwn(x, "k")` is `false` and
   `"k"` is not in `Object.keys(x)` in both runs, and `"k" in x` is
-  `true` in both runs exactly when `%Object.prototype%` has the key,
-  such as `constructor`. B41 does not claim which keys
-  `%Object.prototype%` has.
+  `true` in each run exactly when the `%Object.prototype%` of that run
+  has the key, such as `constructor`, the same in both runs under
+  `OP`. B41 does not claim which keys `%Object.prototype%` has.
 - **R-087.** The reads see the decoded record. They do not tell an
   authored `undefined` field from an absent one, and B41 does not
   claim that `{}` and `{k: undefined}` give the same rows.
@@ -11396,7 +11432,8 @@ does not claim:
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   The presence reads use only that corresponding records have the same
   own keys, which the record row of B5 states for each lift that reads
-  B5, and the unmodified `%Object.prototype%`, which IN keeps. The key
+  B5, and the unmodified `%Object.prototype%` of each run, which IN
+  keeps, with `OP` of B42 for `in` at a key that is not own. The key
   operands are SameValue as in B34. So items 1 and 2 hold for these
   inputs, under their premises and SG with `Object`. Items 3 and 4
   hold only for the ordered records of the direct carries: the root
@@ -11415,7 +11452,8 @@ does not claim:
   `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, whose
   order LLP 0156 B16–B22 carry from LLP 0159 B19–B25. These hold for
   the container only, under the premises of those parts and SG with
-  `Object`. B41 does not claim that these inputs are in `D`, a replay
+  `Object`, with `OP` of B42 for `in` at a key that is not own. B41
+  does not claim that these inputs are in `D`, a replay
   of the erased run, or any host effect of a hint.
 
 **What B41 does not claim.** No result for a receiver that is not a
@@ -11424,7 +11462,8 @@ ordered record, for a key operand that is not a literal or a read
 scalar, or for a Number key that the language does not fix without
 `NC`. No claim on the own keys of `%Object.prototype%`, on property
 descriptors, on non-enumerable or symbol keys, or on the value of a
-field read with a computed key. B41 adds no wire form, no tree family,
+field read with a computed key (B42 adds it for an own or a missing
+key). No claim on `in` at a key that is not own without `OP` of B42. B41 adds no wire form, no tree family,
 no `use` operand class, no element kind, no key rule of B2 item 6 and
 no ruling. It adds `Object` to SG and no other premise.
 
@@ -11446,12 +11485,367 @@ no ruling. It adds `Object` to SG and no other premise.
 - **Other keys.** A symbol or an object key, and a key from text,
   arithmetic or another operation, needs a row of B5 for that form.
   `ToPrimitive` of an object can call a function of the program.
-- **Value reads with a computed key.** `x[k]` with a read scalar `k`
-  needs a row of B5 for a computed record key, with the inherited
-  values of `%Object.prototype%` as in B27.
+- **Value reads with a computed key.** B42 adds `x[k]` with a key
+  operand of B41 for an own or a missing key. An inherited value needs
+  the limits of B42.
 - **A client without `NC`.** A Number key whose text the language does
   not fix needs a proof that every choice gives the same result.
 - **The other limits.** As in the limits of B30–B40.
+
+### B42: Value reads of a decoded plain record with a computed key
+
+Prose-only. B5 up to B41 declares a value read of a record only with
+a key that the code writes as a literal (the row `x.k` of B5, B40).
+This section adds the read `x[k]` on a decoded plain record `x` of
+B41, with a key operand `k` of B41. It admits the read only when the
+key is an own key of `x`, or when the client realm has no property
+with that key on the prototype of `x`. It reads no inherited property.
+It proves the congruence of the read for every input of `D`, with the
+premises of B1–B4, and states where the earlier lifts carry it. It
+adds the premise `OP` on the `%Object.prototype%` of the two client
+realms, and with `OP` it repairs the inherited reads of B5, B27 and
+B41, which read one object in both runs. It folds the audit of B41.
+For the language facts it reads the ECMAScript specification: the
+2025 edition and the current draft, which state these steps with the
+same results. B42 adds no input, no wire form, no tree family, no
+`use` operand class, no element kind and no key rule of B2 item 6. No
+model result is a premise. No model run checks the read.
+
+**The read.** A read of B42 is `x[e]`, in code of `PB`, with these
+parts:
+
+1. **The receiver.** `x` is a decoded plain record of B41. Every
+   decoded plain record is a receiver, not only an ordered record. It
+   is not a result object, a wrapper, a chunk, an array, a Map, a
+   Set, a Date, a Blob, a binary leaf, the thenable of a Promise, a
+   key list of B41 or another value (B41).
+2. **The key.** The value of `e` is a key operand of B41: a `Literal`
+   of B30 item 2 or a read scalar of B30 item 2, the elements `ks[i]`
+   of B41 and the scalar results of earlier reads of B42 included. It
+   is not an object, a symbol, text, a traversal index, a list
+   element, or the result of arithmetic, of a kind test, a comparison,
+   a `has`, a presence read of B41 or another operation. Let
+   `P = ToPropertyKey(k)`.
+3. **The form.** The code evaluates `x[e]` as a value. It does not
+   assign to it, delete it, call it or use optional access `x?.[e]`.
+   It does
+   not read it through `Reflect.get`, a destructuring pattern, a
+   spread or a helper.
+4. **Own or missing.** On the decoded values of the input, in the
+   client realm of each run, one of these holds:
+   - **own:** `P` is an own key of `x`;
+   - **missing:** `P` is not an own key of `x`, and the
+     `%Object.prototype%` of that realm has no own property `P`.
+
+   When `P` is not an own key of `x` and the `%Object.prototype%` has
+   an own property `P`, data or accessor, the read is not admitted.
+   Examples are `constructor`, `toString` and `hasOwnProperty`, and
+   `__proto__` in a host that provides the accessor of the 2025
+   edition 20.1.3.8. A record of the client never has an own key
+   `__proto__` (correction 1 below), so `x["__proto__"]` is never
+   own.
+
+The result is the value of the own data property `P` of `x` for an
+own key, and `undefined` for a missing key.
+
+**Uses of the result.** For an own key the result is the decoded value
+of the field `P` of `x`: the value that the row `x.k` of B5 gives
+with the literal key `P`. It goes where the result of `x.k` goes, by
+the rows of B5 and B30–B42 for its kind. This adds no `use` operand
+class: an operand of `use` is still an admitted chunk (B2 item 5),
+and `x[k]` reaches one only at a position that `x.P` reaches. For a
+missing key the result is `undefined`, a read scalar of B30 item 2
+with the uses of B27: a kind test and a comparison with a literal,
+never text. A scalar result is a read scalar of B30 item 2, so it can
+be a key operand of B41 or of a later read of B42. Each such read is
+evaluated after the read that gives its key, so the reads of a
+component form a finite well-founded order (B6 and the induction of
+B30). An object result is a decoded value. It is a receiver of the
+rows of B5 for its kind, and not a key operand.
+
+**`T`.** On the decoded values of the input, the receiver is a decoded
+plain record, the key operand is a `Literal` or has a scalar kind, and
+the key `P` is own or missing in item 4. `T` of B2 item 8 is the check
+that each read of B42 in the code satisfies these on the fixed input.
+The decoded kind and the own keys are part of `≈` (B5, B41 client
+fact 4), and `P` is the same in both runs (the claim below). Under
+`OP` item 1 the two `%Object.prototype%` have an own property `P` in
+both runs or in neither. So `T` holds in both runs or in neither.
+`ToPropertyKey` of a Number or a BigInt makes a string. The
+allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
+
+**`OP`, matched `Object.prototype`.** Take the two runs that a claim
+compares and the client realm of each. A realm has its own intrinsics
+(fact 7), so this LLP does not assume that the two runs share one
+`%Object.prototype%`, or that an intrinsic of one run is SameValue to
+an intrinsic of the other. `OP` states two facts for each key `P` that
+a declared read looks up on `%Object.prototype%` on the fixed input,
+that is, a key that is not an own key of the decoded plain record
+that the read reads:
+
+1. **Presence.** For a read of `in` of B41 and of B42: the two `%Object.prototype%` both have an own property `P`,
+   or both have none.
+2. **Inherited values.** For a read of the row `x.k` of B5: both have
+   none, or both have an own data property `P` whose value is a
+   built-in function object with the `[[Prototype]]`
+   `%Function.prototype%` of its realm. An accessor property `P` on
+   either side does not satisfy item 2, so `x.__proto__` in a host
+   with the accessor of 20.1.3.8 is outside the row.
+
+`OP` is about the keys that the code reaches on the fixed input, so it
+is vacuous for code whose reads never reach `%Object.prototype%`. A3
+and IN keep the `%Object.prototype%` and the `%Function.prototype%` of
+each run unmodified in that run, so `OP` does not depend on the
+schedule. When the two runs share one realm, item 1 follows from A3,
+and item 2 needs only that the one property is such a data property.
+`OP` does not name the keys of `%Object.prototype%`: a conforming host
+can add properties (fact 7), and the properties of 20.1.3.8 and of
+the legacy accessor methods of 20.1.3.9 are normative optional.
+
+**Language facts.** The specification gives these facts:
+
+1. **The member expression.** `MemberExpression [ Expression ]`
+   evaluates the base and then `GetValue` of it, and calls
+   `EvaluatePropertyAccessWithExpressionKey`. That evaluates the
+   expression, applies `GetValue`, and returns a Reference Record with
+   the value as its name, with no conversion. `GetValue` of that
+   reference applies `ToObject` to the base, which returns an object
+   unchanged, then `ToPropertyKey` to the name, and returns
+   `base.[[Get]](P, base)`.
+2. **The key.** `ToPropertyKey` of a primitive is fact 2 of B41: it
+   reads no property and calls no function of the program. Of an
+   object it calls `ToPrimitive`, which reads `%Symbol.toPrimitive%`,
+   `toString` and `valueOf` and can call them, so B42 admits no object
+   key. A symbol is a key unchanged, and B42 admits no symbol key.
+3. **The read.** The `[[Get]]` of an ordinary object is
+   `OrdinaryGet(O, P, Receiver)`. It takes the own descriptor of `P`.
+   For a data descriptor it returns `[[Value]]`. For an accessor it
+   calls the getter with the receiver. With no own property it calls
+   the `[[Get]]` of the prototype, or returns `undefined` when the
+   prototype is `null`. `%Object.prototype%` has the internal methods
+   of an ordinary object except `[[SetPrototypeOf]]`, and its
+   prototype is `null` (B41 fact 3).
+4. **`JSON.parse` and `__proto__`.** With no callable reviver,
+   `JSON.parse` returns the result of `ParseJSON` (2025 edition step 4,
+   draft with the same test). `ParseJSON` evaluates the text as a
+   script. An object literal of it is `OrdinaryObjectCreate` of
+   `%Object.prototype%` of the current realm. For each member,
+   `PropertyDefinitionEvaluation` sets `isProtoSetter` to `false` in a
+   script of `ParseJSON`, so it never calls `[[SetPrototypeOf]]`, and
+   it calls `CreateDataPropertyOrThrow`. So a member `"__proto__"`
+   defines an own data property. The early error for a duplicate
+   `"__proto__"` does not apply in `ParseJSON`. `CreateDataProperty`
+   defines a data property that is writable, enumerable and
+   configurable.
+5. **The writes.** `OrdinarySetWithOwnDescriptor` on an existing
+   writable own data property defines only `{[[Value]]: V}`.
+   `OrdinaryDelete` removes a configurable own property (B41 fact 6).
+6. **Kind tests of a built-in function.** A built-in function object is
+   an ordinary object with `[[Call]]`. Its `[[Prototype]]` is
+   `%Function.prototype%` unless the specification states otherwise,
+   and the `[[Prototype]]` of `%Function.prototype%` is
+   `%Object.prototype%`. `typeof` gives `"function"` for an object
+   with `[[Call]]`. `IsArray` is `false` for an object that is not an
+   Array exotic object or a Proxy. `OrdinaryHasInstance(C, O)` walks
+   the prototypes of `O` and is `true` only when one is SameValue to
+   `C.prototype`.
+7. **Realms and host properties.** A realm has its own set of
+   intrinsic objects, and each built-in function object has the
+   `[[Realm]]` for which it was made. A conforming implementation can
+   provide properties that the specification does not describe (B41
+   fact 7). `Object.prototype.__proto__` is an accessor property, and
+   20.1.3.8 and 20.1.3.9 are marked normative optional and legacy.
+
+The draft states facts 1–7 with renamed variables and the same steps.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, IN, A3, `WS`, `OP`, and `NC`
+of B40 for a key operand whose key the language does not fix. Then
+at corresponding positions `x[k]` gives corresponding decoded values
+for an own key, and `undefined` in both runs for a missing key.
+
+*Proof.* By the well-founded induction of the claim of B30, with the
+reads of B42 as declared reads. B6 and that induction put each read at
+the same position of the code in both runs, with the same branch tests
+and traversal steps. The receivers correspond. The key operands are
+evaluated before the read, and they are SameValue (B5, and the claims
+of B30 and B34–B42 for an earlier read), so by fact 6 of B30 they are
+the same values of the language. So `P` is the same string in both
+runs: by F5 of B40 when it is fixed, and otherwise under `NC` (B41
+fact 2). By fact 1 the read is `x.[[Get]](P, x)`, and by fact 2 the
+conversion runs no code. By B41 client facts 1–4 the two records are
+ordinary objects with the prototype `%Object.prototype%` of the
+realm of their run, with the same own keys, each a data property,
+at the read. Own key: by fact 3 each run returns the `[[Value]]` of
+its own data property `P`, with no getter. These are the values of
+the field `P` of corresponding records, so they correspond, as the
+row `x.k` of B5 states for the literal key `P`. Missing key: by
+fact 3 each run calls the `[[Get]]` of its `%Object.prototype%`,
+which has no own property `P`, and returns `undefined`, because its
+prototype is `null`. By `T` and `OP` item 1 the key is missing in both
+runs. No step reads an inherited
+property, runs a getter, calls a function of the program or writes a
+decoded slot. By `T` no step throws. ∎
+
+**Repair of B5, B27 and B41.** B5, B27 and B41 read an inherited key
+as a read of one unmodified `Object.prototype` that is the same in
+both runs. A3 keeps the `%Object.prototype%` of each run unmodified,
+but the two runs can have two realms, and the language fixes neither
+their identity nor all their keys (fact 7). These corrections hold:
+
+- **B41, `in`.** For a key that is not own, `k in x` is `true` in each
+  run exactly when the `%Object.prototype%` of that run has an own
+  property `P`, data or accessor. `[[HasProperty]]` reads only
+  descriptors, so no getter runs (B41 fact 3). Under `OP` item 1 the
+  two results are the same boolean. Without `OP` B41 claims `in` only
+  for an own key, with `Object.hasOwn` and `Object.keys`.
+- **B5, the row `x.k`.** For a key that is not an own field, each run
+  reads the `%Object.prototype%` of its realm. Under `OP` both runs
+  give `undefined`, or both give a built-in function of their own
+  realm by item 2. Two such functions are corresponding intrinsics,
+  not SameValue values when the realms differ. By fact 6 and IN,
+  `typeof` gives `"function"`, `x === null` and `Array.isArray` give
+  `false`, and `instanceof Map`, `Set`, `Blob` and `Date` give `false`
+  in both runs: the prototypes of such a function are
+  `%Function.prototype%` and `%Object.prototype%`, which are not the
+  `prototype` of those constructors. No other row takes the value
+  (B27). A key with an accessor on either side, and a key without
+  `OP`, is outside the row.
+- **B27.** A read at a deleted key is the row `x.k` above. So B27
+  holds under `OP` for each deleted key that the code reads, with the
+  kind tests of the corrected row. It does not claim that the two
+  inherited values are the same object.
+
+**Corrections of B41.** These fold the audit of B41:
+
+1. **`__proto__`.** B41 client fact 1 stated that no member sets a
+   prototype because LLP 0107 excludes the key `__proto__`. That is
+   not the reason. In `ParseJSON` no member sets a prototype for any
+   text, and a member `"__proto__"` makes an own data property
+   (fact 4). In the plain-record branch the client deletes an own key
+   `__proto__` when its walk reaches it, and does not revive its value
+   (`Source packages/react-client/src/ReactFlightClient.js:6544@f732f2ad70f3`).
+   So no decoded plain record has an own key `__proto__`, in either
+   run. LLP 0107 also excludes the key from the input.
+2. **The deletions.** The revival deletes two kinds of own key: the key
+   `__proto__` and a field that revives to `undefined`
+   (`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`).
+   The client walks the record with `for…in` and an own check, so it
+   reads and deletes only own keys
+   (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+   Both runs delete the same keys: the first by its name, the second
+   by R-087 (LLP 0159 B21).
+3. **Direct facts.** The parse is a direct call of `JSON.parse` with
+   no reviver
+   (`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`),
+   so the steps of fact 4 make each record, with no
+   `InternalizeJSONProperty`. The write back is an assignment
+   (`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`),
+   so fact 5 keeps the key, its place and its attributes. The facts
+   that no later write adds or deletes a key or sets a prototype are
+   B4, `WS` and LLP 0161 B14, as B41 client fact 3 states.
+4. **The realm.** B41 language fact 7, its claim, proof and readings
+   read the same `%Object.prototype%` in both runs. The repair above
+   replaces this with `OP` item 1 for `in`.
+5. **B39.** The correction of B38 for large BigInts in B39 stated that
+   item 2 gives `undefined` when the key is fixed and canonical, and
+   that `T` fails otherwise. After B40 the gate of B39 item 2 is one
+   rule: a fixed key with no premise, and every key under `NC`. The
+   sentence now reads the gate.
+
+**Readings.** These are the facts that follow, and the facts that B42
+does not claim:
+
+- **Keys.** `x[1]`, `x["1"]` and `x[1n]` read the key `"1"`, and
+  `x[null]` reads `"null"`. `x[-0]` reads `"0"`. A Number key whose
+  text has a choice, such as `2^64`, needs `NC` (B40).
+- **R-087.** For a field that the revival deletes, `x[k]` is a
+  missing key when `%Object.prototype%` has no property `P`, and it
+  gives `undefined` in both runs. B42 does not tell an authored
+  `undefined` field from an absent one, and it does not claim the
+  authored value.
+- **Own keys.** `x[ks[i]]` with a key list `ks` of B41 of the same `x`
+  is always an own key: `Object.keys` lists the enumerable own string
+  keys, and every own property of a decoded plain record is
+  enumerable (B41 client fact 1).
+- **Inherited keys.** B42 never reads an inherited property. A read of
+  `x[k]` at a key of `%Object.prototype%` fails `T`.
+- **B2.** Item 8 adds the receiver, key and own-or-missing check above
+  and the string of a key. Items 1–7 do not change: B42 reads no
+  global binding, adds no text form and no traversal.
+- **B3, `RJ`, `EX` and B4.** A read of B42 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the reads of B42 as
+  declared reads and as branch tests of B5, each congruent by the
+  claim. The commit argument of B7 does not read them. The nodes of
+  `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
+  hold with the reads of B42 for every input of `D`, under `OP`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B42
+  holds for them.
+- **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
+  `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
+  B42 uses only that corresponding records have the same own fields
+  with corresponding values, which the record row of B5 states for
+  each lift that reads B5, B41 client facts 1–3 for the client of each
+  run, and `OP`. The key operands are SameValue as in B34. So the
+  claim holds for these inputs, under their premises and `OP`. For
+  `SRH`, `SUH`, `SWH` and `SJH` the claim is for the container where
+  the lift is for the container.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. The client run of the re-split parses its rows with the
+  same client, so B41 client facts 1–3 and correction 1 hold for it.
+  It can run in another realm than the actual run, and `OP` compares
+  the two realms. No string of a hint model begins with `$` (KH3 of
+  LLP 0156 B13), so the hint path writes no decoded slot. So the
+  claim holds for `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`,
+  `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container
+  only, under the premises of those parts and `OP`. B42 does not claim
+  that these inputs are in `D`, a replay of the erased run, or any
+  host effect of a hint.
+
+**What B42 does not claim.** No result for a receiver that is not a
+decoded plain record, for a key operand that is not a literal or a
+read scalar, for a key that is neither own nor missing, for a Number
+key that the language does not fix without `NC`, or without `OP`. No
+claim that two runs share a realm or that their intrinsics are
+SameValue, on the keys of `%Object.prototype%`, on an inherited value
+of `x[k]`, on property descriptors, or on symbol keys. No claim on a
+write, a deletion, a call or an optional form of `x[k]`. B42 adds no
+wire form, no tree family, no `use` operand class, no element kind, no
+key rule of B2 item 6 and no ruling. It adds `OP` and no other
+premise.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inherited values.** `x[k]` at a key of `%Object.prototype%` needs
+  `OP` item 2 for that key, and a row of B5 that takes the inherited
+  function only in the kind tests, as the corrected row `x.k` does. An
+  accessor key needs a proof for its getter, such as the getter of
+  20.1.3.8, which returns the prototype, an object that is not a
+  decoded value.
+- **Other receivers.** An array, a Map, a Set, a Date, a Blob, a binary
+  leaf, a result object, a wrapper, a key list or a chunk needs its
+  own row (B36, B38 and B39 for typed arrays). A Proxy runs traps. No
+  decoded record is a Proxy.
+- **Other keys.** A symbol or an object key, and a key from text,
+  arithmetic, a traversal index or another operation, needs a row of
+  B5 for that form.
+- **Other forms.** A write, `delete`, a call, an optional access,
+  `Reflect.get`, destructuring and spread need a row of B5 or a write
+  site of `WS`.
+- **A client without `NC` or `OP`.** A Number key whose text the
+  language does not fix needs a proof that every choice gives the
+  same result. Two realms whose `%Object.prototype%` differ at a key
+  that the code reaches need a proof for each side.
+- **The other limits.** As in the limits of B30–B41.
 
 ## Boundary contract
 
@@ -11628,9 +12022,15 @@ For B41, the premises of the lift that it carries, with code of `PB`
 that can make the reads of B41 under its `T`, SG of B2 item 3 with the
 global `Object` for code that calls `Object.hasOwn` or `Object.keys`,
 IN for those two functions and for `%Object.prototype%`, A3, `WS`,
-`NC` of B40 for a Number key that the language does not fix, and the
-allocation premise of LLP 0126 B3 for the string of a key and the key
-list.
+`OP` of B42 for `in` at a key that is not own, `NC` of B40 for a
+Number key that the language does not fix, and the allocation premise
+of LLP 0126 B3 for the string of a key and the key list. For B42, the
+premises of the lift that it carries, with code of `PB` that can make
+the reads of B42 under its `T`, IN, A3, `WS`, `OP`, `NC` of B40 for a
+Number key that the language does not fix, and the allocation premise
+of LLP 0126 B3 for the string of a key. For the row `x.k` of B5 and
+for B27, `OP` for each key at which a read reaches
+`%Object.prototype%`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -11679,8 +12079,8 @@ container for `MRLH` of LLP 0156 B17, with each long text compared by
 its code units. B27 gives the same for the inputs of `MRU` in `D` and
 for `MRUH` of LLP 0156 B18, with `undefined` compared by SameValue and
 each deleted record field absent in both runs, where a read at its key
-gives the same inherited value of the unmodified `Object.prototype`,
-not always `undefined`. B28 gives the same for the inputs of `MRS` in
+reads the unmodified `%Object.prototype%` of each run under `OP` of
+B42, not always `undefined`. B28 gives the same for the inputs of `MRS` in
 `D` and for `MRSH` of LLP 0156 B19, with each special number compared
 by SameValue, and each comparison with a literal and each `String(n)`
 the same in both runs. B29 gives the same for the inputs of `MRK` in
@@ -11747,7 +12147,8 @@ BigInt in both runs, with no claim on a key or an offset that fails
 that `T` or on a BigInt offset. B39 gives the guarantee in the same
 extents, with code that also passes a read scalar byte order to one
 of the eight getters with more than one byte, or reads `t[x]` with a
-fixed canonical key that is not a valid integer index: such a getter
+canonical key that passes the gate of B39 item 2 and is not a valid
+integer index: such a getter
 gives the same Number or BigInt, and such an element read gives
 `undefined`, in both runs, with no claim on a key that is not
 canonical, or not fixed without `NC`, or on the prototype chain. B40
@@ -11761,7 +12162,14 @@ and the elements of its list: each presence read gives the same
 boolean, and each list has the same strings in the same order, in both
 runs, with no claim on the own keys of `Object.prototype`, on an
 authored `undefined` field (R-087) or on a value read with a computed
-key. Completed
+key, and with `OP` of B42 for `in` at a key that is not own. B42
+gives the guarantee of B8, B16 and B17 for `D`, and in the extents
+that it states for the direct and the virtual carries, with code that
+also reads `x[k]` of a decoded plain record with a key operand of B41
+that is own or missing: each read gives corresponding values for an
+own key and `undefined` for a missing key, in both runs, under `OP`,
+with no claim on an inherited value, on a shared realm or on SameValue
+intrinsics of two runs. Completed
 decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
@@ -12286,6 +12694,19 @@ exclusions. The list is not complete.
   `CreateArrayFromList`, the evaluation of an object literal,
   `JSON.parse`, `OrdinarySet`, `OrdinaryDelete`, the properties of
   `%Object.prototype%` and the conformance clause for B41.
+- `Source packages/react-client/src/ReactFlightClient.js:6544@f732f2ad70f3`
+  deletes an own key `__proto__` of a parsed record for B42. The
+  ECMAScript specification, 2025 edition and current draft, gives
+  property access with an expression key,
+  `EvaluatePropertyAccessWithExpressionKey`, `GetValue`, the `[[Get]]`
+  of an ordinary object with `OrdinaryGet`, `ParseJSON`, the early
+  errors and `PropertyDefinitionEvaluation` of an object literal,
+  `CreateDataProperty`, `OrdinarySetWithOwnDescriptor`, realms,
+  built-in function objects, the standard built-in objects, the
+  properties of `%Function.prototype%` and of the `Object` constructor,
+  `Object.prototype.__proto__` and the legacy accessor methods, the
+  `typeof` operator, `IsArray`, `InstanceofOperator` and
+  `OrdinaryHasInstance` for B42.
 
 ## Invariants
 
@@ -12301,9 +12722,10 @@ B32,
 and
 code of `PB`, with the lookups of B30, the text of B33, the
 comparisons of B34, the Date reads of B35, the typed-array reads of
-B36, the reads of B37, B38 and B39, and the presence and own-key
-reads of B41, with `NC` of B40 for a numeric conversion that the
-language does not fix,
+B36, the reads of B37, B38 and B39, the presence and own-key
+reads of B41, and the value reads of B42, with `NC` of B40 for a
+numeric conversion that the language does not fix and `OP` of B42 for
+a read that reaches `%Object.prototype%`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -12378,7 +12800,8 @@ Q66.
    specification, with its examples checked by exact rational
    arithmetic. B41 with B1–B8, B11–B40, the cited lines, the
    ECMAScript specification and LLPs 0107, 0126, 0156, 0157, 0159 and
-   0161.
+   0161. B42 with B1–B8, B11–B41, the cited lines, the ECMAScript
+   specification and the LLPs of B41.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
