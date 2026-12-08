@@ -540,8 +540,11 @@ The list is not complete.
 - **Hints, rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
   LLP 0157 B10. LLP 0156 B14 covers public hint calls that the
-  generators of `MB` make before they first suspend (`MBH`). The
-  inputs of B12–B14 with hints stay open (limits of LLP 0156 B14).
+  generators of `MB` make before they first suspend (`MBH`), and
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md) B23 carries
+  `MBH` to the final tree for the container, with no claim on host
+  effects. The inputs of B12–B14 with hints stay open (limits of
+  LLP 0156 B14 and LLP 0162 B23).
 
 ### B11: Proof, family lemmas and premises
 

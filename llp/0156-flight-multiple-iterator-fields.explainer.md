@@ -1349,9 +1349,9 @@ this for host read code.
 **Host effects and Q61.** As in B13, this section makes no claim
 about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 carries `MH`
-to the final tree for the container, with no claim on host effects,
-and its B22 carries `MXH` in the same way. It does not carry `MBH`,
-and the limits of its B22 name the first missing obligation.
+to the final tree for the container, with no claim on host effects.
+Its B22 carries `MXH` and its B23 carries `MBH` in the same way, with
+the added premise SI of stable input for `MBH`.
 
 **Limits.** Each names its first missing obligation.
 
