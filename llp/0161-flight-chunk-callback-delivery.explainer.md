@@ -170,7 +170,10 @@ The exception is a same-holder shared Promise of `MRQ` of
 chunk is named by one or more `$@` in the row of its one holder, and
 by no other row (LLP 0164 B1, B2 and B6). A root-first shared Promise
 of `MRQX` (LLP 0164 B11) is named by one or more `$@` in row 0 and in
-the rows of other Promises, and by no other row. A1 is unchanged,
+the rows of other Promises, and by no other row. In `MRQXD`
+(LLP 0164 B12) each shared Promise is of one of these two kinds, and
+its chunk is named as for its kind, also when the leaves of LLP 0159
+B20–B26 are in the same input. A1 is unchanged,
 because it does not restrict `$@`.
 No row of the new work has a readiness edge to chunk 0 or names it,
 except the cross-holder references of `MRAX` (B23), which find
