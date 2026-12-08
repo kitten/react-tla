@@ -43,12 +43,13 @@ every position of those trees, Map keys and whole Promise results
 included. B21 adds `undefined` at the same positions, with the R-087
 deletion at plain-record fields only. B22 adds the special numbers
 negative zero, `NaN` and the infinities at the value positions of those
-trees, with no Map key and no Set member among them.
+trees. B23 adds `NaN` and the infinities as Map keys and Set members.
+Negative zero is never a key or a member of a native Map or Set.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, containers, collections, Promises
-and windows under the premises of B1, B12–B15, B17 and B19–B22. It
+and windows under the premises of B1, B12–B15, B17 and B19–B23. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -524,7 +525,9 @@ missing premise. The list is not complete.
   texts of B20, and LLP 0162 B26 also puts the inputs of `MRL` in its
   set `D`. LLP 0156 B18 (`MRUH`), LLP 0161 B14 and LLP 0162 B27 do the
   same for `undefined` of B21, and LLP 0156 B19 (`MRSH`), LLP 0161 B15
-  and LLP 0162 B28 for the special numbers of B22. Other hint
+  and LLP 0162 B28 for the special numbers of B22, and LLP 0156 B20
+  (`MRKH`), LLP 0161 B16 and LLP 0162 B29 for the keys and members of
+  B23. Other hint
   sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
@@ -875,8 +878,10 @@ Prose-only. Let `MRC` be `MRN` with these additions:
    and `Set.prototype` and the `next` methods of the Map and Set
    iterator prototypes are unmodified. `Array.from` reaches only
    these, and the walk of the list reads each element by index (3660),
-   so the server uses no Array iterator. On the client, the global
-   `Map` and `Set`, their adders `Map.prototype.set` and
+   so the server uses no Array iterator. The global `Number` and its
+   `isFinite` function are unmodified on the server, because the walk
+   of a number key calls `Number.isFinite` (4061). On the client, the
+   global `Map` and `Set`, their adders `Map.prototype.set` and
    `Set.prototype.add`, `Array.prototype[@@iterator]` and the `next`
    method of the Array iterator prototype are unmodified. `new Map` and
    `new Set` iterate the decoded list with that Array iterator and call
@@ -1944,7 +1949,11 @@ a Map or a Set is **empty**. A tree need not hold a Blob. Let `MRF` be
    scalar is an ordinary leaf of LLP 0107, with no taint registration
    (LLP 0107 boundary contract). On the server, `Object.prototype` and
    the global `Date` are unmodified built-ins, as in LLP 0156 B10
-   item 1.
+   item 1, and so are the global `Number` and its `isFinite` function.
+   `serializeNumber` calls `Number.isFinite` for each number, finite or
+   not (4061), so the step of a finite-number leaf needs this premise.
+   In ECMAScript the global `Number` and `Number.isFinite` are
+   writable, so the language does not fix them.
 6. **Identity.** Each value of item 1 has no shared node. Each node
    occurs once in the input, at one position: a field of `R`, a
    record key, an array index, a Map value, a Set member or the
@@ -1955,8 +1964,11 @@ a Map or a Set is **empty**. A tree need not hold a Blob. Let `MRF` be
 7. **Ledger flag.** B1 item 6 holds.
 
 Each new field of `MR`, `MRN`, `MRC`, `MRT` and `MRP` is a fresh tree
-that satisfies items 1–7. So `MRF` contains these classes, and this
-section repeats their results as cases of one induction.
+that satisfies items 1–7. The premise on `Number` of item 5 is in B13
+item 4 for the number keys of `MRC`, `MRT` and `MRP`. The new fields
+of `MR` and `MRN` hold no number, so their results do not read
+`Number`. So `MRF` contains these classes under the premise of item 5,
+and this section repeats their results as cases of one induction.
 
 **Chunk nodes and holders.** A Blob, a Map, a Set and a Promise are
 **chunk nodes**. A Blob has its Blob task `b`, a Map or Set its list
@@ -2024,10 +2036,13 @@ steps:
   writes no path entry and reads no `modelRoot`. `null` returns at
   once
   (`Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`).
-  A boolean returns itself, and a finite number other than negative
-  zero returns itself
-  (`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
-  `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`).
+  A boolean returns itself
+  (`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`).
+  A finite number other than negative zero takes the number branch
+  (`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`),
+  and `serializeNumber` calls the unmodified `Number.isFinite` (item 5)
+  and returns the number
+  (`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`).
   A string adds its length to the row size, which the walk reads only
   to defer an element or a lazy value
   (`Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`,
@@ -2446,7 +2461,8 @@ first missing premise.
   LLP 0107, and Dates.** The walk step of their encodings (4061) and
   their charges. This section proves the scalar step only for the
   short scalars. B22 admits negative zero, `NaN` and the infinities at
-  the value positions, not as Map keys or Set members.
+  the value positions, and B23 admits `NaN` and the infinities as Map
+  keys and Set members.
 - **A Blob or another node as a Map key.** An equality certificate for
   a key whose value is made after the list parse (B13).
 - **A shared node, a second path or a cycle.** An alias certificate
@@ -2810,7 +2826,8 @@ first missing premise.
 - **The other leaves of LLP 0107, Dates, Blob or node keys, shared
   nodes, other keys, authored code, trees in handle outcomes and the
   other cases beyond B19.** As in the list beyond B19. B21 admits
-  `undefined`, and B22 the special numbers at the value positions.
+  `undefined`, B22 the special numbers at the value positions, and B23
+  `NaN` and the infinities as Map keys and Set members.
 
 Hints and Q61 for `MRL` are proved in other LLPs. LLP 0156 B17 (`MRLH`)
 reads the hint inventory of its B16 for `MRL`: the text pairs are the
@@ -3124,13 +3141,16 @@ production build, for every finite number of special-number slots. Let
    B21.
 3. **Own slots.** Each value position is an own data slot, as in B21
    item 3. An array hole is not a position of `MRS`.
-4. **Intrinsics.** On the server, the global `Number`, its `isFinite`
-   function and the global `Infinity` are unmodified built-ins, as
-   `Object.prototype` and `Date` are in B19 item 5. On the client, the
-   globals `Infinity` and `NaN` are unmodified, with the intrinsics of
-   A3 of LLP 0161 B1. The finite-number step of B19 calls the same
-   `Number.isFinite`. B19 item 5 does not name it, and B22 does not
-   change the premises of B19.
+4. **Intrinsics.** On the server, the global `Number` and its
+   `isFinite` function are unmodified built-ins, by B19 item 5. The
+   finite-number step of B19 calls the same function. `serializeNumber`
+   also reads the global `Infinity`, and the client cases read the
+   globals `Infinity` and `NaN`. In ECMAScript these two properties of
+   the global object are not writable and not configurable, and the
+   pinned server and client modules declare no binding with these
+   names. So the language fixes them on both sides, and this item adds
+   no premise for them. The other intrinsics of the client are those of
+   A3 of LLP 0161 B1.
 
 Items 1–7 of B19, items 3–5 of B20 and items 1–4 of B21 hold for the
 nodes, long texts and `undefined` slots of `MRS`. Each input of `MRU`
@@ -3156,7 +3176,7 @@ So the test reads no property of `z`, and there is no tee.
 `z` is not the element symbol and not `null`, and `typeof` gives
 `number`. So the walk takes the number branch and calls
 `serializeNumber`
-(`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+(`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`):
 
 - For negative zero, `Number.isFinite` gives `true`, the value is
@@ -3356,12 +3376,10 @@ each special number. N1–N7 of B18 are discharged for `MRS`.
 **Beyond B22.** Each case is outside `MRS`. The second part names its
 first missing premise.
 
-- **A special number as a Map key or a Set member.** The client makes
-  each Map and Set with `new Map` and `new Set` (2891, 2898), which
-  compare keys and members by SameValueZero. SameValueZero does not
-  tell negative zero from `+0`. A direct key and member equality
-  argument for the special numbers, as B20 and B21 give for long texts
-  and `undefined`.
+- **A special number as a Map key or a Set member.** B23 admits `NaN`,
+  `Infinity` and `-Infinity` as keys and members, with the key and
+  member equality argument under SameValueZero. Negative zero is never
+  a key or a member of a native Map or Set (B23 item 2).
 - **A BigInt at any position.** The walk step of its `$n` marker, the
   client case `n`
   (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`)
@@ -3378,10 +3396,194 @@ first missing premise.
 
 No model run checks `MRS`.
 
+### B23: Special numbers as Map keys and Set members
+
+Prose-only. This section widens B22 to the keys of the Maps and the
+scalar members of the Sets of the trees. It is a source proof in
+prose, in the pinned production build, for every finite number of such
+keys and members. For the language facts it reads the ECMAScript
+specification: the 2025 edition and the current draft. The draft adds
+`Map.prototype.getOrInsert` and `Map.prototype.getOrInsertComputed`,
+and states the other facts below in the same way as the 2025 edition.
+Let `MRK` be `MRS` with these changes:
+
+1. **Keys and members.** Each Map key `ci` and each scalar Set member
+   is a short scalar, a long text, `undefined`, `NaN`, `Infinity` or
+   `-Infinity`. A special number at a value position is as in B22.
+2. **No negative zero in a collection.** This is a fact of the
+   construction of a collection, not of a read by a renderer. In the
+   specification each step that adds a key to the `[[MapData]]` of a
+   Map applies `CanonicalizeKeyedCollectionKey` to the key first:
+   `Map.prototype.set`, `Map.groupBy`, through `GroupBy` with the
+   `collection` coercion, and in the draft `Map.prototype.getOrInsert`
+   and `Map.prototype.getOrInsertComputed`. That operation changes
+   negative zero to `+0` and keeps every other value. Each step that
+   adds a member to the `[[SetData]]` of a Set applies the same
+   operation first, `Set.prototype.add` and the steps of `union`,
+   `intersection` and `symmetricDifference` that read the other set,
+   or copies a member of the `[[SetData]]` of an existing Set. The
+   `Map` and `Set` constructors add through the `set` or `add` that
+   they read from the new object. Code that replaces that function
+   can add a key or a member only through one of these steps. So no
+   native Map has the key negative zero, and no native Set has the
+   member negative zero. Authored code that passes negative zero to
+   `set`, `add` or a constructor makes the key or member `+0`, a
+   short scalar of B19. So that input is already an input of `MRF`,
+   and `MRK` has no new case for it. This section makes no claim
+   about the value that authored code passed. It compares the decoded
+   collection with the keys and members that the collection holds.
+   No host operation adds a key or a member to a collection of the
+   input by other steps.
+3. **Distinct keys and members.** The keys of each Map are distinct
+   by SameValueZero, and the scalar members of each Set are distinct
+   by SameValueZero, as in every native Map and Set: `set` and `add`
+   add a value only when no entry is SameValue to it, after the
+   operation of item 2. With no negative zero in the collection,
+   SameValue and SameValueZero give the same result for its keys and
+   members. `Number::sameValueZero` makes `NaN` equal to `NaN`, and
+   each infinity equal only to itself. So a Map has at most one `NaN`
+   key, one `Infinity` key and one `-Infinity` key, and a Set has at
+   most one of each as a member. SameValueZero is false for two values
+   of different types, and a finite number is not `NaN` and not an
+   infinity. So a special-number key is not SameValueZero to a string,
+   `undefined`, `null`, a boolean, a finite number or an allocation.
+   This section makes no claim about the text of a key: `String` of
+   `NaN` is `'NaN'`, which can also be a string key of the same Map.
+
+Items 1–4 of B22 hold for `MRK`, with item 1 above in place of the
+restriction of B22 item 2. Each input of `MRS` is an input of `MRK`
+with no special-number key or member. So this section repeats the
+results of B19–B22 as cases of one induction, with the special-number
+step at two more kinds of slot.
+
+**Server: keys and members.** Take a Map or a Set `κ` of a tree at a
+site of B16. `serializeMap` makes the list `E = Array.from(κ)`. The
+Map iterator yields, for each entry of `[[MapData]]` in order, a fresh
+pair that holds the key and the value of the entry. So index 0 of each
+pair is a key of `[[MapData]]`, and by item 2 it is never negative
+zero. `serializeSet` makes the list `E` of the members of `[[SetData]]`
+in order
+(`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`).
+The walk of `E` is a walk of kind W3. It reaches index 0 of each pair
+and each index of the Set list `E` by the index loop of an array
+(`Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+At a key or a member that is a special number it takes the
+special-number step of B22, with the pair or `E` as `c` and the index
+as `k`. The `toJSON` test stops at its `typeof` conjunct (3572), the
+walk takes the number branch
+(`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`),
+and `serializeNumber` returns `$NaN`, `$Infinity` or `$-Infinity`
+(4061). The marker `$-0` is never at index 0 of a pair or at an index
+of a Set list, because negative zero is never a key or a member. The
+step reserves nothing and adds no ID, row or pair. So the row at `L`
+holds the markers at these slots, and the tokens, the bound `AT`, the
+debt and the publication facts of B22 hold for `MRK` with the same
+terms.
+
+**Client: keys and members.** The row at `L` is parsed once (B13). The
+array branch of `reviveModel` revives each element of `E` and of each
+pair. At a key or a member that holds a marker, case `I` or `-` or `N`
+returns the number
+(`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`),
+and the branch writes it back to the index (6515). A number at index 0
+of a pair or of `E` is not the element tag (6535), as in B22. After
+the list group has no dependency, the mapper calls `createMap` or
+`createSet` once
+(`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
+`new Map` reads index 0 and index 1 of each pair and calls `set`, and
+`new Set` calls `add` for each member, with the unmodified built-ins of
+B13 item 4. A key or a member never waits: it is a scalar, and only a
+`$B`, `$Q` or `$W` slot waits (B15).
+
+**Order, distinctness, identity and collisions.**
+
+- **Decoded values.** The decoded value of each key and scalar member
+  is the authored value, by SameValue. A special number takes case
+  `I`, `-` or `N`. A string that starts with `$` is sent with one more
+  `$` (4576), and the client removes it (3045), so it decodes to the
+  same string and never to a number. A long text decodes to the same
+  code units (B20), `"$undefined"` to `undefined` (B21), and a short
+  scalar that is not a string to itself (B19). So the wire markers of
+  two keys of different kinds decode to values of different kinds.
+- **Distinctness.** The authored keys of a Map are distinct by
+  SameValueZero (item 3), and each decoded key is SameValue to its
+  authored key. So the decoded keys are distinct by SameValueZero.
+  No decoded key is negative zero, so the operation of item 2 changes
+  none of them. So `set` never finds an equal key: no entry replaces
+  the value of an earlier entry, and no entry collapses. The same holds
+  for the scalar members of a Set. A node member decodes to a fresh
+  allocation, which is distinct from every other member (B19).
+- **Order and size.** So each decoded Map has the entries of the list
+  in the order of the list, which is the order of `[[MapData]]` on the
+  server, and the same size. Each decoded Set has the members of
+  `[[SetData]]` in the same order, and the same size.
+- **Identity.** A special number has no identity in the walk and gets
+  no dedupe entry. It is in no alias class. The collection is one
+  allocation, as in B13.
+
+**N1–N7 for `MRK`.** The readings of B22 hold. The step at a key or a
+member makes no outline (N1) and is not a Promise (N2). Its marker is
+not a use and names no chunk (N3). The slot keys are those of B19, and
+a key or member slot is not at the empty key (N4). It is charged
+nothing (N5), adds no node, edge or listener (N6), and is inline in
+the row at `L` with no dependency in the list group (N7).
+
+**Observation.** The observation of B22 holds for `MRK`, with these
+readings at the keys and members:
+
+- **Map keys.** Each decoded Map has the keys of the authored Map in
+  the same order, and each special-number key is SameValue to the
+  authored key. The values are as in B19–B22.
+- **Set members.** Each decoded Set has the members of the authored
+  Set in the same order, and each special-number member is SameValue to
+  the authored member.
+
+Exact key and member equality is SameValueZero in the domain of
+LLP 0117, and SameValue by the leaf rule of LLP 0107. With no negative
+zero among the keys and members, the two give the same result. Two
+completed decodes of one input revive the same rows by the same client
+cases and construct each collection once from the same list. So they
+have equal decoded trees, with no projection between them. This
+composes the observations of LLP 0107 and LLP 0117 B3, with R-087 at
+plain-record fields as in B21, and LLP 0128 B1 and LLP 0134 B1 item 5.
+It adds no ruling and no observation.
+
+**Ledger flag, isolation, service and the handles.** As in B22. The
+step at a key or a member is the step of B22 at another index of a
+list. It makes no ledger call, reads no unit, gets no dedupe entry and
+adds no task or row.
+
+**Claim.** B2–B9 hold for `MRK`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7, the additions of
+B12–B14, B17 and B19–B22, and the observation above. N1–N7 of B18 are
+discharged for `MRK`.
+
+**Beyond B23.** Each case is outside `MRK`. The second part names its
+first missing premise.
+
+- **Negative zero as a key or a member.** Not a case of a native Map or
+  Set (item 2). A collection whose entries a host adds by other steps
+  needs an inventory of those host steps.
+- **Lookups.** `get`, `has` and `delete` apply the operation of item 2
+  to their argument. This section makes no claim about them. The
+  renderer reads of LLP 0162 B5 do not include them.
+- **A BigInt key or member, an array hole and the other cases beyond
+  B22.** As in the list beyond B22.
+- **Hints, delivery and Q61 for `MRK`.** LLP 0156 B20 gives the hint
+  inventory of `MRK` (`MRKH`). LLP 0161 B16 reads LLP 0161 B1–B11 for
+  `MRK`. LLP 0162 B29 puts the hint-free inputs of `MRK` in its set
+  `D`, with the declared reads of LLP 0162 B5 checked for the keys and
+  members, and carries `MRKH` to the container.
+
+No model run checks `MRK`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
-of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21 and `MRS` of B22, in the pinned
+of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21, `MRS` of B22 and `MRK` of B23, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -3390,15 +3592,16 @@ fulfills. Its certified observation is that
 of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
-B20 for long texts, of B21 for `undefined` and of B22 for the special
-numbers. Every long text has no
+B20 for long texts, of B21 for `undefined`, of B22 for the special
+numbers and of B23 for the special-number keys and members. Every long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
 `undefined` field of a plain record by R-087 and nothing else. Each
-special number is at a value position, never a Map key or a Set
-member, and the observation compares it by SameValue. Every
+special number is at a value position, or is `NaN` or an infinity as a
+Map key or a Set member, never negative zero as a key or a member, and
+the observation compares it by SameValue. Every
 other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B22 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B23 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -3507,6 +3710,7 @@ the obligations for further nesting. The list is not complete.
   read `toJSON` and `$$typeof` of an object (B1, B19).
 - `Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`
   render `null`, booleans, numbers and strings (B19).
@@ -3555,13 +3759,19 @@ the obligations for further nesting. The list is not complete.
   `Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`
   queue the row at `q` for a result that is not an object (B21).
-- `Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`
+- `Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
   encode a special number,
   `Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`
   decodes it, and
   `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`
   writes it back to a record field (B22).
+- `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`
+  list the entries and members of a collection in order, and
+  `Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
+  construct it from the decoded list (B23).
 
 ## Invariants
 
@@ -3599,14 +3809,16 @@ dependency. Its record field is absent in the decoded record, and an
 `undefined` array index, Map key, Map value, Set member or Promise
 result is kept. A special number reserves nothing and adds no
 dependency. It is kept at its field, array index, Map value or Promise
-result, with a SameValue value.
+result, with a SameValue value. A special-number Map key or Set member
+also reserves nothing and adds no dependency, and each decoded Map and
+Set keeps the authored keys and members in the same order.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
-`MRF`, `MRL`, `MRU` or `MRS`.
+`MRF`, `MRL`, `MRU`, `MRS` or `MRK`.
 
 ## Rulings
 
@@ -3629,6 +3841,9 @@ for own enumerable string-keyed `undefined` fields of plain records,
 as that ruling states, and adds no ruling and no observation.
 B22 adds the LLP 0107 observation of the special numbers, SameValue,
 with no projection, and adds no ruling and no observation.
+B23 applies the same leaf rule to `NaN` and the infinities as Map keys
+and Set members, with the LLP 0117 B3 order and size of each
+collection, and adds no ruling and no observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -3639,7 +3854,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B22 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B23 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

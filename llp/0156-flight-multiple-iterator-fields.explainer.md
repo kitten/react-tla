@@ -37,7 +37,8 @@ return. B16 reads B14 for the Blob root fields and fresh trees of
 hint calls. B17 reads B16 for the long-text leaves of `MRL` of
 LLP 0159 B20. B18 reads B17 for the `undefined` slots of `MRU` of
 LLP 0159 B21. B19 reads B18 for the special numbers of `MRS` of
-LLP 0159 B22.
+LLP 0159 B22. B20 reads B19 for the special-number keys and members of
+`MRK` of LLP 0159 B23.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -2120,8 +2121,9 @@ Prose-only. B16–B18 read `MRF`, `MRL` and `MRU` only. This section
 reads B18 for the class `MRS` of LLP 0159 B22, whose trees can hold
 the special numbers negative zero, `NaN`, `Infinity` and `-Infinity`
 at every value position: a field of `R`, the value at a record key, an
-array index, a Map value and the whole result of a Promise. A special
-number is never a Map key or a Set member. It is a source proof in
+array index, a Map value and the whole result of a Promise. In `MRS`
+a special number is never a Map key or a Set member. B20 reads the
+class `MRK`, where `NaN` and the infinities can be. It is a source proof in
 prose for every finite number of fields, calls, nodes, long texts,
 `undefined` slots and special numbers. No model checks it.
 
@@ -2147,13 +2149,14 @@ row size
 `renderModelDestructive` writes the task model and returns the marker
 by the number branch and `serializeNumber`
 (`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`,
-`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`).
-That function calls `Number.isFinite` and compares the value with `0`
-and the global `Infinity`, which are unmodified built-ins (LLP 0159
-B22 item 4). The retry of a `q` whose whole result is a special number
-takes the same branch and queues the row `q:"$-0"`, `q:"$Infinity"`,
-`q:"$-Infinity"` or `q:"$NaN"`
+That function calls `Number.isFinite`, which is unmodified (LLP 0159
+B19 item 5), and compares the value with `0` and the global
+`Infinity`, which the language fixes (LLP 0159 B22 item 4). The retry
+of a `q` whose whole result is a special number takes the same branch
+and queues the row `q:"$-0"`, `q:"$Infinity"`, `q:"$-Infinity"` or
+`q:"$NaN"`
 (`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`).
 So the step makes no hint, and the only hint calls under this request
@@ -2259,10 +2262,86 @@ set `D`.
 
 **Limits.** Each names its first missing obligation.
 
-- **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159. A
-  special number as a Map key or a Set member is first: it needs a key
-  and member equality argument under SameValueZero. A BigInt and an
-  array hole stay outside.
+- **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159. B20
+  reads `NaN` and the infinities as Map keys and Set members
+  (`MRKH`). A BigInt and an array hole stay outside.
+- **Other hint sites.** As in the limits of B16.
+- **The other limits of B14.**
+
+### B20: Hints before the first suspension with special-number keys and members
+
+Prose-only. B19 reads `MRS` only. This section reads B19 for the class
+`MRK` of LLP 0159 B23, whose Maps can have the keys `NaN`, `Infinity`
+and `-Infinity`, and whose Sets can have these members. No key and no
+member is negative zero (LLP 0159 B23 item 2). It is a source proof in
+prose for every finite number of fields, calls, nodes and leaves. No
+model checks it.
+
+**The class `MRKH`.** Let `B` be an input of `MRK` of LLP 0159 B23,
+with the premises of that section. An input `BH` of `MRKH` is `B` with
+the hint programs of B16, as in B19. KH1–KH5 and KR hold as B19 reads
+them, with `B` in place of the input of `MRS` there. A key or a member
+that is a special number is a leaf, not a node, so KR does not change.
+
+**EH for `MRKH`.** EH holds as B19 reads it. At a key or a member the
+walk takes the same special-number step: the `toJSON` test stops at
+its `typeof` conjunct, and the number branch calls `serializeNumber`
+(`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`),
+with the built-ins of LLP 0159 B19 item 5. `Array.from` of the Map or
+Set uses the unmodified built-ins of LLP 0159 B13 item 4. So the step
+runs no authored code and makes no hint.
+
+**Overlap.** Each input of `MRS` is an input of `MRK` with no
+special-number key or member. So `MRKH` contains `MRSH`, and for those
+inputs the steps below repeat B19.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MRKH`, with the
+base facts of LLP 0159 B23 for `B` in addition to those of B16–B19.
+
+*Proof.* The steps of B19, with these readings at the keys and
+members.
+
+1. **Where each call runs.** The step at a key or a member runs in the
+   walk of the list `E`, in the nested frame of `L` inside the holder
+   job of the collection. It makes no task, ping, flush or scheduled
+   work, so each hint call still runs in the root task.
+2. **The hint step under the flag.** As in B19 step 2. The step makes
+   no lookup, dedupe entry or ledger call.
+3. **The inventory.** The step reads only its slot, index 0 of a pair
+   or an index of `E`, and the length of the index key. Both are own
+   data elements of fresh arrays that `Array.from` and the Map iterator
+   made. It writes only the task model, the row size and that slot of
+   the copy of the row at `L`. So the runs of `BH` and `B` write the
+   same marker at the same slot of the same row at `L`, and the step
+   adds no ID, pending unit, row or pair.
+4. **Framing.** The marker is a JSON string in the row at `L`, so it
+   adds no row kind and no length tag.
+5. **The initial queue, later batches, pressure and close.** As in B19
+   step 5.
+6. **Erasure with an empty successor.** As in B19 step 6, with the
+   publication facts of LLP 0159 B23.
+7. **The observation.** Every completed run of `BH` has the certified
+   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   B17 and B19–B23, with each special-number key and member compared
+   by SameValue and each collection in the authored order and size. A
+   hint row reads, writes and registers on no chunk, so the run of `BH`
+   and the client run of its re-split construct the same collections.
+8. **The dispatch list.** As in B16 step 8. ∎
+
+**Disjointness.** The disjointness of B19 holds. The hint path reads
+and writes no list `E`, pair or row at `L`.
+
+**Host effects and Q61.** As in B16, this section makes no claim about
+what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B29 carries
+`MRKH` to the final tree for the container, and puts the hint-free
+inputs of `MRK` in its set `D`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRK`.** As in the list beyond B23 of LLP 0159. A
+  BigInt and an array hole stay outside.
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
@@ -2289,7 +2368,9 @@ the same calls in the inputs of `MRL` of LLP 0159 B20, under the same
 premises read for `MRL`. B18 covers `MRUH`, the same calls in the
 inputs of `MRU` of LLP 0159 B21, under the same premises read for
 `MRU`. B19 covers `MRSH`, the same calls in the inputs of `MRS` of
-LLP 0159 B22, under the same premises read for `MRS`. Every other
+LLP 0159 B22, under the same premises read for `MRS`. B20 covers
+`MRKH`, the same calls in the inputs of `MRK` of LLP 0159 B23, under
+the same premises read for `MRK`. Every other
 input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -2388,7 +2469,8 @@ the base input (B14). The same holds for the classes of B15, for
 `MRFH` of B16, for `MRLH` of B17, whose text pairs are the same in
 the runs with and without hints, for `MRUH` of B18, whose
 `undefined` slots add no ID, pending unit or row in either run, and
-for `MRSH` of B19, whose special numbers add none either.
+for `MRSH` of B19, whose special numbers add none either, and for
+`MRKH` of B20, whose special-number keys and members add none either.
 
 ## Model
 
@@ -2412,7 +2494,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B19 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B20 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
