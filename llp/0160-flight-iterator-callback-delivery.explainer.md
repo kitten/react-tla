@@ -236,10 +236,14 @@ before the write, also when only reject functions did. A text write
 makes `o` and `INITIALIZED` in the write and calls nothing. A model
 write leaves a recipe, with no result object. The first `then` on the
 recipe, with or without `f`, by path D or in a job J1 of path N, parses
-it and makes `o` inside that call of the program. Each later `then`
-with `f` on the `INITIALIZED` cell is granted inside its own call,
-before that `then` returns. A fast-path chunk is made `INITIALIZED`
-with `o` by its call (LLP 0155 B4), so each grant on it is late.
+it inside that call of the program. If the parse ends `INITIALIZED`,
+the recipe was ready: the parse makes `o`, and if that first `then` has
+`f`, L1 grants `f` in the same call, after the parse and before the
+`then` returns. If the parse ends `BLOCKED`, `f` goes on a new array,
+and its grant is deferred (below). Each later `then` with `f` on the
+`INITIALIZED` cell is granted inside its own call, before that `then`
+returns. A fast-path chunk is made `INITIALIZED` with `o` by its call
+(LLP 0155 B4), so each grant on it is late.
 
 **Deferred.** A parse of `c`, eager or late, ends `BLOCKED`, because the
 model at some Blob ID `b` of LLP 0158 is missing at the parse. Then `o`
@@ -338,21 +342,57 @@ Prose-only. Under B1 only these order facts hold:
    handle by ordinal when none is deferred.
 6. **Jobs.** For path N, J2 runs after J1 and after the step that calls
    the resolve function (LLP 0141 B9 item 4).
+7. **Own write.** A late grant on `c` follows the write of `c`: the
+   item fill in the dispatch of its row, or `close` or the close loop
+   in the dispatch of `s:C`. A late grant on a fast-path chunk follows
+   the latch, which the dispatch of `s:C` sets. A late grant can be
+   inside a later part of that same dispatch, when a callback that the
+   dispatch wakes makes the `then` (B6, LLP 0157 B4), but never before
+   the write.
+8. **EOF.** Eager and deferred grants are inside row dispatches. Each
+   row is dispatched in a data callback of the Node stream
+   (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`).
+   The end callback closes the response
+   (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3`),
+   and it comes after the last data event
+   ([LLP 0093](0093-flight-wire.explainer.md), concrete delivery). So
+   every eager and deferred grant comes before EOF.
 
 Nothing else is ordered. In particular there is no order between a late
-grant and any row, between cells of one handle when a grant is late or
-deferred, between handles, between path D and path N, or between a
-grant and EOF. A deferred item can be granted after a later item or
-`C` (LLP 0158 B6). The order of grants is not part of any compared
-observation (LLP 0141 B9).
+grant and any row other than the write of its own cell, between cells
+of one handle when a grant is late or deferred, between handles,
+between path D and path N, or between a late grant and EOF. A deferred
+item can be granted after a later item or `C` (LLP 0158 B6). The order
+of grants is not part of any compared observation (LLP 0141 B9).
 
 ### B8: The flag of the models is the eager grant
 
-Prose-only. LLP 0151 B12–B13 and LLP 0153 B11–B14 set a listener flag
-on a reserved cell, and initialize a written cell at once only when it
-is set. The flag stands for a non-null resolve list at the write. The
-families of those models have no Blob leaves, so no cell is deferred
-(B4). B2–B4 then give this reading of each model state and step:
+Prose-only. LLP 0151 B12–B13 and LLP 0153 B11–B14 keep a listener flag
+on a cell, and initialize a written cell at once only when it is set.
+The flag stands for a non-null resolve list at the write. The families
+of those models have no Blob leaves, so no cell is deferred (B4). Two
+consumers must be kept apart.
+
+- **Fused consumer.** `DSpec` of `FlightYieldDemand` (LLP 0151 B12–B13)
+  and of `FlightRecordReturnDemand` (LLP 0153) fuses each call with its
+  `then`. A call before the write reserves the cell with the flag set.
+  A call after the write initializes a resolved cell in the same step.
+  So `DSpec` covers only two cases: a `then` with `f` attached to a
+  reserved cell before its write, and a first `then` made with the call
+  after the write. It has no reserved cell without a flag, no
+  attachment after the write to a cell reserved before it, and no
+  reject-only `then`.
+- **Split consumer.** `SplitSpec` of LLP 0153 B11 separates the call
+  `SCall` from the attachment `SThen`. A call reserves a cell with no
+  flag. `SThen` on a pending cell with no flag sets the flag, and
+  `SThen` on a resolved cell initializes it, with or without `f`. A
+  reject-only `then` on a pending cell, a second `then` on a marked
+  cell and a `then` on an initialized cell change no modelled variable,
+  so they are stutters. So `SplitSpec` also covers a reservation with
+  no attachment before the write, and a first attachment after it.
+
+Neither model has a reject-only action. B2–B4 then give this reading of
+each model state and step:
 
 - **Flag set at the write.** Each registration with `f` in the list is
   granted exactly once, with `o`, inside the step that writes the cell.
@@ -360,11 +400,16 @@ families of those models have no Blob leaves, so no cell is deferred
   initialization of a flagged cell, every such registration has had
   its one call.
 - **Flag clear at the write.** No function is called in the write. A
-  model cell stays resolved (a recipe). Each later `then` with `f` is
-  granted inside that `then`. The first `then` of any kind initializes
-  the cell, as the models show.
-- **A reject-only `then`.** It sets no flag in the models, and it adds
-  no resolve list in the source. It is never called (L6).
+  model cell stays resolved (a recipe). The first `then` of any kind
+  initializes the cell: the call step of `DSpec`, or `SThen` of
+  `SplitSpec`. If that `then` has `f`, its late grant is inside that
+  step (B4). Each later `then` with `f` is a stutter of the models, and
+  its grant is inside its own call.
+- **A reject-only `then`.** On a pending cell it is a stutter of
+  `SplitSpec`. In the source it adds only to the reject list, which is
+  dropped with no call (L6). On a resolved cell it is the first `then`,
+  so it is the step `SThen` that initializes the cell, with no grant.
+  `DSpec` has no such `then`.
 
 So the models need no change for delivery. Their initialization claims
 are claims about eager grants, and late grants are the `then` steps
@@ -376,17 +421,36 @@ have no call past `M + 1`. Surplus sites are B3 with LLP 0155 B5.
 Prose-only. Take an input of the domain and two completing schedules,
 as in LLP 0155 B9, LLP 0157 B7 or LLP 0158 B7. Assume P8 of LLP 0155
 B1, and that the calls and registrations of the program do not depend
-on the order of its callbacks. Then the program makes the same calls
-and registrations in both schedules.
-By B3 and B5 each registration gets the same number of calls in both,
-and each call gets the result object of the same site, whose outcome
-is fixed by its ordinal. Surplus sites differ only in the wrapper shape
-of LLP 0155 B5. So the two schedules agree on the delivered outcome of
-each registration.
+on the order of its callbacks.
 
-They need not agree on the grant kind (B4), the step of a grant, the
-step that makes `o`, or the order of grants across cells (B7). These are
-schedule facts. This LLP claims no order equality between schedules. It
+**Pairing.** A registration is named by the program, not by the trace:
+by its handle, its reader, the invocation ordinal of the call that
+returned its chunk, and its index in the sequence of registrations of
+the program. The site of the registration is fixed by that ordinal
+(LLP 0155 B5, LLP 0157 B4). Its position in the trace is not part of
+the name, because the interleaving of rows, calls and grants differs
+between schedules. By induction on the program, both schedules make the
+same named registrations. By B3 and B5 each pair gets the same number
+of calls, and each call gets the result object of the paired site,
+whose outcome is fixed by its ordinal. So the two schedules agree on
+the delivered outcome of each registration.
+
+**Identity.** Within one schedule, the registrations on one chunk get
+one object `o` (B3). Across schedules, the same object is not claimed.
+At designated ordinals the readers of an `X` share one cell in every
+schedule, so the alias relation of their objects is the same
+(LLP 0157 B5, relation 1). At surplus ordinals two readers share a
+retained cell exactly when it was reserved before `C`, which depends
+on the schedule (LLP 0157 B5, relation 3). A surplus wrapper also
+differs in shape between a reserved extra and the fast path
+(LLP 0155 B5). Wrapper identity and shape are outside the observation
+(LLP 0126 B1, LLP 0145 B4, LLP 0157 B5). So agreement holds up to
+the shape and the identity of surplus wrappers.
+
+The schedules need not agree on the grant kind (B4), the step of a
+grant, the step that makes `o`, the trace order of registrations, or
+the order of grants across cells (B7). These are schedule facts. This
+LLP claims no order equality between schedules. It
 adds a delivery statement to the compared observation of the family,
 and it changes no Q63, Q64 or Q65 result.
 
@@ -402,7 +466,9 @@ Prose-only. This LLP does not cover:
   authored ledger use;
 - the root chunk, Promise-result chunks and collection chunks of
   [LLP 0159](0159-flight-blob-root-fields.explainer.md), which are not
-  iterator sites;
+  iterator sites.
+  [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md) covers
+  them;
 - the internals of `finally` beyond the one registration of
   LLP 0141 B1;
 - a time bound, concrete reachability of a schedule, a Q60 cutoff or a
@@ -440,6 +506,9 @@ B7 hold.
   `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`
   record and fill a dependency.
+- `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`
+  and `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3`
+  read the Node stream and close the response at its end (B7).
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`

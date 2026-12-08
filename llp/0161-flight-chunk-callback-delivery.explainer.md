@@ -1,0 +1,638 @@
+# Delivered callbacks on the root, Promise and list chunks of fresh trees
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Plan 9 round 3, pinned webpack Node main production client (Q18)
+
+## Intent and status
+
+[LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) proves
+delivered callbacks on successful iterator sites. Its B10 leaves out
+the root chunk, the Promise-result chunks and the collection chunks of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md). The lists of
+these chunks differ from the lists of an iterator cell. They can hold
+program functions and initialization references of the client in one
+array, and the wake of one chunk can initialize other chunks in the
+same synchronous step.
+
+This LLP proves benign normal-success delivery for these chunks, at
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile,
+for every finite input of `MRF` of LLP 0159 B19 under the premises of
+B1. B1 fixes the domain. B2 separates the chunks that the program can
+hold from the chunks that only the client holds. B3 gives the list
+lemma for a model chunk with both kinds of entry. B4 gives transitive
+synchronous fulfillment. B5 gives the exact count and argument of each
+registration on an exposed chunk. B6 gives one fulfillment per
+reference on an internal-only chunk. B7 gives the grant kinds and
+their exact boundaries. B8 covers reentry by callbacks that return.
+B9 lists the only order facts that hold. B10 separates
+schedule-dependent order from observation equality. B11 gives the
+limits.
+
+This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
+Q62 qualified pass.
+
+## Behaviour
+
+### B1: Fix the domain and the premises
+
+Prose-only. Take an input of `MRF` of LLP 0159 B19, with its base
+input and the premises of LLP 0159 B1, B12–B15, B17 and B19. The
+**domain** is the set of model chunks of the response: the root chunk
+0, each chunk that a row of the root, of a Promise or of a list names,
+and each chunk at an ID of the new work of LLP 0159 (`q`, `L` and
+`b`), when the row of that chunk is a model row. A registry symbol row
+is a model row whose JSON is a string
+(`Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`).
+A text or binary definition is installed before its first reader
+(LLP 0134 B8, LLP 0159 B6), so no parse waits on it and it has no
+list. The iterator cells and the stream chunks of the handles are the
+domain of LLP 0160, not of this LLP.
+
+A **reference** is an initialization reference of the client: the
+object that `waitForReference` makes, with a handler, a parent, a key,
+a mapper and a path
+(`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
+A **program function** is a function that the program, or a job of the
+host for the program, passes to `then`.
+
+The premises are these:
+
+- **A1, acyclic names.** No row names its own ID, and the relation
+  "the row of `H` names chunk `t`" is a finite DAG. For the new work
+  this is N6 and U2 of LLP 0159 B19. For the base input it is the rank
+  induction of LLP 0134 B8 and the backward model order of LLP 0107,
+  without the same-row aliases of LLP 0107. An input of the base class
+  with a same-row alias is outside the domain.
+- **A2, normal success.** No chunk of the domain becomes `ERRORED` or
+  `HALTED`. No parse throws, no read fails, no Promise rejects, and the
+  response is not a partial stream and is not aborted. Each path of a
+  reference names own data fields (LLP 0107), so no `fulfillReference`
+  throws.
+- **A3, unmodified intrinsics and access.** The intrinsics of
+  LLP 0160 B1 (IN) and `Map`, `Set`, `Blob`, `Array.prototype` and
+  `Object.prototype` of the client are unmodified. So no parse and no
+  mapper runs a function of the program. The program does not read or
+  write a field of a chunk or of the response. It acts on a chunk only
+  through `then`, directly or through `catch`, `finally` or `await`.
+- **A4, normal service.** The domain NS of LLP 0141 B6: every program
+  function returns normally, and the program is finite.
+- **A5, service and delivery.** The service of LLP 0159 B8 and B19 for
+  each read step, fulfillment, ping and batch, the service of the base
+  class, and complete FIFO delivery of the response to the client.
+- **A6, no reentrant input.** P4 of LLP 0155 B1: no program step gives
+  bytes to the response, ends it or reports an error to it while a
+  client step runs.
+- **A7, path N.** H1 and H3 of LLP 0141 B7. H2 holds for the value of
+  each exposed chunk: no decoded value of the class is a function, so
+  under A3 no callable `then` is reachable from it.
+
+The client is the production client. The development wrapper of
+`then`, profiling, debug rows, the tee rows of `beginRow` and authored
+ledger use are outside the domain.
+
+### B2: Exposed and internal-only chunks
+
+Prose-only. A chunk is **exposed** when the program can hold it, and
+**internal-only** when only the client holds it.
+
+1. **The root.** `createFromNodeStream` returns `getRoot`, which
+   returns chunk 0
+   (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:94@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`).
+   So chunk 0 is exposed from the start, before any row arrives.
+2. **Promise chunks.** The marker `$@` revives to the chunk object
+   itself, at its slot
+   (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
+   So each chunk that a `$@` names is exposed. The program holds it
+   only after it receives a value from which the chunk is reachable.
+3. **Outlined targets.** The markers `$B`, `$Q` and `$W`, a plain
+   `$` reference and a path reference revive through
+   `getOutlinedModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   The slot gets the mapped value or the placeholder `null`, never the
+   chunk. A reference holds its handler, parent, key, mapper and path,
+   not the chunk (2328). So a chunk that no `$@` names and that is not
+   chunk 0 is internal-only. The program never calls `then` on it.
+4. **No client `then`.** The client calls `then` on a chunk only in
+   `createElement`, `loadServerReference`, `resolveModule`,
+   `startReadableStream` and the development rows. The class has no
+   element, server reference, client module, readable stream or
+   development row (LLP 0107, LLP 0134 B7), so none of these runs.
+
+So a program function is an entry only of a list of an exposed chunk,
+and a reference is an entry only of a list of a chunk that some row
+names. A chunk can be both. Then its list can hold both kinds of entry,
+in one array.
+
+**The new work.** In the fresh trees of LLP 0159 B19, each `L` and each
+`b` is named once, by its one use (U2), so it is internal-only. Each
+Promise chunk `q` of a fresh tree is named once, by `$@` in the row of
+its holder, which adds no listener (3082). No row of the new work
+names chunk 0. No row of the base input names an ID of the new work,
+because these IDs are fresh (LLP 0159 B19, dedupe isolation). So in
+the new work the list of `L` or `b` holds at most one reference and no
+function, and the list of a `q` holds only program functions. Only a
+chunk that the base input both exposes and names can hold a mixed
+list. B3–B5 do not depend on which entries a list holds.
+
+### B3: The list lemma for a model chunk
+
+Prose-only. Fix a chunk `c` of the domain. While `c` is `PENDING` or
+`BLOCKED`, its **resolve list** is the array in `c.value` and its
+**reject list** is the array in `c.reason`, or none when the field is
+`null`. A **recipe** is a chunk in `RESOLVED_MODEL`, whose row has
+arrived and which no parse has read.
+
+**M1, entries.** An entry goes on a list of `c` only in three ways:
+
+- `then(f, g)` on a `PENDING` or `BLOCKED` `c` appends `f` to the
+  resolve list if `f` is a function, and `g` to the reject list if
+  `g` is a function. It makes a new array when the field is `null`
+  (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`).
+  On a recipe it first parses `c`. On an `INITIALIZED` `c` it calls
+  `f(c.value)` at once and adds nothing.
+- `waitForReference` appends one new reference to the resolve list
+  and the same object to the reject list of its target, which is
+  `PENDING` or `BLOCKED` (2328, 2664). It runs in the parse of another
+  chunk (A1).
+- The restoration of M3 puts back the arrays that a step detached.
+
+The walk of `fulfillReference` adds a reference only at a lazy wrapper
+on a path, and the class has no lazy value. A recipe has no list: its
+fields hold the JSON and a response holder, and no step above adds to
+a recipe.
+
+**M2, detachment.** `c` leaves `PENDING` only by the fill of its model
+row, `resolveModelChunk`, which `resolveModel` calls when the chunk
+exists
+(`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+The fill reads both fields into locals and writes `RESOLVED_MODEL`, the
+JSON and a response holder before it calls a function. Each parse
+starts with `BLOCKED`, `value = null` and `reason = null`
+(`Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`).
+`c` leaves `BLOCKED` for `INITIALIZED` only by `initializeBlockedChunk`
+(`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`),
+from `completeChunkInitialization` at the end of a parse with no
+dependency
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`)
+or from `initializeChunkIfUnblocked` at the last release
+(`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+It reads `c.value` into a local and writes `INITIALIZED`, the value and
+the reason before it calls a function. So after a detachment, no
+`then` and no wait reaches the detached arrays.
+
+**M3, restoration on a block.** A fill with a resolve list parses `c`
+at once (1014). By A1 no reference to `c` is added during its own
+parse, and by A3 no program function runs in it. So at the end of the
+parse `c.value` and `c.reason` are `null` (1232). Two cases follow.
+
+- The parse ends `INITIALIZED`. `wakeChunkIfInitialized` dispatches the
+  detached resolve array (M4)
+  (`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`).
+- The parse ends `BLOCKED`. `wakeChunkIfInitialized` first scans each
+  reference of the detached array with `resolveBlockedCycle`
+  (`Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`).
+  The scan follows the handler chunk of the reference and the
+  references on its list, and it returns a handler only if it reaches
+  `c` again. That is a cycle of names through `c`, which A1 excludes.
+  So the scan changes nothing. The step then writes the detached
+  resolve array itself back into `c.value`, and the reject array into
+  `c.reason`. A later `then` or wait appends to that same array.
+
+A fill with no resolve list parses nothing. It drops the reject list,
+and `c` stays a recipe. A parse of a recipe, by `then` or nested in
+another parse by `getOutlinedModel`, starts with `c.value` `null`. If
+it ends `BLOCKED`, the next entry makes a new array. So a blocked
+chunk has at most one resolve array, with its entries in the order in
+which they were added.
+
+**M4, dispatch.** Every call of a function entry and every
+`fulfillReference` of a reference entry of a list of `c` is made by
+`wakeChunk`
+(`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`)
+on that array, after `c` is `INITIALIZED` with the value `v`. Two steps
+call it in the domain: `wakeChunkIfInitialized` after a fill whose
+parse ends `INITIALIZED`, and `initializeBlockedChunk` when the stored
+array is not `null`. The cycle paths of 785 and 1232 do not run (A1).
+`wakeChunk` visits the entries in array order. It calls a function
+entry as `f(v)`, with one argument and no receiver, and it ignores the
+return value. It passes a reference entry to `fulfillReference` with
+`v` and `c`
+(`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+The array is detached, so its length does not change during the loop.
+
+**M5, drop.** `rejectChunk`
+(`Source packages/react-client/src/ReactFlightClient.js:743@f732f2ad70f3`)
+and `rejectReference` do not run, because no chunk errors and no
+`fulfillReference` throws (A2). Each step of M2 overwrites `c.reason`,
+so the reject array is dropped with no call. A reference on it is the
+same object as on the resolve list, so it is fulfilled once and never
+rejected.
+
+**M6, one initialization.** `resolveModelChunk` fills only a `PENDING`
+chunk (1014), and each ID has one model row (LLP 0159 B5). A recipe is
+parsed by its first `then` or first `getOutlinedModel`, which moves it
+to `BLOCKED`. `initializeChunkIfUnblocked` acts only on a `BLOCKED`
+chunk, and no step leaves `INITIALIZED`. So `c` is parsed once and
+initialized once, and each of its arrays is dispatched at most once.
+
+### B4: Transitive synchronous fulfillment
+
+Prose-only. **W, no wake inside a parse.** A parse calls only client
+functions and, through the mappers, the constructors of A3. A nested
+parse of a recipe ends with `c.value` `null` (M3), so its
+`initializeBlockedChunk` wakes nothing. `getOutlinedModel` on another
+state reads or waits and wakes nothing. So no `wakeChunk` runs inside a
+parse. A wake runs in a row dispatch after the parse of the fill has
+returned, or inside another wake. A program function runs inside a
+wake or inside its `then`, after the parse of that `then` has returned.
+So no parse is active at any wake.
+
+**The step.** Take `fulfillReference(r, v, t)` in the wake of `t`. Let
+`h` be the handler of `r`, made by the parse of a chunk `H ≠ t`.
+
+1. The mapper runs once on `v` and the result goes into the slot: the
+   parent at the key, or, at the empty key, also `h.value` when it is
+   the placeholder `null` (2083). For the new work these are claims 5
+   and 7 of LLP 0159 B15.
+2. Then `h.deps` decreases by one and `initializeChunkIfUnblocked`
+   runs
+   (`Source packages/react-client/src/ReactFlightClient.js:2273@f732f2ad70f3`).
+   By W the parse of `H` has ended, so it has recorded `h.chunk = H`
+   and `h.value` (1232).
+3. If no dependency is left, `H` is still `BLOCKED` (M6, A2). So
+   `initializeBlockedChunk` makes `H` `INITIALIZED` with `h.value` and
+   dispatches its stored resolve array (M4). This wake is nested in
+   `fulfillReference`, which is nested in the wake of `t`.
+
+So the dispatch of one row can initialize a tree of chunks. Call it
+the **chain** of that row. The chain runs depth first. In each wake the
+entries run in array order, and all the work of a reference entry, with
+its slot, its decrement and the wake of its holder, ends before the
+next entry of the same array. The chain ends: each chunk is initialized
+once (M6), each array is dispatched once, each reference is fulfilled
+once (B6), A1 excludes a cycle, and each program function returns
+(A4).
+
+**State at a call.** When the wake of `H` calls `f(v)`:
+
+- `H` is `INITIALIZED` and `v` is its value, with every waiting slot
+  filled, because `h.deps` is zero;
+- each chunk that the chain initialized below `H` is `INITIALIZED`;
+- each entry of the array of `H` before `f` has run with all its work,
+  and no entry after `f` has run.
+
+**Chains of the new work.** In the new work each `L` and each `b` has
+at most one reference entry and no function (B2). So a chain that
+starts at a row at `b` of the new work is linear: `b`, then lists
+`L1, …, Lk` with `k ≥ 0`, and then at most one holder `H` that is chunk
+0 or a chunk `q`. It stops at the first chunk with a dependency left.
+This is the release chain of LLP 0159 B19. If it reaches `H`, the wake
+of `H` is the last step of the chain that calls a function: after it
+returns, the loop of each `Li` and of `b` has no further entry, and
+each `fulfillReference`, `wakeChunkIfInitialized` and
+`resolveModelChunk` returns. The array of a `q` of the new work holds
+only program functions (B2). If `H` is chunk 0 and its array also holds
+references of the base input, their chains run at their positions
+in the array, as above.
+
+### B5: Exact count and argument per registration on an exposed chunk
+
+Prose-only. Let `H` be an exposed chunk of the domain: chunk 0, or a
+chunk that a `$@` names. Let `vH` be its value. Let `ρ = then(f, g)` be
+a path-D registration on `H`, made at any time.
+
+**Claim.** Under B1:
+
+1. if `f` is a function, `f` is called exactly once by `ρ`, as
+   `f(vH)`, with no receiver;
+2. `g` is never called by `ρ`;
+3. if `f` is not a function, `ρ` gets no call. If `H` is a recipe at
+   `ρ`, then `ρ` still parses `H`.
+
+The count is per registration. A function that is registered twice on
+`H` is called twice.
+
+*Proof.* First, every chunk of the domain that is parsed reaches
+`INITIALIZED`. By induction on the rank of A1: a parse waits only on a
+chunk that its row names. That chunk is `PENDING`, and its row arrives
+by A5 and is parsed at the fill, because the wait is on its list; or it
+is `BLOCKED` after its own parse. In both cases it has a lower rank, so
+it reaches `INITIALIZED`, and M4 dispatches the array that holds the
+reference, so the wait is fulfilled. So the last
+dependency of the parse is removed, and B4 initializes the chunk
+(LLP 0159 B8 and B19, LLP 0134 B8). Now `H` is parsed: a recipe by its
+first `then`, and a `PENDING` chunk with a resolve list at its fill
+(1014).
+
+Take the state of `H` at `ρ`. If `H` is `INITIALIZED`, M1 calls `f`
+once and returns. If `H` is a recipe, M1 parses it first. If the parse
+ends `INITIALIZED`, M1 calls `f` once in the same `then`. If it ends
+`BLOCKED`, M1 appends `f`. If `H` is `PENDING` or `BLOCKED`, M1 appends
+`f`. The array that holds `f` is detached once (M2). The step
+dispatches it at once (M4), or puts it back (M3), and then
+`initializeBlockedChunk` dispatches it once (B4). Each earlier entry
+returns: a function by A4, a reference when its chain ends (B4). So the
+loop reaches `f`. After the dispatch the array is in no field, so `f`
+is not called again through `ρ`. No other step calls `f` through `ρ`
+(M1, M4). By M5 `g` is never called. ∎
+
+**The argument.** `H.value` is written once (M6). It is the value of
+the parse, or `h.value` at the last release (2041). So every
+registration on `H` gets the same `vH`. For chunk 0 it is the decoded
+root record. For a `q` it is the decoded result: for the new work a
+record or array, a Blob, a Map or Set, or a short scalar (LLP 0159
+B19), and for the base input a value of LLP 0134. No slot of `vH`
+that waited holds the placeholder at any grant (B4, LLP 0159 B15 claim
+6).
+
+**Path N.** Under A7, a job J1 calls `then` on `H` with two resolve
+functions, so J1 is a path-D registration, and the claim gives one call
+of its resolve function with `vH` (LLP 0160 B5). By H2 the native
+promise fulfills with `vH`, and by H3 one job J2 runs the code after
+the `await` or the reaction. J2 never runs inside a client step.
+
+### B6: One fulfillment per reference, and internal-only chunks
+
+Prose-only. Let `t` be a chunk of the domain and `r` a reference on its
+list. Then `r` is fulfilled exactly once:
+
+- `waitForReference` puts `r` in exactly one resolve array of `t`, the
+  live one (M1). That array is detached once and is put back as the
+  same array or dispatched (M2, M3).
+- `t` reaches `INITIALIZED`, as in the proof of B5. The array is then
+  dispatched once (M4, M6), and `fulfillReference` runs once for `r`.
+- The reject twin of `r` is dropped (M5).
+
+If `t` is internal-only, its lists hold only references (B2), and it
+calls no program function itself. A program function that runs in the
+wake of `t` belongs to an exposed chunk that the chain of `t`
+initializes (B4).
+
+For the new work: a `b` has one reference if its model is missing at
+the parse of its holder, and none if the use is inline. An `L` has one
+reference if its parse ends with a dependency, and none if the use is
+inline. A `b` leaves `PENDING` by its fill, and its parse ends
+`INITIALIZED` (U4 of LLP 0159 B15). An `L` leaves `BLOCKED` at its last
+release (LLP 0159 B15 claims 2, 3 and 5, B19 N3). In both cases the
+mapper of the one reference runs once, so each Blob, Map and Set is
+made once (LLP 0159 B15 claim 7).
+
+### B7: Grant kinds and exact boundaries
+
+Prose-only. The **grant** of a registration is the step in which its
+function is called. Fix an exposed chunk `H` and a registration with
+`f`.
+
+- **Eager.** The resolve list of `H` is not `null` at the fill of its
+  row, and the parse of the fill ends `INITIALIZED`. The grant is in
+  the dispatch of the row of `H`, after the parse, in
+  `wakeChunkIfInitialized` (M3, M4).
+- **Deferred.** The parse of `H`, in its fill or in a first `then`,
+  ends `BLOCKED`, and `f` is on the array of `H` at its release. The
+  grant is in the chain of the row that removes the last dependency of
+  `H` (B4): a row at some `b`, or, for the root, a late writer of the
+  base input (LLP 0159 B6).
+- **Late.** `H` is `INITIALIZED` at the `then`, or the `then` parses a
+  recipe and the parse ends `INITIALIZED`. The grant is inside that
+  `then` call, after the parse and before the call returns.
+
+**Boundaries.**
+
+1. **Row dispatch.** Every eager and deferred grant is inside the
+   dispatch of one row, and no parse is active (B4 W). Row dispatch is
+   not reentrant (A6), so no fill and no `close` of an iterator
+   controller is active: the grant is at a step boundary of every
+   controller (LLP 0159 B6). An iterator cell is never a holder or a
+   target of a chunk of this domain (LLP 0156 B10 item 3), so no chain
+   of this domain starts in an iterator fill.
+2. **Before EOF.** Each row is dispatched in a data callback of the
+   Node stream
+   (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`).
+   The end callback closes the response
+   (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3`),
+   and it comes after the last data event
+   ([LLP 0093](0093-flight-wire.explainer.md), concrete delivery). So
+   every eager and deferred grant comes before EOF.
+3. **After its own row.** An eager grant is inside the dispatch of the
+   row of `H`, after the parse of `H`. A late grant needs a recipe or an
+   `INITIALIZED` `H`, which exists only after the row of `H` is
+   dispatched (3738). A deferred grant is in a later row dispatch. So
+   no grant on `H` comes before the row of `H` is dispatched and `H` is
+   parsed. A late grant can be inside a later part of the same
+   dispatch, when a callback that the dispatch wakes makes the `then`.
+4. **Late grants and other steps.** A late grant is inside the `then`
+   call of the program, wherever that call is made: inside a row
+   dispatch, a fill or a `close` of an iterator controller, when a
+   callback that runs there makes it, or in a job. It has no order with
+   other rows or with EOF.
+5. **EOF changes no chunk of the domain.** By A5 every row of the
+   domain is dispatched before EOF, so no chunk of the domain is
+   `PENDING` at EOF. The close step errors only `PENDING` chunks, and
+   it calls the reason of an `INITIALIZED` chunk only when that reason
+   is not `null`
+   (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+   A chunk of the domain is initialized with the reason `null`
+   (1232) or with the reason of a handler that `waitForReference` made,
+   which is `null` (2328). So a late grant after EOF, and the parse
+   that its `then` starts, act as before EOF.
+
+**Allocation.** The parse of `H` makes the container of its row. At
+the empty key of a whole-result use, the release makes the value and
+sets `h.value` before `H` is initialized (LLP 0159 B15 claim 5). So
+`vH` exists before every grant on `H`. A `then` with no `f` on a recipe
+can make `vH` with no call.
+
+### B8: Reentry by callbacks that return
+
+Prose-only. A function granted by B7 can call `then` on any exposed
+chunk that it holds, and `next()` on any reader of any handle. By A4
+each such call returns.
+
+- A `then` on `H` during the wake of `H` acts at once (M1). It is a
+  nested call, not an entry of the running array, which is detached.
+- A `then` on a `BLOCKED` chunk appends to its live array. That array
+  is dispatched at its release, which can be later in the same chain.
+- A `then` on a recipe parses it inside the callback. By W that parse
+  wakes nothing. It can add references to the lists of `PENDING` or
+  `BLOCKED` chunks, along the names of A1 and never to its own list.
+  It ends `INITIALIZED`, and the `then` grants at once, or `BLOCKED`,
+  and the grant is deferred.
+- A `next()` gets the site of its ordinal (LLP 0160 B6).
+
+So B5 and B6 hold for each registration and each reference made inside
+a callback, with the same proofs. Each dispatch loop ends, because each
+array is fixed and each entry returns. This covers only callbacks that
+return. It does not cover a callback that throws or reentrant input.
+
+### B9: The order facts that hold
+
+Prose-only. Under B1 only these order facts hold:
+
+1. **One array.** The entries of one resolve array of `H` run in array
+   order, in one loop. The functions of the array run in registration
+   order, and the references between them run at the positions where
+   their waits were added.
+2. **Immediate grant.** A registration on an `INITIALIZED` `H` is
+   granted before its `then` returns. So call order on one chunk is not
+   registration order in general.
+3. **Depth first.** All the work of a reference entry, with any chunk
+   that it initializes and the wake of that chunk, ends before the next
+   entry of its array (B4).
+4. **Allocation and completion first.** `vH` is made before every
+   grant on `H`, and every waiting slot of `vH` is filled before it
+   (B4, B7). In a chain of the new work, `b` and every list below `H`
+   are `INITIALIZED` before the first grant of that chain.
+5. **Rows and EOF.** Eager and deferred grants follow the order of the
+   rows that contain them, and they come before EOF (B7).
+6. **Own row.** No grant on `H` comes before the row of `H` is
+   dispatched and `H` is parsed (B7).
+7. **Exposure.** A registration on a chunk that a `$@` names is made
+   only after the program has received, in some grant, a value from
+   which that chunk is reachable (B2).
+8. **Jobs.** For path N, J2 runs after J1 and after the step that
+   calls the resolve function (LLP 0141 B9 item 4).
+
+Nothing else is ordered. In particular there is no order between the
+root and a Promise chunk apart from fact 7, because `$@` adds no
+dependency to the root (3082). There is no order between a late grant
+and a row other than the row of its own chunk, between a late grant and
+EOF, between grants on different exposed chunks apart from facts 3 and
+7, between path D and path N, or between these grants and the grants of
+LLP 0160. The order of grants is not part of any compared observation.
+
+### B10: Schedule-dependent order and observation equality
+
+Prose-only. Take an input of the domain and two completing schedules,
+as in LLP 0159 B7. Assume that the program is fixed before the
+schedule, and that each call and each registration that it makes
+depends only on the values that it has received, not on timing, row
+dispatch, EOF or the order of its callbacks.
+
+**Pairing.** A registration is named by the program, not by the trace:
+by the exposed chunk, given as its position in the input (the root, or
+one Promise of the tree or of the base input), and by its index in the
+sequence of registrations of the program. It is not named by the ID of
+the chunk, because the IDs that a Promise retry reserves can depend on
+the order of the retries (LLP 0159 B3, B5). It is not named by its
+position in the trace, because the interleaving differs. By induction
+on the program, both schedules make the same named registrations, and
+B5 gives each the same number of calls. Each call gets the value of the
+same position, which decodes to the same observation in both schedules
+(LLP 0159 B7 and B19), with the same alias partition.
+
+The schedules need not agree on the grant kind (B7), the step of a
+grant, the step that makes `vH`, the ID of a chunk, which row ends a
+chain, or the order of grants across chunks (B9). These are schedule
+facts. This LLP claims no order equality between schedules. It adds a
+delivery statement to the observation of LLP 0159 B7, and it changes no
+Q63, Q64 or Q65 result.
+
+### B11: Limits
+
+Prose-only. This LLP does not cover:
+
+- a callback that throws, reentrant input, a program that reads or
+  writes a field of a chunk or of the response, or modified
+  intrinsics;
+- rejection of any chunk, a failed read, a rejecting Promise, an error
+  or halt of a chunk, a partial stream, abort and EOF before every row
+  of the domain;
+- a cycle of names, a same-row alias of LLP 0107 and every case in
+  which the cycle steps of 785 or 1232 run;
+- the development wrapper of `then`, profiling, debug rows, the tee and
+  authored ledger use;
+- the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
+  and lazy values, elements, server references, client modules and
+  readable streams;
+- iterator cells and stream chunks, which are the domain of LLP 0160;
+- a time bound, concrete reachability of a schedule, a Q60 cutoff or a
+  Q62 qualified pass.
+
+## Boundary contract
+
+**Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
+production client.
+
+**Guarantee.** Each path-D registration with a resolve function on an
+exposed chunk gets exactly one call, with the value of the chunk and no
+receiver. Its reject function is never called. A registration with no
+resolve function gets no call. A path-N registration gets one resolve
+call and one J2. Each reference on a chunk of the domain is fulfilled
+once and never rejected. Only the order facts of B9 hold.
+
+## Sources
+
+- `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:94@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`
+  return the root chunk.
+- `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`
+  are `then` and its state branches.
+- `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`
+  revive a Promise chunk and an outlined value.
+- `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2273@f732f2ad70f3`
+  add, fulfill and count a reference.
+- `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`
+  fill, parse and complete a model chunk.
+- `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`
+  initialize a blocked chunk.
+- `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:743@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`
+  wake, reject, scan for a cycle and put back a list.
+- `Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`
+  queue a registry symbol as a model row.
+- `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`,
+  `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+  read the Node stream, close the response at its end and settle the
+  chunks at close.
+- LLPs 0093, 0107, 0134, 0141, 0155, 0156, 0159 and 0160 give the
+  delivery relation, the order of names, the service, the path-N
+  premises and the release chains that this LLP composes.
+
+## Invariants
+
+Prose-only. In the domain of B1, each resolve array of a model chunk is
+detached once, is put back as the same array at most once, and is
+dispatched at most once, in array order, with the value of its chunk.
+Program functions are entries only of exposed chunks, and references
+only of named chunks. Each path-D registration with a resolve function
+on an exposed chunk is called exactly once, each reference is fulfilled
+exactly once, and no reject entry is called. Eager and deferred grants
+are inside row dispatches, at step boundaries of every controller, and
+before EOF.
+
+## Model
+
+No model. The abstract model of LLP 0141 checks the list rules for one
+cell with no `BLOCKED` state and no reference entry. No model run checks
+the chunks of this LLP.
+
+## Rulings
+
+Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
+and no Q66.
+
+## Verification and completion
+
+1. **Proof.** B2–B10 with the cited lines and LLPs.
+2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+   the exact committed archive. No model, runtime, wire or boundary
+   probe is part of this LLP.
+3. **Gate grading.** Unchanged.

@@ -1628,6 +1628,8 @@ Under U1–U4 these claims hold.
    every controller (B6). A blocked list `L` has one listener, the
    reference of its holder, so the delivery of `L` is the release of
    claim 5 for the use of `L` in its holder.
+   [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md) proves
+   the count, argument and order of the calls of program functions.
 7. **Once only.** The parse of `H` reads each marker once, so
    `getOutlinedModel` runs once for each use. The mapper runs once:
    inline in claim 1, or in the one `fulfillReference` of claim 5.
