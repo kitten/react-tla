@@ -466,7 +466,10 @@ safety only, for every admitted profile of LLP 0153 with `p ≥ 1` and
 of LLP 0154. Its B13 proves the safety laws of the B10 model by hand
 induction for every size, and B12 carries them to those profiles only.
 The compositions of LLPs 0151 and 0152 stay finite checks. The demand
-and split models stay bounded through `M + 1`. It adds no gate result.
+and split models stay bounded through `M + 1`. Its B14 maps the record
+and text compositions to the split certificate of LLP 0153 B11, safety
+only, for every admitted profile, and checks the completion of the
+image at fixed profiles. It adds no gate result.
 
 [LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md)
 proves a root with two or more LLP 0126 single-shot iterator fields,

@@ -586,7 +586,9 @@ Prose-only. Each of these stays open:
   [LLP 0154](0154-flight-iterator-record-yields-long-text-return.explainer.md);
 - calls past the terminal ordinal and the loop of `close` over extra
   reservations in the models, which stay bounded through `M + 1`
-  (LLP 0151 B13). LLP 0155 gives them in source prose;
+  (LLP 0151 B13). LLP 0155 gives them in source prose, and LLP 0155
+  B14 projects its record and text compositions, which make them, onto
+  the split certificate of B11;
 - listener delivery order beyond LLP 0141 B9. B11 checks
   the split consumer for refinement, readiness, identity and completion
   under explicit obligations. It does not model callback delivery: a
@@ -716,7 +718,9 @@ proves the five split invariants and `SListenerLaw` for every admitted
 profile, and B13 proves `QSRefines`.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
-listener order are not modelled. Calls past `M + 1` are not modelled.
+listener order are not modelled. Calls past `M + 1` are not modelled
+here. LLP 0155 B14 maps the surplus compositions of LLP 0155 B11 and
+B12, which make them, to this certificate.
 The listener rules are those of the production client only. The checks
 of this section are finite. B12 gives the proof of the safety
 invariants of the certificate, and B13 the proof of `QSRefines`. They
