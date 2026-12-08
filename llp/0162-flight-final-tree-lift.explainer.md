@@ -144,8 +144,8 @@ operators, by the value-only steps of `IsLooselyEqual` and
 `IsLessThan`. B33 admits the decimal text of a BigInt from a declared
 read: `String(x)`, a substitution of an untagged template and a binary
 `+` with a text operand, by `ToString` and `BigInt::toString`, under
-the premise SG of B2 item 3 that the globals `Array` and `String` are
-the built-ins. It checks them for `D`, with Map keys and Set members
+the premise SG of B2 item 3 that the globals `Array`, `String` and
+`Date` are the built-ins. It checks them for `D`, with Map keys and Set members
 shown as text, and carries them to `MRIH` and `MRGH`. A raw BigInt
 child, a conversion to a Number, arithmetic, methods and object
 coercion of a BigInt stay undeclared. B34 widens the comparison rows
@@ -153,7 +153,15 @@ of B5 to two read scalars by all eight operators, numbers, strings,
 booleans, `null`, `undefined` and BigInts with special numbers and
 long texts included, by the value-only steps of `IsStrictlyEqual`,
 `IsLooselyEqual` and `IsLessThan`. It checks them for `D` and carries
-them to each lift that reads B5. Symbols and objects stay outside.
+them to the direct carries and, for the container, to the virtual
+carries that read B5. Symbols and objects stay outside. B35 adds the
+kind test `x instanceof Date` and the value reads `getTime`,
+`valueOf`, `toISOString` and the UTC getters of a valid decoded Date
+of the ordinary part, by the steps of `Date.prototype` on its time
+value, under SG with the global `Date` added, a premise `DW` that
+React writes no Date and a premise `DI` on the year form of
+`toISOString`. Their results are read scalars. Date identity, invalid
+Dates, setters and the reads of local time stay outside.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -189,8 +197,11 @@ LLP 0117 B2 and its Boundary contract, LLP 0159 B13, B19, B21 and B23,
 LLP 0160 B1, LLP 0161 B1 and KH3 of LLP 0156 B13. B31 also reuses
 LLP 0156 B21, LLP 0159 B24 and LLP 0161 B17. B32 also reuses
 LLP 0156 B22, LLP 0159 B25 and LLP 0161 B18. B33 also reuses
-LLP 0126 B3 and LLP 0159 B24 and B25. B34 also reuses LLP 0126 B3,
-LLP 0133 and LLP 0159 B20–B25. B16–B34 do not use
+LLP 0126 B3 and LLP 0159 B24 and B25. B34 also reuses LLP 0107,
+LLP 0126 B3, LLP 0133, KH3 of LLP 0156 B13 and LLP 0159 B20–B25. B35
+also reuses LLP 0126 B1 and B3, LLP 0133 B1 and B4, LLP 0134,
+LLP 0145, LLP 0147, LLP 0156 B1, B10, B12 and B13, LLP 0157 B1 and
+LLP 0158 B1. B16–B35 do not use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
@@ -375,25 +386,29 @@ its descendants that satisfies items 1–8.
    state or external store. A component reads only these global
    bindings: `Map`, `Set` and `Blob` as the right operand of the
    `instanceof` kind tests of B5, which A3 of LLP 0161 B1 keeps
-   unmodified, `Array` in the kind test `Array.isArray(x)` of B5, and
+   unmodified, `Array` in the kind test `Array.isArray(x)` of B5,
    `String` in `String(n)` of item 7, `String(x)` of B33 and
-   `String(i)` of B30 item 2. It reads no other global binding, such
+   `String(i)` of B30 item 2, and `Date` in the kind test
+   `x instanceof Date` of B35. It reads no other global binding, such
    as `NaN`, `Infinity`, `undefined` or `globalThis`, and no time,
    random source or other ambient value. No component writes a value
    that it can reach from its props.
 
-   **SG.** The global bindings `Array` and `String` are data
+   **SG.** The global bindings `Array`, `String` and `Date` are data
    properties of the global object with `[[Writable]]` true (clause 18
    for the properties of clause 19), so the language does not fix
    them. IN and A3, as they are stated, keep the intrinsics and the
    globals `Map`, `Set` and `Blob` unmodified, and do not name these
-   two bindings. This LLP reads them as the unmodified built-in
-   `Array` and `String` of the client realm (**SG**). Then
-   `Array.isArray` is the built-in function of the intrinsic `Array`,
-   which IN keeps unmodified, and `String` is the function of B33
-   fact 3. SG is a premise of B8 and of each lift of this LLP for code
-   that reads either binding. A component with no `Array.isArray` and
-   no `String` call reads neither binding and needs no SG.
+   three bindings. This LLP reads them as the unmodified built-in
+   `Array`, `String` and `Date` of the client realm (**SG**). SG fixes
+   the bindings only. The property `isArray` of the intrinsic `Array`
+   is the built-in function by IN, which keeps the intrinsics
+   unmodified, and so are the methods of `%Date.prototype%` that B35
+   reads. `String` is the function of B33 fact 3. SG is a premise of
+   B8 and of each lift of this LLP for code that reads one of these
+   bindings, and B35 reads it also for the `Date` of the client
+   decoder. A component with no `Array.isArray`, no `String` call and
+   no `instanceof Date` reads none of these bindings and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
    a function component that is the only child of a `Suspense`
    element `S`. The key of `S` is a literal or a traversal index, and
@@ -438,13 +453,15 @@ its descendants that satisfies items 1–8.
    decoded values of the input. The decoded values are fixed by the
    input (B5), so `T` is a check on the fixed input and the code, not
    a schedule fact. For a lookup of B30, `T` includes the kinds of its
-   receiver and argument (B30 item 3), and for a comparison of B34 the
-   scalar kind of each operand. A string that `String` or a
-   concatenation of item 7 makes, and a BigInt that `StringToBigInt`
-   makes in a comparison, are values that the host must allocate. The
+   receiver and argument (B30 item 3), for a comparison of B34 the
+   scalar kind of each operand, and for a Date read of B35 that its
+   receiver is a decoded Date. A string that `String` or a
+   concatenation of item 7 makes, the string of `toISOString` of B35,
+   and a BigInt that `StringToBigInt` makes in a comparison, are values
+   that the host must allocate. The
    language bounds a string at `2^53 - 1` code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33, B34). So `T` does not
+   reads it for the values of the input (B33–B35). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -811,9 +828,10 @@ with the React registrations of the renderer.
 | `a.length` and `a[i]` on a dense array, `i` a literal or traversal index | The same length and corresponding elements (LLP 0159 B19, LLP 0112). |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
-| `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob` | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the global `Array` the built-in (B2 item 3). |
+| `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob`, and `x instanceof Date` (B35) | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the globals `Array` and `Date` the built-ins (B2 item 3). IN keeps `Array.isArray` and `%Date%` unmodified. |
 | A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). So the results are the same. |
 | Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34). So the results are the same boolean. |
+| `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -825,7 +843,9 @@ identity test between decoded objects, chunks or result objects; a
 decoded object as a key of a Map, Set or WeakMap; `in`, own keys,
 spread or serialization of a result object; the presence reads of a
 record, which are `in`, `hasOwnProperty` and its own keys; the own-key
-order of a record; Dates and symbols; the reads of a binary leaf or a
+order of a record; the reads of a Date other than the kind tests and
+the reads of B35, among them its identity, a setter, a conversion and
+the local-time reads; symbols; the reads of a binary leaf or a
 BigInt other than the generic rows above, which are the kind tests of
 any decoded value and the comparison of a scalar with a literal by
 the operators of its row: the bytes, length and elements of a binary
@@ -926,7 +946,8 @@ it, is the derived tree of that run.
 
 Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
 component code of `PB` with `T`, SG (B2 item 3) for code that reads
-the global `Array` or `String`, and two schedules that complete and
+the global `Array`, `String` or `Date`, `DW` and `DI` of B35 for code
+that makes a Date read, and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
@@ -936,8 +957,9 @@ observations are equal.
 *Proof.* The family proofs give `≈` for runs of `Π` alone, and `EX`
 of B3 carries it to the two runs with their React registrations (B5).
 B5 makes
-each declared read congruent under `≈`, with SG for the kind test
-`Array.isArray` and each `String` call. B6 and LLP 0111 B3 give equal
+each declared read congruent under `≈`, with SG for the kind tests
+`Array.isArray` and `instanceof Date` and each `String` call, and with
+`DW` and `DI` for the Date reads of B35. B6 and LLP 0111 B3 give equal
 derived trees. B7 shows that in each run the sampled observation is
 its derived tree. ∎
 
@@ -1017,7 +1039,10 @@ values. B32 gets them for the inputs of `MRG` through membership in
 and members. B33 adds the decimal text of a BigInt from a declared
 read to the reads of L4 for `D` and for `MRIH` and `MRGH`, under SG
 of B2 item 3. B34 adds the comparison of two read scalars to the
-reads of L4 for `D` and for each carry that reads B5.
+reads of L4 for `D`, for the direct carries and, for the container,
+for the virtual carries that read B5. B35 adds the kind test
+`instanceof Date` and the value reads of a valid decoded Date to the
+reads of L4 in the same way, under SG, `DW` and `DI`.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1090,7 +1115,10 @@ obligation.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the presence reads of a record (`in`, `hasOwnProperty` and
-  its own keys), the own-key order of a record, Dates, symbols, Blob
+  its own keys), the own-key order of a record, the reads of a Date
+  other than the kind tests and the reads of B35 (its identity,
+  setters, conversions, local-time and locale reads, invalid Dates and
+  the other methods), symbols, Blob
   bytes, and the reads of binary leaves and BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
@@ -1118,7 +1146,8 @@ obligation.
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, SG of B2 item 3 for code that calls `String` or
-  `Array.isArray`, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  `Array.isArray` or tests `instanceof Date`, `DW` and `DI` of B35 for
+  code that makes a Date read, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -7445,12 +7474,14 @@ argument, and with these properties:
      boolean, a number, a BigInt or a string, and that is the result
      of one of these declared reads of B5: `x.k`, `a[i]`, `a.length`,
      `m.size`, `s.size`, the key or the value of a Map entry, a member
-     of a Set, `r.done`, `r.value`, `b.size`, `b.type`, `use(c)`, or a
-     `get` of this section. Some of these results, such as `a.length`,
-     `r.done` and `b.size`, are not decoded values;
+     of a Set, `r.done`, `r.value`, `b.size`, `b.type`, `use(c)`, a
+     `get` of this section, or a Date read of B35 items 2–4. Some of
+     these results, such as `a.length`, `r.done`, `b.size` and the
+     results of B35, are not decoded values;
    - a **kind test**: the result of a kind test of B5, which is
      `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`,
-     `Set` or `Blob`, on a value that the code reads by B5;
+     `Set` or `Blob`, or `x instanceof Date` (B35), on a value that the
+     code reads by B5;
    - a **comparison**: the result of the comparison of B5 of a scalar
      of these forms with a literal, by an operator of the row of B5,
      which admits all eight for every scalar, a BigInt included (B31,
@@ -7579,9 +7610,11 @@ argument, and with these properties:
 
 **Intrinsics.** The lookups read IN of LLP 0160 B1 and A3 of LLP 0161
 B1 as they are stated. A lookup reads no global binding. The argument
-form `String(i)`, as `String(n)` of B2 item 7, reads the global
-`String`, and B30 reads SG of B2 item 3 for it. SG is a premise of B2,
-not one that B30 adds. A3 keeps the global `Map`
+forms `String(i)` and `String(n)` read the global `String`, the kind
+test `Array.isArray(x)` reads the global `Array`, and the kind test
+`x instanceof Date` of B35 reads the global `Date`. B30 reads SG of
+B2 item 3 for them, and IN for the function `Array.isArray`. SG is a
+premise of B2, not one that B30 adds. A3 keeps the global `Map`
 and `Set` of the client unmodified. So `new Map` and `new Set` make an
 ordinary object whose prototype is `Map.prototype` or `Set.prototype`
 of the client realm, with no own property. No write site of `WS`
@@ -8323,7 +8356,8 @@ either order. The comparison form of B30 item 2 follows that row. The
 argument uses only that the two operands of a comparison are SameValue
 in the two runs, which the scalar row of B5 gives for each lift that
 reads B5. So the widening holds for the inputs of `D` and for the
-carries of B11–B32 with the same `≈`. In a lift whose inputs have no
+carries of B11–B32 with the same `≈`, for the container where the
+lift is for the container. In a lift whose inputs have no
 BigInt it adds no case. Nothing else changes. These stay undeclared on
 a BigInt in B32: `String`, `toString`, `toLocaleString`, a template
 substitution, `+`, a conversion to a Number such as `Number(x)` or
@@ -8443,8 +8477,8 @@ the properties of clause 19), so the language does not fix it, and IN
 and A3, as they are stated, do not name it. SG of B2 item 3 reads it
 as the unmodified built-in `String` of the client realm. B2 item 7
 reads the same binding for `String(n)`, and B30 for `String(i)`. SG
-is a premise of B2 for every `String` call of code of `PB` and for
-`Array.isArray`, and B33 reads it. The template and `+` forms read no
+is a premise of B2 for every `String` call of code of `PB`, for
+`Array.isArray` and for `instanceof Date` (B35), and B33 reads it. The template and `+` forms read no
 binding. No form
 reads the client `BigInt.prototype.toString`, so B33 adds no premise
 on it, and the server premise of LLP 0159 B24 item 4 does not change.
@@ -8588,14 +8622,17 @@ is a value that is `undefined`, `null`, a boolean, a number, a BigInt
 or a string, and that is the result of a declared read of that item:
 `x.k`, `a[i]`, `a.length`, `m.size`, `s.size`, the key or the value of
 a Map entry, a member of a Set, `r.done`, `r.value`, `b.size`,
-`b.type`, `use(c)` or a `get` of B30. In the inputs of `D` these are:
+`b.type`, `use(c)`, a `get` of B30 or a Date read of B35 items 2–4.
+In the inputs of `D` these are:
 
 1. **Numbers.** The numbers of LLP 0107, negative zero, `NaN` and the
    infinities at the value positions of `MRS` (LLP 0159 B22), `NaN`
    and the infinities as Map keys and Set members of `MRK`
-   (LLP 0159 B23), and the sizes and lengths of the reads above.
+   (LLP 0159 B23), the sizes and lengths of the reads above, and the
+   results of `getTime`, `valueOf` and the UTC getters of B35.
 2. **Strings.** The strings of LLP 0107, the long texts of `MRL`
-   (LLP 0159 B20) and `b.type`.
+   (LLP 0159 B20), `b.type` and the result of `toISOString` of
+   B35.
 3. **Booleans and `null`.** The leaves of LLP 0107 and `r.done`.
 4. **`undefined`.** A slot of `MRU` (LLP 0159 B21), an inherited read
    with no value (B27), `r.value` of a surplus site (B5) and a `get`
@@ -8774,11 +8811,309 @@ element kind, no text form, no key rule and no ruling.
   a `has` needs a row of B5 for that pair.
 - **The other limits.** As in the limits of B30–B33.
 
+### B35: Value reads of a valid Date
+
+Prose-only. B5 up to B34 declares no read of a Date other than the
+kind tests of any decoded value. This section adds a kind test and
+eleven method reads of a decoded Date to B5. It proves their
+congruence for every input of `D`, with the premises of B1–B4, SG of
+B2 item 3 with the global `Date` added, and the premises `DW` and
+`DI` below. It states where the earlier lifts carry them. For the
+language facts it reads the ECMAScript specification: the 2025
+edition and the current draft, which state these steps in the same
+way. B35 adds no input, no wire form and no tree family. No model
+result is a premise. No model run checks the reads.
+
+**The Dates of the inputs.** `M` of LLP 0156 B10 admits valid native
+Dates with the native `toJSON` at ordinary field, index or result
+slots of the ordinary part, as in LLP 0133 and the joint covered
+domain of LLP 0134. `MX` and `MB` keep that ordinary part
+(LLP 0157 B1, LLP 0158 B1). So in an input of `D` a decoded Date is
+at a field of a record, at an index of a dense array, or the whole
+result of a Promise of the ordinary part of the base input. These are
+not Dates:
+
+- the root `v`, which is a record;
+- an entry of a Map or a Set, because LLP 0134 admits no Date through
+  a collection list;
+- a value in an outcome of a handle, because no item or done job of a
+  handle reaches a Date (LLP 0156 B10 item 3). The outcomes are in the
+  domain of LLP 0107, which has no Date (LLP 0126 B1, LLP 0157 B1
+  item 1), with the Blob leaves of LLP 0158 for `MB`;
+- a value in a fresh tree of `MRF` and its widenings, because
+  LLP 0159 leaves Dates outside B19–B25;
+- a value of the standalone roots `SB` and `SX`, because LLPs 0127,
+  0128 and 0130 admit no Date.
+
+On the client the `D` case of `parseModelString` makes each Date as
+`new Date(Date.parse(value.slice(2)))`
+(`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+`reviveModel` returns that value to the slot of its holder and does
+not walk into it
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+LLP 0133 B1 gives one Date per materialized slot, with the authored
+epoch. LLP 0133 B4, with LLP 0156 B10 and B12 for `M`, puts the native
+kind and data of each Date in `≈`. So corresponding decoded Dates have
+the same time value. The authored Date is valid, so that time value
+is finite.
+
+**The admitted reads.** A Date read of B35 is one of these, in code of
+`PB`:
+
+1. **Kind test.** `x instanceof Date` on a value that the code reads
+   by B5. It reads the global `Date`.
+2. **Time value.** `d.getTime()` and `d.valueOf()`.
+3. **ISO text.** `d.toISOString()`.
+4. **UTC fields.** `d.getUTCFullYear()`, `d.getUTCMonth()`,
+   `d.getUTCDate()`, `d.getUTCDay()`, `d.getUTCHours()`,
+   `d.getUTCMinutes()`, `d.getUTCSeconds()` and
+   `d.getUTCMilliseconds()`.
+
+In items 2–4, `d` is a decoded Date that the code reaches from its
+props or from the result of a `use` position by the declared reads
+`x.k`, `a[i]` or `use(c)` of B5. The method is read by its property
+name on `d` and called on `d` with no argument. There is no optional
+call, no `call`, `apply` or `bind`, and no method that code stores
+apart from its receiver. A property read of a Date other than the
+method read of such a call is not declared.
+
+**Result closure.** The result of item 1 is a kind test of B5. The
+result of each read of items 2–4 is a read scalar of B30 item 2: a
+number for items 2 and 4 and a string for item 3. B35 adds these reads
+to the list of declared reads in B30 item 2. So a result can go only
+where B2, B5, B30 and B34 already let a read scalar go:
+
+- a comparison with a literal by the row of B5, or with another read
+  scalar by B34;
+- text of B2 item 7: the string of item 3 as a string from a declared
+  read, and a number of items 2 and 4 only through `String(n)`, also
+  in a concatenation;
+- an argument of a lookup of B30, by the read scalar form or by a form
+  that uses it.
+
+A result is not the key of an element, which stays an index or a
+literal (B2 item 6), not a `use` operand and not an element kind. B35
+adds no text form, key rule, `use` operand class or element kind.
+
+**Premises.**
+
+- **SG.** B2 item 3 reads the global `Date` of the client as the
+  built-in `Date`, as it reads `Array` and `String`. Item 1 reads that
+  binding. The client reads the same binding, and `Date.parse` on it,
+  at the line above. LLP 0133 takes that revival under unmodified
+  relevant intrinsics. B35 reads SG for that binding too, and IN for
+  `Date.parse`. So each decoded Date is made by the built-in `Date`.
+- **IN.** IN of LLP 0160 B1 keeps the intrinsics unmodified. B35 reads
+  it for `%Date%` and `%Date.prototype%`: `%Date%` has no own
+  `Symbol.hasInstance`, `Date.parse` is the built-in function, and the
+  eleven methods of items 2–4 are the built-in functions. Their properties are writable (clause 18), so
+  the language alone does not fix them.
+- **No own property.** A decoded Date has no own property. The
+  constructor makes none (facts 1 and 7). The client returns the Date
+  to its slot and writes no property on it. A reference path never
+  goes through a Date (LLP 0133 B1), so no `parentObject[key]` of
+  `WS` has a Date as its parent. The program writes no decoded value
+  (B1 item 3), and no component writes a value that it can reach
+  (B2 item 3). With `DW` for React, the method read of items 2–4
+  finds the property of `%Date.prototype%`.
+- **`DW`, no Date write.** No step of React defines a property on a
+  decoded Date or calls a method of `Date.prototype` on it. This is a
+  premise about React, as `RW` is. This LLP does not search the
+  reconciler for such a call. For the client it is `WS`, and for the
+  program and the components it is B1 item 3 and B2 item 3.
+- **`DI`, one ISO text per time value.** The client `toISOString`
+  gives the same string for the same time value in both runs. Fact 4
+  fixes every element of the result except the form of a year from 0
+  to 9999, for which the Date Time String Format admits four digits and
+  an expanded year. `DI` is a premise only for item 3.
+
+**`T`.** On the decoded values of the input, the receiver of each read
+of items 2–4 is a decoded Date. The decoded kind is part of `≈`
+(B5), so this holds in both runs or in neither. `T` of B2 item 8 is
+the check that each Date read of the code has such a receiver on the
+fixed input. Item 3 makes a string of at most 27 code units. The
+allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
+
+**Language facts.** The specification gives these facts:
+
+1. **Date objects.** A time value is a finite integral Number from
+   `-8.64 × 10^15` to `8.64 × 10^15` or `NaN`. `new Date(n)` with a
+   Number `n` sets `[[DateValue]]` to `TimeClip(n)` and makes the
+   object by `OrdinaryCreateFromConstructor` with
+   `%Date.prototype%`. A Date instance is an ordinary object with a
+   `[[DateValue]]` slot that inherits from `%Date.prototype%`.
+2. **`Date.parse`.** A string that conforms to the Date Time String
+   Format, expanded years included, is parsed by that format, and a
+   string with out-of-bounds elements gives `NaN`. Every element of
+   the format, `sss` and the UTC offset `Z` included, is fixed, so a
+   conforming string gives one time value. Other strings can fall back
+   to implementation-specific heuristics.
+3. **Writers.** Only the constructor and the setters write
+   `[[DateValue]]`: `setTime`, `setMilliseconds`, `setSeconds`,
+   `setMinutes`, `setHours`, `setDate`, `setMonth`, `setFullYear`,
+   their `setUTC` forms and `setYear` of Annex B.
+4. **The methods.** Each method of items 2–4 performs
+   `RequireInternalSlot(d, [[DateValue]])`, which throws a `TypeError`
+   for a value that is not a Date, and reads `tv = d.[[DateValue]]`.
+   `getTime` and `valueOf` return `tv`. For a `tv` that is not `NaN`
+   the UTC getters return `YearFromTime(tv)`, `MonthFromTime(tv)`,
+   `DateFromTime(tv)`, `WeekDay(tv)`, `HourFromTime(tv)`,
+   `MinFromTime(tv)`, `SecFromTime(tv)` and `msFromTime(tv)`, which
+   are arithmetic on `tv` alone. `toISOString` throws a `RangeError`
+   when `tv` is `NaN` or its year cannot be represented in the format.
+   Otherwise it returns `tv` in the Date Time String Format on the UTC
+   time scale, with all format elements and `Z`. An expanded year has
+   six digits, and the years of the time range are from -271821 to
+   275760 (the examples of the expanded years), so a finite `tv` never
+   gives the second `RangeError`.
+5. **`instanceof`.** `InstanceofOperator` reads
+   `Symbol.hasInstance` of `Date`. With no own property it finds
+   `Function.prototype[Symbol.hasInstance]`, which is not writable and
+   not configurable, and that calls `OrdinaryHasInstance`. That gives
+   `false` for a value that is not an object. For an object it reads
+   `Date.prototype`, which is not writable and not configurable, and
+   walks the prototype chain of the value.
+6. **Local time and the clock.** The local getters, such as
+   `getFullYear` and `getHours`, and `getTimezoneOffset` apply
+   `LocalTime`, which reads the system time zone. `toString`,
+   `toDateString` and `toTimeString` use `ToDateString` or
+   `LocalTime`. The contents of `toLocaleString`,
+   `toLocaleDateString` and `toLocaleTimeString` are
+   implementation-defined or come from ECMA-402. `Date.now()`, `Date()`
+   and `new Date()` with no argument read the current time.
+7. **Conversion of a Date.** `ToPrimitive` of a Date calls
+   `Date.prototype[Symbol.toPrimitive]`, which treats the `default`
+   hint as `string`. So `String(d)`, a template substitution `${d}`
+   and `d + ''` call `toString`, which applies `LocalTime` (fact 6).
+
+The draft states facts 1–7 with renamed variables and no change of
+step.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG, `DW`, and `DI` for item
+3. Then each Date read of B35 gives the same result in both runs at
+corresponding positions.
+
+*Proof.* B6 and the induction of the claim of B30 put the read at the
+same position of the code in both runs, with the same branch tests and
+traversal steps. Item 1: the decoded kind is part of `≈`. Under SG,
+IN and A3 the global `Date`, its `Symbol.hasInstance` and its
+`prototype` are fixed, and the prototype chain of a value is fixed by
+its kind. So by fact 5 the result is the same. Items 2–4: the receiver
+of each run is a decoded Date at the same authored position, reached
+by declared reads that B5 makes congruent. Its time value is the same
+in both runs by `≈`. It is finite, so no step throws (fact 4). By the
+premise on own properties, the method read finds the property of
+`%Date.prototype%`, which IN makes the built-in method. The Date is
+made in the parse of its holder, before the status of the chunk that
+holds it is set (B4). By fact 3, `DW`, `WS`, B1 item 3 and B2 item 3
+no setter runs on it after that. So its time value at the read is the
+value of `≈`. By fact 4 `getTime`, `valueOf` and the UTC getters are
+functions of that value, and by `DI` so is `toISOString`. So the
+results are the same. ∎
+
+**Readings.** These are the facts that follow, and the facts that B35
+does not claim:
+
+- **Results.** The results are read scalars of B30 item 2. The proofs
+  of B30 and B34 use only that corresponding read scalars are SameValue,
+  and the claim gives that for these results. So a comparison with them
+  is congruent by the row of B5 or by B34, `String` of a number result
+  by B2 item 7, and a lookup with them by B30. A time value is never
+  `NaN` for a Date of `D`.
+- **Date identity.** LLP 0133 B4 gives the same alias partition of the
+  Dates in both runs. B5 declares no identity test, so `d1 === d2`,
+  `d1 == d2` and a Date as a key or member stay outside, by scope. Two
+  slots of one authored Date are two decoded Dates (LLP 0133 B1,
+  R-092). So an identity test would not tell authored aliasing, even
+  where both runs agree.
+- **Invalid Dates.** `M` admits only valid Dates. For an invalid Date
+  LLP 0133 B1 gives `null` in a nested slot, which is not a Date, and
+  `"$Dnull"` for a bare result, whose `Date.parse` uses the fallback of
+  fact 2. B35 claims nothing for them.
+- **Setters.** A setter writes `[[DateValue]]` (fact 3), so it is a
+  write of a value that the component can reach, which B2 item 3
+  excludes. `DW` excludes it for React.
+- **Local time and locale.** The reads of fact 6 depend on the system
+  time zone, the clock or the locale, which are ambient values of
+  B2 item 3. Two runs on one host can agree on them, but B35 claims
+  nothing for them. A conversion of a Date by fact 7 is one of them.
+- **Other forms.** A Date is not a read scalar. So it is not an
+  operand of a comparison of B5 or B34, not an argument of B30, and
+  not text or a child. `toJSON`, `toUTCString`, `toGMTString`,
+  `Date.parse`, `Date.UTC` and the other methods and properties of a
+  Date are not declared. They need a row of B5.
+- **B2.** Item 3: SG now also covers the global `Date`. Item 8 adds
+  the receiver check above and the string of item 3. Items 1, 2 and
+  4–7 do not change.
+- **B3, `RJ`, `EX` and B4.** A Date read is a step of a render. It runs
+  no code of the program, makes no registration, and reads and writes
+  no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4 do not
+  change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the Date reads as
+  declared reads and as branch tests of B5, each congruent by the
+  claim. The commit argument of B7 does not read them. The nodes of
+  `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
+  hold with the Date reads for every input of `D`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  roots `SB` and `SX` have no Date, so items 2–4 do not run on them
+  under `T`, and item 1 gives `false` in both runs.
+- **The direct carries.** The inputs of `SR`, `SRH`, `SU`, `SUH`,
+  `SW`, `SWH`, `SJ` and `SJH` have no Date. No family of these inputs
+  admits one in a root, a yield or a return (LLP 0126 B1, LLPs 0145
+  and 0147–0154, LLP 0156 B1), and LLPs 0145 and 0147 name a Date as
+  outside their returns. So items 2–4 do not run on them under `T`, and item 1
+  gives `false` in both runs, by the kind in their `≈`, under SG and
+  IN. B35 holds for them in this way, for the container where the
+  lift is for the container.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. The state of B21 includes each slot of a decoded object
+  and each chunk whose value is a Date. No string of a hint model
+  begins with `$` (KH3 of LLP 0156 B13), so the hint path makes no
+  Date and writes no decoded slot. Each Date of the container is made
+  from the same holder row in the actual and the virtual run, and
+  `≈` of `B` gives its kind and time value. So the claim holds for
+  `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`, `MRLH`, `MRUH`,
+  `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container only, under
+  the premises of those parts, SG, `DW` and `DI`. B35 does not claim
+  that these inputs are in `D`, a replay of the erased run, or any
+  host effect of a hint.
+
+**What B35 does not claim.** That a decoded Date is the authored Date
+object, that two slots of one authored Date are one Date, that
+`toISOString` gives the string that the server sent, or that a local
+getter gives the same result in both runs. No result for an invalid
+Date, a setter, a Date conversion, a Date operand of a comparison or a
+lookup, `toJSON`, `toUTCString` or another method. B35 adds no wire
+form, no tree family, no `use` operand class, no element kind, no
+text form, no key rule and no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Dates in other positions.** A Date in a collection, an outcome or
+  a fresh tree needs a family that admits it, with its walk, delivery
+  and `≈`.
+- **Invalid Dates.** A family with invalid Dates needs the decode of
+  `"$Dnull"` at a bare result and an observation rule for it.
+- **Date identity.** An identity test needs the alias partition of
+  LLP 0133 B4 as a declared read, as for the other objects (B30
+  limits).
+- **Local time and locale.** A local read needs a host premise that
+  fixes the time zone and the locale across the runs, and a row of B5.
+- **Other methods.** `toUTCString`, `toJSON` and the other methods need
+  a row of B5 for that method.
+- **The other limits.** As in the limits of B30–B34.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
 program `Π`, code of `PB` with `T`, SG of B2 item 3 for code that
-reads the global `Array` or `String`, `RS` with `RW`, `WS`, and the
+reads the global `Array`, `String` or `Date`, `RS` with `RW`, `WS`, and the
 host premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
@@ -8896,8 +9231,10 @@ section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B16. An
 input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
 in place of `MRS`, and is not claimed to be in `D`. For B30, the
 premises of the lift that it carries, with code of `PB` that can make
-the lookups of B30 under `T`, IN and A3 as stated, and SG for
-`String(i)` and `String(n)`. For B31, an
+the lookups of B30 under `T`, IN and A3 as stated, and SG of B2
+item 3 for the argument forms `String(i)` and `String(n)` and the
+kind tests `Array.isArray(x)` and `x instanceof Date`, with IN for the
+function `Array.isArray`. For B31, an
 input of `MRI` of LLP 0159 B24 over a base of B1 with the premises of
 that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
 B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
@@ -8913,7 +9250,13 @@ premise of LLP 0126 B3 for the strings of its text forms. For B34, the
 premises of the lift that it carries, with code of `PB` that can make
 the comparisons of B34 under `T`, and the allocation premise of
 LLP 0126 B3 for a BigInt that `StringToBigInt` makes. The comparisons
-read no global binding.
+read no global binding. For B35, the premises of the lift that it
+carries, with code of `PB` that can make the Date reads of B35 under
+`T`, SG of B2 item 3 with the global `Date` of the components and of
+the client decoder, IN for `%Date%` and `%Date.prototype%`, `DW`, `DI`
+for `toISOString`, and the allocation premise of LLP 0126 B3 for its
+string. The Dates are the valid Dates of the ordinary part of `M`,
+`MX` or `MB` with the premises of LLP 0133 and LLP 0156 B10 item 1.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -9001,7 +9344,13 @@ direct and virtual carries for their inputs, with code that also
 compares two read scalars by any of the eight operators: each such
 comparison gives the same boolean in both runs, with no claim that it
 tells negative zero from `+0` or `NaN` from itself, and no symbol or
-object operand. Completed decoded equality for `Π`,
+object operand. B35 gives the guarantee of B8, B16 and B17 for `D`,
+and of the direct and virtual carries for their inputs, with code that
+also tests `x instanceof Date` and reads `getTime`, `valueOf`,
+`toISOString` or a UTC getter of a decoded Date: each such read gives
+the same number or string in both runs, with no claim on Date
+identity, invalid Dates, setters, conversions or local-time and locale
+reads. Completed decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
 
@@ -9416,6 +9765,24 @@ exclusions. The list is not complete.
   `ToNumber`, `StringToNumber`, `StringToBigInt`, `Number::equal`,
   `Number::lessThan`, `BigInt::equal` and `BigInt::lessThan` for B34.
   LLP 0126 B3 gives the allocation premise of B2 item 8 and B34.
+- LLP 0133 B1 and B4, LLP 0134 and LLP 0156 B10 and B12 give the
+  valid Dates of the ordinary part of B35, their slots and their kind
+  and time value in `≈`, and LLP 0126 B1, LLP 0145, LLP 0147,
+  LLP 0156 B1 and B10, LLP 0157 B1 and LLP 0158 B1 the positions that
+  hold no Date.
+  `Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`
+  makes each decoded Date, and
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  returns it to its slot. The ECMAScript specification, 2025 edition
+  and current draft, gives the time values, `TimeClip`, the Date Time
+  String Format with expanded years, `Date.parse`, the `Date`
+  constructor, the properties of Date instances and of
+  `%Date.prototype%`, the writers of `[[DateValue]]`, `getTime`,
+  `valueOf`, `toISOString`, the UTC getters, `LocalTime`, the local
+  getters, `toString`, `Date.prototype[Symbol.toPrimitive]`,
+  `InstanceofOperator`, `OrdinaryHasInstance`,
+  `Function.prototype[Symbol.hasInstance]`, `Date.prototype` and the
+  global `Date` for B35 and SG of B2 item 3.
 
 ## Invariants
 
@@ -9429,8 +9796,8 @@ or B23, of a class of B24 or of `MRFH` under a program of B25, or of
 of `MRIH` under a program of B31, or of `MRGH` under a program of
 B32,
 and
-code of `PB`, with the lookups of B30, the text of B33 and the
-comparisons of B34,
+code of `PB`, with the lookups of B30, the text of B33, the
+comparisons of B34 and the Date reads of B35,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -9489,7 +9856,9 @@ Q66.
    0107, 0117, 0126, 0156, 0159 and 0161. B33 with B1–B8, B16, B17,
    B21 and B25–B32, the ECMAScript specification and LLPs 0126, 0156,
    0159 and 0161. B34 with B1–B8, B11–B33, the ECMAScript
-   specification and LLPs 0107, 0126, 0133, 0156 and 0159.
+   specification and LLPs 0107, 0126, 0133, 0156 and 0159. B35 with
+   B1–B8, B11–B34, the cited lines, the ECMAScript specification and
+   LLPs 0107, 0126, 0133, 0134, 0145, 0147 and 0156–0159.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
