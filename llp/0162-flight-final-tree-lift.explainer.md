@@ -52,7 +52,11 @@ have a writer row before the done row, without hints and with
 admitted hints. B14 checks that the standalone roots of LLPs 0127–0128
 with benign Blob leaves are in `D` under stated premises, and traces
 the flag bridge, the delivery with deferred grants and `EX` that B8
-uses for them.
+uses for them. B15 checks that the successful standalone roots of
+LLP 0130, with or without Blob leaves, are in `D` under stated
+premises for the fixed program `ΠX` with two readers, and traces the
+two factory calls, the sharing of cells and wrappers and the exclusion
+of listener demand.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -66,7 +70,8 @@ LLP 0144 B4 and B5, LLP 0145 B2–B7, LLP 0146 B5 and B6, LLP 0147
 B2–B7, LLP 0148 B2–B9, LLP 0149 B2–B8, LLP 0150 B2, LLP 0151 B1–B4,
 B7 and B8, LLPs 0152–0154 B2–B4 and B7, and LLP 0155 B1–B6 and B9.
 B14 also reuses LLP 0127 B1–B5, LLP 0128 B1–B5 and LLP 0158 B1, B6,
-B8, B9 and B12. It does not assume that the final tree is a
+B8, B9 and B12. B15 also reuses LLP 0130 B1–B5, LLP 0157 B1, B4–B8
+and B12, and LLP 0160 B11. It does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
 
@@ -126,8 +131,10 @@ and no authored ledger use. The development profile is outside `D`:
 LLPs 0160 and 0161 are production proofs.
 
 **Family premises.** The producer, transport, service and delivery
-premises of the base class, of LLP 0159 B8 and B19, NS, SV, IN and
-H1–H3 of LLP 0160 B1, and A1–A7 of LLP 0161 B1. B3 widens A3 of
+premises of the base class, of LLP 0159 B8 and B19, P1–P5 of
+LLP 0155 B1 for each handle with P2 replaced by the reader structure
+of LLP 0157 B4 for an `X` handle, NS, SV, IN and H1–H3 of
+LLP 0160 B1, and A1–A7 of LLP 0161 B1. B3 widens A3 of
 LLP 0161 B1, IN of LLP 0160 B1 and P3 of LLP 0155 B1 to the reads of
 the renderer, and to nothing else.
 
@@ -749,7 +756,8 @@ inputs `SUH` of LLPs 0143–0144 under the same host premises. B13
 proves them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
 and for their inputs `SWH` with admitted hints under the same host
 premises. B14 gets them for the standalone Blob roots `SB` of
-LLPs 0127–0128 from B8, through a checked membership in `D`.
+LLPs 0127–0128 from B8, through a checked membership in `D`, and B15
+for the standalone repeatable roots `SX` of LLP 0130 under `ΠX`.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -783,9 +791,12 @@ obligation.
   (B13 step 4). LLP 0146 is a lemma, not a family with hint rows. B14
   shows that the standalone Blob roots `SB` of LLPs 0127–0128 are in
   `D` under the benign Blob, host read, bound and ledger premises of
-  LLP 0158 B1, so B8 covers them. The other standalone roots of
-  LLP 0126 (end of B12 and B14) and the standalone roots of LLP 0130
-  are not examined here.
+  LLP 0158 B1, so B8 covers them. B15 shows
+  that the successful standalone roots `SX` of LLP 0130 are in `D`
+  under the generator, ledger, Blob and delivery premises of its
+  items 1–4, for the program `ΠX`. The other standalone roots of
+  LLP 0126 (end of B12 and B14) and the other inputs and programs of
+  LLP 0130 (end of B15) are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the own-key order of a record, Dates, symbols, binary leaves,
@@ -803,7 +814,8 @@ obligation.
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, and for `SRH`, `SUH` and `SWH` also HD, HN, CD, HL
-  and HE. For `SB` the premises of B14 also stay. The search for
+  and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  of B15. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -1533,17 +1545,19 @@ it does not use LLPs 0134, 0159 or 0161.
 ledgers off. The pinned build has the flag on (LLP 0148 B2). The
 bridge of LLP 0148 B2 covers only LLPs 0142–0151. The bridge of
 LLP 0156 B12 covers the mixed input `M`, with `k = 1` included, so it
-covers `U` when `U` is `M` (above). `SU` takes its premise in full, as
-LLP 0156 B12 states it: the premise of no authored ledger use of
-LLP 0148 B2 (no ledger API call, no model with ledger data or a ledger
-total, and no code that uses the unit cache hooks); no execution
-under this request, in
-the sense of LLP 0156 B12, calls a function that React `cache` wraps,
-a ledger API, a hint or another React or Flight API, also from
-library code or from a callback that inherits the async store; and,
-as in LLP 0112 B7, Node request storage is supported, `run` and
-context capture are synchronous and schedule no job, and no external
-async hook acts on the request or its units. By
+covers `U` when `U` is `M` (above). `SU` takes the execution premise
+of LLP 0156 B12, which LLP 0157 B1 item 6 and LLP 0158 B1 item 7 also
+take: no model holds ledger data or a ledger total; no execution under
+this request, in the sense of LLP 0156 B12, calls a function that
+React `cache` wraps, a ledger API, a hint or another React or Flight
+API, also from library code or from a callback that inherits the
+async store; a call of a `cache` wrapped function by code of this
+request in an execution that is not under this request is not
+restricted (LLP 0156 B12); and, as in LLP 0112 B7, Node request
+storage is supported, `run` and context capture are synchronous and
+schedule no job, and no external async hook acts on the request or its
+units. The lexical premise of LLP 0148 B2 is not part of it. The
+carries to `SUH` and `SW` take that premise on its own. By
 its invariant `J` the pinned run of `U` reserves the
 same IDs, has the same pending units and queues the same rows as the
 ledger-off run. The word has no row with the tag `K`, `Y`, `Q`, `Z` or
@@ -1820,7 +1834,7 @@ the order of B9.
   Blob leaf outside `SB` of B14, a shared or first-seen identity, a rejection,
   several readers, arguments to `next` or an outcome-dependent
   program: L1, as in B10 and the exclusions of B11.
-- **LLP 0130 roots.** Not examined here.
+- **LLP 0130 roots.** B15, for the successful roots under `ΠX`.
 - **Hints after a later suspension and `$` keys.** As in the
   exclusions of B11.
 
@@ -2085,12 +2099,17 @@ premises. LLPs 0127 and 0128 do not state them:
    enter Flight synchronously.
 4. **BD, bounds.** Item 6 of LLP 0158 B1: the ID bound of LLP 0158 B5
    and the length bounds of LLP 0128 B3.
-5. **LG, ledger.** Item 7 of LLP 0158 B1: the premise of LLP 0156 B12
-   in full, as B12 states it for `SU`. Host read code is not authored
-   code of the request and adds no execution under this request.
+5. **LG, ledger.** Item 7 of LLP 0158 B1: the execution premise of
+   LLP 0156 B12, as B12 states it for `SU`. Host read code is not
+   authored code of the request and adds no execution under this
+   request.
 6. **Client and delivery.** The pinned production client, made
    without `unstable_allowPartialStream` (LLP 0126 B1, A2 of LLP 0161
-   B1). NS, SV, IN and H1–H3 of LLP 0160 B1, with SV the service of
+   B1). P1–P5 of LLP 0155 B1, read for the handle as in B12: P1 is the
+   pinned client with the producer, transport and service premises of
+   LLPs 0127–0128, P2 and P3 hold for `ΠS` (B11), P4 is A6 of
+   LLP 0161 B1, and P5 is the two array conditions of LLP 0126 B4.
+   NS, SV, IN and H1–H3 of LLP 0160 B1, with SV the service of
    LLP 0158 B8, read per handle and per read by its B12 item 6.
    A1–A7 of LLP 0161 B1.
 
@@ -2122,6 +2141,12 @@ Each condition is checked here:
   With one field and no ordinary part, a Blob is reachable from `R`
   only through its own outcome. Item 5 is HR, item 6 is BD and item 7
   is LG.
+- **Items 1–2 of LLP 0157 B1.** LLP 0158 B1 item 1 replaces item 2
+  (at least one `X`, beside another field), and LLP 0158 B12 replaces
+  that item by the one-field rule above. Item 1 holds for the field:
+  it is a single-shot field of LLP 0156 B1, and its Blob leaves are
+  the one exception, which item 2 of LLP 0158 B1 admits. LLP 0158
+  leaves this mapping implicit.
 - **Premises of `M` and `MX`.** LLP 0158 B1 takes `MX` of LLP 0157 B1
   with its premises, and `MX` takes `M` of LLP 0156 B10. With `k = 1`
   and no ordinary part, items 1 and 3 of LLP 0156 B10 hold with no
@@ -2270,7 +2295,7 @@ the entries of B12, the sweep finds these entries of
   `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
 - **The outline `u`.** If its parse waited on a `b`, it was `BLOCKED`
   until the row at the last missing `b`. The handler then initializes
-  it with the handler reason (line 2060 of the same file). That
+  it with the handler reason (line 2061 of the same file). That
   reason is `null` in production: each handler starts with the reason
   `null`, and outside the error paths, which A2 excludes, the only
   write of another reason is in a development block (line 3955).
@@ -2313,6 +2338,249 @@ Several Blob leaves in one return are outside LLPs 0127–0128, but
 inside `D` through the widening of LLP 0158 B13, so B8 covers them
 with the same premises.
 
+### B15: Standalone repeatable roots of LLP 0130
+
+Prose-only. **Inputs `SX`.** An input of `SX` is `U = {sequence: I}`
+of LLP 0130 B1 with successful outcomes. `I` is a fresh plain async
+iterable. Its only protocol member is a stable own
+`Symbol.asyncIterator` data property, and that function returns a
+fresh native async generator `g ≠ I`. `g` has a fixed finite list of
+successful yields and one successful return, which can be
+`undefined`, with the value, freshness, stability, profile and host
+premises of LLP 0126 B1. Its outcomes can hold the optional fresh Blob
+leaves of LLPs 0127–0128. Let `SX0` be the inputs with no Blob leaf
+and `SXB` the inputs with at least one. Take the premises of LLP 0130
+B1–B5, for `SXB` also those of LLPs 0127–0128, and add these
+premises. LLP 0130 does not state them:
+
+1. **G, generator and method code.** Neither the body of `g` nor the
+   method function of `I` makes a `react-dom` call, a hint or a Flight
+   API call, or reads, writes or calls another handle (LLP 0156 B1
+   item 3, which LLP 0157 B1 item 4 applies to the method function).
+2. **LG, ledger.** The execution premise of LLP 0156 B12, as B12
+   states it for `SU`, applied also to the method function of `I`
+   (LLP 0157 B1 item 6). LLP 0130 B1 states the ledger-off profile, so
+   LG is a new premise.
+3. **For `SXB`: BB, HR and BD.** Items 2–4 of B14, that is items 3, 5
+   and 6 of LLP 0158 B1.
+4. **Client and delivery.** The pinned production client, made
+   without `unstable_allowPartialStream` (LLP 0130 B1, A2 of LLP 0161
+   B1). P1–P5 of LLP 0155 B1 for the handle, with P2 replaced by the
+   reader structure of LLP 0157 B4 (LLP 0160 B1): P1 is the pinned
+   client with the producer, transport and service premises of
+   LLP 0130 B1–B5, P3 holds for `ΠX` below, whose only other call is
+   the factory call of that reader structure, P4 is A6 of LLP 0161 B1,
+   and P5 is the two size conditions of LLP 0130 B3. NS, SV, IN and
+   H1–H3 of LLP 0160 B1, with SV the service of LLP 0157 B6, and for
+   `SXB` also that of LLP 0158 B8. A1–A7 of LLP 0161 B1.
+
+For `SX0`, the bounds of item 5 of LLP 0156 B1 are those that
+LLP 0130 states: the ID and length conditions of LLP 0130 B2 are those
+of LLP 0128 B3 with zero Blob counts, that is the bounds of LLP 0126
+B3, and with `k = 1` the maximum ID is `1 + R1 + D1` (LLP 0157 B12
+item 2). The size conditions of LLP 0130 B3 are the bounds of
+LLP 0157 B4.
+
+**Program `ΠX`.** This is `Π` of B1 for one `X` field with two
+readers:
+
+1. One path-D registration `then(f0)` on chunk 0, made after
+   `createFromNodeStream` returns.
+2. `f0` gets the decoded root `v`. It reads `v.sequence` once. That is
+   the decoded iterable `J`: the `X` row passes `false` to
+   `startAsyncIterable`, which stores the iterable and not an
+   iterator
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+   LLP 0130 B3). `f0` calls the factory of `J` twice. This gives the
+   readers `ρ = 1, 2`. Then, in a fixed order, it makes `c(1,1)` and
+   `c(1,2)` no-argument calls `next()` on the iterators of the two
+   readers, and it stores the chunk of call `m` of reader `ρ` in `C`
+   at the position (1, `ρ`, `m`). Then it calls `render(e)` once, as
+   in B1.
+3. Nothing else, as in B1 item 3.
+
+The counts are fixed before the schedule and can be larger than
+`t = n + 1`. Each call is `next()` with no argument, and the program
+writes no iterator, chunk or buffer, so P3 holds.
+
+**Two factories.** The two factory calls of `f0` are the two distinct
+factory calls of LLP 0130 B1, and there are no others. `PB` makes no
+factory call, because a method of the iterable is not a declared read
+(B5), and React makes none (B3). Each factory call makes an iterator
+with its own read index `0`. It reads no slot of the buffer, changes
+no state of the controller and does not reach the producer
+(`Source packages/react-client/src/ReactFlightClient.js:4198@f732f2ad70f3`,
+LLP 0130 B3). So it adds no client step, chunk or registration. The
+two readers and their fixed counts satisfy LLP 0157 B1 item 5 with
+`r = 2`.
+
+**Listener demand and the fixed program.** LLP 0130 B1 admits more
+programs than `ΠX`. Calls and subscriptions can be staggered, and
+returning listeners can issue further demand. LLP 0157 B1 item 5 also
+lets a call come from a listener of any reader. `ΠX` makes both
+factory calls and all `next()` calls in `f0`, and it registers on no
+cell. `f0` runs at the root grant, in a `then` call of the program or
+in a client step at a step boundary of every controller (B1). React
+makes no `next()` call and no factory call, and its entries `noop`,
+`onResolution` and `settle` make no call of the program (B3). So no
+call of `ΠX` or of React runs in a fill, a wake or the close loop of
+the controller. The wake transient
+of LLP 0157 B4 then has no call of `ΠX` in it, and the pending clause
+of the open lemma holds at each call of `ΠX`. B15 covers only the
+programs of LLP 0130 B1 that are `ΠX`.
+
+**Membership in `D`.**
+
+- **`SX0` is `MX1`.** `U` is `MX1` of LLP 0157 B12. Each condition is
+  checked here:
+  - **One field.** The root of LLP 0130 B1 is the root of LLP 0126 B1
+    with one own field, `sequence`, and no other field. So it has no
+    other iterator field and no ordinary part. The key satisfies the
+    key restrictions of LLP 0107, as for `SU` in B12.
+  - **Item 1 of LLP 0157 B1.** `I` is the iterable of LLP 0130 B1, and
+    `g ≠ I`. Only the walk calls the method, once: the walk calls it
+    once (LLP 0130 B2), and LLP 0130 B1 excludes any external
+    enumeration and any other protocol, hook or alias that exposes
+    `I` or `g`. `g` satisfies LLP 0126 B1 for its field, with outcomes
+    in the LLP 0107 domain of LLP 0126 B1 and, in `SX0`, no Blob leaf.
+  - **Item 2.** LLP 0157 B12 replaces it by the one-field rule above.
+  - **Item 3.** `I` and `g` are fresh, and no other protocol, hook or
+    alias exposes them (LLP 0130 B1). Every reference identity in the
+    outcome trees is fresh and distinct, and no outcome embeds the
+    generator, a Promise or another handle (LLP 0126 B1). So no
+    outcome holds `R`, `I`, `g`, a Promise or another handle. With
+    `k = 1` and no ordinary part the clauses across fields and parts
+    are vacuous.
+  - **Item 4.** Item 2 of LLP 0156 B1 is the fixed outcomes of
+    LLP 0130 B1, which do not depend on flush, receipt or client
+    calls. Item 3 of LLP 0156 B1 is G.
+  - **Item 5.** `ΠX`, with `r = 2` (above).
+  - **Item 6.** LG.
+  - **Premises of `M`.** With `k = 1` and no ordinary part, items 1 and
+    3 of LLP 0156 B10 hold with no Promise, Date or ordinary object.
+    Item 5 of LLP 0156 B1 is the profile of LLP 0126 B1, which
+    LLP 0130 B1 keeps, with LG for the flag and the bounds above.
+
+  B1 puts `MX1` in `D`.
+- **`SXB` is an `X`-field `MB1`.** `U` is `MB1` of LLP 0158 B12 whose
+  one field is an `X` field of LLP 0157 B1 with `r = 2` readers with
+  fixed counts. The checks of `SX0` hold for it, except that the
+  outcomes have Blob leaves. Item 1 of LLP 0157 B1 holds for the field
+  with the Blob leaves as the one exception, which item 2 of LLP 0158
+  B1 admits. LLP 0158 B1 item 1 replaces item 2 of LLP 0157 B1, and
+  LLP 0158 B12 replaces that item by the one-field rule. Items 2–7 of
+  LLP 0158 B1:
+  - Item 2: LLP 0130 B1 takes the optional Blob leaves of LLPs
+    0127–0128, any finite number in the yields (LLP 0128 B1) and at
+    most one in the return (LLP 0127 B1).
+  - Item 3 is BB.
+  - Item 4: no Blob occurs twice (LLP 0128 B1). With one field and no
+    ordinary part, a Blob is reachable from `R` only through its own
+    outcome.
+  - Items 5 and 6 are HR and BD.
+  - Item 7 is LG. Host read code is not authored code of the request
+    and adds no execution under this request (HR).
+
+  LLP 0159 B1 names `MB1` as a base input, and `MRF` of LLP 0159 B19
+  admits zero new fields. So `U` is in `D`.
+
+`ΠX` is `Π` of B1 for one `X` field with two readers. So B8 holds for
+`SX` with `ΠX`, under the premises of `D`: those of LLP 0130, for
+`SXB` also those of LLPs 0127–0128, and items 1–4 above.
+
+The rest of this section names the steps of B3–B7 that are specific
+to two readers of one `X` handle, so that the claim can be checked for
+`SX`. It uses LLPs 0157–0161 through `D`. It is not a second proof
+that avoids them.
+
+**Flag bridge.** LLP 0157 B8 adds three steps of the one field to the
+bridge of LLP 0156 B12, and LLP 0157 B12 item 5 carries them to
+`MX1`: the alias arms of LLP 0156 B12 run only in the ordinary part,
+which is empty. For `SXB`, LLP 0158 B12 item 7 adds the Blob steps of
+LLP 0158 B9, as in B14. So the pinned run has the IDs, pending units
+and rows of the ledger-off run, and by the six call sites of B11,
+`_ledgers` stays `null` and the EOF ledger step does nothing.
+
+**Site delivery.** For `SX0`, LLP 0160 B11 gives B2–B7 and B9 of
+LLP 0160 for each site of the one handle, and each grant is eager or
+late. For `SXB`, LLP 0160 B1 item 4 takes the `X` handle with the
+Blob leaves of LLP 0158 B12, and a grant can also be deferred
+(LLP 0160 B4), in the dispatch of the row at the last missing `b`, as
+in B14. A designated cell that both readers select is one chunk in
+every schedule (LLP 0157 B5, relation 1), so its resolve array can
+hold React entries from the positions of both readers in `C`. Each of
+them gets one call with the one result object of the cell
+(LLP 0160 B3). `ΠX` registers on no cell, so `f0` is not among them.
+
+**`RJ` and `EX` for `SX`.** The word has no hint row: LLP 0126 B1
+excludes externally invoked hints, and G excludes hint calls in `g`
+and in the method function. So the proof of `RJ` in B3 holds, and
+for `SXB` a deferred grant runs only `createBlob` and the React
+entries, as in B14. The claim and proof of `EX` in B3 hold. React
+registers only on the cells in `C`. It never registers on chunk 0, on
+chunk `s`, which holds `J`, on an outline, on a chunk at a Blob ID or
+on a definition, because no `$@` names them and they are not in `C`.
+
+**Sharing and surplus wrappers.** LLP 0157 B5 gives three identity
+relations for the two readers. A designated cell is shared in every
+schedule (relation 1), and its stored result object is shared too
+(LLP 0130 B4). Two calls of one reader never share a site
+(relation 2). Two surplus calls with the same ordinal `k > t` share
+one retained cell exactly when `k ≤ LC`, and otherwise get two
+fast-path chunks (relation 3). `LC` depends on the schedule. So in one
+run the positions (1, 1, `k`) and (1, 2, `k`) of `C` can hold one
+chunk or two, and a surplus result object is `{done: true}` or
+`{done: true, value: undefined}`. B5 puts wrapper shape, wrapper
+identity and relation 3 outside `≈`. It declares no identity test and
+no own-key read of a result object, and `r.done` and `r.value` are
+congruent for both surplus shapes under IN. In each run each `use`
+position reads its own chunk in every render (B7 item 2), also when
+another position holds the same chunk. So the sharing of relation 3
+does not reach the derived tree. This uses the statement of LLP 0157
+B5 that the returned chunks and the result wrappers are not named
+allocations. B15 applies it as it stands, adds no ruling, and lets
+both readers make calls past `t`.
+
+**Settled reads and EOF.** B4 holds for chunk 0 and for each cell. A
+shared designated cell is initialized once and keeps its one stored
+result (LLP 0130 B4). For `SXB` the Blob positions are written before
+the status of their cell is set, as in B14. The iterator cells are in
+the buffer of the controller, not in `response._chunks` (LLP 0160 B11
+item 2). The entries of `response._chunks` are those of B12, and for
+`SXB` also those of B14. At EOF after complete receipt the
+non-partial close sweep discards no retained entry, and the error
+routing to the controller of chunk `s` is inert after its `C` latch
+(LLP 0130 B5). So a call of `ΠX` or a React `then` after EOF reads
+the retained cells, as LLP 0130 B5 states.
+
+**Claim for `SX`.** B5–B8 hold for `SX` with `ΠX` and `≈`, the
+certified observation of LLP 0157 B5 and B7 for the `X` handle, with
+LLP 0158 B7 for Blob leaves, under the premises of LLP 0130, for
+`SXB` also those of LLPs 0127–0128, items 1–4 above, the premises of
+B1 and `T`, `WS`, `RS`, `RW` and `EL`. Take an input of `SX`, `ΠX`,
+code of `PB` with `T`, and two schedules that complete and satisfy
+`RS`. Then the two sampled host observations are equal. *Proof.* The
+membership above and B8. The steps above are the cases of two readers
+of one `X` handle of the steps that B8 uses. ∎
+
+**What does not transfer.** Each names its first missing premise or
+obligation in the order of B9.
+
+- **LLP 0130 in its own ledger-off profile.** `D` is a pinned flag-on
+  class. Without LG no bridge covers the run, so L1 for the pinned
+  build has no proof: LG is the first missing premise.
+- **Programs of LLP 0130 B1 that are not `ΠX`.** A factory call or a
+  `next()` call outside `f0`, such as staggered calls in a later
+  callback or demand from a returning listener: L1, because `EX` of
+  B3 is proved only for `Π`.
+- **Ordinary Rejecting `X`, the Q64 input and the Q65 pair.** L1, as
+  in B10.
+- **Blobs that are not benign, other host reads, shared Blobs and
+  failed reads.** As in B14.
+- **Chunk, wrapper or result identity and shape reads.** L4, as in
+  B10.
+- **The development profile.** L2 and L3, as in B10.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
@@ -2322,13 +2590,14 @@ family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
 For an input of `SRH`, also HD, HN, CD, HL and HE of B11, and a
 client made without `unstable_allowPartialStream`, as for `SR`. For
-B12, an input of `SU` with the premises of LLP 0126 B1–B4, the ledger
-premise of LLP 0156 B12 in full (the premise of no authored ledger use
-of LLP 0148 B2, no cache, ledger, hint or
-other React or Flight call in an execution under the request, Node
-request storage supported, `run` and context capture synchronous and
-scheduling no job, and no external async hook acting on the request
-or its units), P1–P5 of LLP 0155 B1 read for its handle, NS, SV, IN
+B12, an input of `SU` with the premises of LLP 0126 B1–B4, the execution
+premise of LLP 0156 B12 as B12 states it (no model with ledger data or
+a ledger total, no cache, ledger, hint or other React or Flight call
+in an execution under the request, a call of a `cache` wrapped
+function by request code outside such an execution not restricted,
+Node request storage supported, `run` and context capture synchronous
+and scheduling no job, and no external async hook acting on the
+request or its units), P1–P5 of LLP 0155 B1 read for its handle, NS, SV, IN
 and H1–H3 of LLP 0160 B1 with SV read as the service of LLP 0126 B3–B4
 and LLP 0141 B11, a client made without `unstable_allowPartialStream`,
 the program `ΠS` and the same renderer, React and host premises. For
@@ -2342,8 +2611,18 @@ H1–H3 of LLP 0160 B1 with SV read as in B13, a client made without
 `unstable_allowPartialStream`, the program `ΠS` and the same renderer,
 React and host premises. For an input of `SWH`, also HD, HN, CD, HL
 and HE of B11. For B14, an input of `SB` with the premises of
-LLPs 0127–0128 and items 1–6 of B14, which put it in `D`, the program
-`ΠS` and the same renderer, React and host premises.
+LLPs 0127–0128 and items 1–6 of B14, which put it in `D`: G, BB, HR,
+BD, LG, the client made without `unstable_allowPartialStream`, P1–P5
+of LLP 0155 B1 read for its handle, NS, SV, IN and H1–H3 of LLP 0160
+B1 and A1–A7 of LLP 0161 B1. Also the program `ΠS` and the same
+renderer, React and host premises. For B15, an input of `SX` with the
+premises of LLP 0130 B1–B5, for `SXB` also those of LLPs 0127–0128,
+and items 1–4 of B15, which put it in `D`: G, LG, for `SXB` BB, HR
+and BD, the client made without `unstable_allowPartialStream`, P1–P5
+of LLP 0155 B1 for its handle with P2 replaced by the reader structure
+of LLP 0157 B4, NS, SV, IN and H1–H3 of LLP 0160 B1 and A1–A7 of
+LLP 0161 B1. Also the program `ΠX` and the same renderer, React and
+host premises.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -2363,7 +2642,9 @@ the inputs `SUH` of LLPs 0143–0144. B13 gives them for the hint-free
 roots `SW` of LLPs 0145 and 0147–0149 and, for the container, for
 their inputs `SWH` with admitted hints. B14 gives the guarantee of B8
 for the standalone Blob roots `SB` of LLPs 0127–0128, with eager, late
-and deferred grants. Completed decoded equality for
+and deferred grants. B15 gives it for the successful standalone
+roots `SX` of LLP 0130 under `ΠX`, with two readers and calls past the
+terminal. Completed decoded equality for
 `Π` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -2555,6 +2836,12 @@ exclusions. The list is not complete.
   and `Source packages/react-client/src/ReactFlightClient.js:3341@f732f2ad70f3`
   are the chunk fields, the reference writes and the development
   accessor.
+- [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B1–B5,
+  LLP 0157 B1, B4, B5, B8 and B12, LLP 0158 B12 and LLP 0160 B11 give
+  the inputs, readers, identity relations and site delivery of B15.
+  `Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4198@f732f2ad70f3`
+  give the stored iterable and its factory.
 
 ## Invariants
 
@@ -2585,7 +2872,8 @@ pass. No Q60 cutoff and no Q66.
    B12 with the cited lines and LLPs 0126, 0141, 0143, 0144, 0148,
    0155, 0156 and 0160. B13 with B11, B12 and LLPs 0141 and
    0143–0149. B14 with the cited lines and LLPs 0126–0128 and
-   0156–0161.
+   0156–0161. B15 with the cited lines and LLPs 0126–0128, 0130 and
+   0155–0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
