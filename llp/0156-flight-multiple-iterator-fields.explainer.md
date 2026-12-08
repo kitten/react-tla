@@ -980,7 +980,7 @@ debug destination and no authored ledger use.
    client dispatches every hint before it reads `s1:x`, so before it
    installs any handle and before the root model. The import loop is
    empty, and binary and text pairs are only in the regular loop, so
-   the argument of LLP 0143 B5 holds unchanged. Without both premises
+   the argument of LLP 0143 B5 holds unchanged. With neither premise
    a hint row can follow regular rows of any handle, and which rows
    it follows depends on host write results. The flag
    `flushScheduled` is shared by the hint path and the jobs of all
@@ -1192,8 +1192,9 @@ this for host read code.
    builds have it. Compare the pinned run and the ledger-off run of
    `BH` with the same order of jobs and flushes, as in B12. A hint
    call is code of both builds. Its conditions read its fixed
-   arguments, `currentRequest` and fields of J5 only: the key set, the abortable set, the flush
-   flag, the pinged list and the destination. It writes the key set,
+   arguments, `currentRequest` and fields of J5 only: the key set, the
+   abortable set and the pinged list, which are task sets of J5, the
+   flush flag and the destination. It writes the key set,
    the hint queue and possibly the flush flag, in the same way in both
    builds, so J5 holds. It writes no ledger field, no unit, no
    `currentUnit` and no store, so J1–J4 and J6 hold. Its scheduled
@@ -1241,7 +1242,8 @@ this for host read code.
    binary length pair is one entry of the regular loop (B13 step 4).
    An import row is a newline row with a hex ID and a colon
    (`Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`,
-   `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`),
+   `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`,
+   which builds the row at line 4104 of that file),
    and the import loop runs before the hint loop
    (`Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
    So the accepted bytes are whole rows. Every hint row starts with an
@@ -1290,7 +1292,7 @@ this for host read code.
    input. The first flush that holds a hint row starts with some of
    these import rows and then all of `Hcert`. By the LLP 0137 B3
    corollary these entries sample `true` for every sequence of host
-   results, so the same order follows. Without both premises a hint
+   results, so the same order follows. With neither premise a hint
    row can follow regular rows of any owner.
 
    **Close after a hint stop.** The close test reads `pendingChunks`,
@@ -1311,8 +1313,9 @@ this for host read code.
    The rest is the word `w0` of the run: its import rows in push order
    and its regular rows in push order, each row once and each pair
    adjacent, merged at the cuts of the run. The certificate of the
-   base uses only the order facts that LLP 0135 B5 makes invariant
-   (LLP 0134 B8), so it applies to `w0`. The re-split of B13 step 7
+   base uses only the order facts that LLP 0135 B5 makes invariant:
+   LLP 0134 B8 for `M`, with LLP 0157 B3 for `X` fields and the order
+   facts O1–O4 of LLP 0158 B3 for Blob work. So it applies to `w0`. The re-split of B13 step 7
    holds with one change: the row after an empty length row `E` is the
    next row of `w0`, which can be an import row. That row exists,
    because every empty length row of `B` has a later nonempty regular
@@ -1344,10 +1347,11 @@ this for host read code.
    under a premise of step 5.
 
 **Host effects and Q61.** As in B13, this section makes no claim
-about what a host does with a dispatch. It does not carry `MH`, `MXH`
-or `MBH` to the final tree. The limits of
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B20 name the
-first missing obligation for that.
+about what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 carries `MH`
+to the final tree for the container, with no claim on host effects.
+It does not carry `MXH` or `MBH`, and its limits name the first
+missing obligation for them.
 
 **Limits.** Each names its first missing obligation.
 

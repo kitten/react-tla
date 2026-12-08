@@ -227,7 +227,7 @@ The edge from the hint queue to the regular queue is not invariant
 Under either premise, the client dispatches every hint before it
 reads the start row. So every dispatch precedes the installation of
 the stream handle, every iterator slot and every value that a reader
-can observe. Without both premises a hint row can follow a regular
+can observe. With neither premise a hint row can follow a regular
 row, including an empty text row (B4). It is still dispatched before
 EOF (B7).
 
