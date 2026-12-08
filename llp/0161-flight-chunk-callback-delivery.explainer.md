@@ -28,7 +28,8 @@ their exact boundaries. B8 covers reentry by callbacks that return.
 B9 lists the only order facts that hold. B10 separates
 schedule-dependent order from observation equality. B11 admits the
 same-row aliases of LLPs 0107 and 0117 in the base input and proves
-their parser-local patches. B12 gives the limits.
+their parser-local patches. B12 gives the limits. B13 reads B1–B11
+for the long-text leaves of `MRL` of LLP 0159 B20.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -709,16 +710,121 @@ Prose-only. This LLP does not cover:
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
 - the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
+  other than the long texts of `MRL`, which B13 admits,
   and lazy values, elements, server references, client modules and
   readable streams;
 - iterator cells and stream chunks, which are the domain of LLP 0160;
 - a time bound, concrete reachability of a schedule, a Q60 cutoff or a
   Q62 qualified pass.
 
+### B13: Long-text leaves of `MRL`
+
+Prose-only. B1 takes the inputs of `MRF`. This section reads B1–B11
+for an input of `MRL` of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B20, with the
+premises of that section and with A1–A7 read as below. Each input of
+`MRF` is an input of `MRL` with no long text, so for those inputs the
+section repeats B1–B11.
+
+**The text chunks.** Each long-text slot of the trees gives one text
+pair at a fresh ID `t`, and only the row of its holder names `t`, by
+the plain reference `"$t"` (LLP 0159 B20). The pair precedes that row
+under every flush cut and byte partition (P4 and the pair under cuts
+in LLP 0159 B20). So no chunk exists at `t` when the `T` row arrives,
+and `resolveText` makes chunk `t` `INITIALIZED` with `ℓ` and the
+reason `null`. It calls no function and wakes nothing
+(`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
+So chunk `t` is a text definition that is installed before its first
+reader. By B1 it is not in the domain, and it has no list. A row at a
+`q` whose result is a long text is the model row `q:"$t"` (LLP 0159
+B20), so chunk `q` is in the domain as in B1.
+
+**Readiness edges.** `"$t"` is a plain `$` reference, so it is a
+readiness edge from its holder `H` to `t` (B1). At every parse of `H`
+chunk `t` is `INITIALIZED` (LLP 0159 B20, groups and readiness).
+`getOutlinedModel` then maps it with `createModel`, which returns `ℓ`,
+and it calls no `waitForReference`
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+So the edge never makes a parse wait and adds no entry to a list. The
+row of `t` is never parsed, so no readiness edge leaves `t`, and `t`
+is not the ID of `H`.
+
+**The premises for `MRL`.**
+
+- **A1.** The new edges end at chunks with no outgoing edge, so the
+  readiness edges between distinct chunks still form a finite DAG.
+  They add no edge from a row to its own ID, and a long text has no
+  identity, so it adds no same-row alias (N5 and N6 of LLP 0159 B20).
+- **A2.** No chunk `t` changes after `resolveText`. The decode of each
+  `T` row is the read of LLP 0159 B20 under the stable in-order
+  delivery of LLP 0126 B3, and it gives `ℓ`. No reference is made for
+  `"$t"`, so no `fulfillReference` runs for it.
+- **A3.** The use of `"$t"` calls `createModel` only. The value is a
+  string, so the test of a `then` key that is a function is false. No
+  constructor runs.
+- **A5.** The service of LLP 0159 B20 writes every pair before close,
+  and complete FIFO delivery gives each pair to the client before the
+  row of its holder.
+- **A7.** A long text is a primitive string, as a short string of
+  `MRF` is. H2 holds for it in the same way.
+
+A4 and A6 do not read a value of the class.
+
+**B2–B11 for `MRL`.**
+
+- **B2.** Chunk `t` is internal-only. Its ID occurs only in the one
+  `"$t"` of its holder row, and no `$@` names it. Its marker revives
+  to the string, not to the chunk. So the program never holds chunk
+  `t` and never calls `then` on it. The chunks at `q`, `L` and `b` are
+  exposed or internal-only as in B2.
+- **B3.** M1–M6 hold for every chunk of the domain. A `"$t"` adds no
+  entry (above). A parse of a row at `q` with a long-text result
+  makes no handler and ends `INITIALIZED` in its own completion
+  (`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`).
+- **B4.** A `T` row wakes nothing, so it starts no chain. A `"$t"`
+  adds no link to a chain. So the chains of B4, and the release chains
+  of the new work, are those of the same input with each long text
+  read as a value that is present at the parse.
+- **B5.** The claim holds as stated. For a `q` of the new work, `vH`
+  can also be a long text, the decoded result of LLP 0159 B20. For
+  chunk 0, `vH` is the decoded root record with its long-text slots.
+- **B6.** No reference targets a chunk `t`. Chunk `t` calls no
+  function.
+- **B7.** The grant kinds and boundaries hold. A grant on a `q` with a
+  long-text result is eager or late, never deferred, because its parse
+  ends `INITIALIZED`. For item 5, each chunk `t` is `INITIALIZED` with
+  the reason `null`, so the close step does not change it
+  (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+  A parse after EOF finds chunk `t`, because its pair precedes the row
+  that names it.
+- **B8 and B9.** A `then` on a recipe at a `q` with a long-text result
+  parses it and grants at once. The order facts of B9 hold, and the
+  text rows add no grant. A long text is a value, not an allocation,
+  so fact 4 is unchanged.
+- **B10.** Registrations are named by position, not by ID, so the IDs
+  `t`, which can depend on the order of the retries, do not enter the
+  pairing. Each position decodes to the same value in both schedules
+  (LLP 0159 B20, observation).
+- **B11.** The same-row aliases of the base input are unchanged. An
+  alias path ends at a shell or a binary slot, never at a string slot.
+  The trees of the new work have no alias.
+
+**Claim.** B2–B11, the Boundary contract guarantee and the invariants
+of this LLP hold for every input of `MRL` of LLP 0159 B20 under B1,
+with A1–A7 read as above. The text chunks are outside the domain:
+each is installed before its first reader, has no list and changes no
+other chunk. ∎
+
+The limits of B12 hold for `MRL`, with the cases beyond B20 of
+LLP 0159 in place of the cases outside `MRF`.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
-production client.
+production client. B13: an input of `MRL` of LLP 0159 B20 with A1–A7
+read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -801,12 +907,12 @@ the chunks of this LLP.
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66.
+counted FAIL. Q62 is closed with no qualified pass, and its coverage
+requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

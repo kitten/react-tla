@@ -20,7 +20,8 @@ This LLP proves that lift, at React
 one class of inputs and one class of renderers:
 
 - the inputs are those of `MRF` of
-  [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 over the
+  [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19, and by
+  B26 those of `MRL` of its B20, over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
   [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
   with its B12, and
@@ -100,7 +101,10 @@ class `MRFH` of LLP 0156 B16, the Blob root fields and fresh trees of
 `MRF` of LLP 0159 B19 with such hints, in the same way, through a
 slice transfer `ST-F` that adds to `ST-B` the chunks at the Blob, list
 and Promise IDs of the trees, the root, list and Promise groups, the
-nested parses and the release chain.
+nested parses and the release chain. B26 puts the hint-free inputs
+of `MRL` of LLP 0159 B20, with long-text leaves in the trees, in `D`,
+and carries `MRLH` of LLP 0156 B17 in the same way, through `ST-F`
+with the text chunks added.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -127,7 +131,8 @@ also reuses LLP 0157 B1–B6 and B8, LLP 0130 B4 and B5 and LLP 0160 B1
 item 3. B23 also reuses LLP 0158 B1–B9, LLP 0127 B3–B5, LLP 0128
 B3–B5 and LLP 0160 B1 item 4 and B4. B24 also reuses LLP 0156 B15,
 LLP 0157 B12, LLP 0158 B12–B14 and LLP 0160 B11. B25 also reuses
-LLP 0156 B16 and LLP 0159 B5, B6, B9, B12–B17 and B19. B16–B25 do not use the pairing of
+LLP 0156 B16 and LLP 0159 B5, B6, B9, B12–B17 and B19. B26 also
+reuses LLP 0156 B17, LLP 0159 B20 and LLP 0161 B13. B16–B26 do not use the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
@@ -173,6 +178,11 @@ Blob leaf are in `D` through their own bases: a single-shot `MB1` is
 with `k = 1` or `MX` (LLP 0158 B12 item 4 and B14). In this LLP a
 citation of LLP 0160 B2–B7 or B9 for a site of `MX1` is through
 LLP 0160 B11.
+
+**`MRL` in `D`.** B26 Part 1 checks the same prerequisites for the
+inputs of `MRL` of LLP 0159 B20 over these bases, with LLP 0161 B13
+for chunk delivery. So `D` also contains these inputs, and their text
+chunks are outside the domain of LLP 0161.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -834,7 +844,10 @@ them in the same way for the mixed inputs `MXH` with `X` readers, from
 the slice transfer `ST-X`, and B23 for the mixed inputs `MBH` with
 Blob leaves, from the slice transfer `ST-B` under SI. B24 gets them
 for the classes of LLP 0156 B15 from `ST-X` or `ST-B` with one field
-and from the exact count for several Blob leaves in one return. LLP 0111 B5 is the
+and from the exact count for several Blob leaves in one return. B25
+gets them for `MRFH` of LLP 0156 B16 from the slice transfer `ST-F`,
+and B26 for the inputs of `MRL` through membership in `D` and for
+`MRLH` of LLP 0156 B17 from `ST-F` with the text chunks. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -888,7 +901,9 @@ obligation.
   and `MBH`, `MB1H` and `MB1+H` with several Blob leaves in one return,
   in the same way. B25 carries `MRFH` of LLP 0156 B16, the Blob root
   fields and fresh trees of `MRF` of LLP 0159 B19 with such hints, in
-  the same way, with SI when the base input has a Blob.
+  the same way, with SI when the base input has a Blob. B26 puts the
+  inputs of `MRL` of LLP 0159 B20 in `D` and carries `MRLH` of
+  LLP 0156 B17 in the same way.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
@@ -910,12 +925,12 @@ obligation.
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
-  the classes of B24 and `MRFH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  the classes of B24, `MRFH` and `MRLH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21–B25. For `SRH`,
+  direct programs of B18–B20 and the programs of B21–B26. For `SRH`,
   `SUH`, `SWH`, `SJH`, the direct carries of B18 with hints and
-  B21–B25 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
-  and `MRFH` with a Blob SI. The search for
+  B21–B26 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
+  and `MRFH` and `MRLH` with a Blob SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -6138,11 +6153,8 @@ or any host effect of a hint.
 **Limits.** Each names its first missing obligation.
 
 - **The inputs of LLP 0159 outside `MRF` with hints.** As in LLP 0159
-  B10 and the list beyond its B19. For the long texts of `MRL` of
-  LLP 0159 B20 the first missing step is the hint inventory of
-  LLP 0156 B16 step 3 read for `MRL`. Without hints, `MRL` is not in
-  `D`: LLP 0161 B1–B7 read for an input of `MRL` is missing first
-  (beyond LLP 0159 B20).
+  B10 and the list beyond its B19. B26 covers the long texts of `MRL`
+  of LLP 0159 B20, without hints in `D` and with hints as `MRLH`.
 - **Other hint sites.** A hint in the host read code of a Blob of a
   tree, in the executor or a reaction of a Promise of a tree, or in a
   generator after its first suspension, as in the limits of LLP 0156
@@ -6155,6 +6167,271 @@ or any host effect of a hint.
 - **Reads of identity, Blob bytes and the own-key order of a record.**
   L4, as in B10.
 - **The other limits of B24.**
+
+### B26: Long-text leaves: `MRL` in `D`, and `MRLH` with hints
+
+Prose-only. B1 and B25 take `MRF`. This section widens both to the
+long-text leaves of `MRL` of LLP 0159 B20. Part 1 puts the hint-free
+inputs of `MRL` over the bases of B1 in `D`, and checks the reads of
+B3–B8, B16 and B17 for the long-text slots. Part 2 carries the class
+`MRLH` of LLP 0156 B17 to the container, through `ST-F` with the text
+chunks added. No model result is a premise. No model run checks `MRL`
+or `MRLH`.
+
+**Part 1: `MRL` in `D`.** Let `B` be an input of `MRL` whose base
+input is one of the bases of B1, with the premises of LLP 0159 B20.
+These prerequisites hold for `B`, and they are the ones that B3–B8
+use for the inputs of `MRF`:
+
+1. **Base of LLP 0159.** LLP 0159 B20 gives B2–B9 for `MRL` in the
+   pinned build with the ledger flag on and no authored ledger use,
+   with the certified observation of its B7 with the additions of its
+   B12–B14, B17, B19 and B20. A long text decodes to the same string
+   by the leaf rule of LLP 0107 for text.
+2. **Chunk delivery.** LLP 0161 B13 reads LLP 0161 B1–B11 for every
+   input of `MRL`. Each text chunk `t` is outside its domain: it is
+   `INITIALIZED` with `ℓ` and the reason `null` before its first
+   reader, it has no list, and it changes no other chunk.
+3. **Site delivery.** The long-text step reads only its slot, the
+   taint registry, the row size, the two counters and the host byte
+   length, and a string gets no dedupe entry (LLP 0159 B20, isolation).
+   So no new work reads or writes a controller or a value of a handle,
+   and each iterator site of `B` is a site of LLP 0160 B1 items 2–4,
+   with LLP 0160 B11 for `MX1`, as in B1.
+4. **Family lemmas.** The base input of `B` is a base input of B1, with
+   its own family lemmas.
+
+So `D` also contains these inputs. The proofs of B3–B8, B16 and B17
+read an input of `D` only through these prerequisites, the parse
+forms and the slot lemma of LLP 0159 B6 and B15, and the client.
+These are the readings for the long-text slots:
+
+- **B2 and B3.** A chunk `t` is internal-only (LLP 0161 B13), so it is
+  never an operand of `use` and React never registers on it. A `q` of
+  a tree with a long-text result is named by one `$@`, so it is an
+  admitted chunk, and `use` returns its value, the string, after
+  `'fulfilled'` (B3). Its parse ends `INITIALIZED`, so each grant on
+  it is eager or late (LLP 0161 B13). `RJ` does not change: the
+  dispatch of a `T` row calls no function. `EX` reads the parse forms
+  of LLP 0159 B6 and B15 for each holder. A long text adds no
+  dependency, so these forms are those of the same holder with each
+  long text present at the parse.
+- **B4.** The slot of a long text is written by the parse that makes
+  its container, the first write site of `WS`. The value of a `q` with
+  a long-text result is written once. A string has no slot. The marker
+  `"$t"` is a readiness edge to a chunk that is `INITIALIZED` at the
+  parse (LLP 0161 B13), so `t` is settled before every holder that
+  reads it.
+- **B5.** A long text is a string. So it is read by the rows of the
+  table for a scalar: `typeof` gives `string`, and equality with a
+  literal, concatenation and use as text are by code units, under the
+  leaf rule of LLP 0107 for text. A long-text Map key is used as text
+  because `typeof` gives `string`. A long-text Set member is read as
+  a member. No new read is declared.
+- **B6–B8.** A text child of B2 item 7 can be a long text from a
+  declared read. The derivation and the commit argument read only
+  that it is a string.
+- **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
+  on iterator sites, and they read `v` only by declared reads. So the
+  claims of B16 and B17 hold for these inputs.
+
+B8, B16 and B17 then hold for every input of `D`, the inputs of `MRL`
+included. Each input of `MRF` is an input of `MRL` with no long text,
+so Part 1 changes no earlier result.
+
+**Part 2: the class `MRLH`.** An input `BH` of `MRLH` (LLP 0156 B17)
+has a base input `B` of `MRL`, and `B` has the base input `B0`. Take
+the premises of B25 with `MRL` in place of `MRF`:
+
+- the premises of `MRL` for `B`: those of LLP 0159 B20, items 1–5 of
+  that section with the realm, the host and the bound `AT` among them,
+  over the premises of `MRF` that B25 takes;
+- the premise of no authored ledger use of LLP 0156 B12, with EH,
+  KH1–KH5 and KR as LLP 0156 B17 reads them;
+- the family premises of B1 for `B`, with SV read as the service of
+  LLP 0159 B8, B19 and B20, and A1–A7 of LLP 0161 B1 read as
+  LLP 0161 B13 reads them;
+- SIR of B21, and SI of B23 when `B` has a Blob, with SIP for each part
+  row of each Blob;
+- HD, HN, CD, HL and HE of B11.
+
+The profile, the client and the programs are those of B25. `B` is in
+`D` by Part 1.
+
+**Actual and erased.** As in B25, with LLP 0156 B17 in place of
+LLP 0156 B16. `BH` is not claimed to be in `D`. The server facts of the
+run of `BH` come from LLP 0156 B17 only. The erased object is the word
+`w0` of a completed run of `BH` and the client run of its re-split, a
+virtual run. B26 does not claim that a run of `B` produces `w0`, that
+the two runs reserve the same IDs `t` in the same jobs, or that they
+have the same host write results, host read schedule, Promise
+fulfillment order or flush cuts.
+
+**The server inventory.** Items 1–7 of B25 hold for `BH` as
+LLP 0156 B17 states them, with these readings for the long texts:
+
+- **Item 1.** The long-text step makes no task, no ping and no flush,
+  so every hint call still runs in the root task (LLP 0156 B17
+  step 1).
+- **Item 3.** The runs of `BH` and `B` push the same text pairs, with
+  the same IDs and units, at the same places of the regular queue, and
+  P4 of LLP 0159 B20 holds in the run of `BH`: each pair precedes the
+  row of its holder (LLP 0156 B17 step 3).
+- **Item 4.** The new rows include the text pairs: a hex ID, a colon,
+  the tag `T`, a hex length, a comma and exactly `Lℓ` bytes. No hint
+  row falls inside a pair, under every flush cut and every false write
+  (LLP 0156 B17 steps 4 and 5).
+- **Item 5.** When the response closes, every pair is written
+  (LLP 0156 B17 step 5).
+- **Item 6.** The certificate of `w0` also uses P4. Each pair is
+  adjacent in `w0`. A pair is never an empty length row, so the empty
+  length rows and their successors are those of B25 item 6
+  (LLP 0156 B17 step 6).
+- **Item 7.** The certified observation of `B` has the leaf rule of
+  LLP 0159 B20 (LLP 0156 B17 step 7).
+
+**The text chunks on the client.** These facts add to facts 1–9 of
+B25. Each reads only the program state and the bytes of the row that
+it completes.
+
+10. **The text pair.** The row state reads the hex ID up to the colon,
+    the tag `T` and the hex length up to the comma, and then exactly
+    `Lℓ` bytes (LLP 0159 B20). A pair that spans input chunks is kept
+    as views of the earlier chunks, which the string decoder reads only
+    at the completion of the row (stable receipt of B21). So under SIR
+    the run of `BH` decodes the bytes of the pair in `w0`, and the
+    client run of the re-split decodes the same bytes from its fresh
+    slices. In both runs the row is `ℓ`. `resolveText` makes chunk `t`
+    `INITIALIZED` with `ℓ` and the reason `null`, and calls nothing
+    (LLP 0161 B13). So the completion of a pair writes only its own new
+    chunk, which has no array, as a text definition of the ordinary
+    part does in step 2 of the proof of `ST-M`.
+11. **The use of `"$t"`.** The marker is read in the one parse of its
+    holder. In both runs chunk `t` is `INITIALIZED` at that parse,
+    because its pair precedes the holder row in `w0` (item 3) and both
+    runs complete the rows of `w0` in order. `getOutlinedModel` returns
+    `ℓ` and adds no dependency, no reference and no entry (LLP 0161
+    B13). So the count of fact 6 of B25 does not change: a long text
+    adds no dependency at its holder.
+12. **Holder kinds and reads.** For holder 0 a long text is a field
+    of the root record or a slot below it. For a holder `L` it is an
+    index of the list or of a pair, a Map key included, and the
+    constructors of fact 8 get the filled list. For a holder `q` it is
+    a slot of the result, or the whole result, with the row `q:"$t"`,
+    whose parse completes with `ℓ`. In each case the slot gets a
+    string, and the test of the element tag at index 0 is false
+    (LLP 0159 B20, the text use). A long text of the ordinary part of
+    `B0` is a text definition of `ST-M`.
+
+**Program state.** The program state of B25, with these parts added:
+each chunk `t` that exists, with its status `INITIALIZED`, its value
+`ℓ` and its reason `null`; and each long text in a slot of a decoded
+tree or as the value of a `q`. A string is compared by its code units.
+
+**Claim `ST-F` for `MRLH`.** `ST-F` of B25 holds for every completed
+run of an input `BH` of `MRLH`, with the program state above. Each
+slice also causes the same installations at each `t`.
+
+*Proof.* The proof of `ST-F` in B25, with these additions.
+
+1. **Base.** Before slice 1 no chunk `t` exists.
+2. **A slice.** The completion of a pair writes only chunk `t`
+   (fact 10). A parse of a holder revives each `"$t"` by fact 11, with
+   chunk `t` in the program state. So with the same program state
+   before a completion, the completion has the same effects in both
+   runs. No hint row is inside a pair (server inventory item 4), so
+   both runs complete each pair in the same slice, by item 6 of the
+   server inventory of B21. The parser row state of a pair can differ
+   between the splits. Only the parse of the next bytes reads it, as
+   in step 2 of the proof of `ST-M`.
+3. **Empty length rows.** A pair is never an empty length row, so
+   step 3 of the proof of B25 is unchanged.
+4. **A job.** A `then` of React on a recipe at a `q` whose row holds
+   `"$t"` parses it in that job and finds chunk `t`. With the same
+   program state the parse makes the same values.
+5. **EOF.** Every pair of `w0` precedes EOF (server inventory
+   item 5). So at EOF each chunk `t` is `INITIALIZED` with the reason
+   `null`. The sweep acts only on a `PENDING` chunk, on a
+   `PENDING_WEAK` chunk when the flag of weak thenables is on, and on
+   an `INITIALIZED` chunk with a reason
+   (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`).
+   So it changes no chunk `t`. A parse after EOF finds chunk `t`, so it
+   never takes the error chunk that `getChunk` makes for a missing ID
+   after close
+   (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+   Step 5 of the proof of B25 treats the rest. ∎
+
+**Each base.** As in B25. The chunks `t` are disjoint from the chunks
+of `B0` and from the other chunks of the trees, because their IDs are
+fresh (bound `AT`).
+
+**The client run of the re-split.** The paragraphs of B25 hold, with
+LLP 0159 B20 and LLP 0161 B13 added to the client lemmas. Their reads
+hold for the virtual run:
+
+- LLP 0159 B20 reads P4, the adjacency of each pair, the row state and
+  the stable in-order delivery of LLP 0126 B3. P4 and the adjacency
+  are facts of `w0` (server inventory items 3, 4 and 6). The client run
+  of the re-split gets `w0` in order, in fresh slices that no code
+  writes, detaches or transfers.
+- LLP 0161 B13 reads A1–A7 for `MRL`. A5 enters only as the delivery of
+  every pair of `w0` before the row of its holder, which items 3 and 5
+  give.
+
+None of them reads a host write result, a server schedule or a server
+state other than the rows. So the client run of the re-split is a
+completed client run of a word with the facts of `B`.
+
+**The route through `D` for the run of `BH`.** The items of the route
+of B25 hold, with these readings:
+
+1. **Root grant.** A `"$t"` adds no dependency to the root, so the
+   form of the root grant is that of B25 item 1.
+2. **Nodes and counts.** As in B25 item 2.
+3. **L1.** Server inventory item 7 gives the certified observation of
+   `B`, with the leaf rule of LLP 0159 B20. React never registers on a
+   chunk `t`. A grant on a `q` with a long-text result is eager or
+   late.
+4. **L2.** `RJ` holds: the dispatch of a `T` row calls no function and
+   starts no chain (LLP 0161 B13).
+5. **L3.** A long-text slot is written by the parse that makes its
+   container, and it never holds a placeholder, because its marker
+   never waits (fact 11).
+6. **Render capture.** As in B25 item 6. A long text is in the reads
+   only as a string of `v` or of the value of a `q`.
+7. **EOF.** Step 5 above and B25 item 7.
+
+**Claim.** B5–B8 hold for `MRLH` with a program of `Π`, `ΠL` or `ΠN`
+and `≈` of B5 for the base input, for the container only, under the
+premises of Part 2. Take an input `BH` of `MRLH`, a program, code of
+`PB` with `T`, and two schedules that complete and satisfy `RS`, with
+H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
+container are equal.
+
+*Proof.* `ST-F` for `MRLH`, the client run of the re-split and the
+route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
+and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
+of `B` as in B25, with each long text compared by its code units, as
+LLP 0156 B17 step 7 carries the observation of `B` to `BH`. B6–B8
+then give equal sampled host observations, with the hint writes
+outside the container as in B25. ∎
+
+**What B26 does not claim.** The paragraphs of B25 hold with `BH` in
+place of its input. In addition, B26 does not claim that two runs
+reserve the same ID `t` for a slot, that a pair has the same byte
+partition or kept views in two runs, or the time of a decode. It does
+not claim that `BH` is in `D`, a replay of the erased run, or any host
+effect of a hint.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRL`.** As in the list beyond B20 of LLP 0159: a
+  long string with a lone surrogate, a long string above the bounds
+  of item 5 of that section, the other leaves of LLP 0107 and the
+  other cases beyond B19.
+- **Other hint sites and the other limits.** As in the limits of B25.
 
 ## Boundary contract
 
@@ -6259,7 +6536,11 @@ KH1–KH5 and KR of LLP 0156 B16, the family premises of B1 with SV
 read as the service of LLP 0159 B8 and B19, HD, HN, CD, HL and HE of
 B11, SIR, SI when the base input has a Blob, a program of `Π`, `ΠL` or
 `ΠN`, with H1–H3 and `FA` for `ΠN`, and the same renderer, React and
-host premises. `MRFH` is not claimed to be in `D`.
+host premises. `MRFH` is not claimed to be in `D`. For B26, an input
+of `MRL` of LLP 0159 B20 over a base of B1 with the premises of that
+section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B13. An
+input of `MRLH` of LLP 0156 B17 takes the premises of B25 with `MRL`
+in place of `MRF`, and is not claimed to be in `D`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -6302,7 +6583,10 @@ for the classes of LLP 0156 B15, with one field or several Blob leaves
 in one return. B25 gives the same for `MRFH` of LLP 0156 B16, with
 Blobs, Maps, Sets and Promises at any depth of fresh trees, the root
 grant eager or deferred to a Blob row, and each grant on a Promise of a
-tree eager, late or deferred. Completed decoded equality for `Π`, `ΠL` and
+tree eager, late or deferred. B26 gives the guarantee of B8, B16 and
+B17 for the inputs of `MRL` in `D`, and the guarantee of B25 for the
+container for `MRLH` of LLP 0156 B17, with each long text compared by
+its code units. Completed decoded equality for `Π`, `ΠL` and
 `ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -6650,6 +6934,13 @@ exclusions. The list is not complete.
   `Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
   the constructions.
+- LLP 0156 B17, LLP 0159 B20 and LLP 0161 B13 give the inputs, the
+  server inventory and the text chunks of B26.
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`
+  give the EOF sweep and the error chunk for a missing ID after close.
 
 ## Invariants
 
@@ -6657,7 +6948,8 @@ Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
 of B11–B13 under a direct program of B18, an input of `SJ` under a
 direct program of B19, an input of `SJH` under a direct program of
 B20, or an input of `MH`, `MXH` or `MBH` under a program of B21, B22
-or B23, of a class of B24 or of `MRFH` under a program of B25, and
+or B23, of a class of B24 or of `MRFH` under a program of B25, or of
+`MRLH` under a program of B26, and
 code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
@@ -6701,7 +6993,8 @@ Q66.
    B16, B17, B21, B22, the cited lines and LLPs 0127, 0128, 0130 and
    0155–0161. B24 with B21–B23, the cited lines and LLPs 0156–0158,
    0160 and 0161. B25 with B21–B24, the cited lines and LLPs 0127,
-   0128, 0134 and 0156–0161.
+   0128, 0134 and 0156–0161. B26 with B1, B3–B8, B16, B17, B21 and
+   B25, the cited lines and LLPs 0107, 0126, 0156, 0159 and 0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

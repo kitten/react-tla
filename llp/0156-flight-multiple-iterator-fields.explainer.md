@@ -34,7 +34,8 @@ new ledger bridge for the hint step. B15 reads B14 for one iterator
 field, `MX1`, `MB1` and `MB1+`, and for several Blob leaves in one
 return. B16 reads B14 for the Blob root fields and fresh trees of
 `MRF` of LLP 0159 B19, whose root walk starts Blob reads beside the
-hint calls.
+hint calls. B17 reads B16 for the long-text leaves of `MRL` of
+LLP 0159 B20.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -1797,15 +1798,168 @@ trees and no claim on host effects.
 **Limits.** Each names its first missing obligation.
 
 - **Inputs outside `MRF`.** As in LLP 0159 B10 and the list beyond
-  B19 of that LLP. For the long texts of `MRL` of LLP 0159 B20 the
-  first missing step is step 3 of this section read for `MRL`, with
-  the text pairs of the root walk and of each retry.
+  B19 of that LLP. B17 reads this section for the long texts of
+  `MRL` of LLP 0159 B20.
 - **Other hint sites.** A hint in the host read code of a Blob is
   outside LLP 0158 B1 item 5. A hint in the executor or a reaction of
   a Promise of a tree, or in a generator after its first suspension,
   runs outside the root task and needs P-ALS of LLP 0144 B6. A hint in
   the method function of an `X` field and a field `h` are as in the
   limits of B14.
+- **The other limits of B14.**
+
+### B17: Hints before the first suspension with long-text leaves
+
+Prose-only. B16 reads `MRF` only. This section reads B16 for the
+class `MRL` of LLP 0159 B20, whose trees can hold long texts at every
+position, Map keys and whole Promise results included. It is a source
+proof in prose for every finite number of fields, calls, nodes and
+long-text slots. No model checks it.
+
+**The class `MRLH`.** Let `B` be an input of `MRL` of LLP 0159 B20,
+with the premises of that section. An input `BH` of `MRLH` is `B` with
+the hint programs of B16: the generator `gi` of each iterator field of
+the base input `B0` can make the calls `d(i,1), …, d(i,ki)`, `ki ≥ 0`,
+before its first suspension. Call `B` the base input of `BH`. KH1–KH5
+and KR hold as B16 reads them, with `B` in place of the input of `MRF`
+there. A long text is a leaf, not a node (LLP 0159 B20 item 1), so KR
+is not changed by it: a hint argument can be a string equal to a long
+text of a tree, because strings have no identity in the walk.
+
+**EH for `MRLH`.** EH of B14 holds as stated, read for `B`. The
+long-text step of LLP 0159 B20 runs no authored code: the taint test
+finds no entry, the Date test reads an own data field that holds a
+string with `Date` unmodified, and `serializeLargeTextString` reads
+only the counters and the host byte length
+(`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`).
+So it makes no hint, and the only hint calls under this request are
+the calls `d(i,j)`.
+
+**Overlap.** Each input of `MRF` is an input of `MRL` with `nT = 0`
+(LLP 0159 B20). So `MRLH` contains `MRFH`, and for `nT = 0` the steps
+below repeat B16.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MRLH`, with the
+base facts of LLP 0159 B20 for `B` in addition to those of B16.
+
+*Proof.* The steps of B16 with these readings for the long-text
+slots.
+
+1. **Where each call runs.** Step 1 of B16 holds. The long-text step
+   runs in the walk of the holder job of its slot (P4 of LLP 0159
+   B20): in the root walk for holder 0, in the nested frame of a list
+   for holder `L`, and in the retry of `q` for holder `q`, which is a
+   later job. It calls `emitTextChunk` and `queueAtomicPair` only.
+   With no tee these push one sentinel, one header and one content to
+   the regular queue and do nothing else
+   (`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`).
+   So it makes no task, no ping, no flush and no scheduled work, and
+   it does not change where a hint call runs. Each hint call still
+   runs in the root task, with `currentRequest` set, while
+   `hasPendingTask` holds, and no flush runs inside the root task.
+2. **The hint step under the flag.** Step 2 of B16 holds. The
+   long-text step makes no lookup, no dedupe entry and no ledger call,
+   and it reads no `currentUnit` (LLP 0159 B20, ledger flag). So it
+   creates no ledger state, and the tests of `completeLedgerWork` that
+   a completion reaches are those of B16. The bridge `J` holds: the
+   hint step reads no field that the long-text step writes, and the
+   long-text step reads neither the key set nor the hint queue.
+3. **The inventory.** Step 3 of B16 holds, with the text pairs added.
+   The hint path reads and writes neither `nextChunkId` nor
+   `pendingChunks`, reads neither `modelRoot` nor the row size, and
+   pushes only to the hint queue (B13 step 3). The long-text step
+   reads only its slot `c[k]`, the taint registry, the row size, the
+   two counters and the host byte length of `ℓ` (LLP 0159 B20). The
+   hint path writes none of these. So at each long-text visit of the
+   root task the counters have the same values in the runs of `BH`
+   and `B`, and the visit reserves the same ID `t`, adds the same two
+   pending units and pushes the same pair at the same place of the
+   regular queue. At the end of the root task the runs of `BH` and `B`
+   have the same regular queue with its pairs, the same counters and
+   the same other state of step 3 of B16. The run of `BH` also has
+   `Hcert` in the hint queue and its keys in the key set.
+
+   **Deferred pings and later jobs.** A pair has no task and no ping.
+   So the deferred pings of step 3 of B16 are unchanged. No later job
+   makes a hint (EH). Each later job of `BH` pushes the rows and pairs
+   of the same job of `B`, with the IDs and units that the counters
+   give at its start: the retry of a `q` with a long-text result
+   pushes its pair in W4 before the row `q:"$t"`, and a nested list
+   frame pushes the pairs of its list before the row at `L`.
+
+   **Order and debt.** P4 of LLP 0159 B20 is a fact of push order in
+   one job, and the hint path pushes nothing to the regular queue. So
+   P4 holds in the run of `BH`: each pair precedes the row of its
+   holder, in post-order through nested outline frames. The two units
+   of each pair are in the debt of LLP 0159 B20 from its push to the
+   flush that writes it. So the bound `AT`, the lifetime pending count
+   with `2 nT` added, and the other base facts of LLP 0159 B20 hold for
+   `BH` with the same results. The hints add no ID, no pending unit, no
+   import row, no regular row and no pair.
+4. **Framing.** Step 4 of B16 holds. A text pair is a regular entry
+   with the hex ID `t`, a colon, the length tag `T`, the hex length
+   `Lℓ`, a comma and then exactly `Lℓ` bytes (LLP 0159 B20). A hint
+   row registers on no chunk, so it changes no chunk `t` and no group.
+5. **The initial queue, later batches, pressure and close.** Step 5
+   of B16 holds, with these readings for the pairs.
+   - **No hint inside a pair.** The hint loop and the regular loop are
+     different loops of a flush, and a pair is wholly in the regular
+     queue. In the regular loop a pair is one step: the loop writes
+     the header and then the content, and tests the write result
+     only after the content
+     (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
+     lines 8154–8180). So a false write in the regular loop falls
+     before the sentinel or after the content.
+   - **Pressure.** After a false write each later loop of the same
+     flush still submits at most one entry (B14 step 5). When the
+     regular loop of such a flush meets a sentinel, its one entry is
+     the whole pair. After a hint stop the rest of the hint queue is
+     written by a later flush, before the regular rows of that flush.
+     So a hint row can come before or after a whole pair, and a pair
+     can be the first regular entry after a hint stop, but no hint row
+     falls between a header and its content.
+   - **Priority.** Under the accepting writable, or under the byte
+     bound of B14 step 5, which counts only import and hint rows, the
+     client dispatches every hint before it reads a regular row, each
+     pair included.
+   - **Close after a hint stop.** The close test reads `pendingChunks`,
+     which counts the two units of each pair (step 3). So when it is 0
+     at a flush end, every pair is written, in addition to the facts of
+     B16 step 5, and EOF follows every row and every pair.
+6. **Erasure with an empty successor.** Step 6 of B16 holds. Remove
+   the hint rows from the accepted bytes. No hint row is inside a pair
+   (step 5), so each pair stays adjacent in `w0`, and `w0` has the
+   regular entries in push order. The certificate of `B` uses P1–P4
+   of LLP 0159 B19 and B20 in addition to the facts of B16 step 6, all
+   facts of push order that every flush cut keeps (LLP 0135 B5).
+   `Lℓ ≥ 1024`, so a pair is never an empty length row, and the empty
+   length rows of `w0` are those of B16 step 6.
+7. **The observation.** Step 7 of B16 holds, with the leaf rule of
+   LLP 0159 B20: every completed run of `BH` has the certified
+   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   B17, B19 and B20.
+8. **The dispatch list.** As in B16 step 8. ∎
+
+**Disjointness.** The disjointness of B16 holds. In addition, the
+long-text step reads no state that the hint path writes (step 3), and
+the hint path reads none that the long-text step writes: the counters,
+the regular queue and the row size. With no tee, the tee pair counter
+that `queueAtomicPair` advances is read by no step of this request
+(LLP 0159 B20).
+
+**Host effects and Q61.** As in B16, this section makes no claim about
+what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B26 carries
+`MRLH` to the final tree for the container, through `ST-F` with the
+text chunks added, and puts the hint-free inputs of `MRL` in its set
+`D`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRL`.** As in the list beyond B20 of LLP 0159.
+- **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
 ## Boundary contract
@@ -1826,7 +1980,9 @@ import rows. B15 covers `MX1H`, `MB1H` and `MB1+H`, the same calls in
 `MX1`, `MB1` and `MB1+`, and `MBH`, `MB1H` and `MB1+H` with several
 Blob leaves in one return (W13), under the same premises. B16 covers
 `MRFH`, the same calls in the inputs of `MRF` of LLP 0159 B19, under
-the premises of that section, KH1–KH5, KR and EH. Every other
+the premises of that section, KH1–KH5, KR and EH. B17 covers `MRLH`,
+the same calls in the inputs of `MRL` of LLP 0159 B20, under the same
+premises read for `MRL`. Every other
 input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -1921,8 +2077,9 @@ they add no ID, pending unit or regular row, and with them erased each
 reader's outcomes are those of the base input (B13). For `MH`, `MXH`
 and `MBH` the same holds with the import rows kept in the erased word,
 the flag adds nothing for the hint step, and the observation is that of
-the base input (B14). The same holds for the classes of B15 and for
-`MRFH` of B16.
+the base input (B14). The same holds for the classes of B15, for
+`MRFH` of B16 and for `MRLH` of B17, whose text pairs are the same in
+the runs with and without hints.
 
 ## Model
 
@@ -1946,7 +2103,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B16 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B17 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

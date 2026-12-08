@@ -517,9 +517,9 @@ missing premise. The list is not complete.
   before they first suspend are covered for `MRF` of B19 by LLP 0156
   B16 (`MRFH`), under KH1–KH5, KR and EH of that section, and
   LLP 0162 B25 carries `MRFH` to the final tree for the container.
-  Other hint sites are as in the limits of LLP 0156 B16. Hints with
-  the long texts of B20 and Q61 for `MRL` are open, with their first
-  missing steps beyond B20.
+  LLP 0156 B17 (`MRLH`) and LLP 0162 B26 do the same for the long
+  texts of B20, and LLP 0162 B26 also puts the inputs of `MRL` in its
+  set `D`. Other hint sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
   LLP 0157 B10.
@@ -2539,10 +2539,13 @@ walk takes the string branch
    This reference string takes the place of `ℓ` in the row.
 
 The step makes no task, no unit object, no dedupe entry and no creator
-read. It reads no `currentUnit` and makes no ledger call. The pair
-counter of the tee that `queueAtomicPair` advances is read only by the
-tee path, `closeTeeIfComplete`, which returns at once with no tee
+read. It reads no `currentUnit` and makes no ledger call. The tee pair
+counter that `queueAtomicPair` advances is decremented again by the
+regular loop of a flush at the sentinel of the pair (line 8162 of
+`ReactFlightServer.js`). Only the tee path, `closeTeeIfComplete`,
+reads it, and with no tee that path returns at once
 (`Source packages/react-server/src/ReactFlightServer.js:1020@f732f2ad70f3`).
+So the counter changes no step of this request.
 
 Take the visit of a long-text result `W = ℓ` of a Promise task `q` by
 the first render W4. The render takes the same steps with the empty
@@ -2631,12 +2634,22 @@ content, and it tests backpressure only after the content (8148,
 lines 8154–8180). So a flush cut falls before the sentinel or after the
 content, never inside the pair. `Lℓ ≥ 1024`, so a pair is never an
 empty length row, and the empty-row case of B5 does not arise for it.
-Import, hint, ledger, debug and error
-entries are written in other phases of a flush and are single chunks.
-So no other row enters the bytes between the header and the content
+Import, hint, ledger and error entries are written in other phases of
+a flush and are single chunks. Debug entries are also written in their
+own phase, before the regular loop. In development with no debug
+destination that phase writes its own atomic pairs, each in one step
+in the same way
+(`Source packages/react-server/src/ReactFlightServer.js:8107@f732f2ad70f3`,
+lines 8107–8131). So no entry of another phase enters the bytes
+between the header and the content of a regular pair
 (LLP 0135 B4). The regular queue is FIFO under every flush cut
 (LLP 0135 B5). So on the wire the header is followed at once by the
-`Lℓ` bytes of `ℓ`, and the pair precedes the row of its holder.
+`Lℓ` bytes of `ℓ`, and the pair precedes the row of its holder. The
+Node writer copies a string of at most 1365 units into its view with
+`encodeInto`, which splits no scalar value, and writes a longer string
+to the writable as it is, which the host encodes as UTF-8 (item 4)
+(`Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3`).
+So the content bytes are the UTF-8 bytes of `ℓ`, `Lℓ` of them.
 
 On the client every partition of the bytes gives the same rows. The
 row state reads the hex ID up to the colon, the tag `T`, which is a
@@ -2668,7 +2681,7 @@ exists at `t`, and `resolveText` makes chunk `t` `INITIALIZED` with
 (`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
 So each text definition of `MRL` is installed before its first
 reader, the fact that LLP 0161 B1 states for the text definitions of
-`MRF`.
+`MRF` and that LLP 0161 B13 reads for `MRL`.
 
 **Client: the text use.** The marker `"$t"` is read in the one parse
 of its holder row (U1 of B19). `reviveModel` sees a leading `$` and
@@ -2789,16 +2802,13 @@ first missing premise.
   keys, shared nodes, other keys, authored code, trees in handle
   outcomes and the other cases beyond B19.** As in the list beyond
   B19.
-- **Hints with long texts.** LLP 0156 B16 reads `MRF` only. The first
-  missing step is its step 3, the inventory, read for `MRL`: the text
-  pairs of the root walk and of each retry, with their IDs and units,
-  must be the same in the runs with and without hints. Steps 4 and 6
-  must then read each pair as one regular entry beside the hint rows.
-- **Q61 for `MRL`.** LLP 0161 B1 and the set `D` of LLP 0162 B1 take
-  inputs of `MRF` only. The first missing step is LLP 0161 B1–B7 read
-  for an input of `MRL`, with the plain `$` readiness edges of this
-  section, and then `MRL` in `D`. With hints, the hint inventory above
-  is missing first.
+
+Hints and Q61 for `MRL` are proved in other LLPs. LLP 0156 B17 (`MRLH`)
+reads the hint inventory of its B16 for `MRL`: the text pairs are the
+same in the runs with and without hints, and no hint row falls inside
+a pair. LLP 0161 B13 reads its B1–B11 for `MRL`, with the plain `$`
+readiness edges of this section. LLP 0162 B26 puts the inputs of `MRL`
+in its set `D` and carries `MRLH` to the final tree for the container.
 
 No model run checks `MRL`.
 
@@ -3007,7 +3017,8 @@ classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains open with no qualified pass. No Q66: B7
+and allowances. Q62 is closed with no qualified pass, and its
+coverage requirement is not met. No Q66: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each
 Promise-result field, with no new observation. B12 adds the ordinary
