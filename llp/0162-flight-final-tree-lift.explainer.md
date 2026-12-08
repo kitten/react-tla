@@ -195,7 +195,12 @@ It also declares the `undefined` result of an element read whose key
 is fixed and canonical but not a valid integer index, with no
 prototype read. Keys that are not canonical, symbols and objects stay
 outside. B39 corrects the bounds of B38 for negative zero, large
-BigInts and the text of an integer, and adds no premise.
+BigInts and the text of an integer, and adds no premise. B40 separates
+the numeric conversions that the language fixes, which need no
+premise, from those with a choice of `RoundMVResult` or
+`Number::toString`, and adds a premise `NC` that the client makes the
+same choice in both runs. It corrects B2, B5, B30, B33, B34 and
+B36–B39 for these conversions.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -238,7 +243,7 @@ LLP 0145, LLP 0147, LLP 0156 B1, B10, B12 and B13, LLP 0157 B1 and
 LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
 LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
 LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37–B39 also reuse
-the same LLPs as B36. B16–B39 do not
+the same LLPs as B36. B16–B40 do not
 use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
@@ -475,7 +480,9 @@ its descendants that satisfies items 1–8.
    string from a declared read, `String(n)` of a number from a declared
    read, `String(x)` of a BigInt from a declared read (B33), or a
    concatenation. `String(n)` and `String(x)` read the global `String`
-   under SG (item 3). A concatenation is a binary `+` or an untagged
+   under SG (item 3). `String(n)` gives the same string in both runs
+   when the language fixes the text of `n`, and otherwise under `NC`
+   (B40). A concatenation is a binary `+` or an untagged
    template literal. Each operand of the `+` and each substitution of
    the template is text of this item or a BigInt from a declared read
    (B33), and at least one operand of the `+` is text of this item. A
@@ -505,7 +512,8 @@ its descendants that satisfies items 1–8.
    valid index or its offset is in bounds after `ToIndex`, as B38
    states for each operator, and for a read of B39 that its offset is
    in bounds or its key is fixed and canonical and misses, as B39
-   states. A string that `String` or
+   states. Where `T` depends on a numeric conversion that the language
+   does not fix, it reads `NC` (B40). A string that `String` or
    a concatenation of item 7 makes, the string of `toISOString` of
    B35, a BigInt that `StringToBigInt` makes in a comparison, a
    BigInt element of B36, a BigInt result of B37 and the string of a
@@ -881,13 +889,13 @@ with the React registrations of the renderer.
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
 | `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob`, and `x instanceof Date` (B35) | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the globals `Array` and `Date` the built-ins (B2 item 3). IN keeps `Array.isArray` and `%Date%` unmodified. |
-| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). So the results are the same. |
-| Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34). So the results are the same boolean. |
+| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). A numeric literal, `StringToNumber` of a string against a Number and `String(n)` give the same value in both runs when the language fixes them, and otherwise under `NC` (B40). So the results are the same. |
+| Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34), with `NC` for a string against a Number whose `StringToNumber` the language does not fix (B40). So the results are the same boolean. |
 | `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
 | `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36), or a read scalar key of B38 | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
 | `a.byteLength` of a decoded `ArrayBuffer` `a`, `v.byteLength` of a decoded `DataView` `v`, and `v.g(o)` or `v.g(o, b)` for one of the ten getters `g` of B37, a Number literal offset `o`, not a BigInt literal, with `o` plus the width of `g` at most `v.byteLength`, or a read scalar offset of B38, and a literal Boolean or omitted `b` (B37), or a read scalar `b` of B39 for the eight getters with more than one byte | Corresponding values have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the bytes, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the reads are the built-in getters and methods, and a getter is `RawBytesToNumeric` of the same bytes with the byte order of the code. So the results are SameValue Numbers or BigInts (B37). |
-| `t[x]` of B36 and `v.g(x)` or `v.g(x, b)` of B37 with a read scalar `x` of B30 item 2: for `t[x]` the key `ToPropertyKey(x)` is canonical and a valid index in bounds, and for `v.g` the value `x` is not a BigInt and `ToIndex(x)` does not throw and is in bounds (B38) | Corresponding operands are SameValue, so the key, its index and the offset are the same in both runs. `ToPropertyKey`, `ToNumber` and `ToIndex` of a primitive read no property and call no function of the program. Under `T` the key reads an element by `TypedArrayGetElement`, and the offset reads the same bytes as in B37. So the results are SameValue Numbers or BigInts (B38). |
-| `v.g(o, y)` for one of the eight getters of B37 with more than one byte, an offset `o` of B37 or B38 in bounds and a read scalar byte order `y`, and `t[x]` of B36 with a read scalar or literal `x` whose key is fixed and canonical and is not a valid integer index (B39) | Corresponding operands are SameValue, so the flag `ToBoolean(y)`, the key and its Number are the same in both runs. `ToBoolean`, `ToPropertyKey` and `ToNumber` of a primitive read no property and call no function of the program. The getter reads the same bytes as in B37 with that flag, with no `LE`. Under SG and `TS` the element read is `TypedArrayGetElement` with an index that is not valid, which gives `undefined` with no byte read and no prototype read. So the results are SameValue (B39). |
+| `t[x]` of B36 and `v.g(x)` or `v.g(x, b)` of B37 with a read scalar `x` of B30 item 2: for `t[x]` the key `ToPropertyKey(x)` is canonical and a valid index in bounds, and for `v.g` the value `x` is not a BigInt and `ToIndex(x)` does not throw and is in bounds (B38) | Corresponding operands are SameValue, so the key, its index and the offset are the same in both runs: each key that `T` admits with no premise, and a String offset when the language fixes its parse and otherwise under `NC` (B40). `ToPropertyKey`, `ToNumber` and `ToIndex` of a primitive read no property and call no function of the program. Under `T` the key reads an element by `TypedArrayGetElement`, and the offset reads the same bytes as in B37. So the results are SameValue Numbers or BigInts (B38). |
+| `v.g(o, y)` for one of the eight getters of B37 with more than one byte, an offset `o` of B37 or B38 in bounds and a read scalar byte order `y`, and `t[x]` of B36 with a read scalar or literal `x` whose key is fixed and canonical and is not a valid integer index (B39) | Corresponding operands are SameValue, so the flag `ToBoolean(y)`, the key and its Number are the same in both runs. The offset is as in B38, and a key that the language does not fix needs `NC` (B40). `ToBoolean`, `ToPropertyKey` and `ToNumber` of a primitive read no property and call no function of the program. The getter reads the same bytes as in B37 with that flag, with no `LE`. Under SG and `TS` the element read is `TypedArrayGetElement` with an index that is not valid, which gives `undefined` with no byte read and no prototype read. So the results are SameValue (B39). |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -910,7 +918,8 @@ identity, a setter, `getFloat16`, a getter with an offset that is
 neither a Number literal nor a read scalar of B38 or a byte order that
 is neither a literal nor a read scalar of B39, a byte order of
 `getInt8` or `getUint8`, an offset of B38 that fails its `T`, and an
-element key that is not fixed and canonical (B39);
+element key that is not canonical, or not fixed without `NC` (B39,
+B40);
 the reads of a BigInt other than the generic rows above, which are the
 kind tests of any decoded value and the comparison of a scalar with a
 literal by the operators of its row, among them `toString`,
@@ -1014,7 +1023,8 @@ the global `Array`, `String` or `Date`, `DW` and `DI` of B35 for code
 that makes a Date read, `TS` and `LE` of B36 for code that makes a
 typed-array read, IN and `TS` of B37 for code that makes a read of
 B37, the premises of B36 or B37 for code that makes a read of B38 or B39,
-and two schedules that complete and
+`NC` of B40 for code with a numeric conversion that the language does
+not fix, and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
@@ -1028,7 +1038,9 @@ each declared read congruent under `≈`, with SG for the kind tests
 `Array.isArray` and `instanceof Date` and each `String` call, and with
 `DW` and `DI` for the Date reads of B35, and with `TS` and `LE` for
 the typed-array reads of B36, and with IN and `TS` for the reads of
-B37, and with the same premises for the reads of B38 and B39. B6
+B37, and with the same premises for the reads of B38 and B39, and
+with `NC` for each numeric conversion that the language does not fix
+(B40). B6
 and LLP 0111 B3 give equal
 derived trees. B7 shows that in each run the sampled observation is
 its derived tree. ∎
@@ -1121,7 +1133,8 @@ scalar key of a typed array and a read scalar offset of a getter in
 the same way, under the premises of B36 and B37. B39 adds a read
 scalar byte order of a getter and the `undefined` result of a fixed
 canonical key that misses in the same way, under the premises of B37
-and B36.
+and B36. B40 states which numeric conversions of these reads and of
+the text of B2 item 7 the language fixes, and adds `NC` for the others.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1205,7 +1218,8 @@ obligation.
   neither a Number literal nor a read scalar of B38 or a byte order
   that is neither a literal nor a read scalar of B39, byte orders of
   `getInt8` and `getUint8`, offsets of B38 that fail its `T`, and
-  element keys that are not fixed and canonical, whose `[[Get]]`
+  element keys that are not canonical, or not fixed without `NC`
+  (B40), whose `[[Get]]`
   reads the prototype chain), and the reads of BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
@@ -1236,7 +1250,9 @@ obligation.
   `Array.isArray` or tests `instanceof Date`, `DW` and `DI` of B35 for
   code that makes a Date read, SG, `TS` and `LE` of B36 for code that
   makes a typed-array read, SG, IN and `TS` of B37 for code that makes
-  a read of B37, the same premises for a read of B38 or B39, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  a read of B37, the same premises for a read of B38 or B39, `NC` of
+  B40 for code with a numeric conversion that the language does not
+  fix, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -7717,7 +7733,9 @@ argument, and with these properties:
    `undefined` and does not throw. So on two primitive operands that
    are not symbols none of these steps throws, calls a function of the
    program or writes a value, and each result is a function of the two
-   values. `StringToBigInt` makes a BigInt from a string. The
+   values and of the choices of `RoundMVResult` and `Number::toString`,
+   which B40 fixes or `NC` makes the same. `StringToBigInt` makes a
+   BigInt from a string. The
    allocation premise of LLP 0126 B3 covers that value, as LLP 0159 B24
    item 5 reads it for the BigInts of the input.
 
@@ -7753,7 +7771,8 @@ the elements of `[[SetData]]` are the members. In one run a lookup
 gives the same result in every render, as B4 gives for the other
 declared reads.
 
-**Claim.** Take two completed schedules of one input of `D` under `Π`.
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+with `NC` of B40 for each conversion that the language does not fix.
 Then two corresponding evaluations of an admitted argument give
 SameValue values `k1` and `k2` (**SameValue closure**). Each lookup of
 B30, with corresponding receivers, gives corresponding results in the
@@ -7772,7 +7791,8 @@ the same position of the code in both runs.
 
 **The arguments.** Each form of item 2:
 
-- A literal gives the same value in both runs.
+- A literal gives the same value in both runs: a numeric literal by
+  F1 of B40 or under `NC`, and every other literal by its text.
 - A traversal index is the same number, because the traversal is at
   the same step.
 - A list element is the same `Literal`, because the list is fixed code
@@ -8609,7 +8629,9 @@ B24 item 5 reads it for the strings of the input. A host that cannot
 make one of them is outside the class.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
-`ΠL` or `ΠN`, and code of `PB` with `T` and SG. Then each text form of
+`ΠL` or `ΠN`, and code of `PB` with `T` and SG, and `NC` of B40 for a
+`String(n)` part whose text the language does not fix. Then each text
+form of
 B33 gives the same string in both runs at corresponding positions.
 
 *Proof.* B6 and the claim of B30 put the form at the same position of
@@ -8827,13 +8849,17 @@ read scalars.
    facts 1–4 throws on two read scalars.
 6. **Value only.** Facts 1–5 read no property and no binding, call no
    function of the program and write nothing. So each result is a
-   function of the two values. `StringToBigInt` of a read string makes
+   function of the two values and of the choice of `RoundMVResult` in
+   `StringToNumber`, which B40 fixes or `NC` makes the same.
+   `StringToBigInt` of a read string makes
    a BigInt. The allocation premise of LLP 0126 B3 covers that value,
    as LLP 0159 B24 item 5 reads it for the BigInts of the input
    (B2 item 8).
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
-`ΠL` or `ΠN`, and code of `PB` with `T`. Then each comparison of B34
+`ΠL` or `ΠN`, and code of `PB` with `T`, and `NC` of B40 for a string
+against a Number whose parse the language does not fix. Then each
+comparison of B34
 gives the same boolean in both runs at corresponding positions.
 
 *Proof.* By the well-founded induction of the claim of B30, with the
@@ -9331,7 +9357,9 @@ or from the result of a `use` position by the declared reads of B5:
 2. **Byte length.** `t.byteLength`.
 3. **Element.** `t[i]`, where `i` is a traversal index or a numeric
    literal whose value is a nonnegative integer, and `0 ≤ i` and
-   `i < t.length` hold on the fixed input (`T`). A BigInt literal such
+   `i < t.length` hold on the fixed input (`T`). The value of a decimal
+   literal is fixed by F1 of B40, and otherwise the same under `NC`. A
+   BigInt literal such
    as `0n` is such a literal: its key is the decimal text of its
    value, so it reads the element at that index (B38 facts 1 and 3).
 
@@ -9496,7 +9524,8 @@ observation, with the same result for the claim.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T`, SG, `TS`, and `LE` for
-item 3 on a kind with more than one byte per element. Then each
+item 3 on a kind with more than one byte per element, and `NC` of B40
+for a literal index that the language does not fix. Then each
 typed-array read of B36 gives SameValue results in both runs at
 corresponding positions.
 
@@ -9744,7 +9773,8 @@ result of a `use` position by the declared reads of B5:
      element type: 1, 1, 2, 2, 4, 4, 4, 8, 8 and 8. These are the
      getters of the element types of the kinds of LLP 0097;
    - `o` is a Number literal whose value is a nonnegative integer,
-     and `o + k ≤ v.byteLength` holds on the fixed input (`T`). A
+     and `o + k ≤ v.byteLength` holds on the fixed input (`T`). Its
+     value is fixed by F1 of B40, and otherwise the same under `NC`. A
      Number literal is a numeric literal whose value is a Number. A
      BigInt literal such as `0n` is not one: `ToIndex` calls `ToNumber`,
      which throws a `TypeError` on a BigInt (fact 4);
@@ -9897,7 +9927,8 @@ bounds, which `TS` excludes.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN and `TS` for the two
-kinds. Then each read of B37 gives SameValue results in both runs at
+kinds, and `NC` of B40 for a literal offset that the language does not
+fix. Then each read of B37 gives SameValue results in both runs at
 corresponding positions.
 
 *Proof.* B6 and the induction of the claim of B30 put the read at the
@@ -10099,8 +10130,11 @@ separately, because the two conversions differ.
     gives its truncation toward zero, so `1.7` gives 1, and a fraction
     between −1 and 1 gives 0. An infinity gives an infinity, so `T`
     fails. A value of −1 or less gives a negative `j`, so `T` fails.
-  - A String `x`: `StringToNumber(x)` and then as for a Number. The
-    empty string and white space give 0, `" 2 "` gives 2, `"0x10"`
+  - A String `x`: `StringToNumber(x)` and then as for a Number. For a
+    decimal value with more than 20 significant digits `RoundMVResult`
+    has a choice, so `j` is fixed by F4 of B40, and otherwise the same
+    under `NC`. The empty string and white space give 0, `" 2 "`
+    gives 2, `"0x10"`
     gives 16 and `"1e1"` gives 10. A string that is not a
     `StringNumericLiteral` gives `NaN` and so 0.
   - `undefined` gives `NaN` and so 0. `null` and `false` give 0, and
@@ -10162,8 +10196,10 @@ LLP 0126 B3 covers it, as B2 item 8 reads it.
 3. **Number and BigInt text.** `Number::toString(x, 10)` gives
    `"NaN"` for `NaN`, `"0"` for both zeros, `"-"` and the text of `−x`
    for a negative `x`, and `"Infinity"` for `+∞`. Otherwise it gives
-   the digits of the smallest `s` and the position `n` for which
-   `s × 10^(n − k)` is `x`. For an integer `x` with `0 ≤ x < 2^53`
+   the digits of an `s` with the fewest digits `k` and a position `n`
+   for which `𝔽(s × 10^(n − k))` is `x`: the value `s × 10^(n − k)`
+   rounds to `x`, and it is not always `x` (B40 fact 5). For an
+   integer `x` with `0 ≤ x < 2^53`
    this is the decimal digits of `x` with no leading zero. B39 fact 5
    corrects an earlier bound of `10^21`, which is too large. So the
    string fixes `x`, except the sign of a zero. `BigInt::toString(x,
@@ -10192,8 +10228,9 @@ with renamed variables and the same steps.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN, `TS`, and `LE` for
-item 1 on a kind with more than one byte per element. Then each read
-of B38 gives SameValue results in both runs at corresponding
+item 1 on a kind with more than one byte per element, and `NC` of B40
+for a String offset of item 2 that the language does not fix. Then
+each read of B38 gives SameValue results in both runs at corresponding
 positions.
 
 *Proof.* By the well-founded induction of the claim of B30, with the
@@ -10205,12 +10242,14 @@ the same kind, length and bytes until the sample, and the built-in
 getters. The operand `x` is a read scalar, so corresponding operands
 are SameValue (B5, and the claims of B30 and B35–B38 for an earlier
 read), and by fact 6 of B30 they are the same value of the language.
-Item 1: by facts 1 and 3 the key `s` is a function of `x`, so it is
+Item 1: by facts 1 and 3 the key `s` is a function of `x`, with no
+choice (B40), so it is
 the same String in both runs. By fact 2 the index `m` is a function
 of `s`, so it is the same Number. By `T` it is a valid integer index,
 so the `[[Get]]` returns `TypedArrayGetElement(t, m)`. That is the
 element read of the proof of B36 at the index `m`, so the results are
-SameValue. Item 2: by fact 4 the index `j` is a function of `x`, so it
+SameValue. Item 2: by fact 4 the index `j` is a function of `x`, with
+no choice or under `NC` (B40), so it
 is the same integer in both runs, and by `T` no step throws. Then the
 getter returns `GetValueFromBuffer` at `j` plus the offset of the
 view, with the flag of the code. That is the proof of B37 with `j` in
@@ -10237,7 +10276,8 @@ does not claim:
   B39 declares. The others read the prototype chain, which no row
   declares. For item 2, `T`
   admits each value that `ToIndex` takes in bounds with no throw. Its
-  string conversion is `StringToNumber`, which reads no locale.
+  string conversion is `StringToNumber`, which reads no locale and has
+  the choice of `RoundMVResult` that B40 states.
 - **BigInts.** Item 1 admits a BigInt key in bounds. Item 2 excludes
   a BigInt offset. A BigInt literal of B36 item 3, such as `0n`, gives
   the key of the decimal text of its value by facts 1 and 3, so it
@@ -10359,7 +10399,8 @@ premise. No model result is a premise. No model run checks the reads.
    as in B36 item 3, and on the fixed input (`T`):
    - the key `s = ToPropertyKey(x)` is **fixed**: the language fixes
      each text and Number that the read computes from `x` (facts 4
-     and 5). That is, `x` has one text when it is a Number, `s` is not
+     and 5). F5 of B40 states the exact condition. These conditions
+     are sufficient: `x` has one text when it is a Number, `s` is not
      the text of a decimal value with more than 20 significant digits,
      and `ToNumber(s)` has one text when `s` is not `"-0"`. A Number
      has **one text** when `Number::toString` allows only one result
@@ -10436,8 +10477,9 @@ and from B38 facts 1–3.
 - `undefined`, `null`, `true` and `false`: `s` is `"undefined"`,
   `"null"`, `"true"` or `"false"`. None of these is canonical (B38),
   so `T` fails.
-- A numeric literal of B36 item 3 has a fixed value: a Number or a
-  BigInt, as above.
+- A numeric literal of B36 item 3 has a fixed value when F1 of B40
+  holds, and otherwise the same value under `NC`: a Number or a BigInt,
+  as above.
 
 **Signed zero.** The Number negative zero and the string `"-0"` give
 different keys. Negative zero gives `"0"`, so it reads the element at
@@ -10568,24 +10610,23 @@ B2 item 8 reads it.
    `𝔽(d × 10^(n − k))` equal to `x`, and the text denotes the value
    `d × 10^(n − k)`, with `k` significant digits. The specification
    states that the last digit of `d` is not always unique, so the text
-   of such an `x` can differ between hosts. When it is unique and
-   `k ≤ 20`, `ToNumber` of the text is `x` by fact 4, so the text is
+   of such an `x` can differ between hosts and between runs (B40).
+   Each text that step 5 allows has `k ≤ 17` significant digits (B40),
+   so `ToNumber` of it is `x` by fact 4. When the text is unique, it is
    canonical with the Number `x`. The specification notes, as a
    guideline that is not normative, that `ToNumber(ToString(x))` is
    `x` for each Number `x` other than negative zero. For an integer
    `x` with `0 < x < 2^53` the text is the decimal digits of `x` with
-   no leading zero. Every integer of this interval and its two
-   neighbours are Numbers. So a value that rounds to `x` is within
-   one half of `x`. A shorter digit string would denote an integer
-   that is not `x`, and a digit string with a fraction part would have
-   more digits than `x`. A negative integer gives `"-"` and the text
-   of `−x`.
+   no leading zero, and F3 of B40 proves it. A negative integer gives
+   `"-"` and the text of `−x`.
 
 The draft states facts 1–5 with renamed variables and the same steps.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
-`ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN and `TS`. Then each
-read of B39 gives SameValue results in both runs at corresponding
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN and `TS`, and `NC` of
+B40 for a String offset of item 1 that the language does not fix and
+for a key of item 2 that B40 admits only under `NC`. Then each read of
+B39 gives SameValue results in both runs at corresponding
 positions.
 
 *Proof.* By the well-founded induction of the claim of B30, with the
@@ -10681,7 +10722,8 @@ the extent of B37, and item 2 the extent of B36:
   replay of the erased run, or any host effect of a hint.
 
 **What B39 does not claim.** No result for a key that is not
-canonical or not fixed, a symbol or an object key, a byte order of
+canonical, or not fixed without `NC` (B40), a symbol or an object
+key, a byte order of
 `getInt8` or `getUint8`, an offset that fails the `T` of B37 or B38,
 or an operand that is not a literal or a read scalar. No result for
 the prototype chain of a typed array, an `undefined` result used as
@@ -10696,13 +10738,285 @@ ruling.
 - **Keys that are not canonical.** A key that is not canonical needs
   the prototype chain under IN as a declared read, with `TS` for the
   own properties.
-- **Keys that are not fixed.** A key whose text or parse the
-  implementation chooses needs a premise that both runs make the same
-  choice, or a proof that every choice gives the same `m`.
+- **Keys that are not fixed.** B40 adds `NC`, under which item 2 holds
+  for each canonical key that misses. Without `NC` such a key needs a
+  proof that every choice gives the same result.
 - **Other operands.** A key, an offset or a byte order that is text,
   the result of arithmetic or of another operation needs a row of B5
   for that form.
 - **The other limits.** As in the limits of B36–B38.
+
+### B40: Numeric conversions in both runs
+
+Prose-only. Earlier sections treat some numeric conversions as
+functions of a value. These are the value of a numeric literal of the
+code (B5, B30 item 2, B36 item 3, B37 item 3 and B39 item 2),
+`StringToNumber` of a string (`==`, `!=` and the relational operators
+of B5, B30 fact 7 and B34 with a Number operand, the offsets of B38
+item 2 and B39 item 1, and the keys of B38 item 1 and B39 item 2), and
+`Number::toString` (`String(n)` of B2 item 7 and B30 item 2, and the
+keys of B38 and B39). The language leaves two choices in these
+conversions to the implementation: the rounding of `RoundMVResult` and
+the last digit of `Number::toString`. This section separates the
+conversions that the language fixes from those that need a premise. It
+adds the premise `NC` for the second kind, and it corrects B2, B5,
+B30, B33, B34 and B36–B39. For the language facts it reads the
+ECMAScript specification: the 2025 edition and the current draft,
+which state these steps with the same results. B40 adds no input, no
+wire form, no tree family, no operand form, no text form and no key
+rule. It adds no read other than the keys of B39 item 2 under `NC`
+(corrections below). It adds one premise, `NC`. No model result is a
+premise. No model run checks it.
+
+**Language facts.** The specification gives these facts:
+
+1. **The Number value.** `𝔽(r)`, the Number value for a real `r`, is
+   the finite Number other than negative zero, or `±2^1024`, closest
+   to `r`. When two are equally close, it is the one with an even
+   significand. `±2^1024` then become the infinities. The language
+   fixes `𝔽`.
+2. **Numeric literals.** `NumericValue` of a `DecimalLiteral` is
+   `RoundMVResult` of its mathematical value. `NumericValue` of a
+   `NonDecimalIntegerLiteral` or a `LegacyOctalIntegerLiteral` is
+   `𝔽` of its value, and that of a BigInt literal is the BigInt of its
+   value. So only a decimal Number literal has a choice.
+3. **`StringToNumber`.** `ToNumber` of a String is `StringToNumber`.
+   It parses the string with the grammar `StringNumericLiteral`, and
+   gives `NaN` when the parse fails. The empty string and white space
+   give `+0`. A `NonDecimalIntegerLiteral` gives `𝔽` of its value, and
+   `Infinity` with or without a sign gives an infinity. A decimal value
+   gives `RoundMVResult` of its value. A `-` sign negates the result,
+   and gives negative zero for `+0`.
+4. **`RoundMVResult(n)`.** A digit is significant when it is not zero,
+   or when it has a nonzero digit to its left and to its right. When
+   the decimal representation of `n` has 20 or fewer significant
+   digits, the result is `𝔽(n)`. Otherwise `option1` is `n` with each
+   significant digit after the 20th replaced by 0, `option2` is
+   `option1` plus one unit in the 20th significant position, and the
+   result is `𝔽` of an implementation-defined choice of the two. Each
+   edition defines an implementation-defined facility as one that an
+   external source defines. Neither requires the same choice at two
+   calls or in two runs.
+5. **`Number::toString(x, 10)`.** Steps 1–4 give `"NaN"`, `"0"` for
+   both zeros, `"-"` and the text of `−x` for a negative `x`, and
+   `"Infinity"`. Step 5 takes integers `n`, `k` and `s` with `k ≥ 1`,
+   `10^(k − 1) ≤ s < 10^k` and `𝔽(s × 10^(n − k))` equal to `x`, with
+   `k` as small as possible. So `k` is the fewest digits, and the value
+   `s × 10^(n − k)` rounds to `x`. It is not always `x`. The step
+   states that the last digit of `s` is not always unique. Steps 6–12
+   make the text from `s`, `k` and `n` only, and `s` with `k` fixes
+   `n`. Notes 1 and 2 are not normative. Note 2 recommends the `s`
+   whose value is closest to `x`, and the even one of two.
+6. **Offsets.** `ArgumentListEvaluation` passes the value of each
+   argument with no conversion. `ToIndex` returns
+   `ToIntegerOrInfinity(x)` when it is from 0 to `2^53 − 1`, and
+   otherwise throws a `RangeError`. `ToIntegerOrInfinity` applies
+   `ToNumber` and then truncates toward zero, with 0 for `NaN` and the
+   zeros (B38 fact 4). So the only choice in an offset is the choice
+   of fact 4 in `ToNumber` of a string.
+7. **JSON.** `JSON.parse` checks the text, makes a `Script` of `"("`,
+   the text and `");"`, and evaluates it. So a JSON number is a numeric
+   literal, with a unary `-` for a negative number, and its value is
+   `NumericValue` of fact 2. `SerializeJSONProperty` writes a finite
+   Number as `ToString` of it, which is `Number::toString(x, 10)`.
+
+The draft states facts 1–7 with renamed variables and the same steps.
+Its `JSON.parse` also keeps a parse record for the context argument of
+a reviver, and its `SerializeJSONProperty` also writes the raw JSON of
+an object. Neither changes the steps above.
+
+**The fixed conversions.** A conversion is **fixed** when every choice
+that facts 4 and 5 allow gives the same result. Then no premise is
+needed, and the result is a function of the argument in every
+conforming host. These conversions are fixed:
+
+- **F1, a numeric literal**, when it is not a `DecimalLiteral`, when
+  its value has 20 or fewer significant digits, or when
+  `𝔽(option1)` is `𝔽(option2)`. This includes every BigInt literal.
+- **F2, `StringToNumber(s)`**, when the parse fails, when `s` is
+  empty or white space, when it is `Infinity` with or without a sign
+  or a `NonDecimalIntegerLiteral`, when its decimal value has 20 or
+  fewer significant digits, or when `𝔽(option1)` is `𝔽(option2)`.
+- **F3, `Number::toString(x, 10)`**, for `NaN`, the zeros and the
+  infinities, for each integer `x` with `|x| < 2^53`, and for each `x`
+  with `|x| ≥ 2^−1022` that is `𝔽(v)` of a decimal value `v` with 15
+  or fewer significant digits. For an integer the text is its decimal
+  digits, with `"-"` for a negative `x`.
+- **F4, an offset `ToIndex(x)`**, when `x` is not a String, or `x` is
+  a String with a fixed `StringToNumber(x)` (F2), or when both choices
+  give the same integer or both throw.
+- **F5, a key.** `ToPropertyKey(x)` is fixed when `x` is not a Number,
+  and when `x` is a Number of F3. `CanonicalNumericIndexString(s)` is
+  fixed for `"-0"`, and otherwise when every choice of `ToNumber(s)`
+  and of the text of its Number gives the same result: `undefined` in
+  every choice, or the same Number `m` in every choice. It is fixed
+  when `ToNumber(s)` is fixed (F2) and the text of its Number is fixed
+  (F3).
+- **F6, a comparison** of a string with a Number by `==`, `!=`, `<`,
+  `<=`, `>` or `>=`, when `StringToNumber` of the string is fixed
+  (F2), or when every choice gives the same boolean. Every other
+  comparison of B5, B31, B32 and B34 has no choice: it uses code units,
+  `StringToBigInt`, mathematical values, `ToNumber` of a value that is
+  not a string, or no conversion.
+- **F7, text.** `String(n)` is fixed when `n` is of F3. So the text of
+  a traversal index, a length, a byte length, the result of `getInt8`
+  to `getUint32`, an element of a kind with integer Numbers, and a
+  special number of B28 is fixed. `String(x)` of a BigInt is fixed
+  (B33 facts 1 and 2), and so is a concatenation of B2 item 7 with
+  only fixed parts (B30 fact 7).
+
+*Proof of F3.* For an integer `x` with `0 < x < 2^53`, the digits of
+`x` without trailing zeros are one choice of step 5, so `k` is at most
+their count `k0`. Every integer from 1 to `2^53` is a Number, so a
+value that rounds to `x` is within one half of `x`, and within
+`2^−53` of `x` when `x` is 1. A value `s × 10^(n − k)` with `n ≥ k` is
+an integer, so it is `x`. A value with `n < k` has a nonzero last
+digit after the point. Then `n` is the count of digits of its integer
+part. When `x` is not a power of 10, that part has as many digits as
+`x`, so `k > n ≥ k0 ≥ k`, which is false. When `x` is a power of 10,
+`k0` is 1, so the value is one digit below 1. It is not within one
+half of an `x ≥ 10`, and not within `2^−53` of 1. So the value is `x`,
+and `s` is the digits of `x` without trailing zeros. A negative
+integer gives `"-"` and the text of `−x` (step 3). For a decimal `v`
+with at most 15 significant digits, `v` is one choice, so `k ≤ 15`.
+Let `|x|` be from `2^e` to `2^(e + 1)` with `e ≥ −1022`. The values
+that round to `x` form an interval of length at most `2^(e − 52)`,
+which is at most `2^−52 × |x|`. Take two different choices of `k`
+digits, and let `10^(n − 1)` be at most the smaller. They differ by at
+least `10^(n − k)`, which is at least `10^(n − 15)`. The smaller one
+is less than `10^n`, so `|x|` is less than `10^n` plus the length, and
+the length is less than `10^(n − 15)`. So one choice of `s` is left. ∎
+
+**Choices that are not fixed.** These examples were checked with exact
+rational arithmetic:
+
+- `2^−1074` has five texts, `"3e-324"` to `"7e-324"`, each with one
+  digit.
+- `2^53` has two texts, `"9007199254740992"` and
+  `"9007199254740993"`, because `2^53 + 1` rounds to `2^53` by the
+  even significand. So the bound `2^53` of F3, B38 fact 3 and B39
+  fact 5 cannot be raised.
+- `2^64` has three texts, `"18446744073709551000"`,
+  `"18446744073709552000"` and `"18446744073709553000"`, each with 17
+  significant digits.
+- The string or decimal literal
+  `0.9999999999999999444888487687421729788184166` has 43 significant
+  digits. `option1` is `0.99999999999999994448`, below the midpoint
+  `1 − 2^−54` of `1 − 2^−53` and 1, so it gives `1 − 2^−53`. `option2`
+  is `0.99999999999999994449`, above the midpoint, so it gives 1. As
+  an offset of B38 item 2 it gives `ToIndex` 0 or 1, both in bounds of
+  a view with two or more bytes, so the getter reads different bytes.
+  Against the literal `1`, `<` gives `true` or `false` (B5, B34). As a
+  numeric literal of B36 item 3 it is an integer index or not.
+
+**`NC`, one numeric conversion.** On the client, each choice of facts
+4 and 5 is a fixed function of its argument, the same in both runs:
+`RoundMVResult` gives the same Number for the same value, and step 5
+of `Number::toString` gives the same `s` for the same Number. As `LE`
+and `DI`, it is a premise about the client of the two runs. Facts 4
+and 5 do not give it. A client that applies one rule for
+`RoundMVResult` and the rule of Note 2 for step 5 meets it, but this
+LLP does not check a client. For the virtual carries, the client run
+of the re-split runs on the same client, so `NC` covers it. `NC` is a
+premise only for code with a conversion that is not fixed. Code whose
+conversions are all fixed needs no `NC`.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T` and the premises of its reads.
+Then each conversion of a numeric literal, of `StringToNumber`, of
+`ToIndex`, of `ToPropertyKey`, of `CanonicalNumericIndexString` and of
+`Number::toString` that a declared read, a form of B30 item 2 or text
+of B2 item 7 makes gives the same result in both runs at corresponding
+positions: when it is fixed, with no premise, and otherwise under
+`NC`.
+
+*Proof.* By the well-founded induction of the claim of B30, with each
+conversion as a step of the form or the read that makes it. The code
+is the same in both runs, so a literal has the same text. The argument
+of each other conversion is evaluated before it, so by the induction
+and B5 it is SameValue in both runs, and so it is the same value of
+the language (B30 fact 6). A fixed conversion gives the same result
+for every choice. Under `NC` each choice is the same function of the
+same argument in both runs. Each conversion is a composition of facts
+1–6 and of steps with no choice, so its result is the same. ∎
+
+**Corrections.** These fold the audit of B30–B39:
+
+- **B2 item 7, B5 and B33.** `String(n)` gives the same string in both
+  runs when `n` is of F3, and otherwise under `NC`. So a concatenation
+  or a template of B2 item 7 and B33 gives the same string under `NC`
+  when one of its parts is `String(n)` of such an `n`.
+- **B5, B30 and B34.** A numeric literal gives the same value by F1 or
+  under `NC`. A comparison with a string and a Number operand gives
+  the same boolean by F6 or under `NC`. B30 fact 7 and B34 fact 6
+  state that each result is a function of the values. That holds
+  for the fixed conversions, and under `NC` for the others. The
+  SameValue closure of B30 holds with it.
+- **B36 item 3 and B37 item 3.** A numeric literal whose value is a
+  nonnegative integer has that value by F1 or under `NC`. A decimal
+  literal with 20 or fewer significant digits is always fixed.
+- **B38 item 1.** Every key that `T` admits is fixed: a valid integer
+  index is an integer below `2^53`, and so is a BigInt in bounds. So
+  its text and its parse are fixed (F2, F3), and item 1 needs no `NC`.
+- **B38 item 2 and B39 item 1.** An offset that is not a String is
+  fixed. A String offset is fixed by F4, and otherwise needs `NC`.
+  The byte order of B39 item 1 has no choice, because `ToBoolean`
+  converts no number.
+- **B38 fact 3.** Step 5 takes the fewest digits `k`, not the smallest
+  `s`, and the value `s × 10^(n − k)` rounds to `x` (fact 5).
+- **B39 item 2.** The fixed key of B39 is F5, and the sufficient
+  conditions that B39 states imply it. The subset of B39 stays as it
+  is, with no premise. Under `NC` item 2 also holds for each other
+  canonical key that misses: its text, its Number and the result of
+  `CanonicalNumericIndexString` are the same in both runs, so `T`
+  holds in both runs or in neither, and the proof of B39 holds as it
+  is. B39 does not admit such a key without `NC`.
+- **`T`.** When `T` of B2 item 8 depends on a conversion that is not
+  fixed, it is a check on the fixed input, the code and the client
+  under `NC`.
+
+**The decode of numbers.** B40 does not change the equality of the
+decoded values (B5). The family LLPs prove it, and this LLP takes it
+as a premise (Boundary contract). For the scope of B40: the pinned
+server keeps a finite Number other than negative zero as it is
+(`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`),
+and the client parses a row with `JSON.parse`
+(`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`).
+When a row holds a JSON number that `SerializeJSONProperty` wrote, its
+text is a choice of step 5 with `k` significant digits (fact 7), and
+`k ≤ 17` for each finite Number `x` other than a zero. Let
+`10^(n − 1) ≤ |x| < 10^n`. The values with 17 significant digits are
+the multiples of `10^(n − 17)`, which is at most `10^−16 × |x|`, so
+one is within `5 × 10^−17 × |x|` of `|x|`. Each real within
+`2^−54 × |x|` of a normal `|x|`, or within `2^−1075` of a subnormal
+`|x|`, rounds to `|x|` (fact 1), and both bounds are larger. So
+`NumericValue` of the text has 20 or fewer significant digits and is
+`𝔽` of its value, which is `x` by step 5. So this decode has no
+choice in either run, also when the text differs between two server
+runs. B40 claims nothing for a JSON number with more than 20
+significant digits that the pinned server did not write.
+
+**Carries.** `NC` and the fixed conversions have the extents of the
+reads that use them: the inputs of `D` for `Π`, `ΠL` and `ΠN` (B8,
+B16 and B17), the direct carries under their premises, and the virtual
+carries for the container only, as B30 and B33–B39 state. B40 does
+not claim that the inputs of the virtual carries are in `D`.
+
+**What B40 does not claim.** No result for a conversion that is not
+declared, such as `Number(x)`, unary `+`, arithmetic, `parseInt`,
+`parseFloat`, `toFixed`, `toPrecision`, `toExponential`,
+`toLocaleString` or a radix other than 10. No claim that a client
+meets `NC`, that a text is the shortest or closest one, or that a
+result is the value that the producer meant. B40 adds no wire form, no
+tree family, no `use` operand class, no element kind, no text form, no
+key rule and no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **A client without `NC`.** Code with a conversion that is not fixed
+  needs a proof that every choice gives the same final tree.
+- **Other conversions.** A conversion that this section does not list
+  needs a row of B5 for that form.
 
 ## Boundary contract
 
@@ -10873,6 +11187,8 @@ its `T`, and the allocation premise of LLP 0126 B3 for the string of a
 key. For B39, the premises of B37 for a byte order and of B36 for a
 key, with code of `PB` that can make the reads of B39 under its `T`,
 and the allocation premise of LLP 0126 B3 for the string of a key.
+For B40, `NC` for code with a numeric conversion that the language
+does not fix, and no premise for code whose conversions are all fixed.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -10992,7 +11308,9 @@ of the eight getters with more than one byte, or reads `t[x]` with a
 fixed canonical key that is not a valid integer index: such a getter
 gives the same Number or BigInt, and such an element read gives
 `undefined`, in both runs, with no claim on a key that is not
-canonical or not fixed, or on the prototype chain. Completed
+canonical, or not fixed without `NC`, or on the prototype chain. B40
+gives these guarantees for code with a numeric conversion that the
+language does not fix only under `NC`. Completed
 decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
@@ -11487,6 +11805,17 @@ exclusions. The list is not complete.
   `TypedArrayGetElement`, `IsValidIntegerIndex`, `StringToNumber`,
   `RoundMVResult`, `Number::toString` with its notes and
   `BigInt::toString` for B39 and the corrections of B38.
+- The ECMAScript specification, 2025 edition and current draft, gives
+  the Number value `𝔽`, `NumericValue`, `StringToNumber`,
+  `StringNumericValue`, `RoundMVResult`, the definition of
+  implementation-defined, `Number::toString` with its notes,
+  `ToIndex`, `ToIntegerOrInfinity`, `ArgumentListEvaluation`,
+  `JSON.parse` with `ParseJSON`, and `SerializeJSONProperty` for B40.
+  For the scope of B40,
+  `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
+  keeps a finite Number, and
+  `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
+  parses a row.
 
 ## Invariants
 
@@ -11502,7 +11831,8 @@ B32,
 and
 code of `PB`, with the lookups of B30, the text of B33, the
 comparisons of B34, the Date reads of B35, the typed-array reads of
-B36, and the reads of B37, B38 and B39,
+B36, and the reads of B37, B38 and B39, with `NC` of B40 for a
+numeric conversion that the language does not fix,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -11571,7 +11901,10 @@ Q66.
    0157 and 0159. B37 with B1–B8, B11–B36, the cited lines, the
    ECMAScript specification and the LLPs of B36. B38 with B1–B8,
    B11–B37, the ECMAScript specification and the LLPs of B36. B39 with
-   B1–B8, B11–B38, the ECMAScript specification and the LLPs of B36.
+   B1–B8, B11–B38, the ECMAScript specification and the LLPs of B36. B40
+   with B1–B8, B11–B39, the cited lines and the ECMAScript
+   specification, with its examples checked by exact rational
+   arithmetic.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
