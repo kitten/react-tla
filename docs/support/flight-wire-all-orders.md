@@ -554,10 +554,16 @@ below the result of a fresh Promise held directly by a root field. The
 list outline then runs inside the root job or the retry of the
 Promise, before its holder row. A collection at a nested slot adds one
 dependency to the group of its holder parse only while its list waits,
-and the list is an independent chunk with its own group. Blob keys, a
-collection as the whole result of a Promise, collections in other
-holders and Blobs in other nested slots stay open. It has no model
-and adds no gate result.
+and the list is an independent chunk with its own group. All fields
+share the one root group. Its B15 states one slot and release lemma
+for these uses of `createBlob`, `createMap` and `createSet`, also at
+the empty key of a model root, and its B16 limits the outline frame
+to the admitted sites. Its B17 admits such a collection as the whole
+result of a Promise held directly by a root field: the Promise chunk
+waits on the list once and gets the collection at the empty-key
+release. Blob keys, collections in other holders, Blobs in other
+nested slots and the further nesting of its B18 stay open. It has no
+model and adds no gate result.
 
 ### Round-wide obligation ledger
 

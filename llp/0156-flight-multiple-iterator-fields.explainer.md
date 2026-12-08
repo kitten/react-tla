@@ -514,7 +514,8 @@ this class only when its jobs touch that state in the same way.
   its B12 at the end of fresh nested record and dense array paths
   below such a field or result. Its B13 covers Blob values of a fresh
   Map and Blob members of a fresh Set held directly by a root field,
-  and its B14 such collections at the end of those paths.
+  its B14 such collections at the end of those paths, and its B17 such
+  a collection as the whole result of a Promise.
 - **Ordinary Rejecting X and rejecting generators.** Open with
   `k ≥ 2` or beside other fields. The first missing premise is an
   order fact for E against the regular rows of other handles.
