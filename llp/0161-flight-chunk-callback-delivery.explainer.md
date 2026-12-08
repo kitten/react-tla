@@ -46,7 +46,8 @@ admits the cross-holder references to the shared Maps and Sets of
 `MRMX` of LLP 0159 B32, from Promise rows into the root chunk. B26
 reads B22 for the leaves of `MRD` in the shared records and arrays of
 `MRAD` of LLP 0159 B33. B27 admits the same-row aliases and the
-cross-holder references of `MRAMX` of LLP 0159 B34 together.
+cross-holder references of `MRAMX` of LLP 0159 B34 together. B28
+reads B27 for the leaves of `MRD` in `MRAMXD` of LLP 0159 B35.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -2017,6 +2018,34 @@ the admitted class. They do not show that a given input or schedule
 occurs. Liveness is that of B4 and B23 under A2. The limits of B12
 apply with the cases outside LLP 0159 B34.
 
+### B28: Leaves of `MRD` in `MRAMX`
+
+Prose-only. Take LLP 0159 B35 with A1–A7 of B1 as follows.
+
+- **A1.** The readiness edges between distinct chunks are those of B27
+  for the shared nodes and those of B13–B19 for the leaves. A `"$t"`
+  is an edge to a text chunk that is `INITIALIZED` at each parse of its
+  holder, and a text chunk has no edge out (B13). The other markers
+  name no chunk (B14–B19). No row other than `q` has a readiness edge
+  to `q`. The only edges into `q` are the self edges of the same-row
+  aliases in the row at `q` (B22). So the DAG of B27 is unchanged.
+- **A2.** Each path names own data fields of first-home records and
+  arrays (LLP 0159 B34, path lemma). No path goes to or through a leaf
+  or a deleted field. A first-home key, an alias slot and a
+  cross-holder reference slot never revive to `undefined` (LLP 0159
+  B35). So R-087 deletes no key of a path and no alias slot.
+- **A3–A7.** As in B13–B19 at each leaf slot, and as in B27 for the
+  shared nodes.
+
+B2–B11 follow by B27 and by B13–B19 at each leaf slot. Each leaf is
+revived once, in the parse of the row of its holder. It adds no wait.
+So each list of a shared collection is still ready, each self patch
+writes the shell with its leaves in place before its holder is
+`INITIALIZED`, and each cross-holder read sees chunk 0 with its leaves
+and deletions done. A leaf at a whole result is as in B13–B19. Across
+runs the certified comparison is the observation of LLP 0159 B35. The
+limits of B12 apply with the cases outside LLP 0159 B35.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -2035,6 +2064,7 @@ B24: an input of `MRM` of LLP 0159 B31 with A1–A7 read for it.
 B25: an input of `MRMX` of LLP 0159 B32 with A1–A7 read for it.
 B26: an input of `MRAD` of LLP 0159 B33 with A1–A7 read for it.
 B27: an input of `MRAMX` of LLP 0159 B34 with A1–A7 read for it.
+B28: an input of `MRAMXD` of LLP 0159 B35 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -2051,8 +2081,9 @@ at its first home. Each cross-holder reference of B25 reads an
 first home in row 0 and adds no reference. Each alias of B26 gets the
 shell of its shared node with its leaves in place. Each alias and each
 cross-holder reference of B27 gets the one decoded shared node, by a
-self patch or by a read of an `INITIALIZED` chunk 0. Only the
-order facts of B9 hold.
+self patch or by a read of an `INITIALIZED` chunk 0. Each alias and
+each cross-holder reference of B28 gets that node with its leaves in
+place. Only the order facts of B9 hold.
 
 ## Sources
 
@@ -2163,7 +2194,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B27 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B28 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

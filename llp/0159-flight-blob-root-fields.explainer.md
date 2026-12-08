@@ -56,8 +56,9 @@ its first home in the root row and its other positions in the rows of
 distinct Promises. B33 admits the leaves of B20–B26 in the shared
 records and arrays of B29. B34 admits the shared nodes of B29–B32
 together in one input, with several positions of a cross-holder node
-or collection in the root row and in one Promise row. Outside this
-LLP, [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
+or collection in the root row and in one Promise row. B35 admits
+the leaves of B20–B26 in the shared nodes of B34. Outside this LLP,
+[LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
 admits an exact native Promise of the trees of B19 at several nested
 slots of one holder (`MRQ`), under the premises of B1, B12–B15, B17
 and B19. Its proof is separate from B29–B34, and this LLP adds no
@@ -67,7 +68,7 @@ This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
-B19–B26 and B29–B34. It
+B19–B26 and B29–B35. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -2495,8 +2496,9 @@ first missing premise.
   shared Map or Set in one holder with a ready list, and B32 one with
   its first home in the root row and its other positions in Promise
   rows. B33 admits the leaves of B20–B26 in the shared records and
-  arrays of B29. LLP 0164 admits a shared Promise whose positions are
-  all nested slots of one holder (`MRQ`), with no other shared node.
+  arrays of B29, and B35 in the shared nodes of B34. LLP 0164 admits
+  a shared Promise whose positions are all nested slots of one holder
+  (`MRQ`), with no other shared node.
 - **Other keys.** A key escape certificate (B12, N4).
 - **A Proxy, a subclass, own properties, accessors or modified
   built-ins.** An inventory of the authored code that the walk,
@@ -4951,9 +4953,9 @@ coverage for `MRAX` only. It adds no ruling.
   into a chunk `q′` that can be a recipe or `BLOCKED` at the parse of
   the referring row, with a cross-chunk wait of LLP 0161 B4.
 - **The other cases of B29.** Shared Blobs, Maps, Sets and Promises, a
-  same-holder shared node at a Promise result, the leaves of B20–B28,
-  hints and the lift of LLP 0162 stay open for `MRAX`, with the same
-  first missing premises.
+  same-holder shared node at a Promise result, the leaves of B27 and
+  B28, hints and the lift of LLP 0162 stay open for `MRAX`, with the
+  same first missing premises. B35 composes the leaves of B20–B26.
 
 No model run checks `MRAX`.
 
@@ -5140,8 +5142,9 @@ coverage for `MRM` only. It adds no ruling.
   home in the root row and its other positions in distinct Promise
   rows.
 - **The other cases.** Shared Blobs and Promises, a shared node at a
-  Promise result, the leaves of B20–B28 and the cross-holder nodes of
-  B30 in `MRM` stay open. LLP 0164 admits a same-holder shared Promise
+  Promise result, the leaves of B27 and B28 and the cross-holder nodes
+  of B30 in `MRM` stay open. B35 composes the leaves of B20–B26.
+  LLP 0164 admits a same-holder shared Promise
   only in an input with no shared Map or Set (`MRQ`), so a Promise
   shared with `MRM` and a Promise shared across holders stay open.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
@@ -5383,9 +5386,10 @@ coverage for `MRMX` only. It adds no ruling.
   and 3 exclude. The first missing premises are those of B30 for
   positions with a list holder.
 - **The other cases.** First homes in Promise rows, shared Blobs and
-  Promises, the leaves of B20–B28, cycles and hostile or malformed
+  Promises, the leaves of B27 and B28, cycles and hostile or malformed
   inputs stay open. B34 admits the cross-holder nodes of B30 and the
-  shared collections of B31 in one input with `MRMX`.
+  shared collections of B31 in one input with `MRMX`, and B35 adds the
+  leaves of B20–B26.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRMX`. The lift is deferred.
 
@@ -5762,11 +5766,211 @@ coverage for `MRAMX` only. It adds no ruling.
 - **A position with a list holder, a first home in a Promise row, and
   aliases into a list `E`.** As in B30 and B32.
 - **Shared Blobs and Promises, the leaves of B20–B28, cycles, and
-  hostile or malformed inputs.** Not in this section.
+  hostile or malformed inputs.** Not in this section. B35 composes the
+  leaves of B20–B26.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAMX`. The lift is deferred.
 
 No model run checks `MRAMX`.
+
+### B35: Leaves of `MRD` in `MRAMX`
+
+Prose-only. This section combines the leaves of B20–B26 with the
+shared nodes of B34. It adds no leaf kind, no shared kind and no
+holder kind. It reuses the reduction and the leaf steps of B33.
+
+**The class.** Let `MRAMXD` be `MRAMX` (B34) with the leaves of `MRD`
+(B26): long texts (B20), `undefined` (B21), special numbers at value
+positions (B22) and as Map keys and Set members (B23), BigInt values
+(B24), BigInt keys and members (B25), and fresh valid Dates at value
+positions (B26). Each leaf has the premises of its section. A leaf can
+be at a slot of any node of B34, a slot of a list `E` or of a pair
+included, and at the whole result of a Promise. A cross-holder node is
+never a leaf, so a whole result is a leaf, a cross-holder node or an
+unshared node, as in B19 and B34. Each Blob, each Promise and each
+Date keeps one position. `MRAD` (B33), and `MRAX`, `MRM` and `MRMX`
+with these leaves, are subsets of `MRAMXD`. Invalid Dates (B27), Dates
+at two slots (B28), Date keys and members, shared Promises, and the
+cases outside B34 are not in `MRAMXD`.
+
+**Slots and holders.** A leaf is not a node (B20 item 1). Its slot is
+its parent and key. Each slot is one slot of the authored graph,
+whatever the number of positions of the shared nodes above it. The
+holder of a slot is the holder of its parent by the rules of B34: 0
+for a slot of a cross-holder record or array, `L` for a slot of `E` or
+of a pair of a Map or a Set `Y`, `q` for a nested slot of `q` or the
+result of `q`, and `H` for a slot of a same-holder node with no chunk
+node between. So `h` is well defined on slots, and P4 of B20 reads
+each slot with this holder.
+
+**Reduction.** Let `ρ(I)` be the input of `MRD` that has a short string
+at each later position of each shared node of `I`, as in B33 and B34.
+Each leaf of `I` is at the same slot in `ρ(I)`, with the same holder.
+So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
+
+**Server: first homes and paths.** A leaf step makes no lookup, writes
+no path entry and reads no `modelRoot` (B20–B25). A nested Date is
+converted before the object branch (B26), and a whole-result Date
+misses the dedupe map, because no writer takes a Date and the Date is
+at one position (B26). So the leaf steps do not read or write the
+dedupe map, and the first home of each shared node, its path entry and
+its reference are those of B34. The path lemma of B34 holds: each
+parent on a path is a first-home record or array, and the last slot
+holds a record, an array or the marker of a ready list. No path goes
+to or through a leaf.
+
+**Server: later positions.** Each later position of a shared node
+takes the plain hit arm (5054, 5057) or, at a whole result, the arm of
+the current root (5043), as in B34. It visits no slot of that node.
+So no leaf below it is visited again: no long text takes a second ID
+or pair, no Date gets a second `toJSON` call, and no marker is written
+again. The reference is returned with no further step, so it does not
+reach the string branch (5250), the text test (5265) or the Date test
+(B33).
+
+**Tokens, IDs, debt and the pair counter.** Let `nT` be the number of
+long-text slots of the authored graph, each slot counted once. Each
+such slot is visited once, at the first visit of its parent, which is
+in the first-home walk of each shared node above it. So it takes one
+ID and two pending units (4332, B20). So `AT = AR + nT ≤ 2^31 - 1`,
+where `AR` is the count of B19 for the input of `MRF` that has a short
+string at each later position of each shared node and at each leaf
+slot (B34). The other leaves reserve nothing (B21–B26). The later
+positions reserve nothing (B34). There is no tee, so the pair counter
+of `queueAtomicPair` changes no step (B20).
+
+**Queue order per authored slot.** The pair of a long-text slot is
+pushed once, in the job of the holder of that slot, at the visit of
+that slot in the first-home walk, before the row of that holder (P4
+of B20):
+
+- holder 0, a root slot or a slot below a cross-holder node: in the
+  root job, before row 0. Row 0 precedes each row at `q` (B34);
+- holder `L`, a slot of `E` or of a pair of a shared Map or Set, or a
+  slot below it with no other chunk node between: in the walk of `E`
+  in the one retry of `L`, at its first home, before the row at `L`.
+  That row precedes the row of the holder of `Y` (P1);
+- holder `q`: in W2 or W4, before the row at `q`;
+- holder `H` of a same-holder node: as in B33.
+
+The reference `"$t"` occurs once, at the slot, in the row of its
+holder. No alias and no cross-holder reference names `t`. So each pair
+precedes the one row that names it, under every flush cut and byte
+partition (B20, the pair under cuts). P1–P4 hold for `I` with the rows
+and pairs of `ρ(I)`, and only the text of the rows with later
+positions changes, by the reference strings. LLP 0100 frames each row
+as in B34.
+
+**Ledger flag.** A leaf step makes no ledger call and reads no unit
+(B20–B26). The calls of `recordUnitReference` are those of B34. So the
+dirty reference of each Promise unit is at most the number 0, and each
+step keeps `J1`–`J6` of LLP 0156 B12. The ledger-off build gives the
+same strings.
+
+**Native collection keys and members.** The list `E` of each Map or Set
+holds the keys and members of `[[MapData]]` or `[[SetData]]` in order,
+once, at the first home (B13, B31). A key or a member can be a short
+scalar, a long text, `undefined`, `NaN`, `Infinity`, `-Infinity` or a
+BigInt. Negative zero is never a key or a member (B23). A Date is
+never a key or a member (B26). The keys of each Map and the scalar
+members of each Set are distinct by SameValueZero, and so by
+SameValue, because no key or member is negative zero (B20 item 3,
+B21, B23, B25). The client revives each key and member in place in
+the parse of the row at `L` (B20, B21, B23, B25), and the mapper runs
+once at the one marker (2821). So `new Map` and `new Set` add each key
+and member once, in list order, with the authored size. A later
+position of `Y` reads that one collection. It does not run the mapper
+again.
+
+**Dates.** Each Date is fresh, valid, at one value position and not a
+key or a member (B26). A Date below a shared node is at one slot of
+its first home. It is converted once, with one `toJSON` call, in the
+job of its holder. Its parent at that visit is the authored node, so
+the test of the original slot sees the Date (5259, 5260). Its marker
+is in the row of that holder only. A whole-result Date is converted in
+W4 and misses the dedupe map. So the time value at each slot is the
+authored one. DS is needed only for claims on producer bytes (B26). No
+Date identity observation is added.
+
+**Client: R-087, first-home keys and placeholders.** The plain-record
+branch deletes a field only when its revived value is `undefined`
+(6548, 6551). Array, list and pair indices are never deleted (6532).
+A path read checks that each key is an own field of a plain record or
+array (2783). So R-087 is safe for each path:
+
+- each key on a path and the last key hold a record, an array or a
+  ready-list marker. Their revived value is the shell, the array or
+  the collection (2821), never `undefined`. So R-087 keeps each
+  first-home key;
+- each same-row alias slot holds the placeholder `null` until the
+  completion of the parse of its holder (2396). `null` is not
+  `undefined`, so R-087 keeps each alias slot, and the self patch
+  writes the node into it;
+- each cross-holder reference revives to the node `Z′` in its parse
+  (LLP 0161 B27), so its slot is kept;
+- a deleted field held `undefined`, a leaf. A leaf is never on a path.
+
+So R-087 cannot remove or change a first-home key, a key on a path, an
+alias slot or a placeholder. Each deletion is in the one shell of its
+record. Each position of a shared record shows that one shell, and
+each cross-holder read sees it after chunk 0 is `INITIALIZED`, with
+its deletions done.
+
+**Client: readiness.** Each leaf is revived once, in the parse of the
+row of its holder. `"$t"` is an edge to a text chunk that is
+`INITIALIZED` at each parse of its holder (B20), and the other markers
+name no chunk (B21–B26). So the leaves add no wait. A list with leaf
+keys, values or members is still ready: item 2 of B31 is unchanged,
+and its parse ends `INITIALIZED`. The count of each handler is that of
+`ρ(I)`. LLP 0161 B28 gives the delivery.
+
+**Observation.** The observation of `MRD` holds at each leaf slot, and
+the alias partition of B34 holds at each node position, Promise
+results included:
+
+- two node positions hold one decoded object exactly when they hold
+  one authored node (B34);
+- each leaf slot holds the decoded leaf of B20–B26;
+- R-087 removes each `undefined` field of a plain record once, in its
+  one shell. It is not applied elsewhere;
+- a leaf slot below a shared node is read through each position of
+  that node, in one decoded object. For a Date this is its one
+  allocation. This is not a Date identity observation.
+
+**Completed agreement.** Take two completed schedules of an input of
+`MRAMXD` with any job order, batch composition, read completion order,
+flush cut, byte partition and interleaving of calls. Each decodes the
+same values, presence, order, R-087 projection, Date kind and epoch at
+each slot, keys and members in order, and alias partition, modulo the
+renaming of IDs. So B7 holds for `MRAMXD`.
+
+**Reachability and liveness.** These are separate results.
+
+- **Source reachability.** This section gives the arm of each admitted
+  step at the pin. It does not show that an input or a schedule
+  occurs. It runs no probe.
+- **Liveness.** It needs normal completion, as in B34. Each text pair
+  is pushed in a job and written by a flush, which releases its two
+  pending units (B20). The leaves add no wait and no list wait. So
+  each group completes as in B34, after its own Blob and list waits.
+
+**Claim.** B2–B9 hold for `MRAMXD` in both ledger profiles, with the
+observation of `MRD` and the alias partition of B34. This advances
+Q62 coverage for `MRAMXD` only. It adds no ruling.
+
+**First missing obligations.**
+
+- **Invalid and shared Dates.** B27 and B28 in `MRAMX`, as in B33.
+- **A renderer rule for a Date below a shared node.** As in B28.
+- **Date keys and members.** As in B26.
+- **Shared Promises.** `MRQ` of
+  [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) is
+  not composed with `MRAMXD`.
+- **The cases outside B34.** As in B34.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAMXD`. The lift is deferred.
+
+No model run checks `MRAMXD`.
 
 ## Boundary contract
 
@@ -5774,7 +5978,8 @@ The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
 `MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26,
 `MRDN` of B27, `MRDS` of B28, `MRA` of B29, `MRAX` of B30, `MRM` of B31,
-`MRMX` of B32, `MRAD` of B33 and `MRAMX` of B34, in the pinned
+`MRMX` of B32, `MRAD` of B33, `MRAMX` of B34 and `MRAMXD` of B35, in
+the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -5798,7 +6003,8 @@ B32 that of each cross-holder collection of `MRMX`, Promise results
 included, and B33 the observation of `MRD` at each leaf slot below a
 shared record or array of `MRAD`, with the alias partition of B29,
 and B34 the alias partition of all shared nodes of `MRAMX` together,
-Promise results included. Every
+Promise results included, and B35 the observation of `MRD` at each
+leaf slot of `MRAMXD`, with the alias partition of B34. Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
@@ -5809,7 +6015,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B34 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B35 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -6085,7 +6291,9 @@ In `MRAMX` the first home of each shared node is fixed by the input,
 each later position reserves nothing and adds no dependency, each list
 of a shared Map or Set is reserved once and is `INITIALIZED` at its
 one marker, and the unit of each Promise has at most one dirty
-reference, to row 0.
+reference, to row 0. In `MRAMXD` each leaf is at one slot with the
+holder of its parent, is visited once and adds no dependency, and each
+long-text slot reserves one ID and two pending units.
 
 ## Model
 
@@ -6093,7 +6301,7 @@ Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
-`MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD` or `MRAMX`.
+`MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX` or `MRAMXD`.
 
 ## Rulings
 
@@ -6153,6 +6361,9 @@ observation.
 B34 applies the alias partition of B29–B32 to all shared nodes of
 `MRAMX` together, with the result slots of LLP 0107 B1, and adds no
 ruling and no observation.
+B35 applies the observation of `MRD`, with R-087 only at plain-record
+fields, at each leaf slot of `MRAMXD`, with the alias partition of
+B34. It adds no ruling and no observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -6163,7 +6374,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B34 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B35 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
