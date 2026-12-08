@@ -88,7 +88,9 @@ LLP 0156 B14, the input `MB` of LLP 0158 with such hints, in the same
 way, through a slice transfer `ST-B` that adds the type and part
 definitions, the model at each Blob ID, the holders that wait on it
 and the deferred grants. B21 states the stable receipt SIR that the
-slice transfers read, and B23 adds the stable parts SIP. B24 carries
+slice transfers read, and B23 adds the stable parts SIP. The hinted
+carries of B11–B13, B18 and B20 take SIR for their runs with hint
+rows. B24 carries
 the classes of LLP 0156 B15 in the same way: one `X` as the only root
 field with hints through `ST-X` with one field, one iterator field with
 Blob leaves, with or without an ordinary part, through `ST-B` with one
@@ -800,7 +802,7 @@ when all of these are proved, not assumed:
 
 This LLP proves L1–L6 for `D` and `PB` only, and B11 proves L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
-inputs `SRH` with admitted hints under HD, HN, CD, HL and HE. B12
+inputs `SRH` with admitted hints under HD, HN, CD, HL, HE and SIR. B12
 proves them for the standalone roots `SU` of LLP 0126, and for the
 inputs `SUH` of LLPs 0143–0144 under the same host premises. B13
 proves them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
@@ -817,7 +819,7 @@ transfer with nodes. B19 gets them for the joint roots `SJ` of
 LLP 0156 B1 under a direct program, from the server facts of
 LLP 0156 B2–B7 and the outcome of each call by field and ordinal.
 B20 gets them for the inputs `SJH` with admitted hints, for the
-container under HD, HN, CD, HL and HE, from B19 and the joint slice
+container under HD, HN, CD, HL, HE and SIR, from B19 and the joint slice
 transfer `ST-J`. B21 gets them for the mixed inputs `MH` of
 LLP 0156 B14, for the container under the same host premises, from
 LLP 0156 B14, the slice transfer `ST-M` and the client lemmas of the
@@ -878,8 +880,10 @@ obligation.
   carries `MXH` in the same way, and B23 carries `MBH` with the added
   premise SI. B24 carries `MX1H`, `MB1H` and `MB1+H` of LLP 0156 B15,
   and `MBH`, `MB1H` and `MB1+H` with several Blob leaves in one return,
-  in the same way. The Blob root fields of LLP 0159 with hints are not
-  carried, and the limits of B24 name the first missing obligation.
+  in the same way. LLP 0156 B16 gives the hint inventory of `MRFH`,
+  the Blob root fields and fresh trees of `MRF` of LLP 0159 B19 with
+  such hints. No section of this LLP carries `MRFH`, and the limits of
+  B24 name the first missing obligation.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
@@ -903,8 +907,9 @@ obligation.
   stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`
   and the classes of B24 also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21–B24. For B21–B24
-  SIR also stays, and for `MBH` and the classes of B24 with a Blob leaf
+  direct programs of B18–B20 and the programs of B21–B24. For `SRH`,
+  `SUH`, `SWH`, `SJH`, the direct carries of B18 with hints and
+  B21–B24 SIR also stays, and for `MBH` and the classes of B24 with a Blob leaf
   SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
@@ -1239,6 +1244,19 @@ premises for the React DOM side:
   and handlers of the new elements are not in HE: Claim `RL` proves
   them inert under HL.
 
+**Stable receipt for `SRH`.** Take also SIR of B21 for the run of
+`R`. The run of `R` has hint rows, so its input chunks are not the
+bytes of the word of `R0` or `R1`. The client keeps a row that spans
+input chunks as views of the earlier chunks and reads them only at
+the completion of the row (B21, the paragraph after SIR). Under SIR
+each regular completion in the run of `R` reads the bytes of its row
+of `W0`, and each hint completion the bytes of its hint row. So P1 of
+LLP 0155 B1 holds for the run of `R` with the rows of `W0`. B11 takes
+SIR as a premise and does not read it from the delivery premises of
+`F`. No step and no declared read of `PB` reads a binary value after
+the completion of its row (B5), so B11 needs no premise for that
+time.
+
 **The word and the calls.** With the hint rows erased, the regular
 word of a run of `R` is `W0`, each row once and in order (LLP 0143 B6
 with its re-split, LLP 0144 B5, LLP 0151 B7). LLP 0155 B1 and
@@ -1556,7 +1574,7 @@ commit runs in a job after `f0` returns.
 item 2). So `EX` and L3 for `SR` hold for `SRH` with the same proofs.
 
 **Claim for `SRH`.** B5–B8 hold for `SRH` with `ΠS` and `≈S`, under
-HD, HN, CD, HL and HE in addition to the premises of `SR`. Take an
+HD, HN, CD, HL, HE and SIR in addition to the premises of `SR`. Take an
 input of `SRH`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
 equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
@@ -1822,8 +1840,9 @@ text and the return is `undefined`. Take the family premises of
 LLP 0143 B1 and its Boundary contract, with those of LLP 0144 for its
 inputs, the ledger premise of LLP 0148 B2, P1–P5 of LLP 0155 B1 read
 for the handle as for `SU`, NS, SV read as for `SU`, IN and H1–H3 of
-LLP 0160 B1, the program `ΠS` with `M = n`, and the host premises HD,
-HN, CD, HL and HE of B11. The client is made without
+LLP 0160 B1, the program `ΠS` with `M = n`, the host premises HD,
+HN, CD, HL and HE of B11, and SIR of B21 for the run of `R`. The
+client is made without
 `unstable_allowPartialStream`: LLP 0143 B1 takes the resource profile
 of LLP 0126 B1, which excludes the partial-stream option.
 
@@ -1879,7 +1898,12 @@ The steps of the carry are these:
    (LLP 0126 B3), so they hold for the client run of the word of `R0`
    on that partition, under `ΠS` with the same React steps. So the run
    of `R` has the root, the sites, the outcomes and the callback calls
-   of that client run.
+   of that client run. The preserved state needs the same bytes for
+   each regular row in both runs. Under SIR each regular completion in
+   the run of `R` reads the bytes of its row of the word of `R0`, and
+   the slices of the re-split are fresh arrays that no code writes,
+   detaches or transfers (B21). So both runs read the same bytes for
+   each row.
 7. **Timing.** Steps 5 and 6 need an order relation only, not a time
    relation. Each consumer step and each React job of the run of `R`
    falls between the same two slices of the re-split. Inside a slice
@@ -1898,7 +1922,7 @@ no slot write and no step of a parse. `RJ` for `SUH` is `RJ` of B3
 with `RJ-H` for the hint rows, as for `SRH` in B11.
 
 **Claim for `SUH`.** B5–B8 hold for `SUH` with `ΠS` and `≈S`, for
-the container only, under HD, HN, CD, HL and HE in addition to the
+the container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SUH`, `ΠS`, code of `PB` with `T`,
 and two schedules that complete and satisfy `RS`. Then the two
 sampled host observations are equal. *Proof.* Steps 1–7, then L1,
@@ -1967,7 +1991,8 @@ of LLP 0142 B1. The premises are these:
   family of LLP 0144 B1, and so the resource profile of LLP 0126 B1
   through LLP 0143 B1, which excludes the partial-stream option. The
   EOF sweep of step 6 is traced only for such a client (B11);
-- for `SWH`, also HD, HN, CD, HL and HE of B11.
+- for `SWH`, also HD, HN, CD, HL and HE of B11, and SIR of B21 for
+  the run of `R`.
 
 **The return block.** In each family the done reaction pushes one
 publication block of LLP 0146. The block is the last block of the
@@ -2079,7 +2104,10 @@ slice causes, in their order.
 changes no chunk table entry, chunk, slot or listener list except when
 a row completes. A
 regular row acts on the state that it finds, by its ID, tag and
-bytes. The listener calls that it causes run in that completion. Item
+bytes. Under SIR a regular completion in the run of `R` reads the
+bytes of its row of `W0`, and a slice of the re-split is a fresh
+array that no code writes, detaches or transfers (B21). So both runs
+read the same bytes for each row. The listener calls that it causes run in that completion. Item
 4 gives the same regular rows in the same order. A hint row reads,
 writes and registers on no chunk, and it calls neither the client nor
 the program (`RJ-H` item 2). So a hint row between two regular
@@ -2128,7 +2156,7 @@ So L1–L3, Claims A and B, the site delivery, the writer readiness and
 for the hint rows.
 
 **Claim for `SWH`.** B5–B8 hold for `SWH` with `ΠS` and `≈S`, for the
-container only, under HD, HN, CD, HL and HE in addition to the
+container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SWH`, `ΠS`, code of `PB` with `T`,
 and two schedules that complete and satisfy `RS`. Then the two
 sampled host observations are equal. *Proof.* Steps 1–7 for `SWH`,
@@ -3506,8 +3534,8 @@ and a direct program.
 
 **Claim.** B5–B8 hold for each `Σ` with a direct program of `ΠL` or
 `ΠN` in place of `ΠS`, and `≈S` over the `N` calls. For `SRH`, `SUH`
-and `SWH` the claim is for the container only, under HD, HN, CD, HL
-and HE. It takes P1–P7 of LLP 0155 B1 and the fixed lists of B16 in
+and `SWH` the claim is for the container only, under HD, HN, CD, HL,
+HE and SIR of B21 for the run of `R`. It takes P1–P7 of LLP 0155 B1 and the fixed lists of B16 in
 place of P8. For `ΠN` it also takes H1–H3 for each path-N
 registration and `FA` for each loop. Take an input of `Σ`, a direct
 program, code of
@@ -3836,8 +3864,8 @@ or the cut reachability of LLP 0148 B6.
 
 **Inputs `SJH`.** An input of `SJH` is an input `RH` of `KH` whose
 base input `R` is in `SJ`. Take the premises of `SJ` in B19,
-KH1–KH5 of LLP 0156 B13, and HD, HN, CD, HL and HE of B11. The
-profile of LLP 0156 B1 item 5 holds, so the client is made without
+KH1–KH5 of LLP 0156 B13, HD, HN, CD, HL and HE of B11, and SIR of
+B21 for the run of `RH`. The profile of LLP 0156 B1 item 5 holds, so the client is made without
 `unstable_allowPartialStream`, and there is no tee and no reader
 context. A **direct program** of `SJH` is a direct program of `SJ`
 (B19) for the same fields. It takes P1–P7 of LLP 0155 B1 and the
@@ -3951,7 +3979,11 @@ makes the same calls, registrations and grants.
    flush before the root task writes no byte (LLP 0156 B13 step 5).
 2. **A slice.** Inside a slice the client changes the response or a
    controller only when a row completes. A regular row acts on the
-   state that it finds by its ID, tag and bytes: a start row `si:x`
+   state that it finds by its ID, tag and bytes. Under SIR a regular
+   completion in the run of `RH` reads the bytes of its row of `w0`,
+   and a slice of the re-split is a fresh array that no code writes,
+   detaches or transfers (B21), so both runs read the same bytes for
+   each row. A start row `si:x`
    makes the controller of handle `i`, the root row parses chunk 0, a
    row at `si` reaches only the controller of handle `i`, and a
    definition or binary row writes only its own chunk (LLP 0156 B6,
@@ -4044,8 +4076,8 @@ finds the table of B19 step 10, and its ledger step does nothing (hint
 row item 4).
 
 **Claim.** B5–B8 hold for `SJH` with a direct program of `ΠL` or `ΠN`
-and `≈J` of B19, for the container only, under HD, HN, CD, HL and HE
-in addition to the premises above. Take an input of `SJH`, a direct
+and `≈J` of B19, for the container only, under HD, HN, CD, HL, HE and
+SIR in addition to the premises above. Take an input of `SJH`, a direct
 program, code of `PB` with `T`, and two schedules that complete and
 satisfy `RS`. Then the two sampled host observations of the container
 are equal.
@@ -4125,7 +4157,9 @@ LLP 0148 B6.
 - **SIR, stable receipt.** For each input chunk that the client gets,
   from that time until the completion of the last row that has a byte
   in it, no code writes a byte of its buffer, detaches that buffer or
-  transfers it;
+  transfers it. The hinted carries `SRH`, `SUH` and `SWH` of
+  B11–B13, their direct carries in B18 and `SJH` of B20 take the same
+  premise for their runs with hint rows;
 - HD, HN, CD, HL and HE of B11.
 
 The profile is that of B1: the production clients and the pinned
@@ -4577,8 +4611,8 @@ effects.
   definitions, the model at each `b` as a late ordinary writer, the
   holders and the deferred grants of LLP 0158 B6 and LLP 0160 B4. B24
   carries the inputs of LLP 0158 B12–B14 and `MX1` with hints, from
-  the hint inventory of LLP 0156 B15. The inputs of LLP 0159 with hints
-  first need the hint inventory (limits of LLP 0156 B14).
+  the hint inventory of LLP 0156 B15. For the inputs of LLP 0159 with
+  hints, see the limits of B24.
 - **Other hint sites, malformed calls, `$` strings and a field `h`.**
   As in the limits of LLP 0156 B14 and of B20.
 - **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
@@ -4966,13 +5000,12 @@ both make a call past `t`.
 
 - **`MBH`.** B23 carries it, with `ST-B`, which adds the Blob chunks
   to `ST-X`. B24 carries the inputs of LLP 0158 B12–B14 with hints.
-  The inputs of LLP 0159 with hints first need the hint inventory
-  (limits of LLP 0156 B14).
+  For the inputs of LLP 0159 with hints, see the limits of B24.
 - **One `X` as the only root field with hints.** `MX1` of LLP 0157
   B12 is not in `MXH`, because `MX` needs another field (LLP 0157 B1
   item 2). LLP 0156 B15 gives the hint inventory of `MX1H`, and B24
-  carries it with `ST-X` for one field. The standalone roots of
-  LLP 0130 with hints are not examined here.
+  carries it with `ST-X` for one field. For the standalone roots of
+  LLP 0130 with hints, see the limits of B24.
 - **A hint in the method function of an `X` field and the other hint
   sites.** As in the limits of LLP 0156 B14.
 - **Rejecting `X`, Ordinary Rejecting `X`, the Q64 input and the Q65
@@ -5024,7 +5057,14 @@ model of LLP 0143 B6 or the cut reachability of LLP 0148 B6.
   for each part row of a Blob and each input chunk that holds a byte
   of that row, from the time the client gets the chunk until the
   construction of that Blob, no code writes a byte of the buffer of
-  the chunk, detaches that buffer or transfers it;
+  the chunk, detaches that buffer or transfers it. A run can construct
+  no Blob for a part row: when no parse reaches the marker of `b`,
+  for example when no call reaches the outcome that holds it, the
+  model at `b` stays a recipe and `createBlob` never runs for it.
+  Then the window of SIP has no end, and SIP holds those chunks for
+  the rest of the run. No step of such a run reads the views of those
+  part rows after their completion, so B23 uses SIP only in a run that
+  constructs the Blob, and SIR covers the reads of the other runs;
 - HD, HN, CD, HL and HE of B11.
 
 The profile, the client and the programs are those of B22, with `B`
@@ -5402,9 +5442,8 @@ container reads.
   several Blob leaves in one return are not in `MBH`. LLP 0156 B15
   gives their hint inventory, and B24 carries them.
 - **One `X` as the only root field with hints.** B24 carries `MX1H`.
-- **Blob root fields and the other inputs of LLP 0159 with hints.** The
-  root walk creates Blob tasks and starts reads in the root task beside
-  the hint calls (limits of LLP 0156 B14).
+- **Blob root fields and the other inputs of LLP 0159 with hints.** As
+  in the limits of B24.
 - **Shared Blobs, failed or canceled reads, abort, `File` and
   subclasses.** As in LLP 0158 B10.
 - **Input that a host writes, detaches or transfers.** SI is a
@@ -5601,11 +5640,35 @@ same parse step of `u`.
 
 **Limits.** Each names its first missing obligation.
 
-- **Blob root fields and the other inputs of LLP 0159 with hints.** As
-  in the limits of B23 and of LLP 0156 B15.
+- **Blob root fields and fresh trees with hints (`MRFH`).** LLP 0156
+  B16 gives their server inventory: every hint call in the root task,
+  the bridge, `Hcert`, the base facts of LLP 0159 under every job order
+  and flush cut, close, erasure with the empty successors and the
+  observation of the base. The Q61 carry first needs a slice transfer
+  that adds to `ST-B` the root group with its Blob and list
+  dependencies, the list chunks and their groups, the Promise chunks at
+  `q` and the release chain of LLP 0159 B19, read for the client run of
+  the re-split of LLP 0156 B16 step 6, with SIP for the part rows of
+  the new Blobs. The inputs of LLP 0159 outside `MRF` stay open, as in
+  the limits of LLP 0156 B16.
 - **A hint in the method function of an `X` field and the other hint
   sites.** As in the limits of LLP 0156 B14.
-- **The standalone roots of LLP 0130 with hints.** Not examined here.
+- **The standalone roots of LLP 0130 with hints.** Take a root of
+  LLP 0130 B1 whose generator `g` makes calls before its first
+  suspension. Let its base be the same root with `g` without these
+  calls. B15 puts that base in `MX1` when it is in `SX0`, and in `MB1`
+  with an `X` field when it is in `SXB`, under items 1–4 of B15 for
+  the base. If the calls satisfy KH1–KH5 and EH of LLP 0156 B14, and the
+  base has these premises, the root is an input of `MX1H` or `MB1H`
+  (LLP 0156 B15). Then B24 carries it under a program of `Π`, `ΠL` or
+  `ΠN` for the one field, with SIR, and with SI for a base in `SXB`.
+  `ΠX` of B15 is a program of `Π`. This is the only overlap that B24
+  claims. G forbids every hint, so `SX` itself has no hint, and B15
+  says nothing about these roots. A root of LLP 0130 with hints under
+  the premises of LLP 0130 alone, in its ledger-off profile without
+  LG, is not examined: LG is first missing, as for `SX` (B15). A hint
+  in the method function of `I` or at another site is outside KH2 and
+  EH, as in the limits of LLP 0156 B14.
 - **The other limits of B23.**
 
 ## Boundary contract
@@ -5615,7 +5678,8 @@ program `Π`, code of `PB` with `T`, `RS` with `RW`, `WS`, and the host
 premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
-For an input of `SRH`, also HD, HN, CD, HL and HE of B11, and a
+For an input of `SRH`, also HD, HN, CD, HL and HE of B11, SIR of B21
+for the run of the input, and a
 client made without `unstable_allowPartialStream`, as for `SR`. For
 B12, an input of `SU` with the premises of LLP 0126 B1–B4, the execution
 premise of LLP 0156 B12 as B12 states it (no model with ledger data or
@@ -5630,14 +5694,15 @@ and LLP 0141 B11, a client made without `unstable_allowPartialStream`,
 the program `ΠS` and the same renderer, React and host premises. For
 an input of `SUH`, the premises of LLP 0143 and, for its inputs,
 LLP 0144, with the ledger premise of LLP 0148 B2, the handle and
-client premises of `SU`, and HD, HN, CD, HL and HE of B11. `SUH` is
+client premises of `SU`, HD, HN, CD, HL and HE of B11, and SIR of B21.
+`SUH` is
 not claimed to be in `D`. For B13, an input of `SW` with the premises
 of its family `F` and its Boundary contract, the ledger premise of
 LLP 0148 B2, P1–P5 of LLP 0155 B1 read for its handle, NS, SV, IN and
 H1–H3 of LLP 0160 B1 with SV read as in B13, a client made without
 `unstable_allowPartialStream`, the program `ΠS` and the same renderer,
 React and host premises. For an input of `SWH`, also HD, HN, CD, HL
-and HE of B11. For B14, an input of `SB` with the premises of
+and HE of B11 and SIR of B21. For B14, an input of `SB` with the premises of
 LLPs 0127–0128 and items 1–6 of B14, which put it in `D`: G, BB, HR,
 BD, LG, the client made without `unstable_allowPartialStream`, P1–P5
 of LLP 0155 B1 read for its handle, NS, SV, IN and H1–H3 of LLP 0160
@@ -5671,7 +5736,7 @@ the same renderer, React and host premises. `SJ` is not claimed to
 be in `D` under these premises. For B20, an input of `SJH`: an input
 of `KH` of LLP 0156 B13 whose base input is in `SJ`, with the premises
 of B19 for the base input, KH1–KH5 of LLP 0156 B13, HD, HN, CD, HL and
-HE of B11, a direct program of `ΠL` or `ΠN`, and the same renderer,
+HE of B11, SIR of B21, a direct program of `ΠL` or `ΠN`, and the same renderer,
 React and host premises. For B21, an input of `MH` of LLP 0156 B14:
 a base input of `M` with the premises of `M` of LLP 0156 B10 and of
 LLP 0134, the premise of no authored ledger use of LLP 0156 B12 with
