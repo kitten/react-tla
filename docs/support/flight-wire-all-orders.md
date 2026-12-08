@@ -618,8 +618,13 @@ class: inputs of `MRF` of LLP 0159 B19 over the bases of LLPs
 0156–0158 except `MX1`, a fixed call program in the root callback,
 and positional boundary renderers on the pinned production DOM client.
 React's reads of a chunk are stutters, and Flight delivers each React
-registration once with the value of its chunk. Settled values do not
-change, under the premise that the traced client write sites are
+registration once with the value of its chunk. React work runs only in
+jobs, never inside a Flight client step, under the host
+run-to-completion premise. The schedule-dependent React registrations
+change neither the program calls, their outcomes nor the decoded
+values, whatever step parses each chunk. The `MB1` input with an `X`
+field and no Blob leaf is `MX1`, and it is outside the class. Settled
+values do not change, under the premise that the traced client write sites are
 complete. The surplus wrapper shapes agree on `done` and `value`. The
 per-boundary commit argument of LLP 0111 B5 holds for each boundary
 and host parent. React service and the absence of React writes to a
