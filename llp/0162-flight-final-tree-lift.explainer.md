@@ -841,7 +841,9 @@ obligation.
   and without them its first missing obligation is the ledger bridge
   for L1 (end of B19). A joint root with admitted hints before the
   first suspension (`KH` of LLP 0156 B13) is carried for the
-  container by B20, under HD, HN, CD, HL and HE. The other
+  container by B20, under HD, HN, CD, HL and HE. The mixed roots with
+  such hints (`MH`, `MXH` and `MBH` of LLP 0156 B14) are not carried,
+  and the limits of B20 name the first missing obligation. The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
   and B17, and the limits of B18 and B19) are not examined here.
@@ -3892,7 +3894,7 @@ paired sequence.
 
 **Claim `ST-J` (joint slice transfer).** Take a completed run of an
 input `RH` of `SJH` under a direct program, and the re-split of its
-accepted bytes (server inventory item 5), with slices `1..m`. Run the
+accepted bytes (server inventory item 5), with slices `1..q`. Run the
 client and the program on the re-split with the jobs of the paired
 sequence of the run of `RH` placed between the same two slices. Then
 after each slice and after each job, the program state is the same in
@@ -3935,22 +3937,22 @@ makes the same calls, registrations and grants.
    item of handle `i` or an empty binary definition of handle `i`.
    `E` completes at the first byte after its header, before that byte
    is parsed (LLP 0156 B13 step 7). In the run of `RH` that byte can
-   be a hint byte `x` in slice `k`. In the re-split the next retained
-   byte is the first regular byte after `x` in slice `k`, or else the
+   be a hint byte `x` in slice `s`. In the re-split the next retained
+   byte is the first regular byte after `x` in slice `s`, or else the
    first byte `b` of the regular row after `E`, moved to the end of
-   slice `k`. That row exists (successor existence of LLP 0156 B13
+   slice `s`. That row exists (successor existence of LLP 0156 B13
    step 7) and can be a row of another handle `j`, or another empty
-   row. In both splits `E` completes in slice `k`, and no regular row
+   row. In both splits `E` completes in slice `s`, and no regular row
    completes between `x` and that retained byte in the run of `RH`.
    So the fill or write of `E`, and the listener calls, grants and
-   jobs that it causes, are in slice `k` in both runs, at the same
+   jobs that it causes, are in slice `s` in both runs, at the same
    place among the regular completions. The move of `b` changes only
-   the parser row state between slices `k` and `k2`, where `k2` is
+   the parser row state between slices `s` and `s2`, where `s2` is
    the slice of `b` in the run of `RH`: `b` is never the last byte of
    its row, so that row completes in the same slice in both splits.
    So the controller of handle `j` and its listeners see that row at
    the same place. A slice-wise deletion of the hint bytes would not
-   keep this: a job between slices `k` and `k + 1` could see the fill
+   keep this: a job between slices `s` and `s + 1` could see the fill
    of `E` in one run and not in the other (LLP 0143 B6). An empty
    slice parses nothing, so the jobs on its two sides keep their
    order.
@@ -4035,9 +4037,17 @@ decide whether Q61 or INV-WIRE includes host hint effects.
 - **Hints after a suspension, malformed calls and `$` strings.** As in
   the limits of LLP 0156 B13: P-ALS of LLP 0144 B6, or the open
   premise of LLP 0142 B9 for `RJ-H` item 2.
-- **Hints in other joint roots.** The mixed input `M`, `X` fields,
-  Blob leaves, Blob root fields or a field `h` beside the handles: the
-  hint inventory, which LLP 0156 B13 gives only for `KH` (its limits).
+- **Hints in other joint roots.** LLP 0156 B14 gives the hint
+  inventory, the relaxed ledger bridge, the re-split and the
+  observation for the mixed roots `MH`, `MXH` and `MBH`. B20 does not
+  carry them. The first missing obligation is a slice transfer over
+  the re-split of LLP 0156 B14 step 6 for the program state of these
+  roots: `ST-J` covers only the `k` controllers of `SJ`, not the chunks
+  of the ordinary part, the import rows, the cursors of the `X`
+  readers or the Blob chunks, and no section reads the route through
+  `D` of B8 with hint rows. Blob root fields, the variants of
+  LLP 0158 B12–B14 and a field `h` beside the handles: the hint
+  inventory (limits of LLP 0156 B14).
 - **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
   fails, as in the exclusions of B11.
 - **Rejection, aliases and several readers.** L1, as in B19.
@@ -4368,7 +4378,8 @@ exclusions. The list is not complete.
   bridges that B19 does not have for other joint roots. LLP 0156 B13
   gives the hint inventory and the re-split of `KH`, and LLP 0143 B6
   the re-split and the preserved observations that B20 extends to
-  `k` handles in `ST-J`.
+  `k` handles in `ST-J`. LLP 0156 B14 gives the hint inventory of the
+  mixed roots that the limits of B20 name.
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
   gives the sweep entry of B18 step 3.
 

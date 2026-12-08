@@ -539,7 +539,9 @@ The list is not complete.
   their `type` and stream.
 - **Hints, rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
-  LLP 0157 B10.
+  LLP 0157 B10. LLP 0156 B14 covers public hint calls that the
+  generators of `MB` make before they first suspend (`MBH`). The
+  inputs of B12–B14 with hints stay open (limits of LLP 0156 B14).
 
 ### B11: Proof, family lemmas and premises
 

@@ -462,7 +462,10 @@ missing premise. The list is not complete.
   argument.
 - **Hints, aliases across outcomes, first-seen objects in yields,
   authored ledger use, a stopped writable and the excluded lanes.** As
-  in LLP 0156 B10 and B12.
+  in LLP 0156 B10 and B12. LLP 0156 B14 covers public hint calls that
+  the generators make before they first suspend (`MXH`), with the
+  relaxed execution premise EH. A hint in the method function of an
+  `X` field and the other limits of LLP 0156 B14 stay open.
 
 ### B11: Proof, family lemmas and premises
 
