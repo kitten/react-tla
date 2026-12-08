@@ -590,7 +590,9 @@ Prose-only. Each of these stays open:
 - listener delivery order beyond LLP 0141 B9. B11 checks
   the split consumer for refinement, readiness, identity and completion
   under explicit obligations. It does not model callback delivery: a
-  resolve listener is a flag, and no callback is called in the models;
+  resolve listener is a flag, and no callback is called in the models.
+  [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B8 reads the flag as the eager grant and proves delivery in
+  source prose;
 - the other gaps of LLP 0149 B10, LLP 0151 B10 and LLP 0152 B10.
 
 ### B11: The split consumer

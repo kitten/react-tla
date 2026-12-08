@@ -574,6 +574,18 @@ dependency. Blob keys, `undefined`, long strings and the other leaves,
 rejecting Promises, trees in handle outcomes and shared nodes stay
 open. It has no model and adds no gate result.
 
+[LLP 0160](../../llp/0160-flight-iterator-callback-delivery.explainer.md)
+replaces the listener flag with delivered callbacks for the successful
+designated and surplus iterator sites of LLPs 0150–0158, in the normal
+service domain of LLP 0141. A resolve list is detached once and called
+once, in list order, with the result object of its cell. Each
+registration with a resolve function gets exactly one call, and no
+reject function is called. The grant is eager inside the write, late
+inside a later `then`, or deferred to the row of the last missing Blob.
+The result object is made before every grant, and a `then` with no
+resolve function can make it with no call. Only listed order facts
+hold. It has no model and adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer

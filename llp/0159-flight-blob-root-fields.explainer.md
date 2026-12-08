@@ -2080,7 +2080,7 @@ entry, so the walk writes no path entry. Then:
 
 `W` is never `undefined` or a string of 1024 or more units. These are
 outside the short scalar domain. The render of `undefined` returns the
-`$undefined` marker (4061), and the render of a long string reserves a
+`$undefined` marker (5283, 4079), and the render of a long string reserves a
 text row (4332). Neither case is proved here.
 
 The proof is an induction on the height of the frame nesting, which
@@ -2415,7 +2415,7 @@ first missing premise.
   thenable.** The error path of the Promise task, the other thenable
   arms of 1807, or a cited assimilation fact for item 4.
 - **`undefined` at any position, also as a Promise result.** The walk
-  step of the `$undefined` marker (4061), the R-087 deletion of a
+  step of the `$undefined` marker (5283, 4079), the R-087 deletion of a
   record field at revival (6515), and the client value of a chunk `q`
   whose result is `undefined`.
 - **A string of 1024 or more units at any position, also as a Promise
@@ -2566,6 +2566,9 @@ the obligations for further nesting. The list is not complete.
   `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`
   render `null`, booleans, numbers and strings (B19).
+- `Source packages/react-server/src/ReactFlightServer.js:5283@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4079@f732f2ad70f3`
+  render `undefined` as the `$undefined` marker (B19, open case).
 - `Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:4894@f732f2ad70f3`
   read the row size only for an element or a lazy value (B19).

@@ -961,7 +961,8 @@ The script also runs `done-missing-settlement` as a liveness control:
   the dispatch of `C`, the reserved cell resolves with no listener and
   initializes at that `then`. The model does not have that order as a
   separate case. "Settled" means the cell state. No listener delivery,
-  wake order or callback is modeled or claimed.
+  wake order or callback is modeled. [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B8 reads the flag as the
+  eager grant and proves delivery in source prose.
 - **Values.** The model does not count the terminal result object in
   `objs`, and it does not model the `undefined` value. These come from
   the source facts above.
