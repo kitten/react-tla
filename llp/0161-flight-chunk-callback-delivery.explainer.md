@@ -31,8 +31,9 @@ same-row aliases of LLPs 0107 and 0117 in the base input and proves
 their parser-local patches. B12 gives the limits. B13 reads B1–B11
 for the long-text leaves of `MRL` of LLP 0159 B20, B14 for the
 `undefined` slots of `MRU` of LLP 0159 B21, B15 for the special
-numbers of `MRS` of LLP 0159 B22, and B16 for the special-number keys
-and members of `MRK` of LLP 0159 B23.
+numbers of `MRS` of LLP 0159 B22, B16 for the special-number keys
+and members of `MRK` of LLP 0159 B23, and B17 for the BigInt values of
+`MRI` of LLP 0159 B24.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -1074,7 +1075,7 @@ result is a special number gets that number as its argument. ∎
 The limits of B12 hold for `MRS`, with the cases beyond B22 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt and an array
 hole are among them. B16 reads `NaN` and the infinities as Map keys and
-Set members.
+Set members, and B17 reads BigInt values.
 
 ### B16: Special-number keys and members of `MRK`
 
@@ -1154,7 +1155,129 @@ and member once. ∎
 The limits of B12 hold for `MRK`, with the cases beyond B23 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt, an array hole
 and a collection whose entries a host adds by other steps are among
-them.
+them. B17 reads BigInt values, not BigInt keys or members.
+
+### B17: BigInt values of `MRI`
+
+Prose-only. B16 takes the inputs of `MRK`. This section reads B1–B11
+for an input of `MRI` of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B24, with the
+premises of that section and with A1–A7 read as below. Each input of
+`MRK` is an input of `MRI` with no BigInt, so for those inputs the
+section repeats B16.
+
+**The marker.** Each BigInt of the trees is a value at a value
+position: a field of `R`, the value at a record key, an array index, a
+Map value or a whole Promise result. It is never a Map key or a Set
+member. It is the string `"$n"` followed by its decimal text in the row
+of its holder (LLP 0159 B24). It is read in the one parse of that row.
+`parseModelString` takes case `n` and returns `BigInt` of the decimal
+text, with no chunk lookup, no handler, no reference and no entry
+(`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`).
+It does not revive through `getOutlinedModel`, so it is not a
+readiness edge, and it is not `$@`, so it names no chunk (B1). Then
+`reviveModel` writes the BigInt back. A BigInt is not `undefined`, so
+the plain-record branch writes it to the field
+(`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`),
+and the array branch writes it to the index of an array or to index 1
+of a pair
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+Both are writes to the fresh value that `JSON.parse` made for the row,
+in the same parse, and they call no function of the program. No field
+is deleted.
+
+**The chunk at `q` with a BigInt result.** A row at a `q` whose whole
+result is a BigInt is the model row `q:"$n…"` (LLP 0159 B24). So chunk
+`q` is in the domain, as in B1. Its parse revives the root at the empty
+key to the BigInt (6507). It makes no handler, so
+`completeChunkInitialization` makes chunk `q` `INITIALIZED` with that
+value and the reason `null`
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+
+**No reference writes a BigInt slot.** A slot that waits holds the
+placeholder `null` of `getOutlinedModel`, and a fill writes only its
+own slot (LLP 0159 B15). A BigInt slot holds its BigInt from the parse
+and never waits. No plain or path reference of the class names a chunk
+`q`: a `q` is named only by one `$@` (B2). So no mapped value is a
+BigInt, and no reference writes a BigInt slot.
+
+**The premises for `MRI`.**
+
+- **A1.** The marker adds no edge. A BigInt has no identity in the walk
+  and gets no dedupe entry (LLP 0159 B24), so it adds no same-row
+  alias. The readiness edges between distinct chunks are those of the
+  same input with each BigInt removed.
+- **A2.** Case `n` does not throw: the global `BigInt` is the
+  built-in (LLP 0159 B24 item 4), and it parses the decimal text that
+  the server wrote (LLP 0159 B24 facts 1 and 2), under the size premise
+  of LLP 0159 B24 item 5. The server writes a path entry only for an
+  object, so no path ends at a BigInt slot, and no path goes through
+  one.
+- **A3.** The write back sets an own data field or element of an
+  object that `JSON.parse` made, so it calls no setter and no function
+  of the program. A3 keeps `Object.prototype` and `Array.prototype` of
+  the client unmodified, and LLP 0159 B24 item 4 keeps the global
+  `BigInt`.
+- **A5.** The service of LLP 0159 B8 and B19, read for `MRI` by
+  LLP 0159 B24. The BigInt step adds no row and no pair, so every row
+  of the domain is written before close, and complete FIFO delivery
+  gives each row to the client.
+- **A7.** A BigInt is a primitive, not a function and not an object.
+  Under A3 its prototype is the unmodified `BigInt.prototype`, which
+  has no `then`. So H2 holds for a value with BigInt slots and for a
+  chunk `q` whose value is a BigInt: no callable `then` is reachable
+  from it.
+
+A4 and A6 do not read a value of the class.
+
+**B2–B11 for `MRI`.** The readings of B15 hold, with the BigInt in
+place of the special number:
+
+- **B2.** The marker names no chunk. A `q` whose whole result is a
+  BigInt is named by one `$@`, so it is exposed.
+- **B3 and B4.** M1–M6 hold for every chunk of the domain. The marker
+  adds no entry and no link to a chain, and the write back calls
+  nothing. A parse of a row at `q` with a BigInt result makes no
+  handler and ends `INITIALIZED` in its own completion (1232).
+- **B5.** For a `q` whose whole result is a BigInt `n`, `vH` is `n`, so
+  each path-D registration with a resolve function gets one call with
+  the argument `n`
+  (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
+  For a holder with BigInt slots, `vH` is the decoded value of
+  LLP 0159 B24: each BigInt field, index and Map value is kept, with a
+  value that is SameValue to the authored value.
+- **B6.** No reference targets a chunk through the marker, and no
+  reference writes a BigInt slot (above).
+- **B7.** A grant on a `q` whose whole result is a BigInt is eager or
+  late, never deferred, because its parse ends `INITIALIZED`. A holder
+  with BigInt slots keeps its Blob and list uses, so a grant on it
+  takes the forms of B7. For item 5, such a chunk `q` has the reason
+  `null`, so the close step does not change it
+  (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+  The marker makes no chunk, so a parse after EOF looks up no ID for
+  it.
+- **B8 and B9.** A `then` on a recipe at a `q` with a BigInt result
+  parses it and grants at once. The order facts of B9 hold, and the
+  marker adds no grant. A BigInt is a value, not an allocation of the
+  walk, so fact 4 is unchanged.
+- **B10.** Registrations are named by position. Both schedules revive
+  the same rows by the same client cases, so each position decodes to
+  a SameValue value in both schedules (LLP 0159 B24, observation).
+- **B11.** The same-row aliases of the base input are unchanged. An
+  alias path ends at a shell or a binary slot, never at a BigInt slot
+  (A2 above). The trees of the new work have no alias.
+
+**Claim.** B2–B11, the Boundary contract guarantee and the invariants
+of this LLP hold for every input of `MRI` of LLP 0159 B24 under B1,
+with A1–A7 read as above. The marker adds no chunk, edge, entry or
+reference, and no field is deleted. A registration on a `q` whose whole
+result is a BigInt gets that BigInt as its argument. ∎
+
+The limits of B12 hold for `MRI`, with the cases beyond B24 of
+LLP 0159 in place of the cases outside `MRF`. A BigInt Map key or Set
+member, an array hole and a collection whose entries a host adds by
+other steps are among them.
 
 ## Boundary contract
 
@@ -1163,6 +1286,7 @@ production client. B13: an input of `MRL` of LLP 0159 B20 with A1–A7
 read for it. B14: an input of `MRU` of LLP 0159 B21 with A1–A7 read
 for it. B15: an input of `MRS` of LLP 0159 B22 with A1–A7 read for
 it. B16: an input of `MRK` of LLP 0159 B23 with A1–A7 read for it.
+B17: an input of `MRI` of LLP 0159 B24 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1226,6 +1350,8 @@ before that chunk is `INITIALIZED`. Only the order facts of B9 hold.
 - `Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
   construct a Map or a Set with special-number keys or members (B16).
+- `Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`
+  decodes a BigInt (B17).
 - LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
   give the delivery relation, the order of readiness edges, the
   admitted same-row aliases, the service, the path-N premises and the
@@ -1259,7 +1385,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B16 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B17 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

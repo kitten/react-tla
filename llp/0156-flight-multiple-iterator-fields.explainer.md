@@ -38,7 +38,8 @@ hint calls. B17 reads B16 for the long-text leaves of `MRL` of
 LLP 0159 B20. B18 reads B17 for the `undefined` slots of `MRU` of
 LLP 0159 B21. B19 reads B18 for the special numbers of `MRS` of
 LLP 0159 B22. B20 reads B19 for the special-number keys and members of
-`MRK` of LLP 0159 B23.
+`MRK` of LLP 0159 B23. B21 reads B20 for the BigInt values of `MRI` of
+LLP 0159 B24.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -2264,7 +2265,8 @@ set `D`.
 
 - **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159. B20
   reads `NaN` and the infinities as Map keys and Set members
-  (`MRKH`). A BigInt and an array hole stay outside.
+  (`MRKH`), and B21 reads BigInt values (`MRIH`). A BigInt key or
+  member and an array hole stay outside.
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
@@ -2340,8 +2342,122 @@ inputs of `MRK` in its set `D`.
 
 **Limits.** Each names its first missing obligation.
 
-- **Inputs outside `MRK`.** As in the list beyond B23 of LLP 0159. A
-  BigInt and an array hole stay outside.
+- **Inputs outside `MRK`.** As in the list beyond B23 of LLP 0159. B21
+  reads BigInt values (`MRIH`). A BigInt key or member and an array
+  hole stay outside.
+- **Other hint sites.** As in the limits of B16.
+- **The other limits of B14.**
+
+### B21: Hints before the first suspension with BigInt values
+
+Prose-only. B19 and B20 read `MRS` and `MRK` only. This section reads
+B20 for the class `MRI` of LLP 0159 B24, whose trees can also hold
+BigInt values at every value position: a field of `R`, the value at a
+record key, an array index, a Map value and the whole result of a
+Promise. A BigInt is never a Map key or a Set member. It is a source
+proof in prose for every finite number of fields, calls, nodes and
+leaves. No model checks it.
+
+**The class `MRIH`.** Let `B` be an input of `MRI` of LLP 0159 B24,
+with the premises of that section. An input `BH` of `MRIH` is `B` with
+the hint programs of B16, as in B19. KH1–KH5 and KR hold as B20 reads
+them, with `B` in place of the input of `MRK` there. A BigInt is a
+leaf, not a node (LLP 0159 B24 item 1), so KR does not change.
+
+**EH for `MRIH`.** EH holds as B20 reads it. The BigInt step of
+LLP 0159 B24 runs no authored code. The value is not an object, so the
+`toJSON` test of `resolveModel` stops at its `typeof` conjunct, before
+it reads `value.toJSON`
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+`renderModel` adds the length of the key to the row size
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`).
+`renderModelDestructive` writes the task model and takes the BigInt
+branch, which runs the taint test when the flag is on and returns the
+marker of `serializeBigInt`
+(`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5377@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4095@f732f2ad70f3`).
+The taint test finds no entry, and `toString` is the unmodified
+`BigInt.prototype.toString` (LLP 0159 B24 item 4). The retry of a `q`
+whose whole result is a BigInt takes the same branch and queues the row
+`q:"$n…"`
+(`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`).
+So the step makes no hint, and the only hint calls under this request
+are the calls `d(i,j)`.
+
+**Overlap.** Each input of `MRK` is an input of `MRI` with no BigInt
+(LLP 0159 B24). So `MRIH` contains `MRKH`, and for those inputs the
+steps below repeat B20.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MRIH`, with the
+base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
+
+*Proof.* The steps of B20, with these readings for the BigInt values.
+
+1. **Where each call runs.** The BigInt step runs in the walk of the
+   holder job of its slot: in the root walk for holder 0, in the nested
+   frame of a list for holder `L`, and in the retry of `q` for holder
+   `q`, which is a later job. Beyond the walk functions it calls only
+   the taint test and `serializeBigInt`, which reads the built-in
+   `toString` and returns a string. So it makes no task, no ping, no
+   flush and no scheduled work, and each hint call still runs in the
+   root task, with `currentRequest` set, while `hasPendingTask` holds,
+   and no flush runs inside the root task.
+2. **The hint step under the flag.** As in B19 step 2. The BigInt step
+   makes no lookup, no dedupe entry and no ledger call, and it reads no
+   `currentUnit`. The hint step reads no field that the BigInt step
+   writes, and the BigInt step reads neither the key set nor the hint
+   queue. The taint test reads only the taint registry, which the hint
+   path does not write.
+3. **The inventory.** The BigInt step reads only its slot `c[k]`, the
+   length of `k` and, with the flag on, the taint registry. The slot is
+   an own data slot (LLP 0159 B24 item 3), so the read runs no getter.
+   The step writes only the task model, the row size and slot `k` of
+   the fresh copy that `resolveModel` builds for the holder row
+   (`Source packages/react-server/src/ReactFlightServer.js:3657@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+   So at each BigInt visit of the root task the runs of `BH` and `B`
+   write the same marker at the same slot of the same holder row. The
+   step adds no ID, no pending unit, no row and no pair. Each later job
+   of `BH` pushes the rows and pairs of the same job of `B`. A BigInt
+   is in none of the sets `P`, `B` and `L` of the LLP 0107 charge table
+   and adds no term to the debt (LLP 0159 B24). So P1–P4 of LLP 0159
+   B19 and B20, the bound `AT` and the lifetime pending count of
+   LLP 0159 B20 hold for `BH` with the same results.
+4. **Framing.** The marker is a JSON string with no escape in the row
+   of its holder, so it adds no row kind, no length tag and no line
+   feed (LLP 0159 B24 fact 4). The row at a `q` whose whole result is a
+   BigInt is an untagged model row with a hex ID and a colon.
+5. **The initial queue, later batches, pressure and close.** As in B19
+   step 5. The BigInt step adds no entry to a queue and no pending unit.
+6. **Erasure with an empty successor.** As in B19 step 6, with the
+   publication facts of LLP 0159 B24.
+7. **The observation.** Every completed run of `BH` has the certified
+   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   B17 and B19–B24, with SameValue for each BigInt. The client decodes
+   each marker by case `n` in the parse of its holder row
+   (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`),
+   and a hint row reads, writes and registers on no chunk. So the run
+   of `BH` and the client run of its re-split decode the same BigInts at
+   the same slots.
+8. **The dispatch list.** As in B16 step 8. ∎
+
+**Disjointness.** The disjointness of B20 holds. In addition, the
+BigInt step reads no state that the hint path writes (step 3), and the
+hint path reads none that the BigInt step writes: the task model, the
+row size and the slots of the copy.
+
+**Host effects and Q61.** As in B16, this section makes no claim about
+what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B31 carries
+`MRIH` to the final tree for the container, and puts the hint-free
+inputs of `MRI` in its set `D`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRI`.** As in the list beyond B24 of LLP 0159. A
+  BigInt Map key or Set member and an array hole stay outside.
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
@@ -2370,7 +2486,9 @@ inputs of `MRU` of LLP 0159 B21, under the same premises read for
 `MRU`. B19 covers `MRSH`, the same calls in the inputs of `MRS` of
 LLP 0159 B22, under the same premises read for `MRS`. B20 covers
 `MRKH`, the same calls in the inputs of `MRK` of LLP 0159 B23, under
-the same premises read for `MRK`. Every other
+the same premises read for `MRK`. B21 covers `MRIH`, the same calls in
+the inputs of `MRI` of LLP 0159 B24, under the same premises read for
+`MRI`. Every other
 input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -2469,8 +2587,9 @@ the base input (B14). The same holds for the classes of B15, for
 `MRFH` of B16, for `MRLH` of B17, whose text pairs are the same in
 the runs with and without hints, for `MRUH` of B18, whose
 `undefined` slots add no ID, pending unit or row in either run, and
-for `MRSH` of B19, whose special numbers add none either, and for
-`MRKH` of B20, whose special-number keys and members add none either.
+for `MRSH` of B19, whose special numbers add none either, for
+`MRKH` of B20, whose special-number keys and members add none either,
+and for `MRIH` of B21, whose BigInt values add none either.
 
 ## Model
 
@@ -2494,7 +2613,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B20 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B21 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
