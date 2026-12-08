@@ -563,11 +563,14 @@ result of a Promise held directly by a root field: the Promise chunk
 waits on the list once and gets the collection at the empty-key
 release. Its B19 gives one structural induction over successful
 finite fresh trees of records, dense arrays, Blobs, Maps with scalar
-keys, Sets of nodes and fulfilled native Promises at any depth. It
-discharges the obligations of its B18 at each site: an inner list row
-precedes its outer list row, a waiting inner list adds one dependency
-to the outer list group, and a Promise at any position has the
-creator of its holder and adds no dependency. Blob keys, other leaves,
+keys, Sets and fulfilled exact native Promises at any depth, with
+short scalar leaves at any position, scalar Set members and empty
+records, arrays, Maps and Sets. It discharges the obligations of its
+B18 at each site: an inner list row precedes its outer list row, a
+waiting inner list adds one dependency to the outer list group, a
+Promise at any position has the creator of its holder and adds no
+dependency, and a short scalar reserves nothing and adds no
+dependency. Blob keys, `undefined`, long strings and the other leaves,
 rejecting Promises, trees in handle outcomes and shared nodes stay
 open. It has no model and adds no gate result.
 

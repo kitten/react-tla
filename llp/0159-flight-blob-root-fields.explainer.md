@@ -37,7 +37,8 @@ collection as the whole result of an unshared native Promise held
 directly by a root field. B18 lists the obligations for further
 nesting. B19 discharges them by one structural induction for
 successful finite fresh trees of records, dense arrays, Blobs, Maps
-with scalar keys, Sets and native Promises at any depth.
+with scalar keys, Sets and exact native Promises at any depth, with
+short scalar leaves and empty containers.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, containers,
@@ -63,7 +64,17 @@ of its B13. Let `MR` be the base input with these additions:
    - **Promise result.** A native Promise `p` that fulfills with a
      Blob `β`. The premise of LLP 0156 B10 item 1 holds for `p`: no
      `status` field before its discovery, unmodified built-ins, so the
-     walk takes the default thenable arm.
+     walk takes the default thenable arm. Also, `p` is an **exact**
+     Promise: an object of the request realm whose prototype is the
+     unmodified `Promise.prototype`, not a Proxy, not an instance of a
+     subclass, and with no own property before its discovery. So the
+     walk reads `toJSON`, `$$typeof`, `then` and `status` of `p` only
+     from the unmodified prototypes, and no read and no call of `then`
+     runs authored code
+     (`Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:4764@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`,
+     1807).
 
    The new keys satisfy the key restrictions of LLP 0107. They take
    any positions in the walk order of `R`. A base input of `MX1` or
@@ -534,7 +545,8 @@ Prose-only.
   S1–S4 (B16). A collection as the whole result of a Promise held
   directly by a root field, with the release at the empty key (B17).
   The structural induction over fresh trees, with N1–N7 of B18 at
-  each site of its grammar (B19).
+  each site of its grammar, short scalar leaves, scalar Set members,
+  empty containers and each short scalar Promise result (B19).
 - **Not proved.** The obligations of B18 outside the grammar of B19.
 - **Taken from family LLPs.** The Blob work, order facts, debt terms
   and ledger steps of LLP 0158 B2–B9 and B13, the Blob yields of
@@ -576,7 +588,9 @@ the tree to at least one Blob. Let `MRN` be `MR` with these additions:
    revival field, such as `__proto__`, `then`, `toJSON` or `$$typeof`.
 3. **Arrays.** The prototype of each array of `T` is the unmodified
    `Array.prototype`. The array has an own data element at each index
-   below its length and no other own enumerable field.
+   below its length. It has no own property other than these indices
+   and `length`, enumerable or not. So it has no own `then`, `toJSON`
+   or `$$typeof`.
 4. **Leaves.** Each Blob of `T` satisfies B1 items 2, 4 and 5.
 5. **No Proxy.** Each record and each array of `T` is an ordinary
    object of the request realm, not a Proxy, and each `p` is not a
@@ -601,8 +615,10 @@ returned array and each own key of a returned record
 `Source packages/react-server/src/ReactFlightServer.js:4621@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
-No value of `T` has a `toJSON` method, because the keys exclude it and
-the prototypes are unmodified. For a container `c` of `T`,
+No container of `T` has a `toJSON`, `then` or `$$typeof` property: a
+record has no such key (item 2), an array has no own property other
+than its indices and `length` (item 3), and the prototypes are
+unmodified. For a container `c` of `T`,
 `renderModelDestructive`
 (`Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`)
 takes no early branch. `c` has no `$$typeof`, so no element, lazy or
@@ -807,9 +823,9 @@ names its first missing premise.
   (5059), the client deletes `__proto__` at revival (6515), a `then`
   function takes the thenable arm, and an empty key meets the rule of
   `fulfillReference` for the value of the handler (2083).
-- **Accessors, mutation, other prototypes, sparse arrays and extra
-  array fields.** An inventory of authored code and changes in the
-  root job or in the retry of `q`. An accessor runs authored code in
+- **Accessors, mutation, other prototypes, sparse arrays and other
+  own array properties, enumerable or not.** An inventory of authored
+  code and changes in the root job or in the retry of `q`. An accessor runs authored code in
   the walk, which B1 item 6 does not cover.
 - **A Promise, an element or another special value inside a tree, or
   a tree in a Promise that is held elsewhere.** The premises of B10
@@ -1591,8 +1607,9 @@ Under U1–U4 these claims hold.
      `handler.value` to the result.
 
    The parent is never an element tuple: its index 0 is a Blob, a
-   collection, a container, a scalar Map key or the placeholder, and
-   the wrapper has no index 0. Then `fulfillReference` removes one
+   collection, a container, a scalar Map key or the placeholder, or in
+   B19 a short scalar or a Promise chunk (B19 N4), and the wrapper has
+   no index 0. Then `fulfillReference` removes one
    dependency of the handler of `H`. If none remains and `H` is still
    blocked, `initializeChunkIfUnblocked` initializes `H` with
    `handler.value` (2041, 2016).
@@ -1871,43 +1888,53 @@ Prose-only. This section gives one structural induction for the
 obligations N1–N7 of B18, for one grammar. A **fresh tree** is a value
 `V` of this grammar:
 
-`V ::= β | {k1: V1, …, kn: Vn} | [V1, …, Vn] | Map⟨(c1, V1), …, (cn, Vn)⟩ | Set⟨V1, …, Vn⟩ | Promise⟨W⟩`
+`V ::= s | β | {k1: V1, …, kn: Vn} | [V1, …, Vn] | Map⟨(c1, V1), …, (cn, Vn)⟩ | Set⟨V1, …, Vn⟩ | Promise⟨W⟩`
 
-with `n ≥ 1`, where `W` is a `V` that is not of the form
-`Promise⟨…⟩`. Here `β` is a Blob, `{…}` is a record and `[…]` a dense
-array as in B12, `Map⟨…⟩` is a native Map with the entries `(ci, Vi)`
-in insertion order, `Set⟨…⟩` is a native Set with the members `Vi` in
-insertion order, and `Promise⟨W⟩` is a native Promise that fulfills
-with `W`. Each `ci` is a scalar Map key. A **node** is a Blob, a
-record, an array, a Map, a Set or a Promise of the tree. A scalar Map
-key is not a node. Each branch of the grammar ends at Blobs, so each
-finite tree has at least one Blob. Let `MRF` be `MRP` with these
-additions:
+with `n ≥ 0`, where `W` is a `V` that is not of the form
+`Promise⟨…⟩`. Here `s` is a **short scalar**, a value of the scalar
+key domain of B13 item 2: a string of fewer than 1024 UTF-16 units,
+`null`, a boolean, or a finite number other than negative zero. `β` is
+a Blob, `{…}` is a record and `[…]` a dense array as in B12, `Map⟨…⟩`
+is a native Map with the entries `(ci, Vi)` in insertion order,
+`Set⟨…⟩` is a native Set with the members `Vi` in insertion order, and
+`Promise⟨W⟩` is a native Promise that fulfills with `W`. Each `ci` is a
+short scalar used as a Map key. A **node** is a Blob, a record, an
+array, a Map, a Set or a Promise of the tree. A short scalar is not a
+node: it has no identity in the walk. With `n = 0` a record, an array,
+a Map or a Set is **empty**. A tree need not hold a Blob. Let `MRF` be
+`MRP` with these additions:
 
 1. **Tree fields.** Any finite number of new own fields of `R`. Each
    holds a fresh tree. The new keys satisfy B1 item 1.
-2. **Records and arrays.** Each satisfies items 2, 3 and 5 of B12.
+2. **Records and arrays.** Each satisfies items 2, 3 and 5 of B12. So
+   an array has no own property other than its indices and `length`.
 3. **Collections.** Each Map and Set satisfies item 4 of B13. Each Map
-   has `n ≥ 1` entries, and each key is in the scalar key domain of
-   B13 item 2. Each Set has `n ≥ 1` members, and each member is a
-   node. So no member is a scalar, and no key is a Blob or another
-   node.
-4. **Promises.** Each Promise is a native Promise of the request
-   realm, not a Proxy, with the premise of B1 item 1: no `status`
-   field before its discovery and unmodified built-ins, so the walk
-   takes the default arm. It fulfills. It does not reject. Its
-   fulfillment value is the node `W` of the grammar, and `W` is not a
-   Promise. This is a premise of the class. This LLP cites no source
-   for the assimilation of a thenable by a native Promise.
-5. **Leaves.** Each Blob satisfies B1 items 2, 4 and 5.
+   has `n ≥ 0` entries, and each key is a short scalar. Each Set has
+   `n ≥ 0` members, and each member is a node or a short scalar. So no
+   key is a node. The scalar members of a Set are distinct by
+   SameValueZero, as in every native Set, and they are distinct by
+   value, because negative zero and NaN are not short scalars.
+4. **Promises.** Each Promise is an exact native Promise of the request
+   realm with the premises of B1 item 1: not a Proxy, not an instance
+   of a subclass, the unmodified `Promise.prototype` as its prototype,
+   no own property before its discovery and unmodified built-ins. So
+   the walk takes the default arm and runs no authored code at the
+   Promise. It fulfills. It does not reject. Its fulfillment value is
+   the value `W` of the grammar, a short scalar or a node, and `W` is
+   not a Promise. This is a premise of the class. This LLP cites no
+   source for the assimilation of a thenable by a native Promise.
+5. **Leaves.** Each Blob satisfies B1 items 2, 4 and 5. Each short
+   scalar is an ordinary leaf of LLP 0107, with no taint registration
+   (LLP 0107 boundary contract). On the server, `Object.prototype` and
+   the global `Date` are unmodified built-ins, as in LLP 0156 B10
+   item 1.
 6. **Identity.** Each value of item 1 has no shared node. Each node
    occurs once in the input, at one position: a field of `R`, a
    record key, an array index, a Map value, a Set member or the
-   result of one Promise. No
-   node is reachable from another field, another tree, the base
-   input, an outcome of a handle or a key. No authored code changes a
-   node after the request starts. So each node is fresh, singly held
-   and on no cycle.
+   result of one Promise. No node is reachable from another field,
+   another tree, the base input, an outcome of a handle or a key. No
+   authored code changes a node after the request starts. So each node
+   is fresh, singly held and on no cycle.
 7. **Ledger flag.** B1 item 6 holds.
 
 Each new field of `MR`, `MRN`, `MRC`, `MRT` and `MRP` is a fresh tree
@@ -1918,9 +1945,10 @@ section repeats their results as cases of one induction.
 **chunk nodes**. A Blob has its Blob task `b`, a Map or Set its list
 task `L`, and a Promise its Promise task `q`. Each task has its own ID,
 pending unit and row. A record, an array and a Map pair are **inline**.
-They have no task, ID, pending unit or row. The **holder** `h(n)` of a
-node `n` is the task whose row holds `n` inline or holds the marker of
-`n`:
+They have no task, ID, pending unit or row. A short scalar is also
+inline: it is in the row of the task that holds its position, by the
+same rules as a node at that position. The **holder** `h(n)` of a node
+`n` is the task whose row holds `n` inline or holds the marker of `n`:
 
 - the root task 0, if the path from `R` to `n` passes through no chunk
   node other than `n`;
@@ -1935,8 +1963,9 @@ job for holder 0, the retry of `q` for holder `q`, and the retry of
 the row of its holder, and an **independent chunk** if it is a chunk
 node. This is the class of N7.
 
-**Server: four walks.** Each new node is visited by one walk of one
-of these kinds. The only exception is the result of a Promise: W4
+**Server: four walks.** Each new node and each short scalar is
+visited by one walk of one of these kinds. The only exception is the
+result of a Promise: W4
 visits it first, and a record or array result is visited again at the
 start of W2, as its own-root hit. Each task of the new work has a
 `null` key path and a false implicit slot: the root task by B2, each
@@ -1953,20 +1982,46 @@ context of the walking task (1680).
 - **W4: the first render of a retry of `q`.** It visits only the result
   `W`, from the shared empty root with the empty key.
 
-**Walk lemma.** Take a visit of a node `n` by a walk of kind W1–W3,
-with a parent `c` and a slot key `k`. Then `modelRoot` is `null` at the
-visit, and the visit takes one of these steps:
+**Walk lemma.** Take a visit of a node `n` or a short scalar `s` by a
+walk of kind W1–W3, with a parent `c` and a slot key `k`. Here `c` is
+`R`, a record or array of the tree, a list `E` or a pair. Then
+`modelRoot` is `null` at the visit, and the visit takes one of these
+steps:
 
 - **Record or array.** `n` is fresh, so the lookup misses (4998). The
   walk writes the path entry of `n` below `c` (5059), because `k` has
   no colon and `c` has an entry. `n` returns itself (2656, 5202), and
-  the walk visits its children. Nothing is reserved.
+  the walk visits its children. An empty record or array has no
+  child. Nothing is reserved.
 - **Blob.** A miss, a path entry and `serializeBlob` (4496), as in B2.
   The Blob task is made in the holder job.
 - **Map or Set.** A miss, a path entry, the Map or Set branch (5098,
   5101) and the outline of B16 item 1. The list task `L` is made in
   the holder job. Its retry is a nested frame that runs one walk of
   kind W3 on `E`. The walk returns `$Q` or `$W` with the hex ID `L`.
+  An empty Map or Set takes the same steps: `Array.from` gives the
+  empty list `E`, and `serializeMap` and `serializeSet` outline it with
+  no test of its length (4346, 4371). The walk of `E` takes its two
+  own-root hits and visits no element, and the row at `L` is `[]`.
+- **Short scalar.** `s` is not an object, so the walk makes no lookup,
+  writes no path entry and reads no `modelRoot`. `null` returns at
+  once
+  (`Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`).
+  A boolean returns itself, and a finite number other than negative
+  zero returns itself
+  (`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`).
+  A string adds its length to the row size, which the walk reads only
+  to defer an element or a lazy value
+  (`Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4894@f732f2ad70f3`).
+  If it ends with `Z`, the walk tests whether `c[k]` is a Date. `c[k]`
+  is an own data field that holds the string, and `Date` is unmodified
+  (item 5), so the test is false and runs no authored code
+  (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+  The string has fewer than 1024 units, so it takes no text row
+  (5265). It returns the string with a leading `$` escaped (4576).
+  Nothing is reserved: no task, ID, pending unit or row.
 - **Promise.** `n` has a `then` function, so the walk takes the
   thenable arm
   (`Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`)
@@ -1979,26 +2034,62 @@ visit, and the visit takes one of these steps:
   The walk returns `$@` with the hex ID `q`. `n` gets no path entry.
 
 Take the visit of the result `W` by a walk of kind W4. `modelRoot` is
-`W` (7754). `W` has no entry: the entry at `q` is the entry of the
-Promise (3490), and `W` is fresh. The empty root has no entry, so the
-walk writes no path entry. Then:
+`W` (7754). If `W` is a node, it has no entry: the entry at `q` is the
+entry of the Promise (3490), and `W` is fresh. The empty root has no
+entry, so the walk writes no path entry. Then:
 
 - **`W` is a Blob.** The steps of B2 for a Promise result. The render
   returns the marker, and the row at `q` is its JSON string (7813).
 - **`W` is a record or an array.** The render returns `W` and visits
   no field. The retry writes the by-value entry of `W` at `q` (7800) and
-  runs one walk of kind W2 (B12).
+  runs one walk of kind W2 (B12). For an empty `W` that walk takes the
+  own-root hit and visits no field, and the row at `q` is `{}` or
+  `[]`.
 - **`W` is a Map or a Set.** Site S4 of B16. The render returns the
   marker, and the row at `q` is its JSON string, with no second walk
-  (7778, 7813).
+  (7778, 7813). An empty `W` takes the same steps with the row `[]`
+  at `L`.
+- **`W` is a short scalar.** The render takes the scalar step of the
+  walk lemma with the empty root as `c` and the empty key as `k`. The
+  empty root is a plain object of the server module with no own field,
+  and `Object.prototype` is unmodified (item 5), so for a string that
+  ends with `Z` the Date test reads `undefined` and is false (5250).
+  The retry sets `modelRoot` to the rendered scalar (7778). That value
+  is not an object, so the retry writes no entry, makes no second walk
+  and queues the row at `q` with `stringify` of that value (7800,
+  7813). Each kind is checked on its own:
+  - a string: the render returns it with a leading `$` escaped, and
+    the row is a JSON string, so it starts with `"`;
+  - a finite number other than negative zero: the render returns the
+    number, and the row is a JSON number, so it starts with a digit or
+    `-`;
+  - a boolean: the row is `true` or `false`;
+  - `null`: `modelRoot` is `null` from 7754, the render returns `null`
+    at once (4760), and the row is `null`.
+
+  No row starts with a tag byte. The client takes a tag only for the
+  length tags, which are uppercase letters and `o`, `b`, `s`, `l`, `g`
+  and `m`, and for `A` to `Z`, `#`, `r` and `x`
+  (`Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`).
+  `"`, a digit, `-`, `t`, `f` and `n` are none of these. So each such
+  row is an untagged model row at `q`. A scalar left in `modelRoot`
+  has no effect, because a walk compares `modelRoot` only with an
+  object at a hit (B4 item 3), as for the marker of S4.
 - **`W` is a Promise.** Excluded by item 4.
+
+`W` is never `undefined` or a string of 1024 or more units. These are
+outside the short scalar domain. The render of `undefined` returns the
+`$undefined` marker (4061), and the render of a long string reserves a
+text row (4332). Neither case is proved here.
 
 The proof is an induction on the height of the frame nesting, which
 is finite because each tree is finite. A walk of kind W3 starts with
 `null` after its second own-root hit, and each nested frame in it ends
-with `null` by induction. So it ends with `null`. By item 6 each walk
-visits each of its nodes once, and apart from the Promise results
-above, each node has one walk.
+with `null` by induction. So it ends with `null`. A scalar step and an
+empty container do not change `modelRoot`. By item 6 each walk visits
+each of its nodes once, and apart from the Promise results above, each
+node has one walk.
 
 **N1: every outline site.** An outline runs at each visit of a Map or
 a Set. The visit is in a walk of kind W1, W2 or W3, or it is the
@@ -2019,9 +2110,11 @@ frame is synchronous, the creators are those below, the frame queues
 the row at `L` and ends with `null`, and the row at `L` precedes the
 holder row. A walk reads `modelRoot` only at a hit (B4 item 3). The
 hits of the new work are only the own roots of tasks: the top of a
-record or array result in W2, the two own roots of each `E` and the
-own root of each Blob retry. Each such hit is at the start of its walk,
-before any outline of that walk. So no lookup after a frame reads
+record or array result in W2, and the two own-root hits of each `E`
+and of the task array of each Blob retry. The task array has its
+by-value entry from its creation, so the first render and the second
+walk of the Blob retry each hit it, as for `E`. Each such hit is at
+the start of its walk, before any outline of that walk. So no lookup after a frame reads
 `modelRoot`, and at W4 no lookup runs between the frame and the write
 of 7778. A later hit of the root walk in the base input reads `null`,
 as without the outline (B14).
@@ -2051,7 +2144,8 @@ Promise group below.
 with its path entry or its Promise reference, each record or array
 result with its by-value entry at its `q`, each list `E` with its
 entry at `L`, each pair with its path entry below `E`, the task arrays
-and the windows. A Map or Set result has no entry. By item 6 each walk
+and the windows. A Map or Set result has no entry, and a short scalar
+has none. By item 6 each walk
 of the new work visits only the nodes of its own tree, its own lists
 and its own task arrays, once each. So each lookup misses, except the
 own-root hits above, and these read only entries that the same task
@@ -2063,9 +2157,11 @@ these keys added.
 **Tokens, IDs and debt.** Each node is visited once, so each chunk
 node reserves once: a Blob its task and, in its retry, the
 definitions of B5; a Map or Set its list task, which is its one
-collection token of LLP 0134 B8; a Promise its Promise task. Inline
-nodes, lists, pairs and scalar Map keys reserve nothing. A string key
-takes no long-text branch (B13). So
+collection token of LLP 0134 B8, also when it is empty; a Promise its
+Promise task. Inline nodes, also empty ones, lists, pairs and short
+scalars reserve nothing. A short scalar is in none of the sets `P`,
+`B` and `L` of the LLP 0107 charge table: a string of it has fewer
+than 1024 units and takes no long-text branch (5265). So
 
 `AR = A0 + nP + nC + Σβ (1 + mβ + hβ)`
 
@@ -2081,16 +2177,24 @@ while a Blob is read or a Promise is pending.
 **Publication partial order.** The regular queue satisfies these
 facts and no others that the proof uses:
 
-- **P1: list before holder.** The row at `L` is queued inside the
-  frame of its outline, before the walk of the holder job ends. The
-  holder row is queued after that walk (6208, 7813). So the row at `L`
-  precedes the row of `h(κ)`. For a list in a list, the inner row
-  precedes the outer row. The rows of nested lists are queued in
-  post-order of the tree.
-- **P2: holder before Promise.** The row of `h(p)` is queued in the
-  holder job. The retry of `q` runs in a later work batch (N2). So the
-  row of `h(p)` precedes the row at `q` and every row that the retry of
-  `q` queues.
+- **P1: list before holder.** Let `n` be a Map or Set node with the
+  list task `L`. The row at `L` is queued inside the frame of its
+  outline, before the walk of the holder job ends. The holder row is
+  queued after that walk. A holder row with an object model is the row
+  at 0, at a list, or at `q` with a record or array result. It is
+  queued through `emitChunk`, then `resolveModel` from `{'': value}`,
+  then `emitModelChunk`
+  (`Source packages/react-server/src/ReactFlightServer.js:7812@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7685@f732f2ad70f3`,
+  6208). A row at `q` with a string model, the marker of a whole
+  result, is queued through 7813 and 6208. So the row at `L` precedes
+  the row of `h(n)`. For a list in a list, the inner row precedes the
+  outer row. The rows of nested lists are queued in post-order of the
+  tree.
+- **P2: holder before Promise.** Let `n` be a Promise node with the
+  task `q`. The row of `h(n)` is queued in the holder job. The retry of
+  `q` runs in a later work batch (N2). So the row of `h(n)` precedes
+  the row at `q` and every row that the retry of `q` queues.
 - **P3: holder before Blob block.** The holder job makes the Blob task,
   so by O2 of LLP 0158 B3 the input block of `β` follows the holder
   row.
@@ -2121,21 +2225,38 @@ applies to each use with these readings:
   of `L` is itself the parse of a holder whose uses satisfy U1–U4, by
   induction on the height of the list nesting.
 
+**Client: short scalars and empty containers.** `reviveModel` keeps a
+short scalar at its slot. A string that starts with `$` goes to
+`parseModelString`, which removes the escape and returns the string
+with no reference and no dependency. Every other short scalar returns
+itself (6515,
+`Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`).
+No short scalar revives to `undefined`, so no field is deleted. An
+empty record or array revives to itself and has no child. The row at
+`L` of an empty Map or Set is `[]`. Its nested parse ends with no
+dependency, so the use is inline (B15 claim 1), and the mapper makes
+`new Map([])` or `new Set([])` (2891, 2898). A row at `q` with a short
+scalar result is parsed in the fill or at the first `then`, as every
+row at `q`. Its parse creates no handler, so chunk `q` completes in
+that parse with the decoded scalar.
+
 **Group lemma.** For each holder `H`, at the end of its parse:
 
-- each Blob use of the row of `H` whose model at `b` is missing adds
-  one dependency;
+- each Blob use of the row of `H` whose model at `b` is missing at
+  that parse adds one dependency;
 - each list use of the row of `H` whose parse ends with a dependency
   adds one dependency (B15 claim 3);
-- each `$@` and each inline node adds none;
+- each `$@`, each inline node and each short scalar adds none;
 - the root adds its base dependencies (B6), and no other holder has a
   base dependency.
 
 The proof is by induction on the height of the list nesting, with B15
 claims 1–4 at each use. In particular, the parse of a list `L` ends
-with a dependency exactly when some Blob of its subtree is missing,
-where the subtree goes through inline nodes and inner lists but not
-through a Promise. An inner list that waits adds one dependency to its
+with a dependency exactly when some Blob of its subtree is missing at
+that parse, where the subtree goes through inline nodes and inner
+lists but not through a Promise. So a list with no Blob in that
+subtree, such as an empty list or a list of short scalars, never
+waits. An inner list that waits adds one dependency to its
 outer list group, once, because its marker is read once. This is the
 second part of N3.
 
@@ -2153,22 +2274,36 @@ each reference in the chain is woken once.
 
 **N4: positions.** Each slot key is a key of B1 item 1 or B12 item 2,
 or a decimal index. So no slot key is empty, `__proto__` or has a
-colon. The empty key occurs only at the top of a row at `q`. The
-element arm of `fulfillReference` needs a holder value that is an
-element (2083). Each holder value is a record, an array, a list, a
-Blob, a Map, a Set or the placeholder, so the arm is not taken. Index
-0 of each parsed array holds a decoded node, a pair, a Promise chunk,
-the placeholder or a scalar Map key. The server escapes each string
-that starts with `$`
+colon. Every row is revived at the empty key of its wrapper (6507).
+A marker at the empty key occurs only in a row at `q` whose result is
+a Blob, a Map or a Set. At every other row the empty key holds a
+record, an array, a list or a short scalar. The element arm of
+`fulfillReference` needs a holder value that is an element (2083).
+Each holder value is a record, an array, a list, a Blob, a Map, a Set,
+a short scalar or the placeholder, so the arm is not taken. Index 0 of
+each parsed array holds a decoded node, a pair, a Promise chunk, the
+placeholder or a short scalar. The server escapes each string that
+starts with `$`
 (`Source packages/react-server/src/ReactFlightServer.js:4576@f732f2ad70f3`),
-so no index 0 revives to the element tag (6515).
+so no index 0 revives to the element tag, and a string `$` at index 0
+revives to the string, not to the tag (6515, 3045). An empty array has
+no index 0.
 
 **N5: entries.** Each entry of a record, an array, a Set list or a
-pair is a node or a scalar Map key. A node is charged by its own row
-of this section. A scalar Map key is an LLP 0107 leaf at index 0 of its
-pair and reserves nothing (B13). No other entry occurs, so the charge
-statement of B12 and B13 is complete for `MRF`. No list has a second
-path to a node, so the LLP 0117 same-row alias rules have no case.
+pair is a node or a short scalar, and a Promise result is one of
+these too. A node is charged by its own row of this section. A short
+scalar is an LLP 0107 leaf in none of the sets `P`, `B` and `L` of the
+LLP 0107 charge table, so it is charged nothing and reserves nothing,
+at any position: a Map key, a Map value, a Set member, a record field,
+an array index, a field of `R` or a Promise result. An empty record or
+array is charged nothing. An empty Map or Set is charged its one
+collection token, as a non-empty one, and LLP 0117 lets empty
+collections take the same outline path. No other entry occurs, so the
+charge statement of B12 and B13 is complete for `MRF`. The LLP 0117
+same-row alias rules concern a second visit of an identity. A short
+scalar has no identity in the walk, because the walk makes no lookup
+for it, and no node has a second path (item 6). So the rules have no
+case.
 
 **N6: rank and cycles.** Add a slot edge from each parent node or
 field to each child node, a list edge from each Map or Set to each
@@ -2184,13 +2319,17 @@ its own parse. So the cycle steps of 1232 and 785 do not run.
 any depth below it goes to the group of its holder. A chunk node is an
 independent chunk with its own row and parse. Its contribution to the
 group of its holder is at most one: a Blob adds one if missing, a list
-one if blocked, and a Promise none.
+one if blocked, and a Promise none. A short scalar is in the row of
+its holder and adds none.
 
 **Readiness of each group.** The root group is the count of the group
 lemma for holder 0, one group for all fields of `R`, as in B14. Each
 Promise group is the count for its `q`. Each list group is the count
-for its `L`. With a zero count a group completes in its parse.
-Otherwise it completes in the dispatch of the row at `b` whose release
+for its `L`. With a zero count a group completes in its parse. A row
+with no Blob use and no list use that waits has a zero count, apart
+from the base dependencies of the root: for example a row of short
+scalars and empty containers, or a row at `q` with a short scalar
+result. Otherwise it completes in the dispatch of the row at `b` whose release
 chain removes its last dependency, or, for the root, in the dispatch of
 a late writer of the base input. A Promise group exists only from the
 parse of `q`, in its fill or at the first `then`. The order of the rows
@@ -2198,23 +2337,31 @@ at the `b` changes which row completes a group, not its value.
 
 **Once-only allocation.** Each marker is read once, in the one parse
 of its holder row. So by B15 claim 7 each Blob, Map and Set is made
-once, and no collection holds a placeholder. Each record and array is
-allocated once by the parse of its holder row. Each Promise chunk is
+once, and no collection holds a placeholder. Each record and array,
+also an empty one, is allocated once by the parse of its holder row. A
+short scalar is a value, not an allocation. Each Promise chunk is
 made once by `getChunk` for its ID (1966). Each Map and Set mapper
 reads its list only after the list group has no dependency.
 
 **Observation.** For a tree field `f`, the decoded root has `f` as an
-own field. Its value is the decoded tree, defined by induction: a Blob
-decodes to a native Blob with the fixed bytes and normalized type of
-`β`; a record or array to a fresh client container with the same keys
-in the same order, or the same length, and the decoded children; a Map
-to a fresh client Map with the same keys in the same order and the
-decoded values; a Set to a fresh client Set with the decoded members in
-the same order; and a Promise to a thenable that fulfills with the
-decoded result. Each node decodes to one allocation, in its own class
-of the alias partition. The decoded Set members are distinct
-allocations, so no member collapses, and the Map keys are distinct as
-in B13. This composes the observations of LLP 0128 B1, LLP 0107,
+own field. Its value is the decoded tree, defined by induction: a
+short scalar decodes to the same value, by the leaf rules of
+LLP 0107; a Blob decodes to a native Blob with the fixed bytes and
+normalized type of `β`; a record or array to a fresh client container
+with the same keys in the same order, or the same length, and the
+decoded children; a Map to a fresh client Map with the same keys in
+the same order and the decoded values; a Set to a fresh client Set
+with the decoded members in the same order; and a Promise to a
+thenable that fulfills with the decoded result. An empty container
+decodes to a fresh empty container of the same kind. Each node decodes
+to one allocation, in its own class of the alias partition. The
+decoded node members of a Set are distinct allocations. The decoded
+scalar members are the authored values, which are distinct by value
+(item 3), and a scalar never equals an allocation. So no member
+collapses, and the decoded Set has the same members in the same
+order. Exact scalar member equality is SameValueZero in the domain of
+LLP 0117. The Map keys are distinct as in B13. This composes the
+observations of LLP 0128 B1, LLP 0107,
 LLP 0117 B3 and LLP 0134 B1 item 5, with no new observation. The lists,
 pairs, windows, placeholders and wrappers are not observed. The
 completed agreement of B7 holds with these additions.
@@ -2242,7 +2389,8 @@ with the flag on and the premise of B1 item 6:
 3. **Hits.** Each hit of the new work is an own-root hit of the task
    that runs the walk. It takes the branch of the current root, with no
    call of `recordUnitReference` (5039). A miss, a path entry and the
-   thenable arm of a fresh Promise make no ledger call (4004, 5000).
+   thenable arm of a fresh Promise make no ledger call (4004, 5000). A
+   short scalar takes no lookup and makes no ledger call.
 4. **Client.** `$Q`, `$W`, `$B` and `$@` take their own cases. None is a
    ledger tag or `$y`.
 
@@ -2266,9 +2414,17 @@ first missing premise.
   Promise with a `status` field, or a Promise resolved with a
   thenable.** The error path of the Promise task, the other thenable
   arms of 1807, or a cited assimilation fact for item 4.
-- **Other leaves, empty containers, empty collections or scalar Set
-  members.** A charge statement for those entries and the LLP 0117
-  same-row alias rules (N5).
+- **`undefined` at any position, also as a Promise result.** The walk
+  step of the `$undefined` marker (4061), the R-087 deletion of a
+  record field at revival (6515), and the client value of a chunk `q`
+  whose result is `undefined`.
+- **A string of 1024 or more units at any position, also as a Promise
+  result.** The long-text slot token of the set `L` of LLP 0107 and the
+  order of its text row against its holder row (4332).
+- **Negative zero, NaN, the infinities, BigInt and the other leaves of
+  LLP 0107, and Dates.** The walk step of their encodings (4061) and
+  their charges. This section proves the scalar step only for the
+  short scalars.
 - **A Blob or another node as a Map key.** An equality certificate for
   a key whose value is made after the list parse (B13).
 - **A shared node, a second path or a cycle.** An alias certificate
@@ -2292,7 +2448,9 @@ The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17 and `MRF` of B19, in the pinned build with the
 ledger flag on and no authored ledger use, and in the ledger-off
 profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
-Proxy, and every Promise fulfills. Its certified observation is that
+Proxy, every array has no own property other than its indices and
+`length`, every Promise is an exact native Promise, and every Promise
+fulfills. Its certified observation is that
 of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result and of B19 for fresh trees.
@@ -2400,6 +2558,25 @@ the obligations for further nesting. The list is not complete.
   sets the task model, and
   `Source packages/react-server/src/ReactFlightServer.js:7813@f732f2ad70f3`
   queues a string model with no walk (B17).
+- `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4764@f732f2ad70f3`
+  read `toJSON` and `$$typeof` of an object (B1, B19).
+- `Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`
+  render `null`, booleans, numbers and strings (B19).
+- `Source packages/react-server/src/ReactFlightServer.js:4811@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4894@f732f2ad70f3`
+  read the row size only for an element or a lazy value (B19).
+- `Source packages/react-server/src/ReactFlightServer.js:7812@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7685@f732f2ad70f3`
+  queue an object model row (B19).
+- `Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`
+  select the tagged rows, and
+  `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`
+  removes the escape of a string (B19).
 
 ## Invariants
 
@@ -2416,8 +2593,9 @@ and it counts no Promise result. A Promise group counts only the
 missing Blob uses and the waiting list uses of its own row, or the one
 waiting use of its whole result. A list group counts the missing Blob
 uses and the waiting inner list uses of its own row. A list waits
-exactly when a Blob of its subtree is missing, where the subtree does
-not pass through a Promise. With a zero count a group completes in its
+exactly when a Blob of its subtree is missing at the parse of the
+list, where the subtree does not pass through a Promise. Short
+scalars and empty containers add no dependency. With a zero count a group completes in its
 parse, in the fill of its row or in the call of the program at a
 subscription. Otherwise it completes in the dispatch of the row that
 removes its last dependency, a row at some `b` or, for the root, a late
@@ -2448,8 +2626,9 @@ observation either. B13 adds the Map and Set observation of LLP 0117
 B3 around such Blobs, with no new observation. B14 places such
 collections in the records and arrays of B12 and in a Promise result,
 and B17 as the whole result of a Promise, with no new observation.
-B19 composes these observations by induction over a fresh tree, with
-no new observation. B15, B16 and B18 add no observation. The
+B19 composes these observations and the LLP 0107 observation of short
+scalars by induction over a fresh tree, with no new observation. B15,
+B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
