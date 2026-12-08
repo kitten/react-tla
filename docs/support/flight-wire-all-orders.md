@@ -468,8 +468,9 @@ induction for every size, and B12 carries them to those profiles only.
 The compositions of LLPs 0151 and 0152 stay finite checks. The demand
 and split models stay bounded through `M + 1`. Its B14 maps the record
 and text compositions to the split certificate of LLP 0153 B11, safety
-only, for every admitted profile, and checks the completion of the
-image at fixed profiles. It adds no gate result.
+only, for every admitted profile. Under four fairness obligations and
+a program of at least `M + 1` calls, it proves that the image reaches
+`STerminates` for every admitted profile. It adds no gate result.
 
 [LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md)
 proves a root with two or more LLP 0126 single-shot iterator fields,

@@ -3,6 +3,7 @@ const client = 'FlightSurplusClient.tla';
 const recordFile = 'FlightSurplusRecordSplit.tla';
 const textFile = 'FlightSurplusTextSplit.tla';
 const textReturn = 'FlightSurplusTextReturn.tla';
+const recordReturn = 'FlightSurplusRecordReturn.tla';
 // LLP 0155 B14. Both cfgs have one record item, the return writer and three
 // calls, so one surplus call; the alternate cfgs check SplitTerminates.
 const fastObject = '\\cup (IF qwobj = 0 THEN {} ELSE {qwobj})';
@@ -33,4 +34,7 @@ export default [
     find: lazyRow, replace: 'eager == r.k \\in {"V", "Y"}', property: 'SplitListener' },
   { name: 'surplus-split-text-no-controller', file: textFile, config: 'FlightSurplusTextSplit.alt.cfg',
     find: fair, replace: noController, property: 'SplitTerminates' },
+  { name: 'surplus-split-short-program', file: recordReturn, module: recordFile,
+    config: 'FlightSurplusRecordSplit.alt.cfg', find: 'K <- Calls', replace: 'K <- NItems',
+    property: 'SplitTerminates' },
 ];

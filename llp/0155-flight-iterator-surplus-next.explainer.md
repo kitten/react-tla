@@ -39,8 +39,10 @@ carries them through that refinement to the record compositions with
 LLPs 0151 and 0153 stay bounded through `M + 1` (B9). B14 projects the
 record and text compositions onto the split certificate of LLP 0153
 B11, which has no call past `M + 1`. That projection is a safety
-refinement for every admitted profile. Its liveness is a finite check
-with one open obligation.
+refinement for every admitted profile. Under four fairness obligations
+and a program of at least `M + 1` calls, its image reaches
+`STerminates` of LLP 0153 B11 for every admitted profile, by hand
+proof.
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -1245,9 +1247,9 @@ TLA tree/l4/flight-wire/FlightSurplusTextSplit.tla#SplitTerminates
 
 This section links the surplus compositions of B11 and B12 to the
 split certificate `FlightRecordReturnSplitCertificate` of LLP 0153 B11,
-which has no call past `M + 1`. It has a safety part, which is a hand
-proof for every admitted profile, a liveness part, which is a finite
-check, and an open obligation.
+which has no call past `M + 1`. It has a safety part and a liveness
+part. Each is a hand proof for every admitted profile, and the
+liveness part needs `Calls ≥ NItems + 1`.
 
 **The projection `PS`.** `FlightSurplusSplitProjection` maps a state
 of a composition over `FlightRecordReturnDemand` to a state of the
@@ -1406,6 +1408,131 @@ Without it a wake can last forever, and no later row is read: the
 control drops it and `SplitTerminates` fails with a behaviour that
 stays in the wake of a record cell.
 
+**Claim (liveness projection).** Fix an admitted profile, as in the
+safety claim, with `Calls ≥ NItems + 1`. Then every behaviour of
+`PFairSpec` satisfies `SplitTerminates`.
+
+The proof is a hand argument, not TLAPS. It uses the method of
+LLP 0153 B14: a measure in `Nat` that no step increases and that each
+step of a named set of fair actions decreases, with one action of the
+set enabled in each state that is not the goal. It uses the safety
+claim above, `Z` of B12, the B10 laws on the mapped state (B13, through
+the refinement of B12), and C1–C5 of LLP 0153 B14 part b. It uses no
+finite check as a premise. In this section `Idle` is `SC!Idle` of the
+client, and `fl = "idle"` is the `Idle` of the transport in LLP 0153
+B14. The `pv` variable is replaced by `PVal`, as in the safety claim.
+
+Each fairness conjunct of `PFairSpec` names a step of the composition,
+so `ENABLED` is read in the composition only. The proof does not read
+`ENABLED` of a certificate action, so it does not depend on the
+`ENABLED` reading of LLP 0153 B14. It does not show that the image
+satisfies `STransport`, `SCalls` or `SHandlers` of the certificate (the
+analogue of `QSMFair` of LLP 0153 B14 item 4), and it uses none of
+them.
+
+- K0, **the frame of the controller.** Only a read changes `dec`. Only
+  the dispatch of a `V`, `Y` or `C` row, `QLoop`, `QEndWake` and a
+  `QCall` that reserves a cell change `qwake`, `qbump`, `qwi`,
+  `qlatch` or `Len(qbuf)`. Each read needs `Idle` (`CLift`). Each other
+  transport step keeps `dec`, so its `DispatchStep` keeps `qvars`.
+  `QThen` keeps these variables, and every client step keeps `dvars`.
+  From the latch `Len(qbuf)` is constant: `C` is the last row of the word,
+  `QLoop` writes at `qwi < Len(qbuf)`, and a call with
+  `qcr = Len(qbuf)` takes the fast path. In every reachable state
+  `qwi ≤ Len(qbuf)`. While open this is `CursorLaw`. The dispatch of
+  `C` writes at `qwi`, and appends a cell when `qwi = Len(qbuf)`. After
+  that `qwi` moves only by `QLoop`, whose guard has `qwi < Len(qbuf)`,
+  or by `QEndWake` with `qbump`, where `WakeReady` gives
+  `qwake = qwi < Len(qbuf)`. Let
+  `ρ = (IF qwake ≠ -1 THEN 1 ELSE 0) + (IF qlatch THEN 2 · (Len(qbuf) − qwi) ELSE 0)`.
+  Then `Idle` holds exactly when `ρ = 0`.
+- K1, **each wake and the close loop end.** Assume that `Idle` is
+  false. Then no read runs until `Idle` holds. Of the other steps,
+  only `QEndWake` and `QLoop` change `ρ`. A `QCall` that reserves a
+  cell needs `¬qlatch`, where the second term of `ρ` is 0. A
+  `QEndWake` step removes the wake, and with `qbump` also moves `qwi`,
+  so `ρ` decreases. A `QLoop` step moves `qwi` by one and can start one
+  wake, so `ρ` decreases by at least one. If `qwake ≠ -1`, `QEndWake`
+  is enabled. If `qwake = -1` and `Idle` is false, then `qlatch` and
+  `qwi < Len(qbuf)`, and `QLoop` is enabled. The guards of the two
+  actions read only `qwake`, `qlatch`, `qwi` and `Len(qbuf)`. While
+  `Idle` is false, no other step changes `qwake`, `qlatch` or `qwi`.
+  Another step changes `Len(qbuf)` only before the latch, where
+  `QLoop` is disabled and the guard of `QEndWake` does not read it. By the method with `ρ` and the controller obligation,
+  `Idle` comes. By K0, `Idle` then holds until the next dispatch of a
+  `V`, `Y` or `C` row.
+- K2, **the transport.** C0 of LLP 0153 B14 holds in this form. Each
+  conjunct of the transport obligation other than `CLift(Read)` needs
+  no `Idle`. Its added conjuncts `UNCHANGED cvars` and
+  `SC!DispatchStep`, which is `UNCHANGED qvars` there, can always be
+  met. So its enablement depends only on `vars`, and no client step
+  changes `vars`. C2–C5 of LLP 0153 B14 use only these conjuncts, the
+  frames of the transport steps, and R1 and R2, which hold by `Z` of
+  B12. C1 holds with one change: `CLift(Read)` also needs `Idle`. So
+  C2–C5 hold word for word: the render ends, `reg = NReg` comes, and `closed` comes. C6 changes as
+  follows. After `closed`, `wire` is constant. By C1 and K0,
+  `CLift(Read)` is enabled exactly when `rd < Len(wire)` and `Idle`.
+  Assume that `rd < Len(wire)` in every later state. Only a read
+  changes `rd`, and `rd ≤ Len(wire)`, so `rd` is eventually constant.
+  After that no read runs. By K1, `Idle` comes, and by K0 it holds
+  in every later state. So `CLift(Read)` is enabled forever with no
+  step. This breaks the transport obligation. So `GC`,
+  `closed ∧ rd = Len(wire)`, comes, and it is stable. The paragraph on
+  the image of `GC` in LLP 0153 B14 uses only R1, R2 and the frames of
+  the transport steps, so the image of `GC` satisfies `GT`. The image satisfies `SInd`, by the safety claim
+  and LLP 0153 B12. So T3 and T4 of LLP 0153 B14 apply to the image.
+- K3, **the finished client.** After `GC` no read runs. By K1 and K0 a
+  state comes in which `GC` and `Idle` hold, and they hold in every
+  later state. Call this `G2`. At `GC`, `Len(dec) = Done`, so `C` is
+  dispatched, `qlatch` holds (C4 of `Z`), and `qroot` holds (C1 of
+  `Z`). With `Idle`, `qwi = Len(qbuf)` (K0). So `ProgramRuns` holds,
+  and `QLoop` and `QEndWake` are disabled in every later state.
+  `SharpCursor` gives `Len(qbuf) ≥ NItems + 1`. `WriteOnce` gives that
+  every cell below `qwi` is written. `Fill` makes a cell resolved or
+  initialized, and `QThen` changes a cell only from pending or from
+  resolved. So each of the cells `1 … NItems + 1` is resolved or
+  initialized. In `G2` only `QCall` and `QThen` steps change a client
+  variable, and the close loop has written each reserved extra.
+- K4, **the calls.** In `G2`, the step of the call obligation is
+  enabled exactly when `Len(qsites) ≤ NItems`: `ProgramRuns` holds,
+  and `Calls ≥ NItems + 1` gives `Len(qsites) < Calls`. Only `QCall`
+  changes `qsites`. By the method with
+  `NItems + 1 − Min(Len(qsites), NItems + 1)` and the call
+  obligation, `Len(qsites) ≥ NItems + 1` comes. So the image has
+  `ri = NItems + 1`, and this is stable.
+- K5, **the attachments.** Let `ν` be the number of cells in
+  `1 … NItems + 1` that are not initialized. In `G2` the call with
+  ordinal `k ≤ NItems + 1` has the index `k − 1` (`OutcomeLaw`), so
+  `QThen(k)` changes only the cell `k`. A call with ordinal
+  `k ≥ NItems + 2` has the index `-1` or `k − 1 ≥ NItems + 1`
+  (`SurplusSplit`), so a cell past `NItems + 1`, and a `QCall` in `G2`
+  appends no cell. So no step
+  increases `ν`. While `Len(qsites) ≥ NItems + 1` and some cell
+  `k ≤ NItems + 1` is resolved, the conjunct `k` of the attachment
+  obligation is enabled. Its resolved branch initializes the cell `k`
+  and decreases `ν` by one. Its guard reads `qsites[k]`, the cell `k`
+  and the variables of `ProgramRuns`. In `G2`, `qsites[k]` does not
+  change once it exists, only `QThen(k)` changes the cell `k`
+  (`DistinctSites`: no other call has the index `k − 1`), and the variables of `ProgramRuns` are constant.
+  By the method with `ν` and the attachment obligation, a state comes
+  in which each of the cells `1 … NItems + 1` is initialized.
+- K6, **the goal on the image.** In that state the image has `GT`,
+  `ri = NItems + 1`, each item cell initialized (`ItemCells` is
+  `1 … NItems`, by K3) and `tc.st = "init"`. `SWriterReady` on the
+  image (the safety claim) then gives `wch = "init"`, as in item 2 of
+  LLP 0153 B14, and T4 gives the return definitions initialized. This
+  is the body of `STerminates`. So `SplitTerminates` holds.
+
+**The premise `Calls ≥ NItems + 1`.** With `Calls ≤ NItems`, every
+state has `Len(qsites) ≤ Calls < NItems + 1`, so the image never has
+`ri = NItems + 1`, and `SplitTerminates` fails on every behaviour. The
+proof needs no premise on surplus calls, and it gives no claim about
+them: none is owed, and none needs to run. K3 shows only that the
+close loop writes each reserved extra. It does not show that a surplus
+call is made, or that a `then` on a surplus site runs. This section
+does not show that each of the transport, call and attachment
+obligations is needed at every admitted profile.
+
 **Checks.** `pnpm check` runs, with three calls, so one surplus call:
 
 | Model | Items | Writer | Properties | Distinct states |
@@ -1415,7 +1542,11 @@ stays in the wake of a record cell.
 | `FlightSurplusTextSplit` | one record | text | `SplitLaws`, `SplitRefines`, `SplitListener` | 14,237 |
 | `FlightSurplusTextSplit.alt` | one record | text | `SplitTerminates` under `PFairSpec` | 14,237 |
 
-`surplus-split.mutants.mjs` has ten faults. Projection: the fast-path
+Each count is the distinct-state count of a tla-ts 0.0.10 run of the
+committed module and configuration from a `git archive` of the commit
+that added them.
+
+`surplus-split.mutants.mjs` has eleven faults. Projection: the fast-path
 objects counted as certificate objects (`SplitRefines`); the raw write
 index `qwi` in place of the dispatched item rows, which breaks at a
 wake that owes its move (`SplitRefines`, both writers); the last cell
@@ -1426,7 +1557,8 @@ cell with no listener (`SplitListener`, both writers). Writer: the
 text composition with the record writer kind, which makes an object
 for the string (`SplitLaws`, through `SWriterReady`). Controller: the
 control with no controller obligation (`SplitTerminates`, both
-writers).
+writers). Program: a program bound of `NItems` calls, so
+`Calls < NItems + 1` (`SplitTerminates`, record writer).
 
 Each default check took about 24 s on tla-ts. With four calls, the
 call count of B11, the safety properties passed once for both writers
@@ -1436,24 +1568,36 @@ about 86 s each. Four calls reach a call inside a loop wake. The
 safety properties also passed once on the alternate text profile of
 B12, a record and then an empty text with four calls, on 119,438
 distinct states, the count of `FlightSurplusTextReturn.alt`, in 5 min.
-These runs are not part of `pnpm check`.
+These runs are not part of `pnpm check`. They used a scratch copy of
+the modules. In that copy the definitions of the four properties were
+at the end of `FlightSurplusSplitProjection`, not in the two split
+modules. The text of each definition was the same, and each name in
+it refers to `FlightSurplusSplitProjection` or a module that it
+extends, so the checked formulas are the same. The three module files
+were not byte-identical to the committed files. The other modules and
+the constants other than `Calls` were the committed ones.
+
+**Limits of the three-call checks.** With one item and three calls a
+program makes at most one surplus call. So at most one extra is
+reserved, the close loop runs at most one turn, and no call runs
+inside a loop wake. The checks have one record item and one profile
+of each writer, with `RetP = 1` and no text item. They are regressions of the proofs, not a premise of them.
 
 **Limits.** The safety claim covers the record compositions with
 `p ≥ 1` and the text compositions only, for every admitted profile.
-The liveness part is a check of the finite profiles above, not a
-proof. It is not a Q60 bound. The open obligation is this: for every
-admitted profile, `PFairSpec` implies `STerminates` on the image, or,
-as `QSMFair` of LLP 0153 B11, that the four obligations imply the
-three obligations of the certificate on the image. A proof would show
-that each wake and the close loop end under the controller obligation,
-so that `Idle` holds again before the next read and holds until that
-read, and then follow the eventual disablement of LLP 0153 B14 part b.
-The yield and plain-writer compositions of B11, `FlightYieldDemand`
-and the demand model of LLP 0151 are not projected. LLP 0152 has no
-split model. Delivery, callback order, EOF, rejection, a `then` with
-only a reject function and the development client are not covered. The
-link to the pinned client is the prose of B2–B7 and of LLP 0153 B4 and
-B11.
+The liveness claim covers the same compositions, for every admitted
+profile with `Calls ≥ NItems + 1`, under the four obligations. Both
+are hand proofs, not TLAPS. Neither is a Q60 bound. The liveness claim
+gives `STerminates` on the image only. It does not give the fairness of
+the certificate on the image, and it does not give completion of
+surplus calls or of a `then` on a surplus site. That the server, the
+host and the program supply the four obligations is a premise, as
+source liveness in LLP 0153 B14. The yield and plain-writer
+compositions of B11, `FlightYieldDemand` and the demand model of
+LLP 0151 are not projected. LLP 0152 has no split model. Delivery,
+callback order, EOF, rejection, a `then` with only a reject function
+and the development client are not covered. The link to the pinned
+client is the prose of B2–B7 and of LLP 0153 B4 and B11.
 
 ## Boundary contract
 
@@ -1465,8 +1609,9 @@ profile of the record compositions with `p ≥ 1` and of the text
 compositions, B12 derives it by induction from R1 and R2 of LLP 0153
 B13, and B13 gives the safety laws of B10 on it. Both are hand proofs
 about models, safety only. B14 maps those compositions to the split
-certificate of LLP 0153 B11 for every such profile, safety only; its
-completion is a finite check.
+certificate of LLP 0153 B11 for every such profile. Under the four
+obligations of B14 and `Calls ≥ NItems + 1`, the image reaches
+`STerminates`. That is a hand proof of completion on the image only.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -1549,7 +1694,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 1. **Proof.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
    0150–0154. The induction of B12, with LLP 0153 B13. The induction
    of B13. The safety projection of B14, with B12, B13 and LLP 0153
-   B12–B13.
+   B12–B13. The liveness projection of B14, with the safety
+   projection, `Z` of B12, the B10 laws and LLP 0153 B14.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
