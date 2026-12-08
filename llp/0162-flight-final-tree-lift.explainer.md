@@ -40,6 +40,8 @@ settled decoded value does not change. B5 gives the congruence table
 of the declared reads. B6 gives the finite derivation. B7 gives the
 commit correspondence for several boundaries. B8 states and proves the
 lift. B9 states the reusable rule. B10 lists the missing obligations.
+B11 proves L1–L3 directly for the hint-free standalone roots of
+LLPs 0150–0154, which are also in `D`.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -722,7 +724,8 @@ when all of these are proved, not assumed:
 - **L6, commit.** A commit correspondence for the element shapes of the
   renderer (B7), under render service.
 
-This LLP proves L1–L6 for `D` and `PB` only. LLP 0111 B5 is the
+This LLP proves L1–L6 for `D` and `PB` only, and B11 proves L1–L3
+again for the standalone roots `SR` from the family LLPs. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -736,10 +739,14 @@ obligation.
   callback in a native promise, and `trackUsedThenable` writes
   `_debugInfo` in development. React 19.3.1 and other builds have no
   source correspondence here.
-- **The families outside `D`.** L1 or L2 for the input: LLPs 0126,
-  0130 and 0143–0154 as standalone roots, LLP 0112 B7–B13, LLP 0133
-  outside the base class, hints and authored ledger use need their own
-  L1–L3.
+- **The families outside `D`.** L1 or L2 for the input: LLP 0112
+  B7–B13, LLP 0133 outside the base class, hints and authored ledger
+  use need their own L1–L3. The hint-free roots `R0` and `R1` of
+  LLPs 0150–0154 are in `D`, and B11 proves L1–L3 for them directly.
+  The input `R` of those families, with its hint calls, is outside:
+  its first missing obligation is `RJ` for hint rows (B11). The other
+  standalone roots of LLPs 0126, 0130 and 0143–0149 are not examined
+  here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the own-key order of a record, Dates, symbols, binary leaves,
@@ -763,18 +770,251 @@ obligation.
   scheduling, retry or commit liveness, and no general renderer
   theorem.
 
+### B11: Standalone roots of LLPs 0150–0154
+
+Prose-only. **Inputs `SR`.** Let `F` be one of the families of
+LLP 0150 B1, LLP 0151 B1, LLP 0152 B1, LLP 0153 B1 or LLP 0154 B1, and
+let `g0` be its generator with no hint call: the body of `g` without
+the calls before the first suspension (LLP 0144 B1). An input of `SR`
+is `R0 = {h: null, sequence: g0}` or `R1 = {sequence: g0}` of the B1 of
+`F`, with the producer, transport and service premises of `F`, in the
+pinned production build with the ledger flag on and no authored
+ledger use (the B2 of `F`, LLP 0148 B2). Let `s = 1` be the stream ID
+and `M` the number of items of `F` (LLP 0155 B1). The input `R` of
+`F`, with the hint site at `h` and the hint calls of `g`, is not in
+`SR` (see Exclusions below).
+
+**Program `ΠS`.** This is `Π` of B1 for one single-shot field:
+
+1. One path-D registration `then(f0)` on chunk 0, made after
+   `createFromNodeStream` returns.
+2. `f0` gets the decoded root `v`. It reads `v.sequence` once, which
+   is the iterator `it` (step A3 below). It makes a fixed number
+   `c ≥ 0` of no-argument calls `it.next()`, and it stores the chunk
+   of call `k` in `C` at the position (1, 1, `k`). Then it calls
+   `render(e)` once, as in B1.
+3. Nothing else, as in B1 item 3.
+
+`c` can be larger than `M + 1`. There is no factory call: the start
+row is `x`, and the value of chunk `s` is the iterator itself
+(P2 of LLP 0155 B1). `ΠS` has one reader and calls with no argument,
+so P2 and P3 of LLP 0155 B1 hold. Its counts are fixed before the
+schedule, so P8 holds. `RS`, `PB` and `T` are those of B1 and B2.
+
+**Membership in `D`.** `g0` is admitted by LLP 0156 B1 for its field
+(LLP 0156 B9 names this form). The joint covered domain of LLP 0134
+admits a root with one generator field and any finite ordinary part,
+also none or the one leaf `null`. So, with the premises of `M`,
+an input of `SR` is `M` of LLP 0156 B10 with `k = 1`. B1 uses the
+same step: a single-shot `MB1`, one field as the only root field, is
+`M` with `k = 1`. `MRF` of LLP 0159 B19 admits zero new fields. So `SR` is in
+`D`, and B8 holds for `SR` under the premises of `D`. The rest of this
+section is a second proof of L1–L3 for `SR`. It uses the family
+LLPs and the pinned client, with the family premises in place of the
+premises of `M` and `MRF`, and it does not use LLPs 0134, 0156, 0159
+or 0161.
+
+**The word.** The regular word of `R0` is `W0` of the B2 of `F`: the
+start row of `s`, the root model row with the member `"h":null`, the
+item blocks and the return block (LLP 0126 B2, LLP 0150 B2, LLP 0151
+B2–B3, LLP 0152–0154 B2–B3). The root row holds the by-value marker of
+`s` (LLP 0126 B2). The word of `R1` has the same entries, with no `h`
+member in the root row (LLP 0150 B2, LLP 0151 B2). Neither word has a
+hint row. The client dispatches the rows in order, each once (P1 of
+LLP 0155 B1).
+
+**Root acquisition.** **Claim A.** In every run of an input of `SR`
+under `ΠS`, chunk 0 becomes `INITIALIZED` in its first parse, with a
+new record `v` that has the own fields of the root in order: `h` with
+`null` for `R0`, and `sequence` with the iterator `it` of the handle.
+The parse waits on no chunk and makes no reference.
+
+*Proof.*
+
+1. `createFromNodeStream` returns chunk 0, which `getRoot` makes
+   `PENDING` before any row
+   (`Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`).
+2. The start row `x` at `s` calls `startAsyncIterable` with
+   `iterator` true
+   (`Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`).
+   It makes the controller and the iterable, calls the async-iterator
+   method of the iterable once and passes the result `it` to
+   `resolveStream`
+   (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+   line 4228). The start row is the first regular row, and the program
+   holds only chunk 0, so no step looked up `s` before. So
+   `resolveStream` makes a new `INITIALIZED` stream chunk with the
+   value `it`
+   (`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`).
+   This is item 1 of J of LLP 0151 B4.
+3. The root row calls `resolveModelChunk` on the `PENDING` chunk 0
+   (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   The parse of chunk 0
+   (`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`)
+   revives `null` as itself and the marker of `s` in the default case
+   of `parseModelString`
+   (`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`).
+   `getOutlinedModel` finds chunk `s` `INITIALIZED`, with an empty
+   path, and returns `it` through `createModel`, which returns its
+   model for a key other than `then`
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   It makes no handler and no reference, and it adds no listener. So
+   the parse ends `INITIALIZED`, and chunk 0 is never `BLOCKED`. ∎
+
+So `v.sequence` is `it` in every run, and `it` is the one iterator of
+the handle (P2 of LLP 0155 B1).
+
+**Delivery of the root.** **Claim B.** `f0` gets exactly one call,
+with `v`, and no reject function of chunk 0 is called.
+
+*Proof.* By cases on the state of chunk 0 at `then(f0)`
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`):
+
+- **`PENDING`.** `then` appends `f0` to the resolve list. The root row
+  finds the list, initializes chunk 0 at once (lines 1034–1040 of the
+  same file) and, the chunk being `INITIALIZED` (Claim A), calls each
+  entry of the list once with `v`
+  (`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+- **Recipe.** `then` initializes chunk 0 and then calls `f0` once with
+  `v`.
+- **`INITIALIZED`.** `then` calls `f0` once with `v`.
+
+The list of chunk 0 has no other entry: `ΠS` registers only `f0`,
+React never holds chunk 0 (B2 item 5), and no row of `SR` names ID 0,
+so no parse puts a reference on it. Chunk 0 never errors. The root
+row precedes EOF under complete receipt, and the EOF sweep does not
+change an `INITIALIZED` chunk
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`). ∎
+
+The root grant is in the dispatch of row 0 or in the `then` call of
+`ΠS`. Neither is a step of the controller, so `f0` and its calls run
+at a step boundary of the controller, as B2–B5 of LLP 0155 need. The
+claim agrees with LLP 0161 B5 for `SR` through the membership above.
+
+**Site delivery (L2 for the sites).** Each call of `ΠS` returns the
+chunk of its site by LLP 0155 B2–B5: cell `k − 1` for `k ≤ M + 1` and
+for a surplus call reserved before the latch, or a fast-path chunk.
+LLP 0160 B1 item 1 takes the designated and surplus sites of the
+handle of `F`. With `R0` or `R1` the handle has the same rows at `s`
+and the same definition rows as with `R`: the hint rows are not
+regular rows, and the erasure of LLP 0151 B7 and LLP 0143 B6 leaves
+the regular word `W0`. LLP 0160 B2–B7 read only those rows, the
+controller and `then`. So each registration with a resolve function on
+a site gets exactly one call with its result object (LLP 0160 B3), by
+an eager or late grant (LLP 0160 B4). There is no Blob, so there is no
+deferred grant. The premises are NS, SV, IN and H1–H3 of LLP 0160 B1
+and P1–P8 of LLP 0155 B1.
+
+**L1: completed equality for `ΠS` alone.** Take two completed
+schedules of one input of `SR` under `ΠS`, with any byte partition,
+flush cut, interleaving of rows with calls and `then` calls, and EOF
+after complete receipt. Let `≈S` be the observation of the root
+contents and of the outcome of every serviced call, by ordinal. Both
+runs agree on it:
+
+- **Root.** Claim A gives the same own fields in the same order.
+  `v.sequence` is the handle, and its wrapper identity is outside
+  `≈S`, as in B5.
+- **Calls through `M + 1`.** The outcome law of LLP 0155 B5 gives item
+  `k` at call `k ≤ M` and the terminal at `M + 1`. A text item is its
+  string (LLP 0151 B8 with LLP 0143 B6). A record item is
+  `{done: false, value: oi}`, where `oi` is the observation of `yi`
+  (LLP 0151 B4). The terminal is done with `undefined` for LLPs 0150
+  and 0151 (LLP 0151 B8), with `r` for LLP 0152 (LLP 0152 B4), with a
+  new record `o` that is the observation of `r` for LLP 0153
+  (LLP 0153 B4), and with the long string for LLP 0154 (LLP 0154 B4).
+- **Surplus calls.** Done with `undefined` (LLP 0155 B5). The wrapper
+  shape is outside `≈S`.
+- **The calls.** By P8 both runs make the same calls in the same
+  order (LLP 0155 B9).
+
+These are source proofs, the S cells of the matrix. Completion is a
+premise, as in B8: both schedules complete and SV holds. That each
+site settles after complete receipt is the source fact of LLP 0151 B8,
+LLP 0152–0154 B7 and LLP 0155 B3–B5 under SV. No model result is a
+premise: not LLP 0151 B11–B13, LLP 0152 B6 and B11–B14, LLP 0153
+B11–B14, LLP 0154 B11 or LLP 0155 B10–B17. Those prove completion of
+model states under the fairness of the models, and they give no
+source liveness and no callback delivery.
+
+**`RJ` for `SR`.** The proof of `RJ` in B3 holds word for word. Its
+one input-dependent step is that the client calls no React DOM
+dispatcher. `SR` has no hint row: `h` of `R0` is `null`, `g0` makes no
+hint call, and every progress reaction of `F` runs after a suspension
+and makes no hint call (LLP 0151 B1). So a client step reaches only
+`f0` and the functions `noop`, `onResolution` and `settle` of React.
+`f0` calls `render` last.
+
+**`EX` for `SR`.** The claim and proof of `EX` in B3 hold with these
+parse forms in place of those of LLPs 0158 and 0159:
+
+- The root has one form. It completes in its first parse, with no
+  wait, in the fill of row 0 or in the `then` call of `ΠS`
+  (Claim A). React never registers on it.
+- A cell has the fill form or the late form (L1 and L4 of LLP 0160 B2,
+  LLP 0160 B4). A record item cell reads only its definition chunks,
+  which are `INITIALIZED` before its yield row and stay so (J item 3
+  of LLP 0151 B4). The terminal cell reads the writer `U` of
+  LLPs 0152–0154, which is dispatched before `C`, waits on no pending
+  dependency and initializes once (LLP 0152–0154 B4). Only the
+  terminal cell reads `U`, and only the record writer makes an object
+  `o`, once (LLP 0155 B1 and B6).
+
+So a parse at any step boundary after the row of its chunk reads the
+same rows and settled chunks and gives the same value. React changes
+only the step of a parse. React makes no call, so the site law sees
+only the calls of `ΠS`.
+
+**L3 for `SR`.** B4 holds for chunk 0 and for each admitted chunk of
+`SR`. For `SR` the write sites of the premise `WS` are fewer: each
+parse finds every chunk that it names `INITIALIZED` or initializes it
+at once (Claim A, LLP 0151 B4, LLP 0152–0154 B4), so no parse of `SR`
+makes a reference, and each decoded slot is written in the parse that
+makes its object, before the status of its chunk is set. `WS` stays a
+premise for client writes that the cited proofs do not trace.
+
+**Claim.** B5–B8 hold for `SR` with `ΠS` in place of `Π` and `≈S` in
+place of `≈`. Take an input of `SR`, `ΠS`, code of `PB` with `T`, and
+two schedules that complete and satisfy `RS`. Then the two sampled
+host observations are equal. *Proof.* L1 and Claims A and B above,
+`EX` for `SR`, then B5, B6 and B7 as in the proof of B8. ∎
+
+**Exclusions.** Each names its first missing obligation.
+
+- **The input `R` with hints.** `RJ`: a hint row runs `resolveHint`
+  inside a client step, and it calls the React DOM dispatcher
+  (`Source packages/react-client/src/ReactFlightClient.js:4405@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/shared/ReactFlightClientConfigDOM.js:19@f732f2ad70f3`).
+  The proof of `RJ` does not cover that code. Its effect on the
+  document and on the React root is not traced here.
+- **Rejection, Rejecting X, abort, halt and EOF before `s:C`.** L1, as
+  in B10. LLP 0155 B9 excludes them.
+- **Several readers of `x`, arguments to `next`, outcome-dependent
+  programs and `next()` calls in render.** L1: P2, P3 and P8 of
+  LLP 0155 B1, and B10.
+- **The development profile.** L2 and L3, as in B10.
+- **Other renderers and reads.** L4–L6, as in B10.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
 program `Π`, code of `PB` with `T`, `RS` with `RW`, `WS`, and the host
-premise `EL` of B3.
+premise `EL` of B3. For B11, an input of `SR` with the premises of its
+family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
+B1, the program `ΠS`, and the same renderer, React and host premises.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
 render service premise of LLP 0111 B5 is proved for the admitted
 chunks (B3). No React work runs inside a Flight client step (`RJ`),
 and the React registrations change neither `Π` nor the completed
-observation (`EX`). Completed decoded equality for `Π` alone is the
+observation (`EX`). For the hint-free standalone roots `SR` of
+LLPs 0150–0154 under `ΠS`, B11 gives the same guarantee from the
+family source proofs, with root acquisition and root delivery proved
+from the pinned client and no model result as a premise. Completed decoded equality for `Π` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
@@ -791,6 +1031,30 @@ exclusions. The list is not complete.
   B5, B7 and B12, [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md)
   B7 and [LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5
   give the completed observation.
+- LLP 0126 B2, LLP 0143 B6, LLP 0144 B1, LLP 0150 B2,
+  [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B1–B4,
+  B7 and B8, LLP 0152–0154 B2–B4 and B7, LLP 0155 B1–B6 and B9, and
+  LLP 0160 B1–B4 give the word, the outcomes, the parse forms and the
+  site delivery of B11.
+- `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`
+  give the root acquisition of B11.
+  `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+  give its root delivery.
+  `Source packages/react-client/src/ReactFlightClient.js:4405@f732f2ad70f3`
+  and `Source packages/react-dom-bindings/src/shared/ReactFlightClientConfigDOM.js:19@f732f2ad70f3`
+  dispatch a hint row to React DOM.
 - [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B2–B4
   and B11 and [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md)
   B3–B5 and B11 give delivery and the write sites.
@@ -877,7 +1141,8 @@ pass. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B3–B8 with the cited lines and LLPs.
+1. **Proof.** B3–B8 with the cited lines and LLPs. B11 with the
+   cited lines and LLPs 0126, 0143, 0151–0155 and 0160.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

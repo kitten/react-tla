@@ -2158,8 +2158,12 @@ by L1.
 with ordinal at least `M + 2` is a stutter. A `then` on the cell of call
 `k ≤ M` is `SAttach(k)`. A `then` on the cell of call `k ≥ M + 2` is a
 stutter. A `then` on the cell of call `M + 1` is `SAttachDone`. A
-resolved terminal cell exists only after `C` is read (C6), so
-`qwst ∈ {"resolved", "init"}` (C3). Its first `then` initializes it,
+resolved terminal cell exists only after `C` is read. C6 limits the
+row of each cell to the empty row, the done row of the loop or a
+dispatched row. The latch write of `C` is at index `M`
+(`SharpCursor`), the loop writes only cells past it, and by
+`OutcomeLaw` the cell at index `M` is the terminal. So only `C` fills
+cell `M + 1`, and `qwst ∈ {"resolved", "init"}` (C3). Its first `then` initializes it,
 sets `qwst` to `"init"`, keeps `qbad` and makes only the result object.
 So `objs` stays the same, as in `SAttachDone`. A fast-path call makes an
 object that is not a certificate object, so no rank changes.
@@ -2264,12 +2268,16 @@ record cell with no listener (`SplitListener`). Controller: no
 controller obligation (`SplitTerminates`). Program: a program bound of
 `NItems` calls (`SplitTerminates`).
 
-With four calls, the call count of `FlightSurplusReturn.cfg` in B11,
-the safety properties and `SplitTerminates` each passed once on 40,589
+Two scratch runs with four calls, the call count of
+`FlightSurplusReturn.cfg` in B11, each reported no error on 40,589
 distinct states, the count of `FlightSurplusReturn` in B11, in about
-38 s each. Four calls reach a call inside a loop wake. These runs are
-not part of `pnpm check`. They used the committed module with a scratch
-configuration that differs from the committed ones only in `Calls`.
+38 s each: one for the safety properties and one for
+`SplitTerminates`. Four calls reach a call inside a loop wake. The
+runs read a scratch copy of the modules before the commit, with
+scratch configurations that set `Calls` to 4. Only their logs are
+kept. Neither the copy nor the configurations are sealed, so the runs
+are not evidence for the committed archive. They are not part of
+`pnpm check`.
 
 **Limits of the checks.** As in B14: in `pnpm check`, one item and three
 calls give at most one surplus call, at most one extra and at most one

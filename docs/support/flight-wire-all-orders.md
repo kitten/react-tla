@@ -631,7 +631,11 @@ values do not change, under the premise that the traced client write sites are
 complete. The surplus wrapper shapes agree on `done` and `value`. The
 per-boundary commit argument of LLP 0111 B5 holds for each boundary
 and host parent. React service and the absence of React writes to a
-chunk stay premises. It has no model and adds no gate result.
+chunk stay premises. Its B11 proves the same lift directly for the
+hint-free standalone roots of LLPs 0150–0154 with one reader: root
+acquisition and delivery from the pinned client, site delivery from
+LLP 0160 and completed equality from the family source proofs, with
+completion as a premise. It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 
