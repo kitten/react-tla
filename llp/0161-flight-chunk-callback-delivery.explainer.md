@@ -1923,10 +1923,11 @@ Prose-only. Take LLP 0159 B34 with A1–A7 of B1 as follows.
 **Edges.** The readiness edges are those of B22–B25 together: list
 markers, Blob markers, same-row aliases (self edges), and cross-holder
 references from a row at `q` to chunk 0. Each list chunk is named once,
-by its marker at the first home. No row has a readiness edge to a chunk
-`q`: each `q` is named by one `$@`, which is not a readiness edge
-(3082). The edges out of chunk 0 and out of each list chunk and Blob
-chunk go to list chunks, Blob chunks and the base input. So no cycle of
+by its marker at the first home. No other row has a readiness edge to
+a chunk `q` (the self edges of a row at `q` are allowed): each `q` is
+named by one `$@`, which is not a readiness edge (3082). The edges out
+of chunk 0 and out of each list chunk and Blob chunk go to list chunks,
+Blob chunks and the base input. So no cycle of
 readiness edges between distinct chunks uses an edge from `q` to 0,
 and A1 holds. A2 holds: each path names own data fields of first-home
 records and arrays (LLP 0159 B34, path lemma). A3 holds for each `Y′`

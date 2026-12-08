@@ -1,0 +1,347 @@
+# Flight object stream with one waiting head and ready successors
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Flight webpack Node server, Writable output and production client (Q18)
+**Date:** 2026-12-08
+
+## Intent and status
+
+[LLP 0101](0101-flight-ordered-completion.explainer.md) B2 proves the
+object-stream prefix for one model item that can wait, followed by one
+direct item and C. This LLP extends that proof to any finite number of
+successors after the waiting item. Each successor must be ready at its
+own parse, and each string in it is well-formed (Unicode scalar values
+only). The stream closes normally.
+
+The proof discharges the tail proviso of
+[LLP 0094](0094-flight-ordered-terminal.explainer.md) and the
+tail-clearing premise of [LLP 0093](0093-flight-wire.explainer.md) B11
+for this class only. It then applies the certificate of
+[LLP 0102](0102-ordered-sequence-composition.explainer.md) through the
+mapping of [LLP 0103](0103-flight-sequence-bridge.explainer.md) B2.
+
+This is a source proof at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
+for the `NODE_PROD` bundles of the webpack Node server and client
+(`Source scripts/rollup/bundles.js:462@f732f2ad70f3`,
+`Source scripts/rollup/bundles.js:504@f732f2ad70f3`). Those bundles set
+`__DEV__` to false (`Source scripts/rollup/build.js:438@f732f2ad70f3`).
+No model run, harness, runtime probe or gate is part of this LLP.
+
+### The class `OSR`
+
+Fix one authored ordinary object ReadableStream that is not a byte
+stream. Its producer reads succeed and give the items `v1, ..., vn`
+with `n >= 1`, then done. The class has these premises:
+
+1. **One head.** Exactly one item `vh` is the head. The head is the
+   LLP 0101 first item: a plain record with its own fresh Blob and a
+   nested fresh Uint8Array. Its Blob is the only dependency in the
+   stream that can make a parse wait.
+2. **Ready items.** Each other item is ready. A ready item is one of:
+   - a direct item: a well-formed Unicode string (empty included) or a
+     Uint8Array, as in LLP 0101;
+   - a ready model: a fresh tree of plain records and dense arrays
+     that visits no object twice. Its leaves are null, Booleans,
+     finite numbers, well-formed Unicode strings and fresh Uint8Arrays.
+
+   A well-formed string holds only Unicode scalar values, so it has no
+   lone surrogate. This holds for direct strings, for string leaves and
+   for record keys.
+3. **No other roles.** A ready model holds no Blob, Promise, stream,
+   iterator, element, lazy value, Map, Set, Date, FormData, server or
+   client reference or symbol. No authored value is shared between two
+   items, or between an item and the head.
+4. **Shared LLP 0101 premises.** Stable native inputs, no other reader,
+   no mutation by callbacks, no import rows, no external arguments and
+   no debug dependency. The Blob reads succeed.
+
+Ready items can be before or after the head. The items after the head
+are its successors. Their number is any finite `m >= 0`.
+
+A second item that can wait is excluded by premise 1. This LLP does
+not examine that case, failures, abort, cancellation or abnormal
+input.
+
+## Behaviour
+
+### B1: The producer queues each item before the next read
+
+Prose-only. The pump queues the start row `R` before it returns the
+handle reference. For each successful read, it emits the item
+synchronously and then asks for the next read. At done it queues `C`.
+So in the regular queue the item rows are in read order, and `C`
+follows the last item row.
+
+A direct item is a `T` or `o` row at the handle ID. A ready model
+queues each long-text pair and each nested binary pair before its own
+model row. The head queues its nested binary pair before its row. Its
+Blob is a separate task. That task queues its part definitions and
+then its input model row after the reader is done. So the Blob input
+row follows the head row. It can be before, between or after any
+successor rows, and it can be after `C`.
+
+These are the only order facts used. This LLP does not claim that each
+position of the Blob input row among the successor rows and `C` is
+reachable. The proof in B4 holds for every position that obeys B1.
+
+### B2: Delivery keeps the queue order
+
+Prose-only. The regular queue drains prefixes in order. Each atomic
+pair is written as a unit. A false write keeps the remaining suffix
+for the drain. These are the admitted FIFO cuts of LLP 0101. LLP 0100
+framing preserves the occurrence order under each in-order partition
+of the word. So the client dispatches the occurrences of the handle in
+ordinal order, followed by `C`. Each definition is installed before the
+row that refers to it. An empty direct item completes at the next
+nonempty input, as in LLP 0101. A zero-length view definition in a
+model completes at the next nonempty input. B1 queues the nonempty own
+model row after it in the same synchronous emit, so the definition
+completes no later than that row.
+
+### B3: A ready model initializes at once
+
+Prose-only. Each reference in a ready model names a text or binary
+definition. That definition was installed as an initialized chunk
+before the model row was dispatched (B2), and it stays initialized.
+So the parse of a ready model registers no wait, at dispatch or at any
+later time. Its chunk becomes INITIALIZED in the same synchronous step.
+A direct item has no parse.
+
+### B4: The tail names the owed effects in order
+
+Prose-only. Let `e` be the number of items enqueued and `d` the number
+of items dispatched. Between controller steps one of these holds:
+
+- **Nothing owed.** `e = d`. The tail is null, or it is the head chunk
+  and that chunk is INITIALIZED. Close has run exactly when `C` has been
+  dispatched.
+- **Owed suffix.** `e = h - 1 < d`. The head chunk `c0` is BLOCKED. The
+  chunks `c1, ..., ck` of the dispatched ready models after the head are
+  PENDING. The listener list of `ci` is its own enqueue, then one enqueue
+  for each direct item dispatched after `ci` and before `c(i+1)`, then
+  the resolve callback of `c(i+1)` if `i < k`. If `C` was dispatched, the
+  list of `ck` ends with close, the tail is null and `d = n`. If not,
+  the tail is `ck`.
+
+So with an owed suffix, a non-null tail names the last chunk of the
+chain. A clear of the tail happens only in two places. One is close,
+after which no item of this handle is dispatched. The other is the
+resolve callback of the last chunk. That callback initializes the
+chunk in the same synchronous step, and B3 makes the chunk
+INITIALIZED. Its enqueue runs before control returns. So no dispatch
+sees a null tail while an effect is owed.
+
+### B5: Enqueues follow the item ordinals, then close
+
+Prose-only. Each enqueue appends the next item, so the enqueued values
+are `v1, ..., ve` in order. When the head wakes, the controller runs
+the whole chain in ordinal order before control returns. Close runs
+after the enqueue of `vn`. A full reader drain observes `v1, ..., vn`
+and then done (LLP 0094 B1). This holds for every dispatch order that
+obeys B1 and B2. If in such an order the wake comes before the first
+successor, between two successors or after `C`, the same argument
+applies. This is not a claim that each of these orders is reachable
+(B1).
+
+### B6: The ordinal certificate and its service
+
+Prose-only. Ordinals `1..n` own the items and `n + 1` owns `C`. A ready
+model or a direct item gets its readiness grant when its row is
+dispatched and decoded. The head gets its grant when its LLP 0100
+writer closure commits, including its Blob input. `C` gets its grant at
+dispatch. Each value comes from the LLP 0100 normal form, not from a
+drained run. Fresh allocations stay distinct, and the class has no
+aliases between items. With LLP 0103 B2 for the mapping, each actual
+enqueue appends the next owner and close appends `n + 1`. The LLP 0102
+prefix proof then gives a certified prefix and completed agreement.
+
+Drain needs the LLP 0103 B4 service premises: successful producer and
+Blob reads, Writable drain service, full in-order delivery of the word,
+and reader demand through done. Under those premises the word is
+complete before EOF, so the head wakes and close runs. EOF is not
+close and adds no effect (LLP 0094 B3).
+
+## Boundary contract
+
+1. The producer premises are those of B1. The owner of an item is its
+   ordinal on the handle, not a row ID, outline address or value.
+2. Delivery is the admitted FIFO cuts of B2 on one complete word.
+   Unrelated rows can interleave. They do not act on this controller.
+3. Readiness of a successor is a property at its parse (B3). The
+   head's readiness comes from LLP 0100 and LLP 0101.
+4. The effects are the actual controller enqueue and close calls. Wire
+   receipt, listener registration, the closed latch and EOF are not
+   effects.
+5. The observation is the completed decode: the enqueued values in
+   order, then done. It is not the set of reachable dispatch orders and
+   not the time of each effect.
+
+## Sources
+
+- The pump queues `R`, then each item before the next read, then `C`
+  (lines 1912–1944 of
+  `Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`).
+  An item is emitted by
+  `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`
+  through
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`.
+  A string or Uint8Array is a direct row there. Other values take
+  `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`,
+  which walks the value and then queues the model row
+  (`Source packages/react-server/src/ReactFlightServer.js:6208@f732f2ad70f3`).
+- Long text and nested binary values queue their pairs before the model
+  row returns
+  (`Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`).
+  A Blob starts a separate task that pings after its reader is done
+  (`Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`).
+  The regular queue drains in order
+  (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
+- A text or binary definition at a fresh ID is installed as an
+  initialized chunk
+  (`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`).
+  A lookup of an initialized chunk returns its value at once
+  (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+- A model row at the handle ID reaches `enqueueModel`
+  (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`),
+  and `C` reaches close
+  (`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+  The controller is in
+  `Source packages/react-client/src/ReactFlightClient.js:3980@f732f2ad70f3`.
+  A direct item enqueues at once only with no tail
+  (`Source packages/react-client/src/ReactFlightClient.js:3996@f732f2ad70f3`).
+  A model with no tail is parsed at once
+  (`Source packages/react-client/src/ReactFlightClient.js:4014@f732f2ad70f3`).
+  A model behind a tail takes the tail and registers a clear-then-resolve
+  callback on the old tail
+  (`Source packages/react-client/src/ReactFlightClient.js:4026@f732f2ad70f3`).
+  Close sets the latch and runs at once or behind the tail
+  (`Source packages/react-client/src/ReactFlightClient.js:4044@f732f2ad70f3`).
+- In production, `then` runs the callback at once on an initialized
+  chunk and appends it on a pending or blocked chunk
+  (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:366@f732f2ad70f3`).
+  The development wrapper makes the callbacks asynchronous
+  (`Source packages/react-client/src/ReactFlightClient.js:344@f732f2ad70f3`).
+  That branch is not in the pinned production bundle.
+- Resolving a pending chunk with listeners initializes it and wakes the
+  listeners that it captured before the parse
+  (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`).
+  A blocked chunk wakes when its last dependency resolves
+  (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+  The wake calls the listeners in list order
+  (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+
+## Invariants
+
+No new checked invariants. B1–B6 are prose arguments over the pinned
+source and the committed LLPs 0093, 0094 and 0100–0103.
+
+## Model
+
+### Producer and delivery
+
+B1 follows the LLP 0101 producer induction with more items. Each
+successful read runs one synchronous emit, which queues all pairs of
+that item and then its row. Only then does the pump ask for another
+read. So item rows keep read order. The head's Blob task pings only
+after its reader is done. It then queues its part pairs and its input
+row. That is after the head row, because the head row was queued in
+the same synchronous emit that started the Blob task. Nothing orders
+the Blob task against later reads of the stream, so B1 states only
+this one constraint. B2 then follows from LLP 0101 and LLP 0100.
+
+### Controller induction
+
+The state of the controller is the tail, the closed latch and the
+listener lists of the chain. Take the state between dispatches and
+between wakes. The client runs each dispatch and each wake to the end
+before it dispatches the next row. No other code acts on these chunks.
+The head chunk and each `ci` are internal: no ID names them, so no
+other model registers on them. At start nothing is owed and the tail is
+null.
+
+| Step | Precondition | Effect | Result |
+| --- | --- | --- | --- |
+| Ready item, null tail | Nothing owed | Direct item enqueues. Ready model parses, is INITIALIZED (B3) and enqueues | Nothing owed |
+| Head, null tail | Nothing owed, `d = h - 1` | Parse. The Blob input row follows the head row (B1, B2), so the parse is BLOCKED. Register its own enqueue and take the tail | Owed suffix with `k = 0` |
+| Ready item, tail is INITIALIZED head | Nothing owed | Direct: `then` calls the enqueue at once. Model: new pending `c`, its own enqueue, tail `c`; `then` on the head runs the callback at once, which clears the tail and resolves `c`; `c` is INITIALIZED (B3) and wakes its enqueue | Nothing owed, null tail for a model |
+| `C`, nothing owed | `d = n` | Latch. Close at once, or through `then` on the INITIALIZED head; tail null | Nothing owed, closed |
+| Direct item, owed suffix, not closed | Tail `ck` | Append the enqueue to the list of `ck` | Owed suffix, same `k` |
+| Ready model, owed suffix, not closed | Tail `ck` | New pending `c(k+1)` with its own enqueue, tail `c(k+1)`, resolve callback appended to `ck` | Owed suffix, `k + 1` |
+| `C`, owed suffix | Tail `ck`, `d = n` | Latch, tail null, close appended to `ck` | Owed suffix, closed |
+| Head wake | Owed suffix | Run the list of `c0`, see below | Nothing owed |
+| Other rows and EOF | Any | No controller action | Same |
+
+The head is the only item that is dispatched with a BLOCKED result,
+and it is dispatched once, so the owed suffix always starts at `h`.
+
+**Head wake.** The head chunk changes from BLOCKED to INITIALIZED when
+its Blob dependency resolves. The wake runs the list of `c0` in order:
+the enqueue of `vh`, the enqueues of its direct items, then the
+resolve callback of `c1` if `k >= 1`. That callback clears the tail
+only if the tail is still `c1`, which is true exactly when `k = 1` and
+`C` has not been dispatched. It then resolves `c1`. The pending `c1`
+has listeners, so it is initialized at once. B3 makes it INITIALIZED.
+Its captured list then runs in the same way. The resolve callback is
+the last entry of each list except the last one, because the tail moved
+to the new chunk when that callback was appended. So the nested wake
+runs after the enqueues that precede it, and the cascade enqueues
+`vh, ..., vd` in ordinal order. The list of `ck` ends with close if
+`C` was dispatched. After the cascade, nothing is owed. The tail is the
+INITIALIZED head if `k = 0` and not closed, and null otherwise.
+
+Each case keeps B4, so B4 holds by induction over any finite word.
+Every enqueue appends `v(e+1)`, so B5 holds. Close runs only with
+`e = d = n`.
+
+### Relation to the committed provisos
+
+LLP 0094 restricts its stream correspondence to schedules where a last
+queued model that clears the tail before it initializes either
+completes without another wait or finishes before the next dispatch on
+the handle. In `OSR` the only such model is a ready successor. B3 makes
+it complete without a wait inside the clearing step. So the proviso
+holds for every dispatch order that obeys B1 and B2, and LLP 0094 B1
+and the LLP 0093 B11 dependency-rank induction apply to this class.
+
+With two items that can wait, the second could clear the tail and then
+stay BLOCKED. A later item or `C` would then take the fast path before
+it. Premise 1 excludes that case.
+
+### Reachability and completed decode
+
+The induction quantifies over every dispatch order that obeys B1 and
+B2. This set can be larger than the set of orders that the producer
+reaches, because the time of the Blob ping relative to later stream
+reads depends on the host. The claim does not need to know which orders
+are reachable. The completed decode is the same in each order: the
+values `v1, ..., vn` in ordinal order, then done.
+
+## Rulings
+
+Q1–Q65, R-087 and R-088 are unchanged, and the pin and its fidelity
+model are unchanged. Q64 and Q65 each remain one exact counted FAIL.
+Q62 is closed with no qualified pass, and its coverage requirement is
+not met. No Q60 cutoff and no Q66. This LLP does not lift the class to
+a final tree under Q61.
+
+## Verification and completion
+
+Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+snapshot. They check the citations and the prose-only rules. No TLA
+module, config, mutant or harness belongs to this LLP.
+
+Remaining obligations include a second item that can wait (a
+retargeted tail), heads other than the LLP 0101 first item, successors
+with other roles, shared values or strings that are not well-formed,
+development profiles, byte streams, async iterators with the same
+items, and failing, aborted or cancelled streams.

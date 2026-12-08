@@ -5647,7 +5647,7 @@ marker `$Q` or `$W` of a ready list.
   returns at the test for the unit's own row
   (`Source packages/react-server/src/ReactFlightServer.js:1279@f732f2ad70f3`).
   The running unit is the unit of `H`, because the retry of `H` sets
-  it (7713) and each nested list retry restores it (7724). This
+  it (7720) and each nested list retry restores it (7724). This
   includes each later root position of a cross-holder `Z`, with
   `H` = 0.
 - A later position of a cross-holder `Z` at a nested slot of `q` is a
@@ -5675,7 +5675,7 @@ unit `uq` of a Promise `q`. The only calls of `recordUnitReference`
 with `uq` and a row other than `q` come from cross-holder hits in the
 walk of `q`, and each has the row 0. A same-holder hit in the walk of
 `q` has the row `q` and returns at 1279. A same-holder hit in a nested
-list walk uses the unit of that list (7724). Shared Promises are
+list walk uses the unit of that list (7720). Shared Promises are
 outside, so the Promise arm with another ID (5021) does not run. So:
 
 - the first call for `uq` finds no dirty reference and appends `uq` to
