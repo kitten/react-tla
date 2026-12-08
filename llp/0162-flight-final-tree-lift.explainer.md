@@ -24,8 +24,8 @@ one class of inputs and one class of renderers:
   B26 those of `MRL` of its B20, by B27 those of `MRU` of its B21,
   by B28 those of `MRS` of its B22, by B29 those of `MRK` of its B23,
   by B31 those of `MRI` of its B24, by B32 those of `MRG` of its
-  B25, by B47 those of `MRD` of its B26 and by B48 those of `MRDN`
-  of its B27, over the
+  B25, by B47 those of `MRD` of its B26, by B48 those of `MRDN`
+  of its B27 and by B49 those of `MRDS` of its B28, over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
   [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
   with its B12, and
@@ -375,6 +375,10 @@ values add no chunk. B35 gives the reads along its admitted paths.
 over the same bases, under its host premise DN, with LLP 0161 B20 for
 chunk delivery. Its invalid Dates add no chunk. B48 gives the reads
 that apply.
+
+**`MRDS` in `D`.** B49 checks these prerequisites for LLP 0159 B28
+over the same bases, with LLP 0161 B21 for chunk delivery. Its shared
+Dates add no chunk. B49 gives the reads at each slot.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -989,9 +993,10 @@ decoded object as a key of a Map, Set or WeakMap; an element read
 `a[i]` of a dense array with an index that neither its row nor B46
 admits, such as a `null` or Boolean literal, an index that is not an
 integer or not below `a.length`, or a string that is not the decimal
-digits of such an index. A key that is neither an own index nor the own `length` reads
-`%Array.prototype%` (B45 correction 1, B46). An arithmetic operand
-is outside by form even when its key names an own index. A list
+digits of such an index. A key that is neither an own index nor the
+own `length` reads `%Array.prototype%` (B45 correction 1, B46). An
+arithmetic operand is outside by form even when its key names an own
+index. A list
 index outside B41 item 4 and B46 is also not declared. Nor are
 `in`, own keys, spread or serialization of a result object; the presence reads of a record other than those of B41,
 among them `x.hasOwnProperty(k)`, `for…in`, `Object.entries` and
@@ -9154,7 +9159,9 @@ kind and data of each ordinary Date in `≈`; LLP 0159 B26 gives
 kind and epoch for the fresh-tree slots. So corresponding Dates have
 the same time value. The authored Date is valid, so that time value
 is finite. The invalid whole-result Dates of LLP 0159 B27 are not
-Dates of items 2–4 below. B48 reads only item 1 for them.
+Dates of items 2–4 below. B48 reads only item 1 for them. LLP 0159
+B28 gives kind and epoch at each slot of a shared valid Date, and B49
+reads items 1–4 at each slot.
 
 **The admitted reads.** A Date read of B35 is one of these, in code of
 `PB`:
@@ -9390,7 +9397,7 @@ does not claim:
   the premises of those parts, SG, `DW` and `DI`. B35 does not claim
   that these inputs are in `D`, a replay of the erased run, or any
   host effect of a hint. B47 gives the container carry for `MRDH`,
-  and B48 for `MRDNH`.
+  B48 for `MRDNH` and B49 for `MRDSH`.
 
 **What B35 does not claim.** That a decoded Date is the authored Date
 object, that two slots of one authored Date are one Date, that
@@ -9404,8 +9411,8 @@ text form, no key rule and no ruling.
 **Limits.** Each names its first missing obligation.
 
 - **Dates in other positions.** A Date in a collection, an outcome or
-  a fresh tree outside LLP 0159 B26 needs a family that admits the
-  site, with its walk, delivery and `≈`. A Date receiver reached
+  a fresh tree outside LLP 0159 B26–B28 needs a family that admits
+  the site, with its walk, delivery and `≈`. A Date receiver reached
   outside the paths of items 2–4 needs a declared receiver path.
 - **Invalid Dates.** B48 admits the invalid Dates of LLP 0159 B27
   with the kind test only. A read of their time value needs a row of
@@ -13396,7 +13403,57 @@ prove equality of host hint effects. No model checks the lift.
 - **Other hosts.** A client host for which DN fails has no claim at
   `q`.
 - **The other limits.** As in B35 and B47, among them Date keys and
-  Set members, shared Dates, Date identity and Date-valued iterator
+  Set members, shared invalid Dates, Date identity and Date-valued
+  iterator outcomes.
+
+### B49: Shared valid Date values in fresh trees, with and without hints
+
+Prose-only. Take `B` of LLP 0159 B28 over a base of B1. The four
+prerequisites of B32 Part 1 hold as in B47, read at each slot of each
+shared Date. The certified observation adds Date kind and finite
+epoch at each slot, with no identity observation, and LLP 0161 B21
+gives the delivery cases for each holder and each `q`. The site proof
+of LLP 0160 B1 items 2–4, and B11 for `MX1`, still applies: no
+iterator outcome reaches a shared Date, and its producer step at each
+slot adds no call, unit, task or reference and changes no site state.
+The family lemmas of the base are unchanged. Thus these hint-free
+inputs are in `D`.
+
+**The reads that apply.** The reads of B47 apply at each slot, along
+the receiver paths of B35, under its SG, IN, `DW` and `T`, with client
+`DI` only for the ISO-text read. Each read uses one slot and the
+kind and time value of the Date there, so it does not depend on
+another slot of the same authored Date. No identity read is declared:
+B5 declares no identity test between decoded objects and no decoded
+object as a key, and a Date is not a lookup argument of B30 item 2.
+So `===` of two Date slots, `Object.is` and a Date as a Map or Set
+key stay outside. No new scalar, key, lookup argument, setter,
+conversion, time-zone or locale read is added. B8, B16 and B17 apply
+with these reads under their premises.
+
+For `BH` of LLP 0156 B25 (`MRDSH`), take the program, profile, host
+and slice premises of B32 Part 2, with the family and delivery facts
+just proved. Extend the program state of `ST-F` as in B47, with one
+Date kind and time value per retained slot and per initialized
+result. Case `D` constructs each Date from the marker of its own
+recipe, so the two states make the same write at each slot under the
+slot correspondence. KH3 excludes the Date marker from the hint path.
+Thus the same route of B32 applies as in B47. For two completing runs
+satisfying those premises, B5–B8 give equal sampled container
+observations with the reads above and `≈` of `B`. This uses the
+client run of the re-split, a virtual run. It does not put `BH` in
+`D`, run or assert an actual erased replay, or prove equality of host
+hint effects. No model checks the lift.
+
+**Limits.** Each names its first missing obligation.
+
+- **Authored aliasing.** The decode does not keep the alias between
+  slots of one authored Date, as LLP 0159 B28 states. B49 adds no
+  ruling.
+- **Identity reads.** As in the Date identity limit of B35.
+- **The other limits.** As in B35, B47 and LLP 0159 B28, among them
+  Date keys and Set members, Dates shared through a shared node,
+  mutable Dates, shared invalid Dates and Date-valued iterator
   outcomes.
 
 ## Boundary contract
@@ -14447,7 +14504,8 @@ Q66.
    LLP 0112 and the LLPs of B41. B47 with B1–B8, B32, B35, the cited
    lines and LLPs 0156, 0159–0161. B48 with B1–B8, B32, B35, B46, B47,
    the cited lines, the ECMAScript specification and LLPs 0133, 0156
-   and 0159–0161.
+   and 0159–0161. B49 with B1–B8, B30, B32, B35 and B47 and LLPs
+   0133, 0156 and 0159–0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

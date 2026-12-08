@@ -41,7 +41,8 @@ LLP 0159 B22. B20 reads B19 for the special-number keys and members of
 `MRK` of LLP 0159 B23. B21 reads B20 for the BigInt values of `MRI` of
 LLP 0159 B24. B22 reads B21 for the BigInt keys and members of `MRG`
 of LLP 0159 B25. B23 and B24 read B22 for the valid and invalid Date
-values of `MRD` and `MRDN` of LLP 0159 B26 and B27.
+values of `MRD` and `MRDN` of LLP 0159 B26 and B27. B25 reads B23
+for the shared valid Dates of `MRDS` of LLP 0159 B28.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -2548,7 +2549,8 @@ inputs of `MRG` in its set `D`.
 
 - **Inputs outside `MRG`.** As in the list beyond B25 of LLP 0159. An
   array hole stays outside. B23 reads valid Date values (`MRDH`),
-  and B24 invalid Date values (`MRDNH`).
+  B24 invalid Date values (`MRDNH`), and B25 shared valid Dates
+  (`MRDSH`).
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
@@ -2613,6 +2615,33 @@ or write a slot. LLP 0162 B48 carries only the container and does
 not equate hint host effects. The limits of LLP 0159 B27 and B16
 still apply.
 
+### B25: Hints before the first suspension with shared valid Dates
+
+Prose-only. `MRDSH` is an input of LLP 0159 B28 (`MRDS`) with the
+hint programs of B16 under B22's KH1–KH5 and KR, read as in B23. KR
+applies to each shared Date: no hint argument is such a Date or
+reaches one. Each slot of a shared Date takes the step of B23 for a
+Date at that slot. By LLP 0159 B28 no step gets or reads a dedupe
+entry for the Date, so a visit of one slot does not change the step
+at another slot, in the root job or in a later job. Thus EH extends
+to these visits, and the eight steps of B14 extend as in B23.
+
+Take DS per slot, as LLP 0159 B28 reads it. Under DS each logical
+holder position gets the same bytes in the two producer runs. The
+corresponding inventories push the same main rows and pairs in the
+same jobs for the matched job order. A repeat of a Date adds neither
+a row nor a pair nor pending debt. Apply B22's queue and erasure
+argument to the actual rows, including the empty-successor condition.
+This is an inventory and re-split argument, not execution of an
+erased server schedule.
+
+Every completed run carries the observation of LLP 0159 B28: Date
+kind and epoch at each slot, with no identity observation. Hint
+models cannot enter the Date decoder (KH3), create a chunk, or write
+a Date slot. LLP 0162 B49 carries only the container and does not
+equate hint host effects. The limits of LLP 0159 B28 and B16 still
+apply.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
@@ -2645,6 +2674,7 @@ LLP 0159 B25, under the same premises read for `MRG`. B23 covers
 `MRDH` over `MRD` of LLP 0159 B26, with DS for the byte inventory.
 B24 covers `MRDNH` over `MRDN` of LLP 0159 B27, with DS only for its
 valid Dates and DN for the observation of an invalid whole result.
+B25 covers `MRDSH` over `MRDS` of LLP 0159 B28, with DS per slot.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -2770,7 +2800,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B24 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B25 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

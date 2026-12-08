@@ -4213,10 +4213,11 @@ for a given slot, not the entire wire word across different schedules.
 
 **First missing obligations.** B27 takes invalid Dates at these
 positions, with plain `null` at a nested slot, `"$Dnull"` at a whole
-result and a host premise for its parse. A Date key or Set
-member needs a keyed identity/equality and construction certificate.
-Shared Dates and identity reads need an explicit alias observation
-and renderer rule, not epoch equality. A Date outside these value
+result and a host premise for its parse. B28 takes one valid Date at
+more than one of these positions, with no identity claim. A Date key
+or Set member needs a keyed identity/equality and construction
+certificate. Identity reads need an explicit alias observation and
+renderer rule, not epoch equality. A Date outside these value
 positions, including a handle outcome or a bare request root of
 this family, needs a family and delivery argument for that site.
 Local-time or locale reads need an appropriate host premise and a
@@ -4321,27 +4322,162 @@ observation is added.
 
 This is agreement of completed runs, not a full authored round trip.
 At `q`, the decoded Date has the authored kind and time value only
-under the further host premise **DN0**: `TimeClip(P)` is `NaN`. At a
+under the further host premise **DN0**: `TimeClip(P)` is `NaN`. The
+specification of `Date.parse` in ECMAScript 2025 states: "Strings
+that are unrecognizable or contain out-of-bounds format element
+values shall cause this function to return NaN." So DN0 holds for a
+host that does not recognize `"null"`. The specification
+does not fix whether a host's heuristics or formats recognize it.
+Thus DN0 stays a host premise, and B27 does not assume it. At a
 nested slot the authored Date becomes `null` and loses its Date kind
 (LLP 0133 B1). B27 certifies no authored round trip there.
 
 **First missing obligations.** The authored round trip at a nested
-slot needs a ruling that accepts this source-documented loss, with
-the evidence that Q54 names. B27 adds no ruling. A host for which DN
-fails has no claim at `q`. Time-value, UTC or ISO reads of the Date
-at `q` need their own declared read rows, because LLP 0162 B35 reads
-only valid Dates, and `toISOString` throws for `NaN`. A Date key or
-Set member, a shared Date, a handle outcome or a bare request root
-stays as in B26. LLP 0156 B24, LLP 0161 B20 and LLP 0162 B48 give
-the hint inventory, delivery and container lift. No model run checks
-`MRDN`.
+slot needs a ruling. Q54 covers an intentional, source-documented
+React wire loss. B27 does not classify this loss as one or as another
+difference. A ruling must first make that classification, and
+otherwise Q4 applies. B27 adds no classification and no ruling. A
+host for which DN fails has no claim at `q`. Time-value, UTC or ISO
+reads of the Date at `q` need their own declared read rows, because
+LLP 0162 B35 reads only valid Dates, and `toISOString` throws for
+`NaN`. A Date key or Set member, a handle outcome or a bare request
+root stays as in B26. B28 admits only valid shared Dates, so each
+invalid Date occurs once. LLP 0156 B24, LLP 0161 B20 and LLP 0162
+B48 give the hint inventory, delivery and container lift. No model
+run checks `MRDN`.
+
+### B28: Shared valid Dates at value positions of fresh trees
+
+Prose-only. Let `MRDS` be `MRD` (B26) with one change to B19 item 6
+for the new valid Dates. A new Date `d` can occur at more than one
+value position of B26: fields of `R`, nested record values, own
+dense-array indices, Map values, and the whole results of distinct
+admitted Promises. Call each occurrence a **slot** of `d`. Every
+other node of the trees stays singly held as in B19 item 6. So `d`
+is shared only by direct occurrence at its slots, never through a
+shared record, array, Map, Set or Promise. Each Promise still occurs
+once, so two whole-result slots of `d` are the results of two
+distinct Promises, each with its own task `q`. `d` is not a Map key
+or a Set member, and it is disjoint from the base input, the other
+new leaves, the handle outcomes and the hint arguments of KR (LLP
+0156 B16). Invalid Dates stay as in B27. Replacing each slot of
+each new Date by `null` gives an input of B25, as in B26.
+
+**Premises.** Each new Date satisfies the premises of B26 at each of
+its slots. No authored code changes its time value or shape after the
+request starts (B26), so every slot of `d` reads the same
+finite time value `t`. The client premises of B26 on `Date`,
+`Date.parse`, `%Date.prototype%` and string `slice` apply to each
+marker. DS is read per slot: it fixes the producer text at each slot
+across the compared walks. B28 does not claim that two slots of one
+Date get the same spelling in one walk, and its proof of epoch
+preservation does not use DS.
+
+**No Date entry in `writtenObjects`.** No write of `writtenObjects`
+in a run of `MRDS` takes a new Date:
+
+- Task creation registers the model of a new task when it is an
+  object
+  (`Source packages/react-server/src/ReactFlightServer.js:3505@f732f2ad70f3`).
+  In `MRDS` that model is the root, a list, a Blob or a Promise, and
+  never a Date, because no step outlines a Date.
+- A path write needs the value in the object branch of the
+  destructive render, with a parent that has an entry
+  (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
+  At a nested slot the Date does not reach that branch: `resolveModel`
+  converts it first and the render takes the string arm (B26). In W4
+  the parent is `emptyRoot`, which has no entry.
+- The retry registers its resolved model only if it is an object
+  (`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`).
+  In W4 that model is the string marker.
+- The Promise branch registers the Promise, not its result. The
+  element, debug, ledger and component writes do not take a Date
+  of this class.
+
+So each lookup of `d` in W4 misses, whatever slots of `d` the run
+visited before and in whatever job order. `modelRoot` is compared
+only after a hit, so it does not change a Date step. Each nested
+visit and each W4 retry reads only its slot, the Date's time value
+and unmodified built-ins. It writes only the task model, the size
+counter and the slot of its own resolved copy or its row at `q`. So
+the visit of one slot does not change the step at another slot. This
+holds for the root job, the list jobs and the Promise retries in
+every admitted order of the native reactions and pings.
+
+**Reduction to B26.** Let `B′` be the input of `MRD` that replaces
+each slot of each shared Date by its own fresh Date with the same
+time value. The steps of B26 that can read the identity of a Date
+are the registered-reference test, the taint test of W4 and the W4
+lookup. A request of this class has no temporary references (LLP
+0156 B1 item 5, from LLP 0126 B1). The premises of B26 give no
+registered reference and no taint entry for a new Date, and the
+paragraph above gives no dedupe entry. Thus each of these steps
+gives the same result in `B` and `B′`, and for each
+schedule the server run of `B` takes the steps of the run of `B′`,
+with the same toJSON calls per slot, charges, IDs, rows, pairs,
+ledger references, close debt, publication order and creator
+relation. A nested slot adds `k.length` and its ISO length, and W4
+adds nothing, at each slot. A repeat of `d` saves nothing. No slot
+reserves an ID or pending unit, adds a ledger reference, emits a
+pair or introduces a tag or row. The text of each marker is the
+producer's ISO text of `t` at that slot, which DS fixes across the
+compared walks. Measure pressure on the actual rows.
+
+This proves all combinations of slots of one Date:
+
+1. two or more nested slots, in one row or in different rows,
+   including the values of one Map or of different Maps;
+2. one or more nested slots and the whole results of one or more
+   Promises;
+3. the whole results of two or more Promises.
+
+**Client.** Case `D` decodes each marker at its own slot, as in B26.
+Each parse reads only its own marker, so it does not depend on
+another slot of `d`. Each slot gets a native Date with the epoch `t`,
+retained by its own record field, array index or Map entry, or by the
+initialized chunk at its `q`. LLP 0133 B1 gives one allocation per
+materialized slot, so a Date with `n` nested and `m` whole-result
+slots gives `n + m` client allocations. The registrations on one
+chunk `q` share the one value of that chunk (LLP 0161 B19). This
+count is per slot, not per authored Date, grant, cut or Map
+construction. The allocation premise of LLP 0126 B3 covers it. B28
+uses the count for allocation only, not as an observation.
+
+**Observation.** B28 applies the observation of B26 at each slot:
+native Date kind and finite epoch `t`, with the same key order,
+presence and sizes. So two completed runs agree at each slot, and
+the epoch at each slot equals the authored one. B28 adds no identity
+observation and certifies no identity result for authored or decoded
+Dates. Equal epochs at two slots are not an alias test.
+
+**Authored aliasing.** In the author the slots of `d` hold one object.
+By the allocation count above, the decode keeps kind and epoch at each
+slot but not this alias (LLP 0133 B1 and B4). B28 does not certify
+this as an observation. R-092 qualifies this only in the domain of LLP
+0133, which has no Map, no fresh tree of this family and ledgers
+off. B28 does not extend R-092 and adds no ruling. A ruling for this
+family, by the procedure of Q53, is first missing. B28 does not
+classify the loss.
+
+**First missing obligations.** A Date key or Set member stays as in
+B26. A Date shared through a shared record, array, Map, Set or
+Promise needs the alias observation of a shared node and a renderer
+rule. An identity read, such as `===` of two Dates or a Date as a
+lookup argument, needs the alias partition of LLP 0133 B4 as a
+declared read. A Date whose time value or shape changes during the
+request needs a rule for the time of each visit. A shared invalid
+Date needs B27 read for more than one slot. A Date-valued iterator
+outcome, or a Date shared with a handle outcome or the base input,
+stays outside. LLP 0156 B25, LLP 0161 B21 and LLP 0162 B49 give the
+hint inventory, delivery and container lift. No model run checks
+`MRDS`.
 
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
-`MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26
-and `MRDN` of B27, in the pinned
+`MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26,
+`MRDN` of B27 and `MRDS` of B28, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -4356,7 +4492,8 @@ the BigInt values, of B25 for the BigInt keys and members, and of
 B26 for Date kind and epoch, and of B27 under DN for plain `null` at
 a nested invalid Date slot and Date kind and time value at an invalid
 whole result. B27 certifies agreement of completed runs, not the
-authored round trip at a nested slot. Every
+authored round trip at a nested slot. B28 applies the observation of
+B26 at each slot of a shared valid Date, with no identity claim. Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
@@ -4367,7 +4504,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B27 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B28 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -4601,7 +4738,8 @@ members in the same order.
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
-`MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD` or `MRDN`.
+`MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN` or
+`MRDS`.
 
 ## Rulings
 
@@ -4632,13 +4770,17 @@ projection, and adds no ruling and no observation.
 B25 applies the same leaf rule to BigInt Map keys and Set members,
 with the LLP 0117 B3 order and size of each collection, and adds no
 ruling and no observation.
-B26 adds the LLP 0133 observation of Date kind and epoch at the new
-slots, with no identity observation, and adds no ruling and no
+B26 applies the LLP 0133 observation of Date kind and epoch at the
+new slots, with no identity observation, and adds no ruling and no
 observation.
 B27 compares completed runs by the LLP 0107 observation of `null` at
 a nested slot and the LLP 0133 kind and data of a whole-result Date
 under DN. It adds no ruling and no observation. The authored round
 trip at a nested slot stays open without a ruling.
+B28 applies the B26 observation at each slot of a shared valid Date,
+with no identity observation, and adds no ruling and no observation.
+It does not extend R-092. The authored alias between slots stays open
+without a ruling.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -4649,7 +4791,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B27 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B28 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
