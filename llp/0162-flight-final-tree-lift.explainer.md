@@ -45,7 +45,9 @@ LLPs 0150–0154, which are also in `D`, and, under host premises for
 the React DOM dispatcher, for their inputs with admitted hints. B12
 proves L1–L3 directly for the standalone roots of LLP 0126, which are
 also in `D`, and carries them to the inputs of LLPs 0143–0144 with
-admitted hints through erasure and `RJ-H`.
+admitted hints through erasure and `RJ-H`. B13 carries B12 to the
+standalone roots of LLPs 0145 and 0147–0149, which have a writer row
+before the done row, without hints and with admitted hints.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -53,7 +55,11 @@ B7 and B12, LLP 0160 B3 and B11, and LLP 0161 B5. For `EX` it also
 reuses the parse forms and slot lemma of LLP 0159 B6 and B15,
 LLP 0158 B6, the grant kinds of LLP 0160 B4 and LLP 0161 B7, and the
 list lemmas of LLP 0160 B2 and LLP 0161 B3. It reuses the per-boundary commit
-argument of LLP 0111 B5. It does not assume that the final tree is a
+argument of LLP 0111 B5. B11–B13 also reuse the word, outcome and
+erasure proofs of their families: LLP 0126 B2–B4, LLP 0143 B2 and B6,
+LLP 0144 B4 and B5, LLP 0145 B2–B7, LLP 0146 B5 and B6, LLP 0147
+B2–B7, LLP 0148 B2–B9, LLP 0149 B2–B8, LLP 0150 B2, LLP 0151 B1–B4,
+B7 and B8, LLPs 0152–0154 B2–B4 and B7, and LLP 0155 B1–B6 and B9. It does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
 
@@ -732,7 +738,10 @@ This LLP proves L1–L6 for `D` and `PB` only, and B11 proves L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
 inputs `SRH` with admitted hints under HD, HN, CD, HL and HE. B12
 proves them for the standalone roots `SU` of LLP 0126, and for the
-inputs `SUH` of LLPs 0143–0144 under the same host premises. LLP 0111 B5 is the
+inputs `SUH` of LLPs 0143–0144 under the same host premises. B13
+proves them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
+and for their inputs `SWH` with admitted hints under the same host
+premises. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -754,10 +763,10 @@ obligation.
   admitted hint calls, under the host premises HD, HN, CD, HL and HE.
   B12 proves L1–L3 for the standalone roots `SU` of LLP 0126, which
   are in `D`, and for the inputs `SUH` of LLPs 0143–0144 with their
-  admitted hints, under the same host premises. For the hint rows of
-  LLPs 0145 and 0147–0149, B11 proves `RJ`, and the first missing
-  obligation is L1 (end of B12). LLP 0146 is a lemma, not a family
-  with hint rows. The other standalone roots of LLP 0126 (end of B12)
+  admitted hints, under the same host premises. B13 proves L1–L3 for
+  the standalone roots `SW` of LLPs 0145 and 0147–0149, which are in
+  `D`, and for their inputs `SWH` with admitted hints, under the same
+  host premises. LLP 0146 is a lemma, not a family with hint rows. The other standalone roots of LLP 0126 (end of B12)
   and the standalone roots of LLP 0130 are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
@@ -775,7 +784,8 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, and for `SRH` and `SUH` also HD, HN, CD, HL and HE. The search for
+  stay premises, and for `SRH`, `SUH` and `SWH` also HD, HN, CD, HL
+  and HE. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -1447,11 +1457,9 @@ publication block lemma. It is not a family with hint rows, so it is
 not in this list. `RJ-H` uses only admission D, the hint codes and
 the client path. So it holds for the admitted hint rows of those
 families under HD, HN and CD. B12 lifts Q61 to LLPs 0143–0144
-through the erasure of LLP 0143 B6. This LLP does not lift Q61 to
-LLPs 0145 and 0147–0149. In the order of B9, their first missing
-obligation is L1: LLP 0155 gives the outcome law of a fixed program
-only for LLPs 0150–0154, B12 gives it for `SU`, and this LLP traces no
-reduction of their completed runs to an input of `SU` or `SR`.
+through the erasure of LLP 0143 B6. B13 lifts it to LLPs 0145 and
+0147–0149 through their own erasure proofs and the outcome law of B12
+for `SU`.
 
 **Exclusions.** Each names its first missing obligation.
 
@@ -1482,8 +1490,8 @@ return `r`, which can be `undefined`. Each outcome is in the LLP 0107
 domain of LLP 0126 B1, with no Blob leaf. The body of `g` makes no
 `react-dom` call and no Flight API call (LLP 0156 B1 item 3). Take the
 producer, transport, demand and service premises of LLP 0126 B1–B4,
-in the pinned production
-build with no authored ledger use (bridge below). Let `s = 1` be the
+in the pinned production build, with the ledger premise of LLP 0156
+B12 (bridge below). Let `s = 1` be the
 stream ID, and `M = n`. The terminal ordinal is `n + 1`. The program
 is `ΠS` of B11 with this `M`. `RS`, `PB` and `T` are those of B1 and
 B2. LLP 0126 B1 asks for a client without `unstable_allowPartialStream`.
@@ -1507,7 +1515,15 @@ it does not use LLPs 0134, 0159 or 0161.
 ledgers off. The pinned build has the flag on (LLP 0148 B2). The
 bridge of LLP 0148 B2 covers only LLPs 0142–0151. The bridge of
 LLP 0156 B12 covers the mixed input `M`, with `k = 1` included, so it
-covers `U`. By its invariant `J` the pinned run of `U` reserves the
+covers `U`. Its premise is wider than the words "no authored ledger
+use", and `SU` takes it in full: no model holds ledger data or a
+ledger total; no execution under this request, in the sense of
+LLP 0156 B12, calls a function that React `cache` wraps, a ledger API,
+a hint or another React or Flight API, also from library code or from
+a callback that inherits the async store; Node request storage is
+supported, `run` and context capture are synchronous and schedule no
+job, and no external async hook acts on the request or its units. By
+its invariant `J` the pinned run of `U` reserves the
 same IDs, has the same pending units and queues the same rows as the
 ledger-off run. The word has no row with the tag `K`, `Y`, `Q`, `Z` or
 `F` and no model string `$y`, because only ledger work makes them
@@ -1720,6 +1736,17 @@ The steps of the carry are these:
    on that partition, under `ΠS` with the same React steps. So the run
    of `R` has the root, the sites, the outcomes and the callback calls
    of that client run.
+7. **Timing.** Steps 5 and 6 need an order relation only, not a time
+   relation. Each consumer step and each React job of the run of `R`
+   falls between the same two slices of the re-split. Inside a slice
+   the regular completions and the listener calls that they cause
+   keep their order. The time of a hint dispatch and of the later host
+   code is free (`RJ-H` items 1 and 2, `RL` and HE). A React job whose
+   time depends on the clock, for example a Scheduler deadline or a
+   retry timer, is in the schedules that B8 quantifies over: B8 takes
+   any job order and any React renders, retries, reveals and commits.
+   So the React steps of the run of `R`, at their slice boundaries,
+   are one such schedule of the client run of the re-split.
 
 So L1–L3, Claims A and B, the site delivery and `EX` for `R0` hold
 for `R`. The hint rows touch no chunk (`RJ-H` item 2), so they add
@@ -1730,7 +1757,7 @@ with `RJ-H` for the hint rows, as for `SRH` in B11.
 the container only, under HD, HN, CD, HL and HE in addition to the
 premises above. Take an input of `SUH`, `ΠS`, code of `PB` with `T`,
 and two schedules that complete and satisfy `RS`. Then the two
-sampled host observations are equal. *Proof.* Steps 1–6, then L1,
+sampled host observations are equal. *Proof.* Steps 1–7, then L1,
 Claims A and B, site delivery, `RJ` and `EX` as above, and B5, B6 and
 B7 as in the proof of B8. The hint writes are outside the container
 (`RJ-H` item 3), the mutation tracking of the hint path changes no
@@ -1748,10 +1775,7 @@ the order of B9.
 - **`SU` and `SUH`.** L1–L3 are proved above. L4–L6 hold for `PB`
   through B5–B7, with the premises `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
-- **LLPs 0145 and 0147–0149.** L1. This section needs a reduction of
-  their completed runs to an input of `SU`, as LLP 0143 B6 gives for
-  LLPs 0143–0144. This LLP does not trace one. `RJ-H` holds for their
-  hint rows (B11).
+- **LLPs 0145 and 0147–0149.** B13.
 - **Other standalone roots of LLP 0126.** A root with other fields, a
   Blob leaf (LLP 0128), a shared or first-seen identity, a rejection,
   several readers, arguments to `next` or an outcome-dependent
@@ -1759,6 +1783,234 @@ the order of B9.
 - **LLP 0130 roots.** Not examined here.
 - **Hints after a later suspension and `$` keys.** As in the
   exclusions of B11.
+
+### B13: Standalone roots of LLPs 0145 and 0147–0149
+
+Prose-only. **Families.** Let `F` be one of the families of
+LLP 0145 B1, LLP 0147 B1, LLP 0148 B1 or LLP 0149 B1. Each one uses
+the family of LLP 0144 B1, with the text yields `t[1], …, t[n]`, the
+hint site at field `h` and the hint calls `d1..dk` of `g` before its
+first suspension. Each one changes only the return. The return is a
+fixed `r` that is not `undefined`:
+
+- a value of Rscalar (LLP 0145);
+- a short fresh plain record with values in Rscalar (LLP 0147);
+- a string of Rlong (LLP 0148);
+- such a record with `p ≥ 1` values in Rlong (LLP 0149).
+
+Let `g0` be `g` without `d1..dk` (LLP 0144 B1). Let `s = 1`, `M = n`
+and `u = 2`, the writer ID. The program is `ΠS` of B11 with this `M`.
+`RS`, `PB` and `T` are those of B1 and B2.
+
+**Inputs.** `SW` is the set of hint-free roots
+`R0 = {h: null, sequence: g0}` and `R1 = {sequence: g0}` of the B1 of
+`F`. `SWH` is the set of inputs `R = {h: E, sequence: g}` of the B1
+of `F`, with the admitted hint calls of LLP 0144 B1 and admission D
+of LLP 0142 B1. The premises are these:
+
+- the producer, transport, client and realm premises of `F` and of
+  its Boundary contract;
+- the ledger premise of LLP 0148 B2: no ledger API call, no model with
+  ledger data or a ledger total, and no code that uses the unit cache
+  hooks;
+- P1–P5 of LLP 0155 B1 read for the handle as in B12, and NS, SV, IN
+  and H1–H3 of LLP 0160 B1;
+- for `SWH`, also HD, HN, CD, HL and HE of B11.
+
+**The return block.** In each family the done reaction pushes one
+publication block of LLP 0146. The block is the last block of the
+regular word (LLP 0146 B7):
+
+| `F` | Definitions | Writer row | Owner | Derivation |
+| --- | --- | --- | --- | --- |
+| LLP 0145 | none | `2:` and the JSON of `r` | `1:C"$2"` | LLP 0145 B3 |
+| LLP 0147 | none | `2:{…}` with scalar members | `1:C"$2"` | LLP 0147 B3 and B5 |
+| LLP 0148 | the pair `3:T<len>,` | `2:"$3"` | `1:C"$2"` | LLP 0148 B4 and B5 |
+| LLP 0149 | the pairs at IDs `3, …, p + 2` | `2:{…}` with members `"$" + tj` | `1:C"$2"` | LLP 0149 B3 and B5 |
+
+**The hint-free roots `SW`.** The steps are these:
+
+1. **Base in `SU`.** `g0` is a fresh native async generator with text
+   yields and one successful return. Its body makes no `react-dom`
+   call and no Flight API call (LLP 0144 B1). LLP 0145 B2,
+   LLP 0147 B2, LLP 0148 B3 and LLP 0149 B2 show that LLP 0126
+   certifies `R1`, with `R = 1` and `D` equal to 0, 0, 1 and `p`.
+   There is no Blob leaf. So `R1` satisfies the definition of `SU`,
+   except that its ledger premise is that of LLP 0148 B2 (step 3).
+2. **`R0`.** The composition with field `h` of LLP 0145 B2,
+   LLP 0147 B2, LLP 0148 B3 and LLP 0149 B2 gives the same IDs and the
+   same regular rows in the runs of `R0` and `R1`. The only difference
+   is the first member `"h":null` of the root row. The client revives
+   `null` and reads no chunk (LLP 0143 B2). So Claim A holds with `h`
+   equal to `null`, as in B11. Every other step of B12 for `SU` reads
+   only the regular word and the client, so it holds for `R0`.
+3. **Ledger flag.** B12 uses the bridge of LLP 0156 B12 for three
+   facts only: the pinned run has the IDs, pending units and rows of
+   the ledger-off run; no row has the tag `K`, `Y`, `Q`, `Z` or `F`
+   and no model string is `$y`; and so the EOF ledger step finds
+   `_ledgers` `null`. LLP 0148 B2 gives the same three facts for
+   LLPs 0142–0151 under its premise. By item 9 of LLP 0148 B2, the
+   rows of `F` have the tags `x`, `T` and `C`, or are untagged, and
+   each model string with a leading `$` is `$1`, `$2` or `$3`, or, for
+   LLP 0149, `$` followed by the hex ID of a text definition. `y` is
+   not a hex digit. So no row of `F` reaches one of the six call sites
+   of `getResponseLedgers` (B11), and the EOF ledger step does nothing.
+4. **Source delivery.** Claims A and B and the site delivery of B12
+   read the start row, the root row, the item rows and `s:C`. These
+   rows are as in B12. `s:C` has the payload `"$2"`, so the terminal
+   cell is the done cell of `F`. B12 reads the facts that the proof of
+   LLP 0160 B3 uses for the handle directly. So each registration
+   with a resolve function on a site gets one call with its result
+   object (LLP 0160 B3–B4). This step does not claim that the handle
+   is in the domain of LLP 0160 B1 under the ledger premise of
+   LLP 0148 B2 alone. With the ledger premise of LLP 0156 B12 in
+   addition, `R0` and `R1` are `M` with `k = 1`, as in B11 and B12,
+   so they are in `D` and in that domain.
+5. **Writer readiness.** LLP 0146 B5 gives, in every byte partition,
+   that the client completes the definitions, then the writer row,
+   then `s:C`. `resolveText` creates each text definition
+   `INITIALIZED` with `reason` `null` at its row (LLP 0148 B7,
+   LLP 0149 B4). Chunk `u` is new and has no listener at its row. At
+   the read of the done cell it is resolved or initialized. Its
+   initialization reads only initialized definitions and creates no
+   handler (LLP 0145 B4, LLP 0147 B4, LLP 0148 B7, LLP 0149 B4). So
+   premise S3 of LLP 0141 for the done cell is derived by the family,
+   not assumed.
+6. **EOF.** Step 5 gives the facts that the EOF bullets of B12 read
+   for the outline chunk `u` and for the text definitions. So the
+   sweep changes no entry. A done cell that is first read after EOF
+   still reads chunk `u` (LLP 0145 B4).
+7. **Authored outcomes.** L1 of B12 holds with the terminal of `F`:
+   done with `r` for LLPs 0145 and 0148 (LLP 0145 B4, LLP 0148 B7),
+   and done with a new record `o` that is the observation of `r` for
+   LLPs 0147 and 0149 (LLP 0147 B4, LLP 0149 B4). Only ordinal `n + 1`
+   refers to ID 2. A surplus call gets done with `undefined`
+   (LLP 0145 B4). The record `o` has the own fields of `r` in creation
+   order and the prototype `Object.prototype`, so the record row of
+   B5 holds with LLP 0147 B4 and LLP 0149 B4 in place of LLP 0159 B19.
+   Completion is a premise, as in B12.
+8. **`RJ`, `EX` and L3.** The word of `R0` or `R1` has no hint row,
+   so `RJ` is as in B12. The parse forms of `EX` are those of B12:
+   only the terminal cell reads `u`, and `u` reads only its text
+   definitions, if any. React never registers on `u` or on a text
+   definition, because no `$@` names them and they are not in `C`.
+   No parse makes a reference (step 5), so L3 is as in B12.
+
+**Claim for `SW`.** B5–B8 hold for `SW` with `ΠS` and `≈S`. Take an
+input of `SW`, `ΠS`, code of `PB` with `T`, and two schedules that
+complete and satisfy `RS`. Then the two sampled host observations are
+equal. *Proof.* Steps 1–8, then B5, B6 and B7 as in the proof of
+B8. ∎
+
+**Slice transfer (`ST`).** Take a completed run of an input `R` of
+`SWH` and the re-split of its accepted bytes that the erasure of `F`
+gives:
+
+- LLP 0145 B6 for LLP 0145;
+- LLP 0147 B6 for LLP 0147, through LLP 0145 B6 and LLP 0146 B6;
+- LLP 0148 B8 and LLP 0149 B7, through LLP 0146 B6.
+
+Each of these gives items 1–4 of LLP 0143 B6 for `F`. The row after
+the last empty text row exists in every completed run: it is the
+writer row for LLPs 0145 and 0147 and the first definition pair for
+LLPs 0148 and 0149. Its first byte is never its last byte. The
+re-split is a partition of `W0`. In each slice the client completes
+the same regular rows in the same order in both splits.
+
+*Claim.* Let the consumer and React steps between slices be the same
+in the run of `R` and in the client run of the re-split. Then after
+each slice these are the same in both runs: the chunk table, every
+chunk and slot state, and every listener call and settlement that the
+slice causes, in their order.
+
+*Proof.* By induction over the slices. Inside a slice the client
+changes no chunk table entry, chunk, slot or listener list except when
+a row completes. A
+regular row acts on the state that it finds, by its ID, tag and
+bytes. The listener calls that it causes run in that completion. Item
+4 gives the same regular rows in the same order. A hint row reads,
+writes and registers on no chunk, and it calls neither the client nor
+the program (`RJ-H` item 2). So a hint row between two regular
+completions changes nothing that the next regular row reads. The
+parser row state can differ between slices (LLP 0143 B6). Only the
+parse of the next bytes reads it, and item 4 already covers that
+parse. ∎
+
+This is the statement "Preserved observations" of LLP 0143 B6. `ST`
+derives it for `F` from items 1–4 and `RJ-H`. It does not depend on a
+family LLP that states it for its own writer block.
+
+**Inputs with hints `SWH`.** The steps are those of `SUH` in B12,
+with these changes:
+
+1. **Base input.** `R0` with steps 1–8 for `SW`.
+2. **Ledger flag.** Step 3 for `SW`. A hint row has the tag `H`. By
+   admission D, a hint row reaches no model string `$y`.
+3. **Generator calls.** LLP 0144 B4 reads only the root render and
+   the steps of `g` up to its first suspension. So it holds with the
+   return of `F`. The erasure proofs of `F` cite it for the counters
+   (LLP 0145 B6 item 1, LLP 0148 B8, LLP 0149 B7, and LLP 0147 B6
+   through LLP 0145 B6). So the erasure of `F` applies to `R` with
+   the calls `d1..dk`.
+4. **The dispatcher premise.** The client part of the Boundary
+   contract of `F` is that of LLP 0143, directly or through LLP 0145
+   or LLP 0147. `RJ-H` items 2 and 4 derive it under HD and HN, as in
+   step 4 of `SUH`.
+5. **The consumer premise.** As in step 5 of `SUH`. The return adds
+   no demand: the client reads chunk `u` and the text definitions only
+   in the initialization of the done cell (LLP 0145 B7, LLP 0147 B7,
+   LLP 0148 B9, LLP 0149 B8).
+6. **Erasure.** `ST` with the erasure of `F`. The re-split is a
+   partition of `W0` of `R0`. Steps 1–8 for `SW` are client proofs for
+   every byte partition of that word: LLP 0126 B3 for the word of
+   `R1`, the composition of step 2 for the root row of `R0`, and
+   LLP 0146 B5 for the return block. So they hold for the client run
+   of the re-split under `ΠS` with the same React steps. So the run of
+   `R` has the root, the sites, the outcomes, the callback calls and
+   the EOF sweep of that client run. The hint rows add no entry to the
+   chunk table (`RJ-H` item 2), so the sweep finds the same table.
+7. **Timing.** As step 7 of `SUH`.
+
+So L1–L3, Claims A and B, the site delivery, the writer readiness and
+`EX` for `R0` hold for `R`. `RJ` for `SWH` is `RJ` of B3 with `RJ-H`
+for the hint rows.
+
+**Claim for `SWH`.** B5–B8 hold for `SWH` with `ΠS` and `≈S`, for the
+container only, under HD, HN, CD, HL and HE in addition to the
+premises above. Take an input of `SWH`, `ΠS`, code of `PB` with `T`,
+and two schedules that complete and satisfy `RS`. Then the two
+sampled host observations are equal. *Proof.* Steps 1–7 for `SWH`,
+then the claim for `SW`, and B5, B6 and B7 as in the proof of B8. The
+hint writes are outside the container (`RJ-H` item 3), the mutation
+tracking of the hint path changes no read of a render or a commit,
+the later React listeners are inert (`RL`), and HE covers the later
+host code. ∎
+
+As for `SUH`, the claim compares the container only. The head and the
+time of each hint dispatch can differ between runs. The dispatch list
+is `Hcert` in every completed run (LLP 0145 B7, LLP 0147 B7,
+LLP 0148 B9, LLP 0149 B8). Host write results, slice boundaries and
+the parser row state between slices are not preserved (LLP 0143 B6,
+LLP 0146 B6).
+
+**What B13 does not use.** No model result is a premise: not
+LLP 0143 B8, the re-split model of LLP 0143 B6, the models of
+LLPs 0145 and 0146, or the profiles of LLP 0148 B10 and LLP 0149 B9.
+The cut reachability of LLP 0148 B6 and LLP 0149 B6 is not used, and
+the claims hold for every cut. B13 does not use LLPs 0134, 0159 or
+0161.
+
+**Remaining obligations.** Each names its first missing obligation in
+the order of B9.
+
+- **`SW` and `SWH`.** L1–L3 are proved above. L4–L6 hold for `PB`
+  through B5–B7, with the premises `T`, `WS`, `RS`, `RW` and `EL`.
+  Other reads and renderers need L4, L5 or L6, as in B10.
+- **Returns outside these families.** The open branches of LLP 0145
+  B8, LLP 0147 B8, LLP 0148 B11 and LLP 0149 B10: L1.
+- **Hints after a later suspension and `$` keys.** As in the
+  exclusions of B11.
+- **The development profile.** L2 and L3, as in B10.
 
 ## Boundary contract
 
@@ -1769,11 +2021,19 @@ family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
 For an input of `SRH`, also HD, HN, CD, HL and HE of B11, and a
 client made without `unstable_allowPartialStream`, as for `SR`. For
-B12, an input of `SU` with the premises of LLP 0126 B1–B4, no authored
-ledger use, P1–P5 of LLP 0155 B1 read for its handle, NS, SV, IN and
-H1–H3 of LLP 0160 B1, the program `ΠS` and the same renderer, React
-and host premises. For an input of `SUH`, the premises of LLP 0143
-and, for its inputs, LLP 0144, with HD, HN, CD, HL and HE of B11.
+B12, an input of `SU` with the premises of LLP 0126 B1–B4, the ledger
+premise of LLP 0156 B12 (no ledger data in a model, no cache, ledger,
+hint or other React or Flight call in an execution under the request,
+and the Node request-storage premises), P1–P5 of LLP 0155 B1 read for
+its handle, NS, SV, IN and H1–H3 of LLP 0160 B1, the program `ΠS` and
+the same renderer, React and host premises. For an input of `SUH`, the
+premises of LLP 0143 and, for its inputs, LLP 0144, with the ledger
+premise of LLP 0148 B2 and HD, HN, CD, HL and HE of B11. For B13, an
+input of `SW` with the premises of its family `F` and its Boundary
+contract, the ledger premise of LLP 0148 B2, P1–P5 of LLP 0155 B1 read
+for its handle, NS, SV, IN and H1–H3 of LLP 0160 B1, the program `ΠS`
+and the same renderer, React and host premises. For an input of `SWH`,
+also HD, HN, CD, HL and HE of B11.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -1789,7 +2049,9 @@ container: the hint path does no React work, touches no chunk and
 writes outside the container (`RJ-H`), and the later React listeners
 of the new elements are inert (`RL`). B12 gives the same guarantees
 for the standalone roots `SU` of LLP 0126 and, for the container, for
-the inputs `SUH` of LLPs 0143–0144. Completed decoded equality for
+the inputs `SUH` of LLPs 0143–0144. B13 gives them for the hint-free
+roots `SW` of LLPs 0145 and 0147–0149 and, for the container, for
+their inputs `SWH` with admitted hints. Completed decoded equality for
 `Π` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -1896,6 +2158,13 @@ exclusions. The list is not complete.
   `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`
   give the definitions, the direct items and the empty `C` of B12.
+- LLP 0145 B2–B7, LLP 0146 B1, B5–B7, LLP 0147 B2–B7, LLP 0148 B2–B9,
+  LLP 0149 B2–B8 and the Boundary contracts of LLPs 0145 and
+  0147–0149 give the return blocks, the writer readiness, the
+  outcomes, the ledger bridge and the erasure of B13. LLP 0143 B2 and
+  B6, LLP 0144 B4 and LLP 0156 B12 give the composition with field `h`,
+  the re-split, the generator calls and the ledger premise that B12
+  and B13 compare.
 - `Source packages/shared/ReactFeatureFlags.js:111@f732f2ad70f3` and
   `Source packages/react-dom-bindings/src/events/getEventTarget.js:17@f732f2ad70f3`
   give the scroll end plugin flag and the event target reads of `RL`.
@@ -1988,7 +2257,8 @@ pass. No Q60 cutoff and no Q66.
 1. **Proof.** B3–B8 with the cited lines and LLPs. B11 with the
    cited lines and LLPs 0126, 0142–0144, 0148, 0151–0155 and 0160.
    B12 with the cited lines and LLPs 0126, 0141, 0143, 0144, 0148,
-   0155, 0156 and 0160.
+   0155, 0156 and 0160. B13 with B11, B12 and LLPs 0141 and
+   0143–0149.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
