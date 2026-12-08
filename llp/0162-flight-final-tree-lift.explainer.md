@@ -727,7 +727,7 @@ when all of these are proved, not assumed:
 
 This LLP proves L1–L6 for `D` and `PB` only, and B11 proves L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
-inputs `SRH` with admitted hints under HD, HN, CD and HE. LLP 0111 B5 is the
+inputs `SRH` with admitted hints under HD, HN, CD, HL and HE. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -746,9 +746,10 @@ obligation.
   use need their own L1–L3. The hint-free roots `R0` and `R1` of
   LLPs 0150–0154 are in `D`, and B11 proves L1–L3 for them directly.
   B11 also proves them for the input `R` of those families, with its
-  admitted hint calls, under the host premises HD, HN, CD and HE.
+  admitted hint calls, under the host premises HD, HN, CD, HL and HE.
   For the hint rows of LLPs 0143–0145 and 0147–0149, B11 proves `RJ`,
-  and the first missing obligation is L2. The other standalone roots
+  and the first missing obligation is L1 (end of B11). LLP 0146 is a
+  lemma, not a family with hint rows. The other standalone roots
   of LLPs 0126 and 0130 are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
@@ -766,7 +767,7 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, and for `SRH` also HD, HN, CD and HE. The search for
+  stay premises, and for `SRH` also HD, HN, CD, HL and HE. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -907,8 +908,22 @@ With the `unstable_allowPartialStream` option it takes the branch at
 line 6579 of the same file, which this LLP does not trace, so the
 claim is for a client made without that option. Then `close` calls
 `reportGlobalError`
-(`Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`),
-whose sweep calls `settleChunkOnClose` on each entry of
+(`Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`).
+Before its sweep, that function calls `resolveLedgerTotalsAtClose`
+(line 1574 of the same file). The pinned ledger flag is on, so that
+function reads `response._ledgers` and does nothing more when it is
+`null`
+(`Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`,
+line 4471). The constructor sets `_ledgers` to `null` (line 3443 of
+the same file), and only `getResponseLedgers` changes it
+(`Source packages/react-client/src/ReactFlightClient.js:4445@f732f2ad70f3`).
+The callers of `getResponseLedgers` are the model string case `$y`
+(line 3117 of the same file) and the cases of the row tags `K`, `Y`,
+`Q`, `Z` and `F` (lines 6088–6122 of the same file). The rows of `SR`
+have the tags `x`, `T` and `C` or no tag, and no model string is
+`$y` (LLP 0148 B2 item 9, which the B2 of `F` carries to `F`). So
+`_ledgers` is `null` at EOF, and this step changes nothing. Then the
+sweep calls `settleChunkOnClose` on each entry of
 `response._chunks`
 (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
 That function errors a `PENDING` chunk, and it changes an
@@ -1050,15 +1065,31 @@ premises for the React DOM side:
 - **HN, host calls.** Each DOM call that a hint method makes returns
   normally and runs no code of the program, of the client or of React
   inside the call: no synchronous mutation-event listener, no custom
-  element and no accessor on the document. `document.head` exists
+  element, no synchronous `load` or `error` event and no accessor on
+  the document. The DOM calls of a commit of the root also run no
+  code of the program or of the client. `document.head` exists
   when the global document is not `null`.
-- **CD, container.** The container of `RS` item 1 is not the head of
-  the global document. When the first hint is dispatched, no node in
-  the subtree of the container has a `data-precedence` attribute.
-- **HE, later host effects.** Before the sample, no `load` or `error`
-  event of an element that a hint inserts, and no code of a resource
-  that a hint loads, writes a node of the container, calls the
-  program, the client or a React API, or schedules work on the root.
+- **CD, container.** Let `CN` be the container of `RS` item 1, `HEAD` the
+  head of the global document and `Σ` the selector
+  `link[rel="stylesheet"][data-precedence],style[data-precedence]`
+  that `insertStylesheet` reads. At each hint dispatch, `CN` is not `HEAD`
+  and not an ancestor of `HEAD`. `CN` does not match `Σ`. A container that
+  is not in the global document satisfies the first condition.
+- **HL, listener context.** The realm has no React root other than
+  the root of `RS` item 1. No code other than React DOM inserts a
+  node that React DOM made for a fiber of that root. At each `load`
+  or `error` event of an element that a hint inserted, that element
+  is in the global document.
+- **HE, later host effects.** Before the sample, no host code that a
+  hint causes writes a node of the container, calls the program, the
+  client or a React API, or schedules work on the root. This code is
+  the code of a resource that a hint loads, each listener or observer
+  of the program or of the host that the new elements or their
+  insertion reach (for example a `MutationObserver` callback on the
+  head, or a `load` listener on the document), and the host handling
+  of a rejection of the promise that `S` makes. The React listeners
+  and handlers of the new elements are not in HE: Claim `RL` proves
+  them inert under HL.
 
 **The word and the calls.** With the hint rows erased, the regular
 word of a run of `R` is `W0`, each row once and in order (LLP 0143 B6
@@ -1068,7 +1099,10 @@ included. So the site delivery, the outcome law and L1 above hold for
 `R` with the same proofs. Claims A and B read only the regular rows
 and chunk 0, and the hint case ignores the row ID, so they hold for
 `R`. The root row of `R` is the root row of `R0`, so Claim A gives
-`h` equal to `null`.
+`h` equal to `null`. The ledger step of the EOF sweep also changes
+nothing for `R`: a hint row has the tag `H`, and by admission D no
+hint string begins with `$`, so no hint row reaches
+`getResponseLedgers`.
 
 **Claim `RJ-H`.** Under HD, HN and CD, the code that a hint row runs
 inside a client step does these things only:
@@ -1115,32 +1149,51 @@ inside a client step does these things only:
      `getResourcesFromRoot` adds as an own property of the document
      (`Source packages/react-dom-bindings/src/client/ReactDOMComponentTree.js:360@f732f2ad70f3`);
    - it makes at most one new `link` or `script` element. It sets the
-     props on it with `setInitialProperties` and the tag `link`
+     props on it with `setInitialProperties` and the tag `link`, also
+     for a `script` element
      (`Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:1095@f732f2ad70f3`),
      which also adds React listeners for `error` and `load` to that
      element
      (`Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:1403@f732f2ad70f3`).
-     It marks the element as hoistable. For `S` it also makes a native
-     promise whose executor only sets `onload` and `onerror`, and it
-     adds two listeners (lines 5478–5487);
+     `setInitialProperties` calls `setProp` for each prop that is not
+     `null` or `undefined`, and `setProp` can call
+     `trackHostMutation` of the reconciler (line 983 of
+     `ReactDOMComponent.js`). It marks the element as hoistable. For
+     `L` with `as` equal to `style` it also marks the element as
+     pending load and sets `onload` and `onerror` to one function that
+     clears that mark (lines 5356–5361 of `ReactFiberConfigDOM.js`).
+     For `S` it makes a native promise `_p` whose executor only sets
+     `onload` and `onerror`, and it adds two listeners (lines
+     5478–5487);
    - it inserts at most that one new element: with `appendChild` on the
      head, or for `S` with `insertStylesheet`, after the last node of
-     the same precedence, at the parent of a node with
-     `data-precedence`, or first in the head
+     the same precedence, at the parent of a node that matches `Σ`,
+     or first in the head
      (`Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6095@f732f2ad70f3`).
 
-   None of these calls a function of the reconciler, of the Scheduler,
-   of the client or of the program. A promise executor that only sets
-   handlers queues no job. With HN, the DOM calls run no other code.
-   This gives items 1 and 2.
-4. **Disjointness.** By CD the container is not the head. Only the
-   root writes the container (`RS` item 1). It writes the elements and
-   text of `PB`, and no element of `PB` has an attribute (B2 items 1
-   and 2). By induction over the hint calls and the commits, no node in the subtree of the container has
-   `data-precedence`. So the parent of each insertion is the head or
-   the parent of a node outside that subtree, and that parent is not
-   in the subtree. An insertion as a child of such a parent does not
-   change the subtree. This gives item 3.
+   None of these calls a function of the Scheduler, of the client or
+   of the program. The only function of the reconciler that they call
+   is `trackHostMutation`, which writes one module variable and calls
+   nothing (`Mutation tracking` below). A promise executor that only
+   sets handlers queues no job. With HN, the DOM calls run no other
+   code. This gives items 1 and 2.
+4. **Disjointness.** Let `Sub` be the set of `CN` and its descendants.
+   The invariant is that no node of `Sub` matches `Σ`. `CN` is empty
+   at `createRoot`, and only the root writes the container (`RS`
+   item 1). So until the first commit `Sub` holds only `CN`, and by CD
+   `CN` does not match `Σ`. A commit inserts into `Sub` only the
+   elements and text of `PB`, whose tags are not `link` or `style`
+   (B2 item 1). A hint inserts one new node `n` as a child of a
+   parent `P`. `P` is `HEAD`, or the parent of a node `q` that
+   `querySelectorAll` on the global document returns for `Σ`. By CD,
+   `HEAD` is not in `Sub`. By the invariant, `q` is not in `Sub`. A
+   child of a node of `Sub` is in `Sub`, so `P` is not in `Sub`. A
+   node becomes a descendant of `CN` only when it is inserted under a
+   node of `Sub`. So the insertion leaves `Sub` unchanged, `n` is not
+   in `Sub`, and the invariant holds after the hint. After that only
+   the root writes the container, and it inserts only the nodes of
+   its fibers, so `n` stays outside `Sub` until the sample. This gives
+   item 3.
 5. **Return.** Item 4 is HN with the steps above. The escape covers
    only newline, quote and backslash. Whether a host selector parser
    accepts a string with U+000D or U+000C is not traced here, and HN
@@ -1163,11 +1216,156 @@ component of `PB` reads the document (B2 item 3). So the hint writes
 change no read of a render or a commit of `PB`. The search is a text
 search, as the one for `RW` in B3.
 
-**Later effects.** A `load` or `error` event of a new element runs the
-React listener of that element, and a resource that a hint loads can
-run code. These run in jobs, so by `EL` they are not inside a client
-step. This LLP does not trace the React event path for a target with
-no fiber. HE is the premise that they do not change the sample.
+**Mutation tracking.** `trackHostMutation`
+(`Source packages/react-reconciler/src/ReactFiberMutationTracking.js:45@f732f2ad70f3`)
+calls nothing. `enableViewTransition` is `true`
+(`Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`), so
+it sets the module variable `viewTransitionMutationContext` to `true`
+and does not write `rootMutationContext`. Only the push and pop
+functions of the same module (lines 18–43), `ReactFiberCommitWork.js`
+and `ReactFiberApplyGesture.js` read these variables. A commit starts
+its mutation pass at the `HostRoot` case, which calls
+`pushRootMutationContext` before any other access
+(`Source packages/react-reconciler/src/ReactFiberCommitWork.js:2297@f732f2ad70f3`).
+That call sets `viewTransitionMutationContext` to `false`, and also
+`rootMutationContext`, because `enableDefaultTransitionIndicator` is
+`__EXPERIMENTAL__` (line 121 of `ReactFeatureFlags.js`) and the pinned
+channel is experimental (LLP 0148 B2). The `HostRoot` case ends with
+`popMutationContext(false)` and then reads `rootMutationContext`. The
+other pushes, reads and pops of `ReactFiberCommitWork.js` are in the
+portal and `ViewTransition` cases, below the `HostRoot` case. The
+work loop calls the functions of `ReactFiberApplyGesture.js` only in
+`applyGestureOnRoot`, `flushGestureMutations` and
+`flushGestureAnimations`, for a gesture lane
+(`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3602@f732f2ad70f3`,
+lines 4385–4523), and `PB` and `Π` start no gesture transition (B2
+item 3, `RS` item 1). A hint runs
+only inside a client step. No client step runs inside a commit: a
+commit runs in a job (`RJ`), it calls no code of the program (B2
+item 3), and its DOM calls run no code of the program or of the
+client (HN). So `pushRootMutationContext` replaces each hint write
+before a commit reads the variable, and the write changes no read of
+a render or a commit.
+
+**Later effects.** A `load` or `error` event of a new element runs its
+React listeners and, for `L` and `S`, the handlers of item 3 of the
+proof of `RJ-H`. A resource that a hint loads, and listeners and
+observers of the program or of the host, can run code. These run in
+host tasks or jobs. This LLP takes as part of `EL` that a host task
+that dispatches an event also starts only when no other code of the
+realm runs. So none of them is inside a client step. Claim `RL`
+proves that the React part is inert under HL. HE is the premise that
+the host part does not change the sample. A stylesheet that a hint
+loads can change the computed style of the container, which B8 does
+not compare.
+
+**Claim `RL`.** Under HL, the React code that a `load` or `error`
+event of an element `n` that a hint inserted runs writes no node,
+calls no code of the program or of the client, calls no function of
+the reconciler other than `batchedUpdates`, schedules no React work,
+and changes no read of a render or a commit of `PB`.
+
+*Proof.*
+
+1. **Listeners.** The React listeners on `n` are the two that
+   `setInitialProperties` adds with `listenToNonDelegatedEvent` and
+   the flag `IS_NON_DELEGATED`
+   (`Source packages/react-dom-bindings/src/events/DOMPluginEventSystem.js:346@f732f2ad70f3`),
+   the two listeners of `S` and the handlers `onload` and `onerror`
+   of `L` and `S` (item 3 of the proof of `RJ-H`). React DOM adds a
+   listener for every event only to a root container, and to the
+   document only for `selectionchange` (`listenToAllSupportedEvents`,
+   line 432 of `DOMPluginEventSystem.js`). By HL the only root
+   container is `CN`. `CN` is not an ancestor of `n` (item 4 of the
+   proof of `RJ-H`), so the event does not reach a listener of `CN`.
+2. **Wrapper.** `load` and `error` have the default priority, so the
+   listener is `dispatchEvent` itself, with `n` as its target
+   container
+   (`Source packages/react-dom-bindings/src/events/ReactDOMEventListener.js:94@f732f2ad70f3`,
+   lines 157 and 312). If `_enabled` is `false`, it returns.
+3. **Target.** `findInstanceBlockingTarget` (line 248 of
+   `ReactDOMEventListener.js`) sets `return_targetInst` to `null` and
+   calls `getClosestInstanceFromNode` on `n`
+   (`Source packages/react-dom-bindings/src/client/ReactDOMComponentTree.js:136@f732f2ad70f3`).
+   That function returns a fiber only when `n` or an ancestor of `n`
+   holds the key of a fiber or of a root container. Only
+   `precacheFiberNode` and `markContainerAsRoot` set these keys
+   (lines 94 and 113 of `ReactDOMComponentTree.js`). The hint path
+   calls neither, so `n` holds no key. By HL, `n` is in the global
+   document, so each ancestor of `n` is in it too. A node with a
+   container key is a root container, which is `CN` by HL. A node with
+   a fiber key is a node that React DOM made for a fiber of the root.
+   By HL, only React DOM inserts such a node, under `CN` or under
+   another such node, and only the root writes the container (`RS`
+   item 1). So each such node in the document is in `Sub`. An
+   ancestor of `n` in `Sub` would put `n` in `Sub`, and item 4 of the
+   proof of `RJ-H` excludes that. So the function returns `null`, and
+   `dispatchEvent` calls `dispatchEventForPluginEventSystem` with the
+   target `null`. `clearIfContinuousEvent` has no case for `load` or
+   `error`.
+4. **Plugins.** With `IS_NON_DELEGATED`,
+   `dispatchEventForPluginEventSystem` skips the search for an
+   ancestor root and calls `batchedUpdates` with
+   `dispatchEventsForPlugins`
+   (`Source packages/react-dom-bindings/src/events/DOMPluginEventSystem.js:589@f732f2ad70f3`,
+   lines 694–702 and 325). The flag is in
+   `SHOULD_NOT_PROCESS_POLYFILL_EVENT_PLUGINS`
+   (`Source packages/react-dom-bindings/src/events/EventSystemFlags.js:26@f732f2ad70f3`),
+   so `extractEvents` (line 102 of `DOMPluginEventSystem.js`) runs
+   only `SimpleEventPlugin` and `ScrollEndEventPlugin`.
+   `enableCreateEventHandleAPI` is `false`, so `SimpleEventPlugin`
+   collects listeners only with `accumulateSinglePhaseListeners`
+   (`Source packages/react-dom-bindings/src/events/plugins/SimpleEventPlugin.js:61@f732f2ad70f3`,
+   line 717 of `DOMPluginEventSystem.js`). From the target `null`
+   that function returns an empty list, and the plugin adds nothing to
+   the queue. `ScrollEndEventPlugin` returns for an event other than
+   `scrollend` outside the capture phase
+   (`Source packages/react-dom-bindings/src/events/plugins/ScrollEndEventPlugin.js:123@f732f2ad70f3`).
+   `processDispatchQueue` gets an empty queue and calls nothing.
+5. **Batching.** The `batchedUpdates` of React DOM sets
+   `isInsideEventHandler`, calls the `batchedUpdates` of the
+   reconciler, which only calls its argument
+   (`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1831@f732f2ad70f3`),
+   then clears the flag and calls `finishEventHandler`
+   (`Source packages/react-dom-bindings/src/events/ReactDOMUpdateBatching.js:46@f732f2ad70f3`,
+   line 27). That function flushes sync work only when
+   `needsStateRestore` is `true`
+   (`Source packages/react-dom-bindings/src/events/ReactDOMControlledComponent.js:55@f732f2ad70f3`).
+   Its two variables are set only by `enqueueStateRestore` (line 43
+   of that file). The only caller of that function is
+   `createAndAccumulateChangeEvent`
+   (`Source packages/react-dom-bindings/src/events/plugins/ChangeEventPlugin.js:48@f732f2ad70f3`).
+   That runs in the `extractEvents` of the plugin, inside
+   `dispatchEventsForPlugins` and so inside a `batchedUpdates` call,
+   or in `manualDispatchChangeEvent`, which then calls
+   `batchedUpdates` (lines 85–105 of `ChangeEventPlugin.js`). In both
+   cases an outermost `batchedUpdates` call ends after the write, and
+   its `finishEventHandler` clears both variables through
+   `restoreStateIfNeeded` (line 59 of `ReactDOMControlledComponent.js`).
+   By `EL` the event starts with no `batchedUpdates` call on the
+   stack, so `needsStateRestore` is `false` and nothing is flushed.
+6. **Other handlers.** The listeners of `S` set bits of
+   `state.loading` of the resource that `S` stores in the style map
+   of the document. The handlers of `S` settle `_p`, and the handler
+   of `L` clears the pending-load mark of `n`. A text search of
+   `ReactFiberConfigDOM.js` at the pin finds reads of
+   `state.loading`, `_p` and that mark only in `getResource`,
+   `preloadStylesheet`, `acquireResource`, `mayResourceSuspendCommit`,
+   `preloadResource`, `suspendResource` and
+   `insertStylesheetIntoRoot`. The reconciler reaches these only for a
+   `HostHoistable` fiber: the lines of `What render and commit read`,
+   `preloadResourceAndSuspendIfNeeded` in that case
+   (`Source packages/react-reconciler/src/ReactFiberCompleteWork.js:598@f732f2ad70f3`,
+   line 1175), and the ready check of a suspended unit
+   (`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2862@f732f2ad70f3`).
+   `PB` has no such fiber. No code of `PB` or `Π` registers on `_p`,
+   so its settlement queues no job. The host handling of a rejection
+   of `_p` with no handler is in HE.
+
+So the React code of the event writes only `return_targetInst`,
+`isInsideEventHandler`, the bits of `state.loading`, the mark, the
+state of `_p` and a new empty queue. No render or commit of `PB`
+reads them. ∎
 
 **`RJ` for `SRH`.** The proof of `RJ` in B3 holds with one change. Its
 one input-dependent step, that the client calls no React DOM
@@ -1180,12 +1378,15 @@ commit runs in a job after `f0` returns.
 item 2). So `EX` and L3 for `SR` hold for `SRH` with the same proofs.
 
 **Claim for `SRH`.** B5–B8 hold for `SRH` with `ΠS` and `≈S`, under
-HD, HN, CD and HE in addition to the premises of `SR`. Take an input
-of `SRH`, `ΠS`, code of `PB` with `T`, and two schedules that complete
-and satisfy `RS`. Then the two sampled host observations are equal.
-*Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for `SRH`
-above, then B5, B6 and B7 as in the proof of B8. The hint effects are
-outside the container (`RJ-H` item 3), so they are not in the sample. ∎
+HD, HN, CD, HL and HE in addition to the premises of `SR`. Take an
+input of `SRH`, `ΠS`, code of `PB` with `T`, and two schedules that
+complete and satisfy `RS`. Then the two sampled host observations are
+equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
+`SRH` above, then B5, B6 and B7 as in the proof of B8. The hint
+writes are outside the container (`RJ-H` item 3), so they are not in
+the sample. The mutation tracking of the hint path changes no read of
+a render or a commit. The later React listeners and handlers are
+inert (`RL`), and HE covers the later host code. ∎
 
 The claim compares the container only. The head of the document and
 the time of each hint dispatch relative to the rows can differ between
@@ -1193,25 +1394,30 @@ the two runs. The dispatch list is `Hcert` in every completed run
 (LLP 0143 B7 and B9). This LLP does not decide whether Q61 or INV-WIRE
 includes host hint effects.
 
-**Hint rows of LLPs 0143–0149.** `RJ-H` uses only admission D, the
-hint codes and the client path. So it holds for the admitted hint
-rows of the families of LLPs 0143–0145 and 0147–0149 under HD, HN and
-CD. This LLP does not lift Q61 to those families. The first missing
-obligation is L2: LLP 0160 B1 names site delivery only for the
-handles of LLPs 0150–0154 and of the mixed roots, and LLP 0155 gives
-the outcome law of a fixed program only for LLPs 0150–0154. Whether
-their hint-free bases are in `M` is not examined here.
+**Hint rows of LLPs 0143–0145 and 0147–0149.** LLP 0146 is the
+publication block lemma. It is not a family with hint rows, so it is
+not in this list. `RJ-H` uses only admission D, the hint codes and
+the client path. So it holds for the admitted hint rows of those
+families under HD, HN and CD. This LLP does not lift Q61 to those families. In the order
+of B9, the first missing obligation is L1: LLP 0155 gives the outcome
+law of a fixed program only for LLPs 0150–0154, and this LLP proves
+`EX` only for `D`, `SR` and `SRH`. L2 is also open: LLP 0160 B1 names
+site delivery only for the handles of LLPs 0150–0154 and of the mixed
+roots. Whether their hint-free bases are in `M` is not examined
+here.
 
 **Exclusions.** Each names its first missing obligation.
 
 - **Hints outside the admitted sites.** Calls after a later suspension
   of `g` (LLP 0144 B6) need their own word. A hint string that begins
   with `$` needs the open premise of LLP 0142 B9 for `RJ-H` item 2.
-- **Other dispatchers and hosts.** `RJ` when HD, HN, CD or HE fails:
-  several copies of `react-dom`, a Fizz or other dispatcher in the
-  realm, a tee with a reader context, a DOM call that throws or runs
-  code, the head as the container, or a resource that acts on the
-  root.
+- **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
+  fails: several copies of `react-dom`, a Fizz or other dispatcher in
+  the realm, a tee with a reader context, a DOM call that throws or
+  runs code, a container that is the head or an ancestor of it, a
+  container that matches `Σ`, a second React root, a hint element
+  that the host moves out of the document, or a resource, listener or
+  observer that acts on the root.
 - **Rejection, Rejecting X, abort, halt and EOF before `s:C`.** L1, as
   in B10. LLP 0155 B9 excludes them.
 - **Several readers of `x`, arguments to `next`, outcome-dependent
@@ -1227,8 +1433,8 @@ program `Π`, code of `PB` with `T`, `RS` with `RW`, `WS`, and the host
 premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
-For an input of `SRH`, also HD, HN, CD and HE of B11, and a client
-made without `unstable_allowPartialStream`, as for `SR`.
+For an input of `SRH`, also HD, HN, CD, HL and HE of B11, and a
+client made without `unstable_allowPartialStream`, as for `SR`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -1240,8 +1446,10 @@ LLPs 0150–0154 under `ΠS`, B11 gives the same guarantee from the
 family source proofs, with root acquisition and root delivery proved
 from the pinned client and no model result as a premise. For the
 inputs `SRH` with admitted hints it gives the same guarantee for the
-container, and the hint path does no React work, touches no chunk and
-writes outside the container (`RJ-H`). Completed decoded equality for `Π` alone is the
+container: the hint path does no React work, touches no chunk and
+writes outside the container (`RJ-H`), and the later React listeners
+of the new elements are inert (`RL`). Completed decoded equality for
+`Π` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
@@ -1262,7 +1470,8 @@ exclusions. The list is not complete.
   [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B1–B4,
   B7 and B8, LLP 0152–0154 B2–B4 and B7, LLP 0155 B1–B6 and B9, and
   LLP 0160 B1–B4 give the word, the outcomes, the parse forms and the
-  site delivery of B11.
+  site delivery of B11. LLP 0148 B2 item 9 gives the row tags of the
+  ledger step at EOF.
 - `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
@@ -1306,9 +1515,31 @@ exclusions. The list is not complete.
   `Source packages/react-dom-bindings/src/client/ReactDOMComponent.js:1403@f732f2ad70f3`,
   `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5631@f732f2ad70f3`,
   `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5945@f732f2ad70f3`,
-  `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1983@f732f2ad70f3`
-  and `Source packages/react-reconciler/src/ReactFiberCommitWork.js:4765@f732f2ad70f3`
+  `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1983@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitWork.js:4765@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:598@f732f2ad70f3`
+  and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2862@f732f2ad70f3`
   give the hint path of `RJ-H` and the hoistable reads.
+  `Source packages/react-reconciler/src/ReactFiberMutationTracking.js:45@f732f2ad70f3`,
+  `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2297@f732f2ad70f3`
+  and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3602@f732f2ad70f3`
+  give the mutation tracking of the hint path and its reset.
+  `Source packages/react-dom-bindings/src/events/DOMPluginEventSystem.js:346@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/ReactDOMEventListener.js:94@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/client/ReactDOMComponentTree.js:136@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/DOMPluginEventSystem.js:589@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/EventSystemFlags.js:26@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/plugins/SimpleEventPlugin.js:61@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/plugins/ScrollEndEventPlugin.js:123@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1831@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/ReactDOMUpdateBatching.js:46@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/ReactDOMControlledComponent.js:55@f732f2ad70f3`
+  and `Source packages/react-dom-bindings/src/events/plugins/ChangeEventPlugin.js:48@f732f2ad70f3`
+  give the event path of `RL`.
+  `Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4445@f732f2ad70f3`
+  give the ledger step of the EOF sweep.
 - LLP 0142 B1, B2, B8 and B9, LLP 0143 B6, B7 and B9, and LLP 0144 B1,
   B5 and B6 give the admitted hint sites, the dispatch list and the
   word of `SRH`.
@@ -1399,7 +1630,7 @@ pass. No Q60 cutoff and no Q66.
 ## Verification and completion
 
 1. **Proof.** B3–B8 with the cited lines and LLPs. B11 with the
-   cited lines and LLPs 0126, 0142–0144, 0151–0155 and 0160.
+   cited lines and LLPs 0126, 0142–0144, 0148, 0151–0155 and 0160.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
