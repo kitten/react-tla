@@ -4032,10 +4032,11 @@ first missing premise.
 - **Lookups.** This section makes no claim about `get`, `has` or
   `delete`. LLP 0162 B32 reads the lookups of LLP 0162 B30 for BigInt
   keys and members. `delete` stays outside.
-- **A BigInt key as text or as the key of an element.** The rows of
-  LLP 0162 B5 use a Map key as text only when `typeof` gives `string`
-  or `number`, and LLP 0162 B2 item 6 never uses a Map key as the key
-  of an element. A conversion of a BigInt key needs a row of LLP 0162
+- **A BigInt key as the key of an element.** LLP 0162 B2 item 6 never
+  uses a Map key as the key of an element, and the texts of `1n`, `1`
+  and `'1'` are the same, so such a key needs a key rule with distinct
+  texts. LLP 0162 B33 admits the decimal text of a BigInt key or
+  member. Another conversion of a BigInt key needs a row of LLP 0162
   B5 for it.
 - **A BigInt whose decimal text a host cannot make or parse, and a
   BigInt in a binary leaf.** As in the list beyond B24.
