@@ -561,9 +561,15 @@ the empty key of a model root, and its B16 limits the outline frame
 to the admitted sites. Its B17 admits such a collection as the whole
 result of a Promise held directly by a root field: the Promise chunk
 waits on the list once and gets the collection at the empty-key
-release. Blob keys, collections in other holders, Blobs in other
-nested slots and the further nesting of its B18 stay open. It has no
-model and adds no gate result.
+release. Its B19 gives one structural induction over successful
+finite fresh trees of records, dense arrays, Blobs, Maps with scalar
+keys, Sets of nodes and fulfilled native Promises at any depth. It
+discharges the obligations of its B18 at each site: an inner list row
+precedes its outer list row, a waiting inner list adds one dependency
+to the outer list group, and a Promise at any position has the
+creator of its holder and adds no dependency. Blob keys, other leaves,
+rejecting Promises, trees in handle outcomes and shared nodes stay
+open. It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 

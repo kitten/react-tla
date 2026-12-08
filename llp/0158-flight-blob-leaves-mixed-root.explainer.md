@@ -525,10 +525,11 @@ The list is not complete.
   below such a field or Promise result. Its B13 covers Blob values of
   a fresh Map and Blob members of a fresh Set held directly by a root
   field, its B14 such collections at the end of those paths, and its
-  B17 such a collection as the whole result of a Promise. The other
-  placements, in other collections and in other nested slots, stay
-  open with the first missing premises of LLP 0159 B10, B12–B14 and
-  B17, and the obligations of its B18.
+  B17 such a collection as the whole result of a Promise. Its B19
+  covers fresh trees of records, arrays, Blobs, Maps, Sets and
+  fulfilled native Promises at any depth. The other placements stay
+  open with the first missing premises of LLP 0159 B10, B12–B14, B17
+  and B19.
 - **Shared Blobs,** one Blob at two positions or in two handles. A
   constructor identity certificate (LLP 0134 open roles).
 - **Failed or canceled reads, and abort.** The error path of

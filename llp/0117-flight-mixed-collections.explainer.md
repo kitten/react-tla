@@ -386,8 +386,10 @@ correspondence. [LLP 0159](0159-flight-blob-root-fields.explainer.md)
 B13 gives one for Blob values of a fresh Map and Blob members of a
 fresh Set held directly by a root field, where the list waits on
 later Blob rows, its B14 for such collections at the end of fresh
-record and array paths, also in a Promise result, and its B17 for
-such a collection as the whole result of a Promise. A missing certificate is not evidence of a failed
+record and array paths, also in a Promise result, its B17 for
+such a collection as the whole result of a Promise, and its B19 for
+fresh trees of records, arrays, Blobs, Maps with scalar keys, Sets
+and fulfilled native Promises at any depth. A missing certificate is not evidence of a failed
 round trip or completed-pair difference.
 
 `pnpm check` runs main and alt and the mutant in
