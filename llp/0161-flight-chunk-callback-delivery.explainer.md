@@ -43,7 +43,9 @@ references of `MRAX` of LLP 0159 B30, from Promise rows into the root
 chunk. B24 admits the same-row aliases of the shared Maps and Sets of
 `MRM` of LLP 0159 B31, with a list that is ready at its marker. B25
 admits the cross-holder references to the shared Maps and Sets of
-`MRMX` of LLP 0159 B32, from Promise rows into the root chunk.
+`MRMX` of LLP 0159 B32, from Promise rows into the root chunk. B26
+reads B22 for the leaves of `MRD` in the shared records and arrays of
+`MRAD` of LLP 0159 B33.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -87,8 +89,9 @@ The premises are these:
   own ID are the same-row aliases of B11. For the new work this is N6
   and U2 of LLP 0159 B19, with no same-row alias, for `MRA` the
   same-row aliases of B22, for `MRAX` also the edges from rows at
-  `q` to chunk 0 of B23, for `MRM` the same-row aliases of B24, and
-  for `MRMX` the edges from rows at `q` to chunk 0 of B25.
+  `q` to chunk 0 of B23, for `MRM` the same-row aliases of B24,
+  for `MRMX` the edges from rows at `q` to chunk 0 of B25, and for
+  `MRAD` the edges of B26.
   For the base input it is the rank induction of LLP 0134 B8 and the
   backward model order of LLP 0107, and its same-row aliases are those
   of B11. A1 does not restrict `$@`. The relation that also has the `$@` edges need not be
@@ -1575,8 +1578,12 @@ paths of the client do not reach `q`:
   `__DEV__` (`Source packages/react-client/src/ReactFlightClient.js:6047@f732f2ad70f3`).
   That flag is `__PROFILE__`
   (`Source packages/shared/ReactFeatureFlags.js:236@f732f2ad70f3`). The
-  production client of B1 is the production bundle, which sets
-  `__DEV__` and `__PROFILE__` to false
+  production client of B1 is the `NODE_PROD` bundle of the webpack
+  Node client. That entry has only the bundle types `NODE_DEV` and
+  `NODE_PROD` (`Source scripts/rollup/bundles.js:504@f732f2ad70f3`),
+  and `NODE_PROD` is not a profiling bundle type
+  (`Source scripts/rollup/build.js:290@f732f2ad70f3`). So that bundle
+  sets `__DEV__` and `__PROFILE__` to false
   (`Source scripts/rollup/build.js:438@f732f2ad70f3`,
   `Source scripts/rollup/build.js:439@f732f2ad70f3`). So it has none of
   these parses, and a `D`, `J` or `W` row is a malformed row (B12);
@@ -1878,6 +1885,33 @@ cross-holder collection and each reference add no wait, so each chunk
 and its own Blob and list waits are released. The limits of B12 apply
 with the cases outside LLP 0159 B32.
 
+### B26: Leaves of `MRD` in the same-row aliases of `MRAD`
+
+Prose-only. Take LLP 0159 B33 with A1–A7 of B1 as follows.
+
+- **A1.** The readiness edges between distinct chunks are those of the
+  input `ρ(I)` of `MRD` of LLP 0159 B33, read by B13–B19 for the
+  leaves, so they form the DAG of N6 of LLP 0159 B19. The only edges
+  from a row to its own ID are the aliases of B22. A `"$t"` is an edge
+  to a text chunk that is `INITIALIZED` at every parse of its holder
+  (B13). The other leaf markers name no chunk (B14–B19).
+- **A2.** Each alias path names own data fields of first-home shells
+  (B22). No path goes to or through a leaf, a Date or a deleted field
+  (B14, B19). A deleted field held `undefined`, and each alias slot
+  holds the placeholder `null` until the completion, so the revival
+  deletes no alias slot and no key of a path.
+- **A3–A7.** These are as in B13–B19 at each leaf slot and as in B22
+  for the aliases.
+
+B2–B11 follow by B22, with `e` the wait count of `ρ(I)`, and by
+B13–B19 at each leaf slot. Each leaf is revived once, in the one
+first-home shell, and adds no wait, so the completion of the parse of
+`H` writes the shell of the shared node, with its leaves in place,
+into each alias slot before `H` is `INITIALIZED`. A Date at the whole
+result of a Promise below the shared node is as in B19. Across runs
+the certified comparison is the observation of LLP 0159 B33. The
+limits of B12 apply with the cases outside LLP 0159 B33.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -1894,6 +1928,7 @@ B22: an input of `MRA` of LLP 0159 B29 with A1–A7 read for it.
 B23: an input of `MRAX` of LLP 0159 B30 with A1–A7 read for it.
 B24: an input of `MRM` of LLP 0159 B31 with A1–A7 read for it.
 B25: an input of `MRMX` of LLP 0159 B32 with A1–A7 read for it.
+B26: an input of `MRAD` of LLP 0159 B33 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1907,7 +1942,8 @@ B23 reads an `INITIALIZED` chunk 0 and adds no reference. Each alias
 of a shared collection of B24 gets the collection that the mapper made
 at its first home. Each cross-holder reference of B25 reads an
 `INITIALIZED` chunk 0, gets the collection that the mapper made at its
-first home in row 0 and adds no reference. Only the
+first home in row 0 and adds no reference. Each alias of B26 gets the
+shell of its shared node with its leaves in place. Only the
 order facts of B9 hold.
 
 ## Sources
@@ -1978,6 +2014,10 @@ order facts of B9 hold.
 - `Source packages/react-client/src/ReactFlightClient.js:5441@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6047@f732f2ad70f3`
   parse an I/O info row only under the profiling flag (B23).
+- `Source scripts/rollup/bundles.js:504@f732f2ad70f3` and
+  `Source scripts/rollup/build.js:290@f732f2ad70f3` give the webpack
+  Node client only the bundle types `NODE_DEV` and `NODE_PROD`, which
+  are not profiling bundle types (B23).
 - `Source packages/react-client/src/ReactFlightClient.js:2697@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:516@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4014@f732f2ad70f3`
@@ -2015,7 +2055,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B25 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B26 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

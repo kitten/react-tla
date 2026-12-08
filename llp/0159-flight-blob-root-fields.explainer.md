@@ -53,13 +53,14 @@ first home in the root row and its other positions in Promise rows.
 B31 admits a Map or Set at several positions of one holder when its
 list is ready at its marker. B32 admits a Map or Set with a ready list,
 its first home in the root row and its other positions in the rows of
-distinct Promises.
+distinct Promises. B33 admits the leaves of B20–B26 in the shared
+records and arrays of B29.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
-B19–B26 and B29–B32. It
+B19–B26 and B29–B33. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -2486,7 +2487,8 @@ first missing premise.
   root row and its other positions in Promise rows. B31 admits a
   shared Map or Set in one holder with a ready list, and B32 one with
   its first home in the root row and its other positions in Promise
-  rows.
+  rows. B33 admits the leaves of B20–B26 in the shared records and
+  arrays of B29.
 - **Other keys.** A key escape certificate (B12, N4).
 - **A Proxy, a subclass, own properties, accessors or modified
   built-ins.** An inventory of the authored code that the walk,
@@ -4475,7 +4477,8 @@ classify the loss.
 **First missing obligations.** A Date key or Set member stays as in
 B26. A Date shared through a shared record, array, Map, Set or
 Promise needs the alias observation of a shared node and a renderer
-rule. An identity read, such as `===` of two Dates or a Date as a
+rule. B33 gives the alias observation for a Date at one slot below a
+shared record or array of `MRA`. The renderer rule is still missing. An identity read, such as `===` of two Dates or a Date as a
 lookup argument, needs the alias partition of LLP 0133 B4 as a
 declared read. A Date whose time value or shape changes during the
 request needs a rule for the time of each visit. A shared invalid
@@ -4673,7 +4676,8 @@ coverage for `MRA` only. It adds no ruling.
   rows.
 - **A shared node at a Promise result.** Its position has the empty
   key of the row at `q`. Within one holder this needs a cycle.
-- **Leaves of B20–B28 in `MRA`.** Not composed here.
+- **Leaves of B20–B28 in `MRA`.** B33 composes the leaves of B20–B26.
+  Invalid Dates and Dates at two slots are not composed here.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRA`. The identity reads of a
   renderer are not declared.
@@ -4763,7 +4767,12 @@ so each writer is checked:
   and 6338 is in a function that throws when `__DEV__` is false
   (`Source packages/react-server/src/ReactFlightServer.js:6273@f732f2ad70f3`).
   The profiling flag gates neither write. The pinned transport is the
-  production bundle, which sets `__DEV__` and `__PROFILE__` to false
+  `NODE_PROD` bundle of the webpack Node server. That entry has only
+  the bundle types `NODE_DEV` and `NODE_PROD`
+  (`Source scripts/rollup/bundles.js:462@f732f2ad70f3`), and
+  `NODE_PROD` is not a profiling bundle type
+  (`Source scripts/rollup/build.js:290@f732f2ad70f3`). So that bundle
+  sets `__DEV__` and `__PROFILE__` to false
   (`Source scripts/rollup/build.js:438@f732f2ad70f3`,
   `Source scripts/rollup/build.js:439@f732f2ad70f3`).
 
@@ -4840,7 +4849,7 @@ They are `null` when the unit is made (1261) and stay `null`, because
 no authored ledger use writes a ledger entry (B1 item 6). The call then stores 0 as the dirty
 reference of `uq`. A later call for `uq` returns at the test for a
 repeated reference
-(`Source packages/react-server/src/ReactFlightServer.js:1290@f732f2ad70f3`).
+(`Source packages/react-server/src/ReactFlightServer.js:1291@f732f2ad70f3`).
 The ID 0 is reserved. Each other hit in a walk of `q` is a same-holder
 hit or an own-root hit and writes nothing (B29, B19), so the dirty
 references of `uq` are exactly the ID 0. So each step keeps `J1`–`J6`
@@ -5265,7 +5274,7 @@ request creates the ledger state, if it is `null`. The first call for
 `uq` appends `uq` to the dirty list, because its dirty deltas are
 `null` (1286), and stores 0 as its dirty reference. A later call for
 `uq`, from a position of another cross-holder collection in the same
-row, returns at the test for a repeated reference (1290). Each other
+row, returns at the test for a repeated reference (1291). Each other
 hit in a walk of `q` is a same-holder hit or an own-root hit and
 writes nothing (B29, B19). So the dirty references of `uq` are
 exactly the ID 0, never `L`. The declarations stay `null`, and each
@@ -5369,13 +5378,171 @@ coverage for `MRMX` only. It adds no ruling.
 
 No model run checks `MRMX`.
 
+### B33: Leaves of `MRD` in same-holder shared records and arrays
+
+Prose-only. This section combines the leaves of B20–B26 with the
+shared records and arrays of B29. It adds no leaf kind, no shared kind
+and no holder kind.
+
+**The class.** Let `MRAD` be `MRD` (B26) with the change of B29 to
+item 6 of B19, under items 1–3 of B29. So a record or an array `X` of
+a tree can be at `m ≥ 2` positions, all nested slots of one holder `H`,
+with no cycle. The leaves are those of `MRD`: long texts (B20),
+`undefined` (B21), special numbers at value positions (B22) and as
+Map keys and Set members (B23), BigInt values (B24), BigInt keys and
+members (B25), and fresh valid Dates at value positions (B26), each
+with the premises of its section. Every other node, each Blob, Map,
+Set and Promise, and each new Date keeps one position. Invalid Dates
+(B27), Dates at two slots (B28), and the shared nodes of B30–B32 are
+not in `MRAD`.
+
+A leaf is not a node, so it has no identity in the walk (B20 item 1).
+Call the parent and the key of a leaf its **slot**. A leaf below `X`
+is at one slot of `X` or of a node below `X`. That slot is reachable
+through each position of `X`, but it is one slot. No leaf is at a
+position of `X`, because each position of `X` holds `X`. A Date below
+`X` is a Date that is shared through a shared record (B28, first
+missing obligations). Here it is still at one slot.
+
+**Reduction.** Let `ρ(I)` be the input of `MRD` that has a short
+string at each later position of each shared node of an input `I` of
+`MRAD`, as in B29. Each leaf of `I` is at the same slot in `ρ(I)`. So
+`ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The proof
+reads each step of `I` as the step of `ρ(I)` at the same slot, plus
+the later visits of B29.
+
+**Server: first home and paths.** The walk of `H` visits each slot of
+a node at the first visit of that node only (B29, first home). A leaf
+step makes no lookup, writes no path entry and reads no `modelRoot`
+(B19 short scalar, B20, B21, B22 and B24 steps). A nested Date is
+converted by `resolveModel` before the render, so it gets no entry
+either (B26, B28, no Date entry). So the leaf steps do not read or
+write the dedupe map. The first home of each shared node, its path
+entry and its reference `$H:k1:…:kn` are those of `ρ(I)`. Each key
+`ki` names a slot that holds a record, an array, a list `E` or a pair.
+No path goes to or through a leaf.
+
+**Server: later visits.** At each later position of `X` the walk of
+`H` takes the plain hit arm of B29 and visits no slot of `X`. So no
+long text below `X` takes a second ID or pair, no Date below `X` gets
+a second `toJSON` call (3572), and no leaf marker below `X` is written
+again. The hit arm returns the string `$H:k1:…:kn` (5057).
+`renderModel` returns it as it is
+(`Source packages/react-server/src/ReactFlightServer.js:4636@f732f2ad70f3`),
+and `resolveModel` returns a value that is not an object with no
+further step
+(`Source packages/react-server/src/ReactFlightServer.js:3653@f732f2ad70f3`).
+So the reference does not reach the string branch (5250). With 1024
+or more units it takes no text row (5265), and with a final `Z` it
+takes no Date test.
+
+**Tokens, IDs and debt.** Let `nT` be the number of slots of the
+authored graph that hold a long text, each slot counted once,
+whatever the number of positions of the nodes above it. Each such slot
+is visited once, at the first visit of its parent, so it takes one ID
+and two pending units, as in B20. So
+
+`AT = A0 + nP + nC + Σβ (1 + mβ + hβ) + nT ≤ 2^31 - 1`,
+
+with each term counted over slots or nodes, not over paths. The other
+leaves reserve nothing (B21–B26), and the later positions reserve
+nothing (B29). The lifetime pending count and the debt are those of
+`ρ(I)`. In one job the IDs are in visit order (B20), and no later
+position reserves one. The tee pair counter is as in B20.
+
+**Ledger flag.** A leaf step makes no ledger call and reads no unit
+(B20–B26). Each later visit calls `recordUnitReference` with the unit
+of `H` and the ID `H`, and the call returns at the own-row test (B29).
+So each step keeps `J1`–`J6` of LLP 0156 B12. The flag adds no ID,
+pending unit, row, dirty unit or dirty reference.
+
+**Text pairs and publication.** The holder of a long-text slot below
+`X` is `H` if no chunk node is between the slot and `X`, or else the
+task of the nearest such chunk node (B29 item 2). By P4 of B20 its
+pair is pushed in the walk of that holder, before the row of that
+holder, and only that row names `t`. If that holder is a list below
+`X`, its row precedes the row of `H` (P1). If it is a Promise below
+`X`, its row is the row at `q`. No alias names `t`. So each pair
+precedes the one row that names it, under every flush cut and byte
+partition (B20, the pair under cuts). P1–P4 hold for `I` with the rows
+and pairs of `ρ(I)`. Only the text of the row of `H` changes, by the
+alias strings, so LLP 0100 frames each row as in B29.
+
+**Client: deletion and alias slots.** The plain-record branch of
+`reviveModel` deletes a field only when its revived value is
+`undefined` (6551). An alias slot holds the placeholder `null` from the
+revival until the completion of the parse of `H`
+(`Source packages/react-client/src/ReactFlightClient.js:2396@f732f2ad70f3`,
+LLP 0161 B11 S2). `null` is not `undefined`, so the revival keeps each
+alias slot (6548). A deleted field held `undefined`, a leaf, so it is
+on no alias path. Array, list and pair indices are written back and
+never deleted (B21). So R-087 removes no key of an alias path and no
+alias slot.
+
+**Client: readiness.** In the parse of the row of each holder, each
+leaf of `X` and of the nodes below it takes its own case once, in the
+one first-home shell: `"$t"` reads a text chunk that is `INITIALIZED`
+at every parse of its holder (B20, LLP 0161 B13), `$undefined`
+returns `undefined` (B21), the special-number and BigInt markers
+return their values (B22–B25), and `$D` allocates a Date (B26).
+`"$t"` is a readiness edge to a ready chunk and never waits. The other
+markers name no chunk. So the leaves add no wait, and the count of the
+handler of `H` is `s + e` with `e` the count of `ρ(I)` (LLP 0161 B11
+S2, B22). At the completion each alias slot gets the shell of `X`,
+with its leaves already in place, before `H` is `INITIALIZED`. A long
+text, special-number or BigInt Map key is fixed before the mapper runs
+(B20, B23, B25).
+
+**Observation.** The observation of `MRD` holds at each slot, and the
+alias partition of B29 holds at each node position:
+
+- two node positions hold one decoded object exactly when they hold
+  one authored node (B29);
+- each leaf slot holds the decoded leaf of B20–B26: the string, the
+  value `undefined` at an index, a pair or a result, a SameValue
+  special number or BigInt, or a native Date with the authored epoch;
+- R-087 removes each `undefined` field of each plain record once, in
+  the one shell of that record, so each position of a shared record
+  shows the same record. R-087 is not applied elsewhere;
+- a leaf slot below `X` is read through each position of `X` in one
+  shell. So all paths to that slot give the same value. For a Date
+  this is the one allocation of its one marker (B26). This follows
+  from the node partition. It is not a Date identity observation, and
+  this section adds none.
+
+**Completed agreement.** Take two completed schedules of an input of
+`MRAD` with any job order, batch composition, read completion order,
+flush cut, byte partition and interleaving of calls. Each decodes the
+tree above, with the same values, presence, order, R-087 projection,
+Date kind and epoch at each slot, and alias partition, modulo renaming
+of IDs. So B7 holds for `MRAD`. DS of B26 is needed only for claims on
+producer bytes at a Date slot.
+
+**Claim.** B2–B9 hold for `MRAD` in both ledger profiles, with the
+observation of `MRD` and the alias partition above. This advances Q62
+coverage for `MRAD` only. It adds no ruling.
+
+**First missing obligations.**
+
+- **Invalid and shared Dates in `MRA`.** B27 below `X` needs DN for a
+  `"$Dnull"` result and a reading of its `null` slots beside aliases.
+  A Date at two slots beside a shared node needs B28 read with the
+  alias partition.
+- **A renderer rule for a Date below `X`.** The renderer rule of the
+  obligation in B28 is not given.
+- **Leaves in `MRAX`, `MRM` and `MRMX`.** Not composed here.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAD`. The lift is deferred.
+
+No model run checks `MRAD`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
 `MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26,
-`MRDN` of B27, `MRDS` of B28, `MRA` of B29, `MRAX` of B30, `MRM` of B31
-and `MRMX` of B32, in the pinned
+`MRDN` of B27, `MRDS` of B28, `MRA` of B29, `MRAX` of B30, `MRM` of B31,
+`MRMX` of B32 and `MRAD` of B33, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -5394,9 +5561,10 @@ authored round trip at a nested slot. B28 applies the observation of
 B26 at each slot of a shared valid Date, with no identity claim. B29
 adds the alias partition of each shared record or array of `MRA`, and
 B30 the alias partition of each cross-holder node of `MRAX`, Promise
-results included, B31 that of each shared collection of `MRM`, and
+results included, B31 that of each shared collection of `MRM`,
 B32 that of each cross-holder collection of `MRMX`, Promise results
-included.
+included, and B33 the observation of `MRD` at each leaf slot below a
+shared record or array of `MRAD`, with the alias partition of B29.
 Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
@@ -5408,7 +5576,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B32 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B33 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -5609,6 +5777,17 @@ the obligations for further nesting. The list is not complete.
   and `Source packages/react-server/src/ReactFlightServer.js:6273@f732f2ad70f3`
   keep the debug stack and component information writers to a
   development build (B30).
+- `Source scripts/rollup/bundles.js:462@f732f2ad70f3` and
+  `Source scripts/rollup/build.js:290@f732f2ad70f3` give the webpack
+  Node server only the bundle types `NODE_DEV` and `NODE_PROD`, which
+  are not profiling bundle types (B30).
+- `Source packages/react-server/src/ReactFlightServer.js:1291@f732f2ad70f3`
+  returns at a repeated dirty reference (B30, B32).
+- `Source packages/react-server/src/ReactFlightServer.js:4636@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3653@f732f2ad70f3`
+  put the string of a dedupe hit in the row with no string step (B33).
+- `Source packages/react-client/src/ReactFlightClient.js:2396@f732f2ad70f3`
+  leaves the placeholder `null` in a slot that waits (B33).
 
 ## Invariants
 
@@ -5663,7 +5842,10 @@ reserved once and is `INITIALIZED` at its one marker. A Promise
 position of a cross-holder collection of `MRMX` reserves nothing and
 adds no dependency. Its list is reserved once, in the root job, and is
 `INITIALIZED` at its one marker in row 0, and chunk 0 is `INITIALIZED`
-at each parse of a Promise row that refers to it.
+at each parse of a Promise row that refers to it. A leaf below a
+shared record or array of `MRAD` is at one slot, is visited once and
+adds no dependency. Each such long-text slot reserves one ID and two
+pending units, whatever the number of positions of the nodes above it.
 
 ## Model
 
@@ -5671,7 +5853,7 @@ Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
-`MRDS`, `MRA`, `MRAX`, `MRM` or `MRMX`.
+`MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX` or `MRAD`.
 
 ## Rulings
 
@@ -5724,6 +5906,10 @@ B31 applies the same alias partition to the shared Maps and Sets of
 B32 applies the same alias partition to the cross-holder Maps and Sets
 of `MRMX`, with the result slots of LLP 0107 B1, and adds no ruling and
 no observation.
+B33 applies the observation of `MRD`, with R-087 only at plain-record
+fields, at each leaf slot below the shared records and arrays of
+`MRAD`, with the alias partition of B29. It adds no ruling and no
+observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -5734,7 +5920,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B32 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B33 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
