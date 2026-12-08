@@ -467,7 +467,9 @@ missing premise. The list is not complete.
   relaxed execution premise EH.
   [LLP 0162](0162-flight-final-tree-lift.explainer.md) B22 carries
   `MXH` to the final tree for the container, with no claim on host
-  effects. A hint in the method function of an `X` field and the
+  effects. LLP 0156 B15 covers the same calls for `MX1` of B12
+  (`MX1H`), and LLP 0162 B24 carries `MX1H` to the final tree for the
+  container. A hint in the method function of an `X` field and the
   other limits of LLP 0156 B14 stay open.
 
 ### B11: Proof, family lemmas and premises

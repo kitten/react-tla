@@ -87,7 +87,13 @@ fast-path cells of each `X` handle. B23 carries the class `MBH` of
 LLP 0156 B14, the input `MB` of LLP 0158 with such hints, in the same
 way, through a slice transfer `ST-B` that adds the type and part
 definitions, the model at each Blob ID, the holders that wait on it
-and the deferred grants.
+and the deferred grants. B21 states the stable receipt SIR that the
+slice transfers read, and B23 adds the stable parts SIP. B24 carries
+the classes of LLP 0156 B15 in the same way: one `X` as the only root
+field with hints through `ST-X` with one field, one iterator field with
+Blob leaves, with or without an ordinary part, through `ST-B` with one
+field, and several Blob leaves in one return through `ST-B` with an
+exact dependency count for the outline of the return.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -112,7 +118,8 @@ LLP 0144 B6. B21 also reuses LLP 0156 B10, B12 and B14, LLP 0133,
 LLP 0134 B5 and B8, LLP 0159 B6 and LLP 0161 B1–B7 and B11. B22
 also reuses LLP 0157 B1–B6 and B8, LLP 0130 B4 and B5 and LLP 0160 B1
 item 3. B23 also reuses LLP 0158 B1–B9, LLP 0127 B3–B5, LLP 0128
-B3–B5 and LLP 0160 B1 item 4 and B4. B16–B23 do not use the pairing of
+B3–B5 and LLP 0160 B1 item 4 and B4. B24 also reuses LLP 0156 B15,
+LLP 0157 B12, LLP 0158 B12–B14 and LLP 0160 B11. B16–B24 do not use the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
@@ -817,7 +824,9 @@ LLP 0156 B14, the slice transfer `ST-M` and the client lemmas of the
 route through `D`, read for the client run of the re-split. B22 gets
 them in the same way for the mixed inputs `MXH` with `X` readers, from
 the slice transfer `ST-X`, and B23 for the mixed inputs `MBH` with
-Blob leaves, from the slice transfer `ST-B` under SI. LLP 0111 B5 is the
+Blob leaves, from the slice transfer `ST-B` under SI. B24 gets them
+for the classes of LLP 0156 B15 from `ST-X` or `ST-B` with one field
+and from the exact count for several Blob leaves in one return. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -867,8 +876,10 @@ obligation.
   roots with such hints `MH` of LLP 0156 B14 for the container, under
   the same host premises, with no claim that they are in `D`. B22
   carries `MXH` in the same way, and B23 carries `MBH` with the added
-  premise SI. The variants of LLP 0158 B12–B14 with hints are not
-  carried, and the limits of B23 name the first missing obligation.
+  premise SI. B24 carries `MX1H`, `MB1H` and `MB1+H` of LLP 0156 B15,
+  and `MBH`, `MB1H` and `MB1+H` with several Blob leaves in one return,
+  in the same way. The Blob root fields of LLP 0159 with hints are not
+  carried, and the limits of B24 name the first missing obligation.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
@@ -889,11 +900,12 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH` and `MBH` also HD,
-  HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`
+  and the classes of B24 also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21–B23. For `MBH`
-  SI also stays. The search for
+  direct programs of B18–B20 and the programs of B21–B24. For B21–B24
+  SIR also stays, and for `MBH` and the classes of B24 with a Blob leaf
+  SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -4110,6 +4122,10 @@ LLP 0148 B6.
 - the family premises of B1 for `B`: P1–P5 of LLP 0155 B1 for each
   handle, NS, SV, IN and H1–H3 of LLP 0160 B1 and A1–A7 of LLP 0161
   B1, which B21 reads for the client run of the re-split below;
+- **SIR, stable receipt.** For each input chunk that the client gets,
+  from that time until the completion of the last row that has a byte
+  in it, no code writes a byte of its buffer, detaches that buffer or
+  transfers it;
 - HD, HN, CD, HL and HE of B11.
 
 The profile is that of B1: the production clients and the pinned
@@ -4289,9 +4305,35 @@ carries this pairing. A binary value is a view whose buffer and
 offset depend on the byte partition: the client reuses an aligned view
 of the input chunk or copies the bytes
 (`Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`).
-So the state compares a binary value by its constructor, its length
-and the bytes of its row. No step of the induction and no declared
-read reads its buffer or its offset, or its bytes after the row (B5).
+So the state compares a binary value by its constructor and by its
+length and bytes at the completion of its row. No step of the
+induction and no declared read reads its buffer or its offset, or its
+bytes or its length after the row (B5).
+
+**Stable receipt.** The client reads the bytes of a row from the
+input chunks that hold it. A row that ends in the input chunk where it
+starts is read in the call of `processBinaryChunk` that gets that
+chunk
+(`Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`).
+A row that spans input chunks is kept as views of the earlier chunks
+(`Source packages/react-client/src/ReactFlightClient.js:6325@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6339@f732f2ad70f3`),
+and these views are read only at the completion of the row:
+`mergeBuffer` copies them, or the string decoder reads them
+(`Source packages/react-client/src/ReactFlightClient.js:5461@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:5992@f732f2ad70f3`).
+So under SIR the client reads, at the completion of each row, the
+bytes of that row of `w0`, in the run of `BH`. The client run of the
+re-split reads slices that B21 defines from `w0`: they are fresh byte
+arrays, and no code writes, detaches or transfers them. So both runs
+read the same bytes for each row. After its completion a binary value
+can still share the buffer of an input chunk: an `o` row with no
+earlier view keeps a view of its input chunk
+(`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`),
+and so does an aligned typed array. SIR does not cover that time, and
+B21 and B22 do not need it, because no step and no declared read
+reads such a value after its row. B23 needs more for the parts of a
+Blob (SI of B23).
 
 **Claim `ST-M` (mixed slice transfer).** Take a completed run of an
 input `BH` of `MH` under a program, and the re-split of its accepted
@@ -4533,9 +4575,10 @@ effects.
   cells that the readers share or the fast-path chunks.
 - **`MBH`.** B23 carries it, with `ST-B` for the type and part
   definitions, the model at each `b` as a late ordinary writer, the
-  holders and the deferred grants of LLP 0158 B6 and LLP 0160 B4. The
-  inputs of LLP 0158 B12–B14 and of LLP 0159 with hints first need
-  the hint inventory (limits of LLP 0156 B14).
+  holders and the deferred grants of LLP 0158 B6 and LLP 0160 B4. B24
+  carries the inputs of LLP 0158 B12–B14 and `MX1` with hints, from
+  the hint inventory of LLP 0156 B15. The inputs of LLP 0159 with hints
+  first need the hint inventory (limits of LLP 0156 B14).
 - **Other hint sites, malformed calls, `$` strings and a field `h`.**
   As in the limits of LLP 0156 B14 and of B20.
 - **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
@@ -4578,6 +4621,7 @@ cut reachability of LLP 0148 B6.
   handle, with P2 replaced by the reader structure of LLP 0157 B4 for
   an `X` handle, NS, SV, IN and H1–H3 of LLP 0160 B1 and A1–A7 of
   LLP 0161 B1, which B22 reads for the client run of the re-split;
+- SIR of B21;
 - HD, HN, CD, HL and HE of B11.
 
 The profile, the client and the programs are those of B21, with `B` in
@@ -4663,17 +4707,44 @@ the bytes of the row.
    (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
    So the result of a call depends only on `dρ`, `L`, the latch and
    the cells.
-4. **Fill.** An item at `si` fills cell `w` in place when `w < L`: it
-   writes the cell, wakes its listeners and then increments `w`. When
-   `w = L` it appends an initialized or resolved cell
+4. **Fill.** An item at `si` writes cell `w` in place when `w < L`,
+   and then increments `w`. When `w = L` it appends an initialized
+   cell for a text item or a recipe cell for a model item
    (`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`).
-   The state during the wake is the wake transient of LLP 0157 B4. A
-   model item parses the cell at once because it has a resolve
-   listener
-   (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
-   If that parse ends `BLOCKED`, the wake attaches the listeners
-   again and calls no function of the program
+   Each in-place step is conditional:
+   - A text item writes `INITIALIZED` and the result object, and it
+     calls the wake only when the resolve list of the cell is not
+     `null`.
+   - A model item, the terminal of `close` and each surplus cell of
+     the close loop go through `resolveModelChunk`
+     (`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`).
+     It writes in place only when the cell is `PENDING` or
+     `PENDING_WEAK`, and otherwise it passes the row to
+     `enqueueModel` of the `reason` of the cell
+     (`Source packages/react-client/src/ReactFlightClient.js:1019@f732f2ad70f3`).
+     A cell at index `w` or above is `PENDING`: `next()` made it with
+     `createPendingChunk`
+     (`Source packages/react-client/src/ReactFlightClient.js:4216@f732f2ad70f3`),
+     and only a fill or `close` writes a cell, at index `w` before it
+     increments `w`. So the write is in place. Only `getWeakChunk`
+     makes the status `PENDING_WEAK`, for a `$w` string, and it puts
+     that chunk in the chunk table
+     (`Source packages/react-client/src/ReactFlightClient.js:3096@f732f2ad70f3`,
+     `Source packages/react-client/src/ReactFlightClient.js:1996@f732f2ad70f3`).
+     A cell is in the buffer, not in the table (LLP 0160 B2, L2), so
+     no cell is `PENDING_WEAK`. That arm of the test is unreachable for
+     a cell, and so is the pass to `enqueueModel`.
+   - `resolveModelChunk` parses the cell at once only when its resolve
+     list is not `null`
+     (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+     Otherwise the cell keeps the recipe, and the first `then` on it
+     parses it, in the late form of LLP 0160 B4.
+
+   Whether the resolve list of a cell is `null` is part of the
+   program state. The state during the wake is the wake transient of
+   LLP 0157 B4. If a parse at once ends `BLOCKED`, the wake attaches
+   the listeners again and calls no function of the program
    (`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`),
    and the fill increments `w` with the cell still blocked (LLP 0157
    B4, wake transient). In `MXH` no parse ends `BLOCKED`: a cell with
@@ -4894,13 +4965,14 @@ both make a call past `t`.
 **Limits.** Each names its first missing obligation.
 
 - **`MBH`.** B23 carries it, with `ST-B`, which adds the Blob chunks
-  to `ST-X`. The inputs of LLP 0158 B12–B14 and of LLP 0159 with hints
-  first need the hint inventory (limits of LLP 0156 B14).
-- **One `X` as the only root field with hints.** `MX1` of LLP 0157 B12
-  and the standalone roots of LLP 0130 are not in `MXH`, because `MX`
-  needs another field (LLP 0157 B1 item 2). The hint inventory of
-  LLP 0156 B14 for that base, with the bridge of LLP 0157 B12 item 5,
-  is first missing.
+  to `ST-X`. B24 carries the inputs of LLP 0158 B12–B14 with hints.
+  The inputs of LLP 0159 with hints first need the hint inventory
+  (limits of LLP 0156 B14).
+- **One `X` as the only root field with hints.** `MX1` of LLP 0157
+  B12 is not in `MXH`, because `MX` needs another field (LLP 0157 B1
+  item 2). LLP 0156 B15 gives the hint inventory of `MX1H`, and B24
+  carries it with `ST-X` for one field. The standalone roots of
+  LLP 0130 with hints are not examined here.
 - **A hint in the method function of an `X` field and the other hint
   sites.** As in the limits of LLP 0156 B14.
 - **Rejecting `X`, Ordinary Rejecting `X`, the Q64 input and the Q65
@@ -4947,9 +5019,12 @@ model of LLP 0143 B6 or the cut reachability of LLP 0148 B6.
   of LLP 0160 B1, and A1–A7 of LLP 0161 B1, which B23 reads for the
   client run of the re-split;
 - **SI, stable input.** The stable delivery of LLP 0127 B3 and B5 and
-  LLP 0128 B3 and B5: the client gets the bytes of the response in
-  FIFO order, and no code writes an input chunk after the client
-  gets it;
+  LLP 0128 B3 and B5, read as three parts: the client gets the bytes
+  of the response in FIFO order; SIR of B21; and **SIP, stable parts**:
+  for each part row of a Blob and each input chunk that holds a byte
+  of that row, from the time the client gets the chunk until the
+  construction of that Blob, no code writes a byte of the buffer of
+  the chunk, detaches that buffer or transfers it;
 - HD, HN, CD, HL and HE of B11.
 
 The profile, the client and the programs are those of B22, with `B`
@@ -5011,11 +5086,16 @@ bytes of the row.
 1. **Routing.** All IDs are distinct (LLP 0158 B5), so no Blob row has
    an ID `si`. The rows of an input block route by ID to the chunk
    table, not to a controller (LLP 0158 B6).
-2. **Type and part definitions.** A part row passes through
-   `processFullBinaryRow`, `resolveTypedArray` and `resolveBuffer`,
-   which install an `INITIALIZED` chunk with a `null` reason
+2. **Type and part definitions.** A window is a `Uint8Array`, so its
+   part row has the tag `o`
+   (`Source packages/react-server/src/ReactFlightServer.js:5120@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`).
+   It passes through `processFullBinaryRow`, whose case `o` gives the
+   view of the input chunk when no earlier view is kept and a copy
+   otherwise, and `resolveBuffer`, which installs an `INITIALIZED`
+   chunk with a `null` reason
    (`Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`,
-   `Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:952@f732f2ad70f3`).
    A long type takes a text definition, which installs an `INITIALIZED`
@@ -5068,8 +5148,9 @@ bytes of the row.
    dispatch (LLP 0158 B6, deferred return; LLP 0160 B4). The rows of
    one group can come in any order that O1–O4 allow. Only the last of
    them grants.
-6. **Blocked fill.** When the parse of an item fill or of the terminal
-   write in `close` ends `BLOCKED`, the wake attaches the listeners
+6. **Blocked fill.** When an item fill or the terminal write in
+   `close` parses the cell at once, because its resolve list is not
+   `null` (fact 4 of B22), and that parse ends `BLOCKED`, the wake attaches the listeners
    again and calls no function
    (`Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`).
    No row names an iterator cell, so the listeners of a cell are
@@ -5098,18 +5179,27 @@ bytes of the row.
    LLP 0158 B7).
 
 **Binary values and stable reads.** The value of a part chunk is a
-view. B21 compares a binary value by its constructor, its length and
-the bytes of its row, because its buffer and its offset depend on the
-byte partition
-(`Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`).
-In `ST-M` and `ST-X` no step reads these bytes after the row. A part
-chunk is different: the parse of the model at its `b` reads it, and
-that parse can come much later than the part row. No other step reads
-it: no `$@` names it and it is not in `C`. Under SI the bytes of a
-view do not change after its row completes, also when the view shares
-the buffer of an input chunk. So `createBlob` reads the same bytes and
-the same type in both runs, and the two Blobs have the same size, type
-and bytes. The correspondence of objects pairs them, because the same
+view. B21 compares a binary value by its constructor and by its length
+and bytes at the completion of its row, because its buffer and its
+offset depend on the byte partition (stable receipt in B21). In `ST-M`
+and `ST-X` no step reads these bytes after the row. A part chunk is
+different: the parse of the model at its `b` reads it, and that parse
+can come much later than the part row. No other step reads it: no `$@`
+names it and it is not in `C`. That parse calls `createBlob`, which
+passes the part views to the `Blob` constructor
+(`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`),
+and by HR the Blob keeps the bytes and the type that the construction
+gets (LLP 0158 B1 item 5). An `o` part row with no earlier view keeps
+a view of its input chunk (fact 2). A write to that chunk, a detach or
+a transfer before the construction would change the bytes or the
+length that the constructor reads. SIP forbids these until the
+construction, which is the last read of the view. SIR gives the bytes
+of the row at its completion. So the construction reads the bytes of
+the part rows of `w0` in the run of `BBH`. In the client run of the
+re-split the slices are fresh arrays that no code writes, detaches or
+transfers (B21), so it reads the same bytes. So `createBlob` reads the
+same bytes and the same type in both runs, and the two Blobs have the
+same size, type and bytes. The correspondence of objects pairs them, because the same
 entry makes them. No declared read reads a buffer, an offset, a part
 chunk or the bytes of a Blob (B5).
 
@@ -5177,9 +5267,12 @@ of `ST-M` and `ST-X` hold, with these additions.
    So at EOF each chunk at a type, part or Blob ID is installed, a
    recipe or initialized, and no handler waits: a parse that blocked
    on some `b` was released by the row at `b`. The sweep acts only on
-   a pending chunk and on an `INITIALIZED` chunk with a reason
+   a `PENDING` chunk, on a `PENDING_WEAK` chunk when the flag of weak
+   thenables is on, and on an `INITIALIZED` chunk with a reason
    (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`).
+   No chunk at a Blob ID is pending of either kind at EOF.
    A definition and an initialized model chunk have a `null` reason,
    and a recipe is neither. So the sweep changes no Blob chunk, and
    step 5 of the proof of `ST-X` treats the controllers. A parse after
@@ -5306,21 +5399,214 @@ container reads.
 **Limits.** Each names its first missing obligation.
 
 - **The variants of LLP 0158 B12–B14 with hints.** `MB1`, `MB1+` and
-  several Blob leaves in one return are not in `MBH` (LLP 0156 B14).
-  An independent hint inventory for each of them, read against the
-  proofs of those sections, is first missing (limits of LLP 0156 B14).
-- **One `X` as the only root field with hints.** As in the limits of
-  B22.
+  several Blob leaves in one return are not in `MBH`. LLP 0156 B15
+  gives their hint inventory, and B24 carries them.
+- **One `X` as the only root field with hints.** B24 carries `MX1H`.
 - **Blob root fields and the other inputs of LLP 0159 with hints.** The
   root walk creates Blob tasks and starts reads in the root task beside
   the hint calls (limits of LLP 0156 B14).
 - **Shared Blobs, failed or canceled reads, abort, `File` and
   subclasses.** As in LLP 0158 B10.
-- **Input that a host writes after delivery.** SI is a premise. Without
-  it a part view that shares an input chunk can give a Blob other
-  bytes.
+- **Input that a host writes, detaches or transfers.** SI is a
+  premise. Without SIR a row that spans input chunks can complete with
+  other bytes, and without SIP a part view that shares an input chunk
+  can give a Blob other bytes or another length.
 - **Reads of Blob bytes and identity.** L4, as in B10.
 - **The other limits of B22.**
+
+### B24: One-field variants and several Blob leaves in one return, with hints
+
+Prose-only. B22 and B23 need `k ≥ 2` fields for `MB` and another
+field beside an `X` for `MX`. This section carries the classes of
+LLP 0156 B15 to the container: `MX1H` through `ST-X` with one field,
+`MB1H` and `MB1+H` through `ST-B` with one field, and `MBH`, `MB1H`
+and `MB1+H` with W13 (several Blob leaves in one return) through
+`ST-B` with an exact dependency count for the outline of the return.
+No model result is a premise: not the models of LLP 0156 B8,
+LLP 0157 B9 or LLP 0143 B8, the re-split model of LLP 0143 B6 or the
+cut reachability of LLP 0148 B6. No model run checks `MX1`, `MB1` or
+`MB1+` (LLP 0157 B12, LLP 0158 B12 and B14).
+
+**Inputs.** An input `BH` of one of these classes has a base input
+`B` (LLP 0156 B15). Take these premises:
+
+- the premises of the base: LLP 0157 B12 for `MX1`, with items 1 and
+  3–6 of LLP 0157 B1 and the bounds of LLP 0157 B4; LLP 0158 B12 or
+  B14 for `MB1` or `MB1+`, with items 2–7 of LLP 0158 B1; LLP 0158 B1
+  for `MB`; and LLP 0158 B13 for W13;
+- the premise of no authored ledger use of LLP 0156 B12, with the
+  first and third items of its execution premise and its host premise,
+  EH in place of the second item, and KH1–KH5, as LLP 0156 B15 reads
+  them;
+- the family premises of B1 for `B`: P1–P5 of LLP 0155 B1 for each
+  handle, with P2 replaced by the reader structure of LLP 0157 B4 for
+  an `X` handle, NS, SV with the service of LLP 0157 B6 or LLP 0158
+  B8, IN and H1–H3 of LLP 0160 B1, and A1–A7 of LLP 0161 B1;
+- SIR of B21, and SI of B23 when `B` has a Blob leaf;
+- HD, HN, CD, HL and HE of B11.
+
+The profile, the client and the programs are those of B21, with `B`
+in place of its base input. B1 puts `B` in `D`: it lists `MX1`, and
+`MB`, `MB1` and `MB1+` with the widening of LLP 0158 B13. LLP 0160 B1
+item 3 with B11 takes the one handle of `MX1`, and item 4 takes each
+handle with the Blob leaves of LLP 0158 B12–B14.
+
+**Actual and erased.** Items 1–4 of B21 hold with `BH`, with
+LLP 0157 B8 through its B12 item 5 and LLP 0158 B9 through its B12
+item 7, B13 and B14 item 6 added to the bridges of item 1. So `BH` is
+not claimed to be in `D`, and the server facts of the run of `BH`
+come from LLP 0156 B15 only. The erased object is the word `w0` of a
+completed run of `BH` and the client run of its re-split, a virtual
+run as in B22. B24 does not claim that a writable produces the
+re-split, that a run of `B` produces `w0`, or that a run of `B` has
+the same host write results or the same host read schedule.
+
+**The server inventory.** Items 1–7 of the server inventory of B21
+hold for `BH` as LLP 0156 B15 states them, with the readings of B22
+for an `X` field and of B23 for the Blob work. With one field the
+clauses on another handle are vacuous. For `MX1` and `MB1` the
+clauses on the ordinary part, its import rows and its Promise tasks
+are vacuous too, and every completion returns at the first test of
+`completeLedgerWork` (LLP 0156 B15 step 2). With W13 the Blob tasks
+of a return start in the retry of its outline `u`, and every one of
+them is retried before close (LLP 0156 B15 steps 1 and 5).
+
+**One field.** The proofs of `ST-M`, `ST-X` and `ST-B` use no second
+field and no ordinary part:
+
+1. Each step of `ST-M` reads the program state and the bytes of the
+   row. With an empty ordinary part the chunks of the ordinary part
+   do not exist, and the root row is still a model row at ID 0 with
+   the root callback `f0` on chunk 0. In step 3 the next row of `w0`
+   after an empty length row is a row of the same handle, another
+   empty row, an import row, or for `MB1+` a row of the ordinary part
+   (LLP 0156 B15 step 6).
+2. Facts 1–6 of B22 are facts about one controller and its readers.
+   Step 2 of `ST-X` says that a row at `si` reaches only that
+   controller, which holds with one handle.
+3. Facts 1–8 of B23 are facts about one leaf, one holder and the
+   controller of its handle. Fact 7 reads every controller, which is
+   the one controller here.
+
+So `ST-X` holds for every input of `MX1H`, and `ST-B` for every input
+of `MB1H` and `MB1+H` without W13, with the same proofs.
+
+**Several Blob leaves in one return: the exact count.** Fix a field
+whose return `r` holds `p ≥ 2` Blob leaves, with the outline `u` and
+the Blob IDs `b1, …, bp` (LLP 0158 B13). The return is not itself a
+Blob. These are facts of the pinned client and of `w0`:
+
+1. **Who names `u` and each `bj`.** Only the model at `u` names the
+   `bj`, with one marker each, and only the terminal names `u`
+   (LLP 0158 B1 item 4, B13). The row at `u` precedes `C` (LLP 0158
+   B13). So when that row completes, no chunk exists at `u`, and it
+   keeps a recipe. The first parse of `u` is inside the parse of the
+   terminal cell, and `u` is parsed once. A chunk exists at `bj`
+   before its row only if that parse made it.
+2. **One handler for the parse of `u`.** `initializeModelChunk` saves
+   the handler of the running parse and restores it on exit, and
+   `beginChunkInitialization` starts the parse of `u` with no handler
+   (`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`).
+   Each marker calls `getOutlinedModel` with `createBlob`. If the
+   chunk at `bj` is a recipe, a nested parse initializes it with its
+   own handler, because its type and parts are installed (fact 2 of
+   B23), and the Blob is made at once with no dependency. If no chunk
+   exists at `bj`, `getChunk` makes a `PENDING` chunk, and
+   `waitForReference` makes the handler of the parse of `u` with one
+   dependency or adds one to it
+   (`Source packages/react-client/src/ReactFlightClient.js:2360@f732f2ad70f3`).
+   By fact 1 no other case occurs. So at the end of the parse the
+   handler of `u` counts exactly the `j` whose row at `bj` has not
+   completed. Call that number `q`, with `0 ≤ q ≤ p`.
+3. **The end of the parse.** With `q = 0` the parse initializes `u`.
+   With `q > 0`, `u` stays `BLOCKED` with that handler
+   (`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+   the test at line 1328 of that file), and the parse of the
+   terminal adds one dependency on `u` to its own handler
+   (`Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
+4. **The releases.** A later row at a missing `bj` finds a `PENDING`
+   chunk with one reference, so it parses at once, initializes the
+   chunk and calls `fulfillReference`. That call makes the Blob,
+   writes it at its position in the value of `u` and removes one
+   dependency
+   (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2273@f732f2ad70f3`).
+   At zero, `initializeChunkIfUnblocked` initializes `u`
+   (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+   That wakes the reference of the terminal, which removes its one
+   dependency, and the terminal cell initializes and dispatches its
+   arrays in the same dispatch
+   (`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+   So exactly `q` rows release `u`, each removes one dependency, and
+   only the last of them grants the terminal cell. Every Blob
+   position of `u` is written before `u` initializes.
+
+The program state of B23 holds the chunks at the `bj`, the handler of
+`u` with its count and the reference of the terminal. So with the
+same state before the parse of `u`, the two runs have the same `q`,
+the same blocked state and the same granting row. Fact 5 of B23 then
+holds with the group of a return of any finite size: the group of `u`
+is `{b1, …, bp}`, and its count is `q`. Fact 7 holds with the grant in
+the dispatch of the last of the `q` rows, which is the deferred return
+of LLP 0158 B6 when that row follows `C`. The order of the rows at the
+`bj` changes which row grants, not the value or the count. So `ST-B`
+holds for every input of `MBH`, `MB1H` and `MB1+H` with W13.
+
+**The client run of the re-split.** The paragraphs of B22 and B23
+hold for `BH`, with the client lemmas of the base read through its
+section: LLP 0157 B4–B6 through LLP 0157 B12 items 3 and 4, and
+LLP 0160 B2–B7 through LLP 0160 B11, for `MX1`; LLP 0158 B6–B8
+through LLP 0158 B12 items 5 and 6 and B14 items 4 and 5; LLP 0158 B13
+for W13, with LLP 0128 B3–B5 in place of the single Blob return of
+LLP 0127; and LLP 0127–0128 B4–B5 through the projection of LLP 0158
+B5, which removes no row for `MB1` (LLP 0158 B12 item 4) and the rows
+of the ordinary part for `MB1+` (LLP 0158 B14 item 3). The check of
+the reads of B21, B22 and B23 holds for these lemmas: they read the
+pinned client, the rows of `w0` with the facts of LLP 0156 B15 steps 3
+and 6, the call program, delivery and premises. None of them reads
+the execution premise of LLP 0156 B12, a ledger premise, a host write
+result, a host read schedule or a server state other than the rows.
+
+**The route through `D` for the run of `BH`.** By `ST-X` or `ST-B`
+the run of `BH` has, after each slice, each job and EOF, the program
+state of the client run of the re-split under the same paired
+sequence. The route of B22 holds for `MX1H`, with Lemma N through
+LLP 0160 B1 item 3 and B11. The route of B23 holds for the other
+classes, with Lemma N through LLP 0160 B1 item 4 and B4. With W13, L3
+reads item 4 of the count above: each Blob position of `u` is written
+before its terminal grant.
+
+**Claim.** B5–B8 hold for `MX1H`, `MB1H` and `MB1+H`, and for `MBH`,
+`MB1H` and `MB1+H` with W13, with a program of `Π`, `ΠL` or `ΠN` and
+`≈` of B5 for the base input, for the container only, under HD, HN,
+CD, HL, HE and SIR, with SI when the base has a Blob leaf, in addition
+to the premises above. Take an input `BH` of one of these classes, a
+program, code of `PB` with `T`, and two schedules that complete and
+satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
+observations of the container are equal.
+
+*Proof.* As the proofs of the claims of B22 for `MX1H` and of B23 for
+the other classes, with `ST-X` or `ST-B` from the paragraphs above,
+the client run of the re-split and the route above. The declared
+reads are those of B22 or B23, as LLP 0156 B15 step 7 carries the
+observation of the base to `BH`. ∎
+
+**What B24 does not claim.** The paragraphs of B22 and B23 hold with
+`BH` in place of `XH` and `BBH`. B24 does not claim that a run of `B`
+produces `w0` or the re-split, that the runs of `BH` and `B` reach the
+same states, or any host effect of a hint. It does not claim that two
+runs of `BH` have the same count `q`, the same granting row or the
+same parse step of `u`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Blob root fields and the other inputs of LLP 0159 with hints.** As
+  in the limits of B23 and of LLP 0156 B15.
+- **A hint in the method function of an `X` field and the other hint
+  sites.** As in the limits of LLP 0156 B14.
+- **The standalone roots of LLP 0130 with hints.** Not examined here.
+- **The other limits of B23.**
 
 ## Boundary contract
 
@@ -5407,6 +5693,15 @@ LLP 0158 B1, the premises of B22 with `MB` in place of `MX`, SV with
 the service of LLP 0158 B8, the stable input SI of B23, a program of
 `Π`, `ΠL` or `ΠN`, with H1–H3 and `FA` for `ΠN`, and the same
 renderer, React and host premises. `MBH` is not claimed to be in `D`.
+For B21 and B22 also SIR of B21. For B24, an input of `MX1H`, `MB1H`
+or `MB1+H` of LLP 0156 B15, or of `MBH`, `MB1H` or `MB1+H` with the
+widening of LLP 0158 B13: a base input with the premises of LLP 0157
+B12, LLP 0158 B12 or B14, or LLP 0158 B1, with that widening where it
+applies, the premises of B21 with that base in place of `M`, SV with
+the service of LLP 0157 B6 or LLP 0158 B8, SIR, SI when the base has a
+Blob leaf, a program of `Π`, `ΠL` or `ΠN`, with H1–H3 and `FA` for
+`ΠN`, and the same renderer, React and host premises. These inputs are
+not claimed to be in `D`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -5444,7 +5739,9 @@ effects and no claim of membership in `D`. B22 gives the same for the
 mixed inputs `MXH` with `X` readers, with relation 3 of LLP 0157 B5
 and the wrapper shape outside `≈`. B23 gives the same for the mixed
 inputs `MBH` with Blob leaves, under SI, with eager, late and deferred
-grants and each Blob compared by its size and type. Completed decoded equality for `Π`, `ΠL` and
+grants and each Blob compared by its size and type. B24 gives the same
+for the classes of LLP 0156 B15, with one field or several Blob leaves
+in one return. Completed decoded equality for `Π`, `ΠL` and
 `ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -5739,9 +6036,41 @@ exclusions. The list is not complete.
   `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`
   the releases, the holder grants and the blocked fill; and
-  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`
-  the EOF sweep of `ST-B`.
+  the EOF sweep of `ST-B`. `Source packages/react-server/src/ReactFlightServer.js:5120@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
+  give the `o` part rows, and `Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`
+  the late read of the part views that SIP covers.
+- `Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6325@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6339@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5461@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:5992@f732f2ad70f3`
+  give the reads of a row at its completion that SIR covers, and
+  `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
+  the view that an `o` row keeps.
+- `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1019@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4216@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3096@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:1996@f732f2ad70f3`
+  give the conditional in-place fill of B22 and the `PENDING_WEAK` arm
+  that no cell reaches.
+- LLP 0156 B15, LLP 0157 B12, LLP 0158 B12–B14 and LLP 0160 B11 give
+  the inputs, the server inventory and the client lemmas of B24.
+  `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2360@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2273@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
+  give the exact count for several Blob leaves in one return.
 
 ## Invariants
 
@@ -5749,7 +6078,7 @@ Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
 of B11–B13 under a direct program of B18, an input of `SJ` under a
 direct program of B19, an input of `SJH` under a direct program of
 B20, or an input of `MH`, `MXH` or `MBH` under a program of B21, B22
-or B23, and
+or B23 or of a class of B24, and
 code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
@@ -5791,7 +6120,8 @@ Q66.
    0143, 0155, 0156 and 0159–0161. B22 with B15–B17, B21, the cited
    lines and LLPs 0130, 0134, 0155–0157, 0160 and 0161. B23 with B14,
    B16, B17, B21, B22, the cited lines and LLPs 0127, 0128, 0130 and
-   0155–0161.
+   0155–0161. B24 with B21–B23, the cited lines and LLPs 0156–0158,
+   0160 and 0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

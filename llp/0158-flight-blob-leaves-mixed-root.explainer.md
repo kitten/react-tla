@@ -543,8 +543,10 @@ The list is not complete.
   generators of `MB` make before they first suspend (`MBH`), and
   [LLP 0162](0162-flight-final-tree-lift.explainer.md) B23 carries
   `MBH` to the final tree for the container, with no claim on host
-  effects. The inputs of B12–B14 with hints stay open (limits of
-  LLP 0156 B14 and LLP 0162 B23).
+  effects. LLP 0156 B15 covers the same calls for the inputs of B12
+  and B14 and with the widening of B13, and LLP 0162 B24 carries them
+  to the final tree for the container, with the stable input SI of
+  LLP 0162 B23 and no claim on host effects.
 
 ### B11: Proof, family lemmas and premises
 

@@ -30,7 +30,9 @@ extends B10 and B12 to successful repeatable `X` fields. B13 admits
 public hint calls that the generators make before they first suspend,
 with one shared key set across fields. B14 admits the same calls in the
 mixed roots `M`, `MX` and `MB`, with a relaxed execution premise and a
-new ledger bridge for the hint step.
+new ledger bridge for the hint step. B15 reads B14 for one iterator
+field, `MX1`, `MB1` and `MB1+`, and for several Blob leaves in one
+return.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -1117,7 +1119,9 @@ of `BH`. Take KH1–KH5 of B13 for each generator, read as follows:
   any schedule and does not depend on host hint effects.
 
 The base keeps `k ≥ 1` for `M` and `MX` and `k ≥ 2` for `MB`. The
-inputs of LLP 0158 B12–B14 and of LLP 0159 are not in these classes.
+inputs of LLP 0158 B12–B14, `MX1` of LLP 0157 B12 and the inputs of
+LLP 0159 are not in these classes. B15 treats those of LLP 0158
+B12–B14 and `MX1`.
 
 **EH. The relaxed execution premise.** Keep the premise of no
 authored ledger use of B12, with its first and third items and its
@@ -1351,14 +1355,15 @@ about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 carries `MH`
 to the final tree for the container, with no claim on host effects.
 Its B22 carries `MXH` and its B23 carries `MBH` in the same way, with
-the added premise SI of stable input for `MBH`.
+the added premise SI of stable input for `MBH`. Its B24 carries the
+classes of B15.
 
 **Limits.** Each names its first missing obligation.
 
-- **Blob root fields and the variants of LLP 0158.** The inputs of
-  LLP 0159, and those of LLP 0158 B12–B14: a reading of the steps of
-  this section against the proofs of those sections. For LLP 0159 the
-  root walk itself creates Blob tasks, gets readers, adds abort
+- **Blob root fields.** The inputs of LLP 0159: a reading of the
+  steps of this section against the proofs of that LLP. B15 gives
+  this reading for the inputs of LLP 0158 B12–B14 and `MX1`. For
+  LLP 0159 the root walk itself creates Blob tasks, gets readers, adds abort
   listeners and starts reads in the root task beside the hint calls
   (LLP 0159 B2), and its bridge, empty rows and close are those of its
   B5 and B9.
@@ -1376,6 +1381,161 @@ the added premise SI of stable input for `MBH`.
 - **Runtime evidence.** No runtime, wire or boundary probe is part of
   this section.
 
+### B15: Hints before the first suspension with one iterator field or several Blob leaves in one return
+
+Prose-only. B14 leaves out the inputs of LLP 0158 B12–B14 and `MX1`
+of LLP 0157 B12, because its classes keep `k ≥ 2` for `MB` and need
+another field for `MX`. This section reads the steps of B14 against
+the proofs of those sections. It is a source proof in prose for every
+finite number of calls, items, readers and Blob windows. No model
+checks it.
+
+**The classes.** Let `B` be an input of `MX1` of LLP 0157 B12, of
+`MB1` of LLP 0158 B12 or of `MB1+` of LLP 0158 B14, with the premises
+of that section. Write **W13** for the widening of LLP 0158 B13: the
+return of a field can hold any finite number `p ≥ 2` of Blob leaves.
+An input `BH` of `MX1H`, `MB1H` or `MB1+H` has the base input `B` and
+the hint programs of B14, with `k = 1`. An input of `MBH`, `MB1H` or
+`MB1+H` with W13 has a base input of `MB`, `MB1` or `MB1+` with W13.
+KH1–KH5 and EH hold as B14 reads them. For `MX1` the method function
+of `I1` makes no hint (KH2), and by EH and LLP 0158 B1 item 5 the
+host read code of each Blob makes none.
+
+**The zero-Blob corollary.** An input of `MB1` whose field is an `X`
+field and that has no Blob leaf is an input of `MX1` (LLP 0158 B12
+item 4). So `MX1H` is the part of `MB1H` with an `X` field and no
+Blob leaf, and the steps below hold for it with their Blob clauses
+vacuous. An input of `MB1` with a single-shot field and no Blob leaf
+is `M` with `k = 1` and an empty ordinary part, and an input of
+`MB1+` with no Blob leaf is `M` with `k = 1` or `MX` (LLP 0158 B12
+item 4 and B14). With hints these inputs are in `MH` or `MXH` of B14
+already.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MX1H`, `MB1H`
+and `MB1+H`, and of `MBH`, `MB1H` and `MB1+H` with W13. The base facts
+are those of LLP 0157 B12 for `MX1`, LLP 0158 B12 for `MB1`, LLP 0158
+B14 for `MB1+` and LLP 0158 B13 for W13, in place of LLP 0157 B1–B8
+and LLP 0158 B1–B9.
+
+*Proof.* The steps of B14 with these readings.
+
+1. **Where each call runs.** `startWork`, `performFirstPass`,
+   `performWork` and `retryTask` run the root task as in B14 step 1,
+   in the frame of the root unit with `currentRequest` set
+   (`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1146@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+   For `MX1` and `MB1`, `R` has one own field. The root walk visits
+   it: for an `X` field it calls the method of `I1` once (LLP 0157 B2
+   and B12 item 1), and then it creates the stream task, queues the
+   start row and makes the first `next` call of `g1`, in which the
+   calls `d(1,1..k1)` run (KH4). No other code runs in the root task.
+   For `MB1+` the walk also visits the ordinary part, before or after
+   the field, with a nested frame for each collection outline that
+   restores `currentUnit` on exit (B10). The ordinary part makes no
+   hint (EH). The Blob work starts only in item jobs and in outline
+   retries of done jobs (LLP 0158 B2, B12 item 1 and B14 item 1).
+   With W13 the done job outlines the return in a task `u` and retries
+   `u` in the frame of its unit, and the `p` Blob tasks start in that
+   retry (LLP 0158 B13). So no Blob task, reader or read starts in the
+   root task. The root task is in the abortable set until its model row
+   is queued
+   (`Source packages/react-server/src/ReactFlightServer.js:7822@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:2140@f732f2ad70f3`).
+   So every hint call runs in the root task, with `currentRequest`
+   set, while `hasPendingTask` holds, and queues exactly one hint row
+   for a new key.
+2. **The hint step under the flag.** `resolveRequest` returns at
+   line 1130 as in B14 step 2. Only the test of `completeLedgerWork`
+   changes with the ordinary part:
+   - **No ordinary part (`MX1`, `MB1`).** In the run of `B` no alias
+     arm of B12 item 4 runs: the hits of the one handle are its return
+     outline root and the roots of its Blob retries, which take the
+     branch of the current root and make no call (LLP 0158 B12 item 7
+     and B9 item 4, LLP 0157 B12 item 5). In B12 the only step of
+     these classes that can create the ledger state is
+     `recordUnitReference`, which only these arms call, and the ledger
+     data and total sites of B12 items 2 and 6 are not reached. So the ledger state is `null` at
+     every step, and every completion returns at the first test of
+     `completeLedgerWork`
+     (`Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`,
+     with its first test at line 6103 of that file).
+   - **An ordinary part (`MB1+`).** An alias arm of the ordinary part
+     that runs before the field in walk order can create the ledger
+     state with `null` declarations. So a completion returns at the
+     first or the second test, as in B14 step 2 (LLP 0158 B14 item 6).
+   - **W13.** The retry of `u` hits only its own root, which takes the
+     branch of the current root with no call, and each Blob retry
+     hits only its own root (LLP 0158 B13 and B9 item 4). No arm is
+     added.
+
+   The bridge of B14 step 2 then holds: the hint step keeps `J` with
+   the hint key set in J5, and the other steps of `BH` are the steps
+   of LLP 0158 B9 by LLP 0158 B12 item 7, B13 and B14 item 6, and the
+   steps of LLP 0157 B8 by LLP 0157 B12 item 5. None of them reads the
+   key set. So `J` holds after every step of `BH`, and the
+   consequences of B12 hold.
+3. **The inventory.** With one field the joined program of KH3 is
+   `d(1,1), …, d(1,k1)`, and `Hcert` is the certificate of LLP 0142
+   B2 for that list. The clause of B13 step 2 about the calls of a
+   later field is vacuous. The rest of B14 step 3 holds as stated: at
+   the end of the root task the runs of `BH` and `B` have the same
+   queues, counters, task sets, pinged list, dedupe map, written
+   symbols, units and ledger state, and each later job of `BH` pushes
+   the rows of the same job of `B`. The later jobs are the item and
+   done jobs of the one handle, the retry of `u` with W13, the Blob
+   read steps and batches, and for `MB1+` the Promise batches of the
+   ordinary part. The base facts hold for every order of jobs and
+   every flush cut: LLP 0158 B5 by its B12 item 4, its B13 (the
+   counts sum over the leaves of the return) and its B14 item 3, and
+   LLP 0157 B3 by its B12 item 2. So they hold for `BH` with the same
+   results: the bound `AB`, or `AX` with no Blob leaf, the lifetime
+   pending count, no early close, the blocks and their projections,
+   and the empty successors.
+4. **Framing.** Step 4 of B14 holds as stated. It names no second
+   field.
+5. **The initial queue, later batches, pressure and close.** Step 5
+   of B14 holds, with the byte bound over the import rows of `B`. At
+   a close after a hint stop the one handle has written its `C` and
+   removed its abort listener (B5, or LLP 0157 B3 for an `X` field),
+   every Promise task of the ordinary part of `MB1+` is done, and every
+   Blob task is retried and has removed its abort listener (LLP 0158
+   B5 by its B12 item 4 and B14 item 3, and with W13 each of the `p`
+   tasks of the return, LLP 0158 B13). So the abort reaches no
+   listener of a pending task, and EOF follows every row.
+6. **Erasure with an empty successor.** Step 6 of B14 holds. The
+   certificate of `B` uses only the order facts O1–O4 of LLP 0158 B3,
+   which LLP 0158 B12 item 2 keeps with one chain of iterator jobs,
+   with LLP 0157 B3 for an `X` field and LLP 0134 B8 for the ordinary
+   part of `MB1+`. Each empty length row has a later nonempty regular
+   row: B5 for a single-shot handle, LLP 0157 B3 for an `X` field,
+   LLP 0158 B5 for an empty Blob window, also with W13, and LLP 0134
+   B2 for the ordinary part. That next row of `w0` is a row of the
+   same handle, another empty row, an import row, or for `MB1+` a row
+   of the ordinary part.
+7. **The observation.** The observation of the base holds for `BH`:
+   LLP 0157 B5 by its B12 item 3 for `MX1`, and LLP 0158 B7 by its
+   B12 item 6, B13 and B14 item 5. Service is that of the base
+   (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
+8. **The dispatch list.** The client dispatches exactly `Hcert`, once
+   each and in order, as in B14 step 8. ∎
+
+**Host effects and Q61.** As in B14, this section makes no claim
+about what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 carries these
+classes to the final tree for the container, with no claim on host
+effects.
+
+**Limits.** Each names its first missing obligation.
+
+- **Blob root fields with hints.** The inputs of LLP 0159: its root
+  walk creates Blob tasks and starts reads in the root task beside the
+  hint calls (LLP 0159 B2), as in the limits of B14.
+- **A hint in the method function of an `X` field, other hint sites
+  and a field `h`.** As in the limits of B14.
+- **The other limits of B14.**
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
@@ -1390,7 +1550,10 @@ LLP 0143 B5. B14 covers the classes `MH`, `MXH` and `MBH`: the same
 calls in `M`, `MX` and `MB`, under the premises of the base, KH1–KH5
 and EH, in the pinned flag-on build. Its priority claim needs the
 accepting writable or the byte bound of B14 step 5, which counts the
-import rows. Every other input is open, as in LLP 0134 B7. The open items of
+import rows. B15 covers `MX1H`, `MB1H` and `MB1+H`, the same calls in
+`MX1`, `MB1` and `MB1+`, and `MBH`, `MB1H` and `MB1+H` with several
+Blob leaves in one return (W13), under the same premises. Every other
+input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 
@@ -1471,7 +1634,7 @@ they add no ID, pending unit or regular row, and with them erased each
 reader's outcomes are those of the base input (B13). For `MH`, `MXH`
 and `MBH` the same holds with the import rows kept in the erased word,
 the flag adds nothing for the hint step, and the observation is that of
-the base input (B14).
+the base input (B14). The same holds for the classes of B15.
 
 ## Model
 
@@ -1495,7 +1658,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B14 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B15 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
