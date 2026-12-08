@@ -29,10 +29,11 @@ ledger flag: a buffered dirty-reference set on the unit of the holder.
 B4 gives tokens, IDs, debt, order and framing. B5 gives the client
 decode under every admitted cut. B6 gives delivery per registration.
 B7 gives the observation and completed agreement. B8 keeps
-reachability and liveness apart. B9 gives the limits.
+reachability and liveness apart. B9 gives the limits. B10 adds the
+leaves of LLP 0159 B20–B26 (`MRQD`).
 
-This is a source proof in prose for every finite input of `MRQ`. It
-advances Q62 coverage for `MRQ` only. The Q62 coverage requirement is
+This is a source proof in prose for every finite input of `MRQ` and
+`MRQD`. It advances Q62 coverage for `MRQ` and `MRQD` only. The Q62 coverage requirement is
 still unmet. This LLP gives no qualified pass, no Q60 cutoff and no
 final-tree lift (Q61).
 
@@ -403,6 +404,357 @@ first missing premise.
 
 No model run checks `MRQ`.
 
+### B10: Leaves of `MRD` with same-holder shared Promises
+
+Prose-only. This section combines the leaves of LLP 0159 B20–B26 with
+the shared Promises of B1–B9. It adds no leaf kind, no shared kind and
+no holder kind. In this section B1–B10 are sections of this LLP, and
+B11–B35 and P1–P4 are those of LLP 0159.
+
+**The class.** Let `MRQD` be `MRD` (B26) with the change of B1 to item
+6 of B19, under items 1–4 of B1. So:
+
+1. A Promise node `P` can be at `m ≥ 2` positions. All positions of
+   `P` are nested slots of one holder `H` (0, `q′` or `L`). No position
+   of `P` is a Promise result. The authored graph is acyclic. `P` is
+   exact, fresh and successful.
+2. The leaves are those of `MRD`, each with the premises of its
+   section: long texts (B20), `undefined` (B21), special numbers at
+   value positions (B22) and as Map keys and Set members (B23), BigInt
+   values (B24), BigInt keys and members (B25), and fresh valid Dates
+   at value positions (B26).
+3. Every record, array, Blob, Map, Set, other Promise and Date keeps
+   one position. No shared node of B29–B34 is in the input.
+
+Each leaf can be at each position that its section admits, in any
+holder, below `P` or beside it. This includes a sibling slot of a
+position of `P` in the row of `H`, a slot of the result tree `W` of
+`P` or of a list below `W`, the whole result of an unshared Promise,
+a leaf Map key of a Map whose values hold two positions of `P`, a leaf
+Set member of a Set that holds `P` as a member and below another
+member, and the whole result of `P` itself. B19 item 4 lets `W` be any
+`V` that is not a Promise, and B20–B26 admit each leaf kind at a
+result slot. So `W` can be a long text, `undefined`, a special number,
+a BigInt or a valid Date.
+
+**Slots.** A leaf is not a node (B20 item 1). Its parent and key are
+its **slot**. Each position of `P` holds `P`, so no leaf is at a
+position of `P`. A leaf below `P` is at one slot of `W`, or at the
+result slot of `q`. That slot is reachable through each position of
+`P`, but it is one slot. A Date that is the whole result of `P` is one
+Date at one slot, not a Date at two slots (B28).
+
+**Reduction.** Let `ρ(I)` be the input of `MRD` that has a short
+string at each later position of each shared Promise of an input `I`
+of `MRQD`, as in B4. Each leaf of `I` is at the same slot in `ρ(I)`.
+So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The
+proof reads each step of `I` as the step of `ρ(I)` at the same slot,
+plus the later visits of B2.
+
+**Server: leaf steps.** The walk of `H` visits each slot of each inline
+node once (B2, first home). A leaf step makes no lookup, writes no
+dedupe entry and reads no `modelRoot`:
+
+- a long text takes the string branch
+  (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+  If its last unit is `Z`, the Date test reads the original slot value
+  (5256, 5259, 5260), which is the string. The text step
+  (`Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3`)
+  calls `serializeLargeTextString`
+  (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`),
+  which reserves `t`, queues its pair with two pending units and
+  returns `"$t"` (B20);
+- `undefined`, a special number and a BigInt return the marker of
+  `serializeUndefined` (5282, 4079), `serializeNumber`
+  (`Source packages/react-server/src/ReactFlightServer.js:5278@f732f2ad70f3`,
+  4061) or `serializeBigInt`
+  (`Source packages/react-server/src/ReactFlightServer.js:5377@f732f2ad70f3`,
+  4095);
+- a nested Date is converted by the `toJSON` test of `resolveModel`
+  (`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`)
+  before the render, so the string branch returns
+  `serializeDateFromDateJSON` (5261, 4089) with no object lookup (B26).
+
+None of these serializers reads `writtenObjects` or calls
+`recordUnitReference` (4061–4097, 4332–4337). The other callers of
+`recordUnitReference` are the authored ledger steps
+(`Source packages/react-server/src/ReactFlightServer.js:1390@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:1446@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:1471@f732f2ad70f3`),
+which the class does not have, and the hit arms 4789, 5022, 5044 and
+5055. No leaf reaches a hit arm.
+
+So the leaf steps do not change the first visit of `P`, its entry
+`{q, $@q}` (5034), or any later visit. Each later visit of `P` takes
+the reuse arm (5015–5024) and returns `$@q` with no descent (4636,
+3653). It visits no slot of `W`. So no leaf below `P` is visited at a
+later position.
+
+**Whole result of `P` (W4).** The value reaction sets the task model of
+`q` to `W`
+(`Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`).
+The retry of `q` runs once (B2). It sets `modelRoot` to `W`
+(`Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`)
+and renders `W` with the empty root and the empty key
+(`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+For each leaf result:
+
+- **long text:** the string branch runs. If the last unit is `Z`, the
+  Date test reads the empty root at the empty key, which is
+  `undefined`, so it is false. The text step reserves `t` and pushes
+  the pair in the retry of `q`, and the render returns `"$t"` (B20,
+  W4);
+- **`undefined`, a special number or a BigInt:** the render returns the
+  marker string (B21, B22, B24);
+- **valid Date `d`:** the lookup misses
+  (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
+  because the entry of the Promise is keyed by `P`, and `d` is fresh
+  at one slot. `d` has no callable `then`, and the empty root has no
+  entry, so no path entry is written (5059–5091). The Date branch
+  returns `serializeDate(d)`
+  (`Source packages/react-server/src/ReactFlightServer.js:5197@f732f2ad70f3`,
+  4083), which calls `d.toJSON()` once (B26, W4).
+
+In each case the render returns a string. The retry sets `modelRoot` to
+it
+(`Source packages/react-server/src/ReactFlightServer.js:7778@f732f2ad70f3`).
+The object test is false
+(`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`),
+so the retry writes no dedupe entry and queues one row at `q` with
+`stringify` of the string
+(`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`).
+So the shared `P` has one row at `q`, as an unshared Promise with the
+same result. The retry visits no position of `P` (B2).
+
+**Dedupe isolation.** The leaves add no key. The keys are those of
+`ρ(I)` and the Promise keys of B2. So LLP 0159 B4 holds.
+
+**Owner slots, IDs and debt.** Each leaf slot has one **owner**: its
+container (`R`, a record or array, a list `E` or a Map pair) or the
+result slot of one `q`. Each owner is walked once: an inline container
+at its one visit, a list by its one list task, and the result slot of
+`q` by the one retry of `q`. The later positions of `P` walk no owner.
+So each leaf slot is visited once, whatever the number `m` of
+positions of a Promise above it. Let `nP` be the number of distinct
+Promise nodes (B4) and `nT` the number of long-text slots of the
+authored graph, each counted once. Then
+
+`AT = A0 + nP + nC + Σβ (1 + mβ + hβ) + nT ≤ 2^31 - 1`,
+
+with each term counted over nodes or slots, not over positions. A
+long-text result of a shared `P` is one slot, with one ID `t` and two
+pending units. `undefined`, special numbers, BigInts and Dates reserve
+nothing (B21–B26), and the later positions of `P` reserve nothing
+(B2). The lifetime pending count adds `2 nT` to the count of B4. The
+debt and the zero test at a flush end are those of `ρ(I)` (B20, debt).
+
+**Text pairs before rows.** P4 holds with the holders of `ρ(I)`:
+
+- a long text at a slot of the row of `H`: its pair is pushed in the
+  walk of `H`, before the row of `H`;
+- a long text at a slot of `W`: its pair is pushed in W2 of the retry
+  of `q`, before the row at `q`;
+- a long text that is the whole result of `P`: its pair is pushed in
+  W4 of the retry of `q`, before the row at `q` (7817);
+- a long text in a list below `W` or beside `P`: its pair is pushed
+  before the row of that list (P1).
+
+The marker `"$t"` is in one row, the row of the holder of its slot.
+`$@q` never names `t`. The row of `H` precedes the row at `q` (P2). The
+regular queue is FIFO under every flush cut (LLP 0135 B5), and the
+regular loop writes a pair in one step (B20, the pair under cuts). So
+each pair precedes the one row that names it, on the wire and at the
+client, for every flush cut and byte partition. So at each parse of
+the row at `q`, at the first `then` through any position of `P` or at
+a late `then` after the end, chunk `t` is `INITIALIZED` (B20, LLP 0161
+B13). The normal close does not change it
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+
+**Ledger flag.** At each later visit of `P` the running unit is `uH`
+(B3), and the visit calls `recordUnitReference(uH, q)`
+(`Source packages/react-server/src/ReactFlightServer.js:5022@f732f2ad70f3`).
+No leaf step calls `recordUnitReference`, and no leaf step makes an
+own-root hit: a nested Date makes no lookup, and a Date result misses.
+So, with the flag on:
+
+- the dirty references of `uH` are exactly the IDs of the shared
+  Promises of `H`: one ID, or a Set of IDs (B3);
+- `uH` is in the dirty list once;
+- no long-text ID, list ID or Date adds a dirty unit or a dirty
+  reference;
+- the declarations stay `null`, so each completion returns at the
+  buffered test
+  (`Source packages/react-server/src/ReactFlightServer.js:6106@f732f2ad70f3`),
+  and nothing is sent or cleared (LLP 0112 B8, buffered edge).
+
+Each call keeps `J1`–`J6` of LLP 0156 B12. The ledger-off build makes
+no call and queues the same rows, so J5 holds. The flag adds no ID,
+pending unit, row, wait or service dependency.
+
+**Client: allocation.** In one run the client allocates one chunk for
+each `q`, by `getChunk` or by the receipt of its row, whichever runs
+first, and every `$@q` gets that chunk (B5). It allocates one text
+chunk for each long-text slot, made `INITIALIZED` by `resolveText`
+(`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`)
+at its pair. Each row is parsed once, so each `$D` marker is revived
+once to one Date (B26, revival). A Date at the whole result of `P` is
+allocated once, in the one parse of the row at `q`, and is kept as the
+value of chunk `q`. So the once-only allocation of B19 holds for
+`MRQD`.
+
+**Client: revival and R-087.** The parse of the row of `H` revives each
+position of `P` to the chunk for `q` (B5). The plain-record branch
+deletes a field only when its revived value is `undefined`
+(`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`).
+A chunk is an object, so no position of `P` is deleted. This holds
+also when the result of `P` is `undefined`: that `undefined` is the
+value of chunk `q`, revived at the empty key of the row at `q`
+(`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`),
+not a record field, so it deletes nothing (B21).
+
+R-087 is applied once to each plain record of the input, in the one
+parse of the row of the holder of its slots: a record of the row of
+`H` in the parse of `H`, and a record of `W` in the one parse of the
+row at `q`. The later positions of `P` do not revive `W` again. So
+every position of `P` shows the same chunk, and that chunk has one
+value with one R-087 projection. R-087 is not applied to array
+indices, list or pair indices, Map keys or values, Set members or
+Promise results (B21).
+
+**Readiness.** The markers of `MRQD` are those of `ρ(I)` and `$@q` at
+each later position:
+
+- `$@q` is not a readiness edge (LLP 0161 B1). It adds no dependency,
+  reference, list entry or self patch (B5);
+- `"$t"` is a readiness edge to a text chunk that is `INITIALIZED` at
+  each parse of its holder (B20). It never waits;
+- `$undefined`, the special-number markers, `$n` and `$D` name no
+  chunk
+  (`Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`;
+  B21–B26).
+
+So the leaves and `$@q` add no wait to any group, and the group counts
+are those of `ρ(I)`. No position of `P` needs a ready list, a patch or
+an order certificate. A row at `q` whose result is a leaf has a zero
+count and completes in its parse (B20–B26). If `H` is a list whose
+parse waits on a Blob, each slot of `P` already holds the chunk and
+each leaf is in place before the mapper runs (B5, B15).
+
+**Maps and Sets.** `P` is never a Map key: Map keys are short scalars
+and leaves (B19, B20, B21, B23, B25). `P` can be a Map value at two
+keys, or a Set member and below another member of the same Set (B1).
+In both cases the holder is the list task `L`.
+
+- Each leaf Map key and Set member is revived in the parse of the row
+  at `L`, before `createMap` or `createSet` runs (B15, B20 P4, B23,
+  B25). A long-text key reads an `INITIALIZED` text chunk. So each key
+  is fixed before construction.
+- A chunk is an object, and a leaf key or member is a primitive, so no
+  chunk is SameValueZero to a leaf. Distinct Promises give distinct
+  chunks (B7). The leaf keys and members are distinct by SameValueZero
+  as authored (B20 item 3, B23, B25). So no key or member collapses:
+  each decoded Map has the authored keys in order with the authored
+  size, and each decoded Set has the authored members in order with
+  the authored size.
+- Two Map values that hold the same `P` hold the same chunk. Map
+  values have no distinctness rule, so this changes no construction.
+- The mapper runs once for each list (B15). The leaves add no wait to
+  the list group, so the construction time is that of `ρ(I)`.
+
+**Valid Dates.** Each valid Date of `MRQD` is at one slot. At a nested
+slot the observation is that of B26: a native Date with the authored
+epoch. At the whole result of `P` the row at `q` holds one `$D`
+marker, revived once to one Date with the authored epoch (3248, 6507),
+and each registration on chunk `q`, through any position of `P`, gets
+that one Date (LLP 0161 B5, B19). Across runs the certified comparison
+is kind and epoch, not object identity (LLP 0161 B19). That all
+positions of `P` give one Date in a run follows from the Promise
+handle identity (B7). It is not a Date identity observation, and this
+section adds none.
+
+**Delivery.** Read A1–A7 of LLP 0161 B1 for `MRQD`:
+
+- **A1.** The readiness edges between distinct chunks are those of
+  `ρ(I)`, read by LLP 0161 B13–B19 for the leaves. They form the DAG of
+  B19 N6. A1 does not restrict `$@`.
+- **A2.** `MRQD` has no path reference, because it has no shared node
+  of B29–B34. So no path goes to or through a leaf or a deleted field.
+- **A3–A6.** As in LLP 0161 B13–B19 at each leaf slot, and as in B6
+  for `$@`.
+- **A7.** The value of chunk `q` is the decoded result of `P`, a value
+  of `MRD` that is not a Promise. A string, `undefined`, a number or a
+  BigInt has no callable `then` under A3. A Date has no own `then`,
+  and its unmodified prototype chain has none (LLP 0161 B19). A
+  record, array, Map, Set or Blob value is as in B6. So no value of a
+  chunk is a thenable.
+
+LLP 0161 B2 holds with its `MRQ` exception. LLP 0161 B5 holds per
+registration: each registration with a resolve function, through any
+position of `P`, calls it exactly once with the value of `q`, which
+can be a leaf. B3–B11 of LLP 0161 do not depend on the number of `$@`
+markers.
+
+**Observation and completed agreement.** The observation of `MRD`
+holds at each slot, and the Promise alias partition of B7 holds at
+each Promise position. Take two completed schedules of an input of
+`MRQD` with any job order, batch composition, read completion order,
+flush cut, byte partition and interleaving of calls. Each decodes the
+tree of `MRD`, with the same values, presence, order, R-087 projection
+at plain-record fields only, SameValue special numbers and BigInts,
+Date kind and epoch at each Date slot, Promise outcomes and Promise
+alias partition, modulo renaming of IDs. So LLP 0159 B7 holds for
+`MRQD`. DS of B26 is needed only for claims on producer bytes at a
+Date slot.
+
+**Reachability and liveness.** These are separate results.
+
+- **Source reachability.** The steps above give, at the pin, the arm
+  that each admitted visit takes and the client step that each
+  admitted marker takes. This section does not show that a given input
+  or schedule occurs, and it runs no probe.
+- **Liveness.** It needs normal completion: A2 and A5 of LLP 0161 B1,
+  the service of LLP 0159 B8 and B19, the fulfillment of each `P` (B1
+  item 3), and the flush service that writes each pair (B20, debt).
+  Under these premises the one value reaction of each `P` runs, `q` is
+  retried once, its row is written and its pending unit is paid, and
+  each pair is written before the close. The leaves and `$@q` add no
+  wait, so each group completes as for `ρ(I)`.
+
+Agreement is a claim on completed runs only. It does not give
+liveness, and liveness does not give reachability.
+
+**Claim.** B2–B9 and the observation of `MRD` hold for `MRQD`, in the
+pinned build with the ledger flag on and no authored ledger use, and in
+the ledger-off profile of LLP 0134. This advances Q62 coverage for
+`MRQD` only. It adds no ruling and no observation.
+
+**First missing obligations.** Each case is outside `MRQD`.
+
+- **A Promise at a Promise result, or below its own result.** As in
+  B9. A leaf as the whole result of `P` is in `MRQD`.
+- **Invalid Dates (B27).** `"$Dnull"` at the whole result of `P` and
+  `null` at nested slots need DN read with the shared chunk. Not
+  composed here.
+- **A Date at two slots (B28).** For example the same Date as the
+  whole result of `P` and at another slot, or as the whole results of
+  `P` and of another Promise. The B28 observation read with the
+  Promise alias partition is not given.
+- **Date keys and members, array holes, and other leaves.** Outside
+  `MRD` (B20, B21, B26).
+- **The shared nodes of B29–B34, `MRAMXD` of B35 included.** The alias
+  slots and references of LLP 0161 B22–B28 and their ledger steps
+  beside `$@q` are not composed.
+- **A Promise shared across holders, and the other cases of B9.** As
+  in B9.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRQD`. The renderer identity reads
+  stay undeclared. The lift is deferred.
+
+No model run checks `MRQD`.
+
 ## Boundary contract
 
 **Premises.** An input of `MRQ` (B1) with the premises of LLP 0159 B1,
@@ -418,6 +770,11 @@ and no ledger row is sent. Each position decodes to the same chunk, and
 each registration on that chunk with a resolve function is called once
 with its value. Completed schedules agree on the observation of
 LLP 0159 B19 with the Promise handle alias partition of LLP 0107 B1.
+For an input of `MRQD` (B10), with the premises of LLP 0159 B20–B26,
+each leaf slot is visited once, each long-text pair precedes the one
+row that names it, the leaves add no wait and no ledger reference, and
+completed schedules agree on the observation of `MRD` with the same
+alias partition.
 
 ## Sources
 
@@ -482,14 +839,16 @@ exact counted FAIL. Q62 is closed with no qualified pass, and its
 coverage requirement is not met. No Q60 cutoff and no Q66. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of
 LLP 0159 B19, and adds no ruling and no observation. `MRQ` has no
-`undefined`, so R-087 is not used. Q61 for `MRQ` is deferred.
+`undefined`, so R-087 is not used for `MRQ`. B10 applies R-087 to
+`MRQD` at plain-record fields only. Q61 for `MRQ` and `MRQD` is
+deferred.
 
 ## Verification and completion
 
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B8 with the cited source lines and
+2. **Source correspondence.** B2–B8 and B10 with the cited source lines and
    family LLPs. Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No build, model, runtime, wire or
    boundary probe is part of this LLP.
