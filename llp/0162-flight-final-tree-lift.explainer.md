@@ -832,7 +832,10 @@ obligation.
   with the premises of `M`. A joint root with an ordinary part, an
   `X` field or Blob leaves is in `D` with the premises of its base,
   and without them its first missing obligation is the ledger bridge
-  for L1 (end of B19). The other
+  for L1 (end of B19). A joint root with admitted hints before the
+  first suspension (`KH` of LLP 0156 B13) has its hint inventory, but
+  its carry stays conditional on a joint slice transfer for `k`
+  handles (end of B19). The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
   and B17, and the limits of B18 and B19) are not examined here.
@@ -3599,9 +3602,10 @@ premises of its B1. It does not prove them again.
    of LLP 0156 B2).
 3. **Ledger flag.** The rows that a job of handle `i` pushes, and its
    IDs relative to the counter at its start, are those of the same job
-   in the single-field run of `gi`. No row has a ledger tag `K`, `Y`,
-   `Q`, `Z` or `F`, and no model string is `$y` (bridge of LLP 0156
-   B2).
+   in the single-field run of `gi`. Every row has the tag `x`, `T` or
+   `C`, a binary tag of LLP 0107, or no tag. So no row has a ledger
+   tag `K`, `Y`, `Q`, `Z` or `F` or the hint tag `H`, and no model
+   string is `$y` (bridge of LLP 0156 B2).
 4. **Word.** The word begins with the `k` start rows in field order,
    then the root model, which refers to each `si`. Each later block is
    one job of one handle. Each definition and writer row precedes the
@@ -3675,8 +3679,8 @@ premises of its B1. It does not prove them again.
    grant is eager or late.
 8. **`RJ`.** The input-dependent step of `RJ` is that the client calls
    no React DOM dispatcher. No `gi` makes a hint call (LLP 0156 B1
-   item 3), and by server fact 3 every row has the tag `x`, `T` or
-   `C`, a binary tag of LLP 0107, or no tag, so no row is a hint row.
+   item 3), and by server fact 3 no row has the tag `H`, so no row is
+   a hint row.
    So the proofs of `RJ` for `ΠL` and `ΠN` hold.
 9. **`EX` across handles.** The steps of `EX` in B16 and B17 hold with
    the parse forms of B12 for each handle. Two calls of one handle
@@ -3727,9 +3731,12 @@ facts of a completed run, completion is a premise, and no model
 result is a premise, not the model of LLP 0156 B8. B19 proves no
 liveness. The example of B16 holds with `it_3` in place of the `X`
 reader `ρ`: `f0` makes one call on `it_1` and one on `it_2`, and two
-nodes on their chunks each make one call on `it_3`. LLP 0160 B7 gives
-no order of grants across handles, so the ordinal of each of those
-calls depends on the schedule. The example of B18 holds for one
+nodes on their chunks each make one call on `it_3`. The item rows of
+`it_1` and `it_2` can reach the client in either order, because the
+blocks of different handles alternate in any order that the jobs
+allow (LLP 0156 B1 item 2 and B4). LLP 0160 B7 gives no order of
+grants across handles either. So the ordinal of each of those calls
+on `it_3` depends on the schedule. The example of B18 holds for one
 handle. So B19 claims no equality at a node other than `f0`.
 
 **Joint roots with other fields.** Each case names its first missing
@@ -3751,10 +3758,26 @@ obligation without the premises of `M`.
   `M` it is `M` with that ordinary part. Without them the first
   missing obligation is L1: the composition with field `h` does not
   carry over to `k ≥ 2` (LLP 0156 B9).
-- **Hints in a field.** Outside LLP 0156 B1 item 3. The first missing
-  obligation is the inventory of the hint queue across generators of
-  LLP 0156 B10, for the word, before `RJ-H` and the slice transfer of
-  B18 can be read for several handles.
+- **Hints in a field.** Outside LLP 0156 B1 item 3. LLP 0156 B13
+  gives the inventory of the hint queue for its class `KH`: admitted
+  calls before the first suspension of each generator, one key set in
+  field order, no ID, pending unit or regular row, priority under the
+  premises of LLP 0143 B5, the re-split of LLP 0143 B6 with an empty
+  successor that can belong to another handle, and, with the hint rows
+  erased, the outcome of each call of the base input. B19 does not
+  carry `KH` to Q61. The carry stays conditional on two obligations.
+  The first is `RJ-H` of B11 for these rows. It is proved: it uses
+  only admission D, the hint codes and the client path, under HD, HN
+  and CD, with `RL` under HL and HE for the later host code. The
+  second is a joint slice transfer: `ST` with the program state of
+  item 6 of the hint inputs of B18, for every controller of the `k`
+  handles, over the re-split of LLP 0156 B13 step 7, with the paired
+  sequence of item 7 there, and steps 1–10 above read on that
+  re-split. B18 proves it for one handle only, and B19 does not prove
+  it. So the joint slice and renderer proof is the first missing
+  obligation. B19 makes no claim that the host effects of the hints
+  are equal: the head of the document, the time of each dispatch and
+  the hint elements can differ between two runs.
 - **Rejection, shared or aliased identities across fields, first-seen
   objects in yields and several readers of one handle.** As in
   LLP 0156 B10 and B18: L1.
@@ -4077,7 +4100,8 @@ exclusions. The list is not complete.
   LLP 0155 B4–B7 and LLP 0160 B1 item 2 and B3–B7 give the inputs, the
   server facts, the controllers, the outcomes and the site delivery of
   B19. LLP 0156 B10 and B12, LLP 0157 B1 and LLP 0158 B1 give the
-  bridges that B19 does not have for other joint roots.
+  bridges that B19 does not have for other joint roots. LLP 0156 B13
+  gives the hint inventory of `KH`, which B19 does not carry.
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
   gives the sweep entry of B18 step 3.
 

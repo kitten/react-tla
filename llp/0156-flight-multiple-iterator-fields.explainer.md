@@ -26,7 +26,9 @@ states which other families of the LLP 0134 joint root compose with
 this class and which stay open. B11 separates proof, family lemmas and
 premises. B12 bridges the pinned ledger flag for the mixed input of
 B10. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-extends B10 and B12 to successful repeatable `X` fields.
+extends B10 and B12 to successful repeatable `X` fields. B13 admits
+public hint calls that the generators make before they first suspend,
+with one shared key set across fields.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -61,7 +63,8 @@ across fields:
 3. **No cross-field effects.** The code of `gi` reads and writes no
    outcome of `gj`, calls no method of `gj` and of no handle, makes no
    `react-dom` call, no hint and no Flight API call. Only the producer
-   drives each generator, with no arguments.
+   drives each generator, with no arguments. B13 widens this item for
+   hint calls before the first suspension.
 4. **Readers.** The call program has one reader per handle. Reader `i`
    makes a fixed finite number `ci` of no-argument `next()` calls on
    the handle of `fi`, all on its one cursor. `ci` can exceed
@@ -491,12 +494,13 @@ this class only when its jobs touch that state in the same way.
   covers only the walks of this class, not the walks of the ordinary
   part. B12 gives the bridge for `M`. Every other mixed input of
   LLP 0134 stays a ledger-off result until a bridge covers it.
-- **Hints.** Open. A generator can emit a hint before its first
-  suspension, in the root walk (LLP 0144). With several generators the
-  hint sites of different fields share one hint queue and one key set.
-  The first missing premise is an inventory of the hint queue across
-  generators, with key deduplication between fields and its order
-  against the regular queue.
+- **Hints.** Covered by B13 for the class of B1 with public hint
+  calls that each generator makes before its first suspension, under
+  admission D. B13 gives the inventory of the hint queue across
+  generators: one key set in field order, no ID, debt or regular row,
+  priority under the premises of LLP 0143 B5, erasure and the
+  per-handle observation. Calls after a suspension, the mixed input
+  `M` with hints and the other limits of B13 stay open.
 - **Successful repeatable `X`.** Covered by
   [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
   for its mixed input `MX`, with any finite number of readers per `X`
@@ -533,19 +537,22 @@ Prose-only.
   shared counter of B3, the word, install order and ordinals of B4,
   the stop units and early close, pressure and empty rows of B5, the
   per-handle routing and cross-handle calls of B6, the projection used
-  in B9, the composition argument of B10 with ledgers off, and the
-  ledger flag bridge of B12 for the mixed input.
+  in B9, the composition argument of B10 with ledgers off, the
+  ledger flag bridge of B12 for the mixed input, and the hint steps of
+  B13.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
-  B9, the LLP 0134 B8 inductions within B10, and the Date and symbol
-  steps of LLP 0133 within B10 and B12.
+  B9, the LLP 0134 B8 inductions within B10, the Date and symbol
+  steps of LLP 0133 within B10 and B12, and the hint certificate,
+  framing, priority, re-split and close of LLPs 0142–0144 within B13.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
   B10 and B12 also native Promises, valid native Dates, the bound on
   `AM` and synchronous Node request storage with no external async
-  hook. They restrict the proof, not Q62's legal schedules.
+  hook. For B13 also KH1–KH5. They restrict the proof, not Q62's
+  legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
 
@@ -812,13 +819,249 @@ stay open, each with its first missing premise:
   LLP 0134 excludes: debug, development, profiling, timing, replay,
   split endpoints, tee and temporary references.
 
+### B13: Hints before the first suspension of several generators
+
+Prose-only. B1 item 3 excludes every hint. This section admits one
+kind: public hint calls that each generator makes in its body before
+it first suspends, with admission D of
+[LLP 0142](0142-flight-ordinary-hints.explainer.md) B1. Each such call
+runs in the root task (step 1). This section is a source proof in
+prose for every finite number `k ≥ 2` of handles and every finite
+number of calls and items. No model checks it.
+
+**The class `KH`.** Take an input `R` of B1 with generators
+`g1, …, gk`. An input `RH` of `KH` has the same fields, keys and
+order, with field `fi` holding a fresh native async generator `hi`.
+The body of `hi` is the body of `gi` with a finite program
+`d(i,1), …, d(i,ki)` of calls, `ki ≥ 0`, added before its first
+suspension, that is before its first `await`, `yield`, `yield*` or
+`for await`. `hi` has the yields and the return of `gi`. Call `R` the
+**base input** of `RH`. Add these premises to those of B1, with B1
+item 3 read for `hi` as stated in KH2:
+
+- **KH1. Calls.** Each `d(i,j)` is a call of `prefetchDNS`,
+  `preconnect`, `preload`, `preloadModule`, `preinit` or
+  `preinitModule` from the `react-dom` package, with fixed arguments,
+  as in LLP 0142 B1. It does not throw, and the body does not use its
+  result. Load one copy of `react-dom` under the `react-server`
+  condition and one Flight server binding, as in LLP 0142 B1.
+- **KH2. No other call.** Apart from these calls, B1 item 3 holds for
+  `hi`: no other `react-dom` call, no other hint, no Flight API call,
+  and no call on another generator or handle. After its first
+  suspension `hi` makes no `react-dom` call.
+- **KH3. Admission D.** No string in a hint model of the joined
+  program `d(1,1), …, d(1,k1), …, d(k,1), …, d(k,kk)` begins with `$`
+  (LLP 0142 B1 and B2).
+- **KH4. Language.** The ECMAScript async generator protocol of
+  [LLP 0144](0144-flight-generator-hints.explainer.md) B1: a `next`
+  call on a generator that has not started runs its body
+  synchronously, inside that call, up to its first suspension.
+- **KH5. Client and consumer.** Each dispatcher method of the client
+  returns normally, does not throw and runs no code of this response,
+  as in the Boundary contract of
+  [LLP 0143](0143-flight-iterator-hints.explainer.md). The call
+  program of B1 item 4 is fixed before any schedule and does not
+  depend on host hint effects (LLP 0143 B1 and B9).
+
+The profile of B1 item 5 applies. In particular there is no tee, no
+debug destination and no authored ledger use.
+
+1. **Context and the pending test.** The first pass runs `performWork`,
+   which runs the root task inside `runWithRequest`
+   (`Source packages/react-server/src/ReactFlightServer.js:7896@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1146@f732f2ad70f3`).
+   The walk of field `fi` creates the stream task, queues the start
+   row `si:x` and makes the first `next` call of `hi`
+   (`Source packages/react-server/src/ReactFlightServer.js:2006@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:2030@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:2134@f732f2ad70f3`).
+   The class has no abort, and the cache signal aborts only at a flush
+   end with `pendingChunks = 0` (B5). No flush runs inside the root
+   task (LLP 0143 B8), so the signal is not aborted then. By KH4 the calls `d(i,1..ki)` run
+   inside that `next` call, so inside the root task, with
+   `currentRequest` set. `resolveRequest` returns it at its first
+   line and reads no async store
+   (`Source packages/react-server/src/ReactFlightServer.js:1129@f732f2ad70f3`,
+   LLP 0148 B2 item 8). The root task is in the abortable set until
+   its model row is queued
+   (`Source packages/react-server/src/ReactFlightServer.js:7822@f732f2ad70f3`),
+   so `hasPendingTask` holds at every call
+   (`Source packages/react-server/src/ReactFlightServer.js:2140@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1125@f732f2ad70f3`).
+   So every call with a new key queues exactly one hint row. No call
+   of `KH` runs in a `progress` reaction or after an `await`, so the
+   missing premise P-ALS of LLP 0144 B6 is not used.
+2. **One key set in the actual order.** All calls test and add keys
+   in the one hint set of the request
+   (`Source packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js:41@f732f2ad70f3`,
+   LLP 0142 B2). The root walk visits the fields in the walk order of
+   LLP 0107. The first `next` call of `hi` returns before the walk
+   reaches field `f(i+1)`, and by KH2 no body calls another generator.
+   So the calls run in the order of the joined program of KH3: all
+   calls of `h1`, then all calls of `h2`, and so on, each body in its
+   own call order. Let `Hcert` be the certificate of LLP 0142 B2 for
+   that list. A call of `hj` whose key a call of `hi` with `i < j`
+   used queues nothing, also when the arguments differ (the key `K` of
+   LLP 0142 B2 is not injective). A call is never a duplicate of a
+   call of a later field. A key is a string of the arguments alone, so
+   `Hcert` is fixed before any schedule. The order of the later jobs
+   of different handles is free (B1 item 2), but it does not change
+   `Hcert`, because every call runs in the root task.
+3. **IDs, debt and regular blocks.** The hint path pushes only to the
+   hint queue
+   (`Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`).
+   It reads and writes neither `nextChunkId` nor `pendingChunks`. It
+   makes no task and no dedupe entry, and it reads neither
+   `modelRoot` nor the row size. `emitHint` calls `completeWork`,
+   whose ledger step returns at once (item 6 below), and
+   `enqueueFlush`, which schedules at most one flush and pings no task
+   (`Source packages/react-server/src/ReactFlightServer.js:7917@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`,
+   LLP 0143 B3). The hint loop of a flush debits no pending unit
+   (`Source packages/react-server/src/ReactFlightServer.js:8065@f732f2ad70f3`).
+   So at the end of the root task the run of `RH` and the run of `R`
+   have the same regular queue (the `k` start rows and then the root
+   model), the same counters, task sets and dedupe map. The run of
+   `RH` also has `Hcert` in the hint queue and can have one more
+   scheduled flush. Nothing reads the queues inside the root task, so
+   the order of the pushes there is not observable. Each call returns
+   `undefined`, does not throw and is not used (KH1). So each `hi`
+   then continues as `gi`, and each later job of handle `i` pushes the
+   block of the same job of `R`, with the IDs that the counter gives
+   at its start. B2–B5 read only the jobs, their blocks, the counters
+   and the flush, so they hold for `RH` with the same results: stream
+   IDs `si = i`, the maximum ID `A`, the lifetime count of pending
+   units, no early close, the blocks and their projections. The hints
+   add no ID, no pending unit and no regular row.
+4. **Framing.** A hint row is one chunk of the hint queue. A text or
+   binary length pair is pushed behind the atomic sentinel
+   (`Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`,
+   LLP 0143 B2), and the regular loop writes it as one entry
+   (`Source packages/react-server/src/ReactFlightServer.js:8154@f732f2ad70f3`).
+   The hint loop runs only before the regular loop of a flush. So no
+   hint byte is inside a pair or a newline row, and every hint row
+   starts with an empty row state on the client (LLP 0143 B4). By KH3
+   a hint row has ID 0 and tag `H`, and its dispatch reads, writes and
+   registers on no chunk (LLP 0142 B4). So it changes no controller,
+   buffer, latch, write index or read index of any handle.
+5. **Priority and pressure.** No flush runs inside the root task. So
+   when the first flush starts, all of `Hcert` is in the hint queue,
+   which is one FIFO, and each hint row is submitted once in push
+   order (LLP 0135 B2 and B3). Under the accepting writable or the
+   byte bound of LLP 0143 B5, computed for the joined `Hcert`, the
+   client dispatches every hint before it reads `s1:x`, so before it
+   installs any handle and before the root model. The import loop is
+   empty, and binary and text pairs are only in the regular loop, so
+   the argument of LLP 0143 B5 holds unchanged. Without both premises
+   a hint row can follow regular rows of any handle, and which rows
+   it follows depends on host write results. The flag
+   `flushScheduled` is shared by the hint path and the jobs of all
+   handles. A false write in the hint loop clears the destination,
+   and the drain resumes it. None of this changes the order of the
+   regular queue (B5). **Close after a hint stop.** As in LLP 0143 B7,
+   the regular loop after a hint stop can submit the last `si:C`,
+   so that `pendingChunks` is 0 while hint rows are still queued. The
+   cache signal then aborts, but every handle has written its `C` and
+   removed its abort listener (B5), so no listener of a pending
+   handle runs. The destination is cleared, so nothing closes. The
+   next flush submits the rest of the hint rows and then closes. So
+   EOF follows every hint row and every regular row.
+6. **Context and ledger flag.** The hint path reaches only items 6
+   and 8 of LLP 0148 B2, which the class already reaches (bridge of
+   B2). The ledger state stays `null`, because item 5 is not reached
+   (B2), so `completeLedgerWork` returns at its first test
+   (`Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`).
+   Request resolution returns `currentRequest` (step 1), so no hint
+   call reads the async store, and the store that a later job sees
+   does not matter for `KH`. `emitHintChunk` calls `teeWireRow`, which
+   writes nothing without a tee
+   (`Source packages/react-server/src/ReactFlightServer.js:1000@f732f2ad70f3`),
+   and `enqueueFlush` first calls `closeTeeIfComplete`, which returns
+   at once (LLP 0143 B3). The scheduled flush runs in the captured
+   context, and its ledger loop finds an empty queue (LLP 0148 B2
+   item 7). On the client the tag `H` is not a ledger tag, and by KH3
+   no hint string is `$y`. So the bridge of B2 holds for `RH`: the
+   flag adds no ID, pending unit or row, and both builds queue the same
+   hint rows.
+7. **Erasure with an empty successor.** Take a completed run of `RH`.
+   By step 4 its accepted bytes are whole rows. Remove the hint rows.
+   The rest is the regular word `w0` of the run, which has the facts
+   of B3–B5 by step 3. The client treats every length tag alike: after
+   the comma it waits for the body, and it tests for an empty body
+   only at the start of the next loop pass, which needs a next byte
+   (`Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6206@f732f2ad70f3`).
+   So an empty text item and an empty binary definition each complete
+   at the first byte after their header, as an empty text row does in
+   LLP 0143 B6. The **re-split** of LLP 0143 B6 holds with "empty
+   length row" in place of "empty text row" and one change in its
+   item 1. **Successor existence:** every empty row has a later
+   nonempty regular row (B5): the `C` of the same handle for an empty
+   text item, and the referring model of the same block for an empty
+   binary definition. So the regular row after an empty row `E` exists,
+   and in a completed run its first byte is delivered. That row can
+   belong to another handle. Items 2–4 of that re-split use only that
+   every regular row has a hex ID and a colon before its tag, that
+   different empty rows have different next rows, and step 4. So they
+   hold. The re-split slices concatenate to `w0`, and in each slice the
+   client completes the same regular rows in the same order as in the
+   run of `RH`.
+8. **Per-handle observation.** In the run of `RH` the client completes
+   the rows of `w0` in order, with hint dispatches between them. By
+   step 4 a hint dispatch changes no state of any controller or cursor,
+   and by KH5 it runs no code of this response. So no call of the
+   program runs inside a hint dispatch, and by KH5 no call depends on
+   one. B6 then holds for `RH` as it is: the controller of handle `i`
+   sees exactly the projected rows of step 3, and call `m` of reader
+   `i` gets item `m` of `gi` for `m ≤ ni`, the return `ri` at `ti` and
+   done with `undefined` after it, also for cross-handle calls. B7
+   holds with step 5 for close. So every completed run of `RH` has the
+   observation of `R`: the root with its `k` handles and, for each
+   reader, its calls and their outcomes. Step 7 gives the same fact
+   slice by slice, for proofs that need it.
+9. **The dispatch list.** In every completed run the client dispatches
+   exactly `Hcert` of step 2, once each and in order (step 5 and
+   LLP 0143 B7). Its position against the regular rows is fixed only
+   under a premise of step 5.
+
+**Host effects.** As in LLP 0143 B9, this section makes no claim
+about what a host does with a dispatch. Two completed runs can differ
+in the time of each dispatch against the rows and in the host effects
+of the hints. This section does not decide whether INV-WIRE or Q61
+includes them.
+
+**Limits.** Each of these stays open:
+
+- **Calls after a suspension.** A call in a `progress` reaction or
+  after an `await` of a body needs P-ALS of LLP 0144 B6, which the
+  pinned source does not decide (LLP 0148 B2 item 8).
+- **Malformed and other calls.** A call that throws, a call whose
+  arguments run code, a body that uses a result, a hint string that
+  begins with `$` (LLP 0142 B9) and any other dispatcher or method.
+  A call whose arguments the public function drops is admitted: it
+  reaches no method and queues nothing (LLP 0142 B2).
+- **Other roots.** The mixed input `M` with hints: the execution
+  premise of B12 forbids a hint under this request, so the bridge of
+  B12 needs a new premise and a check of the hint path. The same holds
+  for `X` fields (LLP 0157), Blob leaves (LLP 0158), Blob root fields
+  (LLP 0159) and a field `h` beside the handles.
+- **Rejection,** abort and the other open items of B10.
+- **Runtime evidence.** No runtime, wire or boundary probe is part of
+  this section.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
 `M` of the first item of B10. Its composition is proved for the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
 no authored ledger use. LLP 0157 widens it to successful repeatable
-`X` fields, and LLP 0158 to Blob leaves in iterator outcomes. Every other input is open, as in LLP 0134 B7. The open items of
+`X` fields, and LLP 0158 to Blob leaves in iterator outcomes. B13
+covers the class `KH`: the class of B1 with admitted hint calls before
+the first suspension of each generator, under KH1–KH5. Its priority
+claim also needs the accepting writable or the byte bound of
+LLP 0143 B5. Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 
@@ -854,6 +1097,17 @@ known cases. The lists are not complete.
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`
   make one controller per start row.
+- `Source packages/react-server/src/ReactFlightServer.js:2140@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7822@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:8065@f732f2ad70f3`
+  emit a hint row while a task is pending, remove the root task and
+  write the hint loop.
+- `Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`
+  queues a binary length pair behind the atomic sentinel.
+- `Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`
+  frame every length tag alike.
 
 ## Invariants
 
@@ -862,7 +1116,10 @@ start row before the root, each definition before its reader, and the
 rows at `si` are the items of `gi` and then `C`. The response does not
 close while a handle owes a row. Each reader's call `m` gets the
 certified outcome of its own handle at `m`. For the mixed input with the
-ledger flag on, the flag adds no ID, pending unit or row (B12).
+ledger flag on, the flag adds no ID, pending unit or row (B12). For
+`KH`, the hint rows are `Hcert` of the joined program in field order,
+they add no ID, pending unit or regular row, and with them erased each
+reader's outcomes are those of the base input (B13).
 
 ## Model
 
@@ -885,7 +1142,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12 with the cited
+2. **Source correspondence.** B2–B7, B9–B10, B12 and B13 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
