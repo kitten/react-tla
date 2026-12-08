@@ -71,7 +71,11 @@ with P1–P7 of LLP 0155 B1 and the fixed lists of B16 in place of P8.
 B19 carries the joint roots of LLP 0156 B1, with `k ≥ 2` single-shot
 fields such as those of `SR`, `SU` and `SW`, under the premises of
 that LLP and not those of `M`, with a direct program of `ΠL` or `ΠN`.
-With the premises of `M` these roots are already in `D`.
+With the premises of `M` these roots are already in `D`. B20 carries
+the class `KH` of LLP 0156 B13, with hint calls before the first
+suspension of each generator, to the container under the same
+programs and the host premises of B11, through a joint slice transfer
+over the re-split of LLP 0156 B13 step 7.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -91,7 +95,8 @@ B4, B5 and B7, LLP 0160 B2–B4, B6 and B7, and LLP 0161 B4 and B5. B17
 also reuses LLP 0110 B4, LLP 0141 B7 and B9, LLP 0155 B4, B5 and B7
 and LLP 0160 B5. B18 also reuses LLP 0143 B1 and B6, LLP 0155 B1 and
 B4–B7 and LLP 0160 B5–B7. B19 also reuses LLP 0126 B1 and B4 and LLP 0156 B1–B7
-and B9. B16–B19 do not use the pairing of LLP 0160
+and B9. B20 also reuses LLP 0156 B13, LLP 0143 B1 and B6 and
+LLP 0144 B6. B16–B20 do not use the pairing of LLP 0160
 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
@@ -788,7 +793,9 @@ from the outcome of each ordinal, the count of calls and the slice
 transfer with nodes. B19 gets them for the joint roots `SJ` of
 LLP 0156 B1 under a direct program, from the server facts of
 LLP 0156 B2–B7 and the outcome of each call by field and ordinal.
-LLP 0111 B5 is the
+B20 gets them for the inputs `SJH` with admitted hints, for the
+container under HD, HN, CD, HL and HE, from B19 and the joint slice
+transfer `ST-J`. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -833,9 +840,8 @@ obligation.
   `X` field or Blob leaves is in `D` with the premises of its base,
   and without them its first missing obligation is the ledger bridge
   for L1 (end of B19). A joint root with admitted hints before the
-  first suspension (`KH` of LLP 0156 B13) has its hint inventory, but
-  its carry stays conditional on a joint slice transfer for `k`
-  handles (end of B19). The other
+  first suspension (`KH` of LLP 0156 B13) is carried for the
+  container by B20, under HD, HN, CD, HL and HE. The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
   and B17, and the limits of B18 and B19) are not examined here.
@@ -855,10 +861,10 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, and for `SRH`, `SUH` and `SWH` also HD, HN, CD, HL
-  and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  stay premises, and for `SRH`, `SUH`, `SWH` and `SJH` also HD, HN,
+  CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18 and B19. The search for
+  direct programs of B18–B20. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -3765,25 +3771,278 @@ obligation without the premises of `M`.
   premises of LLP 0143 B5, the re-split of LLP 0143 B6 with an empty
   successor that can belong to another handle, and, with the hint rows
   erased, the outcome of each call of the base input. B19 does not
-  carry `KH` to Q61. The carry stays conditional on two obligations.
-  The first is `RJ-H` of B11 for these rows. It is proved: it uses
-  only admission D, the hint codes and the client path, under HD, HN
-  and CD, with `RL` under HL and HE for the later host code. The
-  second is a joint slice transfer: `ST` with the program state of
-  item 6 of the hint inputs of B18, for every controller of the `k`
-  handles, over the re-split of LLP 0156 B13 step 7, with the paired
-  sequence of item 7 there, and steps 1–10 above read on that
-  re-split. B18 proves it for one handle only, and B19 does not prove
-  it. So the joint slice and renderer proof is the first missing
-  obligation. B19 makes no claim that the host effects of the hints
-  are equal: the head of the document, the time of each dispatch and
-  the hint elements can differ between two runs.
+  carry `KH`. B20 carries it to the container, with `RJ-H` of B11 for
+  these rows and the joint slice transfer `ST-J` over that re-split,
+  under HD, HN, CD, HL and HE. Neither B19 nor B20 claims that the
+  host effects of the hints are equal.
 - **Rejection, shared or aliased identities across fields, first-seen
   objects in yields and several readers of one handle.** As in
   LLP 0156 B10 and B18: L1.
 - **`k = 1`.** B11–B13 and B18.
 - **Other renderers and reads, the development profile.** L2–L6, as
   in B10.
+
+### B20: Joint roots with hints before the first suspension
+
+Prose-only. B19 carries the joint roots `SJ` with no hint. This
+section carries the class `KH` of LLP 0156 B13 to the container under
+a direct program of `ΠL` or `ΠN`. It proves the joint slice transfer
+that B19 names as missing, over the re-split of LLP 0156 B13 step 7.
+It uses no membership in `D`, and it does not use LLPs 0134, 0159 or
+0161, or LLP 0156 B10 and B12. No model result is a premise: not the
+model of LLP 0156 B8, LLP 0143 B8, the re-split model of LLP 0143 B6
+or the cut reachability of LLP 0148 B6.
+
+**Inputs `SJH`.** An input of `SJH` is an input `RH` of `KH` whose
+base input `R` is in `SJ`. Take the premises of `SJ` in B19,
+KH1–KH5 of LLP 0156 B13, and HD, HN, CD, HL and HE of B11. The
+profile of LLP 0156 B1 item 5 holds, so the client is made without
+`unstable_allowPartialStream`, and there is no tee and no reader
+context. A **direct program** of `SJH` is a direct program of `SJ`
+(B19) for the same fields. It takes P1–P7 of LLP 0155 B1 and the
+fixed lists of B16 in place of P8, and for `ΠN` H1–H3 for each path-N
+registration and `FA` for each loop. The direct program with no node
+other than `f0` is `Π` of B1 for these fields.
+
+**The server inventory.** B20 takes these from LLP 0156 B13 under KH1–KH5
+and does not prove them again.
+
+1. Every hint call runs in the root task, and the hint rows are
+   `Hcert` of the joined program in field order (steps 1 and 2).
+2. The hints add no ID, pending unit, task, dedupe entry or regular
+   row. The regular word `w0` of a completed run is a word of the base
+   input `R` with the facts of LLP 0156 B3–B5 (steps 3 and 7). So
+   server facts 1, 2, 4, 5 and 6 of B19 hold for `w0`, and server
+   fact 3 holds for every regular row of the run.
+3. Each hint row is a whole row with an empty ID field and the tag
+   `H`, outside every text or binary pair, and it starts and ends in
+   the empty row state of the client (step 4).
+4. EOF follows every hint row and every regular row (step 5). The
+   ledger bridge of LLP 0156 B2 holds for `RH` (step 6).
+5. The re-split of LLP 0143 B6, read for every empty length row with
+   the successor of LLP 0156 B13 step 7, is a partition of `w0`. In
+   each slice the client completes the same regular rows in the same
+   order as in the run of `RH` (step 7).
+
+B20 does not need the priority premises of LLP 0143 B5. Without them
+a hint row can fall between any two regular rows of any handles.
+
+**The hint rows on the client.** These facts read no step of the
+program.
+
+1. **`RJ-H` and `RL`.** `RJ-H` of B11 uses only admission D, the hint
+   codes and the client path. By KH3 no hint string begins with `$`,
+   and the profile has no tee. So under HD, HN and CD the code that a
+   hint row of `RH` runs inside a client step renders, commits and
+   schedules nothing, queues no microtask, reads, writes and registers
+   on no chunk, calls neither the client nor the program, writes no
+   node of the container and returns normally (`RJ-H` items 1–4).
+   Under HL the later React listeners of the new elements are inert
+   (`RL`), and HE covers the later host code.
+2. **No controller state.** A hint row has no ID that the client
+   reads (server inventory item 3), and it reaches no controller. So
+   it changes no buffer, `closed` latch, write index or read index of
+   any of the `k` handles (LLP 0156 B13 step 4).
+3. **No nesting and no job.** Items 1 and 2 of the hint inputs of B18
+   read only the hint path, the client and `EL`, not the number of
+   handles. So a hint dispatch runs no node, no node dispatches a
+   row, a hint dispatch and a J1, J2 or React job do not nest, and the
+   hint path adds no job to the queue of H3. No code of `PB` or of the
+   program registers on `_p`.
+4. **Ledger step.** A hint row has the tag `H`, which is not a ledger
+   tag, and by KH3 no hint string is `$y`. So no hint row reaches
+   `getResponseLedgers`, and the EOF ledger step of B11 finds
+   `_ledgers` `null` (LLP 0156 B13 step 6).
+
+**The consumer premise.** KH5 and LLP 0143 B1 and B6 ask for a
+consumer program that is fixed before the schedule and does not depend
+on host hint effects. A direct program is fixed before the schedule,
+and the list of each node depends on no read. So no list depends on a
+host hint effect. This is the hint clause of P8 for each node, as in
+item 3 of the hint inputs of B18. Which node makes call `(i, m)` can
+depend on the schedule (Later ordinals in B19). The induction below
+compares two runs with the same paired sequence, so it does not need
+that node to be fixed. B20 claims no whole-program P8 for `RH`.
+
+**Program state.** The program state of a run at a step boundary has
+these parts, for all `k` handles together:
+
+- the response: the chunk table, chunk 0 and its list, and every chunk
+  and slot state, the definition and binary chunks of each handle
+  included;
+- for each handle `i`, its controller: the buffer of cells, the
+  `closed` latch, the write index, and the read index of `it_i`;
+- the root bindings: `v`, each `it_i = v.fi`, and the bindings of each
+  node, which are the handles, readers and chunks of its ancestors;
+- the set of nodes that have run, with, for each async function, the
+  segment that it has reached and its pending `await`: the chunk that
+  it awaits, and whether its J1, its resolve call or its J2 is still
+  to come;
+- for each loop, its handle `i`, its step `j` and the pending `await`
+  of that step;
+- the **projected queue**: the J1, the J2 and the React jobs that are
+  queued, in their order, with no extra host task of the hints.
+
+The **paired sequence** of a run is that of item 7 of the hint inputs
+of B18: its slices, its J1 and J2, with the path-D nodes that a J2
+grants, and its React jobs, in their order. The `load` and `error`
+tasks of the elements that the hints insert, and the host code that HE
+names, are **extra entries** of the host queue. They are not in the
+paired sequence.
+
+**Claim `ST-J` (joint slice transfer).** Take a completed run of an
+input `RH` of `SJH` under a direct program, and the re-split of its
+accepted bytes (server inventory item 5), with slices `1..m`. Run the
+client and the program on the re-split with the jobs of the paired
+sequence of the run of `RH` placed between the same two slices. Then
+after each slice and after each job, the program state is the same in
+both runs. Each slice causes the same completions, listener calls,
+grants, settlements and queued jobs, in the same order, and each job
+makes the same calls, registrations and grants.
+
+*Proof.* By induction over the paired sequence.
+
+1. **Base.** Before slice 1 the program has made only `then(f0)` on
+   chunk 0 in both runs, no row has completed and no job is queued. A
+   flush before the root task writes no byte (LLP 0156 B13 step 5).
+2. **A slice.** Inside a slice the client changes the response or a
+   controller only when a row completes. A regular row acts on the
+   state that it finds by its ID, tag and bytes: a start row `si:x`
+   makes the controller of handle `i`, the root row parses chunk 0, a
+   row at `si` reaches only the controller of handle `i`, and a
+   definition or binary row writes only its own chunk (LLP 0156 B6,
+   server fact 4). The listener calls of a completion run in that
+   completion. A path-D node that runs there has a fixed list, and the
+   handles, readers and chunks that it reaches are bindings, which the
+   induction carries. A call on `it_j` from a node that a fill of
+   handle `i` wakes changes only the read index and cells of
+   controller `j`, which are in the program state (cross-handle call
+   of B19 step 3), or makes a fast-path chunk that only that call
+   returns. A first segment that runs there can end with an
+   `await` or start a loop, which queues one J1, and a completion can
+   call the resolve function of a J1 that has run, which queues one J2
+   (item 6 of the hint inputs of B18). So with the same program state
+   before the completion, a completion makes the same calls,
+   registrations and grants and queues the same jobs in the same
+   order. The same regular rows complete in the same order in the
+   slice (server inventory item 5). A hint row between two regular
+   completions changes no part of the program state and queues no job
+   (hint row items 1–3). The parser row state can differ between the
+   splits. Only the parse of the next bytes reads it, and item 4 of
+   the re-split covers that parse. No node, job, listener or React
+   code reads it.
+3. **Empty length rows across handles.** Let `E` be an empty text
+   item of handle `i` or an empty binary definition of handle `i`.
+   `E` completes at the first byte after its header, before that byte
+   is parsed (LLP 0156 B13 step 7). In the run of `RH` that byte can
+   be a hint byte `x` in slice `k`. In the re-split the next retained
+   byte is the first regular byte after `x` in slice `k`, or else the
+   first byte `b` of the regular row after `E`, moved to the end of
+   slice `k`. That row exists (successor existence of LLP 0156 B13
+   step 7) and can be a row of another handle `j`, or another empty
+   row. In both splits `E` completes in slice `k`, and no regular row
+   completes between `x` and that retained byte in the run of `RH`.
+   So the fill or write of `E`, and the listener calls, grants and
+   jobs that it causes, are in slice `k` in both runs, at the same
+   place among the regular completions. The move of `b` changes only
+   the parser row state between slices `k` and `k2`, where `k2` is
+   the slice of `b` in the run of `RH`: `b` is never the last byte of
+   its row, so that row completes in the same slice in both splits.
+   So the controller of handle `j` and its listeners see that row at
+   the same place. A slice-wise deletion of the hint bytes would not
+   keep this: a job between slices `k` and `k + 1` could see the fill
+   of `E` in one run and not in the other (LLP 0143 B6). An empty
+   slice parses nothing, so the jobs on its two sides keep their
+   order.
+4. **A job.** By `EL` each J1, J2 and React job starts outside every
+   data callback, so it falls between two slices, and it runs to its
+   end with no slice inside it. With the same program state it reads
+   the same chunks and cells, and it makes the same calls,
+   registrations and grants. J1 is queued by an `await` in a segment
+   or a loop step, J2 by a resolve call in a completion or in a J1,
+   and the React jobs by the `render` of `f0` and by `onResolution`
+   and `settle` in completions. By hint row item 3 the hint path
+   queues none of them. H3 runs the promise jobs in FIFO order, and B8
+   takes any order of the React jobs. So the paired sequence of the
+   run of `RH` is one schedule of the client run of the re-split.
+5. **Extra entries.** By `EL` each extra entry starts outside every
+   slice and every job. Its React code is the listener code of `RL`,
+   which writes only `return_targetInst`, `isInsideEventHandler`, the
+   bits of `state.loading`, the pending-load mark, the state of `_p`
+   and a new empty queue. It calls no code of the program or of the
+   client, schedules no React work and queues no job. HE covers its
+   host code. So an extra entry changes no part of the program state
+   and nothing that a React render or commit of `PB` reads, and the
+   induction does not visit it. ∎
+
+**Site delivery and service.** LLP 0160 B1 item 2 names the handles of
+the root of LLP 0156 B1, not of `RH`. B20 does not widen LLP 0160. The
+client run of the re-split reads only `w0`, which is a word of the
+base input `R` (server inventory item 2), and then EOF. SV for `RH` is
+LLP 0156 B7 with B13 step 5 for close: in a completed run every row
+reaches the client, and EOF follows every row. So the client run of
+the re-split is a completed client run of a word of `R`, and LLP 0160
+B3, B5 and B6 give its site delivery, through B1 item 2, under P1–P5,
+NS, SV, IN and H1–H3. `ST-J` gives the same grants in the run of `RH`.
+The service of LLP 0156 B7 and LLP 0141 is a premise on completion.
+B20 proves no liveness and no service step from a model.
+
+**Erasure.** By `ST-J` the run of `RH` has, after each slice and each
+job, the program state of the client run of the re-split under the
+same paired sequence. B19 steps 1–10 read only the server facts of
+the word, the client and the program, and by server fact 5 the row
+sequence is the same for every byte partition. So they hold for that client run, and the run of `RH` has
+its root acquisition and delivery, the outcome of each call `(i, m)`
+with `Ni` calls on `it_i`, fixed capture, site delivery, `EX` and
+L3. `RJ` holds with `RJ-H` for the hint rows in place of step 8 of
+B19. The hint rows add no entry to the chunk table, so the EOF sweep
+finds the table of B19 step 10, and its ledger step does nothing (hint
+row item 4).
+
+**Claim.** B5–B8 hold for `SJH` with a direct program of `ΠL` or `ΠN`
+and `≈J` of B19, for the container only, under HD, HN, CD, HL and HE
+in addition to the premises above. Take an input of `SJH`, a direct
+program, code of `PB` with `T`, and two schedules that complete and
+satisfy `RS`. Then the two sampled host observations of the container
+are equal.
+
+*Proof.* `ST-J`, the erasure and the steps of B19 give Claims A and
+B, L1–L3, site delivery, `RJ` and `EX` for the direct program. B5
+holds with `≈J`, the row of `C` from B19 step 6. B6 and B7 hold as
+they are, with one `render` in `f0`. B8 then gives equal sampled host
+observations. The hint writes are outside the container (`RJ-H`
+item 3), the mutation tracking of the hint path changes no read of a
+render or a commit, the later React listeners are inert (`RL`), and
+HE covers the later host code. ∎
+
+**What B20 does not claim.** The claim compares the container only.
+The head of the document, the hint elements, the time of each
+dispatch against the rows and the other host effects of the hints can
+differ between two runs. The dispatch list is `Hcert` in every
+completed run (LLP 0156 B13 step 9), and its position against the
+regular rows is fixed only under a premise of LLP 0156 B13 step 5.
+B20 does not claim that the runs of `RH` and of `R` reach the same
+states or schedules, that a writable produces the re-split, or that a
+run of `R` with the same host write results exists (Erasure is not
+replay in LLP 0143 B6). The parser row state and the host write
+results are not preserved. Completion is a premise, and B20 proves no
+liveness. As in B19, the ordinals at a node other than `f0` can depend
+on the schedule, so B20 claims no equality there. This LLP does not
+decide whether Q61 or INV-WIRE includes host hint effects.
+
+**Limits.** Each names its first missing obligation.
+
+- **Hints after a suspension, malformed calls and `$` strings.** As in
+  the limits of LLP 0156 B13: P-ALS of LLP 0144 B6, or the open
+  premise of LLP 0142 B9 for `RJ-H` item 2.
+- **Hints in other joint roots.** The mixed input `M`, `X` fields,
+  Blob leaves, Blob root fields or a field `h` beside the handles: the
+  hint inventory, which LLP 0156 B13 gives only for `KH` (its limits).
+- **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
+  fails, as in the exclusions of B11.
+- **Rejection, aliases and several readers.** L1, as in B19.
+- **Programs outside `ΠN`, other renderers and reads, the development
+  profile.** As at the end of B19.
 
 ## Boundary contract
 
@@ -3845,7 +4104,11 @@ each handle, NS, SV, IN and H1–H3 of LLP 0160 B1 with SV read as
 LLP 0156 B7; P6, P7 and the fixed lists of B16 in place of P8; a
 direct program of `ΠL` or `ΠN`, with H1–H3 and `FA` for `ΠN`; and
 the same renderer, React and host premises. `SJ` is not claimed to
-be in `D` under these premises.
+be in `D` under these premises. For B20, an input of `SJH`: an input
+of `KH` of LLP 0156 B13 whose base input is in `SJ`, with the premises
+of B19 for the base input, KH1–KH5 of LLP 0156 B13, HD, HN, CD, HL and
+HE of B11, a direct program of `ΠL` or `ΠN`, and the same renderer,
+React and host premises.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -3875,7 +4138,9 @@ gives the guarantees of B11–B13 under a direct program of `ΠL` or
 `ΠN`, for the container with admitted hints, with no equality at a
 node other than `f0`. B19 gives the guarantee of B8 for the joint
 single-shot roots of LLP 0156 B1 under a direct program, under the
-premises of that LLP. Completed decoded equality for `Π`, `ΠL` and
+premises of that LLP. B20 gives it for the container for the inputs
+`SJH` with admitted hints before the first suspension, with no claim
+on host effects. Completed decoded equality for `Π`, `ΠL` and
 `ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -4101,15 +4366,18 @@ exclusions. The list is not complete.
   server facts, the controllers, the outcomes and the site delivery of
   B19. LLP 0156 B10 and B12, LLP 0157 B1 and LLP 0158 B1 give the
   bridges that B19 does not have for other joint roots. LLP 0156 B13
-  gives the hint inventory of `KH`, which B19 does not carry.
+  gives the hint inventory and the re-split of `KH`, and LLP 0143 B6
+  the re-split and the preserved observations that B20 extends to
+  `k` handles in `ST-J`.
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
   gives the sweep entry of B18 step 3.
 
 ## Invariants
 
 Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
-of B11–B13 under a direct program of B18, or an input of `SJ` under a
-direct program of B19, and code of `PB`,
+of B11–B13 under a direct program of B18, an input of `SJ` under a
+direct program of B19, or an input of `SJH` under a direct program of
+B20, and code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -4144,7 +4412,8 @@ Q66.
    0155–0161. B17 with B16, the cited lines and LLPs 0110, 0130, 0141
    and 0155–0160. B18 with B11–B13, B16, B17, the cited lines and
    LLPs 0141, 0143, 0155 and 0160. B19 with B11–B13, B16–B18, the
-   cited lines and LLPs 0126, 0148, 0155, 0156 and 0160.
+   cited lines and LLPs 0126, 0148, 0155, 0156 and 0160. B20 with
+   B11, B18, B19 and LLPs 0143, 0144, 0156 and 0160.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

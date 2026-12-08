@@ -941,14 +941,30 @@ debug destination and no authored ledger use.
    (`Source packages/react-server/src/ReactFlightServer.js:8154@f732f2ad70f3`).
    The hint loop runs only before the regular loop of a flush. So no
    hint byte is inside a pair or a newline row, and every hint row
-   starts with an empty row state on the client (LLP 0143 B4). By KH3
-   a hint row has ID 0 and tag `H`, and its dispatch reads, writes and
-   registers on no chunk (LLP 0142 B4). So it changes no controller,
+   starts with an empty row state on the client (LLP 0143 B4). A hint
+   row is `:H`, its code and its JSON: it has an empty ID field and the
+   tag `H` (`Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`),
+   and the hint case of the client ignores the row ID
+   (`Source packages/react-client/src/ReactFlightClient.js:6013@f732f2ad70f3`).
+   By KH3 no string of its model begins with `$`, so its dispatch
+   reads, writes and registers on no chunk (LLP 0142 B4). So it changes no controller,
    buffer, latch, write index or read index of any handle.
-5. **Priority and pressure.** No flush runs inside the root task. So
-   when the first flush starts, all of `Hcert` is in the hint queue,
-   which is one FIFO, and each hint row is submitted once in push
-   order (LLP 0135 B2 and B3). Under the accepting writable or the
+5. **Priority and pressure.** A flush can run before the root task.
+   `startWork` queues the first pass as a microtask
+   (`Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`),
+   and a `pipe` call before it runs `startFlowing`, which flushes at
+   once (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`).
+   That prompt flush finds every queue empty and writes no byte. The
+   root task is still pending
+   (`Source packages/react-server/src/ReactFlightServer.js:951@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`),
+   so `pendingChunks` is 1, and the flush neither aborts the cache
+   signal nor closes. No flush runs inside the root task. So when the
+   first flush after the root task starts, which is the first flush
+   that can submit a byte, all of `Hcert` is in the hint queue, which
+   is one FIFO, and each hint row is submitted once in push order
+   (LLP 0135 B2 and B3). Under the accepting writable or the
    byte bound of LLP 0143 B5, computed for the joined `Hcert`, the
    client dispatches every hint before it reads `s1:x`, so before it
    installs any handle and before the root model. The import loop is
@@ -1030,7 +1046,9 @@ debug destination and no authored ledger use.
 about what a host does with a dispatch. Two completed runs can differ
 in the time of each dispatch against the rows and in the host effects
 of the hints. This section does not decide whether INV-WIRE or Q61
-includes them.
+includes them. [LLP 0162](0162-flight-final-tree-lift.explainer.md)
+B20 carries `KH` to the final tree of the container under host
+premises, with no claim on host effects.
 
 **Limits.** Each of these stays open:
 
@@ -1108,6 +1126,15 @@ known cases. The lists are not complete.
 - `Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`
   frame every length tag alike.
+- `Source packages/react-client/src/ReactFlightClient.js:6013@f732f2ad70f3`
+  ignores the ID of a hint row.
+- `Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`,
+  `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:951@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`
+  give the empty flush of a prompt `pipe` while the root task is
+  pending.
 
 ## Invariants
 
@@ -1128,7 +1155,8 @@ reader's outcomes are those of the base input (B13).
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains open with no qualified pass. No Q66. The
+and allowances. Q62 is closed with no qualified pass, and its coverage
+requirement is not met. No Q60 cutoff and no Q66. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
