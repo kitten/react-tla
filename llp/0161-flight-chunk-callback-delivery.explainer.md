@@ -164,6 +164,11 @@ during the parse of its own chunk. Naming by `$@` adds no entry.
 `b` is the target of one readiness edge, from its one use (U2), so it
 is internal-only. Each Promise chunk `q` of a fresh tree is named only
 by one `$@` in the row of its holder, which is not a readiness edge.
+The exception is a same-holder shared Promise of `MRQ` of
+[LLP 0164](0164-flight-same-holder-shared-promise.explainer.md): its
+chunk is named by one or more `$@` in the row of its one holder, and
+by no other row (LLP 0164 B1, B2 and B6). A1 is unchanged, because it
+does not restrict `$@`.
 No row of the new work has a readiness edge to chunk 0 or names it,
 except the cross-holder references of `MRAX` (B23), which find
 chunk 0 `INITIALIZED` and add no entry to its resolve list.

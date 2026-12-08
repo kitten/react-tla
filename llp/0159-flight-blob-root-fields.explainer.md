@@ -56,7 +56,12 @@ its first home in the root row and its other positions in the rows of
 distinct Promises. B33 admits the leaves of B20–B26 in the shared
 records and arrays of B29. B34 admits the shared nodes of B29–B32
 together in one input, with several positions of a cross-holder node
-or collection in the root row and in one Promise row.
+or collection in the root row and in one Promise row. Outside this
+LLP, [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
+admits an exact native Promise of the trees of B19 at several nested
+slots of one holder (`MRQ`), under the premises of B1, B12–B15, B17
+and B19. Its proof is separate from B29–B34, and this LLP adds no
+section for it.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
@@ -2490,7 +2495,8 @@ first missing premise.
   shared Map or Set in one holder with a ready list, and B32 one with
   its first home in the root row and its other positions in Promise
   rows. B33 admits the leaves of B20–B26 in the shared records and
-  arrays of B29.
+  arrays of B29. LLP 0164 admits a shared Promise whose positions are
+  all nested slots of one holder (`MRQ`), with no other shared node.
 - **Other keys.** A key escape certificate (B12, N4).
 - **A Proxy, a subclass, own properties, accessors or modified
   built-ins.** An inventory of the authored code that the walk,
@@ -4676,7 +4682,9 @@ coverage for `MRA` only. It adds no ruling.
   reference. Each needs its own alias certificate. B31 gives one for a
   Map or a Set in one holder with a ready list, and B32 for one with
   its first home in the root row and its other positions in Promise
-  rows.
+  rows. LLP 0164 gives one for a Promise at nested slots of one
+  holder (`MRQ`), in an input with no shared node of `MRA`. A Promise
+  shared across holders stays open.
 - **A shared node at a Promise result.** Its position has the empty
   key of the row at `q`. Within one holder this needs a cycle.
 - **Leaves of B20–B28 in `MRA`.** B33 composes the leaves of B20–B26.
@@ -5133,7 +5141,9 @@ coverage for `MRM` only. It adds no ruling.
   rows.
 - **The other cases.** Shared Blobs and Promises, a shared node at a
   Promise result, the leaves of B20–B28 and the cross-holder nodes of
-  B30 in `MRM` stay open.
+  B30 in `MRM` stay open. LLP 0164 admits a same-holder shared Promise
+  only in an input with no shared Map or Set (`MRQ`), so a Promise
+  shared with `MRM` and a Promise shared across holders stay open.
 - **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRM`. The lift is deferred.
 
