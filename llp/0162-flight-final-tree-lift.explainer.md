@@ -193,14 +193,23 @@ premise. B39 lets the byte order of the eight getters with more than
 one byte be a read scalar, which `ToBoolean` converts, with no `LE`.
 It also declares the `undefined` result of an element read whose key
 is fixed and canonical but not a valid integer index, with no
-prototype read. Keys that are not canonical, symbols and objects stay
+prototype read, and under `NC` of B40 of each canonical key that
+misses. Keys that are not canonical, symbols and objects stay
 outside. B39 corrects the bounds of B38 for negative zero, large
 BigInts and the text of an integer, and adds no premise. B40 separates
 the numeric conversions that the language fixes, which need no
 premise, from those with a choice of `RoundMVResult` or
 `Number::toString`, and adds a premise `NC` that the client makes the
 same choice in both runs. It corrects B2, B5, B30, B33, B34 and
-B36–B39 for these conversions.
+B36–B39 for these conversions, and lists each comparison that reaches
+`StringToNumber`. B41 adds the presence reads `k in x` and
+`Object.hasOwn(x, k)` of a decoded plain record `x`, with a literal or
+read scalar key, and `Object.keys(x)` of a record whose own-key order
+is in `≈`, with the reads `ks.length` and `ks[i]` of that list. It
+separates own presence from inherited presence, adds the global
+`Object` to SG and reads `NC` for a key that the language does not
+fix. A value read with a computed key, other receivers and other key
+forms stay outside.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -243,7 +252,8 @@ LLP 0145, LLP 0147, LLP 0156 B1, B10, B12 and B13, LLP 0157 B1 and
 LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
 LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
 LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37–B39 also reuse
-the same LLPs as B36. B16–B40 do not
+the same LLPs as B36. B41 also reuses LLP 0107, LLP 0157 B7,
+LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B16–B41 do not
 use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
@@ -431,30 +441,34 @@ its descendants that satisfies items 1–8.
    `instanceof` kind tests of B5, which A3 of LLP 0161 B1 keeps
    unmodified, `Array` in the kind test `Array.isArray(x)` of B5,
    `String` in `String(n)` of item 7, `String(x)` of B33 and
-   `String(i)` of B30 item 2, and `Date` in the kind test
-   `x instanceof Date` of B35. It reads no other global binding, such
+   `String(i)` of B30 item 2, `Date` in the kind test
+   `x instanceof Date` of B35, and `Object` in `Object.hasOwn(x, k)`
+   and `Object.keys(x)` of B41. It reads no other global binding, such
    as `NaN`, `Infinity`, `undefined` or `globalThis`, and no time,
    random source or other ambient value. No component writes a value
    that it can reach from its props.
 
-   **SG.** The global bindings `Array`, `String` and `Date` are data
+   **SG.** The global bindings `Array`, `String`, `Date` and `Object` are data
    properties of the global object with `[[Writable]]` true (clause 18
    for the properties of clause 19), so the language does not fix
    them. IN and A3, as they are stated, keep the intrinsics and the
    globals `Map`, `Set` and `Blob` unmodified, and do not name these
-   three bindings. This LLP reads them as the unmodified built-in
-   `Array`, `String` and `Date` of the client realm (**SG**). SG fixes
+   four bindings. This LLP reads them as the unmodified built-in
+   `Array`, `String`, `Date` and `Object` of the client realm (**SG**). SG fixes
    the bindings only. The property `isArray` of the intrinsic `Array`
    is the built-in function by IN, which keeps the intrinsics
    unmodified, and so are the methods of `%Date.prototype%` that B35
-   reads. `String` is the function of B33 fact 3. SG is a premise of
+   reads. `String` is the function of B33 fact 3. The properties
+   `hasOwn` and `keys` of the intrinsic `Object` are the built-in
+   functions by IN, as B41 reads them. SG is a premise of
    B8 and of each lift of this LLP for code that reads one of these
    bindings, and B35 reads it also for the `Date` of the client
    decoder. For code that makes a typed-array read, B36 reads SG also
    for the global bindings of the eleven typed-array constructors that
    the client decoder reads, and B37 for its `DataView`. B38 and B39
-   read no binding. A component
-   with no `Array.isArray`, no `String` call and no `instanceof Date`
+   read no binding, and B41 reads only `Object`. A component
+   with no `Array.isArray`, no `String` call, no `instanceof Date` and
+   no call of `Object.hasOwn` or `Object.keys`
    reads none of these bindings and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
    a function component that is the only child of a `Suspense`
@@ -474,7 +488,8 @@ its descendants that satisfies items 1–8.
 6. **Traversals and keys.** A traversal goes over a dense array by
    index from `0` to `length - 1`, over a decoded typed array in the
    same way (B36), over the entries of a Map or the members of a Set in
-   iteration order, over `C` by index, or over a literal list. The key of each element that it produces is the index
+   iteration order, over `C` by index, over a key list of B41 by index in the same
+   way, or over a literal list. The key of each element that it produces is the index
    as a string or a literal.
 7. **Text.** A string child is text of this item. Text is a literal, a
    string from a declared read, `String(n)` of a number from a declared
@@ -510,18 +525,20 @@ its descendants that satisfies items 1–8.
    kind of its receiver and that the offset plus the width of a getter
    is at most the byte length, for a read of B38 that its key is a
    valid index or its offset is in bounds after `ToIndex`, as B38
-   states for each operator, and for a read of B39 that its offset is
-   in bounds or its key is fixed and canonical and misses, as B39
-   states. Where `T` depends on a numeric conversion that the language
+   states for each operator, for a read of B39 that its offset is
+   in bounds or its key passes the gate of B39 item 2, is canonical and
+   misses, as B39 states, and for a read of B41 the kind of its
+   receiver and key operand and that an index of a key list is less
+   than its length, as B41 states. Where `T` depends on a numeric conversion that the language
    does not fix, it reads `NC` (B40). A string that `String` or
    a concatenation of item 7 makes, the string of `toISOString` of
    B35, a BigInt that `StringToBigInt` makes in a comparison, a
    BigInt element of B36, a BigInt result of B37 and the string of a
-   key of B38 or B39, are values that
+   key of B38, B39 or B41 and a key list of B41, are values that
    the host must allocate. The language bounds a string at `2^53 - 1`
    code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33–B39). So `T` does not
+   reads it for the values of the input (B33–B41). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -884,18 +901,19 @@ with the React registrations of the renderer.
 
 | Declared read | Congruence under `≈` |
 | --- | --- |
-| `x.k` for a literal key `k` on a record | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, both sides read the same inherited value of the unmodified `Object.prototype` (A3), for example `undefined`, or the same intrinsic for `constructor`. |
+| `x.k` for a literal key `k` on a record: an IdentifierName after `.`, or a string or numeric literal between brackets (B40) | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, both sides read the same inherited value of the unmodified `Object.prototype` (A3), for example `undefined`, or the same intrinsic for `constructor`. A numeric literal key is the text of its value, the same in both runs when the language fixes it, and otherwise under `NC` (B40). |
+| `k in x` and `Object.hasOwn(x, k)` on a decoded plain record `x`, `k` a literal or a read scalar, and `Object.keys(x)` on an ordered record `x`, with `ks.length` and `ks[i]` of its list, `i` a literal or traversal index less than `ks.length` (B41) | Corresponding records have the same own keys, and ordered records the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21). No write adds or deletes a key or sets a prototype after the parse (B4, `WS`). The key `ToPropertyKey(k)` is the same in both runs, with `NC` for a Number key that the language does not fix (B40). Under SG and IN the two methods are the built-ins. `Object.hasOwn` reads only own keys, and `in` also reads the same unmodified `Object.prototype` (A3). So the results are the same boolean, or lists with the same strings in the same order (B41). |
 | `a.length` and `a[i]` on a dense array, `i` a literal or traversal index | The same length and corresponding elements (LLP 0159 B19, LLP 0112). |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
 | `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob`, and `x instanceof Date` (B35) | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the globals `Array` and `Date` the built-ins (B2 item 3). IN keeps `Array.isArray` and `%Date%` unmodified. |
-| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). A numeric literal, `StringToNumber` of a string against a Number and `String(n)` give the same value in both runs when the language fixes them, and otherwise under `NC` (B40). So the results are the same. |
-| Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34), with `NC` for a string against a Number whose `StringToNumber` the language does not fix (B40). So the results are the same boolean. |
+| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). A numeric literal, `StringToNumber` of a string that the comparison converts, which is a string against a Number or a boolean and, for a relational operator, also against `null` (F6 of B40), and `String(n)` give the same value in both runs when the language fixes them, and otherwise under `NC` (B40). So the results are the same. |
+| Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34), with `NC` for a comparison that reaches `StringToNumber` of a string whose parse the language does not fix: a string against a Number or a boolean, or against `null` by a relational operator (F6 of B40). So the results are the same boolean. |
 | `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
 | `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36), or a read scalar key of B38 | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
 | `a.byteLength` of a decoded `ArrayBuffer` `a`, `v.byteLength` of a decoded `DataView` `v`, and `v.g(o)` or `v.g(o, b)` for one of the ten getters `g` of B37, a Number literal offset `o`, not a BigInt literal, with `o` plus the width of `g` at most `v.byteLength`, or a read scalar offset of B38, and a literal Boolean or omitted `b` (B37), or a read scalar `b` of B39 for the eight getters with more than one byte | Corresponding values have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the bytes, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the reads are the built-in getters and methods, and a getter is `RawBytesToNumeric` of the same bytes with the byte order of the code. So the results are SameValue Numbers or BigInts (B37). |
 | `t[x]` of B36 and `v.g(x)` or `v.g(x, b)` of B37 with a read scalar `x` of B30 item 2: for `t[x]` the key `ToPropertyKey(x)` is canonical and a valid index in bounds, and for `v.g` the value `x` is not a BigInt and `ToIndex(x)` does not throw and is in bounds (B38) | Corresponding operands are SameValue, so the key, its index and the offset are the same in both runs: each key that `T` admits with no premise, and a String offset when the language fixes its parse and otherwise under `NC` (B40). `ToPropertyKey`, `ToNumber` and `ToIndex` of a primitive read no property and call no function of the program. Under `T` the key reads an element by `TypedArrayGetElement`, and the offset reads the same bytes as in B37. So the results are SameValue Numbers or BigInts (B38). |
-| `v.g(o, y)` for one of the eight getters of B37 with more than one byte, an offset `o` of B37 or B38 in bounds and a read scalar byte order `y`, and `t[x]` of B36 with a read scalar or literal `x` whose key is fixed and canonical and is not a valid integer index (B39) | Corresponding operands are SameValue, so the flag `ToBoolean(y)`, the key and its Number are the same in both runs. The offset is as in B38, and a key that the language does not fix needs `NC` (B40). `ToBoolean`, `ToPropertyKey` and `ToNumber` of a primitive read no property and call no function of the program. The getter reads the same bytes as in B37 with that flag, with no `LE`. Under SG and `TS` the element read is `TypedArrayGetElement` with an index that is not valid, which gives `undefined` with no byte read and no prototype read. So the results are SameValue (B39). |
+| `v.g(o, y)` for one of the eight getters of B37 with more than one byte, an offset `o` of B37 or B38 in bounds and a read scalar byte order `y`, and `t[x]` of B36 with a read scalar or literal `x` whose key passes the gate of B39 item 2, is canonical and is not a valid integer index (B39) | Corresponding operands are SameValue, so the flag `ToBoolean(y)`, the key and its Number are the same in both runs. The offset is as in B38, and a key that the language does not fix needs `NC` (B40). `ToBoolean`, `ToPropertyKey` and `ToNumber` of a primitive read no property and call no function of the program. The getter reads the same bytes as in B37 with that flag, with no `LE`. Under SG and `TS` the element read is `TypedArrayGetElement` with an index that is not valid, which gives `undefined` with no byte read and no prototype read. So the results are SameValue (B39). |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -906,8 +924,12 @@ No other read is declared. In particular these are not declared: an
 identity test between decoded objects, chunks or result objects; a
 decoded object as a key of a Map, Set or WeakMap; `in`, own keys,
 spread or serialization of a result object; the presence reads of a
-record, which are `in`, `hasOwnProperty` and its own keys; the own-key
-order of a record; the reads of a Date other than the kind tests and
+record other than those of B41, among them `x.hasOwnProperty(k)`,
+`for…in`, `Object.entries`, `Object.values`,
+`Object.getOwnPropertyNames`, `Reflect.has`, spread and
+serialization, and the reads of B41 with another receiver or key
+form; the own keys of a record that is not an ordered record of B41;
+a value read of a record with a computed key; the reads of a Date other than the kind tests and
 the reads of B35, among them its identity, a setter, a conversion and
 the local-time reads; symbols; the reads of a binary leaf other than
 the kind tests of any decoded value and the reads of B36, B38 and B39,
@@ -1019,7 +1041,7 @@ it, is the derived tree of that run.
 
 Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
 component code of `PB` with `T`, SG (B2 item 3) for code that reads
-the global `Array`, `String` or `Date`, `DW` and `DI` of B35 for code
+the global `Array`, `String`, `Date` or `Object`, `DW` and `DI` of B35 for code
 that makes a Date read, `TS` and `LE` of B36 for code that makes a
 typed-array read, IN and `TS` of B37 for code that makes a read of
 B37, the premises of B36 or B37 for code that makes a read of B38 or B39,
@@ -1035,7 +1057,8 @@ observations are equal.
 of B3 carries it to the two runs with their React registrations (B5).
 B5 makes
 each declared read congruent under `≈`, with SG for the kind tests
-`Array.isArray` and `instanceof Date` and each `String` call, and with
+`Array.isArray` and `instanceof Date`, each `String` call and the
+calls of `Object.hasOwn` and `Object.keys` of B41, and with
 `DW` and `DI` for the Date reads of B35, and with `TS` and `LE` for
 the typed-array reads of B36, and with IN and `TS` for the reads of
 B37, and with the same premises for the reads of B38 and B39, and
@@ -1206,8 +1229,11 @@ obligation.
   and B17, and the limits of B18 and B19) are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
-  object, the presence reads of a record (`in`, `hasOwnProperty` and
-  its own keys), the own-key order of a record, the reads of a Date
+  object, the presence reads of a record other than those of B41
+  (`x.hasOwnProperty(k)`, `for…in` and the other forms of the limits
+  of B41), the own keys of a record that is not an ordered record of
+  B41, a value read of a record with a computed key, the reads of a
+  Date
   other than the kind tests and the reads of B35 (its identity,
   setters, conversions, local-time and locale reads, invalid Dates and
   the other methods), symbols, Blob
@@ -1252,7 +1278,8 @@ obligation.
   makes a typed-array read, SG, IN and `TS` of B37 for code that makes
   a read of B37, the same premises for a read of B38 or B39, `NC` of
   B40 for code with a numeric conversion that the language does not
-  fix, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  fix, SG with `Object` and IN for code that calls `Object.hasOwn` or
+  `Object.keys` (B41), and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -6513,8 +6540,8 @@ or any host effect of a hint.
   subclasses.** As in LLP 0158 B10.
 - **Input that a host writes, detaches or transfers.** As in the
   limits of B23.
-- **Reads of identity, Blob bytes and the own-key order of a record.**
-  L4, as in B10.
+- **Reads of identity, Blob bytes and the own keys of a record that
+  B41 does not admit.** L4, as in B10.
 - **The other limits of B24.**
 
 ### B26: Long-text leaves: `MRL` in `D`, and `MRLH` with hints
@@ -6891,9 +6918,12 @@ These are the readings for the `undefined` slots:
     Map key has `typeof` `'undefined'`, so it is never used as text.
     The entries of a Map and the members of a Set keep `undefined` in
     iteration order (LLP 0159 B21).
-  - **Presence.** `in`, `hasOwnProperty`, own keys and the own-key
-    order of a record are not declared reads (B5, L4 of B10). So no
-    declared read observes whether a field was deleted.
+  - **Presence.** B27 declares no presence read. B41 adds `k in x`,
+    `Object.hasOwn(x, k)` and `Object.keys(x)`. They read the decoded
+    record, and both runs delete the same fields. So a deleted field
+    is not an own key in either run, and `in` gives the same inherited
+    presence in both runs. They do not tell `{}` from
+    `{k: undefined}` (R-087).
 - **B6–B8.** The derivation and the commit argument read the new
   values only through the reads above. A text child of B2 item 7 is
   never `undefined` or an inherited intrinsic.
@@ -7089,8 +7119,8 @@ any host effect of a hint.
   the special numbers of `MRS` of LLP 0159 B22 in `D` and carries
   `MRSH` of LLP 0156 B19, and B29 those of `MRK` of LLP 0159 B23 and
   `MRKH` of LLP 0156 B20.
-- **Reads of presence.** `in`, `hasOwnProperty`, own keys and the
-  own-key order of a record: L4, as in B10.
+- **Reads of presence.** The presence reads that B41 does not admit:
+  L4, as in B10.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
 ### B28: Special numbers: `MRS` in `D`, and `MRSH` with hints
@@ -7604,8 +7634,10 @@ argument, and with these properties:
      `DataView` and the getters of a `DataView`, each also with the
      read scalar operands of B38 and the read scalar byte orders of
      B39, or the `undefined` of an element read of B39 whose key
-     misses. Some of these results,
-     such as `a.length`, `r.done`, `b.size` and the results of B35–B39,
+     misses, or `ks.length` or `ks[i]` of a key list of B41. Some of
+     these results,
+     such as `a.length`, `r.done`, `b.size` and the results of B35–B39
+     and B41,
      are not decoded values;
    - a **kind test**: the result of a kind test of B5, which is
      `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`,
@@ -7628,7 +7660,9 @@ argument, and with these properties:
    - a **concatenation** that B2 item 7 admits as text, an admitted
      BigInt part of B33 included;
    - a **`has` result**: the result of an earlier `has` of this
-     section.
+     section;
+   - a **presence result**: the result of `k in x` or
+     `Object.hasOwn(x, k)` of B41.
 
    These forms use only values and operations that B2 and B5 already
    admit, with one addition: `String(i)` of a traversal index, as an
@@ -7705,7 +7739,7 @@ argument, and with these properties:
    `IsLooselyEqual` gives `IsStrictlyEqual` for two values of one
    type, and `true` for `null` and `undefined`. Otherwise it converts a
    boolean by `ToNumber` to `+0` or `1`, a string by `ToNumber` against
-   a Number, and a string by `StringToBigInt` against a BigInt, where
+   a Number, also after a boolean becomes a Number, and a string by `StringToBigInt` against a BigInt, where
    `undefined` from `StringToBigInt` gives `false`. It compares a
    BigInt and a Number by their mathematical values, and gives `false`
    when the Number is not finite. Every other pair gives `false`. Let
@@ -8819,13 +8853,14 @@ read scalars.
    `null` each equal only themselves.
 3. **Loose equality.** For one type, `IsLooselyEqual` is
    `IsStrictlyEqual`. `null` and `undefined` are equal to each other.
-   A boolean becomes `+0` or `1` by `ToNumber`. A string against a
+   A boolean becomes `+0` or `1` by `ToNumber`, so a string against a
+   boolean is then a string against a Number. A string against a
    Number becomes a Number by `StringToNumber`, and a string against a
    BigInt becomes a BigInt or `undefined` by `StringToBigInt`, where
    `undefined` gives `false`. A BigInt and a Number give `false` when
    the Number is not finite, and otherwise compare by mathematical
-   value. Every other pair, such as `null` and `0` or `undefined` and
-   `''`, gives `false`. The normative optional step for
+   value. Every other pair, such as `null` and `0`, `undefined` and
+   `''`, or a string and `null`, gives `false` with no conversion. The normative optional step for
    `[[IsHTMLDDA]]` applies only to an object.
 4. **Relational comparison.** `IsLessThan` applies `ToPrimitive`, which
    returns a primitive unchanged with no property read. Two strings
@@ -8850,15 +8885,17 @@ read scalars.
 6. **Value only.** Facts 1–5 read no property and no binding, call no
    function of the program and write nothing. So each result is a
    function of the two values and of the choice of `RoundMVResult` in
-   `StringToNumber`, which B40 fixes or `NC` makes the same.
+   `StringToNumber`, which B40 fixes or `NC` makes the same. F6 of
+   B40 lists the pairs that reach `StringToNumber`.
    `StringToBigInt` of a read string makes
    a BigInt. The allocation premise of LLP 0126 B3 covers that value,
    as LLP 0159 B24 item 5 reads it for the BigInts of the input
    (B2 item 8).
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
-`ΠL` or `ΠN`, and code of `PB` with `T`, and `NC` of B40 for a string
-against a Number whose parse the language does not fix. Then each
+`ΠL` or `ΠN`, and code of `PB` with `T`, and `NC` of B40 for a
+comparison that reaches `StringToNumber` of a string whose parse the
+language does not fix (F6 of B40). Then each
 comparison of B34
 gives the same boolean in both runs at corresponding positions.
 
@@ -8884,8 +8921,8 @@ does not claim:
   SameValue of the operands, not the comparison, is the leaf rule of
   `≈`.
 - **Mixed types.** `1n == 1`, `'1' == 1`, `'1' == 1n` and
-  `null == undefined` are `true`, and `1n === 1` and `null == 0` are
-  `false`. A string compares with a Number or a BigInt by its numeric
+  `null == undefined` and `'1' == true` are `true`, and `1n === 1`,
+  `null == 0` and `'0' == null` are `false`. A string compares with a Number or a BigInt by its numeric
   value, and two strings by code units, not by locale. B34 claims only
   that both runs give the same result.
 - **Lookup arguments.** The result of a comparison of B34 is a form
@@ -10397,16 +10434,20 @@ premise. No model result is a premise. No model run checks the reads.
    decoded typed array `t` of B36, where `x` is a read scalar of B30
    item 2 or a numeric literal whose value is a nonnegative integer,
    as in B36 item 3, and on the fixed input (`T`):
-   - the key `s = ToPropertyKey(x)` is **fixed**: the language fixes
+   - the key `s = ToPropertyKey(x)` passes the **gate**. With no
+     premise, the gate is that the key is **fixed**: the language fixes
      each text and Number that the read computes from `x` (facts 4
-     and 5). F5 of B40 states the exact condition. These conditions
+     and 5). F5 of B40 states the exact condition: `ToPropertyKey(x)`
+     and `CanonicalNumericIndexString(s)` are both fixed. These conditions
      are sufficient: `x` has one text when it is a Number, `s` is not
      the text of a decimal value with more than 20 significant digits,
      and `ToNumber(s)` has one text when `s` is not `"-0"`. A Number
      has **one text** when `Number::toString` allows only one result
      for it: `NaN`, the zeros, the infinities, and each finite Number
      for which step 5 allows one digit string, such as each integer
-     `y` with `|y| < 2^53` (fact 5);
+     `y` with `|y| < 2^53` (fact 5). Under `NC` of B40 every key
+     passes the gate, and the next two conditions are checked on the
+     client;
    - `CanonicalNumericIndexString(s)` is a Number `m`, so the key is
      **canonical**;
    - `m` is not a valid integer index of `t`: `m` is not an integral
@@ -10422,10 +10463,12 @@ B36 item 3 and B37 item 3. They are not text, the result of
 arithmetic, of a kind test, a comparison, a `has` or another
 operation, an object or a symbol. A read scalar can be the result of
 a read of B35–B39. With B38 item 1, an element read `t[x]` with a
-read scalar key is admitted exactly when its key is fixed and
-canonical: B38 item 1 gives the element when `m` is a valid integer
+read scalar key is admitted exactly when its key passes the gate and
+is canonical: B38 item 1 gives the element when `m` is a valid integer
 index, and item 2 gives `undefined` when it is not. Every key of
-B38 item 1 is fixed (corrections below).
+B38 item 1 is fixed (B40). So with no premise a read scalar key is
+admitted exactly when it is fixed and canonical, and under `NC`
+exactly when it is canonical.
 
 **The byte orders.** `ToBoolean(y)` is `false` for `undefined`,
 `null`, `false`, `+0`, negative zero, `NaN`, `0n` and the empty
@@ -10550,11 +10593,11 @@ and call no function of the program. B39 coerces no object.
 
 **`T`.** On the decoded values of the input, the receiver of item 1 is
 a decoded data view of B37 with the offset bound of its item, and the
-receiver of item 2 is a decoded typed array of B36 with a fixed and
-canonical key that misses. The decoded kind and the byte count are
+receiver of item 2 is a decoded typed array of B36 with a key that
+passes the gate, is canonical and misses. The decoded kind and the byte count are
 part of `≈` (B5), and corresponding read scalars are SameValue (B30,
-B34). A fixed key is a function of the operand. So `T` holds in both
-runs or in neither. `T` of B2 item 8 is the check that each read of
+B34). A fixed key is a function of the operand, and under `NC` each
+other key is too (B40). So `T` holds in both runs or in neither. `T` of B2 item 8 is the check that each read of
 B39 in the code has such a receiver and operand on the fixed input.
 `ToPropertyKey` of a Number or a BigInt makes a string that the host
 must allocate. The allocation premise of LLP 0126 B3 covers it, as
@@ -10625,7 +10668,7 @@ The draft states facts 1–5 with renamed variables and the same steps.
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN and `TS`, and `NC` of
 B40 for a String offset of item 1 that the language does not fix and
-for a key of item 2 that B40 admits only under `NC`. Then each read of
+for a key of item 2 that is not fixed. Then each read of
 B39 gives SameValue results in both runs at corresponding
 positions.
 
@@ -10644,9 +10687,9 @@ both runs, as in the proofs of B37 and B38, and by fact 2 the flag
 the getter returns `GetValueFromBuffer` at `j` plus the offset of the
 view, with that flag. That is the proof of B37 with `j` in place of
 the literal offset and the flag of `y` in place of the literal byte
-order, so the results are SameValue. Item 2: the key is fixed, so by
-facts 4 and 5 and B38 facts 1 and 3 the key `s` and the Number `m`
-are the same in both runs. By `T` the key is canonical, so by fact 3
+order, so the results are SameValue. Item 2: the key is fixed, or `NC`
+holds, so by facts 4 and 5, B38 facts 1 and 3 and B40 the key `s` and
+the Number `m` are the same in both runs. By `T` the key is canonical, so by fact 3
 the `[[Get]]` returns `TypedArrayGetElement(t, m)`. Under SG the
 receiver is a typed array that the built-in constructor made, with a
 fixed length `|w| / e` (B36). Under `TS` its buffer is not detached
@@ -10673,8 +10716,8 @@ does not claim:
 - **No generic reads.** Under `T`, item 2 never reaches `OrdinaryGet`,
   so it reads no prototype and no own property. A key that is not
   canonical, such as `"01"`, `"undefined"` or the text of
-  `-(2n ** 64n)`, a key that is not fixed, a symbol and an object
-  stay outside. Item 1 reads only the getter of B37.
+  `-(2n ** 64n)`, a key that is not fixed without `NC`, a symbol and
+  an object stay outside. Item 1 reads only the getter of B37.
 - **Placement and identity.** As in B36–B38. No operand of B39 comes
   from `buffer`, `byteOffset` or identity, because they are not
   declared reads.
@@ -10751,11 +10794,11 @@ ruling.
 Prose-only. Earlier sections treat some numeric conversions as
 functions of a value. These are the value of a numeric literal of the
 code (B5, B30 item 2, B36 item 3, B37 item 3 and B39 item 2),
-`StringToNumber` of a string (`==`, `!=` and the relational operators
-of B5, B30 fact 7 and B34 with a Number operand, the offsets of B38
-item 2 and B39 item 1, and the keys of B38 item 1 and B39 item 2), and
-`Number::toString` (`String(n)` of B2 item 7 and B30 item 2, and the
-keys of B38 and B39). The language leaves two choices in these
+`StringToNumber` of a string (the comparisons of B5, B30 fact 7 and
+B34 that F6 lists, the offsets of B38 item 2 and B39 item 1, and the
+keys of B38 item 1 and B39 item 2), and `Number::toString` (`String(n)`
+of B2 item 7 and B30 item 2, the keys of B38 and B39, and a numeric
+literal key of the row `x.k` of B5). The language leaves two choices in these
 conversions to the implementation: the rounding of `RoundMVResult` and
 the last digit of `Number::toString`. This section separates the
 conversions that the language fixes from those that need a premise. It
@@ -10773,8 +10816,10 @@ premise. No model run checks it.
 1. **The Number value.** `𝔽(r)`, the Number value for a real `r`, is
    the finite Number other than negative zero, or `±2^1024`, closest
    to `r`. When two are equally close, it is the one with an even
-   significand. `±2^1024` then become the infinities. The language
-   fixes `𝔽`.
+   significand, and `±2^1024` count as even. Then `±2^1024` become the
+   infinities, and `+0` becomes negative zero exactly when `r < 0`. So
+   a negative `r` that rounds to zero gives negative zero, and `r = 0`
+   gives `+0`. The language fixes `𝔽`.
 2. **Numeric literals.** `NumericValue` of a `DecimalLiteral` is
    `RoundMVResult` of its mathematical value. `NumericValue` of a
    `NonDecimalIntegerLiteral` or a `LegacyOctalIntegerLiteral` is
@@ -10845,19 +10890,40 @@ conforming host. These conversions are fixed:
 - **F4, an offset `ToIndex(x)`**, when `x` is not a String, or `x` is
   a String with a fixed `StringToNumber(x)` (F2), or when both choices
   give the same integer or both throw.
-- **F5, a key.** `ToPropertyKey(x)` is fixed when `x` is not a Number,
-  and when `x` is a Number of F3. `CanonicalNumericIndexString(s)` is
-  fixed for `"-0"`, and otherwise when every choice of `ToNumber(s)`
-  and of the text of its Number gives the same result: `undefined` in
-  every choice, or the same Number `m` in every choice. It is fixed
-  when `ToNumber(s)` is fixed (F2) and the text of its Number is fixed
-  (F3).
-- **F6, a comparison** of a string with a Number by `==`, `!=`, `<`,
-  `<=`, `>` or `>=`, when `StringToNumber` of the string is fixed
-  (F2), or when every choice gives the same boolean. Every other
-  comparison of B5, B31, B32 and B34 has no choice: it uses code units,
-  `StringToBigInt`, mathematical values, `ToNumber` of a value that is
-  not a string, or no conversion.
+- **F5, a key.** `ToPropertyKey(x)` of a primitive `x` that is not a
+  symbol is fixed exactly when `x` is not a Number, or when `x` is a
+  Number with one text: step 5 of `Number::toString` allows only one
+  `s` for it (fact 5). Each Number of F3 has one text. A numeric
+  literal key is fixed when its value is fixed (F1) and has one text.
+  `CanonicalNumericIndexString(s)` is fixed for `"-0"`, and otherwise
+  exactly when every choice of `ToNumber(s)` and of the text of its
+  Number gives the same result: `undefined` in every choice, or the
+  same Number `m` in every choice. It is fixed when `ToNumber(s)` is
+  fixed (F2) and its Number has one text. A key of B39 item 2 is fixed
+  when both steps are fixed.
+- **F6, a comparison.** On primitive operands, a comparison reaches
+  `StringToNumber` in these cases only, in either operand order
+  (B30 fact 7, B34 facts 3 and 4):
+  - `==` and `!=` of a String with a Number, and of a String with a
+    Boolean, which `ToNumber` first makes a Number;
+  - `<`, `<=`, `>` and `>=` of a String with a Number, a Boolean,
+    `null` or `undefined`, where `ToNumeric` converts both operands.
+
+  Such a comparison is fixed when `StringToNumber` of the string is
+  fixed (F2), or when every choice gives the same boolean. A
+  relational comparison of a String with `undefined` is always fixed:
+  `ToNumber(undefined)` is `NaN`, so `IsLessThan` gives `undefined`
+  and the result is `false` for each choice. No other comparison of
+  B5, B31, B32 and B34 reaches `StringToNumber`. `===` and `!==`
+  convert nothing. `==` and `!=` of a String with `null` or
+  `undefined` give `false` with no conversion, and of a String with a
+  BigInt use `StringToBigInt`. A relational comparison of two Strings
+  compares code units, and of a String with a BigInt uses
+  `StringToBigInt`. The other pairs convert only a Boolean, `null` or
+  `undefined` by `ToNumber`, which has no choice, or compare
+  mathematical values. The String can be a read scalar or a string
+  literal. A literal has the same text in both runs, but its parse
+  can still have a choice.
 - **F7, text.** `String(n)` is fixed when `n` is of F3. So the text of
   a traversal index, a length, a byte length, the result of `getInt8`
   to `getUint32`, an element of a kind with integer Numbers, and a
@@ -10906,8 +10972,20 @@ rational arithmetic:
   is `0.99999999999999994449`, above the midpoint, so it gives 1. As
   an offset of B38 item 2 it gives `ToIndex` 0 or 1, both in bounds of
   a view with two or more bytes, so the getter reads different bytes.
-  Against the literal `1`, `<` gives `true` or `false` (B5, B34). As a
-  numeric literal of B36 item 3 it is an integer index or not.
+  Against the literal `1`, `<` gives `true` or `false` (B5, B34).
+  Against `true`, `==` gives `false` or `true`, and `<` gives `true` or
+  `false`. As a numeric literal of B36 item 3 it is an integer index
+  or not.
+- The string `2.4703282292062327208828439643411068618254e-324` has 41
+  significant digits and is just above `2^−1075`, the midpoint of `+0`
+  and `2^−1074`. `option1` is below the midpoint and gives `+0`, and
+  `option2` is above it and gives `2^−1074`. Against `null`, `>` gives
+  `false` or `true`, and against `false`, `==` gives `true` or
+  `false`.
+- The literal key `18446744073709551616` has 20 significant digits, so
+  its value is `2^64` by F1. Its three texts above are three different
+  keys, so `x[18446744073709551616]` of the row `x.k` of B5 can read
+  different fields without `NC`.
 
 **`NC`, one numeric conversion.** On the client, each choice of facts
 4 and 5 is a fixed function of its argument, the same in both runs:
@@ -10947,8 +11025,12 @@ same argument in both runs. Each conversion is a composition of facts
   or a template of B2 item 7 and B33 gives the same string under `NC`
   when one of its parts is `String(n)` of such an `n`.
 - **B5, B30 and B34.** A numeric literal gives the same value by F1 or
-  under `NC`. A comparison with a string and a Number operand gives
-  the same boolean by F6 or under `NC`. B30 fact 7 and B34 fact 6
+  under `NC`. A comparison that reaches `StringToNumber` gives the
+  same boolean by F6 or under `NC`: a String with a Number by any of
+  the six operators that convert, a String with a Boolean by the same
+  six, and a String with `null` by a relational operator. B40 first
+  named only a String with a Number. A String with `null` or
+  `undefined` by `==` or `!=` converts nothing. B30 fact 7 and B34 fact 6
   state that each result is a function of the values. That holds
   for the fixed conversions, and under `NC` for the others. The
   SameValue closure of B30 holds with it.
@@ -10965,12 +11047,25 @@ same argument in both runs. Each conversion is a composition of facts
 - **B38 fact 3.** Step 5 takes the fewest digits `k`, not the smallest
   `s`, and the value `s × 10^(n − k)` rounds to `x` (fact 5).
 - **B39 item 2.** The fixed key of B39 is F5, and the sufficient
-  conditions that B39 states imply it. The subset of B39 stays as it
-  is, with no premise. Under `NC` item 2 also holds for each other
-  canonical key that misses: its text, its Number and the result of
-  `CanonicalNumericIndexString` are the same in both runs, so `T`
-  holds in both runs or in neither, and the proof of B39 holds as it
-  is. B39 does not admit such a key without `NC`.
+  conditions that B39 states imply it. B39 item 2 admitted only a
+  fixed key, but its claim read `NC` for a key that only `NC` admits.
+  Item 2 now states one gate for both: with no premise the key is
+  fixed, and under `NC` every key passes, with the canonical and miss
+  conditions checked on the client. B2 item 8, the row of B5 and the
+  `T` and the proof of B39 read the same gate. Under `NC` the text,
+  the Number and the result of `CanonicalNumericIndexString` are the
+  same in both runs, so `T` holds in both runs or in neither, and the
+  proof of B39 holds as it is. B39 does not admit a key that is not
+  fixed without `NC`.
+- **B5, the record row.** The row `x.k` of B5 declares a key that the
+  code writes as a literal: an IdentifierName after `.`, or a string
+  literal or a numeric literal between brackets. No computed key is in
+  this row. An IdentifierName and a string literal are their own key,
+  with no conversion. A numeric literal key is `ToString` of its value,
+  which `GetValue` gives by `ToPropertyKey`: the digits for a BigInt
+  literal, and `Number::toString` of `NumericValue` for a Number
+  literal. The key is fixed by F5, and otherwise the same in both runs
+  under `NC`. B41 reads the keys of its operands in the same way.
 - **`T`.** When `T` of B2 item 8 depends on a conversion that is not
   fixed, it is a check on the fixed input, the code and the client
   under `NC`.
@@ -10987,9 +11082,12 @@ text is a choice of step 5 with `k` significant digits (fact 7), and
 `k ≤ 17` for each finite Number `x` other than a zero. Let
 `10^(n − 1) ≤ |x| < 10^n`. The values with 17 significant digits are
 the multiples of `10^(n − 17)`, which is at most `10^−16 × |x|`, so
-one is within `5 × 10^−17 × |x|` of `|x|`. Each real within
-`2^−54 × |x|` of a normal `|x|`, or within `2^−1075` of a subnormal
-`|x|`, rounds to `|x|` (fact 1), and both bounds are larger. So
+one is within `5 × 10^−17 × |x|` of `|x|`. Each real at a distance
+less than `2^−54 × |x|` from a normal `|x|`, or less than `2^−1075`
+from a subnormal `|x|`, rounds to `|x|` (fact 1). The bound for a
+subnormal is strict: at a distance of exactly `2^−1075` the tie goes
+to the even significand, and that is not `|x|` when the significand of
+`|x|` is odd. `5 × 10^−17 × |x|` is less than both bounds. So
 `NumericValue` of the text has 20 or fewer significant digits and is
 `𝔽` of its value, which is `x` by step 5. So this decode has no
 choice in either run, also when the text differs between two server
@@ -10999,7 +11097,7 @@ significant digits that the pinned server did not write.
 **Carries.** `NC` and the fixed conversions have the extents of the
 reads that use them: the inputs of `D` for `Π`, `ΠL` and `ΠN` (B8,
 B16 and B17), the direct carries under their premises, and the virtual
-carries for the container only, as B30 and B33–B39 state. B40 does
+carries for the container only, as B30, B33–B39 and B41 state. B40 does
 not claim that the inputs of the virtual carries are in `D`.
 
 **What B40 does not claim.** No result for a conversion that is not
@@ -11018,11 +11116,348 @@ key rule and no ruling.
 - **Other conversions.** A conversion that this section does not list
   needs a row of B5 for that form.
 
+### B41: Presence and own keys of a decoded plain record
+
+Prose-only. B5 up to B40 declares no presence read of a record (B5,
+L4 of B10). This section adds these reads to B5: `k in x` and
+`Object.hasOwn(x, k)` on a decoded plain record `x`, and
+`Object.keys(x)` on an ordered record `x`, with the reads `ks.length`
+and `ks[i]` of the key list `ks` that it returns. It proves their
+congruence for every input of `D`, with the premises of B1–B4, and
+states where the earlier lifts carry them. It separates own presence
+from inherited presence. It adds the global `Object` to SG of B2
+item 3, and it reads `NC` of B40 for a key that the language does not
+fix. For the language facts it reads the ECMAScript specification: the
+2025 edition and the current draft, which state these steps with the
+same results. B41 adds no input, no wire form, no tree family, no
+`use` operand class and no element kind. No model result is a premise.
+No model run checks the reads.
+
+**The receivers.** A **decoded plain record** is a value that the row
+`x.k` of B5 reads as a record: a plain record of the input as the
+client decodes it, with the own fields of LLP 0107 and LLP 0159 B12
+item 2, and without the fields that R-087 projects out. An **ordered
+record** is a decoded plain record whose own-key order is part of the
+observation that the lift reads:
+
+- in the inputs of `D`, each record of a tree of LLP 0159 B12 and B19,
+  with B20–B25. Their observation gives the same own keys in the same
+  order (LLP 0159 B12 and B19), and with `undefined` the other fields
+  in the same order (LLP 0159 B21);
+- in the direct carries, the root `v` of B11 (Claim A) and the record
+  `o` of B13 step 7, which the lifts give with their own fields in
+  order.
+
+Other records, such as the records of the ordinary part of the base
+input and the root `R` of the mixed inputs, are decoded plain records
+but not ordered records. This LLP reads their own fields from their
+observation, but not the order of their keys. These are not receivers of B41: a result object
+`{done, value}`, the wrapper of a handle or of an `X` reader, a chunk,
+an array, a Map, a Set, a Date, a Blob, a binary leaf, the thenable of
+a Promise, a symbol and every other value. Their shape is outside `≈`
+(B5, LLP 0157 B7), or B5 reads them by other rows.
+
+**The admitted reads.** A read of B41 is one of these, in code of
+`PB`:
+
+1. **Presence.** `k in x`, with a decoded plain record `x` and a key
+   operand `k`.
+2. **Own presence.** `Object.hasOwn(x, k)`, with a decoded plain
+   record `x` and a key operand `k`.
+3. **Own keys.** `ks = Object.keys(x)`, with an ordered record `x`.
+4. **The key list.** `ks.length`, and `ks[i]` with a literal or
+   traversal index `i` less than `ks.length`, on a key list `ks` of
+   item 3. A traversal of B2 item 6 goes over `ks` by index, as over a
+   dense array.
+
+A **key operand** is a `Literal` of B30 item 2 or a read scalar of B30
+item 2: `undefined`, `null`, a boolean, a Number, a BigInt or a
+string, an element `ks[i]` included. It is not an object, a symbol,
+text, a traversal index, a list element or the result of arithmetic,
+of a kind test, a comparison, a `has`, a read of B41 or another
+operation. Code reads the global `Object` by that name and the method
+by the name `hasOwn` or `keys` on it, and calls it with exactly the
+arguments above. There is no optional access or call, no `call`,
+`apply` or `bind`, and no method that code keeps in a binding.
+
+**The safe own check.** `x.hasOwnProperty(k)` is not admitted.
+`[[Get]]` reads the property `hasOwnProperty` on `x` first, and
+LLP 0107 admits a record field with that key. On such a record the
+read gives a decoded value, and the call throws or does not call the
+built-in. `Object.hasOwn` reads the global `Object`, which SG makes
+the built-in, and the property `hasOwn` of the intrinsic `%Object%`,
+which IN keeps unmodified. So no decoded field can shadow it.
+
+**Uses of the results.**
+
+- **Presence results.** `k in x` and `Object.hasOwn(x, k)` give a
+  boolean. It is a form of B30 item 2, as the result of a comparison
+  is. So it can be a branch test of B5, an argument of a lookup of B30
+  or an operand of a comparison with a literal. It is not a read
+  scalar, so it is not an operand of B34 or a key operand of B41.
+- **The key list.** `ks` is a new Array of the client realm, not a
+  decoded value, and it is not part of `≈`. Code uses it only as the
+  receiver of item 4 and in a traversal by index. It is not text, a
+  child, a `use` operand, a lookup argument, a comparison operand, a
+  key or a receiver of another read. Code does not call a method of it,
+  such as `map`, `forEach`, `sort`, `join`, `includes` or `indexOf`,
+  and does not iterate, spread, test the identity of, or write to it.
+  The key of each element that a traversal produces is still the index
+  or a literal (B2 item 6), not an element of `ks`.
+- **The reads of item 4.** `ks.length` is a Number and `ks[i]` is a
+  string. Both are read scalars of B30 item 2. So they go only where a
+  read scalar goes: text of B2 item 7, a comparison of B5 or B34, a
+  lookup argument of B30, a key operand of B41 and an operand of B38
+  or B39.
+- **No value read with a computed key.** `x[ks[i]]` and `x[k]` with a
+  read scalar `k` read a value with a computed key. The row `x.k` of
+  B5 takes only a literal key (B40), so these stay outside.
+
+**`T`.** On the decoded values of the input, the receiver of items
+1 and 2 is a decoded plain record, the receiver of item 3 is an
+ordered record, each key operand is a `Literal` or has a scalar kind,
+and each index of item 4 is less than `ks.length`. The decoded kind is
+part of `≈` (B5), and the length of `ks` is the same in both runs by
+the claim. So `T` holds in both runs or in neither. `T` of B2 item 8
+is the check that each read of B41 in the code has such a receiver and
+operand on the fixed input. `ToPropertyKey` of a Number or a BigInt
+makes a string, and `Object.keys` makes an Array. The allocation
+premise of LLP 0126 B3 covers them, as B2 item 8 reads it.
+
+**The client record.** These facts hold for each decoded plain record
+in each run, from the pinned client and facts 1–7 below:
+
+1. **Made by `JSON.parse`.** The client parses a row with
+   `JSON.parse`, with no reviver
+   (`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`).
+   An object of the parse is an ordinary object with the prototype
+   `%Object.prototype%` of the client realm, and its own properties are
+   data properties with string keys that are enumerable and
+   configurable, made in the order of the text (fact 6). LLP 0107
+   excludes the key `__proto__`, so no member of the text sets a
+   prototype.
+2. **The revival.** In the same parse the plain-record branch writes
+   each field back with an ordinary assignment, or deletes it when it
+   revives to `undefined`
+   (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`).
+   An assignment to an existing writable own data property changes
+   only its value: the key, its place in the order and its attributes
+   stay (fact 6). A deletion removes one key and keeps the order of
+   the others. Both runs delete the same fields (B27, LLP 0161 B14).
+3. **No later change.** After the parse, the write sites of `WS` write
+   only a slot that already holds a value: a slot that waits holds
+   `null`, not `undefined`, so no fill adds or deletes a key
+   (B4, LLP 0161 B14). The accessor that the client can define on a
+   decoded parent is made only in development (B4). The program writes
+   no decoded value (B1), and the renderer writes none (B2 item 3). No
+   write site sets a prototype. So from the parse to the sample the
+   own keys of the record, their order, their attributes and its
+   prototype do not change.
+4. **Agreement.** Corresponding records have the same own keys: `≈`
+   includes field presence (LLP 0107 B3), the record row of B5 states
+   it, and R-087 removes the same `undefined` fields in both runs
+   (LLP 0159 B21, B27). For an ordered record `≈` also gives the same
+   order of the keys.
+
+**Language facts.** The specification gives these facts:
+
+1. **`in`.** `RelationalExpression in ShiftExpression` evaluates the
+   left and then the right operand with `GetValue`. It throws a
+   `TypeError` when the right value is not an object, and otherwise
+   returns `HasProperty(x, ToPropertyKey(k))`.
+2. **The key.** `ToPropertyKey` applies `ToPrimitive` with the hint
+   string, which returns a primitive unchanged, returns a symbol
+   unchanged, and otherwise returns `ToString` of the value. `ToString`
+   gives `"undefined"`, `"null"`, `"true"` and `"false"`, a string
+   unchanged, `BigInt::toString(x, 10)` for a BigInt and
+   `Number::toString(x, 10)` for a Number (B40 fact 5). On a primitive
+   key operand these steps do not throw, read no property and call no
+   function of the program.
+3. **Presence.** `HasProperty(O, P)` returns `O.[[HasProperty]](P)`.
+   For an ordinary object this is `OrdinaryHasProperty`: it returns
+   `true` when `O.[[GetOwnProperty]](P)` is not `undefined`, and
+   otherwise returns `parent.[[HasProperty]](P)` for the prototype
+   `parent`, or `false` when it is `null`. `%Object.prototype%` has the
+   internal methods of an ordinary object, except `[[SetPrototypeOf]]`,
+   and its prototype is `null`. So for a decoded plain record, `in` is
+   own presence, or else presence of an own property of
+   `%Object.prototype%`. `OrdinaryGetOwnProperty` returns a descriptor
+   and calls no getter, so no accessor runs.
+4. **Own presence.** `Object.hasOwn(O, P)` applies `ToObject` to `O`,
+   which returns an object unchanged, then `ToPropertyKey` to `P`, and
+   returns `HasOwnProperty`. That is `true` exactly when
+   `[[GetOwnProperty]]` is not `undefined`. It reads no prototype.
+5. **Own keys.** `Object.keys(O)` applies `ToObject` and returns
+   `CreateArrayFromList` of `EnumerableOwnProperties(O, key)`. That
+   takes the list of `O.[[OwnPropertyKeys]]()`, which is
+   `OrdinaryOwnPropertyKeys` for an ordinary object: the array index
+   keys in ascending numeric order, then the other string keys in the
+   order of their creation, then the symbols. It keeps each string key
+   with an own enumerable descriptor, and reads no value.
+   `CreateArrayFromList` makes a new Array with `%Array.prototype%`
+   and an own data element at each index below its length. An array
+   index is a key `s` for which `CanonicalNumericIndexString(s)` is an
+   integral Number from `+0` to `2^32 − 2`. When it is, `s` is the
+   decimal digits of an integer below `2^53`, so the test is fixed for
+   each string (B40 F2 and F3). So the list is a function of the own
+   keys and the order of their creation.
+6. **The parse and the writes.** An object of `JSON.parse` is made by
+   `OrdinaryObjectCreate(%Object.prototype%)`, and each member defines
+   an own data property in the order of the text. `OrdinarySet` on an
+   existing writable own data property defines only `[[Value]]`.
+   `OrdinaryDelete` removes a configurable own property.
+7. **Host properties.** A conforming implementation can provide
+   properties that the specification does not describe. So the
+   language does not fix the own keys of `%Object.prototype%`. A3 keeps
+   that object of the client unmodified, so it is the same in both
+   runs.
+
+The draft states facts 1–7 with renamed variables and the same steps.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG with `Object`, IN, A3 and
+`WS`, and `NC` of B40 for a key operand whose key the language does
+not fix. Then at corresponding positions:
+
+- **Own presence.** `Object.hasOwn(x, k)` gives the same boolean in
+  both runs.
+- **Presence.** `k in x` gives the same boolean in both runs. It is
+  `true` for an own key. For a key that is not own, it is `true`
+  exactly when the key is an own key of the unmodified
+  `%Object.prototype%` of the client, which is the same in both runs.
+- **Own keys.** `Object.keys(x)` gives lists of the same length with
+  the same strings in the same order, so `ks.length` and `ks[i]` give
+  the same Number and the same strings in both runs.
+
+*Proof.* By the well-founded induction of the claim of B30, with the
+reads of B41 as declared reads. B6 and that induction put each read at
+the same position of the code in both runs, with the same branch tests
+and traversal steps. The receivers correspond, and the key operands
+are SameValue (B5, and the claims of B30 and B34–B41 for an earlier
+read), so by fact 6 of B30 they are the same values of the language.
+The key `P = ToPropertyKey(k)` is the same string in both runs: by
+F5 of B40 when it is fixed, and otherwise under `NC` (fact 2). By
+client facts 3 and 4 the two records have the same own keys at the
+read. So `HasOwnProperty` gives the same boolean (fact 4). When `P`
+is own, `in` gives `true` in both runs. When it is not, the prototype
+of both records is `%Object.prototype%` of the client (client facts 1
+and 3), which A3 keeps unmodified, so `in` gives the same boolean
+(facts 3 and 7). For an ordered record, the own keys are the same in
+the same order, each own property is an enumerable data property with
+a string key (client fact 1), and so `Object.keys` gives the same list
+(fact 5). `ks` is a new Array, and no step writes it after its
+creation, so item 4 reads the same length and elements, with no
+prototype read because `i` is less than the length. By `T` no step
+throws. No step reads the value of a field, runs a getter or calls a
+function of the program, and no step writes a decoded slot. ∎
+
+**Readings.** These are the facts that follow, and the facts that B41
+does not claim:
+
+- **Own and inherited presence.** `Object.hasOwn` reads only own keys.
+  `in` reads the own keys and then `%Object.prototype%`. For a field
+  that the revival deletes, `Object.hasOwn(x, "k")` is `false` and
+  `"k"` is not in `Object.keys(x)` in both runs, and `"k" in x` is
+  `true` in both runs exactly when `%Object.prototype%` has the key,
+  such as `constructor`. B41 does not claim which keys
+  `%Object.prototype%` has.
+- **R-087.** The reads see the decoded record. They do not tell an
+  authored `undefined` field from an absent one, and B41 does not
+  claim that `{}` and `{k: undefined}` give the same rows.
+- **Keys.** `"1"` and `1` give the key `"1"`, and `null` gives
+  `"null"`. A Number key such as `2^64`, whose text has a choice, needs
+  `NC` (B40). A BigInt key is fixed.
+- **Order.** The order of `Object.keys` puts the array index keys
+  first, in ascending order, on both runs, as the own-key order of the
+  observation does.
+- **B2.** Item 3: SG gets `Object`. Item 6: a traversal can go over a
+  key list. Item 7: an element of a key list is a string from a
+  declared read. Item 8 adds the receiver, key and index checks above,
+  the string of a key and the key list. Items 1, 2, 4 and 5 do not
+  change.
+- **B3, `RJ`, `EX` and B4.** A read of B41 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the reads of B41 as
+  declared reads and as branch tests of B5, each congruent by the
+  claim. The commit argument of B7 does not read them. The nodes of
+  `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
+  hold with the reads of B41 for every input of `D`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B41
+  holds for them.
+- **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
+  `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
+  The presence reads use only that corresponding records have the same
+  own keys, which the record row of B5 states for each lift that reads
+  B5, and the unmodified `%Object.prototype%`, which IN keeps. The key
+  operands are SameValue as in B34. So items 1 and 2 hold for these
+  inputs, under their premises and SG with `Object`. Items 3 and 4
+  hold only for the ordered records of the direct carries: the root
+  `v` of B11 and the record `o` of B13 step 7. For `SRH`, `SUH`, `SWH`
+  and `SJH` the claim is for the container where the lift is for the
+  container.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. The client run of the re-split parses its rows with the
+  same client, so client facts 1–3 hold for it. No string of a hint
+  model begins with `$` (KH3 of LLP 0156 B13), so the hint path writes
+  no decoded slot. So items 1 and 2 hold for `MH`, `MXH`, `MBH`, the
+  classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and
+  `MRGH`, and items 3 and 4 hold for the records of the trees of
+  `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, whose
+  order LLP 0156 B16–B22 carry from LLP 0159 B19–B25. These hold for
+  the container only, under the premises of those parts and SG with
+  `Object`. B41 does not claim that these inputs are in `D`, a replay
+  of the erased run, or any host effect of a hint.
+
+**What B41 does not claim.** No result for a receiver that is not a
+decoded plain record, for `Object.keys` of a record that is not an
+ordered record, for a key operand that is not a literal or a read
+scalar, or for a Number key that the language does not fix without
+`NC`. No claim on the own keys of `%Object.prototype%`, on property
+descriptors, on non-enumerable or symbol keys, or on the value of a
+field read with a computed key. B41 adds no wire form, no tree family,
+no `use` operand class, no element kind, no key rule of B2 item 6 and
+no ruling. It adds `Object` to SG and no other premise.
+
+**Limits.** Each names its first missing obligation.
+
+- **Other forms.** `x.hasOwnProperty(k)` needs a proof that the method
+  that it reads is the built-in, which fails for a record with an own
+  field `hasOwnProperty`. `Object.prototype.hasOwnProperty.call`,
+  `Reflect.has`, `for…in`, `Object.entries`, `Object.values`,
+  `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`,
+  spread and serialization each need a row of B5.
+- **Other receivers.** A result object, a wrapper, an array, a
+  collection, a Date, a Blob, a binary leaf or a chunk needs its shape
+  in `≈` (B5, LLP 0157 B7). A Proxy runs traps. No decoded record is a
+  Proxy, and the class has no other.
+- **Own-key order of other records.** `Object.keys` of a record that
+  is not an ordered record needs the order of its own keys in the
+  observation of its family.
+- **Other keys.** A symbol or an object key, and a key from text,
+  arithmetic or another operation, needs a row of B5 for that form.
+  `ToPrimitive` of an object can call a function of the program.
+- **Value reads with a computed key.** `x[k]` with a read scalar `k`
+  needs a row of B5 for a computed record key, with the inherited
+  values of `%Object.prototype%` as in B27.
+- **A client without `NC`.** A Number key whose text the language does
+  not fix needs a proof that every choice gives the same result.
+- **The other limits.** As in the limits of B30–B40.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
 program `Π`, code of `PB` with `T`, SG of B2 item 3 for code that
-reads the global `Array`, `String` or `Date`, `RS` with `RW`, `WS`, and the
+reads the global `Array`, `String`, `Date` or `Object`, `RS` with `RW`, `WS`, and the
 host premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
@@ -11189,6 +11624,13 @@ key, with code of `PB` that can make the reads of B39 under its `T`,
 and the allocation premise of LLP 0126 B3 for the string of a key.
 For B40, `NC` for code with a numeric conversion that the language
 does not fix, and no premise for code whose conversions are all fixed.
+For B41, the premises of the lift that it carries, with code of `PB`
+that can make the reads of B41 under its `T`, SG of B2 item 3 with the
+global `Object` for code that calls `Object.hasOwn` or `Object.keys`,
+IN for those two functions and for `%Object.prototype%`, A3, `WS`,
+`NC` of B40 for a Number key that the language does not fix, and the
+allocation premise of LLP 0126 B3 for the string of a key and the key
+list.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -11310,7 +11752,16 @@ gives the same Number or BigInt, and such an element read gives
 `undefined`, in both runs, with no claim on a key that is not
 canonical, or not fixed without `NC`, or on the prototype chain. B40
 gives these guarantees for code with a numeric conversion that the
-language does not fix only under `NC`. Completed
+language does not fix only under `NC`. B41 gives the guarantee of B8,
+B16 and B17 for `D`, and in the extents that it states for the direct
+and the virtual carries, with code that also reads `k in x` or
+`Object.hasOwn(x, k)` of a decoded plain record with a literal or read
+scalar key, or `Object.keys(x)` of an ordered record with the length
+and the elements of its list: each presence read gives the same
+boolean, and each list has the same strings in the same order, in both
+runs, with no claim on the own keys of `Object.prototype`, on an
+authored `undefined` field (R-087) or on a value read with a computed
+key. Completed
 decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
@@ -11816,6 +12267,25 @@ exclusions. The list is not complete.
   keeps a finite Number, and
   `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
   parses a row.
+- The ECMAScript specification, 2025 edition and current draft, gives
+  `IsLooselyEqual` and `IsLessThan` for the corrected F6 of B40, and
+  the Number value `𝔽` with its rule for negative zero for fact 1 of
+  B40.
+- `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
+  parses a row with `JSON.parse`, and
+  `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`
+  write back or delete each field of a plain record for B41. The
+  ECMAScript specification, 2025 edition and current draft, gives the
+  `in` operator, `ToPropertyKey`, `ToPrimitive`, `ToString`,
+  `HasProperty`, `OrdinaryHasProperty`, `HasOwnProperty`,
+  `Object.hasOwn`, `ToObject`, `Object.keys`,
+  `EnumerableOwnProperties`, `OrdinaryOwnPropertyKeys`, the array
+  index, `CanonicalNumericIndexString`, `OrdinaryGetOwnProperty`,
+  `CreateArrayFromList`, the evaluation of an object literal,
+  `JSON.parse`, `OrdinarySet`, `OrdinaryDelete`, the properties of
+  `%Object.prototype%` and the conformance clause for B41.
 
 ## Invariants
 
@@ -11831,8 +12301,9 @@ B32,
 and
 code of `PB`, with the lookups of B30, the text of B33, the
 comparisons of B34, the Date reads of B35, the typed-array reads of
-B36, and the reads of B37, B38 and B39, with `NC` of B40 for a
-numeric conversion that the language does not fix,
+B36, the reads of B37, B38 and B39, and the presence and own-key
+reads of B41, with `NC` of B40 for a numeric conversion that the
+language does not fix,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -11842,7 +12313,8 @@ registrations change neither the calls of the program nor their
 outcomes, no settled decoded slot changes before the sample, no
 decoded Map or Set changes after its construction, and under `TS` no
 decoded typed array, `ArrayBuffer` or `DataView` changes its length or
-its bytes after its row. Two completed and
+its bytes after its row, and no decoded plain record changes its own
+keys, their order or its prototype after its parse. Two completed and
 render-serviced runs commit the same derived tree.
 
 ## Model
@@ -11904,7 +12376,9 @@ Q66.
    B1–B8, B11–B38, the ECMAScript specification and the LLPs of B36. B40
    with B1–B8, B11–B39, the cited lines and the ECMAScript
    specification, with its examples checked by exact rational
-   arithmetic.
+   arithmetic. B41 with B1–B8, B11–B40, the cited lines, the
+   ECMAScript specification and LLPs 0107, 0126, 0156, 0157, 0159 and
+   0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
