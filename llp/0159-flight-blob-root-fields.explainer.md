@@ -3569,8 +3569,11 @@ first missing premise.
   Set (item 2). A collection whose entries a host adds by other steps
   needs an inventory of those host steps.
 - **Lookups.** `get`, `has` and `delete` apply the operation of item 2
-  to their argument. This section makes no claim about them. The
-  renderer reads of LLP 0162 B5 do not include them.
+  to their argument. This section makes no claim about them.
+  LLP 0162 B30 adds `m.get(k)`, `m.has(k)` and `s.has(k)` with a
+  literal or a decoded scalar argument to the renderer reads of
+  LLP 0162 B5. `delete` stays outside.
+
 - **A BigInt key or member, an array hole and the other cases beyond
   B22.** As in the list beyond B22.
 - **Hints, delivery and Q61 for `MRK`.** LLP 0156 B20 gives the hint

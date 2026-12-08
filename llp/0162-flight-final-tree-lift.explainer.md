@@ -119,7 +119,11 @@ of LLP 0156 B19 in the same way, through `ST-F` with the special
 numbers read. B29 puts the hint-free inputs of `MRK` of LLP 0159 B23,
 with `NaN` and the infinities as Map keys and Set members, in `D`, with
 the size and iteration reads of B5 checked and no lookup declared, and
-carries `MRKH` of LLP 0156 B20 in the same way.
+carries `MRKH` of LLP 0156 B20 in the same way. B30 adds the native
+lookups `m.get(k)`, `m.has(k)` and `s.has(k)` to B5, with a literal or
+a decoded scalar as the argument, proves them for `D` from the
+ECMAScript steps under IN and A3, and carries them to the virtual
+lifts of B21–B29. The direct carries have no decoded Map or Set.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -150,8 +154,10 @@ LLP 0156 B16 and LLP 0159 B5, B6, B9, B12–B17 and B19. B26 also
 reuses LLP 0156 B17, LLP 0159 B20 and LLP 0161 B13. B27 also reuses
 LLP 0156 B18, LLP 0159 B21 and LLP 0161 B14. B28 also reuses
 LLP 0156 B19, LLP 0159 B22 and LLP 0161 B15. B29 also reuses
-LLP 0156 B20, LLP 0159 B23 and LLP 0161 B16. B16–B29 do not use the
-pairing of
+LLP 0156 B20, LLP 0159 B23 and LLP 0161 B16. B30 also reuses
+LLP 0117 B2 and its Boundary contract, LLP 0159 B13, B19, B21 and B23,
+LLP 0160 B1, LLP 0161 B1 and KH3 of LLP 0156 B13. B16–B30 do not use
+the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
@@ -347,7 +353,8 @@ its descendants that satisfies items 1–8.
 8. **Totality (`T`).** No declared read and no component throws on the
    decoded values of the input. The decoded values are fixed by the
    input (B5), so `T` is a check on the fixed input and the code, not
-   a schedule fact.
+   a schedule fact. For a lookup of B30, `T` includes the kinds of its
+   receiver and argument (B30 item 3).
 
 ### B3: React reads a chunk and registers on it
 
@@ -718,6 +725,7 @@ with the React registrations of the renderer.
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
 | `r.done` and `r.value` of a result object | A designated site gives `{done: false, value: item}` or `{done: true, value: return}`. A surplus site gives `{done: true}` from a reserved extra or `{done: true, value: undefined}` from the fast path (LLP 0155 B5). Under IN, `Object.prototype` has no `value` property, so `r.value` is `undefined` for both surplus shapes. So the two reads are congruent, but the shape is not part of `≈`. |
+| `m.get(k)` and `m.has(k)` on a decoded Map, `s.has(k)` on a decoded Set, `k` a literal or a decoded scalar (B30 item 2) | Under IN and A3 each is the built-in method, which compares the canonicalized argument with the keys or members by SameValue. Corresponding collections have SameValue scalar keys and members in the same order and do not change after construction. So `has` gives the same boolean, and `get` gives `undefined` in both runs or the values of corresponding entries (B30). |
 
 No other read is declared. In particular these are not declared: an
 identity test between decoded objects, chunks or result objects; a
@@ -731,7 +739,10 @@ bytes, length and elements of a binary leaf, `String` of a BigInt and
 arithmetic (B2 item 7 admits `String(n)` only for a number); Blob
 bytes; a method of
 an iterator other than the calls of
-`Π`; any field of a chunk other than through `use`.
+`Π`; any field of a chunk other than through `use`; a lookup other than
+those of B30, which includes `delete` and the other methods of a Map
+or a Set, and a lookup with an object argument or an argument from an
+operation.
 
 ### B6: The finite derivation
 
@@ -896,7 +907,9 @@ LLP 0156 B18 from `ST-F` with the `undefined` slots. B28 gets them for
 the inputs of `MRS` through membership in `D` and for `MRSH` of
 LLP 0156 B19 from `ST-F` with the special numbers. B29 gets them for
 the inputs of `MRK` through membership in `D` and for `MRKH` of
-LLP 0156 B20 from `ST-F` with the keys and members. LLP 0111 B5 is the
+LLP 0156 B20 from `ST-F` with the keys and members. B30 adds the
+lookups `get` and `has` to the reads of L4 for `D` and for the classes
+of B21–B29. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -968,7 +981,10 @@ obligation.
   its own keys), the own-key order of a record, Dates, symbols, Blob
   bytes, and the reads of binary leaves and BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
-  and the comparison of a scalar with a literal.
+  and the comparison of a scalar with a literal. The lookups that B30
+  does not declare: `delete` and the other methods of a Map or a Set,
+  and a lookup with an object argument or an argument from an
+  operation.
 - **Other renderers.** L5 and L6: nested boundaries, `use` in the
   static part, `use` on a thenable that is not an admitted chunk (React
   writes its `status`), `next()` calls in render (their count depends
@@ -7161,10 +7177,10 @@ and members:
     `'NaN'`, which can also be a string key of the same Map. No result
     needs that claim: by B2 item 6 the key of each element is a
     traversal index or a literal, never a Map key.
-  - **No lookup.** B5 declares no `get`, `has` or `delete` of a Map or
-    a Set. So no declared read applies the operation of LLP 0159 B23
-    item 2 to an argument. The first missing step for a lookup is a
-    row of B5 for it.
+  - **No lookup.** B29 declares no `get`, `has` or `delete` of a Map or
+    a Set. So no read of B29 applies the operation of LLP 0159 B23
+    item 2 to an argument. B30 adds the rows for `get` and `has` with
+    a scalar argument. `delete` stays undeclared.
   - **Construction is not a read.** The operation of LLP 0159 B23 item
     2 acts when code builds a collection. On the server the input then
     holds `+0`. On the client no key or member of the list is negative
@@ -7247,7 +7263,8 @@ B25. ∎
 
 **What B29 does not claim.** The paragraphs of B28 hold with `BH` in
 place of its input. In addition, B29 does not claim a result for a
-lookup by `get`, `has` or `delete`, that the texts of the keys of one
+lookup by `get`, `has` or `delete` (B30 gives `get` and `has`), that
+the texts of the keys of one
 Map are distinct, or any fact about the value that authored code
 passed to `set`, `add` or a constructor. It does not claim that `BH`
 is in `D`, a replay of the erased run, or any host effect of a hint.
@@ -7258,10 +7275,249 @@ is in `D`, a replay of the erased run, or any host effect of a hint.
   BigInt needs a declared read in B5, and an array hole an observation
   rule for holes. A collection whose entries a host adds by other
   steps needs an inventory of those steps.
-- **Lookup and other reads.** A lookup on a Map or a Set needs a row
-  of B5. Arithmetic on a decoded number and the reads of L4 of B10
-  stay outside.
+- **Lookup and other reads.** B30 adds `get` and `has` with a scalar
+  argument, and its limits name the other lookups. Arithmetic on a
+  decoded number and the reads of L4 of B10 stay outside.
+
 - **Other hint sites and the other limits.** As in the limits of B25.
+
+### B30: Native lookups `get` and `has` with scalar arguments
+
+Prose-only. B5 up to B29 declares no lookup on a Map or a Set. This
+section adds three declared reads to B5: `m.get(k)` and `m.has(k)` on
+a decoded Map `m`, and `s.has(k)` on a decoded Set `s`, each with an
+argument `k` of the forms below. It proves their congruence for every
+input of `D`, with the existing premises of B1–B4, and states where
+the earlier lifts carry them. For the language facts it reads the
+ECMAScript specification: the 2025 edition and the current draft,
+which state these steps in the same way. No model result is a
+premise. No model run checks the lookups.
+
+**The admitted lookups.** A lookup of B30 is a call in code of `PB`
+of the form `m.get(k)`, `m.has(k)` or `s.has(k)`, with exactly one
+argument, and with these properties:
+
+1. **Receiver.** `m` is a decoded Map and `s` a decoded Set, reached
+   from the props or from the result of a `use` position by declared
+   reads of B5. On the client `createMap` and `createSet` made each
+   with the `Map` or `Set` constructor
+   (`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
+   The method is read by the property name `get` or `has` on the
+   receiver and called on it. There is no optional call, no `call`,
+   `apply` or `bind`, and no method that code stores apart from its
+   receiver.
+2. **Argument.** `k` is one of these:
+   - a `Literal` of the specification: `null`, `true`, `false`, a
+     numeric literal or a string literal. A numeric literal has no
+     sign, so `-0` is not a literal. `NaN`, `Infinity` and `undefined`
+     are reads of global bindings, which B2 item 3 excludes;
+   - a **decoded scalar**: a value that is `undefined`, `null`, a
+     boolean, a number, a BigInt or a string, and that is the result
+     of one of these declared reads of B5: `x.k`, `a[i]`, `a.length`,
+     `m.size`, `s.size`, the key or the value of a Map entry, a member
+     of a Set, `r.done`, `r.value`, `b.size`, `b.type`, `use(c)`, or a
+     `get` of this section.
+
+   An argument is not an object, a symbol, or the result of a kind
+   test, a comparison, `String(n)`, a concatenation, arithmetic or a
+   `has`.
+3. **Totality.** On the decoded values of the input, the receiver has
+   the kind of its form and the argument has a scalar kind. The
+   decoded kind is part of `≈` (B5), so this holds in both runs or in
+   neither. `T` of B2 item 8 is the check that each lookup of the code
+   has these kinds and does not throw on the fixed input.
+
+**Language facts.** The specification gives these facts:
+
+1. **The steps.** `Map.prototype.get(key)` does
+   `RequireInternalSlot(map, [[MapData]])`, sets `key` to
+   `CanonicalizeKeyedCollectionKey(key)`, and for each record of
+   `[[MapData]]` in order returns its `[[Value]]` when its `[[Key]]`
+   is not empty and `SameValue([[Key]], key)` is true. Otherwise it
+   returns `undefined`. `Map.prototype.has(key)` has the same steps
+   and returns `true` or `false`. `Set.prototype.has(value)` has the
+   same steps on `[[SetData]]` and returns `true` or `false`.
+2. **Canonicalization.** `CanonicalizeKeyedCollectionKey` returns `+0`
+   for negative zero and returns every other value unchanged.
+3. **Equality.** `SameValue` is false when the types differ. For two
+   numbers it is `Number::sameValue`: `NaN` is SameValue to `NaN`, and
+   `+0` and negative zero are not SameValue. For other values it is
+   `SameValueNonNumber`: `undefined` and `null` each equal themselves,
+   BigInts by `BigInt::equal`, strings by their code units, booleans by
+   value, and every other value by identity. So `SameValue` is an
+   equivalence relation.
+4. **No effects.** These steps call no function of the program, convert
+   no value and write nothing. A record or element of `[[MapData]]` or
+   `[[SetData]]` is empty only after `delete` or `clear`.
+5. **Writers.** Only these methods change the `[[MapData]]` of an
+   existing Map: `set`, `delete`, `clear` and, in the draft,
+   `getOrInsert` and `getOrInsertComputed`. Only `add`, `delete` and
+   `clear` change the `[[SetData]]` of an existing Set. The constructor
+   adds through `set` or `add`. `Map.groupBy` writes only the
+   `[[MapData]]` of a new Map. `union`, `intersection`, `difference`
+   and `symmetricDifference` write only the `[[SetData]]` of a new Set.
+
+**Intrinsics.** The lookups read IN of LLP 0160 B1 and A3 of LLP 0161
+B1 as they are stated, and add no premise. A3 keeps the global `Map`
+and `Set` of the client unmodified. So `new Map` and `new Set` make an
+ordinary object whose prototype is `Map.prototype` or `Set.prototype`
+of the client realm, with no own property. No write site of `WS`
+defines a property on a collection, the program writes no decoded
+value (B1 item 3), and no component writes a value that it can reach
+(B2 item 3). So `m.get`, `m.has` and `s.has` read the properties of
+those prototypes. They are intrinsics of the realm, which IN keeps
+unmodified, so each is the built-in function of fact 1. Consequence 1
+of B3 stays the only widening of A3, IN and P3.
+
+**Fixed collections.** The `[[MapData]]` of a decoded Map and the
+`[[SetData]]` of a decoded Set do not change from the construction of
+the collection until the sample. The construction is part of the
+client step that makes the collection, after its list has no
+dependency (fact 8 of B25, the reading of B4 in B29, LLP 0117 B2 for
+the collections of the base). By fact 5, a later change needs a call
+of a writer on the collection. No write site of `WS` makes one, the
+program makes none (B1 item 3), no component makes one (B2 item 3),
+and the lookups write nothing (fact 4). So no record or element is
+empty. The records of `[[MapData]]` are the entries of the iteration
+row of B5, in the same order, and the elements of `[[SetData]]` are
+the members. In one run a lookup gives the same result in every
+render, as B4 gives for the other declared reads.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+corresponding receivers and arguments `k1` and `k2` of one lookup of
+B30. Then the lookup gives corresponding results in the two runs:
+the same boolean for `has`, and for `get` either `undefined` in both
+runs or the values of corresponding entries.
+
+*Proof.* **The arguments.** A literal gives the same value in both
+runs. A decoded scalar is the result of a declared read, and B5 gives
+corresponding results, by induction on the order of evaluation for a
+`get` of this section. Corresponding scalars are SameValue (the scalar
+row of B5). So `k1` and `k2` are SameValue. By fact 2 the
+canonicalized arguments `c1` and `c2` are SameValue: when `k1` is
+negative zero, `k2` is also negative zero, and both become `+0`.
+
+**The keys and members.** The row of B5 for a Map gives the same size
+and corresponding keys in the same order (LLP 0159 B13, B19 and B23,
+LLP 0117 for the base). A scalar key is SameValue to its
+corresponding key: LLP 0117 compares scalar keys by SameValueZero in
+a domain with no negative zero, LLP 0159 B21 adds `undefined` and B23
+the special numbers by SameValue, and no Map holds negative zero
+(LLP 0159 B23 item 2). A key that is an object corresponds to an
+object, because the kind is part of `≈`. The row of B5 for a Set gives
+the same for its members, which are scalars or nodes.
+
+**The comparison.** Take the records at index `i` of the two
+collections, with the keys or members `e1` and `e2`. If both are
+scalars, they are SameValue, so by fact 3 `SameValue(e1, c1)` and
+`SameValue(e2, c2)` are equal. If both are objects, both tests are
+false, because `c1` and `c2` are scalars. No record is empty (fixed
+collections). So the first index with a true test is the same in both
+runs, or there is none in either run.
+
+**The results.** So `has` gives the same boolean in both runs. When no
+index matches, `get` gives `undefined` in both runs. Otherwise it
+gives the `[[Value]]` of the entry at that index. It is the value that
+the iteration row of B5 gives for that entry, at the same authored
+position: the Map, the index of the entry and its value. So the two
+results correspond as that row says. ∎
+
+**Readings.** These are the facts that follow, and the facts that B30
+does not claim:
+
+- **Negative zero.** A negative zero argument comes only from a
+  decoded scalar (item 2), such as a field of `MRS`. Fact 2 makes it
+  `+0` before the comparison. So it finds the key `+0` when the Map has
+  one. B30 claims only that both runs give the same result.
+- **`NaN`.** `NaN` is SameValue to `NaN`, so a `NaN` argument finds a
+  `NaN` key or member of `MRK`, of which a collection has at most one
+  (LLP 0159 B23 item 3).
+- **Missing key and `undefined` value.** `get` gives `undefined` for a
+  missing key and for a key whose value is `undefined` (LLP 0159 B21).
+  B30 does not claim that `get` tells these apart. `has` gives `false`
+  for the first and `true` for the second, in both runs.
+- **The result of `get`.** A result that is not `undefined` is a
+  decoded value at the position of an entry value. So each row of B5
+  applies to it as to that entry value. It can be the receiver of a
+  later lookup when it is a Map or a Set, an argument when it is a
+  scalar, text by B2 item 7, or the operand of `use` when it is an
+  admitted chunk, because B2 item 5 admits an operand reached by
+  declared reads. A result of `undefined` is a scalar, the same in both
+  runs. `T` excludes each read on it that throws.
+- **The result of `has`.** It is a boolean, the same in both runs. It
+  is not an argument of a lookup (item 2). A comparison of it with a
+  literal and a branch on it are those of B5 and B6.
+- **B2.** Item 1 and the element kinds do not change. Item 5 gains the
+  operands that a `get` reaches. Item 6 does not change: the key of
+  each element is still an index or a literal, never a lookup result.
+  Item 7 admits a string from a lookup and `String(n)` of a number from
+  a `get`.
+- **B3, `RJ` and `EX`.** A lookup is a step of a render. It runs no
+  code of the program, makes no registration, and reads and writes no
+  chunk field (fact 4). So B3, `RJ` and `EX` do not change.
+- **B4.** Fixed collections above.
+- **B6–B8, B16 and B17.** The derivation of B6 has three more rules,
+  the lookups, each congruent by the claim. The commit argument and the
+  nodes of `ΠL` and `ΠN` read decoded values only through the declared
+  reads. So B8, B16 and B17 hold for every input of `D` with the
+  lookups of B30. Code with no lookup is code of B29, so B30 changes no
+  earlier result.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B30
+  holds for them.
+- **The direct carries.** The inputs `SR`, `SRH`, `SU`, `SUH`, `SW`
+  and `SWH` of B11–B13 and B18, `SJ` of B19 and `SJH` of B20 have no
+  decoded Map or Set: their outcomes are scalars or trees in the
+  record, dense array and binary leaf domain of LLP 0107 (LLP 0126 B1,
+  the records and scalars of LLP 0145 B1, LLP 0147–0154 B1, and
+  LLP 0156 B1). So no lookup of B30 has a receiver there, and B30 adds
+  no case to them.
+- **The virtual carries.** B21–B29 give B5 for the container with `≈`
+  of the base input `B`, through the slice transfers and the client run
+  of the re-split, and they give L1–L3 for the actual run. The actual
+  run makes each collection with the pinned client, and IN, A3 and
+  `WS` hold. No string of a hint model begins with `$` (KH3 of
+  LLP 0156 B13, which B21–B29 read), so the parse of a hint row makes
+  no reference, and its model holds no decoded collection of the tree.
+  So the hint path calls no writer on such a collection, and the fixed
+  collections hold in the actual run. So the claim holds for `MH`,
+  `MXH`, `MBH`, the
+  classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH` and `MRKH`, for the
+  container only, under the premises of B21–B29. B30 does not claim
+  that these inputs are in `D`, a replay of the erased run, or any host
+  effect of a hint.
+
+**What B30 does not claim.** No result for `delete`, `set`, `add`,
+`clear`, `getOrInsert`, `getOrInsertComputed`, `forEach`, `keys`,
+`values`, `entries`, the set methods or any other method of a Map or a
+Set. No result for a lookup with an object argument, an argument from
+an operation, or a receiver that is not a decoded Map or Set. No
+result for a lookup on a collection whose prototype or methods code
+changed, on a Proxy, or on an instance of a subclass, and no host
+effect. No claim that `get` tells a missing key from an `undefined`
+value, that strict equality agrees with the lookup, or that the texts
+of the keys of one Map are distinct. B30 adds no grammar of B2 and no
+ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Mutation.** `delete`, `set`, `add`, `clear` and the draft methods
+  change the collection, and B2 item 3 excludes them. A renderer that
+  calls them needs a write-site inventory for the collection in place
+  of B4.
+- **Object arguments.** A lookup with a decoded object as argument is
+  an identity test between decoded objects, which B5 does not declare.
+  It needs the alias partition as a declared read.
+- **Arguments from operations.** An argument that is a comparison, a
+  `has` result, `String(n)`, a concatenation or arithmetic needs a row
+  of B5 for it.
+- **Changed intrinsics and Proxies.** A receiver whose methods or
+  prototype are changed needs a premise other than IN and A3.
+- **The other limits.** As in the limits of B29.
 
 ## Boundary contract
 
@@ -7382,7 +7638,9 @@ in place of `MRU`, and is not claimed to be in `D`. For B29, an input
 of `MRK` of LLP 0159 B23 over a base of B1 with the premises of that
 section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B16. An
 input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
-in place of `MRS`, and is not claimed to be in `D`.
+in place of `MRS`, and is not claimed to be in `D`. For B30, the
+premises of the lift that it carries, with code of `PB` that can make
+the lookups of B30 under `T`, and IN and A3 as stated.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -7439,9 +7697,14 @@ the same in both runs. B29 gives the same for the inputs of `MRK` in
 `D` and for `MRKH` of LLP 0156 B20, with each decoded Map and Set of
 the same size, with the same keys and members in the same order, each
 special-number key and member compared by SameValue, and no lookup
-declared. Completed decoded equality for `Π`, `ΠL` and
-`ΠN` alone is the
-premise that the family LLPs prove. This LLP does not change it.
+declared. B30 gives the guarantee of B8, B16 and B17 for `D`, and of
+B21–B29 for the container, with code that also calls `m.get(k)`,
+`m.has(k)` or `s.has(k)` on a decoded collection with a literal or a
+decoded scalar argument: each `has` gives the same boolean and each
+`get` corresponding values, with no claim that `get` tells a missing
+key from an `undefined` value. Completed decoded equality for `Π`,
+`ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
+LLP does not change it.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
 outside `PB`, as Q61 and R-088 require. B10 lists the other
@@ -7806,6 +8069,13 @@ exclusions. The list is not complete.
   decode a special number and write it back to a record field.
 - LLP 0156 B20, LLP 0159 B23 and LLP 0161 B16 give the inputs, the
   server inventory and the keys and members of B29.
+- `Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
+  make each decoded Map and Set of B30. The ECMAScript specification,
+  2025 edition and current draft, gives `Map.prototype.get`,
+  `Map.prototype.has`, `Set.prototype.has`,
+  `CanonicalizeKeyedCollectionKey`, `SameValue` and the writers of
+  `[[MapData]]` and `[[SetData]]`.
 
 ## Invariants
 
@@ -7817,14 +8087,16 @@ or B23, of a class of B24 or of `MRFH` under a program of B25, or of
 `MRLH` under a program of B26, of `MRUH` under a program of B27, of
 `MRSH` under a program of B28, or of `MRKH` under a program of B29,
 and
-code of `PB`,
+code of `PB`, with the lookups of B30,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
 runs inside React work, a path-N node runs only in a promise job,
 each loop of `ΠN` makes its fixed number of calls, the React
 registrations change neither the calls of the program nor their
-outcomes, and no settled decoded slot changes before the sample. Two completed and
+outcomes, no settled decoded slot changes before the sample, and no
+decoded Map or Set changes after its construction. Two completed and
+
 render-serviced runs commit the same derived tree.
 
 ## Model
@@ -7866,7 +8138,10 @@ Q66.
    LLPs 0107, 0156, 0159 and 0161. B28 with B1–B8, B16, B17, B21 and
    B25–B27, the cited lines and LLPs 0107, 0156, 0159 and 0161. B29
    with B1–B8, B16, B17, B21 and B25–B28, the cited lines and LLPs
-   0107, 0117, 0156, 0159 and 0161.
+   0107, 0117, 0156, 0159 and 0161. B30 with B1–B8, B11–B29, the cited
+   lines, the ECMAScript specification and LLPs 0107, 0117, 0126,
+   0145, 0147–0156 and 0159–0161.
+
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
