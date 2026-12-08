@@ -6340,9 +6340,10 @@ only. It adds no ruling and no observation.
   B19 item 4, as in LLP 0164 B9.
 - **Invalid Dates, Dates at two slots, and Date keys and members.** As
   in B35.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRAMQXD`. The renderer identity reads
-  stay undeclared. The lift is deferred.
+- **Q61.** LLP 0156 B26 gives the hint inventory of `MRAMQXD`
+  (`MRAMQXDH`). No final-tree lift of LLP 0162 is given for `MRAMQXD`
+  or `MRAMQXDH`. The renderer identity reads stay undeclared. The lift
+  is deferred.
 
 No model run checks `MRAMQXD`.
 

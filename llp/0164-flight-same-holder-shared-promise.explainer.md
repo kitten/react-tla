@@ -410,8 +410,9 @@ first missing premise.
 - **Abort, invalid inputs and crafted words.** The aborting branch of
   the default arm, inputs that break B1, and words that the server does
   not make. No claim is made for them.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRQ`. The lift is deferred.
+- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQ`, as a
+  subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
+  LLP 0162 is given for `MRQ`. The lift is deferred.
 
 No model run checks `MRQ`.
 
@@ -761,9 +762,10 @@ the ledger-off profile of LLP 0134. This advances Q62 coverage for
   B12 (`MRAMQXD`).
 - **A Promise shared across holders, and the other cases of B9.** As
   in B9.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRQD`. The renderer identity reads
-  stay undeclared. The lift is deferred.
+- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQD`, as a
+  subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
+  LLP 0162 is given for `MRQD`. The renderer identity reads stay
+  undeclared. The lift is deferred.
 
 No model run checks `MRQD`.
 
@@ -1041,9 +1043,10 @@ only. It adds no ruling and no observation.
   with `MRQX`.** Not composed here. LLP 0159 B36 composes them with
   B12 (`MRAMQXD`).
 - **The other cases of B9.** As in B9.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRQX`. The renderer identity reads
-  stay undeclared. The lift is deferred.
+- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQX`, as a
+  subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
+  LLP 0162 is given for `MRQX`. The renderer identity reads stay
+  undeclared. The lift is deferred.
 
 No model run checks `MRQX`.
 
@@ -1333,9 +1336,10 @@ observation.
   the leaves of B33–B35.** Not in `MRQXD`. LLP 0159 B36 composes them
   with `MRQXD` (`MRAMQXD`), and LLP 0161 B29 gives the client steps.
 - **The other cases of B9.** As in B9.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRQXD`. The renderer identity reads
-  stay undeclared. The lift is deferred.
+- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQXD`, as a
+  subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
+  LLP 0162 is given for `MRQXD`. The renderer identity reads stay
+  undeclared. The lift is deferred.
 
 No model run checks `MRQXD`.
 

@@ -42,7 +42,9 @@ LLP 0159 B22. B20 reads B19 for the special-number keys and members of
 LLP 0159 B24. B22 reads B21 for the BigInt keys and members of `MRG`
 of LLP 0159 B25. B23 and B24 read B22 for the valid and invalid Date
 values of `MRD` and `MRDN` of LLP 0159 B26 and B27. B25 reads B23
-for the shared valid Dates of `MRDS` of LLP 0159 B28.
+for the shared valid Dates of `MRDS` of LLP 0159 B28. B26 reads B23
+for the shared nodes, shared Promises and leaves of `MRAMQXD` of
+LLP 0159 B36.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -2642,6 +2644,216 @@ a Date slot. LLP 0162 B49 carries only the container and does not
 equate hint host effects. The limits of LLP 0159 B28 and B16 still
 apply.
 
+### B26: Hints before the first suspension with shared nodes and Promises
+
+Prose-only. `MRAMQXDH` is an input `B` of LLP 0159 B36 (`MRAMQXD`)
+with the hint programs of B16 under B22's KH1–KH5 and KR, read as in
+B23, and with DS per Date slot as B23 reads it. KR applies to each
+shared record, array, Map, Set and Promise: no hint argument is such a
+node or reaches one (LLP 0159 B19 item 6, LLP 0164 B1 item 4). It is
+a source proof in prose for every finite number of fields, calls,
+nodes, Promises, positions and leaves. No model checks it. In this
+section B34, B35 and B36 are sections of LLP 0159.
+
+**Subclasses.** LLP 0159 B36 states that `MRAMXD` and `MRQXD` are
+subclasses of `MRAMQXD`. LLP 0159 B35 states that `MRAD`, and `MRAX`,
+`MRM` and `MRMX` with the leaves of `MRD`, are subsets of `MRAMXD`,
+and `MRAMXD` is `MRAMX` with those leaves. B34 is the union of the
+shared kinds of `MRA`, `MRAX`, `MRM` and `MRMX`. LLP 0164 B12 states
+that `MRQ`, `MRQD` and `MRQX` are subclasses of `MRQXD`. So an input
+of any of these classes with the hint programs of B16 under the
+premises above is an input of `MRAMQXDH`, and B26 covers it with no
+other premise. `MRDH` (B23) is the case with no shared node. `MRDSH`
+(B25) and `MRDNH` (B24) are not covered by B26, because `MRAMQXD` has
+each Date valid and at one slot.
+
+**EH for `MRAMQXDH`.** By the first-home facts of LLP 0159 B36, each
+authored slot is visited once, in the walk of its holder, at the first
+visit of its parent. A later position returns a string and the walk
+does not descend into it. So each step at a slot is the step of
+`ρ(I)` at that slot, which B16–B23 admit. A later position adds only
+this step: the `toJSON` test
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`),
+the taint test (lines 4993–4994 of `ReactFlightServer.js`), the lookup
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
+the `then` Get
+(`Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`)
+and one arm of B36: the plain hit arm
+(`Source packages/react-server/src/ReactFlightServer.js:5057@f732f2ad70f3`),
+the current-root arm
+(`Source packages/react-server/src/ReactFlightServer.js:5043@f732f2ad70f3`)
+or the reuse arm
+(`Source packages/react-server/src/ReactFlightServer.js:5015@f732f2ad70f3`).
+A shared record or array has no `then` (B36, LLP 0159 B19 item 6),
+and a shared Promise reads the unmodified `Promise.prototype.then`
+(LLP 0164 B1 item 3). The arms call only `resolveRunningUnit`,
+which returns the unit that the retry set
+(`Source packages/react-server/src/ReactFlightServer.js:1176@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7720@f732f2ad70f3`),
+and `recordUnitReference`. So no step at a later position runs
+authored code, makes a hint, makes a task, pings or schedules work,
+and EH holds as B22 reads it.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MRAMQXDH`, with
+the base facts of LLP 0159 B36 for `B` in addition to those of
+B16–B23.
+
+*Proof.* The steps of B23, with these readings.
+
+1. **Where each call runs.** The calls `d(i,j)` run inside the first
+   `next` of `gi`, at a field of `R`, in the root task (B16 step 1).
+   By B36 each Promise retry, shared or not, runs after the root job,
+   and each list retry is a nested frame of its holder job. A later
+   position makes no task, ping, flush or scheduled work. The root
+   task stays in the abortable set until its row is queued
+   (`Source packages/react-server/src/ReactFlightServer.js:7822@f732f2ad70f3`),
+   so `hasPendingTask` holds
+   (`Source packages/react-server/src/ReactFlightServer.js:1125@f732f2ad70f3`)
+   and `emitHint` queues one row for each new key
+   (`Source packages/react-server/src/ReactFlightServer.js:2140@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:2145@f732f2ad70f3`,
+   `Source packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js:41@f732f2ad70f3`).
+   No call runs after an `await`, so P-ALS of LLP 0144 B6 is not used.
+2. **The hint step under the flag.** This step changes the reading of
+   B16 step 2. B16 says that only an alias arm of the ordinary part of
+   `B0` can create the ledger state. In `MRAMQXD` the later visits of
+   B36 also call `recordUnitReference`. A call with an ID that is not
+   the ID of its unit passes the own-row test
+   (`Source packages/react-server/src/ReactFlightServer.js:1279@f732f2ad70f3`)
+   and creates the state (lines 1282 and 1198–1203 of
+   `ReactFlightServer.js`). For example, a kind S Promise with the
+   holder 0 at two slots of a tree field before an iterator field in
+   walk order creates it before the hint calls run. A later hint call
+   then reaches `completeWork` (line 2149) and `completeLedgerWork`
+   (`Source packages/react-server/src/ReactFlightServer.js:7941@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:6098@f732f2ad70f3`).
+   That call passes the first test (line 6103) and returns at the
+   buffered test, because the declarations are `null`
+   (`Source packages/react-server/src/ReactFlightServer.js:6106@f732f2ad70f3`).
+   The only writers of the declarations are lines 5871 and 5912, in
+   `ensureLedgerDeclared` and `ensureLedgerTotalDeclared`. They are
+   reached only from `outlineLedgerData` (line 4944), from
+   `serializeLedgerTotal` (lines 4952 and 6183) and from
+   `emitLedgerDeltas` (line 6133, after the buffered test). The first
+   two need authored ledger use, which B12 and EH exclude. So the
+   declarations stay `null` also when a later visit has created the
+   state, and a hint completion reads two fields and writes nothing.
+   It does not read or change the dirty list, a dirty reference or a
+   Set. A completion returns at the first or the second test (6103,
+   6106). This replaces the corresponding sentence of B16 step 2.
+
+   **The bridge.** Add the hint key set to the fields of J5, as in B16
+   step 2. The hint step reads and writes no `currentUnit` and no unit
+   (`Source packages/react-server/src/ReactFlightServer.js:5848@f732f2ad70f3`
+   and the dispatcher above). A hint row has no holder and no creator,
+   its ID field is empty (line 5854), and the client ignores its ID
+   (`Source packages/react-client/src/ReactFlightClient.js:6013@f732f2ad70f3`).
+   So the running unit at each later visit, and so each call
+   `recordUnitReference(u, x)` of the B36 list, is the same in the
+   runs of `BH` and `B`
+   (`Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5022@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5054@f732f2ad70f3`).
+   The dirty references of each unit are the B36 union in both runs:
+   one reserved ID or a Set of reserved IDs, which can hold 0. The
+   only difference between the runs is the read-only return of each
+   hint completion. So `J` holds after every step of `BH`, and
+   `J1`–`J6` of B12 hold as B36 states them. The order of the dirty
+   list and of a Set can differ between runs (B36), and no step reads
+   it.
+3. **The inventory: sequence, charge and debt.** The hint path reads
+   and writes neither `nextChunkId` nor `pendingChunks`, makes no task,
+   dedupe entry, path entry or `writtenSymbols` entry, and reads
+   neither `modelRoot`, the row size nor `currentUnit` (B13 step 3,
+   B16 step 3). The later visits of B36 read the dedupe map and
+   `modelRoot`, and the hint path writes neither. So at the end of the
+   root job the runs of `BH` and `B` have the same queues, counters,
+   tasks, entries, units, dirty references and reactions: one path
+   entry for each shared node at its first home, and `{q, $@q}` for
+   each shared Promise. The run of `BH` also has `Hcert` in the hint
+   queue, its keys in the key set, and possibly one more scheduled
+   flush. The bound `AT = AR + nT ≤ 2^31 - 1` and the lifetime pending
+   count of B36 are those of `B`. The hints add no ID, pending unit,
+   import row, regular row or pair, and the hint loop debits no unit
+   (`Source packages/react-server/src/ReactFlightServer.js:8065@f732f2ad70f3`).
+   No later job makes a hint (EH), and a ping changes only when a
+   batch runs (B16, Deferred pings). So each later job of `BH` pushes
+   the rows and pairs of the same job of `B` for the matched job
+   order, with the same IDs. This is an inventory claim, not a run of
+   an erased server.
+4. **Framing.** The rows of `MRAMQXD` are model rows, `T` pairs and
+   Blob `o` pairs with a hex ID and a colon. Each reference (`$0:…`,
+   `$H:…`, `$@q`) is a JSON string with no raw newline (B36, Order and
+   FIFO). A hint row reads, writes and registers on no chunk (KH3, B13
+   step 4). So it changes no chunk 0, Promise chunk, list chunk, Blob
+   chunk, text chunk, alias placeholder, self patch or ready list.
+5. **Queue, pressure and close.** As in B16 step 5. All of `Hcert` is
+   queued in the root job, and no flush runs inside it. So under the
+   accepting writable each hint precedes row 0, each list row, each
+   row at `q` and each pair. At `pendingChunks = 0` every Promise
+   task, one for each distinct Promise, every list task, handle and
+   Blob task is done. A later position adds no task or listener, so
+   the abort after a hint stop reaches no listener of a pending task,
+   and EOF follows every row.
+6. **Erasure and re-split with an empty successor.** Take a completed
+   run of `BH`. By step 4 its accepted bytes are whole rows. Remove
+   the hint rows; the rest is the regular word `w0`. By B36 the rows,
+   IDs, creators and P1–P4 are those of `ρ(I)`, and only the text of
+   each row that holds a later position changes, with no new length
+   tag. So the empty length rows of `w0` are the empty Blob windows of
+   `ρ(I)`, each with the model at `b` later in its block (B16 step 6).
+   The long-text pairs and their one marker row are those of B17 under
+   P4. The re-split of LLP 0143 B6 with the empty-successor item of
+   B13 step 7 applies to the actual rows. The slices concatenate to
+   `w0`, and in each slice the client completes the same regular rows
+   in the same order as in the run of `BH`. Under DS each Date slot
+   has the same bytes in both producer runs. Re-split equality is a
+   statement about `w0` and its slices, not the execution of an erased
+   server schedule.
+7. **Dependencies, root exposure and observation.** A hint dispatch
+   changes no chunk (step 4), and by KH5 it runs no code of this
+   response. So the parse sites of LLP 0161 B29 are unchanged: no hint
+   adds a readiness edge into `q` or a lazy wrapper of `q`. Chunk 0 is
+   `INITIALIZED` at each parse of a Promise row, through its exposure
+   in a delivered value, for any number of `$@`, in the run of `BH`
+   and in the client run of each re-split. Each first-home slot keeps
+   its value, each self patch runs before its chunk is `INITIALIZED`,
+   each list is ready at its marker, and each `$@q` revives to the one
+   chunk for `q`. R-087 applies at plain-record fields only, as in B36.
+   So every completed run of `BH` has the certified observation of
+   `B`: the `MRD` observation, the node alias partition of LLP 0159
+   B34 and the Promise alias partition of LLP 0164 B7, with DS for
+   Dates, modulo the renaming of IDs. This is completed agreement
+   only. Liveness and reachability stay apart, as in B36.
+8. **The dispatch list.** As in B16 step 8: exactly `Hcert`, once
+   each, in order. ∎
+
+**Disjointness.** The hint path reads the size of the abortable set
+and the length of the pinged list, and writes the key set, the hint
+queue and the flush flag. The work of B36 reads and writes the dedupe
+map, `modelRoot`, the units and the ledger state, and reads neither
+the key set nor the hint queue. The one shared read is the ledger
+state at 6103 and 6106 in a hint completion, which is read-only
+(step 2).
+
+**Host effects and Q61.** As in B16, this section makes no claim about
+what a host does with a dispatch. No LLP 0162 lift is given for
+`MRAMQXD` or `MRAMQXDH`: the renderer identity reads stay undeclared,
+and the lift stays deferred. No new observation and no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRAMQXD`.** As in the list of LLP 0159 B36:
+  cross-holder positions with a list holder, first homes in a Promise
+  row, lists that can be `BLOCKED` at a first-home marker, shared
+  Blobs, shared Promises as whole results, and the Dates of B27 and
+  B28 and Date keys and members.
+- **Other hint sites.** As in the limits of B16. A hint after a
+  suspension needs P-ALS of LLP 0144 B6.
+- **Authored ledger use.** It can write the declarations, so a hint
+  completion can pass 6106 and run `emitLedgerDeltas`. The bridge of
+  step 2 is then the first missing premise.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
@@ -2675,6 +2887,8 @@ LLP 0159 B25, under the same premises read for `MRG`. B23 covers
 B24 covers `MRDNH` over `MRDN` of LLP 0159 B27, with DS only for its
 valid Dates and DN for the observation of an invalid whole result.
 B25 covers `MRDSH` over `MRDS` of LLP 0159 B28, with DS per slot.
+B26 covers `MRAMQXDH` over `MRAMQXD` of LLP 0159 B36, with DS per
+Date slot, and the hint classes of its subclasses that B26 names.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -2800,7 +3014,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B25 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B26 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

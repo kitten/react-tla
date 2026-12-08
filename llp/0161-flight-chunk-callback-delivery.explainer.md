@@ -2087,10 +2087,11 @@ the value of a chunk. A4–A6 are as in B28.
 **One chunk for each `q`.** Each `$@q` revives with `getChunk` for `q`
 (3082, 1966, 1988), and the receipt of the row at `q` resolves the
 chunk in the map or makes it (3738). The map has no step that removes
-it, and the normal close changes only a `PENDING` chunk (1539, B7 item
-5). The row at `q` arrives before the end (LLP 0159 B36, debt), so no
-`getChunk` for `q` takes the closed branch. So in every order of the
-parses and the receipt there is one chunk object for `q`. A
+it, and for the chunks of the domain the normal close changes only a
+`PENDING` chunk (1539, B7 item 5). The row at `q` arrives before the
+end (LLP 0159 B36, debt), so no `getChunk` for `q` takes the closed
+branch. So in every order of the parses and the receipt there is one
+chunk object for `q`. A
 cross-holder read returns `Z′` from the value of chunk 0. It makes no
 chunk, and each `$@q` slot inside `Z′` holds the chunk that the parse
 of row 0 put there. So each position of a shared Promise, also one read
@@ -2098,19 +2099,21 @@ through a cross-holder node, holds the one chunk for `q`.
 
 **Root-first lemma with repeated `$@`.** At each parse of a row at a
 Promise chunk `q` of the new work, of either kind or unshared, chunk 0
-is `INITIALIZED`.
+is `INITIALIZED`. Here `q ≠ 0`: chunk 0 is the root chunk, not a
+Promise chunk of the new work.
 
 B23 proves this when each `q` is named by one `$@`. The proof below
 does not use the number of `$@`. It uses the parse paths of the client,
 the edges above and the exposure of the chunks.
 
-1. **Parse paths.** A model chunk is parsed only at these sites: at a
-   `then` on a recipe (325); at the fill of its row when it has a
-   resolve list (1014); at the read of a lazy wrapper (516); at a
-   readiness edge to it (2697); at a lazy wrapper met on a path (2110,
-   2199, 2716, 2806); at the development debug and getter steps (1138,
-   2943); at a console row or an I/O info row (5351, 5437, 5441); and
-   in a stream, on its own chunks (4014).
+1. **Parse paths.** A model chunk is parsed only at these sites: in
+   `then` on a recipe (325, with the call at 335); at the fill of its
+   row when it has a resolve list (1014, with the call at 1038); at
+   the read of a lazy wrapper (516); at a readiness edge to it (2697);
+   at a lazy wrapper met on a path (2110, 2199, 2716, 2806); at the
+   development debug and getter steps (1138, 2943); at a console row or
+   an I/O info row (5351, 5437, 5441); and in a stream, on its own
+   chunks (4014).
 2. **No edge from another row.** By the edges above, no row other than
    the row at `q` has a readiness edge to `q`. A self edge of the row
    at `q` runs only in the parse of `q`, while `q` is `BLOCKED`, and
@@ -2125,11 +2128,15 @@ the edges above and the exposure of the chunks.
 4. **No development, profiling or stream parse.** As in B23: the
    production bundle has no `__DEV__` and no profiling step, so 1138,
    2943, 5351, 5437 and 5441 do not run, and a stream parses only its
-   own chunks, while `q` is a model chunk.
+   own chunks, while `q` is a model chunk. The tee, with its rows of
+   `beginRow` and its entry points at 6141 and 6155, is outside the
+   domain (B1): at the pin only the turbopack Node client imports the
+   tee module, and no file of `react-server-dom-webpack` names a tee.
 
-So each parse of `q` is at 325 or at 1014. At 325 the program calls
-`then` on `q`. At 1014 the resolve list of `q` is not empty, and by
-item 2 and B2 item 4 each entry is a program function. So each parse
+So each parse of `q` is the call at 335 or at 1038. At 335 the
+program is in a call of `then` on `q`. At 1038 the resolve list of `q`
+is not empty, and by item 2 and B2 item 4 each entry is a program
+function. So each parse
 of `q` follows a `then` on `q` by the program, and the program holds
 `q` before that call.
 
