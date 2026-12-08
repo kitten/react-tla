@@ -191,7 +191,12 @@ registered twice on `c` is called twice, once for each registration.
 *Proof.* `c` reaches `INITIALIZED`. For a designated cell, LLP 0155 B5
 and SV give its row and the dispatch of `s:C`. A model parse succeeds,
 by LLP 0151 B4 for an item, LLP 0152–0154 B4 for the terminal and
-LLP 0155 B5 for a reserved extra. A parse that ends `BLOCKED` on a
+LLP 0155 B5 for a reserved extra. On a handle of items 2–4 an outcome
+can also hold nested records, dense arrays and text or binary leaves
+(LLP 0157 B1 item 1), which LLP 0151 B4 does not cover. A text or
+binary definition is installed before its first reader (LLP 0134 B8,
+as LLP 0161 B1 states), so such a parse reads it initialized and does
+not wait on it. A parse that ends `BLOCKED` on a
 Blob completes when the last missing row at a `b` is dispatched
 (LLP 0158 B6, B13 and B8). A fast-path chunk is `INITIALIZED` at the
 call (LLP 0155 B4). So S1 and S3 of LLP 0141 B8 hold, and S2 holds
@@ -263,7 +268,9 @@ boundary of every controller. For a return it is after the latch
 (LLP 0158 B6). Every Blob position of `o` is filled before the grant.
 A cell of LLPs 0150–0154 without Blob leaves is never deferred: its
 parse reads only initialized definitions or chunk `U` (LLP 0151 B4,
-LLP 0152–0154 B4). A surplus cell reads no chunk (LLP 0155 B6) and is
+LLP 0152–0154 B4). A cell of a handle of items 2 and 3 without Blob
+leaves is never deferred either: its text and binary definitions are
+installed before its parse (LLP 0134 B8, as in B3). A surplus cell reads no chunk (LLP 0155 B6) and is
 never deferred.
 
 **Summary.** The grant kind of `c` depends on whether a function was

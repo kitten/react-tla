@@ -1603,7 +1603,9 @@ composition, and leaves this claim unchanged. That the server, the
 host and the program supply the four obligations is a premise, as
 source liveness in LLP 0153 B14. The yield and plain-writer
 compositions of B11, `FlightYieldDemand` and the demand model of
-LLP 0151 are not projected. LLP 0152 has no split model. Delivery,
+LLP 0151 are not projected. LLP 0152 B11 adds a split certificate of
+the scalar return, but no projection of the plain-writer composition
+onto it is proved. Delivery,
 callback order, EOF, rejection, a `then` with only a reject function
 and the development client are not covered. The link to the pinned
 client is the prose of B2–B7 and of LLP 0153 B4 and B11.
@@ -1985,10 +1987,11 @@ writer kind (step 1), but K5 reads only the state of the cell. ∎
 **The split projection is not needed.** B15 uses K0–K3 of B14, Z and
 the B10 laws. K2 of B14 ends with the image of `GC` under `PS` and T3
 and T4 of LLP 0153 B14, but only K6 of B14 uses them, and B15 does
-not. Steps 1–3 use no certificate. The two producers also have no split
-certificate: LLP 0151 has only its demand model, and LLP 0152 has no
-split model. So this section gives no analogue of `SplitTerminates` and
-no fairness of an image. With `NeedCalls ≥ NItems + 1` and
+not. Steps 1–3 use no certificate. LLP 0151 has only its demand model,
+with no split certificate. LLP 0152 B11 adds a split certificate of the
+scalar return, but no projection of `FlightSurplusReturn` onto it is
+proved. So this section gives no analogue of `SplitTerminates` and no
+fairness of an image. With `NeedCalls ≥ NItems + 1` and
 `1 … NItems + 1 ⊆ NeedThens`, K5 gives a fact on the composition: each
 of the cells `1 … NItems + 1` is initialized. For the plain writer the
 parse of the terminal cell then has set `qwst` to `"init"`.
