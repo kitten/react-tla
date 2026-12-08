@@ -612,6 +612,19 @@ value of its chunk, and each reference one fulfillment. Eager and
 deferred grants are inside row dispatches, before EOF. Only listed
 order facts hold. It has no model and adds no gate result.
 
+[LLP 0162](../../llp/0162-flight-final-tree-lift.explainer.md)
+lifts completed decoded equality to the final tree under Q61 for one
+class: inputs of `MRF` of LLP 0159 B19 over the bases of LLPs
+0156–0158 except `MX1`, a fixed call program in the root callback,
+and positional boundary renderers on the pinned production DOM client.
+React's reads of a chunk are stutters, and Flight delivers each React
+registration once with the value of its chunk. Settled values do not
+change, under the premise that the traced client write sites are
+complete. The surplus wrapper shapes agree on `done` and `value`. The
+per-boundary commit argument of LLP 0111 B5 holds for each boundary
+and host parent. React service and the absence of React writes to a
+chunk stay premises. It has no model and adds no gate result.
+
 ### Round-wide obligation ledger
 
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
