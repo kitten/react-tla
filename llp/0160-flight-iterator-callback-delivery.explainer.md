@@ -33,7 +33,8 @@ deferred grants, and allocation from delivery. B5 separates direct
 `then` from promise jobs. B6 covers reentry by returning callbacks. B7
 lists the only order facts that hold. B8 maps the flag of the models
 to delivery. B9 separates schedule-dependent order from observation
-equality. B10 gives the limits.
+equality. B10 gives the limits. B11 carries B2–B7 and B9 to `MX1` of
+LLP 0157 B12, one `X` field as the only root field.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -52,7 +53,8 @@ successful handles:
 2. each single-shot handle of the mixed root of LLP 0156 B1 and B10,
    by its own controller (LLP 0156 B6, B9);
 3. each `X` handle of LLP 0157 B1, with any finite number of readers
-   (LLP 0157 B4–B5);
+   (LLP 0157 B4–B5), and the one `X` handle of `MX1` of LLP 0157 B12
+   (B11);
 4. each handle of items 2 and 3 with the Blob leaves of LLP 0158 B1,
    B12, B13 and B14.
 
@@ -474,6 +476,65 @@ Prose-only. This LLP does not cover:
 - a time bound, concrete reachability of a schedule, a Q60 cutoff or a
   Q62 qualified pass.
 
+### B11: Corollary for one `X` as the only root field
+
+Prose-only. Let `MX1` be the input of LLP 0157 B12: the root `R` has
+exactly one own field, it holds an `X` field of LLP 0157 B1 item 1,
+and items 1 and 3–6 of LLP 0157 B1 hold. So the field has any finite
+number `r ≥ 0` of readers with fixed call counts, and its outcomes have
+no Blob leaf. The `MB1` of LLP 0158 B12 with an `X` field and no Blob
+leaf is `MX1` (LLP 0158 B12 item 4).
+
+**Claim.** B2–B7 and B9 hold for each site of the one handle of
+`MX1`, under the premises of B1. So in the production profile each
+path-D registration with a resolve function on such a site gets
+exactly one call, with the result object of its site and no receiver.
+Its reject function is never called. A path-N registration gets one
+resolve call and one J2. Each grant is eager or late.
+
+*Check that no step uses a second field.* B1 item 3 names the handles
+of LLP 0157 B1, and item 2 of LLP 0157 B1 asks for a second field. No
+step of B2–B9 uses that item. Each step uses facts about one cell, one
+controller and its readers, or the client source:
+
+1. **Premises.** `MX1` is the input `M` of LLP 0156 B10 with `k = 1`
+   (LLP 0157 B12 item 2). So P1–P5 of LLP 0155 B1 hold for the handle,
+   with P2 replaced by the reader structure of LLP 0157 B4, which
+   LLP 0157 B12 item 3 gives for `MX1`. SV for an `X` handle is
+   LLP 0157 B6, which LLP 0157 B12 item 4 gives for `MX1`. NS, IN and
+   H1–H3 are premises on the program, the callbacks and the
+   intrinsics. They do not mention the other fields of the root.
+2. **B2.** L1–L6 are facts about one cell `c` and the client source.
+   L2 uses that an iterator cell is in the buffer of its controller,
+   not in `response._chunks`. This holds for every controller.
+3. **B3.** The proof uses the row of each designated cell and the
+   dispatch of `s:C` (LLP 0155 B5 and SV), the successful parse of each
+   cell of the handle, and, for the readers of an `X` handle, the
+   shared cells of LLP 0157 B4–B5. Each of these is per handle, and
+   LLP 0157 B12 item 3 gives LLP 0157 B4–B5 for `MX1`. The clause for
+   a parse that ends `BLOCKED` on a Blob is vacuous, because no outcome
+   has a Blob leaf.
+4. **B4.** The eager and late kinds use the write of the cell and the
+   write index of LLP 0155 B7 and LLP 0157 B4. The deferred kind needs
+   a missing model at a Blob ID of LLP 0158. The handle has no such ID,
+   so no grant on a site of `MX1` is deferred.
+5. **B5 and B6.** B5 is about path N, H1–H3 and jobs. In B6 a nested
+   `next()` gets the site of its ordinal by LLP 0157 B4. The clause for
+   a call on another handle (LLP 0156 B6) is vacuous: there is one
+   handle.
+6. **B7.** Items 1–3, 6 and 7 are facts about one cell. Item 4 is the
+   `close` of one controller. Item 5 uses P1 and P4 of the handle.
+   Item 8 uses the Node stream and LLP 0093, not the root. The clauses
+   about deferred grants are vacuous.
+7. **B9.** A registration is named by its handle, reader, ordinal and
+   index. With one handle the handle part is constant. The outcome of
+   each ordinal and the alias relations are those of LLP 0157 B5 and
+   B7, which LLP 0157 B12 items 3–4 give for `MX1`.
+
+B8 reads the models of LLPs 0151 and 0153, which have no `X` handle.
+This corollary does not use it. No model run checks `MX1`
+(LLP 0157 B12).
+
 ## Boundary contract
 
 **Premises.** B1: P1–P5 of LLP 0155 per handle, normal service (NS),
@@ -538,7 +599,7 @@ and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B9 with the cited lines and LLPs.
+1. **Proof.** B2–B9 and B11 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

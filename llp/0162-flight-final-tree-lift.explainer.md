@@ -22,7 +22,8 @@ one class of inputs and one class of renderers:
 - the inputs are those of `MRF` of
   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
-  [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md) and
+  [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
+  with its B12, and
   [0158](0158-flight-blob-leaves-mixed-root.explainer.md), with a fixed
   call program on their successful iterator handles;
 - the renderers are positional boundary renderers: function components
@@ -41,11 +42,11 @@ commit correspondence for several boundaries. B8 states and proves the
 lift. B9 states the reusable rule. B10 lists the missing obligations.
 
 The proof reuses only proved completed equality and delivery:
-LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5
-and B7, LLP 0160 B3 and LLP 0161 B5. For `EX` it also reuses the parse
-forms and slot lemma of LLP 0159 B6 and B15, LLP 0158 B6, the grant
-kinds of LLP 0160 B4 and LLP 0161 B7, and the list lemmas of LLP 0160
-B2 and LLP 0161 B3. It reuses the per-boundary commit
+LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
+B7 and B12, LLP 0160 B3 and B11, and LLP 0161 B5. For `EX` it also
+reuses the parse forms and slot lemma of LLP 0159 B6 and B15,
+LLP 0158 B6, the grant kinds of LLP 0160 B4 and LLP 0161 B7, and the
+list lemmas of LLP 0160 B2 and LLP 0161 B3. It reuses the per-boundary commit
 argument of LLP 0111 B5. It does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
@@ -63,22 +64,33 @@ whose base input (LLP 0159 B1) is one of these:
 
 - `M` of LLP 0156 B10 with `k ≥ 1`;
 - `MX` of LLP 0157 B1;
-- `MB` of LLP 0158 B1 or `MB1+` of its B14, with the widening of its
-  B13;
-- `MB1` of LLP 0158 B12, with the widening of its B13, when its field
-  is single-shot, or when its field is an `X` and at least one outcome
-  of that field holds a Blob leaf.
+- `MX1` of LLP 0157 B12;
+- `MB` of LLP 0158 B1, `MB1` of its B12 or `MB1+` of its B14, with the
+  widening of its B13.
 
-`MX1` of LLP 0157 B12 is outside `D`. LLP 0160 B1 item 3 names the
-handles of LLP 0157 B1 only, and this LLP does not read item 4 of
-LLP 0160 B1 as naming an input with no Blob leaf. An `MB1` whose `X`
-field has no Blob leaf is `MX1` (LLP 0158 B12 item 4), so it is also
-outside `D`. The other inputs with no Blob leaf stay in `D` through
-their own bases: a single-shot `MB1` is `M` with `k = 1`, `MB` is `MX`
-with `k ≥ 2` or `M`, and `MB1+` is `M` with `k = 1` or `MX`
-(LLP 0158 B12 item 4 and B14). An independent delivery proof for the
-handles of `MX1` would remove this exclusion. This LLP does not give
-one.
+**`MX1` in `D`.** These prerequisites hold for `MX1`, and they are the
+ones that B3–B8 use for the other bases:
+
+1. **Base of LLP 0159.** LLP 0159 B1 names `MX1` as a base input, and
+   its B7 and B19 give the certified observation of `MRF` over it.
+2. **Chunk delivery.** LLP 0161 B1 takes every input of `MRF` of
+   LLP 0159 B19, with its base input. So the model chunks of an input
+   over `MX1` are in the domain of LLP 0161.
+3. **Site delivery.** LLP 0160 B11 gives B2–B7 and B9 of LLP 0160 for
+   each site of the one handle of `MX1`, and LLP 0160 B1 item 3 names
+   that handle. Every grant on such a site is eager or late.
+4. **Family lemmas.** LLP 0157 B12 gives LLP 0157 B2–B8 for `MX1`.
+   These include the site law, the outcome law and the identity
+   relations of LLP 0157 B4–B5 that B3 and B5 read. The site law
+   across handles of LLP 0156 B6 is vacuous with one handle.
+
+An `MB1` whose `X` field has no Blob leaf is `MX1` (LLP 0158 B12
+item 4), so it is in `D` by the same steps. The other inputs with no
+Blob leaf are in `D` through their own bases: a single-shot `MB1` is
+`M` with `k = 1`, `MB` is `MX` with `k ≥ 2` or `M`, and `MB1+` is `M`
+with `k = 1` or `MX` (LLP 0158 B12 item 4 and B14). In this LLP a
+citation of LLP 0160 B2–B7 or B9 for a site of `MX1` is through
+LLP 0160 B11.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -86,8 +98,8 @@ outcomes: no new work of LLP 0159 reads or writes a controller or a
 value of a handle (LLP 0159 B4), the handles have the outcomes of the
 base class (LLP 0159 B7), and a late root grant only removes schedules
 (LLP 0159 B6). So each iterator site of an input of `D` is a site of
-LLP 0160 B1 items 2–4. This is the one composition step that this LLP
-adds between LLPs 0159 and 0160.
+LLP 0160 B1 items 2–4, with LLP 0160 B11 for `MX1`. This is the one
+composition step that this LLP adds between LLPs 0159 and 0160.
 
 **Profile.** The pinned production Flight client, the pinned
 production React DOM client, the pinned build with the ledger flag on
@@ -263,8 +275,19 @@ others, and none of them writes a chunk:
   `ReactChildFiber.js` and `ReactFiberBeginWork.js`.
 
 The class has no actions and no hook other than `use` (B2 item 3), and
-a fiber is not a chunk. A text search does not see a write through a
-computed key, a spread or a helper, so `RW` stays a premise.
+a fiber is not a chunk.
+
+The search covers only `packages/react-reconciler/src`. Outside it,
+`lazy` writes the `status` and `value` of a thenable
+(`Source packages/react/src/ReactLazy.js:127@f732f2ad70f3`), and the
+`Children` API writes `status`, `value` and `reason` of a thenable
+child (`Source packages/react/src/ReactChildren.js:119@f732f2ad70f3`
+and lines 120–132). `lazy` is outside the class (B2 item 1). The
+`Children` API is not a declared read or rule of B5 and B6, so code of
+the class does not call it. The search does not cover React DOM, the
+Scheduler or the other packages. A text search also does not see a
+write through a computed key, a spread or a helper. So `RW` stays a
+premise.
 
 **Consequences.**
 
@@ -348,17 +371,43 @@ It renders a sync lane in the microtask, or it schedules
 which runs it from `setImmediate`, a `MessageChannel` message or a
 timer
 (`Source packages/scheduler/src/forks/Scheduler.js:531@f732f2ad70f3`).
-The other callers of `performWorkOnRoot` are `flushSync`, `act`,
-`flushRoot` and the flushes inside a commit or a passive effect pass.
-The program calls neither `flushSync` nor `act` (`RS` item 1).
-`flushRoot` is called only by `attemptSynchronousHydration`, for a
-root that is dehydrated, and the root of `RS` item 1 has no
-hydration. The other flushes run inside a render job. Hints are
+
+**What runs in a client step.** A client step runs client code and
+the functions that the client calls. With the unmodified intrinsics
+of IN and A3, those are the functions in the lists of a chunk, and
+every such entry is a function passed to `then` or a reference (L2 of
+LLP 0160 B2, LLP 0161 B1). The program passes only `f0`, and React
+passes only `noop`, `onResolution` and `settle` (items 2–4). So React
+code runs in a client step only when one of these four functions
+reaches it. `noop` reaches none. `settle` reaches only the resolve
+function of a native promise. `onResolution` and `render` reach only
+the lines above, which end in `ensureRootIsScheduled`. It adds the
+root and schedules a microtask, or, in its fallbacks, a Scheduler task
+(line 620 of `ReactFiberRootScheduler.js`). It renders nothing. So no
+other entry point of React runs in a client step.
+
+The list of other entry points is a search result, not a complete
+inventory. The claim does not depend on it. The search finds these
+callers of a render or of a sync flush: `flushSync`
+(`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1863@f732f2ad70f3`),
+`act`, `flushRoot`
+(`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1800@f732f2ad70f3`),
+the exported `flushSyncWork`
+(`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1894@f732f2ad70f3`),
+which the event batching of React DOM calls
+(`Source packages/react-dom-bindings/src/events/ReactDOMUpdateBatching.js:41@f732f2ad70f3`),
+the `flushSyncWork` of the React DOM dispatcher
+(`Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5212@f732f2ad70f3`),
+and the flushes inside a commit or a passive effect pass. The program
+calls neither `flushSync` nor `act` (`RS` item 1). `flushRoot` is
+called only by `attemptSynchronousHydration`, for a root that is
+dehydrated, and the root of `RS` item 1 has no hydration. The class
+has no event handler (B2 item 2), so no event batching runs. Hints are
 outside the class (LLP 0156 B1 item 3, B10 below), so the client calls
-no React DOM dispatcher. By `EL` no job starts inside a client step,
-which is synchronous code. `f0` calls `render` last, and `f0` is on
-the stack until it returns, so every React job runs after `f0`
-returns. ∎
+no React DOM dispatcher. The other flushes run inside a render job.
+By `EL` no job starts inside a client step, which is synchronous code.
+`f0` calls `render` last, and `f0` is on the stack until it returns,
+so every React job runs after `f0` returns. ∎
 
 So React gives no bytes to the response and does not end it: A6 of
 LLP 0161 B1 and P4 of LLP 0155 B1 hold with React. Each `then` by React
@@ -370,12 +419,28 @@ factory call, so the site law of LLP 0157 B4 sees only the calls of
 premise that the React jobs run and return.
 
 **`EX`: extra React registrations.** **Claim.** Take a run of an input
-of `D` under `Π` with the React registrations of a render. Its call
-program, the outcome of each call, the settled value of each admitted
-chunk and of chunk 0, and the delivery of each registration are those
-that the family proofs give for `Π` alone. So the run has the
-certified observation `≈` of B5. This holds for any number of React
-registrations, at any steps, in any order.
+of `D` under `Π` with the React registrations of a render. These parts
+of the run are those that the family proofs specify for `Π` alone:
+
+1. the call program of `Π`;
+2. the outcome of each call, by the outcome law of its site
+   (LLP 0155 B5, LLP 0157 B5): an item, the return, or done with
+   `undefined`;
+3. the decoded value at each authored position, from the step at
+   which the chunk that holds it is settled;
+4. the delivery of each registration of `Π`.
+
+So the run has the certified observation `≈` of B5. This holds for any
+number of React registrations, at any steps, in any order.
+
+The claim compares specified outcomes and decoded values. It does not
+compare a chunk of this run with the same chunk in a run of `Π` alone.
+In a run of `Π` alone a cell with a late write that no `then` reaches
+stays a recipe, with no result object (LLP 0160 B4), so that run can
+have no settled value at the chunk. The family proofs fix the outcome
+of a call by its ordinal and the decoded value of a position by the
+input. This holds whatever step parses the chunk: in a write with a
+listener, or at a later first `then` (LLP 0155 B5, LLP 0160 B4).
 
 *Proof.* **The call program.** By `RJ` no React step that acts on a
 chunk runs before `f0` returns. `Π` makes all its calls in `f0`, and
@@ -424,6 +489,11 @@ gives the same slot value for an inline use and for a use that waits.
 LLP 0158 B6 gives a cell parse before or after the row at each `b`.
 LLP 0160 B4 and LLP 0161 B7 give the eager, late and deferred grant
 kinds, with one value that is made once and filled before each grant.
+LLP 0160 B4 states the late kind for a `then` of the program. L1 of
+LLP 0160 B2 and M1 of LLP 0161 B3 do not depend on the caller. A
+`then` by React is made in a job, at a step boundary of every
+controller (`RJ`), which is a call in a job of LLP 0161 B7 item 4. So
+the late form applies to it with the same proof.
 In each form the parse reads the same row and the same settled targets
 (B4), so each slot gets the same value. The time of the first parse of
 a chunk is a schedule fact in those proofs, not a fact of the program,
@@ -437,8 +507,8 @@ the outcomes of the base class (LLP 0159 B7), because their
 controllers see the same rows and the same calls.
 
 So the calls, their outcomes and the decoded value at each authored
-position are those of a run of `Π` alone, and LLP 0159 B7 and B19 with
-the base classes give `≈` for two runs. ∎
+position are those that the family proofs specify for `Π` alone, and
+LLP 0159 B7 and B19 with the base classes give `≈` for two runs. ∎
 
 `EX` does not prove the parse-form lemmas again. It uses them as the
 family LLPs state them. It also does not pair React registrations
@@ -666,11 +736,10 @@ obligation.
   callback in a native promise, and `trackUsedThenable` writes
   `_debugInfo` in development. React 19.3.1 and other builds have no
   source correspondence here.
-- **`MX1` and the families outside `D`.** L1 or L2 for the input:
-  LLP 0160 B1 does not name `MX1`, also as the `MB1` with an `X` field
-  and no Blob leaf (B1). LLPs 0126, 0130 and 0143–0154 as
-  standalone roots, LLP 0112 B7–B13, LLP 0133 outside the base class,
-  hints and authored ledger use need their own L1–L3.
+- **The families outside `D`.** L1 or L2 for the input: LLPs 0126,
+  0130 and 0143–0154 as standalone roots, LLP 0112 B7–B13, LLP 0133
+  outside the base class, hints and authored ledger use need their own
+  L1–L3.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the own-key order of a record, Dates, symbols, binary leaves,
@@ -687,7 +756,8 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises. `RJ` uses `RS` item 1: a program that calls
+  stay premises. The search for `RW` covers only the reconciler. `RJ`
+  uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
   scheduling, retry or commit liveness, and no general renderer
@@ -718,11 +788,11 @@ exclusions. The list is not complete.
 - [LLP 0159](0159-flight-blob-root-fields.explainer.md) B4, B6, B7 and
   B19, [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
   B6 and B10, [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-  B5 and B7, [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md)
+  B5, B7 and B12, [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md)
   B7 and [LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5
   give the completed observation.
 - [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B2–B4
-  and [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md)
+  and B11 and [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md)
   B3–B5 and B11 give delivery and the write sites.
 - LLP 0159 B6 and B15, LLP 0158 B6, LLP 0160 B2, B4 and B6, and
   LLP 0161 B3, B7 and B8 give the list lemmas, the parse forms and the
@@ -732,7 +802,10 @@ exclusions. The list is not complete.
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1856@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberHooks.js:2306@f732f2ad70f3`
   and `Source packages/react-reconciler/src/ReactFiberHooks.js:2342@f732f2ad70f3`
-  are the other writes that the `RW` search finds.
+  are the other writes that the `RW` search of the reconciler finds.
+  `Source packages/react/src/ReactLazy.js:127@f732f2ad70f3` and
+  `Source packages/react/src/ReactChildren.js:119@f732f2ad70f3` are
+  writes to a thenable outside that search.
 - `Source packages/shared/noop.js:10@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2809@f732f2ad70f3`,
   `Source packages/react-dom/src/client/ReactDOMRoot.js:107@f732f2ad70f3`,
@@ -745,6 +818,12 @@ exclusions. The list is not complete.
   `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:866@f732f2ad70f3`
   and `Source packages/scheduler/src/forks/Scheduler.js:531@f732f2ad70f3`
   put React render work in jobs (`RJ`).
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1800@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1863@f732f2ad70f3`,
+  `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1894@f732f2ad70f3`,
+  `Source packages/react-dom-bindings/src/events/ReactDOMUpdateBatching.js:41@f732f2ad70f3`
+  and `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5212@f732f2ad70f3`
+  are other entry points of sync work that the `RJ` search finds.
 - `Source packages/react-reconciler/src/ReactFiberThenable.js:122@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberThenable.js:217@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberThenable.js:251@f732f2ad70f3`

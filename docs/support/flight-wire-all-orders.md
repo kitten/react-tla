@@ -587,7 +587,9 @@ open. It has no model and adds no gate result.
 [LLP 0160](../../llp/0160-flight-iterator-callback-delivery.explainer.md)
 replaces the listener flag with delivered callbacks for the successful
 designated and surplus iterator sites of LLPs 0150–0158, in the normal
-service domain of LLP 0141. A resolve list is detached once and called
+service domain of LLP 0141. Its B11 carries this to one `X` field as
+the only root field (`MX1` of LLP 0157 B12), with eager and late grants
+only. A resolve list is detached once and called
 once, in list order, with the result object of its cell. Each
 registration with a resolve function gets exactly one call, and no
 reject function is called. The grant is eager inside the write, late
@@ -615,15 +617,16 @@ order facts hold. It has no model and adds no gate result.
 [LLP 0162](../../llp/0162-flight-final-tree-lift.explainer.md)
 lifts completed decoded equality to the final tree under Q61 for one
 class: inputs of `MRF` of LLP 0159 B19 over the bases of LLPs
-0156–0158 except `MX1`, a fixed call program in the root callback,
+0156–0158, `MX1` included, a fixed call program in the root callback,
 and positional boundary renderers on the pinned production DOM client.
 React's reads of a chunk are stutters, and Flight delivers each React
 registration once with the value of its chunk. React work runs only in
 jobs, never inside a Flight client step, under the host
 run-to-completion premise. The schedule-dependent React registrations
 change neither the program calls, their outcomes nor the decoded
-values, whatever step parses each chunk. The `MB1` input with an `X`
-field and no Blob leaf is `MX1`, and it is outside the class. Settled
+values, whatever step parses each chunk. `MX1`, also as the `MB1`
+input with an `X` field and no Blob leaf, is in the class by the
+delivery corollary of LLP 0160 B11. Settled
 values do not change, under the premise that the traced client write sites are
 complete. The surplus wrapper shapes agree on `done` and `value`. The
 per-boundary commit argument of LLP 0111 B5 holds for each boundary
