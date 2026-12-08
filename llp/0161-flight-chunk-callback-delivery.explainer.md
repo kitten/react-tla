@@ -40,7 +40,8 @@ LLP 0159 B27, and B21 for the shared valid Dates of `MRDS` of LLP
 0159 B28. B22 admits the same-row aliases of the shared records and
 arrays of `MRA` of LLP 0159 B29. B23 admits the cross-holder
 references of `MRAX` of LLP 0159 B30, from Promise rows into the root
-chunk.
+chunk. B24 admits the same-row aliases of the shared Maps and Sets of
+`MRM` of LLP 0159 B31, with a list that is ready at its marker.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -83,11 +84,11 @@ The premises are these:
   chunks form a finite DAG. The only readiness edges from a row to its
   own ID are the same-row aliases of B11. For the new work this is N6
   and U2 of LLP 0159 B19, with no same-row alias, for `MRA` the
-  same-row aliases of B22, and for `MRAX` also the edges from rows at
-  `q` to chunk 0 of B23. For the base input it
-  is the rank induction of LLP 0134 B8 and the backward model order of
-  LLP 0107, and its same-row aliases are those of B11. A1 does not
-  restrict `$@`. The relation that also has the `$@` edges need not be
+  same-row aliases of B22, for `MRAX` also the edges from rows at
+  `q` to chunk 0 of B23, and for `MRM` the same-row aliases of B24.
+  For the base input it is the rank induction of LLP 0134 B8 and the
+  backward model order of LLP 0107, and its same-row aliases are those
+  of B11. A1 does not restrict `$@`. The relation that also has the `$@` edges need not be
   acyclic: a Promise result can refer by a path to its first copy in
   the root (LLP 0107 B1 and Model), while the root names that Promise
   by `$@`.
@@ -718,10 +719,11 @@ Prose-only. This LLP does not cover:
 - a cycle of readiness edges between distinct chunks, a cyclic
   authored object, the cycle path of 785, and a cycle step of 1232
   for a reference that is not a self reference of B11;
-- a same-row path that ends at or goes through a Map, Set or Blob
+- a same-row path that goes through a Map, Set or Blob slot, a path
+  that ends at a Map or Set slot other than those of B24 or at a Blob
   slot, a `$@` slot, a handle slot, a deleted field or another alias
-  slot, same-row aliases in the new work other than those of B22,
-  references across holders other than those of B23, and
+  slot, same-row aliases in the new work other than those of B22 and
+  B24, references across holders other than those of B23, and
   malformed or forged rows;
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
@@ -1543,9 +1545,33 @@ references to the same records and arrays.
 work, chunk 0 is `INITIALIZED`.
 
 Proof. A row at `q` is parsed in its fill only when `q` has a resolve
-list (M3), or at the first `then` on the recipe (M1). No readiness
-edge targets `q`, so no nested parse reads it, and the client calls
-`then` on no chunk of the class (B2 item 4). So each parse of `q`
+list (M3), or at the first `then` on the recipe (M1). The other parse
+paths of the client do not reach `q`:
+
+- a readiness edge parses its target nested
+  (`Source packages/react-client/src/ReactFlightClient.js:2697@f732f2ad70f3`),
+  and no readiness edge targets `q`;
+- a lazy wrapper is parsed when it is read
+  (`Source packages/react-client/src/ReactFlightClient.js:516@f732f2ad70f3`)
+  or met on a path
+  (`Source packages/react-client/src/ReactFlightClient.js:2110@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2199@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2716@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2806@f732f2ad70f3`),
+  and no lazy wrapper has `q` as its payload, because `q` is named
+  only by one `$@` (B2);
+- debug rows and development getters parse their chunks
+  (`Source packages/react-client/src/ReactFlightClient.js:1138@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2943@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5351@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5437@f732f2ad70f3`),
+  and the production client of B1 has none;
+- a stream parses its own chunks
+  (`Source packages/react-client/src/ReactFlightClient.js:4014@f732f2ad70f3`),
+  which are in the domain of LLP 0160, and `q` is a model chunk.
+
+So no nested parse reads `q`, and the client calls `then` on no chunk
+of the class (B2 item 4). So each parse of `q`
 follows a `then` on `q` by the program, and the program holds `q`
 before that call. The program holds `q` only after it receives a
 value from which `q` is reachable (B2 item 2). Under A3 the program
@@ -1619,6 +1645,103 @@ program subscribes to completes when its row has arrived and its own
 Blob and list waits are released. The limits of B12 apply with the
 cases outside LLP 0159 B30.
 
+### B24: Same-row aliases of the shared collections of `MRM`
+
+Prose-only. Take LLP 0159 B31 with A1–A7 of B1 as follows. The
+readiness edges between distinct chunks are those of `MRF` for the
+input with a short string at each later position of each shared node
+and shared collection, because the rows have the same uses
+(LLP 0159 B31). So they form the DAG of N6 of LLP 0159 B19. The only
+new edges are the aliases `$H:k1:…:kn` from the row of `H` to `H`
+itself, so A1 holds as in B22. A2 holds: each path names own data
+fields of first-home shells and ends at the first-home slot of a
+shared collection. A3–A7 are unchanged, because the decoded values are
+those of B22 with more references to the same collections.
+
+**S1 of B11, with one more target.** Each path starts at the value of
+the row of `H` and goes only through first-home slots of records,
+arrays, lists `E` and pairs, so through no alias, constructor, Blob,
+`$@`, handle or deleted field. No path passes through a collection,
+because no server entry has a collection as its parent (LLP 0159 B31).
+The path ends at the first-home slot of the shared collection `Y`,
+which holds the `$Q` or `$W` marker of the list chunk `L` of `Y`. This
+adds one target to B11 S1: a slot whose marker revives to a collection
+in the parse of `H`. The alias reaches the reference case as in B22
+(3045, 2664).
+
+**Ready list at the marker.** The row at `L` precedes the row of `H`
+(LLP 0159 B19), and a model row is parsed only when it is complete
+([LLP 0100](0100-flight-row-completion.explainer.md)). Chunk `L` is
+internal-only and is named only by its one marker (B2). Its row
+arrives before the row of `H` is complete, so no parse has met the
+marker, and the fill finds no resolve list and parses nothing (1014).
+So `L` is a recipe at the parse of `H` (LLP 0159 B19). So at the marker,
+`getOutlinedModel` finds `L` with a resolved model and parses it
+nested (2697), with the handler of `H` saved and restored (1337). Each
+use in the row at `L` is one of these:
+
+- the marker of an inner list, which ends `INITIALIZED` at its parse,
+  by induction on depth;
+- a same-row alias of `L`, which the completion of the parse of `L`
+  patches (B11, B22, with `e = 0` for `L`);
+- `$@`, which is not a use.
+
+By item 2 of LLP 0159 B31 no Blob is a use in these rows. So the parse
+of `L` adds no wait and ends `INITIALIZED` in its completion (B11 S4).
+`getOutlinedModel` then takes the initialized branch with the empty
+path. The mapper runs once (2821), and it is `createMap` or
+`createSet` (3175, 3180), which returns a new Map or Set `Y′` from the
+list (2891, 2898). The revival writes `Y′` into the first-home slot.
+The marker adds no handler, dependency or reference. So after the
+revival the first-home slot holds `Y′`, and it is not a slot that
+waits.
+
+**S2–S5 of B11.** Each alias meets `H` `BLOCKED` and adds a self
+reference, as in B22. In the completion, `fulfillReference` walks the
+path through own fields
+(`Source packages/react-client/src/ReactFlightClient.js:2175@f732f2ad70f3`),
+and its last step reads the first-home slot, which holds `Y′`. `Y′` is
+not a lazy wrapper: the unmodified client constructor made it, it has
+no own property, and its prototype chain is the unmodified
+`Map.prototype` or `Set.prototype` and `Object.prototype` (A3), so it
+has no `$$typeof` field. The mapper of the alias returns `Y′` unchanged
+(2974), and the step writes it into the alias slot
+(`Source packages/react-client/src/ReactFlightClient.js:2215@f732f2ad70f3`,
+2221). The key is not empty and not `__proto__`, and no parent is an
+element tuple, as in B11 S3. Each patch reads only shells, binary
+slots and the first-home slots of ready collections, never an alias
+slot and never a slot that waits. So S3 holds, and the order of the
+patches does not change the value. S4 and S5 hold with `s ≥ 1` aliases
+and `e ≥ 0` waits of `H` on other chunks. Each such wait is a Blob or
+list wait outside every shared collection.
+
+If `H` is a list chunk, the mapper of `H` reads the patched list
+`E` of `H` (B22). So a Map value or a Set member at an alias slot is
+`Y′` itself.
+
+**B2–B11.** These follow as in B22. The list chunk of each shared
+collection gets no reference and has no resolve list. Each
+registration with a resolve function on an exposed chunk gets one
+call with the value of that chunk, after all self patches of the
+chunk. Each reference on a chunk of the domain is fulfilled once. A
+byte partition is a schedule fact of B10: it changes the step in which
+a parse runs, not its value, and the row at `L` is complete at each
+parse of `H`. Across runs the certified comparison is the observation
+of LLP 0159 B31, with the alias partition.
+
+**Outside.** A list of a shared collection that can be `BLOCKED` at
+its marker is not in this section. Its first-home slot waits at the
+parse of `H`, and S4 puts each self patch of `H` before each fill of a
+waiting slot of `H`. So S3 does not apply to that patch, and no order
+certificate is given.
+
+**Reachability and liveness.** The steps above are source steps for
+the admitted class. They do not show that a given input or schedule
+occurs. Liveness is that of B4 and B22 under A2: the list of a shared
+collection adds no wait, so each chunk completes when its row has
+arrived and its own Blob and list waits are released. The limits of
+B12 apply with the cases outside LLP 0159 B31.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -1633,6 +1756,7 @@ input of `MRDN` of LLP 0159 B27 with A1–A7 read for it, under DN.
 B21: an input of `MRDS` of LLP 0159 B28 with A1–A7 read for it.
 B22: an input of `MRA` of LLP 0159 B29 with A1–A7 read for it.
 B23: an input of `MRAX` of LLP 0159 B30 with A1–A7 read for it.
+B24: an input of `MRM` of LLP 0159 B31 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1642,7 +1766,9 @@ call and one J2. Each reference on a chunk of the domain is fulfilled
 once and never rejected. Each self reference of an admitted same-row
 alias is fulfilled once, in the completion of the parse of its chunk,
 before that chunk is `INITIALIZED`. Each cross-holder reference of
-B23 reads an `INITIALIZED` chunk 0 and adds no reference. Only the
+B23 reads an `INITIALIZED` chunk 0 and adds no reference. Each alias
+of a shared collection of B24 gets the collection that the mapper made
+at its first home. Only the
 order facts of B9 hold.
 
 ## Sources
@@ -1705,6 +1831,13 @@ order facts of B9 hold.
   and `Source packages/react-client/src/ReactFlightClient.js:2821@f732f2ad70f3`
   read the path of an initialized chunk through own fields and map
   its target once (B23).
+- `Source packages/react-client/src/ReactFlightClient.js:2175@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2215@f732f2ad70f3`
+  step a self reference through own fields and map its target (B24).
+- `Source packages/react-client/src/ReactFlightClient.js:2697@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:516@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4014@f732f2ad70f3`
+  are parse paths that do not reach a chunk `q` (B23).
 - LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
   give the delivery relation, the order of readiness edges, the
   admitted same-row aliases, the service, the path-N premises and the
@@ -1738,7 +1871,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B23 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B24 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.
