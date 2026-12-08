@@ -176,14 +176,20 @@ and the copies of a run of the client from the virtual slice views of
 a re-split. The buffer, the offset, identity, writes, `ArrayBuffer`
 and `DataView` stay outside of B36. B37 adds `a.byteLength` of a
 decoded `ArrayBuffer`, `v.byteLength` of a decoded `DataView`, and the
-ten native getters of a decoded `DataView` with a literal offset in
-bounds and a literal or omitted byte order, under SG with the global
-`DataView` added, IN and `TS` for the two kinds. The getters take the
+ten native getters of a decoded `DataView` with a Number literal
+offset in bounds and a literal or omitted byte order, under SG with
+the global `DataView` added, IN and `TS` for the two kinds. The getters take the
 byte order as an argument, so B37 needs no `LE`. A decoded
 `ArrayBuffer` is always a copy, and a decoded `DataView` is a backed
 view or a copy. Their results are read scalars. The buffer, the
 offset, identity, setters, `getFloat16` and operands that are not
-literals stay outside.
+literals stay outside of B37. B38 widens the key of `t[x]` and the
+offset of a getter to a read scalar, with each operator scoped
+separately: the key must be canonical and a valid index in bounds
+after `ToPropertyKey`, a BigInt key included, and the offset must be
+in bounds after a `ToIndex` that does not throw, with no BigInt
+offset. The byte order stays a literal or omitted, and B38 adds no
+premise.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -225,8 +231,8 @@ also reuses LLP 0126 B1 and B3, LLP 0133 B1 and B4, LLP 0134,
 LLP 0145, LLP 0147, LLP 0156 B1, B10, B12 and B13, LLP 0157 B1 and
 LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
 LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
-LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37 also reuses
-the same LLPs as B36. B16–B37 do not
+LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37 and B38 also reuse
+the same LLPs as B36. B16–B38 do not
 use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
@@ -435,7 +441,8 @@ its descendants that satisfies items 1–8.
    bindings, and B35 reads it also for the `Date` of the client
    decoder. For code that makes a typed-array read, B36 reads SG also
    for the global bindings of the eleven typed-array constructors that
-   the client decoder reads, and B37 for its `DataView`. A component
+   the client decoder reads, and B37 for its `DataView`. B38 reads no
+   binding. A component
    with no `Array.isArray`, no `String` call and no `instanceof Date`
    reads none of these bindings and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
@@ -486,16 +493,19 @@ its descendants that satisfies items 1–8.
    scalar kind of each operand, for a Date read of B35 that its
    receiver is a decoded Date, for a typed-array read of B36 that
    its receiver is a decoded typed array of the kinds of B36 and that
-   an element index is less than its length, and for a read of B37 the
+   an element index is less than its length, for a read of B37 the
    kind of its receiver and that the offset plus the width of a getter
-   is at most the byte length. A string that `String` or
+   is at most the byte length, and for a read of B38 that its key is a
+   valid index or its offset is in bounds after `ToIndex`, as B38
+   states for each operator. A string that `String` or
    a concatenation of item 7 makes, the string of `toISOString` of
    B35, a BigInt that `StringToBigInt` makes in a comparison, a
-   BigInt element of B36 and a BigInt result of B37, are values that
+   BigInt element of B36, a BigInt result of B37 and the string of a
+   key of B38, are values that
    the host must allocate. The language bounds a string at `2^53 - 1`
    code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33–B37). So `T` does not
+   reads it for the values of the input (B33–B38). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -866,8 +876,9 @@ with the React registrations of the renderer.
 | A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). So the results are the same. |
 | Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34). So the results are the same boolean. |
 | `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
-| `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36) | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
-| `a.byteLength` of a decoded `ArrayBuffer` `a`, `v.byteLength` of a decoded `DataView` `v`, and `v.g(o)` or `v.g(o, b)` for one of the ten getters `g` of B37, a literal offset `o` with `o` plus the width of `g` at most `v.byteLength`, and a literal Boolean or omitted `b` (B37) | Corresponding values have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the bytes, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the reads are the built-in getters and methods, and a getter is `RawBytesToNumeric` of the same bytes with the byte order of the code. So the results are SameValue Numbers or BigInts (B37). |
+| `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36), or a read scalar key of B38 | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
+| `a.byteLength` of a decoded `ArrayBuffer` `a`, `v.byteLength` of a decoded `DataView` `v`, and `v.g(o)` or `v.g(o, b)` for one of the ten getters `g` of B37, a Number literal offset `o`, not a BigInt literal, with `o` plus the width of `g` at most `v.byteLength`, or a read scalar offset of B38, and a literal Boolean or omitted `b` (B37) | Corresponding values have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the bytes, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the reads are the built-in getters and methods, and a getter is `RawBytesToNumeric` of the same bytes with the byte order of the code. So the results are SameValue Numbers or BigInts (B37). |
+| `t[x]` of B36 and `v.g(x)` or `v.g(x, b)` of B37 with a read scalar `x` of B30 item 2: for `t[x]` the key `ToPropertyKey(x)` is canonical and a valid index in bounds, and for `v.g` the value `x` is not a BigInt and `ToIndex(x)` does not throw and is in bounds (B38) | Corresponding operands are SameValue, so the key, its index and the offset are the same in both runs. `ToPropertyKey`, `ToNumber` and `ToIndex` of a primitive read no property and call no function of the program. Under `T` the key reads an element by `TypedArrayGetElement`, and the offset reads the same bytes as in B37. So the results are SameValue Numbers or BigInts (B38). |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -882,12 +893,14 @@ record, which are `in`, `hasOwnProperty` and its own keys; the own-key
 order of a record; the reads of a Date other than the kind tests and
 the reads of B35, among them its identity, a setter, a conversion and
 the local-time reads; symbols; the reads of a binary leaf other than
-the kind tests of any decoded value and the reads of B36, among them
-the buffer, the offset and the identity of a typed array, an element
-write, a method, and the reads of an `ArrayBuffer` or a `DataView`
-other than those of B37, among them its buffer, its offset, its
-identity, a setter, `getFloat16` and a getter with an operand that is
-not a literal;
+the kind tests of any decoded value and the reads of B36 and B38,
+among them the buffer, the offset and the identity of a typed array,
+an element write, a method, and the reads of an `ArrayBuffer` or a
+`DataView` other than those of B37 and B38, among them its buffer, its offset, its
+identity, a setter, `getFloat16`, a getter with an offset that is
+neither a Number literal nor a read scalar of B38 or a byte order that
+is not a literal, and an element key or an offset of B38 that fails
+its `T`;
 the reads of a BigInt other than the generic rows above, which are the
 kind tests of any decoded value and the comparison of a scalar with a
 literal by the operators of its row, among them `toString`,
@@ -989,8 +1002,9 @@ Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
 component code of `PB` with `T`, SG (B2 item 3) for code that reads
 the global `Array`, `String` or `Date`, `DW` and `DI` of B35 for code
 that makes a Date read, `TS` and `LE` of B36 for code that makes a
-typed-array read, `TS` of B37 for code that makes a read of B37, and
-two schedules that complete and
+typed-array read, IN and `TS` of B37 for code that makes a read of
+B37, the premises of B36 or B37 for code that makes a read of B38,
+and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
@@ -1003,7 +1017,8 @@ B5 makes
 each declared read congruent under `≈`, with SG for the kind tests
 `Array.isArray` and `instanceof Date` and each `String` call, and with
 `DW` and `DI` for the Date reads of B35, and with `TS` and `LE` for
-the typed-array reads of B36, and with `TS` for the reads of B37. B6
+the typed-array reads of B36, and with IN and `TS` for the reads of
+B37, and with the same premises for the reads of B38. B6
 and LLP 0111 B3 give equal
 derived trees. B7 shows that in each run the sampled observation is
 its derived tree. ∎
@@ -1091,7 +1106,9 @@ reads of L4 in the same way, under SG, `DW` and `DI`. B36 adds the
 length and element reads of a decoded typed array to the reads of L4
 in the same way, under SG, `TS` and `LE`. B37 adds the byte lengths
 of a decoded `ArrayBuffer` and `DataView` and the getters of a decoded
-`DataView` in the same way, under SG, IN and `TS`.
+`DataView` in the same way, under SG, IN and `TS`. B38 adds a read
+scalar key of a typed array and a read scalar offset of a getter in
+the same way, under the premises of B36 and B37.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1169,10 +1186,12 @@ obligation.
   setters, conversions, local-time and locale reads, invalid Dates and
   the other methods), symbols, Blob
   bytes, the reads of binary leaves other than the kind tests and the
-  reads of B36 and B37 (the buffer, the offset and the identity of a
+  reads of B36–B38 (the buffer, the offset and the identity of a
   typed array, an `ArrayBuffer` or a `DataView`, element writes,
-  setters, methods, `getFloat16` and getters with operands that are
-  not literals), and the reads of BigInts that B5 does not
+  setters, methods, `getFloat16`, getters with an offset that is
+  neither a Number literal nor a read scalar of B38 or a byte order
+  that is not a literal, and keys and offsets of B38 that fail its
+  `T`), and the reads of BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
   its row, which are all eight for every scalar, a BigInt included
@@ -1201,8 +1220,8 @@ obligation.
   stay premises, SG of B2 item 3 for code that calls `String` or
   `Array.isArray` or tests `instanceof Date`, `DW` and `DI` of B35 for
   code that makes a Date read, SG, `TS` and `LE` of B36 for code that
-  makes a typed-array read, SG and `TS` of B37 for code that makes a
-  read of B37, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  makes a typed-array read, SG, IN and `TS` of B37 for code that makes
+  a read of B37, the same premises for a read of B38, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -2125,8 +2144,9 @@ client writes that the cited proofs do not trace.
 **Claim for `SU`.** B5–B8 hold for `SU` with `ΠS` and `≈S`. The reads
 of B5 are the declared reads only. `PB` reads a binary leaf or another
 LLP 0107 leaf only by those reads. They include the typed-array reads
-of B36, under SG, `TS` and `LE` (B36, carries), and the reads of B37,
-under SG and `TS` (B37, carries). Take an
+of B36, under SG, `TS` and `LE` (B36, carries), the reads of B37,
+under SG, IN and `TS` (B37, carries), and the reads of B38, under the
+premises of B36 and B37 (B38, carries). Take an
 input of `SU`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
 equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
@@ -4647,8 +4667,8 @@ An `ArrayBuffer` is always a copy (B37), and its offset is not
 defined. So the state compares a binary value by its constructor and
 by its length and bytes at the completion of its row. No step of the
 induction and no declared read reads its buffer or its offset. Only
-the typed-array reads of B36 and the reads of B37 read its length or
-its bytes after the row, in a React job. Under `TS` these are its
+the typed-array reads of B36 and the reads of B37 and B38 read its
+length or its bytes after the row, in a React job. Under `TS` these are its
 length and bytes at the completion of its row in the run of `BH`, and
 in the client run of the re-split no code changes a slice (B36). So a
 job with such a read makes the same renders in both runs.
@@ -4676,7 +4696,7 @@ earlier view keeps a view of its input chunk
 and so does an aligned typed array or a `DataView`. SIR does not
 cover that time. No step of the client, the program or the induction
 reads such a value after its row. The typed-array reads of B36 and the
-reads of B37 do, and B36 and B37 take `TS` for that time. B23 needs
+reads of B37 and B38 do, and B36–B38 take `TS` for that time. B23 needs
 more for the parts of a Blob (SI of B23).
 
 **Claim `ST-M` (mixed slice transfer).** Take a completed run of an
@@ -5534,7 +5554,7 @@ and bytes at the completion of its row, because its buffer and its
 offset depend on the byte partition (stable receipt in B21). In `ST-M`
 and `ST-X` no step of the client or the program reads these bytes
 after the row, and the typed-array reads of B36 and the reads of B37
-read them in a React job under `TS`. A part chunk is
+and B38 read them in a React job under `TS`. A part chunk is
 different: the parse of the model at its `b` reads it, and that parse
 can come much later than the part row. No other step reads it: no `$@`
 names it and it is not in `C`. That parse calls `createBlob`, which
@@ -6204,7 +6224,7 @@ the model at `b` stays a recipe, the window of SIP has no end, and
 SIR covers the reads of that run, as in B23. The rows at `q` and `L`
 are model rows, and no step of the client or the program reads a
 binary value after its row. The typed-array reads of B36 and the
-reads of B37 read one in a React job under `TS`.
+reads of B37 and B38 read one in a React job under `TS`.
 
 **Program state.** The program state of B23, with these parts for
 the new work:
@@ -7550,8 +7570,9 @@ argument, and with these properties:
      typed-array read of B36, which adds `t.byteLength` and reads
      `a.length` and `a[i]` on a typed array, or a read of B37, which
      adds `a.byteLength` of an `ArrayBuffer`, `v.byteLength` of a
-     `DataView` and the getters of a `DataView`. Some of these results,
-     such as `a.length`, `r.done`, `b.size` and the results of B35–B37,
+     `DataView` and the getters of a `DataView`, each also with the
+     read scalar operands of B38. Some of these results,
+     such as `a.length`, `r.done`, `b.size` and the results of B35–B38,
      are not decoded values;
    - a **kind test**: the result of a kind test of B5, which is
      `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`,
@@ -8482,7 +8503,8 @@ B30 item 2 that is a primitive BigInt: a BigInt value of `MRI` read by
 Map entry or a BigInt member of a Set of `MRG` read by the iteration
 rows of B5, the result of a `get` of B30, an element of a
 `BigInt64Array` or a `BigUint64Array` read by B36, or the result of
-`getBigInt64` or `getBigUint64` of B37. No other BigInt is
+`getBigInt64` or `getBigUint64` of B37, each also with a read scalar
+operand of B38. No other BigInt is
 admitted. A BigInt literal such as `5n` is fixed code, and a string
 literal gives the same text, so it is not admitted, by scope. B5
 declares no arithmetic, unary minus, `BigInt` call, `Object(x)` or
@@ -9292,12 +9314,14 @@ or from the result of a `use` position by the declared reads of B5:
 2. **Byte length.** `t.byteLength`.
 3. **Element.** `t[i]`, where `i` is a traversal index or a numeric
    literal whose value is a nonnegative integer, and `0 ≤ i` and
-   `i < t.length` hold on the fixed input (`T`).
+   `i < t.length` hold on the fixed input (`T`). A BigInt literal such
+   as `0n` is such a literal: its key is the decimal text of its
+   value, so it reads the element at that index (B38 facts 1 and 3).
 
 The property is read by its name or its index on `t`. There is no
 optional access, no method such as `at`, and no other key: no string
 key, no key that is a read scalar, and no negative or fractional
-index. B2 item 6 now also admits a traversal over a decoded typed
+index. B38 widens the key to a read scalar under its `T`. B2 item 6 now also admits a traversal over a decoded typed
 array by index from `0` to `t.length - 1`. Its index is a traversal
 index, and the key of each element that it produces is the index as a
 string or a literal, as for a dense array.
@@ -9320,8 +9344,9 @@ already let a read scalar go:
 - an argument of a lookup of B30, by the read scalar form or by a form
   that uses it.
 
-A result is not the key of an element and not an index of a read of
-B36, which stay an index or a literal (B2 item 6). It is not a `use`
+A result is not the key of an element, which stays an index or a
+literal (B2 item 6). It is not an index of item 3 other than as a read
+scalar key of B38. It is not a `use`
 operand and not an element kind. B36 adds no text form, key rule,
 `use` operand class or element kind.
 
@@ -9619,8 +9644,9 @@ Prose-only. B5 up to B36 declares no read of a decoded `ArrayBuffer`
 or `DataView` other than the kind tests of any decoded value. This
 section adds three reads to B5: `a.byteLength` of a decoded
 `ArrayBuffer`, `v.byteLength` of a decoded `DataView`, and a call of
-one of ten native getters of a decoded `DataView` with a literal
-offset in bounds and a literal or omitted byte order. It proves their
+one of ten native getters of a decoded `DataView` with a Number
+literal offset in bounds and a literal or omitted byte order. It
+proves their
 congruence for every input of `D`, with the premises of B1–B4, SG of
 B2 item 3 with the global `DataView` added, IN, and `TS` of B36 for
 these two kinds. It does not need `LE`. It states where the earlier
@@ -9699,8 +9725,11 @@ result of a `use` position by the declared reads of B5:
      `getBigInt64` and `getBigUint64`, with the width `k` of its
      element type: 1, 1, 2, 2, 4, 4, 4, 8, 8 and 8. These are the
      getters of the element types of the kinds of LLP 0097;
-   - `o` is a numeric literal whose value is a nonnegative integer,
-     and `o + k ≤ v.byteLength` holds on the fixed input (`T`);
+   - `o` is a Number literal whose value is a nonnegative integer,
+     and `o + k ≤ v.byteLength` holds on the fixed input (`T`). A
+     Number literal is a numeric literal whose value is a Number. A
+     BigInt literal such as `0n` is not one: `ToIndex` calls `ToNumber`,
+     which throws a `TypeError` on a BigInt (fact 4);
    - `b` is the literal `true` or `false`. It is omitted for
      `getInt8` and `getUint8`, and present or omitted for the other
      eight getters.
@@ -9709,7 +9738,8 @@ The property is read by its name on the receiver, and the getter is
 called directly on `v`. There is no optional access or call, no
 computed name, no `call`, `apply` or `bind`, and no getter that the
 code keeps in a binding. The offset is not a traversal index, a read
-scalar or another expression, and the byte order is not a binding or
+scalar or another expression (B38 admits a read scalar), and the byte
+order is not a binding or
 another expression. B37 adds no traversal: a buffer and a data view
 have no elements that B2 item 6 can traverse.
 
@@ -9723,9 +9753,10 @@ B30 item 2, and their BigInt results to the admitted BigInts of B33.
 So a result can go only where B36 lets its results go: a comparison of
 B5, B31, B32 Part 3 or B34, the text of B2 item 7 (`String(n)` of a
 Number, the forms of B33 for a BigInt), and an argument of a lookup of
-B30. A result is not an offset or a byte order of a read of B37, not
-an index of B36, not a key, not a `use` operand and not an element
-kind. B37 adds no text form, key rule, `use` operand class or element
+B30. A result is not a byte order of a read of B37, and it is not an
+offset of a read of B37 or an index of B36 other than as a read scalar
+operand of B38. It is not the key of an element, not a `use` operand
+and not an element kind. B37 adds no text form, key rule, `use` operand class or element
 kind.
 
 **Premises.**
@@ -9743,9 +9774,9 @@ kind.
   of item 3. The accessors and the methods are configurable, and the
   methods are writable (clause 18), so the language alone does not fix
   them. The client step also reads the `buffer`, `byteOffset` and
-  `byteLength` getters and calls the `set` method of
-  `%TypedArray.prototype%` on its `Uint8Array` values, under the same
-  IN.
+  `byteLength` getters, and in `mergeBuffer` the `length` getter of its
+  last chunk, and calls the `set` method of `%TypedArray.prototype%`
+  on its `Uint8Array` values, under the same IN.
 - **No own property.** A decoded buffer or data view has no own
   property. `AllocateArrayBuffer` and the `DataView` constructor make
   none (fact 2). The client puts the value in a chunk or gives it to a
@@ -9822,8 +9853,10 @@ premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
    when the view is out of bounds and a `RangeError` when the index
    plus the width of the type is more than the byte length of the
    view, and otherwise returns `GetValueFromBuffer` of the buffer at
-   the index plus `[[ByteOffset]]`, with the type and the flag. For a
-   literal nonnegative integer `o` in bounds, `ToIndex(o)` is `o`.
+   the index plus `[[ByteOffset]]`, with the type and the flag.
+   `ToIndex` calls `ToIntegerOrInfinity`, which calls `ToNumber`, and
+   `ToNumber` throws a `TypeError` on a BigInt. For a Number `o` that
+   is a nonnegative integer in bounds, `ToIndex(o)` is `o`.
    `ToBoolean` of `true` and `false` is the same Boolean, and of
    `undefined` is `false`.
 5. **Bytes to values.** `GetValueFromBuffer` takes the `k` bytes at
@@ -9892,8 +9925,9 @@ does not claim:
 - **Other reads.** The setters, `getFloat16`, `a.resizable`,
   `a.maxByteLength`, `a.detached`, `a.resize`, `a.transfer`,
   `a.transferToFixedLength`, `ArrayBuffer.isView`, a kind test of a
-  buffer or a data view, and a getter with an offset or a byte order
-  that is not a literal are not declared. They need a row of B5. B37
+  buffer or a data view, and a getter with an offset that is neither a
+  Number literal nor a read scalar of B38, or with a byte order that
+  is not a literal, are not declared. They need a row of B5. B37
   does not admit `getFloat16`: LLP 0097 lists no kind with its element
   type, and B37 does not show that the host of the pinned profile has
   it.
@@ -9945,8 +9979,8 @@ does not claim:
 producer meant, or that a data view is a backed view or a copy. No
 result for `buffer`, `byteOffset`, `slice`, identity, a setter,
 `getFloat16`, a resize or transfer read, a kind test, an offset that
-is not a literal, an offset out of bounds or a byte order that is not
-a literal. B37 adds no wire form, no tree family, no `use` operand
+is not a Number literal or a read scalar of B38, a BigInt offset, an
+offset out of bounds or a byte order that is not a literal. B37 adds no wire form, no tree family, no `use` operand
 class, no element kind, no text form, no key rule and no ruling.
 
 **Limits.** Each names its first missing obligation.
@@ -9958,7 +9992,8 @@ class, no element kind, no text form, no key rule and no ruling.
   write-site inventory in place of `TS`, or a row of B5.
 - **Other getters.** `getFloat16` needs a kind of LLP 0097 with its
   element type and the method in the host of the pinned profile.
-- **Dynamic operands.** An offset or a byte order that is not a literal
+- **Dynamic operands.** B38 gives the row for an offset that is a
+  read scalar. Another offset or a byte order that is not a literal
   needs a row of B5 that fixes the operand by declared reads, and `T`
   for its bound.
 - **Kind tests.** A test such as `x instanceof DataView` needs SG for
@@ -9966,6 +10001,292 @@ class, no element kind, no text form, no key rule and no ruling.
 - **Other positions.** A buffer or a data view in a fresh tree needs a
   family that admits it, with its walk, delivery and `≈`.
 - **The other limits.** As in the limits of B30–B36.
+
+### B38: Read-scalar keys of typed arrays and offsets of data views
+
+Prose-only. B36 item 3 reads an element `t[i]` only with a traversal
+index or a literal, and B37 item 3 calls a getter of a data view only
+with a Number literal offset. This section widens these two reads to
+an operand that is a read scalar of B30 item 2. It scopes each
+operator separately: the key of an element read goes through
+`ToPropertyKey` and the typed-array `[[Get]]`, and the offset of a
+getter goes through `ToIndex`. It proves their congruence for every
+input of `D`, with the premises of B36 for an element read and of B37
+for a getter, and states where the earlier lifts carry them. For the
+language facts it reads the ECMAScript specification: the 2025
+edition and the current draft, which state these steps with the same
+results. B38 adds no input, no wire form, no tree family and no
+premise. No model result is a premise. No model run checks the reads.
+
+**The admitted reads.** A read of B38 is one of these, in code of
+`PB`, on a receiver that the code reaches as in B36 and B37:
+
+1. **Element with a read-scalar key.** `t[x]` on a decoded typed array
+   `t` of B36, where `x` is a read scalar of B30 item 2, and on the
+   fixed input (`T`): the key `s = ToPropertyKey(x)` is a String for
+   which `CanonicalNumericIndexString(s)` is a Number `m`, and `m` is
+   a valid integer index of `t`. That is, `m` is an integral Number,
+   it is not negative zero, and `0 ≤ m < t.length`.
+2. **Getter with a read-scalar offset.** `v.g(x)` or `v.g(x, b)` on a
+   decoded data view `v` of B37, with the getter `g`, its width `k` and
+   the byte order `b` of B37 item 3, where `x` is a read scalar of B30
+   item 2 that is not a BigInt, and on the fixed input (`T`):
+   `ToIntegerOrInfinity(x)` is an integer `j` with `0 ≤ j` and
+   `j + k ≤ v.byteLength`.
+
+The property and the getter are read as in B36 and B37: by name or by
+the key on the receiver, with no optional access or call, no computed
+getter name, no `call`, `apply` or `bind`, and no getter that the code
+keeps in a binding. The byte order stays the literal `true` or
+`false`, or omitted, as in B37. The operand `x` is a read scalar only.
+It is not a traversal index in item 2, and it is not text, the result
+of a kind test, a comparison, a `has` or another operation, an object
+or a symbol. A read scalar can be the result of a read of B35–B38.
+The literal forms of B36 item 3 and B37 item 3 do not change.
+
+**The scalars by operator.** These are the read scalars for which `T`
+holds. They follow from facts 1–4 below. Each operator is stated
+separately, because the two conversions differ.
+
+- **Item 1, the key.**
+  - A Number `x`: `s` is `Number::toString(x, 10)`. `T` holds exactly
+    when `x` is an integer with `0 ≤ x < t.length`, or `x` is negative
+    zero. Negative zero gives `"0"`, so it reads the element at
+    index 0. `NaN` gives `"NaN"`, an infinity `"Infinity"` and a
+    fraction such as `1.5` gives `"1.5"`. Each of these is canonical,
+    but its Number is not integral, so `T` fails. A negative integer
+    gives a canonical negative Number, so `T` fails.
+  - A BigInt `x`: `s` is `BigInt::toString(x, 10)`. `T` holds exactly
+    when `0 ≤ x < t.length`. `ToPropertyKey` does not throw on a
+    BigInt, and no BigInt is a negative zero. A negative BigInt gives
+    `"-"` and its digits, a canonical negative Number, so `T` fails.
+  - A String `x`: `s` is `x`. `T` holds exactly when `x` is
+    `ToString(m)` for an integer `m` with `0 ≤ m < t.length`: the
+    decimal digits of `m` with no sign, no leading zero, no point, no
+    exponent and no white space. `"01"`, `"+1"`, `"1.0"`, `" 1"`,
+    `"1e0"` and `"0x1"` are not canonical, so the `[[Get]]` reads the
+    prototype chain, and `T` fails. `"-0"`, `"NaN"`, `"1.5"` and
+    `"Infinity"` are canonical but not valid indices, so `T` fails.
+  - `undefined`, `null`, `true` and `false`: `s` is `"undefined"`,
+    `"null"`, `"true"` or `"false"`. None of these is canonical, so
+    the `[[Get]]` reads the prototype chain, and `T` fails.
+- **Item 2, the offset.** `j` is `ToIntegerOrInfinity(ToNumber(x))`.
+  - A Number `x`: `NaN`, `+0` and negative zero give 0. A finite `x`
+    gives its truncation toward zero, so `1.7` gives 1, and a fraction
+    between −1 and 1 gives 0. An infinity gives an infinity, so `T`
+    fails. A value of −1 or less gives a negative `j`, so `T` fails.
+  - A String `x`: `StringToNumber(x)` and then as for a Number. The
+    empty string and white space give 0, `" 2 "` gives 2, `"0x10"`
+    gives 16 and `"1e1"` gives 10. A string that is not a
+    `StringNumericLiteral` gives `NaN` and so 0.
+  - `undefined` gives `NaN` and so 0. `null` and `false` give 0, and
+    `true` gives 1.
+  - A BigInt `x`: `ToNumber` throws a `TypeError`. So item 2 excludes
+    a BigInt, by its form and by `T`. For the same reason the offset
+    literal of B37 item 3 is a Number literal and not a BigInt
+    literal.
+
+So for item 2 `T` admits `NaN`, negative zero, fractions, `undefined`,
+`null`, booleans and strings when the value `j` that they give is in
+bounds. For item 1 `T` admits negative zero, a BigInt and a canonical
+string with a valid index, and no other value that is not a valid
+index Number.
+
+**Premises.** Item 1 reads the premises of B36 for an element read:
+SG, IN, the premise on own properties, `TS`, and `LE` for a kind with
+more than one byte per element. Item 2 reads the premises of B37: SG,
+IN, the premise on own properties and `TS`, with no `LE`. B38 adds no
+premise. The conversions of facts 1–4 read no global binding, so SG
+gets no binding. They read no property and call no function of the
+program, because each operand is a primitive. B38 coerces no object.
+
+**`T`.** On the decoded values of the input, the receiver of item 1
+is a decoded typed array of B36, the receiver of item 2 is a decoded
+data view of B37, and the operand has a kind for which the condition
+of its item holds. The decoded kind and the byte count are part of
+`≈` (B5), and corresponding read scalars are SameValue (B30, B34). So
+`T` holds in both runs or in neither. `T` of B2 item 8 is the check
+that each read of B38 in the code has such a receiver and operand on
+the fixed input. `ToPropertyKey` of a Number or a BigInt makes a
+string that the host must allocate. The allocation premise of
+LLP 0126 B3 covers it, as B2 item 8 reads it.
+
+**Language facts.** The specification gives these facts:
+
+1. **The key.** For `t[x]`, the property access evaluates `t` and
+   then `x` with `GetValue`, and gives a reference whose name is the
+   value of `x` (`EvaluatePropertyAccessWithExpressionKey`). `GetValue`
+   of that reference applies `ToObject` to `t`, which returns `t`, and
+   `ToPropertyKey` to the name, and then calls `t.[[Get]]`.
+   `ToPropertyKey` calls `ToPrimitive(x, string)`, which returns a
+   value that is not an object unchanged with no property read, and
+   then `ToString`. `ToString` returns a String unchanged, gives
+   `"undefined"`, `"null"`, `"true"` and `"false"` for those values,
+   `Number::toString(x, 10)` for a Number and
+   `BigInt::toString(x, 10)` for a BigInt. It throws only for a
+   Symbol.
+2. **The canonical index.** The typed-array `[[Get]]` calls
+   `CanonicalNumericIndexString(s)` for a String key `s`. That returns
+   negative zero for `"-0"`. Otherwise it sets `n` to `ToNumber(s)`
+   and returns `n` when `ToString(n)` is `s`, and `undefined` when it
+   is not. For a Number the `[[Get]]` returns
+   `TypedArrayGetElement(t, n)`, which reads no prototype and returns
+   `undefined` when `IsValidIntegerIndex` is false (B36 fact 1). For
+   `undefined` the `[[Get]]` calls `OrdinaryGet`, which reads the
+   prototype chain. `T` excludes both cases that do not read an
+   element.
+3. **Number and BigInt text.** `Number::toString(x, 10)` gives
+   `"NaN"` for `NaN`, `"0"` for both zeros, `"-"` and the text of `−x`
+   for a negative `x`, and `"Infinity"` for `+∞`. Otherwise it gives
+   the digits of the smallest `s` and the position `n` for which
+   `s × 10^(n − k)` is `x`. For an integer `x` with `0 ≤ x < 10^21`
+   this is the decimal digits of `x` with no leading zero. So the
+   string fixes `x`, except the sign of a zero. `BigInt::toString(x,
+   10)` gives `"-"` and the digits of `−x` for a negative `x`, and
+   otherwise the decimal digits of `x` with no leading zero.
+4. **The offset.** The arguments of a call are evaluated by `GetValue`
+   with no conversion (`ArgumentListEvaluation`). Each getter calls
+   `GetViewValue(v, x, b', type)` (B37 fact 4). Its first step after
+   `RequireInternalSlot` sets the index to `ToIndex(x)`. `ToIndex`
+   returns `ToIntegerOrInfinity(x)` when it is in the interval from 0
+   to `2^53 − 1`, and otherwise throws a `RangeError`.
+   `ToIntegerOrInfinity` calls `ToNumber(x)`. It returns 0 for `NaN`,
+   `+0` and negative zero, an infinity for an infinity, and otherwise
+   the truncation toward zero. `ToNumber` returns a Number unchanged,
+   throws a `TypeError` for a Symbol or a BigInt, and gives `NaN` for
+   `undefined`, `+0` for `null` and `false`, 1 for `true` and
+   `StringToNumber(x)` for a String. `StringToNumber` parses the
+   string with the grammar `StringNumericLiteral`, and gives `NaN`
+   when the parse fails. Then `GetViewValue` throws a `RangeError`
+   when the index plus the width is more than the byte length of the
+   view (B37 fact 4).
+
+None of these steps reads a property of an object or calls a function
+of the program on a primitive operand. The draft states facts 1–4
+with renamed variables and the same steps.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG, IN, `TS`, and `LE` for
+item 1 on a kind with more than one byte per element. Then each read
+of B38 gives SameValue results in both runs at corresponding
+positions.
+
+*Proof.* By the well-founded induction of the claim of B30, with the
+reads of B38 as declared reads. The operand of a read is evaluated
+before the read. B6 and that induction put the read at the same
+position of the code in both runs, with the same branch tests and
+traversal steps. The receivers are as in the proofs of B36 and B37:
+the same kind, length and bytes until the sample, and the built-in
+getters. The operand `x` is a read scalar, so corresponding operands
+are SameValue (B5, and the claims of B30 and B35–B38 for an earlier
+read), and by fact 6 of B30 they are the same value of the language.
+Item 1: by facts 1 and 3 the key `s` is a function of `x`, so it is
+the same String in both runs. By fact 2 the index `m` is a function
+of `s`, so it is the same Number. By `T` it is a valid integer index,
+so the `[[Get]]` returns `TypedArrayGetElement(t, m)`. That is the
+element read of the proof of B36 at the index `m`, so the results are
+SameValue. Item 2: by fact 4 the index `j` is a function of `x`, so it
+is the same integer in both runs, and by `T` no step throws. Then the
+getter returns `GetValueFromBuffer` at `j` plus the offset of the
+view, with the flag of the code. That is the proof of B37 with `j` in
+place of the literal offset, so the results are SameValue. ∎
+
+**Readings.** These are the facts that follow, and the facts that B38
+does not claim:
+
+- **Results.** The result of item 1 is a result of a typed-array read
+  of B36 item 3, and the result of item 2 is a result of a read of B37
+  item 3. So each is a read scalar of B30 item 2, and a BigInt result
+  is an admitted BigInt of B33. It can go where B36 and B37 let their
+  results go, and it can be the operand of another read of B38.
+- **Signed zero.** A negative zero key reads the element at index 0,
+  because `ToString` gives `"0"` for it. The string `"-0"` is not
+  admitted. A negative zero offset gives 0. The claim is that both
+  runs agree. B38 does not claim that a read tells negative zero from
+  `+0`.
+- **Values that are not indices.** For item 1, `T` excludes `NaN`,
+  fractions, infinities, negative values, `undefined`, `null`,
+  booleans and strings that are not canonical. A Number of these gives
+  `undefined` with no prototype read, and the others read the
+  prototype chain. B38 declares neither result. For item 2, `T`
+  admits each value that `ToIndex` takes in bounds with no throw. Its
+  string conversion is `StringToNumber`, which reads no locale.
+- **BigInts.** Item 1 admits a BigInt key in bounds. Item 2 excludes
+  a BigInt offset. A BigInt literal of B36 item 3, such as `0n`, gives
+  the key of the decimal text of its value by facts 1 and 3, so it
+  reads the element at that index, and the literal form of B36 stays
+  sound.
+- **No generic reads.** Under `T`, item 1 never reaches `OrdinaryGet`,
+  so it reads no prototype and no own property other than an element.
+  Item 2 reads only the getter of B37.
+- **Placement and identity.** `t.buffer`, `t.byteOffset`, `v.buffer`,
+  `v.byteOffset`, identity and an object operand stay outside, as in
+  B36 and B37. No operand of B38 comes from them, because they are not
+  declared reads.
+- **B2.** Item 3: B38 reads no binding. Item 6: the key of each element
+  that a traversal produces is still an index or a literal. Item 8
+  adds the receiver and operand check above and the string of a key.
+  Items 1, 2, 4, 5 and 7 do not change.
+- **B3, `RJ`, `EX` and B4.** A read of B38 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the reads of B38 as
+  declared reads and as branch tests of B5, each congruent by the
+  claim. The commit argument of B7 does not read them. The nodes of
+  `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
+  hold with the reads of B38 for every input of `D`.
+
+**Carries.** Each names the extent that is established. Item 1 has
+the extent of B36, and item 2 the extent of B37:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B38
+  holds for them.
+- **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
+  `SWH` and `SUH` hold no binary leaf (B36), so the reads do not run
+  on them under `T`. For `SU` and `SJ` the receivers are as in the
+  carries of B36 and B37. The operand is a read scalar, which the
+  scalar row of B5 gives as SameValue for each lift that reads B5, as
+  in B34. So the proof holds for them as it is, under their premises,
+  SG, IN, `TS`, and `LE` for item 1. For `SJH` the claim holds as for
+  the virtual carries below, for the container only.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container. The actual run has backed views and copies, and
+  the client run of the re-split has virtual slice views and copies.
+  As in the carries of B36 and B37, each receiver of the container has
+  the same kind, length and bytes at each read in both runs. The
+  operand is a read scalar, which those parts give as SameValue for
+  the container, as in B34. The key, the index and the offset are
+  functions of the operand (facts 1–4), and `T` compares them with the
+  same length or byte length. So the claim holds for `MH`, `MXH`,
+  `MBH`, the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`,
+  `MRIH` and `MRGH`, for the container only, under the premises of
+  those parts, SG, IN, `TS`, and `LE` for item 1. B38 does not claim
+  that these inputs are in `D`, a replay of the erased run, or any
+  host effect of a hint.
+
+**What B38 does not claim.** No result for a key or an offset that
+fails `T`, for a BigInt offset, for a byte order that is not a
+literal, or for an operand that is not a read scalar: a traversal
+index in item 2, text, the result of arithmetic, of a kind test, a
+comparison, a `has` or another operation, an object or a symbol. No
+result for a computed getter name, `buffer`, `byteOffset`, identity,
+a write, a setter or the coercion of an object. B38 adds no wire form,
+no tree family, no `use` operand class, no element kind, no text form,
+no key rule, no premise and no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Other operands.** A key or an offset that is text, the result of
+  arithmetic or of another operation, or a traversal index in item 2,
+  needs a row of B5 for that form.
+- **Reads that are not elements.** A key that is not a valid index
+  needs a row of B5 that declares the `undefined` result, or the
+  prototype chain under IN as a declared read.
+- **Byte order.** A byte order that is not a literal needs a row of B5
+  that fixes it by declared reads.
+- **The other limits.** As in the limits of B36 and B37.
 
 ## Boundary contract
 
@@ -10130,7 +10451,10 @@ with the global `DataView` of the client decoder, IN for
 decoded `ArrayBuffer` and `DataView`, and the allocation premise of
 LLP 0126 B3 for a BigInt result. B37 needs no `LE`. The values are the
 binary leaves of LLP 0107 of the kinds `ArrayBuffer` and `DataView` at
-the same positions.
+the same positions. For B38, the premises of B36 for a key and of B37
+for an offset, with code of `PB` that can make the reads of B38 under
+its `T`, and the allocation premise of LLP 0126 B3 for the string of a
+key.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -10235,11 +10559,16 @@ or on writes, methods, an `ArrayBuffer` or a `DataView`. B37 gives
 the guarantee in the same extent as B36, with code that also reads
 `a.byteLength` of a decoded `ArrayBuffer`, `v.byteLength` of a
 decoded `DataView`, or one of the ten getters of B37 of a decoded
-`DataView` with a literal offset in bounds and a literal or omitted
-byte order: each such read gives the same Number or BigInt in both
-runs, independent of the byte order of either client, with no claim
-on the buffer, the offset, identity, setters, `getFloat16`, an operand
-that is not a literal or the value that the producer meant. Completed
+`DataView` with a Number literal offset in bounds and a literal or
+omitted byte order: each such read gives the same Number or BigInt in
+both runs, independent of the byte order of either client, with no
+claim on the buffer, the offset, identity, setters, `getFloat16`, an
+operand that is not a literal or the value that the producer meant.
+B38 gives the guarantee in the same extents, with code that also
+reads `t[x]` or a getter `v.g(x)` with a read scalar `x`, under the
+`T` of B38 for each operator: each such read gives the same Number or
+BigInt in both runs, with no claim on a key or an offset that fails
+that `T` or on a BigInt offset. Completed
 decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
@@ -10718,6 +11047,15 @@ exclusions. The list is not complete.
   `GetViewByteLength`, the getters of `%DataView.prototype%`,
   `GetViewValue`, `ToIndex`, `ToBoolean`, `GetValueFromBuffer`,
   `RawBytesToNumeric` and the attributes of clause 18 for B37.
+- The ECMAScript specification, 2025 edition and current draft, gives
+  `EvaluatePropertyAccessWithExpressionKey`, `GetValue`,
+  `ToPropertyKey`, `ToPrimitive`, `ToString`, `Number::toString`,
+  `BigInt::toString`, `CanonicalNumericIndexString`, the typed-array
+  `[[Get]]`, `IsValidIntegerIndex`, `TypedArrayGetElement`,
+  `ArgumentListEvaluation`, the getters of `%DataView.prototype%`,
+  `GetViewValue`, `ToIndex`, `ToIntegerOrInfinity`, `ToNumber`,
+  `StringToNumber` and the numeric literals with `NumericValue` for
+  B38 and the corrected offset literal of B37.
 
 ## Invariants
 
@@ -10733,7 +11071,7 @@ B32,
 and
 code of `PB`, with the lookups of B30, the text of B33, the
 comparisons of B34, the Date reads of B35, the typed-array reads of
-B36 and the reads of B37,
+B36, the reads of B37 and the reads of B38,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -10800,7 +11138,8 @@ Q66.
    B1–B8, B11–B35, the cited lines, the ECMAScript specification and
    LLPs 0097, 0107, 0117, 0126, 0134, 0143–0145, 0147–0154, 0156,
    0157 and 0159. B37 with B1–B8, B11–B36, the cited lines, the
-   ECMAScript specification and the LLPs of B36.
+   ECMAScript specification and the LLPs of B36. B38 with B1–B8,
+   B11–B37, the ECMAScript specification and the LLPs of B36.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
