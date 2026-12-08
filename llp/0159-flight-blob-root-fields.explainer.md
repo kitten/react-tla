@@ -4114,7 +4114,7 @@ The existing object and array walks visit the own slot exactly once
 `Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
 In particular `Array.from(map)` puts the Date itself at index 1 of
 the fresh pair used by W3
-(`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`).
+(`Source packages/react-server/src/ReactFlightServer.js:4350@f732f2ad70f3`).
 The destructive render sees the resulting string, but its parent
 still holds the Date at `k`. The trailing-`Z` test succeeds, the
 original slot passes `instanceof Date`, and the return is `"$D"`
@@ -4126,7 +4126,7 @@ visit into it, and no second call to `toJSON`. The copy of the slot
 contains a primitive marker, not the authored object.
 
 **Whole Promise result (W4).** The Promise task is created with the
-handle as its model and the native reaction replaces the model and
+Promise as its model and the native reaction replaces the model and
 pings the task, without installing an entry for the result
 (`Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
@@ -4211,9 +4211,9 @@ the authored one in every completed run. No identity observation
 is added, and equal epochs are not an alias test. DS fixes the marker
 for a given slot, not the entire wire word across different schedules.
 
-**First missing obligations.** An invalid Date needs a
-location-sensitive observation for plain null versus `"$Dnull"`
-and the latter's fallback parse (LLP 0133 B1). A Date key or Set
+**First missing obligations.** B27 takes invalid Dates at these
+positions, with plain `null` at a nested slot, `"$Dnull"` at a whole
+result and a host premise for its parse. A Date key or Set
 member needs a keyed identity/equality and construction certificate.
 Shared Dates and identity reads need an explicit alias observation
 and renderer rule, not epoch equality. A Date outside these value
@@ -4224,12 +4224,124 @@ declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
 hint inventory, delivery and bounded renderer lift, respectively.
 No model run checks `MRD`.
 
+### B27: Invalid Dates at value positions of fresh trees
+
+Prose-only. Let `MRDN` be `MRD` (B26) with one additional terminal
+leaf: an invalid native Date at a value position of B26. These are a
+field of the mixed root `R`, a nested record value, an own
+dense-array index, a Map value, and the whole fulfillment value of an
+admitted native Promise. An invalid Date has the time value `NaN`.
+It is not a Map key or a Set member, and the request root remains
+`R`. Each new invalid Date satisfies the premises of B26 for a new
+Date, except that its time value is `NaN`, not finite. B27 does not
+use DS, and no new Date is tainted.
+
+**Language facts.** The time value of a Date is `NaN` or a finite
+value that `TimeClip` gives. In ECMAScript 2025,
+`Date.prototype.toJSON` takes the number-hint primitive of its
+receiver. Here this is `valueOf`, which gives `NaN`. Because `NaN` is
+not finite, `toJSON` returns `null` and does not call `toISOString`.
+The key argument is not used. The concatenation `"$D" + null` gives
+`"$Dnull"`, because `ToString(null)` is `"null"`. The specification
+fixes both results, so the producer bytes of B27 need no DS.
+
+**Nested slot (W1–W3).** At a field of `R` or a nested record, a
+dense-array index, or index 1 of a Map entry pair, `resolveModel`
+calls `d.toJSON(k)` and gets `null`
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+`renderModel` adds `k.length` to `serializedSize`
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`).
+The destructive render sets the task model to `null` and returns
+`null` at its null test
+(`Source packages/react-server/src/ReactFlightServer.js:4760@f732f2ad70f3`).
+This is before the object branches, the taint test of an object, the
+dedupe lookup and the string arm. So the trailing-`Z` and
+`instanceof Date` tests of B26 do not apply, and no ISO text exists.
+The resolved copy holds `null` at `k`. For a Map value the pair is the
+fresh pair of `Array.from(map)`
+(`Source packages/react-server/src/ReactFlightServer.js:4350@f732f2ad70f3`),
+and the walk of the list makes this visit and its charge, as for any
+pair value (B13, B16). Apart from the one `toJSON` call, which uses
+only unmodified built-ins and changes no state that the walk reads,
+this is the walk, charge and JSON value of an authored `null` at the
+same slot (B19). Thus a nested invalid Date gives the same word as
+`null` at that slot, under every schedule and cut.
+
+**Whole Promise result (W4).** As in W4 of B26, the Promise task has
+the Promise as its model, and the native reaction replaces the model
+by `d` and pings the task. The retry renders `d` from `emptyRoot`
+with the empty key. The object branches before the Date test do not
+read the time value. `d` passes the taint test of an object
+(`Source packages/react-server/src/ReactFlightServer.js:4994@f732f2ad70f3`),
+misses in `writtenObjects` and has no callable `then`. The Date test
+returns `serializeDate(d)`, which calls `d.toJSON()` once and gives
+`"$Dnull"`
+(`Source packages/react-server/src/ReactFlightServer.js:5197@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`).
+The string arm, with its string taint test, is not entered. The retry
+skips the object registration and `emitChunk`, and stringifies the
+marker at the existing ID `q`
+(`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`).
+The wrapper of `JSON.stringify` sees only this string, as in B26.
+
+**Charges and service.** A nested slot adds only `k.length` to
+`serializedSize`, and its JSON token is `null`. The W4 step adds
+nothing to `serializedSize`. Its token `"$Dnull"` is 8 ASCII bytes,
+with no escape or LF. No invalid Date reserves an ID or pending unit,
+adds a ledger reference, emits a pair, or introduces a tag or row.
+The publication order, creator relation, close debt, framing and
+length bounds of B19–B26 apply as in B26.
+
+**Revival.** At a nested slot the client parses `null`. `reviveModel`
+keeps it at the own record field, the array index or index 1 of the
+Map pair, as for the `null` leaf of B19. No Date is made there. At
+`q`, case `D` returns `new Date(Date.parse("null"))`
+(`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+`"null"` does not conform to the Date Time String Format, so the
+specification lets `Date.parse` use implementation-specific
+heuristics or formats. It does not fix the result. Take the client
+host premise **DN**: in each compared client run, the built-in
+`Date.parse` returns normally with the same Number `P` for the
+argument `"null"`. `new Date(P)` applies `TimeClip`, so the result is
+a native Date with the time value `TimeClip(P)`. B27 does not assume
+that `P` is `NaN`. The empty-key revival returns this Date as the
+whole result, as in B26, with no lookup, handler, readiness edge or
+listener. There is one client Date per materialized marker.
+
+**Observation.** In the induction of B19–B26 replace the terminal
+step at a nested slot by the `null` step of B19, and at `q` by the
+step above. Under DN, completed observation extends B7 at each new
+slot by plain `null` at a nested slot, including a Map value, and by
+native Date kind and the time value `TimeClip(P)` at `q`, compared by
+SameValue. Key order, presence and sizes are as in B26. A `null`
+record field stays present, because R-087 removes only `undefined`
+fields. So two completed runs agree at each new slot. No identity
+observation is added.
+
+This is agreement of completed runs, not a full authored round trip.
+At `q`, the decoded Date has the authored kind and time value only
+under the further host premise **DN0**: `TimeClip(P)` is `NaN`. At a
+nested slot the authored Date becomes `null` and loses its Date kind
+(LLP 0133 B1). B27 certifies no authored round trip there.
+
+**First missing obligations.** The authored round trip at a nested
+slot needs a ruling that accepts this source-documented loss, with
+the evidence that Q54 names. B27 adds no ruling. A host for which DN
+fails has no claim at `q`. Time-value, UTC or ISO reads of the Date
+at `q` need their own declared read rows, because LLP 0162 B35 reads
+only valid Dates, and `toISOString` throws for `NaN`. A Date key or
+Set member, a shared Date, a handle outcome or a bare request root
+stays as in B26. LLP 0156 B24, LLP 0161 B20 and LLP 0162 B48 give
+the hint inventory, delivery and container lift. No model run checks
+`MRDN`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
-`MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25 and `MRD` of B26,
-in the pinned
+`MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26
+and `MRDN` of B27, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -4241,7 +4353,10 @@ collection as a whole Promise result, of B19 for fresh trees and of
 B20 for long texts, of B21 for `undefined`, of B22 for the special
 numbers, of B23 for the special-number keys and members, of B24 for
 the BigInt values, of B25 for the BigInt keys and members, and of
-B26 for Date kind and epoch. Every
+B26 for Date kind and epoch, and of B27 under DN for plain `null` at
+a nested invalid Date slot and Date kind and time value at an invalid
+whole result. B27 certifies agreement of completed runs, not the
+authored round trip at a nested slot. Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
@@ -4252,7 +4367,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B26 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B27 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -4486,7 +4601,7 @@ members in the same order.
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
-`MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI` or `MRG`.
+`MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD` or `MRDN`.
 
 ## Rulings
 
@@ -4517,6 +4632,13 @@ projection, and adds no ruling and no observation.
 B25 applies the same leaf rule to BigInt Map keys and Set members,
 with the LLP 0117 B3 order and size of each collection, and adds no
 ruling and no observation.
+B26 adds the LLP 0133 observation of Date kind and epoch at the new
+slots, with no identity observation, and adds no ruling and no
+observation.
+B27 compares completed runs by the LLP 0107 observation of `null` at
+a nested slot and the LLP 0133 kind and data of a whole-result Date
+under DN. It adds no ruling and no observation. The authored round
+trip at a nested slot stays open without a ruling.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -4527,7 +4649,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B26 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B27 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

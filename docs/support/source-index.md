@@ -369,6 +369,7 @@
 - `Source packages/react-server/src/ReactFlightServer.js:4079@f732f2ad70f3` — [Encode undefined as its marker](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4079-L4081)
 - `Source packages/react-server/src/ReactFlightServer.js:5283@f732f2ad70f3` — [Render undefined in the model walk](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5282-L5284)
 - `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3` — [Render a model value including scalar and structural branches](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4732)
+- `Source packages/react-server/src/ReactFlightServer.js:4994@f732f2ad70f3` — [Test object taint before dedupe](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4994)
 - `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3` — [Reuse written references and extend parent paths](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4998)
 - `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3` — [Serialize a stream item, outlining if needed](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7872)
 
@@ -400,6 +401,7 @@
 
 - `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3` — [Outline a Map iteration list](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4346)
 - `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3` — [Outline a Set iteration list](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4371)
+- `Source packages/react-server/src/ReactFlightServer.js:4350@f732f2ad70f3` — [Copy Map entries into fresh pairs](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4350)
 - `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3` — [Create and retry a noncontextual outline](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4226)
 - `Source packages/react-server/src/ReactFlightServer.js:3505@f732f2ad70f3` — [Register a noncontextual task root](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3505)
 - `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3` — [Install the settled model on the strong Promise task](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1849)

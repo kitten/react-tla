@@ -34,8 +34,9 @@ for the long-text leaves of `MRL` of LLP 0159 B20, B14 for the
 numbers of `MRS` of LLP 0159 B22, B16 for the special-number keys
 and members of `MRK` of LLP 0159 B23, B17 for the BigInt values of
 `MRI` of LLP 0159 B24, and B18 for the BigInt keys and members of
-`MRG` of LLP 0159 B25, and B19 for the valid Date values of `MRD`
-of LLP 0159 B26.
+`MRG` of LLP 0159 B25, B19 for the valid Date values of `MRD`
+of LLP 0159 B26, and B20 for the invalid Date values of `MRDN` of
+LLP 0159 B27.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -1394,6 +1395,30 @@ reviving it again. The close and reference arguments of B7–B11
 are unchanged. The limits of B12 apply with the cases outside
 LLP 0159 B26. This does not add a Date-valued iterator outcome.
 
+### B20: Invalid Date slots and results of `MRDN`
+
+Prose-only. Take LLP 0159 B27 with A1–A7 of B1 read as in B19. A
+nested invalid Date reaches the client as plain `null`. So at a
+record field, an array index or the Map pair's value index, A1–A7
+and B2–B11 are those of a `null` leaf of B1, with no Date and no
+case `D`. At `q` the row is the marker `"$Dnull"`. A2 is the total
+decode under the premises of LLP 0159 B27 with its host premise DN,
+which makes `Date.parse("null")` return normally. `new Date` of a
+Number does not throw. For A7, the Date has no own `then` and its
+unmodified prototype chain has none. A1 and A3–A6 are as in B19.
+
+B2–B11 follow by the whole-result case of B19. The existing `$@`
+exposes the row at `q`. The empty-key revival completes
+initialization with its Date and reason `null`, with no handler. A
+grant there is eager or late, never deferred. Each registration
+receives the retained value of that one initialized chunk. Across
+runs the certified comparison at `q` is Date kind and the time value
+`TimeClip(P)` of LLP 0159 B27, not object identity and not the
+authored time value. Within a run grants reuse the allocation. The
+close and reference arguments of B7–B11 are unchanged. The limits of
+B12 apply with the cases outside LLP 0159 B27. This does not add a
+Date-valued iterator outcome.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -1403,7 +1428,8 @@ for it. B15: an input of `MRS` of LLP 0159 B22 with A1–A7 read for
 it. B16: an input of `MRK` of LLP 0159 B23 with A1–A7 read for it.
 B17: an input of `MRI` of LLP 0159 B24 with A1–A7 read for it. B18:
 an input of `MRG` of LLP 0159 B25 with A1–A7 read for it. B19:
-an input of `MRD` of LLP 0159 B26 with A1–A7 read for it.
+an input of `MRD` of LLP 0159 B26 with A1–A7 read for it. B20: an
+input of `MRDN` of LLP 0159 B27 with A1–A7 read for it, under DN.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1502,7 +1528,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B19 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B20 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.
