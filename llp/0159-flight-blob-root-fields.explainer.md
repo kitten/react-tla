@@ -5810,9 +5810,11 @@ So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
 
 **Server: first homes and paths.** A leaf step makes no lookup, writes
 no path entry and reads no `modelRoot` (B20–B25). A nested Date is
-converted before the object branch (B26), and a whole-result Date
-misses the dedupe map, because no writer takes a Date and the Date is
-at one position (B26). So the leaf steps do not read or write the
+converted before the object branch (B26). A whole-result Date misses
+the dedupe map, because the Date is at one position, so no earlier
+visit wrote its entry. Its parent is the empty root, which has no
+entry, so the visit writes no path entry (5059, B26). So the leaf
+steps do not read or write the
 dedupe map, and the first home of each shared node, its path entry and
 its reference are those of B34. The path lemma of B34 holds: each
 parent on a path is a first-home record or array, and the last slot

@@ -30,10 +30,13 @@ B4 gives tokens, IDs, debt, order and framing. B5 gives the client
 decode under every admitted cut. B6 gives delivery per registration.
 B7 gives the observation and completed agreement. B8 keeps
 reachability and liveness apart. B9 gives the limits. B10 adds the
-leaves of LLP 0159 B20–B26 (`MRQD`).
+leaves of LLP 0159 B20–B26 (`MRQD`). B11 admits a shared Promise with
+its first home in the root row and other positions in the rows of
+other Promises (`MRQX`).
 
-This is a source proof in prose for every finite input of `MRQ` and
-`MRQD`. It advances Q62 coverage for `MRQ` and `MRQD` only. The Q62 coverage requirement is
+This is a source proof in prose for every finite input of `MRQ`,
+`MRQD` and `MRQX`. It advances Q62 coverage for `MRQ`, `MRQD` and
+`MRQX` only. The Q62 coverage requirement is
 still unmet. This LLP gives no qualified pass, no Q60 cutoff and no
 final-tree lift (Q61).
 
@@ -383,7 +386,9 @@ first missing premise.
   Promise result tree, two Promise result trees, or a list and its
   holder. The job of the first visit, the creator of `q`, the unit
   that records the dirty reference and P2 for the later holder can
-  depend on the schedule. No certificate for these is given.
+  depend on the schedule. No certificate for these is given. B11
+  proves the case with the first home in the root row and the other
+  positions in row 0 or in Promise rows (`MRQX`).
 - **A shared Promise with the shared nodes of LLP 0159 B29–B33.** The
   unit of a holder then has other ledger steps, and the alias slots of
   LLP 0161 B22–B26 are in the same row. No composition is given.
@@ -755,12 +760,291 @@ the ledger-off profile of LLP 0134. This advances Q62 coverage for
 
 No model run checks `MRQD`.
 
+### B11: Shared Promises from the root into Promise rows
+
+Prose-only. This section admits one kind of Promise sharing across
+holders: a shared Promise with its first home in the root row and its
+other positions in the root row or in the rows of other Promises. It
+adds no leaf kind and no other shared kind. In this section B1–B11 are
+sections of this LLP, and B19–B35 and P1–P4 are those of LLP 0159.
+
+**The class.** Let `MRQX` be `MRF` of B19 with the change of B1 to
+item 6, under items 2–4 of B1, and with item 1 of B1 replaced by
+these items for each shared Promise `P`:
+
+1. **Root first home.** At least one position of `P` has the holder 0,
+   and each such position is a nested slot: a field of `R`, or a key
+   of a record or an index of an array on a path from `R` that passes
+   through no chunk node.
+2. **Promise rows.** At least one position of `P` has the holder of
+   another Promise `q′`. Each such position is a nested slot of the
+   walk W2 of the result `W′` of `q′`: a key of a record or an index of
+   an array that is `W′` or is on a path from `W′` that passes through
+   no chunk node. No position of `P` is the result of a Promise (B19
+   item 4).
+3. **No list holder.** No position of `P` has a list task as its
+   holder. So no position of `P` is a Map value or a Set member.
+4. **Leaves.** The leaves of the input are the short scalars of B19.
+   The leaves of B20–B28 are not in `MRQX`.
+
+So `P` has `m ≥ 2` positions. A row can hold more than one position
+of `P`: row 0 and each row at a `q′` of item 2. The `q′` of item 2 can
+be any Promise of the trees other than `P`, unshared or shared, at any
+holder. By item 2 of B1 no `q′` is `P` or below the result of `P`. An
+input can have any finite number of shared Promises, each with its own
+holders. Every record, array, Blob, Map, Set and unshared Promise keeps
+one position, as in item 6. The input has no shared node of B29–B35
+and no same-holder shared Promise of B1. For example, `R` can have the
+fields `a: P` and `p: Promise⟨{x: P, y: [P]}⟩`.
+
+**First home and root job.** W1 visits the positions of `P` with the
+holder 0 in the root job. The first of them in the walk order of W1 is
+the **first home** of `P`, so the input fixes it. A position with the
+holder `q′` is visited only by W2 of the retry of `q′`. By N2 and P2
+of B19 that retry runs in a work batch after the job of the holder of
+`q′`, and so, by induction on the nesting of Promises, after the root
+job. So in every schedule the first visit of `P` is its first home, in
+the root job, and each visit in a Promise row comes after the root job
+ends.
+
+**Server: the first visit.** At the first home `P` misses, and the
+default arm of B2 runs in the root job. It makes the task `q` with one
+ID, one pending unit, one status reaction and one value reaction, and
+writes the entry `{q, $@q}` (3512, 5034). The creator of `q` is the
+running unit of the root walk, which is the root unit `u0` (B19,
+creators). So the job of the first visit, the reservation of `q` and
+the creator of `q` are the same in every schedule.
+
+**Server: no writer replaces the entry.** Take the writers of B2. A
+path entry is written only at a miss, on the object arm, which `P`
+never reaches. The models of the new tasks are `R`, a Promise at its
+first visit, a list `E` and the task array of a Blob. The value
+reaction sets the model of a task with no write (1846). A retry writes
+the by-value entry of its result (7800), and no result is a Promise.
+Each other write at 5034 has another Promise as its key. The other
+writers of LLP 0159 B30 are excluded producer writers. So each visit
+of `P` after its first home reads `{q, $@q}`
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
+also after the status reaction and the retry of `q` have run.
+
+**Server: later visits.** Take a later visit of `P`, in W1 at the
+holder 0 or in W2 of the retry of a `q′`. `P` has the `then` function
+of the unmodified prototype. The status reaction writes only the
+fields `status` and `value` of `P` (B2). So the thenable arm runs with
+the entry. The root task and each Promise task have a `null` key path
+and a false implicit slot (B1 scope, B2), so the context test is false
+(5006). `modelRoot` is `R` or `null` in W1 and the result `W′` or
+`null` in W2 (walk lemma of B19). It is not `P`, because no position of `P` is a result (item
+2). So the visit takes the reuse arm (5015) and returns the stored
+reference `$@q`
+(`Source packages/react-server/src/ReactFlightServer.js:5021@f732f2ad70f3`).
+The arm does not call `serializeThenable` and does not read
+`P.status`. So the reference is the same whether `P` is pending or
+fulfilled, and whether the retry of `q` has run or not. The string
+goes into the row of the walk with no descent (4636, 3653). The visit
+makes no task, ID, pending unit, reaction, row, path entry or outline,
+and it visits no slot of the result `W` of `P`.
+
+**Server: the running unit.** With the flag on, the reuse arm calls
+`recordUnitReference` with the running unit and the ID `q` (5022). The
+running unit is the current unit when that is not `null`
+(`Source packages/react-server/src/ReactFlightServer.js:1176@f732f2ad70f3`).
+Each retry sets the current unit to the unit of its own task
+(`Source packages/react-server/src/ReactFlightServer.js:7720@f732f2ad70f3`)
+and restores the earlier unit on exit
+(`Source packages/react-server/src/ReactFlightServer.js:7724@f732f2ad70f3`).
+A list retry nested in a walk restores the unit of that walk on exit.
+So at a later visit in W1 the running unit is `u0`, and at a later
+visit in W2 of `q′` it is the unit `uq′` of `q′`. Each later visit
+records `q` on the unit of its own row. The unit does not depend on
+the schedule.
+
+**Ledger flag.** The ID `q` is reserved in the root job, before each
+call. The ID of `u0` is 0, and the ID of `uq′` is `q′ ≠ q`, so no call
+returns at the own-row test (1279). Each call is the step of B3 for
+its unit:
+
+- the first call of the request creates the ledger state, with `null`
+  declarations, if it is `null`;
+- the first call for a unit appends that unit to the dirty list once,
+  because its dirty deltas are `null` (1286), and stores the ID;
+- a later call with the same ID returns (1291);
+- a call with the ID of another shared Promise replaces the number
+  with a Set (1294) or adds the ID to the Set once.
+
+The first visit of `P` is a miss and makes no call. Each hit in a walk
+of `MRQX` other than a later visit of a shared Promise is an own-root
+hit with no call (B19, ledger item 3).
+So the dirty references of `u0` are exactly the IDs of the shared
+Promises with a later position in row 0, and the dirty references of
+`uq′` are exactly the IDs of the shared Promises with a position in
+the row at `q′`: one ID, or a Set of IDs. No other unit is dirty. A
+Set has no order that a later step reads. Each call keeps `J1`–`J6` of
+LLP 0156 B12.
+
+**Buffered.** No authored ledger use occurs, so the declarations stay
+`null`. Each completion returns at the test for `null` state or at the
+test for `null` declarations
+(`Source packages/react-server/src/ReactFlightServer.js:6106@f732f2ad70f3`).
+This test comes before the loop over the dirty list. So no unit is
+declared, no reference is emitted, no ledger row is queued, and the
+dirty list and the dirty references are never read, sent or cleared.
+The order of units in the dirty list depends on the order of the
+retries of the Promises, but no step reads it. This is the buffered
+edge of LLP 0112 B8, with one dirty unit for each row that holds a
+later position. The ledger-off build makes no call and returns the
+same `$@q`, so J5 holds and both builds queue the same rows. The flag
+adds no ID, pending unit, row, wait or service dependency.
+
+**Dedupe isolation.** The new key is `P` with its Promise reference.
+The only reads of this entry by another task are the later visits in
+the rows at `q′`. These are hits of a Promise reference, not of a path
+entry. The walks of the base input and of the handles reach no new
+node, so B4 of LLP 0159 holds with this key added.
+
+**Tokens, IDs, debt and order.** Let `ρ(I)` be the input of `MRF`
+that has a short string at each later position of each shared Promise
+of an input `I` of `MRQX`. Each chunk node is visited once. So the
+rows, their IDs, their creators, the charges, `AR`, the lifetime
+pending count and P1–P3 of B19 are those of `ρ(I)`, with `nP` the
+number of distinct Promise nodes (B4). Only the text of row 0 and of
+the rows at the `q′` changes. Each such row holds the JSON string
+`"$@q"` at each later position of `P`. It stays a model row with a
+newline end and no length header, and the string has no raw newline.
+So LLP 0100 frames the word under every byte partition (B4).
+
+The order facts are these:
+
+- **Root row.** P2 holds for the root: row 0 is queued in the root
+  job, before the retry of `q`, so row 0 precedes the row at `q`.
+- **Rows at `q′`.** No order between the row at `q′` and the row at
+  `q` is given. The retries of `q` and `q′` have any order (P1–P3 give
+  none), so the row at `q′` can come before or after the row at `q`.
+  The proof does not use an order between them.
+- **Debt.** The pending unit of `q` is added in the root job and is
+  paid only when the row at `q` is written. The response does not
+  close while a Promise is pending (B19, tokens, IDs and debt). So the
+  row at `q` is written before the close, in every schedule.
+
+**Client: one chunk for `q`.** Take the production client and A1–A7 of
+LLP 0161 B1, read for `MRQX` below. The parse of row 0 and the parse
+of each row at `q′` revive each `$@q` with `getChunk` for `q` (6515,
+3082). `getChunk` returns the chunk in the map for `q`, or makes a
+pending chunk and puts it in the map (1966, 1988). The receipt of the
+row at `q` resolves the chunk in the map, or makes it and puts it in
+the map (3738). The map has no step that removes the chunk for `q`,
+and the normal close removes no chunk (1539). So:
+
+- a parse before the receipt of the row at `q` is before the end
+  (debt), so the response is not closed, and `getChunk` returns the
+  chunk in the map or makes the one pending chunk;
+- a parse after that receipt finds the chunk in the map, also after the
+  normal close, so `getChunk` does not take its closed branch;
+- of the chunks of the domain, the normal close changes only a
+  `PENDING` chunk (LLP 0161 B7 item 5), and the chunk for `q` is not
+  `PENDING` after the receipt of its row.
+
+So in every order of these parses and that receipt, there is one chunk
+object for `q`, and each position of `P`, in row 0 and in each row at
+`q′`, holds it. The parse of a row at `q′` reads no path and no value
+of chunk 0. Unlike a cross-holder reference of LLP 0161 B23, it does
+not need chunk 0 to be `INITIALIZED`.
+
+**Client: readiness.** `$@q` is not a readiness edge (LLP 0161 B1). It
+adds no dependency, reference, list entry or self patch (B5). So the
+readiness edges and the group counts are those of `ρ(I)`, and the
+group lemma of B19 holds unchanged. No position of `P` needs a ready
+list, a patch or an order certificate. A chunk is an object, so the
+revival deletes no position of `P`. `MRQX` has no `undefined`, so
+R-087 is not used.
+
+**Delivery.** Read A1–A7 of LLP 0161 B1 for `MRQX`:
+
+- **A1.** The readiness edges are those of `ρ(I)`, so they form the
+  DAG of B19 N6. A1 does not restrict `$@`.
+- **A2–A6.** As for `MRF`. `MRQX` has no path reference.
+- **A7.** As in B6: the value of `q` is the decoded result of `P`,
+  which is not a Promise, and a decoded value has no callable `then`.
+  The value of a chunk `q′` holds the chunk for `q` at a nested slot,
+  which is not the value of a chunk.
+
+LLP 0161 B2 holds with its `MRQX` exception: the chunk for `q` is named
+by one or more `$@` in row 0 and in the row of each `q′` of item 2,
+and by no other row. LLP 0161 B5 holds per registration. Each
+registration `then(f, g)` through any position of `P`, in any row, is
+a registration on the one chunk for `q`. So each such registration
+with a resolve function `f` calls `f` exactly once, with the value of
+`q` and no receiver, and never calls `g`. The count is per
+registration, not per position or per row. A registration made
+through a row at `q′` before or after the row at `q` arrives gets the
+same value. B3–B11 of LLP 0161 do not depend on the number of
+markers or of rows that name the chunk.
+
+**Observation.** The observation of B19 holds with the Promise alias
+partition of B7, with the positions in the rows at `q′` included. An
+equivalent pair of Promise positions holds the one chunk for `q`.
+Distinct Promises have distinct tasks and IDs, and so decode to
+distinct chunks. This is the Promise handle identity of LLP 0107 B1,
+with no new observation.
+
+**Completed agreement.** Take two completed schedules of an input of
+`MRQX` with any job order, batch composition, read completion order,
+flush cut, byte partition, order of the retries of the Promises and
+interleaving of calls. Each decodes the tree of B19, with the same
+values, presence, order, Promise outcomes and Promise alias partition,
+modulo renaming of IDs. So LLP 0159 B7 holds for `MRQX`. Agreement is
+a claim on completed runs only.
+
+**Reachability.** This section gives, at the pin, the arm that each
+admitted visit takes and the client step that each admitted marker
+takes. It does not show that a given input or schedule occurs, and it
+runs no probe.
+
+**Liveness.** It needs normal completion: A2 and A5 of LLP 0161 B1,
+the service of LLP 0159 B8 and B19, and the fulfillment of each
+Promise (B1 item 3). Under these premises the one value reaction of
+each `P` runs, `q` is retried once, its row is written, its pending
+unit is paid, and the close follows. `$@q` adds no wait and the
+buffered ledger edge is never flushed or waited on, so each group
+completes as for `ρ(I)`. Liveness does not give reachability, and
+agreement does not give liveness.
+
+**Claim.** B2–B8 hold for `MRQX` with the changes above, in the pinned
+build with the ledger flag on and no authored ledger use, and in the
+ledger-off profile of LLP 0134. This advances Q62 coverage for `MRQX`
+only. It adds no ruling and no observation.
+
+**First missing obligations.** Each case is outside `MRQX`.
+
+- **A first home in a Promise row.** For example `P` only in the
+  result trees of two Promises. The job of the first visit, the creator of
+  `q` and the reservation of `q` then depend on the order of the
+  retries. No certificate indexed by the first retry is given.
+- **A position with a list holder.** The first home and the unit of a
+  later visit then depend on the place of the outline of the list in
+  the walk of its holder, and the row of the list is parsed nested in
+  the parse of its holder. Not composed for `$@q`.
+- **A shared Promise as the whole result of a Promise.** Excluded by
+  B19 item 4, as in B9.
+- **The leaves of B20–B28 with `MRQX`.** The composition of B10
+  (`MRQD`) with the rows at `q′` is not given.
+- **Same-holder shared Promises of B1, and the shared nodes of
+  B29–B35, in one input with `MRQX`.** Their ledger steps and alias
+  slots beside `$@q` are not composed.
+- **The other cases of B9.** As in B9.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRQX`. The renderer identity reads
+  stay undeclared. The lift is deferred.
+
+No model run checks `MRQX`.
+
 ## Boundary contract
 
-**Premises.** An input of `MRQ` (B1) with the premises of LLP 0159 B1,
+**Premises.** An input of `MRQ` (B1) or of `MRQX` (B11) with the
+premises of LLP 0159 B1,
 B12–B15, B17 and B19, in the pinned build with the ledger flag on or in
 the ledger-off profile of LLP 0134, and the production client with
-A1–A7 of LLP 0161 B1 read for `MRQ` (B6).
+A1–A7 of LLP 0161 B1 read for `MRQ` (B6) or for `MRQX` (B11).
 
 **Guarantee.** Each shared Promise makes one task, one ID, one pending
 unit, one status reaction and one value reaction, at its first visit.
@@ -774,7 +1058,14 @@ For an input of `MRQD` (B10), with the premises of LLP 0159 B20–B26,
 each leaf slot is visited once, each long-text pair precedes the one
 row that names it, the leaves add no wait and no ledger reference, and
 completed schedules agree on the observation of `MRD` with the same
-alias partition.
+alias partition. For an input of `MRQX` (B11), the first visit of each
+shared Promise is in the root job. Each later visit, in row 0 or in
+the row of another Promise, returns the same `$@q` and, with the flag
+on, records `q` in the buffered dirty references of the unit of its
+own row. Each position decodes to the one chunk for `q`, whatever the
+order of the rows at `q` and at the other Promises. Completed
+schedules agree on the observation of LLP 0159 B19 with the same alias
+partition.
 
 ## Sources
 
@@ -799,6 +1090,11 @@ alias partition.
 - `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:7724@f732f2ad70f3`
   set and restore the running unit.
+- `Source packages/react-server/src/ReactFlightServer.js:1176@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7720@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7724@f732f2ad70f3`
+  give the running unit of a later visit in `MRQX`: the unit of the
+  task whose retry runs the walk.
 - `Source packages/react-server/src/ReactFlightServer.js:1275@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:1279@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:1286@f732f2ad70f3`,
@@ -826,7 +1122,9 @@ first visit. Each later visit is in the walk of its holder and returns
 that reference. With the flag on, the dirty references of a unit are
 the IDs of the shared Promises of its holder, the unit is in the dirty
 list once, and the declarations stay `null`. Each position of a shared
-Promise decodes to the one chunk for its ID.
+Promise decodes to the one chunk for its ID. In `MRQX` the first visit
+is in the root job, and each later visit records its ID on the unit of
+its own row.
 
 ## Model
 
@@ -840,7 +1138,8 @@ coverage requirement is not met. No Q60 cutoff and no Q66. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of
 LLP 0159 B19, and adds no ruling and no observation. `MRQ` has no
 `undefined`, so R-087 is not used for `MRQ`. B10 applies R-087 to
-`MRQD` at plain-record fields only. Q61 for `MRQ` and `MRQD` is
+`MRQD` at plain-record fields only. `MRQX` has no `undefined`, so
+R-087 is not used for `MRQX`. Q61 for `MRQ`, `MRQD` and `MRQX` is
 deferred.
 
 ## Verification and completion
@@ -848,7 +1147,7 @@ deferred.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B8 and B10 with the cited source lines and
+2. **Source correspondence.** B2–B8, B10 and B11 with the cited source lines and
    family LLPs. Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No build, model, runtime, wire or
    boundary probe is part of this LLP.
