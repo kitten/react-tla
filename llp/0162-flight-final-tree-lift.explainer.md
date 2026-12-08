@@ -22,8 +22,9 @@ one class of inputs and one class of renderers:
 - the inputs are those of `MRF` of
   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19, and by
   B26 those of `MRL` of its B20, by B27 those of `MRU` of its B21,
-  by B28 those of `MRS` of its B22, by B29 those of `MRK` of its B23
-  and by B31 those of `MRI` of its B24,
+  by B28 those of `MRS` of its B22, by B29 those of `MRK` of its B23,
+  by B31 those of `MRI` of its B24 and by B32 those of `MRG` of its
+  B25,
   over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
   [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
@@ -133,7 +134,15 @@ at the value positions of the trees, in `D`, with the kind tests,
 `===` and `!==` with a literal and the lookups of B30 checked for a
 BigInt and no text, conversion or arithmetic on a BigInt declared, and
 carries `MRIH` of LLP 0156 B21 in the same way, through `ST-F` with
-the BigInt values read.
+the BigInt values read. B32 puts the hint-free inputs of `MRG` of
+LLP 0159 B25, with BigInt Map keys and Set members, in `D`, with the
+iteration reads of B5 and the lookups of B30 checked for them, and
+carries `MRGH` of LLP 0156 B22 in the same way, through `ST-F` with
+the keys and members read. B32 also widens the comparison row of B5:
+a BigInt scalar can be compared with a literal by all eight
+operators, by the value-only steps of `IsLooselyEqual` and
+`IsLessThan`. Text, conversion and arithmetic on a BigInt stay
+undeclared.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -167,7 +176,8 @@ LLP 0156 B19, LLP 0159 B22 and LLP 0161 B15. B29 also reuses
 LLP 0156 B20, LLP 0159 B23 and LLP 0161 B16. B30 also reuses
 LLP 0117 B2 and its Boundary contract, LLP 0159 B13, B19, B21 and B23,
 LLP 0160 B1, LLP 0161 B1 and KH3 of LLP 0156 B13. B31 also reuses
-LLP 0156 B21, LLP 0159 B24 and LLP 0161 B17. B16–B31 do not use
+LLP 0156 B21, LLP 0159 B24 and LLP 0161 B17. B32 also reuses
+LLP 0156 B22, LLP 0159 B25 and LLP 0161 B18. B16–B32 do not use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
@@ -242,7 +252,13 @@ of a collection with such keys and members are those of B29.
 inputs of `MRI` of LLP 0159 B24 over these bases, with LLP 0161 B17
 for chunk delivery. So `D` also contains these inputs. Their BigInt
 values add no chunk, and the declared reads of a BigInt are those of
-B31.
+B31, with the comparisons of B32 Part 3.
+
+**`MRG` in `D`.** B32 Part 1 checks the same prerequisites for the
+inputs of `MRG` of LLP 0159 B25 over these bases, with LLP 0161 B18
+for chunk delivery. So `D` also contains these inputs. Their BigInt
+keys and members add no chunk, and the declared reads of a collection
+with such keys and members are those of B32.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -367,12 +383,16 @@ its descendants that satisfies items 1–8.
 7. **Text.** A string child is a literal, a string from a declared
    read, `String(n)` of a number from a declared read, or a
    concatenation of these. A concatenation is a binary `+` whose two
-   operands are text of this item, or a template literal whose
-   substitutions are text of this item. Each operand is a string, so
-   each part goes through `ToPrimitive` and `ToString` unchanged, and
-   the result is the string-concatenation of the parts in order
-   (B30 fact 7). No other value is an operand, so a concatenation
-   converts no number, BigInt, boolean, `null` or `undefined`.
+   operands are text of this item, or an untagged template literal
+   whose substitutions are text of this item. A tagged template calls
+   its tag function with the parts, so it is not text of this item.
+   Each operand and each substitution is a string, so each part goes
+   through `ToPrimitive` and `ToString` unchanged, and the result is
+   the string-concatenation of the parts in order (B30 fact 7). So an
+   untagged template gives the same string as a chain of `+` over the
+   same parts, and it adds a form of text but no value. No other value
+   is an operand or a substitution, so a concatenation converts no
+   number, BigInt, boolean, `null` or `undefined`.
 8. **Totality (`T`).** No declared read and no component throws on the
    decoded values of the input. The decoded values are fixed by the
    input (B5), so `T` is a check on the fixed input and the code, not
@@ -743,7 +763,7 @@ with the React registrations of the renderer.
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string` or `number`. |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). |
 | `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob` | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance` and the prototypes unmodified. |
-| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` when `x` is not a BigInt, and only by `===` or `!==` when `x` is a BigInt (B31). `String(n)` of a number, and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7). So the results are the same. |
+| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7). So the results are the same. |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -760,10 +780,13 @@ BigInt other than the generic rows above, which are the kind tests of
 any decoded value and the comparison of a scalar with a literal by
 the operators of its row: the bytes, length and elements of a binary
 leaf, and for a BigInt `String`, `toString`, a template substitution,
-`+`, a conversion to a Number, the loose and relational comparisons
-and arithmetic (B2 item 7 admits `String(n)` only for a number, B31); Blob
-bytes; a method of an iterator other than the calls of `Π`; any field
-of a chunk other than through `use`; a lookup other than those of
+`+`, a conversion to a Number, arithmetic and a property read (B2 item
+7 admits `String(n)` only for a number, B31, B32); a comparison of two
+decoded scalars with no literal, for every scalar, which is a choice
+of scope because each operator is a function of two primitive values
+(B30 fact 7); Blob bytes; a method of an iterator other than the calls
+of `Π`; any field of a chunk other than through `use`; a lookup other
+than those of
 B30, which includes `delete` and the other methods of a Map or a Set,
 and a lookup with an object argument or an argument that is not of
 the forms of B30 item 2.
@@ -935,7 +958,9 @@ LLP 0156 B20 from `ST-F` with the keys and members. B30 adds the
 lookups `get` and `has` to the reads of L4 for `D` and for the classes
 of B21–B29. B31 gets them for the inputs of `MRI` through membership
 in `D` and for `MRIH` of LLP 0156 B21 from `ST-F` with the BigInt
-values. LLP 0111 B5 is the
+values. B32 gets them for the inputs of `MRG` through membership in
+`D` and for `MRGH` of LLP 0156 B22 from `ST-F` with the BigInt keys
+and members. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -997,7 +1022,9 @@ obligation.
   `MRSH` of LLP 0156 B19 in the same way. B29 puts the inputs of `MRK`
   of LLP 0159 B23 in `D` and carries `MRKH` of LLP 0156 B20 in the same
   way. B31 puts the inputs of `MRI` of LLP 0159 B24 in `D` and carries
-  `MRIH` of LLP 0156 B21 in the same way.
+  `MRIH` of LLP 0156 B21 in the same way. B32 puts the inputs of `MRG`
+  of LLP 0159 B25 in `D` and carries `MRGH` of LLP 0156 B22 in the same
+  way.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
@@ -1009,8 +1036,10 @@ obligation.
   bytes, and the reads of binary leaves and BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
-  its row, which for a BigInt are only `===` and `!==` (B31). So text,
-  conversion and arithmetic on a BigInt stay here. The lookups that B30
+  its row, which are all eight for every scalar, a BigInt included
+  (B31, B32 Part 3). So text, conversion, arithmetic and property reads
+  of a BigInt stay here, and so does a comparison of two decoded
+  scalars with no literal, by scope. The lookups that B30
   does not declare: `delete` and the other methods of a Map or a Set,
   and a lookup with an object argument or an argument that is not of
   the forms of B30 item 2, such as the result of arithmetic.
@@ -1027,12 +1056,12 @@ obligation.
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
-  the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH` and `MRIH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21–B29 and B31. For `SRH`,
+  direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
   `SUH`, `SWH`, `SJH`, the direct carries of B18 with hints and
-  B21–B29 and B31 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
-  and `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH` and `MRIH` with a Blob SI. The search for
+  B21–B29, B31 and B32 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
+  and `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` with a Blob SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -7132,9 +7161,10 @@ hint.
 - **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159.
   B29 admits `NaN` and the infinities as Map keys and Set members, and
   negative zero is never one (LLP 0159 B23 item 2). B31 admits BigInt
-  values with the reads of B5 that it names, and an array hole needs
-  an observation rule for holes. The other leaves of LLP 0107 and the
-  other cases beyond B21 are as in the limits of B27.
+  values with the reads of B5 that it names, and B32 BigInt keys and
+  members. An array hole needs an observation rule for holes. The
+  other leaves of LLP 0107 and the other cases beyond B21 are as in
+  the limits of B27.
 - **Arithmetic and other reads.** Arithmetic on a decoded number, and
   the reads of L4 of B10.
 - **Other hint sites and the other limits.** As in the limits of B25.
@@ -7302,8 +7332,9 @@ is in `D`, a replay of the erased run, or any host effect of a hint.
 **Limits.** Each names its first missing obligation.
 
 - **Inputs outside `MRK`.** As in the list beyond B23 of LLP 0159. B31
-  admits BigInt values with the reads of B5 that it names, and an
-  array hole needs an observation rule for holes. A collection whose
+  admits BigInt values with the reads of B5 that it names, and B32
+  BigInt keys and members. An array hole needs an observation rule for
+  holes. A collection whose
   entries a host adds by other steps needs an inventory of those
   steps.
 - **Lookup and other reads.** B30 adds `get` and `has` with a scalar
@@ -7358,9 +7389,9 @@ argument, and with these properties:
      `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`,
      `Set` or `Blob`, on a value that the code reads by B5;
    - a **comparison**: the result of the comparison of B5 of a scalar
-     of these forms with a literal, by an operator that the row of B5
-     admits for that scalar, which for a BigInt is only `===` or
-     `!==`;
+     of these forms with a literal, by an operator of the row of B5,
+     which admits all eight for every scalar, a BigInt included (B31,
+     B32 Part 3);
    - a **number as text**: `String(n)` of a number `n` that is a read
      scalar, as B2 item 7 admits it, or `String(i)` of a traversal
      index `i`. `String(i)` is an operation of the code that B30
@@ -7434,15 +7465,42 @@ argument, and with these properties:
    return a string unchanged, and returns the string-concatenation of
    the two. A template literal applies `ToString` to the value of each
    substitution and returns the string-concatenation of its parts in
-   order. `typeof` gives a string by the type of its operand. `===`
-   and `!==` are `IsStrictlyEqual` and its negation, `==` and `!=` are
-   `IsLooselyEqual` and its negation, and `<`, `<=`, `>` and `>=` read
-   `IsLessThan`. On two primitive operands, `IsLooselyEqual` takes only
-   steps that compare the values or convert a string or a boolean by
-   `ToNumber` or a string by `StringToBigInt`, and `IsLessThan`
-   applies `ToPrimitive`, which returns a primitive unchanged, and
-   compares code units or numeric values. None of these steps calls a
-   function of the program or writes a value.
+   order. Only an untagged template literal is text of B2 item 7. A
+   tagged template calls its tag function instead. `typeof` gives a
+   string by the type of its operand. `===` and `!==` are
+   `IsStrictlyEqual` and its negation. `==` and `!=` are
+   `IsLooselyEqual` and its negation. On two primitive operands
+   `IsLooselyEqual` gives `IsStrictlyEqual` for two values of one
+   type, and `true` for `null` and `undefined`. Otherwise it converts a
+   boolean by `ToNumber` to `+0` or `1`, a string by `ToNumber` against
+   a Number, and a string by `StringToBigInt` against a BigInt, where
+   `undefined` from `StringToBigInt` gives `false`. It compares a
+   BigInt and a Number by their mathematical values, and gives `false`
+   when the Number is not finite. Every other pair gives `false`. `<`
+   and `>` call `IsLessThan` with the operands in the order of the
+   operator and give `false` for `undefined`. `<=` and `>=` call it
+   with the operands swapped, and give `false` when it returns `true`
+   or `undefined` and `true` otherwise. On two primitive operands
+   `IsLessThan` applies `ToPrimitive`, which returns each operand
+   unchanged. For two strings it compares code units. For a BigInt and
+   a string it applies `StringToBigInt` to the string, returns
+   `undefined` when that gives `undefined`, and otherwise compares by
+   `BigInt::lessThan`. Otherwise it applies `ToNumeric` to each
+   operand. `ToNumeric` returns a BigInt unchanged and applies
+   `ToNumber` to every other primitive: `undefined` gives `NaN`, `null`
+   and `false` give `+0`, `true` gives `1`, a Number stays, and a
+   string is parsed by `StringToNumber`. Two Numbers then compare by
+   `Number::lessThan` and two BigInts by `BigInt::lessThan`. A BigInt
+   and a Number give `undefined` when one is `NaN`, are ordered against
+   an infinity by its sign, and otherwise compare by their mathematical
+   values. `ToNumber` throws only for a symbol or a BigInt, and these
+   steps apply it to neither. `StringToBigInt` returns a BigInt or
+   `undefined` and does not throw. So on two primitive operands that
+   are not symbols none of these steps throws, calls a function of the
+   program or writes a value, and each result is a function of the two
+   values. `StringToBigInt` makes a BigInt from a string. The
+   allocation premise of LLP 0126 B3 covers that value, as LLP 0159 B24
+   item 5 reads it for the BigInts of the input.
 
 **Intrinsics.** The lookups read IN of LLP 0160 B1 and A3 of LLP 0161
 B1 as they are stated, and add no premise. A3 keeps the global `Map`
@@ -7512,14 +7570,15 @@ So `k1` and `k2` are SameValue. By fact 2 the canonicalized arguments
 negative zero, and both become `+0`.
 
 **The keys and members.** The row of B5 for a Map gives the same size
-and corresponding keys in the same order (LLP 0159 B13, B19 and B23,
-LLP 0117 for the base). A scalar key is SameValue to its
+and corresponding keys in the same order (LLP 0159 B13, B19, B23 and
+B25, LLP 0117 for the base). A scalar key is SameValue to its
 corresponding key: LLP 0117 compares scalar keys by SameValueZero in
-a domain with no negative zero, LLP 0159 B21 adds `undefined` and B23
-the special numbers by SameValue, and no Map holds negative zero
-(LLP 0159 B23 item 2). A key that is an object corresponds to an
-object, because the kind is part of `≈`. The row of B5 for a Set gives
-the same for its members, which are scalars or nodes.
+a domain with no negative zero, LLP 0159 B21 adds `undefined`, B23
+the special numbers and B25 the BigInts by SameValue, and no Map holds
+negative zero (LLP 0159 B23 item 2). A key that is an object
+corresponds to an object, because the kind is part of `≈`. The row of
+B5 for a Set gives the same for its members, which are scalars or
+nodes.
 
 **The comparison.** Take index `i` of the two collections: the records
 of `[[MapData]]` with the keys `e1` and `e2`, or the elements `e1` and
@@ -7554,9 +7613,12 @@ does not claim:
   missing key and for a key whose value is `undefined` (LLP 0159 B21).
   B30 does not claim that `get` tells these apart. `has` gives `false`
   for the first and `true` for the second, in both runs.
-- **BigInt.** No key or member is a BigInt (LLP 0159 B24 item 2). So a
-  BigInt argument, a read scalar of B31 or a literal such as `5n`,
-  matches no key or member in either run (B31).
+- **BigInt.** In `MRI` no key or member is a BigInt (LLP 0159 B24
+  item 2). So there a BigInt argument, a read scalar of B31 or a
+  literal such as `5n`, matches no key or member in either run (B31).
+  In `MRG` a BigInt argument finds the BigInt key or member with the
+  same mathematical value, if the collection has one, and no key or
+  member of another type, in both runs (B32).
 - **The result of `get`.** A result that is not `undefined` is a
   decoded value at the position of an entry value. So each row of B5
   applies to it as to that entry value. It can be the receiver of a
@@ -7723,14 +7785,16 @@ BigInt values:
   - **Kind tests.** `typeof` gives `'bigint'`, and `x === null`,
     `Array.isArray(x)` and `instanceof` give `false`, in both runs. A3
     keeps `Symbol.hasInstance` and the prototypes unmodified.
-  - **A comparison with a literal.** The row of B5 admits only `===`
-    and `!==` when the scalar is a BigInt. `IsStrictlyEqual` is false
-    when the literal is not a BigInt, and is `BigInt::equal` when it is
-    a BigInt literal such as `5n`. So the result is a function of the
-    two values, the same in both runs. `==`, `!=`, `<`, `<=`, `>` and
-    `>=` on a BigInt are not declared: on a string literal they parse
-    it by `StringToBigInt`, and on a number literal they compare a
-    BigInt with a Number. B31 admits neither conversion.
+  - **A comparison with a literal.** B31 reads a BigInt scalar only
+    by `===` and `!==` with a literal. `IsStrictlyEqual` is false when
+    the literal is not a BigInt, and is `BigInt::equal` when it is a
+    BigInt literal such as `5n`. So the result is a function of the
+    two values, the same in both runs. The limit to these two
+    operators is a choice of scope of B31, not a missing fact. The row
+    of B5 already admits a scalar that is not a BigInt with a BigInt
+    literal by all eight operators, and on a BigInt scalar `==`, `!=`,
+    `<`, `<=`, `>` and `>=` take the same value-only steps of B30 fact
+    7. B32 Part 3 admits these six operators for a BigInt scalar.
   - **No text.** B2 item 7 takes `String(n)` only of a number, and a
     string from a declared read is a string. So no text child holds a
     BigInt or a conversion of one, and a concatenation never has a
@@ -7738,16 +7802,20 @@ BigInt values:
     template substitution and `+` with a string are not declared on a
     BigInt. A BigInt is never a child: B2 item 2 admits only one
     string or a list of elements.
-  - **Records.** A BigInt field is an own field in both runs, because
-    the revival writes it back and deletes nothing (LLP 0159 B24,
-    6548). So `x.k` gives corresponding values, and no read at a
-    BigInt key goes to `Object.prototype`.
+  - **Records.** A BigInt field is a field whose value is a BigInt.
+    Its key is a string, as for every field of a record. The field is
+    an own field in both runs, because the revival writes the value
+    back and deletes nothing (LLP 0159 B24, 6548). So `x.k` at the key
+    of a BigInt field gives SameValue BigInts in both runs, and that
+    read does not go to `Object.prototype`. A BigInt is never a key of
+    a record, and in `MRI` never a key of a Map (LLP 0159 B24 item 2).
   - **Arrays and Maps.** A BigInt index is an own element, so the array
     stays dense, and `a.length` and `a[i]` read the authored length and
     a SameValue BigInt in both runs. A Map value is read in the
     iteration order of the entries. No Map key and no Set member is a
-    BigInt (LLP 0159 B24 item 2), so the text rule for Map keys and the
-    reads of Set members see only the keys and members of B29.
+    BigInt in `MRI` (LLP 0159 B24 item 2), so the text rule for Map
+    keys and the reads of Set members see only the keys and members of
+    B29. B32 reads BigInt keys and members.
   - **`use`.** A BigInt is not a chunk, so it is never a `use` operand
     (B2 item 5). `use(c)` on a `q` whose whole result is a BigInt
     returns that BigInt, a scalar that the rows above read.
@@ -7756,20 +7824,22 @@ BigInt values:
     arithmetic, no unary minus and no conversion to a Number. So a
     component reads a BigInt, and the value of a `q` whose whole result
     is a BigInt, only by the kind tests, by `===` and `!==` with a
-    literal, and as the argument of a lookup of B30.
+    literal, and as the argument of a lookup of B30. B32 Part 3 adds
+    the other six comparison operators with a literal.
 - **B30.** A BigInt can reach a lookup of B30 in two ways: as a read
   scalar of item 2, or as a `Literal` such as `5n`. A comparison of a
   BigInt with a literal gives a boolean, which is a comparison of
   item 2. The SameValue closure of B30 holds for these inputs, because
   each read scalar that is a BigInt is SameValue in the two runs (B5
   above). These are the matches with this domain:
-  - **A BigInt argument.** No key of a decoded Map and no member of a
-    decoded Set is a BigInt (LLP 0159 B24 item 2), and `SameValue` is
-    false for two values of different types (B30 fact 3). So a BigInt
-    argument matches no key and no member in either run: `has` gives
-    `false` and `get` gives `undefined` in both runs.
+  - **A BigInt argument.** In `MRI` no key of a decoded Map and no
+    member of a decoded Set is a BigInt (LLP 0159 B24 item 2), and
+    `SameValue` is false for two values of different types (B30 fact
+    3). So a BigInt argument matches no key and no member in either
+    run: `has` gives `false` and `get` gives `undefined` in both runs.
     `CanonicalizeKeyedCollectionKey` keeps a BigInt unchanged (B30
-    fact 2).
+    fact 2). B32 reads the matches for the BigInt keys and members of
+    `MRG`.
   - **A scalar argument that is not a BigInt.** The keys and members
     are those of B29, and the comparison of B30 is the same as in B29.
     A BigInt value of an entry does not change a match, because `get`
@@ -7888,21 +7958,308 @@ B25. ∎
 **What B31 does not claim.** The paragraphs of B29 hold with `BH` in
 place of its input. In addition, B31 does not claim a result for a
 program that converts a BigInt to text or to a Number, computes with
-it, compares it by `==`, `!=`, `<`, `<=`, `>` or `>=`, reads a property
-of it or renders it as a child, or for a BigInt as a Map key or a Set
-member. It adds no `use` operand class, no element kind, no text form
-and no ruling. It does not claim that `BH` is in `D`, a replay of the
-erased run, or any host effect of a hint.
+it, reads a property of it or renders it as a child. B32 gives the
+comparisons by `==`, `!=`, `<`, `<=`, `>` and `>=` with a literal, and
+a BigInt as a Map key or a Set member. B31 adds no `use` operand
+class, no element kind, no text form and no ruling. It does not claim
+that `BH` is in `D`, a replay of the erased run, or any host effect of
+a hint.
 
 **Limits.** Each names its first missing obligation.
 
-- **Inputs outside `MRI`.** As in the list beyond B24 of LLP 0159. A
-  BigInt Map key or Set member needs the key and member argument of
-  LLP 0159 B23 for BigInts. An array hole needs an observation rule for
-  holes.
-- **Other reads of a BigInt.** Text, conversion, arithmetic, the
-  loose and relational comparisons and property reads need a row of B5
-  for that operation.
+- **Inputs outside `MRI`.** As in the list beyond B24 of LLP 0159.
+  B32 admits BigInt Map keys and Set members (LLP 0159 B25). An array
+  hole needs an observation rule for holes.
+- **Other reads of a BigInt.** Text, conversion, arithmetic and
+  property reads need a row of B5 for that operation. B32 Part 3
+  admits the loose and relational comparisons with a literal.
+- **Lookups and the other limits.** As in the limits of B29 and B30.
+
+### B32: BigInt keys and members: `MRG` in `D`, `MRGH` with hints, and BigInt comparisons
+
+Prose-only. B31 takes `MRI`. This section widens B31 to BigInt Map
+keys and Set members, the class `MRG` of LLP 0159 B25. Part 1 puts the
+hint-free inputs of `MRG` over the bases of B1 in `D`, and checks the
+declared reads of B5 and the lookups of B30 that reach a BigInt key or
+member. Part 2 carries the class `MRGH` of LLP 0156 B22 to the
+container, through `ST-F` with the keys and members read. Part 3
+widens the comparison row of B5: a BigInt scalar can also be compared
+with a literal by `==`, `!=`, `<`, `<=`, `>` and `>=`. For the language
+facts it reads the ECMAScript specification: the 2025 edition and the
+current draft, which state these steps in the same way. No model
+result is a premise. No model run checks `MRG` or `MRGH`.
+
+**Part 1: `MRG` in `D`.** Let `B` be an input of `MRG` whose base input
+is one of the bases of B1, with the premises of LLP 0159 B25. These
+prerequisites hold for `B`, and they are the ones that B31 uses for the
+inputs of `MRI`:
+
+1. **Base of LLP 0159.** LLP 0159 B25 gives B2–B9 for `MRG`, with the
+   certified observation of its B7 with the additions of its B12–B14,
+   B17 and B19–B25. Each decoded Map and Set has the authored keys and
+   members in the same order and the same size, and each BigInt key and
+   member is SameValue to the authored value.
+2. **Chunk delivery.** LLP 0161 B18 reads LLP 0161 B1–B11 for every
+   input of `MRG`. The marker at a key or a member adds no chunk, edge,
+   entry or reference, and the construction adds each key and member
+   once.
+3. **Site delivery.** The step at a key or a member reads only its
+   slot, the length of its index key and the taint registry, writes
+   only the task model, the row size and a slot of the copy of the row
+   at `L`, and gets no dedupe entry (LLP 0159 B25, LLP 0156 B22 step
+   3). So each iterator site of `B` is a site of LLP 0160 B1 items 2–4,
+   with LLP 0160 B11 for `MX1`, as in B1.
+4. **Family lemmas.** The base input of `B` is a base input of B1, with
+   its own family lemmas.
+
+So `D` also contains these inputs. These are the readings for the
+BigInt keys and members:
+
+- **B2 and B3.** The marker names no chunk, so it is never an operand
+  of `use`. A holder of a collection keeps its list use, so a grant on
+  it takes the forms of B25.
+- **B4.** The keys and members of a collection are written once, by its
+  construction from the list after the list group has no dependency
+  (fact 8 of B25). No write site of `WS` writes them later: a fill
+  writes only its own slot, and no component writes a value that it
+  can reach from its props (B2 item 3).
+- **B5.** Part 1 declares no new read. The rows of B5 reach a BigInt
+  key or member in these ways:
+  - **Map entries.** The row of B5 reads `m.size` and the entries of a
+    Map in iteration order. Both runs construct each Map once from the
+    same list. Its keys are distinct by SameValue, and a BigInt key
+    differs from each key of another type (LLP 0159 B25 item 3), so no
+    entry collapses. So `m.size` is the same in both runs, and the
+    entries come in the same order, with each BigInt key SameValue in
+    both runs.
+  - **Set members.** The row of B5 reads `s.size` and the members in
+    iteration order. The same argument holds for the members.
+  - **A key or a member as a scalar.** A BigInt key or member is a
+    scalar that the rows of B31 read: the kind tests, a comparison with
+    a literal by an operator of the comparison row (Part 3), and the
+    argument of a lookup of B30. By fact 6 of B30 two SameValue
+    BigInts are the same value of the language, so each read gives the
+    same result in both runs.
+  - **No text and no conversion.** The row of B5 uses a Map key as
+    text only when `typeof` gives `string` or `number`, and `typeof`
+    of a BigInt is `'bigint'`. B2 item 7 takes `String(n)` only of a
+    number, and a Set member is text only as a string from a declared
+    read. So a BigInt key or member is never text, and no read converts
+    it.
+  - **No key of an element.** By B2 item 6 the key of each element is
+    a traversal index as a string or a literal. So a BigInt key or
+    member is never the key of an element. A traversal over the
+    entries of a Map or the members of a Set gives its elements the
+    index keys `'0'`, `'1'` and so on, whatever the keys of the Map.
+  - **No child.** B2 item 2 admits only one string or a list of
+    elements as children. So a BigInt key or member is never a child.
+- **B30.** These are the readings of the lookups of B30 for the inputs
+  of `MRG`:
+  - **The arguments.** A BigInt argument is a `Literal` such as `5n`
+    or a read scalar: a BigInt value of `MRI`, a BigInt key of a Map
+    entry or a BigInt member of a Set from the iteration rows, or the
+    result of a `get`. The SameValue closure of B30 holds for these
+    inputs, because each such read scalar is SameValue in the two runs
+    (Part 1 above, B31). A comparison of item 2 takes the operators of
+    Part 3, and gives the same boolean in both runs.
+  - **Canonicalization.** `CanonicalizeKeyedCollectionKey` keeps a
+    BigInt unchanged (B30 fact 2). So the canonicalized arguments are
+    SameValue when the arguments are.
+  - **The keys and members.** The proof of B30 needs that each scalar
+    key is SameValue to its corresponding key. LLP 0159 B25 gives this
+    for the BigInt keys and members, and the other keys and members are
+    those of B29. Corresponding keys have the same type, because the
+    decoded kind is part of `≈`.
+  - **The comparison.** For a BigInt key `e` and a BigInt argument `c`,
+    `SameValue(e, c)` is `BigInt::equal`. For `e` and `c` of different
+    types it is false (B30 fact 3). With `e1` SameValue to `e2` and
+    `c1` SameValue to `c2`, `SameValue(e1, c1)` and `SameValue(e2, c2)`
+    are equal, because SameValue is an equivalence relation. So the
+    first index with a true test is the same in both runs, or there is
+    none in either run, and the claim of B30 holds.
+  - **The matches.** A BigInt argument finds the BigInt key or member
+    with the same mathematical value, if the collection has one, and
+    no key or member of another type. So `m.get(1n)` does not find a
+    key `1` or `'1'`, and `m.get(1)` does not find a key `1n`. A
+    collection has at most one match (LLP 0159 B25 item 3). B32 claims
+    only that both runs give the same result.
+  - **A `get` result.** When the matched entry holds a value, `get`
+    gives the value of that entry in both runs, at the same authored
+    position, and the rows of B5 read it as that entry value.
+
+  The readings of B30 for negative zero, `NaN`, a missing key and the
+  result of `has` do not change. The reading of B30 that a BigInt
+  argument matches no key or member holds for the inputs of `MRI`
+  (B31), and this reading replaces it for the inputs of `MRG`.
+- **B6–B8, B16 and B17.** The derivation, the commit argument and the
+  nodes of `ΠL` and `ΠN` read the keys and members only through the
+  reads above.
+
+B8, B16 and B17, and the claim of B30, then hold for every input of
+`D`, the inputs of `MRG` included. Each input of `MRI` is an input of
+`MRG` with no BigInt key or member, so Part 1 changes no earlier
+result.
+
+**Part 2: the class `MRGH`.** An input `BH` of `MRGH` (LLP 0156 B22)
+has a base input `B` of `MRG`. Take the premises of B31 with `MRG` in
+place of `MRI`, LLP 0156 B22 in place of LLP 0156 B21, LLP 0161 B18 in
+place of LLP 0161 B17, and the premises of LLP 0159 B25 items 1–3 over
+those of `MRI`. The profile, the client and the programs are those of
+B25. `B` is in `D` by Part 1.
+
+**Actual and erased.** As in B28. `BH` is not claimed to be in `D`.
+The erased object is the word `w0` of a completed run of `BH` and the
+client run of its re-split, a virtual run.
+
+**The server inventory.** Items 1–7 of B28 hold for `BH` as LLP 0156
+B22 states them. The runs of `BH` and `B` push the same rows at `L`,
+with the same markers at the same key and member slots. The step adds
+no ID, pending unit, row or pair. Item 7 has the observation of
+LLP 0159 B25.
+
+**The keys and members on the client.** These facts add to facts 1–23
+of B25–B31. Each reads only the program state and the bytes of the row
+that it completes.
+
+24. **The marker at a key or a member.** Facts 21 and 22 hold at index
+    0 of a pair and at an index of a Set list. The parse of the row at
+    `L` revives the marker by case `n`
+    (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`)
+    and writes the BigInt back to the index (6531–6532). It adds no
+    dependency to the list group.
+25. **The construction.** Fact 8 of B25 holds. With the same list,
+    `new Map` and `new Set` add each key and member once, in the order
+    of the list, because the keys and members are distinct by SameValue
+    and `CanonicalizeKeyedCollectionKey` keeps each BigInt (LLP 0159
+    B25). So both runs make collections with the same size and the same
+    keys and members in the same order.
+
+**Program state.** The program state of B31, with each BigInt key and
+member of a decoded collection added, compared by SameValue.
+
+**Claim `ST-F` for `MRGH`.** `ST-F` of B25 holds for every completed
+run of an input `BH` of `MRGH`, with the program state above. Each
+slice also causes the same key and member writes and the same
+constructions.
+
+*Proof.* The proof of `ST-F` in B31, with facts 24 and 25 at the
+parse of each row at `L` and at the release of `L`. With the same
+program state before a completion, the completion has the same effects
+in both runs. A hint row changes none of this. ∎
+
+**The client run of the re-split and the route through `D`.** As in
+B28, with LLP 0159 B25 and LLP 0161 B18 added to the client lemmas.
+They read the pinned client and the rows of `w0`, and no host write
+result, server schedule or server state other than the rows.
+
+**The lookups.** The virtual carry of B30 holds for `MRGH`: no string
+of a hint model begins with `$` (KH3 of LLP 0156 B13), so the hint path
+calls no writer on a decoded collection, and the readings of Part 1
+for B30 hold for the container with `≈` of `B`.
+
+**Claim.** B5–B8 hold for `MRGH` with a program of `Π`, `ΠL` or `ΠN`
+and `≈` of B5 for the base input, for the container only, under the
+premises of Part 2, with code of `PB` that can make the lookups of B30
+and the comparisons of Part 3. Take an input `BH` of `MRGH`, a
+program, code of `PB` with `T`, and two schedules that complete and
+satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
+observations of the container are equal.
+
+*Proof.* `ST-F` for `MRGH`, the client run of the re-split and the
+route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
+chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
+`≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B22 step 7
+carries the observation of `B` to `BH`. B6–B8 then give equal sampled
+host observations, with the hint writes outside the container as in
+B25. ∎
+
+**Part 3: loose and relational comparisons of a BigInt.** B31 reads a
+BigInt scalar only by `===` and `!==` with a literal. That limit was a
+choice of scope, not a missing fact. The row of B5 already admits a
+scalar that is not a BigInt with a BigInt literal by all eight
+operators, and those operators take the same steps. This part widens
+the comparison row of B5: a BigInt scalar `x` can also be compared with
+a literal `ℓ`, in either order, by `==`, `!=`, `<`, `<=`, `>` and `>=`.
+
+**The literals.** `ℓ` is a `Literal` of the specification: `null`,
+`true`, `false`, a numeric literal or a string literal (B30 item 2). A
+numeric literal is a nonnegative Number, which is `+∞` when it is
+beyond the range of the Number type, or a BigInt such as `5n`. No
+literal is `NaN`, `undefined` or a symbol.
+
+**Value-only.** By B30 fact 7 on the two primitive operands `x` and
+`ℓ`:
+
+- **`==` and `!=`.** `IsLooselyEqual` gives `BigInt::equal` for a
+  BigInt literal. For a string literal it applies `StringToBigInt` to
+  the literal and gives `false` when that is `undefined`, otherwise
+  `BigInt::equal`. For `true` or `false` it applies `ToNumber`, which
+  gives `1` or `+0`, and then compares as for a Number. For a Number it
+  gives `false` when the Number is not finite, otherwise it compares the
+  mathematical values. For `null` it gives `false`. `!=` negates the
+  result.
+- **`<`, `<=`, `>` and `>=`.** `IsLessThan` returns each operand
+  unchanged from `ToPrimitive`. For a string literal it applies
+  `StringToBigInt` to the literal, gives `undefined` when that is
+  `undefined`, and otherwise compares by `BigInt::lessThan`. For the
+  other literals it applies `ToNumeric`, which keeps `x` and a BigInt
+  literal, and gives `+0` for `null` and `false`, `1` for `true` and
+  the Number itself for a Number. Two BigInts compare by
+  `BigInt::lessThan`. A BigInt and a Number compare by their
+  mathematical values, after the steps for `NaN`, which no operand
+  here is, and for the infinities. `<` and `>` give `false` for
+  `undefined`, and `<=` and `>=` give `false` when the call returns
+  `true` or `undefined`.
+
+Each step is a function of the two values. No step applies `ToNumber`
+to a BigInt or a symbol, so no step throws, and no step calls a
+function of the program or writes a value. `StringToBigInt` of a string
+literal makes a BigInt from fixed code. The allocation premise of
+LLP 0126 B3 covers that value, as LLP 0159 B24 item 5 reads it for the
+BigInts of the input.
+
+**Congruence.** In the two runs `x1` and `x2` are SameValue BigInts
+(B31 Part 1 for a value, Part 1 above for a key or a member), so they
+are the same value of the language (B30 fact 6). The literal is the
+same code. So each of the six operators gives the same boolean in both
+runs.
+
+**`T`.** No step of these comparisons throws on the admitted operands.
+So `T` of B2 item 8 adds no check for them.
+
+**What Part 3 changes.** The comparison row of B5 admits all eight
+operators for every scalar, a BigInt included, with a literal in
+either order. The comparison form of B30 item 2 follows that row. The
+argument uses only that the two operands of a comparison are SameValue
+in the two runs, which the scalar row of B5 gives for each lift that
+reads B5. So the widening holds for the inputs of `D` and for the
+carries of B11–B32 with the same `≈`. In a lift whose inputs have no
+BigInt it adds no case. Nothing else changes. These stay undeclared on
+a BigInt: `String`, `toString`, `toLocaleString`, a template
+substitution, `+`, a conversion to a Number such as `Number(x)` or
+unary `+`, arithmetic, unary minus, a property read, and a BigInt as a
+child, as text or as the key of an element. A comparison of two decoded
+scalars with no literal stays undeclared for every scalar: B5 declares
+a comparison only with a literal. That is also a choice of scope,
+because B30 fact 7 makes each operator a function of two primitive
+values.
+
+**What B32 does not claim.** The paragraphs of B31 hold with `BH` in
+place of its input. In addition, B32 does not claim that the texts of
+the keys of one Map are distinct, or any fact about the value that
+authored code passed to `set`, `add` or a constructor. It claims no
+result for `delete` or the other methods of B30, or for a lookup with
+an object argument. It adds no `use` operand class, no element kind, no
+text form, no key rule and no ruling. It does not claim that `BH` is in
+`D`, a replay of the erased run, or any host effect of a hint.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRG`.** As in the list beyond B25 of LLP 0159. An
+  array hole needs an observation rule for holes.
+- **Other reads of a BigInt.** Text, conversion, arithmetic and
+  property reads need a row of B5 for that operation. A comparison of
+  two decoded scalars needs a row of B5 for it.
 - **Lookups and the other limits.** As in the limits of B29 and B30.
 
 ## Boundary contract
@@ -8030,7 +8387,12 @@ the lookups of B30 under `T`, and IN and A3 as stated. For B31, an
 input of `MRI` of LLP 0159 B24 over a base of B1 with the premises of
 that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
 B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
-`MRI` in place of `MRK`, and is not claimed to be in `D`.
+`MRI` in place of `MRK`, and is not claimed to be in `D`. For B32, an
+input of `MRG` of LLP 0159 B25 over a base of B1 with the premises of
+that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
+B18. An input of `MRGH` of LLP 0156 B22 takes the premises of B31 with
+`MRG` in place of `MRI`, and is not claimed to be in `D`. The
+comparisons of B32 Part 3 add no premise.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -8097,7 +8459,15 @@ B17 and B30 for the inputs of `MRI` in `D`, and of B29 and B30 for the
 container for `MRIH` of LLP 0156 B21, with each BigInt compared by
 SameValue, read only by the kind tests, `===` and `!==` with a literal
 and as a lookup argument that matches no key or member, and never
-text. Completed decoded equality for `Π`,
+text. B32 gives the guarantee of B8, B16, B17 and B30 for the inputs
+of `MRG` in `D`, and of B30 and B31 for the container for `MRGH` of
+LLP 0156 B22, with each decoded Map and Set of the same size, with the
+same keys and members in the same order, each BigInt key and member
+compared by SameValue, each lookup with a BigInt argument giving the
+same result in both runs, and no BigInt key as text or as the key of
+an element. With B32 Part 3 each comparison of a scalar with a literal
+by any of the eight operators gives the same result in both runs, a
+BigInt scalar included. Completed decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
 
@@ -8484,6 +8854,16 @@ exclusions. The list is not complete.
   draft, gives `IsLooselyEqual`, `IsLessThan`, `StringToBigInt`,
   `BigInt::equal`, `ApplyStringOrNumericBinaryOperator` and the
   evaluation of a template literal for B2 item 7, B5 and B30 fact 7.
+- LLP 0156 B22, LLP 0159 B25 and LLP 0161 B18 give the inputs, the
+  server inventory and the BigInt keys and members of B32. The
+  ECMAScript specification, 2025 edition and current draft, gives
+  `CanonicalizeKeyedCollectionKey`, `SameValue`, `Map.prototype.set`,
+  `Set.prototype.add`, `Map.prototype.get`, `Map.prototype.has` and
+  `Set.prototype.has` for Part 1, and the evaluation of the equality
+  and relational operators, `IsLooselyEqual`, `IsLessThan`,
+  `ToNumeric`, `ToNumber`, `StringToBigInt`, `BigInt::lessThan` and
+  `BigInt::equal` for Part 3 and B30 fact 7. It gives the evaluation of
+  a tagged template for B2 item 7.
 
 ## Invariants
 
@@ -8494,7 +8874,8 @@ B20, or an input of `MH`, `MXH` or `MBH` under a program of B21, B22
 or B23, of a class of B24 or of `MRFH` under a program of B25, or of
 `MRLH` under a program of B26, of `MRUH` under a program of B27, of
 `MRSH` under a program of B28, of `MRKH` under a program of B29, or
-of `MRIH` under a program of B31,
+of `MRIH` under a program of B31, or of `MRGH` under a program of
+B32,
 and
 code of `PB`, with the lookups of B30,
 each `use` returns only the settled value of an admitted chunk, each
@@ -8550,7 +8931,9 @@ Q66.
    lines, the ECMAScript specification and LLPs 0107, 0117, 0126,
    0145, 0147–0156 and 0159–0161. B31 with B1–B8, B16, B17, B21 and
    B25–B30, the cited lines, the ECMAScript specification and LLPs
-   0107, 0156, 0159 and 0161.
+   0107, 0156, 0159 and 0161. B32 with B1–B8, B16, B17, B21 and
+   B25–B31, the cited lines, the ECMAScript specification and LLPs
+   0107, 0117, 0126, 0156, 0159 and 0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

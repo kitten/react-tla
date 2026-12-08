@@ -45,14 +45,14 @@ deletion at plain-record fields only. B22 adds the special numbers
 negative zero, `NaN` and the infinities at the value positions of those
 trees. B23 adds `NaN` and the infinities as Map keys and Set members.
 Negative zero is never a key or a member of a native Map or Set. B24
-adds BigInt values at the value positions, never as a Map key or a Set
-member.
+adds BigInt values at the value positions, and B25 adds BigInt Map
+keys and Set members.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17 and
-B19–B24. It
+B19–B25. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -530,8 +530,9 @@ missing premise. The list is not complete.
   same for `undefined` of B21, and LLP 0156 B19 (`MRSH`), LLP 0161 B15
   and LLP 0162 B28 for the special numbers of B22, and LLP 0156 B20
   (`MRKH`), LLP 0161 B16 and LLP 0162 B29 for the keys and members of
-  B23, and LLP 0156 B21 (`MRIH`), LLP 0161 B17 and LLP 0162 B31 for the
-  BigInt values of B24. Other hint
+  B23, LLP 0156 B21 (`MRIH`), LLP 0161 B17 and LLP 0162 B31 for the
+  BigInt values of B24, and LLP 0156 B22 (`MRGH`), LLP 0161 B18 and
+  LLP 0162 B32 for the BigInt keys and members of B25. Other hint
   sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
@@ -2467,7 +2468,7 @@ first missing premise.
   short scalars. B22 admits negative zero, `NaN` and the infinities at
   the value positions, and B23 admits `NaN` and the infinities as Map
   keys and Set members. B24 admits BigInt values at the value
-  positions.
+  positions, and B25 as Map keys and Set members.
 - **A Blob or another node as a Map key.** An equality certificate for
   a key whose value is made after the list parse (B13).
 - **A shared node, a second path or a cycle.** An alias certificate
@@ -3388,8 +3389,8 @@ first missing premise.
 - **A BigInt at any position.** B24 admits a BigInt at the value
   positions, with the walk step of its `$n` marker, the client case `n`
   (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`)
-  and the reads of LLP 0162 B5 that LLP 0162 B31 checks for it. A
-  BigInt Map key or Set member stays outside (B24).
+  and the reads of LLP 0162 B5 that LLP 0162 B31 checks for it. B25
+  admits a BigInt Map key or Set member.
 - **An array hole.** As in the list beyond B21.
 - **The other cases beyond B21.** As in the list beyond B21.
 - **Hints, delivery and Q61 for `MRS`.** LLP 0156 B19 gives the hint
@@ -3579,8 +3580,8 @@ first missing premise.
   LLP 0162 B30 adds `m.get(k)`, `m.has(k)` and `s.has(k)` with a
   scalar argument of its item 2 to the renderer reads of LLP 0162 B5.
   `delete` stays outside.
-- **A BigInt key or member.** Outside, as in the list beyond B24. B24
-  admits BigInt values at the value positions.
+- **A BigInt key or member.** B24 admits BigInt values at the value
+  positions, and B25 admits BigInt keys and members.
 - **An array hole and the other cases beyond B22.** As in the list
   beyond B22.
 - **Hints, delivery and Q61 for `MRK`.** LLP 0156 B20 gives the hint
@@ -3859,9 +3860,9 @@ each BigInt. N1–N7 of B18 are discharged for `MRI`.
 **Beyond B24.** Each case is outside `MRI`. The second part names its
 first missing premise.
 
-- **A BigInt as a Map key or a Set member.** The key and member
-  argument of B23 for BigInt keys and members, and the readings of the
-  lookups of LLP 0162 B30 for them.
+- **A BigInt as a Map key or a Set member.** B25 admits it, with the
+  key and member argument of B23 read for BigInts. LLP 0162 B32 reads
+  the lookups of LLP 0162 B30 for it.
 - **A BigInt whose decimal text a host cannot make or parse.** Item 5.
 - **A BigInt in a binary leaf.** `BigInt64Array` and `BigUint64Array`
   are binary leaves of LLP 0097, outside this section.
@@ -3875,10 +3876,184 @@ first missing premise.
 
 No model run checks `MRI`.
 
+### B25: BigInt values as Map keys and Set members
+
+Prose-only. This section widens B24 to BigInt keys of the Maps and
+BigInt members of the Sets of the trees. It is a source proof in
+prose, in the pinned production build, for every finite number of such
+keys and members. For the language facts it reads the ECMAScript
+specification: the 2025 edition and the current draft, which state
+the steps below in the same way. Let `MRG` be `MRI` with these
+changes:
+
+1. **Keys and members.** Each Map key `ci` and each scalar Set member
+   is a key or a member of B23 item 1, or a BigInt. A BigInt at a
+   value position is as in B24.
+2. **Canonicalization keeps a BigInt.** Each step that adds a key to
+   the `[[MapData]]` of a Map or a member to the `[[SetData]]` of a Set
+   applies `CanonicalizeKeyedCollectionKey` first, or copies a member
+   of an existing Set (B23 item 2). That operation changes only
+   negative zero, so it returns a BigInt unchanged. The BigInt type has
+   one zero, so there is no negative zero among the BigInts. So a
+   BigInt key or member is the BigInt that the step got.
+3. **Distinct keys and members.** `set` and `add` add a value only when
+   no entry is SameValue to it (B23 item 3). For two BigInts SameValue
+   is `BigInt::equal`, which compares the mathematical values. For a
+   BigInt and a value of another type SameValue is false. So a Map has
+   at most one BigInt key with a given mathematical value, and a Set at
+   most one such member. A BigInt key is not SameValue to a number,
+   string, boolean, `undefined`, `null` or allocation key. For example
+   `1n`, `1`, `'1'` and `'$n1'` are four distinct keys of one Map. With
+   no negative zero in the collection, SameValue and SameValueZero give
+   the same result for its keys and members (B23 item 3).
+
+Items 1–5 of B24 hold for `MRG`, with item 1 above in place of the
+restriction of B24 item 2. Items 2 and 3 of B23 hold for the keys and
+members that are not BigInts. Each input of `MRI` is an input of `MRG`
+with no BigInt key or member. So this section repeats the results of
+B19–B24 as cases of one induction, with the BigInt step of B24 at two
+more kinds of slot.
+
+**Server: keys and members.** Take a Map or a Set `κ` of a tree at a
+site of B16. `serializeMap` makes the list `E = Array.from(κ)`, whose
+element `i` is a fresh pair with the key and the value of entry `i` of
+`[[MapData]]`. `serializeSet` makes the list `E` of the members of
+`[[SetData]]` in order
+(`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`).
+These calls use the unmodified built-ins of B13 item 4. The walk of `E`
+is a walk of kind W3. `resolveModel` reaches each index of `E`, and
+index 0 and index 1 of each pair, by the index loop of an array, with
+the slot key `'' + i`
+(`Source packages/react-server/src/ReactFlightServer.js:3657@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`).
+At a key or a member that is a BigInt `n` it takes the BigInt step of
+B24, with the pair or `E` as `c` and the index as `k`. The `toJSON`
+test stops at its `typeof` conjunct (3572). The walk takes the BigInt
+branch
+(`Source packages/react-server/src/ReactFlightServer.js:5377@f732f2ad70f3`),
+the taint test finds no entry (776), and `serializeBigInt` returns `$n`
+and the decimal text of `n`
+(`Source packages/react-server/src/ReactFlightServer.js:4095@f732f2ad70f3`).
+The step never reaches the string branch, so the marker is not escaped,
+not charged and not outlined. It reserves nothing and adds no ID, row
+or pair. So the row at `L` holds the markers at these slots, and the
+tokens, the bound `AT`, the debt and the publication facts of B24 hold
+for `MRG` with the same terms.
+
+**Client: keys and members.** The row at `L` is parsed once (B13). The
+array branch of `reviveModel` revives each element of `E` and of each
+pair, with the slot key `'' + i`. At a key or a member that holds a
+marker, `parseModelString` takes case `n` and returns `BigInt` of the
+text from index 2, with no chunk lookup, no handler and no dependency
+(`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`).
+By B24 item 4 and facts 2 and 3 of B24 the result is SameValue to the
+authored key or member. The array branch writes it back to the index
+(6531–6532). A BigInt at index 0 of a pair or of `E` is not the element
+tag (6535), so it does not make the array an element tuple. Once the
+list group has no dependency, the mapper calls `createMap` or
+`createSet` once
+(`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
+`new Map` reads index 0 and index 1 of each pair and calls `set`, and
+`new Set` calls `add` for each member, with the unmodified built-ins of
+B13 item 4. A key or a member never waits: it is a scalar, and only a
+`$B`, `$Q` or `$W` slot waits (B15).
+
+**Order, distinctness, identity and collisions.**
+
+- **Decoded values and kinds.** The decoded value of each BigInt key
+  and member is SameValue to the authored value. The marker of a
+  BigInt is the only marker that case `n` takes. A string that starts
+  with `$`, such as `'$n1'`, is sent with one more `$` (4576), and
+  case `$` of the client removes it (3062), so it decodes to the same
+  string and never to a BigInt. A number decodes to a number (B19,
+  B22), never to a BigInt. The other keys and members decode as in
+  B23. So each decoded key and member has the type of its authored key
+  or member.
+- **Distinctness.** The authored keys of a Map are distinct by
+  SameValue (item 3). Each decoded key is SameValue to its authored
+  key, and SameValue is an equivalence relation. So the decoded keys
+  are distinct by SameValue. The operation of item 2 changes no decoded
+  BigInt, and by B23 item 2 no other decoded key is negative zero. So
+  `set` never finds an equal key: no entry replaces the value of an
+  earlier entry, and no entry collapses. Keys of different types, such
+  as `1n` and `1`, stay apart, because SameValue is false for them. The
+  same holds for the scalar members of a Set.
+- **Order and size.** So each decoded Map has the entries of the list
+  in the order of the list, which is the order of `[[MapData]]` on the
+  server, and the same size. Each decoded Set has the members of
+  `[[SetData]]` in the same order, and the same size.
+- **Identity.** A BigInt has no identity in the walk and gets no
+  dedupe entry. It is in no alias class. The collection is one
+  allocation, as in B13.
+
+**N1–N7 for `MRG`.** The readings of B24 hold. The step at a key or a
+member makes no outline (N1) and is not a Promise (N2). Its marker is
+not a use and names no chunk (N3). The slot keys are those of B19, and
+a key or member slot is not at the empty key (N4). It is charged
+nothing (N5), adds no node, edge or listener (N6), and is inline in
+the row at `L` with no dependency in the list group (N7).
+
+**Observation.** The observation of B24 holds for `MRG`, with these
+readings at the keys and members:
+
+- **Map keys.** Each decoded Map has the keys of the authored Map in
+  the same order, and each BigInt key is SameValue to the authored key.
+  The values are as in B19–B24.
+- **Set members.** Each decoded Set has the members of the authored
+  Set in the same order, and each BigInt member is SameValue to the
+  authored member.
+
+Exact key and member equality is SameValueZero in the domain of
+LLP 0117, and SameValue by the leaf rule of LLP 0107. For two BigInts
+both are `BigInt::equal`. Two completed decodes of one input revive
+the same rows by the same client cases and construct each collection
+once from the same list. So they have equal decoded trees, with no
+projection between them. This composes the observations of LLP 0107
+and LLP 0117 B3, with R-087 at plain-record fields as in B21, and
+LLP 0128 B1 and LLP 0134 B1 item 5. It adds no ruling and no
+observation.
+
+**Ledger flag, isolation, service and the handles.** As in B24. The
+step at a key or a member is the step of B24 at another index of a
+list. It makes no ledger call, reads no unit, gets no dedupe entry and
+adds no task or row.
+
+**Claim.** B2–B9 hold for `MRG`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7, the additions of
+B12–B14, B17 and B19–B24, and the observation above. N1–N7 of B18 are
+discharged for `MRG`.
+
+**Beyond B25.** Each case is outside `MRG`. The second part names its
+first missing premise.
+
+- **Lookups.** This section makes no claim about `get`, `has` or
+  `delete`. LLP 0162 B32 reads the lookups of LLP 0162 B30 for BigInt
+  keys and members. `delete` stays outside.
+- **A BigInt key as text or as the key of an element.** The rows of
+  LLP 0162 B5 use a Map key as text only when `typeof` gives `string`
+  or `number`, and LLP 0162 B2 item 6 never uses a Map key as the key
+  of an element. A conversion of a BigInt key needs a row of LLP 0162
+  B5 for it.
+- **A BigInt whose decimal text a host cannot make or parse, and a
+  BigInt in a binary leaf.** As in the list beyond B24.
+- **An array hole and the other cases beyond B24.** As in the list
+  beyond B24.
+- **Hints, delivery and Q61 for `MRG`.** LLP 0156 B22 gives the hint
+  inventory of `MRG` (`MRGH`). LLP 0161 B18 reads LLP 0161 B1–B11 for
+  `MRG`. LLP 0162 B32 puts the hint-free inputs of `MRG` in its set
+  `D`, with the declared reads of LLP 0162 B5 and the lookups of
+  LLP 0162 B30 checked for the keys and members, and carries `MRGH` to
+  the container.
+
+No model run checks `MRG`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
-of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21, `MRS` of B22, `MRK` of B23 and `MRI` of B24, in the pinned
+of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21, `MRS` of B22, `MRK` of B23, `MRI` of B24 and `MRG` of B25, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -3888,18 +4063,19 @@ of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
 B20 for long texts, of B21 for `undefined`, of B22 for the special
-numbers, of B23 for the special-number keys and members and of B24
-for the BigInt values. Every long text has no
+numbers, of B23 for the special-number keys and members, of B24 for
+the BigInt values and of B25 for the BigInt keys and members. Every
+long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
 `undefined` field of a plain record by R-087 and nothing else. Each
 special number is at a value position, or is `NaN` or an infinity as a
 Map key or a Set member, never negative zero as a key or a member, and
 the observation compares it by SameValue. Each BigInt is at a value
-position, never a key or a member, its decimal text is in the premise
-of B24 item 5, and the observation compares it by SameValue. Every
-other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B24 name the first missing premise of
+position, or is a Map key or a Set member, its decimal text is in the
+premise of B24 item 5, and the observation compares it by SameValue.
+Every other input is open, as in LLP 0134
+B7. B10, B12–B14, B17 and B19–B25 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -4074,12 +4250,14 @@ the obligations for further nesting. The list is not complete.
   and `Source packages/react-server/src/ReactFlightServer.js:4095@f732f2ad70f3`
   give the BigInt branch of the walk and its decimal marker, and
   `Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`
-  decodes the marker (B24). The ECMAScript specification, 2025 edition
-  and current draft, gives `BigInt.prototype.toString`,
-  `BigInt::toString`, the `BigInt` function, `ToBigInt`,
-  `StringToBigInt`, the `StringIntegerLiteral` grammar and its MV,
-  `BigInt::equal`, `QuoteJSONString`, the String and BigInt types and
-  the attributes of the built-in properties.
+  decodes the marker (B24), also at a key or a member (B25). The
+  ECMAScript specification, 2025 edition and current draft, gives
+  `BigInt.prototype.toString`, `BigInt::toString`, the `BigInt`
+  function, `ToBigInt`, `StringToBigInt`, the `StringIntegerLiteral`
+  grammar and its MV, `BigInt::equal`, `QuoteJSONString`, the String
+  and BigInt types and the attributes of the built-in properties, and
+  for B25 `CanonicalizeKeyedCollectionKey`, `SameValue`,
+  `SameValueZero`, `Map.prototype.set` and `Set.prototype.add`.
 
 ## Invariants
 
@@ -4121,14 +4299,17 @@ result, with a SameValue value. A special-number Map key or Set member
 also reserves nothing and adds no dependency, and each decoded Map and
 Set keeps the authored keys and members in the same order. A BigInt
 reserves nothing and adds no dependency. It is kept at its field,
-array index, Map value or Promise result, with a SameValue value.
+array index, Map value or Promise result, with a SameValue value. A
+BigInt Map key or Set member also reserves nothing and adds no
+dependency, and each decoded Map and Set keeps the authored keys and
+members in the same order.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
-`MRF`, `MRL`, `MRU`, `MRS`, `MRK` or `MRI`.
+`MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI` or `MRG`.
 
 ## Rulings
 
@@ -4156,6 +4337,9 @@ and Set members, with the LLP 0117 B3 order and size of each
 collection, and adds no ruling and no observation.
 B24 adds the LLP 0107 observation of a BigInt, SameValue, with no
 projection, and adds no ruling and no observation.
+B25 applies the same leaf rule to BigInt Map keys and Set members,
+with the LLP 0117 B3 order and size of each collection, and adds no
+ruling and no observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -4166,7 +4350,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B24 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B25 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

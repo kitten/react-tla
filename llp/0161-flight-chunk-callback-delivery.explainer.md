@@ -32,8 +32,9 @@ their parser-local patches. B12 gives the limits. B13 reads B1–B11
 for the long-text leaves of `MRL` of LLP 0159 B20, B14 for the
 `undefined` slots of `MRU` of LLP 0159 B21, B15 for the special
 numbers of `MRS` of LLP 0159 B22, B16 for the special-number keys
-and members of `MRK` of LLP 0159 B23, and B17 for the BigInt values of
-`MRI` of LLP 0159 B24.
+and members of `MRK` of LLP 0159 B23, B17 for the BigInt values of
+`MRI` of LLP 0159 B24, and B18 for the BigInt keys and members of
+`MRG` of LLP 0159 B25.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -1155,7 +1156,7 @@ and member once. ∎
 The limits of B12 hold for `MRK`, with the cases beyond B23 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt, an array hole
 and a collection whose entries a host adds by other steps are among
-them. B17 reads BigInt values, not BigInt keys or members.
+them. B17 reads BigInt values, and B18 reads BigInt keys and members.
 
 ### B17: BigInt values of `MRI`
 
@@ -1277,7 +1278,87 @@ result is a BigInt gets that BigInt as its argument. ∎
 The limits of B12 hold for `MRI`, with the cases beyond B24 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt Map key or Set
 member, an array hole and a collection whose entries a host adds by
-other steps are among them.
+other steps are among them. B18 reads BigInt keys and members.
+
+### B18: BigInt keys and members of `MRG`
+
+Prose-only. B17 takes the inputs of `MRI`. This section reads B1–B11
+for an input of `MRG` of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B25, with the
+premises of that section and with A1–A7 read as B16 and B17 read them.
+Each input of `MRI` is an input of `MRG` with no BigInt key or member,
+so for those inputs the section repeats B17.
+
+**The marker at a key or a member.** A Map key or a Set member that is
+a BigInt is the string `"$n"` followed by its decimal text, at index 0
+of a pair or at an index of the list in the row at `L` (LLP 0159 B25).
+It is read in the one parse of that row. `parseModelString` takes case
+`n` and returns `BigInt` of the decimal text, with no chunk lookup, no
+handler, no reference and no entry
+(`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`),
+and the array branch writes the BigInt back to the index (6531–6532).
+So the marker adds no readiness edge and names no chunk. The list
+group of `L` keeps only the dependencies of its Blob and list uses.
+
+**The construction.** The mapper of `L` runs once, after the list group
+has no dependency (LLP 0159 B13). `createMap` and `createSet` pass the
+list to `new Map` and `new Set`
+(`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
+A3 keeps `Map`, `Set` and `Array.prototype` of the client unmodified,
+so these calls run no function of the program.
+`CanonicalizeKeyedCollectionKey` keeps a BigInt unchanged, and the
+keys and members are distinct by SameValue (LLP 0159 B25 items 2 and
+3). So each `set` or `add` adds one entry or member, and no entry
+replaces another.
+
+**No reference writes a key or a member.** A key is a scalar, so index
+0 of a pair never waits. A BigInt member holds its BigInt from the
+parse and never waits. A fill writes only its own slot, which holds
+the placeholder `null` (LLP 0159 B15). So no reference writes a BigInt
+key or member.
+
+**The premises for `MRG`.** A1, A2, A3, A5 and A7 hold as B17 reads
+them, with the key and member slots added. In addition:
+
+- **A1.** The marker at a key or a member adds no edge. The collection
+  is one allocation with no same-row alias (LLP 0159 B13).
+- **A2.** Case `n` does not throw at a key or a member, as at a value
+  position (B17). The server writes a path entry only for an object, so
+  no path ends at a BigInt key or member, and no path goes through one.
+- **A7.** The decoded Map or Set has the unmodified `Map.prototype` or
+  `Set.prototype` under A3, which has no `then`. A BigInt key or member
+  has the unmodified `BigInt.prototype`, which has no `then`. So no
+  callable `then` is reachable from them.
+
+**B2–B11 for `MRG`.** The readings of B17 hold, with these additions.
+
+- **B3 and B4.** The marker adds no entry and no link to a chain. The
+  parse of the row at `L` and the release of `L` are those of the same
+  input with each key and member present at the parse.
+- **B5.** For a holder of a collection, `vH` is the decoded value of
+  LLP 0159 B25: each decoded Map and Set has the authored keys and
+  members in the same order, and each BigInt key or member is SameValue
+  to the authored value.
+- **B6.** No reference targets a chunk through the marker, and no
+  reference writes a key or a member (above).
+- **B7.** A grant on a holder of a collection takes the forms of B7,
+  because the holder keeps its list use. The marker makes no chunk.
+- **B10.** Both schedules revive the row at `L` by the same client
+  cases and construct the collection once from the same list. So each
+  key and member decodes to a SameValue value in both schedules.
+- **B11.** An alias path ends at a shell or a binary slot, never at a
+  key or member slot (A2 above).
+
+**Claim.** B2–B11, the Boundary contract guarantee and the invariants
+of this LLP hold for every input of `MRG` of LLP 0159 B25 under B1,
+with A1–A7 read as above. The marker at a key or a member adds no
+chunk, edge, entry or reference, and the construction adds each key
+and member once. ∎
+
+The limits of B12 hold for `MRG`, with the cases beyond B25 of
+LLP 0159 in place of the cases outside `MRF`. An array hole and a
+collection whose entries a host adds by other steps are among them.
 
 ## Boundary contract
 
@@ -1286,7 +1367,8 @@ production client. B13: an input of `MRL` of LLP 0159 B20 with A1–A7
 read for it. B14: an input of `MRU` of LLP 0159 B21 with A1–A7 read
 for it. B15: an input of `MRS` of LLP 0159 B22 with A1–A7 read for
 it. B16: an input of `MRK` of LLP 0159 B23 with A1–A7 read for it.
-B17: an input of `MRI` of LLP 0159 B24 with A1–A7 read for it.
+B17: an input of `MRI` of LLP 0159 B24 with A1–A7 read for it. B18:
+an input of `MRG` of LLP 0159 B25 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1351,7 +1433,7 @@ before that chunk is `INITIALIZED`. Only the order facts of B9 hold.
   and `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`
   construct a Map or a Set with special-number keys or members (B16).
 - `Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`
-  decodes a BigInt (B17).
+  decodes a BigInt (B17), also at a key or a member (B18).
 - LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
   give the delivery relation, the order of readiness edges, the
   admitted same-row aliases, the service, the path-N premises and the
@@ -1385,7 +1467,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B17 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B18 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.
