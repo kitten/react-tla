@@ -179,7 +179,9 @@ the rows of other Promises, and by no other row. In `MRQXD`
 its chunk is named as for its kind, also when the leaves of LLP 0159
 B20–B26 are in the same input. In `MRAMQXD` (LLP 0159 B36, B29)
 the chunk of each shared Promise is named as for its kind in
-`MRQXD`, beside the references of B27, which add no `$@`. A1 is
+`MRQXD`, beside the references of B27, which add no `$@`. In
+`MRQXDE` (LLP 0164 B13) the chunk of a kind XE Promise is also named
+by `$@` in the rows of lists, and by no other row. A1 is
 unchanged,
 because it does not restrict `$@`.
 No row of the new work has a readiness edge to chunk 0 or names it,
@@ -2131,7 +2133,9 @@ the edges above and the exposure of the chunks.
    own chunks, while `q` is a model chunk. The tee, with its rows of
    `beginRow` and its entry points at 6141 and 6155, is outside the
    domain (B1): at the pin only the turbopack Node client imports the
-   tee module, and no file of `react-server-dom-webpack` names a tee.
+   tee module. No production Flight file of `react-server-dom-webpack`
+   (no file outside its `__tests__` folders) imports it or names a tee.
+   Only its test files call `tee`, as a method of a test stream.
 
 So each parse of `q` is the call at 335 or at 1038. At 335 the
 program is in a call of `then` on `q`. At 1038 the resolve list of `q`

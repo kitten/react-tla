@@ -2671,8 +2671,10 @@ each Date valid and at one slot.
 authored slot is visited once, in the walk of its holder, at the first
 visit of its parent. A later position returns a string and the walk
 does not descend into it. So each step at a slot is the step of
-`ρ(I)` at that slot, which B16–B23 admit. A later position adds only
-this step: the `toJSON` test
+`ρ(I)` at that slot, which B16–B23 admit. The steps of a later
+position that bear on EH are listed here. The list is not exhaustive:
+each other test of the visit is a test of the first visit of the same
+node, which B36 admits. The listed steps are the `toJSON` test
 (`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`),
 the taint test (lines 4993–4994 of `ReactFlightServer.js`), the lookup
 (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
@@ -2683,7 +2685,9 @@ and one arm of B36: the plain hit arm
 the current-root arm
 (`Source packages/react-server/src/ReactFlightServer.js:5043@f732f2ad70f3`)
 or the reuse arm
-(`Source packages/react-server/src/ReactFlightServer.js:5015@f732f2ad70f3`).
+(`Source packages/react-server/src/ReactFlightServer.js:5021@f732f2ad70f3`),
+which returns the stored reference
+(`Source packages/react-server/src/ReactFlightServer.js:5024@f732f2ad70f3`).
 A shared record or array has no `then` (B36, LLP 0159 B19 item 6),
 and a shared Promise reads the unmodified `Promise.prototype.then`
 (LLP 0164 B1 item 3). The arms call only `resolveRunningUnit`,
