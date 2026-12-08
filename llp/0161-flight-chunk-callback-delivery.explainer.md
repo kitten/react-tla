@@ -29,7 +29,8 @@ B9 lists the only order facts that hold. B10 separates
 schedule-dependent order from observation equality. B11 admits the
 same-row aliases of LLPs 0107 and 0117 in the base input and proves
 their parser-local patches. B12 gives the limits. B13 reads B1–B11
-for the long-text leaves of `MRL` of LLP 0159 B20.
+for the long-text leaves of `MRL` of LLP 0159 B20, and B14 for the
+`undefined` slots of `MRU` of LLP 0159 B21.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -710,7 +711,8 @@ Prose-only. This LLP does not cover:
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
 - the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
-  other than the long texts of `MRL`, which B13 admits,
+  other than the long texts of `MRL`, which B13 admits, and the
+  `undefined` slots of `MRU`, which B14 admits,
   and lazy values, elements, server references, client modules and
   readable streams;
 - iterator cells and stream chunks, which are the domain of LLP 0160;
@@ -820,11 +822,137 @@ other chunk. ∎
 The limits of B12 hold for `MRL`, with the cases beyond B20 of
 LLP 0159 in place of the cases outside `MRF`.
 
+### B14: `undefined` slots of `MRU`
+
+Prose-only. B1 and B13 take the inputs of `MRF` and `MRL`. This
+section reads B1–B11 for an input of `MRU` of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B21, with the
+premises of that section and with A1–A7 read as below. Each input of
+`MRL` is an input of `MRU` with no `undefined` slot, so for those
+inputs the section repeats B13.
+
+**The marker.** Each `undefined` slot of the trees is the string
+`"$undefined"` in the row of its holder (LLP 0159 B21). It is read in
+the one parse of that row. `parseModelString` takes case `u` and
+returns `undefined` with no chunk lookup, no handler, no reference
+and no entry
+(`Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`).
+It does not revive through `getOutlinedModel`, so it is not a
+readiness edge, and it is not `$@`, so it names no chunk (B1). Then
+`reviveModel` acts by the kind of the parent: the plain-record branch
+deletes the field
+(`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`),
+and the array branch writes `undefined` back to the index of an
+array, a list or a pair
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+Both are writes to the fresh value that `JSON.parse` made for the row,
+in the same parse, and they call no function.
+
+**The chunk at `q` with an `undefined` result.** A row at a `q` whose
+whole result is `undefined` is the model row `q:"$undefined"`
+(LLP 0159 B21). So chunk `q` is in the domain, as in B1. Its parse
+revives the root at the empty key to `undefined` and deletes nothing
+(6507). It makes no handler, so `completeChunkInitialization` makes
+chunk `q` `INITIALIZED` with the value `undefined` and the reason
+`null`
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+
+**No fill writes a deleted key.** A slot that waits holds the
+placeholder `null` of `getOutlinedModel`, not `undefined`, so the
+revival does not delete it, and a fill writes only its own slot
+(LLP 0159 B15). A `$@` slot holds its chunk, so it is not deleted
+either. No plain or path reference of the class names a chunk `q`: a
+`q` is named only by one `$@` (B2). So no mapped value is `undefined`
+and no reference writes a key that the revival deleted.
+
+**The premises for `MRU`.**
+
+- **A1.** The marker adds no edge. `undefined` has no identity in the
+  walk and gets no dedupe entry (N5 and N6 of LLP 0159 B21), so it
+  adds no same-row alias. The readiness edges between distinct chunks
+  are those of the same input with each `undefined` slot removed.
+- **A2.** Case `u` does not throw. A path of a reference names own
+  data fields (LLP 0107). The server writes a path entry only for an
+  object, so no path ends at an `undefined` slot, and no path goes
+  through a deleted field, because each step of a path goes from an
+  object to a slot that holds an object or the target.
+- **A3.** The deletion removes an own data field of an object that
+  `JSON.parse` made, so it calls no setter and no function of the
+  program. A3 keeps `Object.prototype` and `Array.prototype` of the
+  client unmodified.
+- **A5.** The service of LLP 0159 B8 and B19, read for `MRU` by
+  LLP 0159 B21. The `undefined` step adds no row and no pair, so every
+  row of the domain is written before close, and complete FIFO
+  delivery gives each row to the client.
+- **A7.** `undefined` is not a function and has no property. So H2
+  holds for a value with `undefined` slots and for a chunk `q` whose
+  value is `undefined`: no callable `then` is reachable from it.
+
+A4 and A6 do not read a value of the class.
+
+**B2–B11 for `MRU`.**
+
+- **B2.** The marker names no chunk. A `q` whose whole result is
+  `undefined` is named by one `$@`, so it is exposed. The chunks at
+  `q`, `L` and `b` are exposed or internal-only as in B2. The deletion
+  removes no `$@` slot, so it hides no exposed chunk.
+- **B3.** M1–M6 hold for every chunk of the domain. The marker adds no
+  entry. A parse of a row at `q` with an `undefined` result makes no
+  handler and ends `INITIALIZED` in its own completion (1232).
+- **B4.** The marker adds no link to a chain, and the deletion and the
+  write back call nothing. So the chains of B4, and the release chains
+  of the new work, are those of the same input with each `undefined`
+  slot read as a value that is present at the parse.
+- **B5.** The claim holds as stated. For a `q` whose whole result is
+  `undefined`, `vH` is `undefined`, so each path-D registration with a
+  resolve function gets one call with the argument `undefined`
+  (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
+  For a holder with `undefined` slots, `vH` is the decoded value of
+  LLP 0159 B21: each `undefined` field of a plain record is absent,
+  and each `undefined` array index, Map key, Map value and Set member
+  is kept.
+- **B6.** No reference targets a chunk through the marker, and no
+  reference writes a deleted key (above).
+- **B7.** The grant kinds and boundaries hold. A grant on a `q` whose
+  whole result is `undefined` is eager or late, never deferred,
+  because its parse ends `INITIALIZED`. A holder with `undefined`
+  slots keeps its Blob and list uses, so a grant on it takes the forms
+  of B7. For item 5, a chunk `q` with the value `undefined` has the
+  reason `null`, so the close step does not change it
+  (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+  The marker makes no chunk, so a parse after EOF looks up no ID for
+  it.
+- **B8 and B9.** A `then` on a recipe at a `q` with an `undefined`
+  result parses it and grants at once. The order facts of B9 hold, and
+  the marker adds no grant. `undefined` is a value, not an allocation,
+  so fact 4 is unchanged.
+- **B10.** Registrations are named by position. Each position decodes
+  to the same value in both schedules, and both schedules delete the
+  same record fields (LLP 0159 B21, observation). A registration is on
+  a chunk at a `$@` slot or on chunk 0, and the deletion never removes
+  such a slot.
+- **B11.** The same-row aliases of the base input are unchanged. An
+  alias path ends at a shell or a binary slot, never at an `undefined`
+  slot, and it goes through no deleted field (A2 above). The trees of
+  the new work have no alias.
+
+**Claim.** B2–B11, the Boundary contract guarantee and the invariants
+of this LLP hold for every input of `MRU` of LLP 0159 B21 under B1,
+with A1–A7 read as above. The marker adds no chunk, edge, entry or
+reference. A registration on a `q` whose whole result is `undefined`
+gets the argument `undefined`. ∎
+
+The limits of B12 hold for `MRU`, with the cases beyond B21 of
+LLP 0159 in place of the cases outside `MRF`. An array hole is among
+them.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
 production client. B13: an input of `MRL` of LLP 0159 B20 with A1–A7
-read for it.
+read for it. B14: an input of `MRU` of LLP 0159 B21 with A1–A7 read
+for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -879,6 +1007,9 @@ before that chunk is `INITIALIZED`. Only the order facts of B9 hold.
   and `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`
   save and restore the handler, revive a row in order and map an
   alias to its target.
+- `Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`
+  decode `undefined` and delete an `undefined` record field (B14).
 - LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
   give the delivery relation, the order of readiness edges, the
   admitted same-row aliases, the service, the path-N premises and the
@@ -912,7 +1043,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13 with the cited lines and LLPs.
+1. **Proof.** B2–B11, B13 and B14 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

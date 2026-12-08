@@ -520,8 +520,8 @@ missing premise. The list is not complete.
   LLP 0162 B25 carries `MRFH` to the final tree for the container.
   LLP 0156 B17 (`MRLH`) and LLP 0162 B26 do the same for the long
   texts of B20, and LLP 0162 B26 also puts the inputs of `MRL` in its
-  set `D`. Hints, delivery and Q61 for `undefined` of B21 are open,
-  with the first missing steps in the list beyond B21. Other hint
+  set `D`. LLP 0156 B18 (`MRUH`), LLP 0161 B14 and LLP 0162 B27 do the
+  same for `undefined` of B21. Other hint
   sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
@@ -2431,7 +2431,7 @@ first missing premise.
 - **`undefined` at any position, also as a Promise result.** B21
   admits it at every own slot of the trees, with the walk step of the
   `$undefined` marker (5283, 4079), the R-087 deletion of a
-  plain-record field at revival (6515), and the client value of a
+  plain-record field at revival (6551), and the client value of a
   chunk `q` whose result is `undefined`. An array hole stays outside
   (beyond B21).
 - **A string of 1024 or more units at any position, also as a Promise
@@ -2830,9 +2830,9 @@ production build, for every finite number of `undefined` slots. Let
    long text or `undefined`. `undefined` is a **leaf**, not a node. It
    has no identity in the walk.
 2. **Positions.** `undefined` can be at each position of B20 item 2:
-   a field of `R`, a record key, an array index, a Map value, a Set
-   member, a Map key or the result of one Promise. A tree field of
-   item 1 of B19 can hold `undefined` itself.
+   a field of `R`, the value at a record key, an array index, a Map
+   value, a Set member, a Map key or the result of one Promise. A tree
+   field of item 1 of B19 can hold `undefined` itself.
 3. **Own slots.** Each such position is an own data slot, as B12
    items 2 and 3 and B19 item 2 require: an own enumerable data field
    with a string key of a record, an own data element of an array,
@@ -2886,7 +2886,10 @@ retry calls `renderModelDestructive` directly, with the empty root as
 `$undefined`. The retry sets `modelRoot` to
 that string (7778). It is not an object, so the retry writes no
 entry, makes no second walk and queues the row at `q` with `stringify`
-of the string (7813, 6208). The row is `q:"$undefined"` and LF. Its
+of the string
+(`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`,
+6208). The row is `q:"$undefined"` and LF. Its
 first byte after the colon is `"`, so it is an untagged model row
 (B19, W4). `modelRoot` is compared only with an object at a hit
 (4776, 5015, 5039, B4 item 3). So the value `undefined` at 7754 and
@@ -2921,8 +2924,10 @@ The caller then acts by the kind of the parent
 (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`):
 
 - **Record field.** The plain-record branch deletes the field when the
-  revived value is `undefined`. So the decoded record has no own field
-  at that key. The deletion is the R-087 loss: the server tee comments
+  revived value is `undefined`
+  (`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`).
+  So the decoded record has no own field at that key. The deletion
+  is the R-087 loss: the server tee comments
   state that the client deletes such keys
   (`Source packages/react-server/src/ReactFlightServer.js:3701@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:3920@f732f2ad70f3`).
@@ -3081,19 +3086,14 @@ first missing premise.
   list beyond B19. R-087 covers only own enumerable string-keyed
   fields of plain records.
 - **The other cases beyond B20.** As in the list beyond B20.
-- **Hints with `undefined`.** LLP 0156 B16 and B17 read `MRF` and
-  `MRL` only. The first missing step is the inventory of B16 step 3
-  read for `MRU`: the `undefined` step must be shown to run no
-  authored code and to leave the queues and counters of the runs with
-  and without hints the same.
-- **Delivery and Q61 for `MRU`.** LLP 0161 B1 and B13 and the set `D`
-  of LLP 0162 B1 take inputs of `MRF` and `MRL` only. The first
-  missing step is LLP 0161 B1–B7 read for an input of `MRU`, with a
-  chunk `q` whose value is `undefined` and a marker that names no
-  chunk. Then `MRU` in `D` needs the declared reads of LLP 0162 B5
-  checked for an `undefined` value and for a record field that the
-  revival deletes, where a read of the key goes to the unmodified
-  `Object.prototype`.
+- **Hints, delivery and Q61 for `MRU`.** LLP 0156 B18 gives the hint
+  inventory of `MRU` (`MRUH`). LLP 0161 B14 reads LLP 0161 B1–B11 for
+  `MRU`, with a chunk `q` whose value is `undefined` and a marker that
+  names no chunk. LLP 0162 B27 puts the hint-free inputs of `MRU` in
+  its set `D`, with the declared reads of LLP 0162 B5 checked for an
+  `undefined` value and for a record field that the revival deletes,
+  and carries `MRUH` to the container. The cases above stay outside
+  them.
 
 No model run checks `MRU`.
 
@@ -3265,8 +3265,12 @@ the obligations for further nesting. The list is not complete.
   and `Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`
   encode and decode `undefined`, and
   `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
-  deletes an `undefined` record field and keeps an `undefined` array
-  index (B21).
+  deletes an `undefined` record field at
+  `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`
+  and keeps an `undefined` array index (B21).
+  `Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`
+  queue the row at `q` for a result that is not an object (B21).
 
 ## Invariants
 

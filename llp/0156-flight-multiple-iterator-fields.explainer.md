@@ -35,7 +35,8 @@ field, `MX1`, `MB1` and `MB1+`, and for several Blob leaves in one
 return. B16 reads B14 for the Blob root fields and fresh trees of
 `MRF` of LLP 0159 B19, whose root walk starts Blob reads beside the
 hint calls. B17 reads B16 for the long-text leaves of `MRL` of
-LLP 0159 B20.
+LLP 0159 B20. B18 reads B17 for the `undefined` slots of `MRU` of
+LLP 0159 B21.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -1959,8 +1960,153 @@ text chunks added, and puts the hint-free inputs of `MRL` in its set
 **Limits.** Each names its first missing obligation.
 
 - **Inputs outside `MRL`.** As in the list beyond B20 of LLP 0159.
-  For `undefined` of `MRU` of LLP 0159 B21 the first missing step is
-  the inventory of B16 step 3 read for `MRU`.
+  B18 reads this section for `undefined` of `MRU` of LLP 0159 B21.
+- **Other hint sites.** As in the limits of B16.
+- **The other limits of B14.**
+
+### B18: Hints before the first suspension with `undefined` slots
+
+Prose-only. B16 and B17 read `MRF` and `MRL` only. This section reads
+B17 for the class `MRU` of LLP 0159 B21, whose trees can hold
+`undefined` at every own slot: a field of `R`, the value at a record
+key, an array index, a Map key, a Map value, a Set member and the
+whole result of a Promise. It is a source proof in prose for every
+finite number of fields, calls, nodes, long texts and `undefined`
+slots. No model checks it.
+
+**The class `MRUH`.** Let `B` be an input of `MRU` of LLP 0159 B21,
+with the premises of that section. An input `BH` of `MRUH` is `B` with
+the hint programs of B16: the generator `gi` of each iterator field of
+the base input `B0` can make the calls `d(i,1), …, d(i,ki)`, `ki ≥ 0`,
+before its first suspension. Call `B` the base input of `BH`. KH1–KH5
+and KR hold as B17 reads them, with `B` in place of the input of `MRL`
+there. `undefined` is a leaf, not a node (LLP 0159 B21 item 1). KR
+restricts only the nodes of the trees, so `undefined` does not change
+it.
+
+**EH for `MRUH`.** EH of B14 holds as stated, read for `B`. The
+`undefined` step of LLP 0159 B21 runs no authored code. The value is
+not an object, so `resolveModel` makes no `toJSON` test
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`),
+and there is no tee. `renderModel` adds the length of the key to the
+row size
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`).
+`renderModelDestructive` writes the task model and returns the marker
+by the `undefined` branch
+(`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5283@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4079@f732f2ad70f3`).
+The retry of a `q` whose whole result is `undefined` takes the same
+branch and queues the row `q:"$undefined"`
+(`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`).
+So the step makes no hint, and the only hint calls under this request
+are the calls `d(i,j)`.
+
+**Overlap.** Each input of `MRL` is an input of `MRU` with no
+`undefined` slot (LLP 0159 B21). So `MRUH` contains `MRLH` and
+`MRFH`, and for those inputs the steps below repeat B17 and B16.
+
+**Claim.** Steps 1–8 of B14 hold for every input of `MRUH`, with the
+base facts of LLP 0159 B21 for `B` in addition to those of B16 and
+B17.
+
+*Proof.* The steps of B17 with these readings for the `undefined`
+slots.
+
+1. **Where each call runs.** Step 1 of B17 holds. The `undefined` step
+   runs in the walk of the holder job of its slot: in the root walk for
+   holder 0, in the nested frame of a list for holder `L`, and in the
+   retry of `q` for holder `q`, which is a later job. Beyond the walk
+   functions it calls only `serializeUndefined`, which returns a
+   constant. So it makes no
+   task, no ping, no flush and no scheduled work, and it does not
+   change where a hint call runs. Each hint call still runs in the
+   root task, with `currentRequest` set, while `hasPendingTask` holds,
+   and no flush runs inside the root task.
+2. **The hint step under the flag.** Step 2 of B17 holds. The
+   `undefined` step makes no lookup, no dedupe entry and no ledger
+   call, and it reads no `currentUnit` (LLP 0159 B21, ledger flag). So
+   it creates no ledger state, and the tests of `completeLedgerWork`
+   that a completion reaches are those of B16. The bridge `J` holds:
+   the hint step reads no field that the `undefined` step writes, and
+   the `undefined` step reads neither the key set nor the hint queue.
+3. **The inventory.** Step 3 of B17 holds, with the `undefined` slots
+   added. The `undefined` step reads only its slot `c[k]` and the
+   length of `k`. The slot is an own data slot (LLP 0159 B21 item 3),
+   so the read runs no getter. The step writes only the task model,
+   the row size and slot `k` of the fresh copy that `resolveModel`
+   builds for the holder row
+   (`Source packages/react-server/src/ReactFlightServer.js:3657@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+   The hint path reads and writes none of these: it reads neither
+   `modelRoot`, the row size nor `currentUnit` (B13 step 3), it reads
+   the abortable set only for its size and pushes only to the hint
+   queue (2140), and no hint argument reaches the copy, which no
+   authored code can reach. So at each `undefined` visit of the root
+   task the runs of `BH` and `B` write `"$undefined"` at the same slot
+   of the same holder row. The step adds no ID, no pending unit, no
+   row and no pair. So at the end of the root task the runs of `BH`
+   and `B` have the regular queue, the pairs, the counters and the
+   other state of step 3 of B17. The run of `BH` also has `Hcert` in
+   the hint queue and its keys in the key set.
+
+   **Deferred pings and later jobs.** An `undefined` slot has no task
+   and no ping, so the deferred pings of B16 step 3 are unchanged. No
+   later job makes a hint (EH). Each later job of `BH` pushes the rows
+   and pairs of the same job of `B`: the retry of a `q` whose whole
+   result is `undefined` pushes the row `q:"$undefined"`, and the
+   retry of a `q` with `undefined` slots pushes its row with the marker
+   at those slots.
+
+   **Order and debt.** `undefined` is in none of the sets `P`, `B` and
+   `L` of the LLP 0107 charge table, and it adds no term to the debt
+   (LLP 0159 B21). So P1–P4 of LLP 0159 B19 and B20, the bound `AT` and
+   the lifetime pending count of LLP 0159 B20 hold for `BH` with the
+   same results. The hints add no ID, no pending unit, no import row,
+   no regular row and no pair.
+4. **Framing.** Step 4 of B17 holds. The marker is a JSON string in
+   the row of its holder, so it adds no row kind and no length tag. The
+   row `q:"$undefined"` is an untagged model row with a hex ID and a
+   colon (LLP 0159 B21). A hint row registers on no chunk, so it
+   changes no chunk `q` and no group.
+5. **The initial queue, later batches, pressure and close.** Step 5
+   of B17 holds. The `undefined` step adds no entry to a queue and no
+   pending unit. So the pressure facts, the priority facts and the
+   close facts are those of B17.
+6. **Erasure with an empty successor.** Step 6 of B17 holds. The
+   `undefined` step adds no row, so `w0` has the regular entries of
+   B17 step 6 in push order, with the same pairs and the same empty
+   length rows. The certificate of `B` uses the facts of B17 step 6
+   with the publication facts of LLP 0159 B21, which are facts of push
+   order that every flush cut keeps (LLP 0135 B5).
+7. **The observation.** Step 7 of B17 holds, with the leaf rule of
+   LLP 0159 B21: every completed run of `BH` has the certified
+   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   B17 and B19–B21. R-087 applies only to own enumerable string-keyed
+   `undefined` fields of plain records. The client deletes such a
+   field in the parse of its holder row
+   (`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`),
+   and a hint row reads, writes and registers on no chunk. So the run
+   of `BH` and the client run of its re-split delete the same fields.
+8. **The dispatch list.** As in B16 step 8. ∎
+
+**Disjointness.** The disjointness of B17 holds. In addition, the
+`undefined` step reads no state that the hint path writes (step 3),
+and the hint path reads none that the `undefined` step writes: the
+task model, the row size and the slots of the copy.
+
+**Host effects and Q61.** As in B16, this section makes no claim about
+what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B27 carries
+`MRUH` to the final tree for the container, through `ST-F` with the
+`undefined` slots read, and puts the hint-free inputs of `MRU` in its
+set `D`.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRU`.** As in the list beyond B21 of LLP 0159. An
+  array hole is first: it needs an observation rule for holes.
 - **Other hint sites.** As in the limits of B16.
 - **The other limits of B14.**
 
@@ -1984,7 +2130,9 @@ Blob leaves in one return (W13), under the same premises. B16 covers
 `MRFH`, the same calls in the inputs of `MRF` of LLP 0159 B19, under
 the premises of that section, KH1–KH5, KR and EH. B17 covers `MRLH`,
 the same calls in the inputs of `MRL` of LLP 0159 B20, under the same
-premises read for `MRL`. Every other
+premises read for `MRL`. B18 covers `MRUH`, the same calls in the
+inputs of `MRU` of LLP 0159 B21, under the same premises read for
+`MRU`. Every other
 input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -2080,8 +2228,9 @@ reader's outcomes are those of the base input (B13). For `MH`, `MXH`
 and `MBH` the same holds with the import rows kept in the erased word,
 the flag adds nothing for the hint step, and the observation is that of
 the base input (B14). The same holds for the classes of B15, for
-`MRFH` of B16 and for `MRLH` of B17, whose text pairs are the same in
-the runs with and without hints.
+`MRFH` of B16, for `MRLH` of B17, whose text pairs are the same in
+the runs with and without hints, and for `MRUH` of B18, whose
+`undefined` slots add no ID, pending unit or row in either run.
 
 ## Model
 
@@ -2105,7 +2254,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B17 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B18 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
