@@ -1015,3 +1015,4 @@
 - `Source scripts/rollup/bundles.js:462@f732f2ad70f3` — [Webpack Node server bundle types](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/scripts/rollup/bundles.js#L462)
 - `Source scripts/rollup/bundles.js:504@f732f2ad70f3` — [Webpack Node client bundle types](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/scripts/rollup/bundles.js#L504)
 - `Source scripts/rollup/build.js:290@f732f2ad70f3` — [NODE_PROD is not a profiling bundle type](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/scripts/rollup/build.js#L284-L311)
+- `Source packages/react-server/src/ReactFlightServer.js:1279@f732f2ad70f3` — [Return at the unit's own row](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L1279-L1281)

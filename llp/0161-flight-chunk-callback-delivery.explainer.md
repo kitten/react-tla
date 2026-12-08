@@ -45,7 +45,8 @@ chunk. B24 admits the same-row aliases of the shared Maps and Sets of
 admits the cross-holder references to the shared Maps and Sets of
 `MRMX` of LLP 0159 B32, from Promise rows into the root chunk. B26
 reads B22 for the leaves of `MRD` in the shared records and arrays of
-`MRAD` of LLP 0159 B33.
+`MRAD` of LLP 0159 B33. B27 admits the same-row aliases and the
+cross-holder references of `MRAMX` of LLP 0159 B34 together.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -90,8 +91,8 @@ The premises are these:
   and U2 of LLP 0159 B19, with no same-row alias, for `MRA` the
   same-row aliases of B22, for `MRAX` also the edges from rows at
   `q` to chunk 0 of B23, for `MRM` the same-row aliases of B24,
-  for `MRMX` the edges from rows at `q` to chunk 0 of B25, and for
-  `MRAD` the edges of B26.
+  for `MRMX` the edges from rows at `q` to chunk 0 of B25, for
+  `MRAD` the edges of B26, and for `MRAMX` the edges of B27.
   For the base input it is the rank induction of LLP 0134 B8 and the
   backward model order of LLP 0107, and its same-row aliases are those
   of B11. A1 does not restrict `$@`. The relation that also has the `$@` edges need not be
@@ -1904,13 +1905,111 @@ Prose-only. Take LLP 0159 B33 with A1–A7 of B1 as follows.
   for the aliases.
 
 B2–B11 follow by B22, with `e` the wait count of `ρ(I)`, and by
-B13–B19 at each leaf slot. Each leaf is revived once, in the one
-first-home shell, and adds no wait, so the completion of the parse of
-`H` writes the shell of the shared node, with its leaves in place,
-into each alias slot before `H` is `INITIALIZED`. A Date at the whole
-result of a Promise below the shared node is as in B19. Across runs
-the certified comparison is the observation of LLP 0159 B33. The
-limits of B12 apply with the cases outside LLP 0159 B33.
+B13–B19 at each leaf slot. Each leaf is revived once, in the parse of
+the row of its own holder: in the one first-home shell for a leaf of
+the row of `H`, or in the row at `L` or at `q` for a leaf below a list
+or a Promise under the shared node. It adds no wait, so the completion
+of the parse of `H` writes the shell of the shared node, with its
+leaves in place, into each alias slot before `H` is `INITIALIZED`. A
+Date at the whole result of a Promise below the shared node is as in
+B19. Across runs the certified comparison is the observation of
+LLP 0159 B33. The limits of B12 apply with the cases outside
+LLP 0159 B33.
+
+### B27: References of `MRAMX`
+
+Prose-only. Take LLP 0159 B34 with A1–A7 of B1 as follows.
+
+**Edges.** The readiness edges are those of B22–B25 together: list
+markers, Blob markers, same-row aliases (self edges), and cross-holder
+references from a row at `q` to chunk 0. Each list chunk is named once,
+by its marker at the first home. No row has a readiness edge to a chunk
+`q`: each `q` is named by one `$@`, which is not a readiness edge
+(3082). The edges out of chunk 0 and out of each list chunk and Blob
+chunk go to list chunks, Blob chunks and the base input. So no cycle of
+readiness edges between distinct chunks uses an edge from `q` to 0,
+and A1 holds. A2 holds: each path names own data fields of first-home
+records and arrays (LLP 0159 B34, path lemma). A3 holds for each `Y′`
+as in B25.
+
+**Ready lists.** For each shared Map or Set `Y` with its first home in
+the row of `H` (0, `q` or `L`), the row at its list precedes the row of
+`H`, and the parse of the list at its one marker ends `INITIALIZED`
+(B24 with that `H`, and B25 for `H` = 0). The mapper runs once (2821),
+and the revival writes `Y′` into the first-home slot.
+
+**First-home slots are stable.** In each row, the slots on a
+first-home path and the first-home slot at its end are never written
+after the revival:
+
+- a self patch writes only its own alias slot (B11 S3), and an alias
+  slot is never on a path (LLP 0159 B34, path lemma);
+- a wake fills only a slot that waits (B22). A slot that waits holds a
+  Blob or the marker of a list that can be `BLOCKED`. A parent on a
+  path is a record or an array, and the end slot of a path holds a
+  record, an array or a ready list. So no slot that waits is on a path.
+
+**Same-row patch order.** In row 0 there can be same-row aliases of
+same-holder nodes (B22), of same-holder collections (B24), and of
+cross-holder nodes and collections at their later root positions. Each
+self patch reads only first-home slots, which hold their final values
+from the revival on (above). So the order of the self patches among
+themselves and against the fills does not change a value that a self
+patch reads, and B11 S4 puts all self patches before chunk 0 is
+`INITIALIZED`. The same holds in each row at `q` and at `L` for the
+aliases of the nodes and collections with that holder.
+
+**Root-first lemma.** At each parse of a row at `q`, chunk 0 is
+`INITIALIZED`. The proof of B23 uses only that each `q` is named by
+one `$@`, the parse paths of the client and the exposure of the
+chunks. `MRAMX` keeps all three. For a nested Promise, the program
+holds `q2` only after it receives the value of its holder, so the
+lemma holds by induction.
+
+**The reads.** At each cross-holder reference in a row at `q`,
+`getOutlinedModel` finds chunk 0 `INITIALIZED` (2705) and walks the
+path. Each step reads an own field of a plain record or array at a
+first home (2783), and the end slot holds `Z′`. No step reads a field
+of a Map or a Set. If `Z′` is a Map or a Set, it has no `$$typeof`
+field, so the loop for a lazy target does not run (2796), and the
+mapper returns it (2821). The read adds no handler, dependency,
+reference or resolve-list entry, and it does not reach a list chunk.
+
+**Several references in one row at `q`.** Each read is synchronous and
+independent: it reads only chunk 0, which does not change, and writes
+only its own slot. So `k ≥ 2` reads in one row, to one node or to
+several nodes, give `Z′` at each slot, in any order, and add no
+dependency. The same-row aliases in the row at `q`, of nodes with the
+holder `q`, read only first-home slots of that row, never a slot that
+a cross-holder read wrote (path lemma). So the group of `q` keeps only
+the Blob and list waits of its own row and its self patches (B22). A
+row at `q` that is a whole cross-holder result is the reference alone
+(LLP 0159 B34, whole-result lemma) and completes in its parse with
+`Z′`.
+
+**Alias partition and delivery over all admitted cuts.** A model row
+is parsed only when it is complete
+([LLP 0100](0100-flight-row-completion.explainer.md)). Each list row
+precedes the row of its holder, and row 0 precedes each row at `q`.
+The parse of `q` waits for a call of the program, after chunk 0 is
+`INITIALIZED`. So under every byte partition, batch composition, read
+completion order and flush cut, a cut changes the step in which a
+parse runs, not its value (B10). Each path-D registration with a
+resolve function on `q` gets one call with the value of `q`, and its
+reject function is never called. A path-N registration gets one resolve
+call and one J2, because no `Z′` has a callable `then`. Only the order
+facts of B9 hold. The decoded partition is the authored partition at
+every position (LLP 0159 B34).
+
+**Outside.** No claim is made on a list that can be `BLOCKED` at a
+first-home marker, a path into a list `E` or through `Y′`, a reference
+into a row other than its own row or row 0, shared Blobs and Promises,
+cycles, and hostile or malformed rows.
+
+**Reachability and liveness.** The steps above are source steps for
+the admitted class. They do not show that a given input or schedule
+occurs. Liveness is that of B4 and B23 under A2. The limits of B12
+apply with the cases outside LLP 0159 B34.
 
 ## Boundary contract
 
@@ -1929,6 +2028,7 @@ B23: an input of `MRAX` of LLP 0159 B30 with A1–A7 read for it.
 B24: an input of `MRM` of LLP 0159 B31 with A1–A7 read for it.
 B25: an input of `MRMX` of LLP 0159 B32 with A1–A7 read for it.
 B26: an input of `MRAD` of LLP 0159 B33 with A1–A7 read for it.
+B27: an input of `MRAMX` of LLP 0159 B34 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1943,7 +2043,9 @@ of a shared collection of B24 gets the collection that the mapper made
 at its first home. Each cross-holder reference of B25 reads an
 `INITIALIZED` chunk 0, gets the collection that the mapper made at its
 first home in row 0 and adds no reference. Each alias of B26 gets the
-shell of its shared node with its leaves in place. Only the
+shell of its shared node with its leaves in place. Each alias and each
+cross-holder reference of B27 gets the one decoded shared node, by a
+self patch or by a read of an `INITIALIZED` chunk 0. Only the
 order facts of B9 hold.
 
 ## Sources
@@ -2055,7 +2157,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B26 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B27 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.
