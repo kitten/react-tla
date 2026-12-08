@@ -159,9 +159,22 @@ kind test `x instanceof Date` and the value reads `getTime`,
 `valueOf`, `toISOString` and the UTC getters of a valid decoded Date
 of the ordinary part, by the steps of `Date.prototype` on its time
 value, under SG with the global `Date` added, a premise `DW` that
-React writes no Date and a premise `DI` on the year form of
-`toISOString`. Their results are read scalars. Date identity, invalid
-Dates, setters and the reads of local time stay outside.
+React does not change a decoded Date and a premise `DI` that the
+client `toISOString` is a fixed function of the time value. Their
+results are read scalars. Date identity, invalid Dates, setters and
+the reads of local time stay outside. B36 adds `t.length`,
+`t.byteLength` and the element read `t[i]`, with a literal or
+traversal index in bounds, of a decoded typed array of the view kinds
+of LLP 0097 other than `DataView`, by the steps of
+`%TypedArray.prototype%` and `TypedArrayGetElement` on its kind and
+bytes. It reads SG with the typed-array globals of the client decoder
+added, a premise `TS` that no step changes the window, the buffer, the
+own properties or the prototype of a decoded typed array after its
+row, and a premise `LE` that the client has one byte order in both
+runs. Their results are read scalars. B36 separates the backed views
+and the copies of a run of the client from the virtual slice views of
+a re-split. The buffer, the offset, identity, writes, `ArrayBuffer`
+and `DataView` stay outside.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -201,7 +214,10 @@ LLP 0126 B3 and LLP 0159 B24 and B25. B34 also reuses LLP 0107,
 LLP 0126 B3, LLP 0133, KH3 of LLP 0156 B13 and LLP 0159 B20–B25. B35
 also reuses LLP 0126 B1 and B3, LLP 0133 B1 and B4, LLP 0134,
 LLP 0145, LLP 0147, LLP 0156 B1, B10, B12 and B13, LLP 0157 B1 and
-LLP 0158 B1. B16–B35 do not use
+LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
+LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
+LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B16–B36 do not
+use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
@@ -407,8 +423,11 @@ its descendants that satisfies items 1–8.
    reads. `String` is the function of B33 fact 3. SG is a premise of
    B8 and of each lift of this LLP for code that reads one of these
    bindings, and B35 reads it also for the `Date` of the client
-   decoder. A component with no `Array.isArray`, no `String` call and
-   no `instanceof Date` reads none of these bindings and needs no SG.
+   decoder. For code that makes a typed-array read, B36 reads SG also
+   for the global bindings of the eleven typed-array constructors that
+   the client decoder reads. A component with no `Array.isArray`, no
+   `String` call and no `instanceof Date` reads none of these bindings
+   and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
    a function component that is the only child of a `Suspense`
    element `S`. The key of `S` is a literal or a traversal index, and
@@ -425,9 +444,9 @@ its descendants that satisfies items 1–8.
    position of `Q`, by declared reads (B5). Congruent tests (B5)
    decide which positions run.
 6. **Traversals and keys.** A traversal goes over a dense array by
-   index from `0` to `length - 1`, over the entries of a Map or the
-   members of a Set in iteration order, over `C` by index, or over a
-   literal list. The key of each element that it produces is the index
+   index from `0` to `length - 1`, over a decoded typed array in the
+   same way (B36), over the entries of a Map or the members of a Set in
+   iteration order, over `C` by index, or over a literal list. The key of each element that it produces is the index
    as a string or a literal.
 7. **Text.** A string child is text of this item. Text is a literal, a
    string from a declared read, `String(n)` of a number from a declared
@@ -454,14 +473,16 @@ its descendants that satisfies items 1–8.
    input (B5), so `T` is a check on the fixed input and the code, not
    a schedule fact. For a lookup of B30, `T` includes the kinds of its
    receiver and argument (B30 item 3), for a comparison of B34 the
-   scalar kind of each operand, and for a Date read of B35 that its
-   receiver is a decoded Date. A string that `String` or a
-   concatenation of item 7 makes, the string of `toISOString` of B35,
-   and a BigInt that `StringToBigInt` makes in a comparison, are values
-   that the host must allocate. The
+   scalar kind of each operand, for a Date read of B35 that its
+   receiver is a decoded Date, and for a typed-array read of B36 that
+   its receiver is a decoded typed array of the kinds of B36 and that
+   an element index is less than its length. A string that `String` or
+   a concatenation of item 7 makes, the string of `toISOString` of
+   B35, a BigInt that `StringToBigInt` makes in a comparison, and a
+   BigInt element of B36, are values that the host must allocate. The
    language bounds a string at `2^53 - 1` code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33–B35). So `T` does not
+   reads it for the values of the input (B33–B36). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -832,6 +853,7 @@ with the React registrations of the renderer.
 | A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). So the results are the same. |
 | Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34). So the results are the same boolean. |
 | `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
+| `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36) | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -845,12 +867,14 @@ spread or serialization of a result object; the presence reads of a
 record, which are `in`, `hasOwnProperty` and its own keys; the own-key
 order of a record; the reads of a Date other than the kind tests and
 the reads of B35, among them its identity, a setter, a conversion and
-the local-time reads; symbols; the reads of a binary leaf or a
-BigInt other than the generic rows above, which are the kind tests of
-any decoded value and the comparison of a scalar with a literal by
-the operators of its row: the bytes, length and elements of a binary
-leaf, and for a BigInt `toString`, `toLocaleString`, a `+` with no
-text operand, a tagged template, a conversion to a Number, arithmetic,
+the local-time reads; symbols; the reads of a binary leaf other than
+the kind tests of any decoded value and the reads of B36, among them
+the buffer, the offset and the identity of a typed array, an element
+write, a method, and every read of an `ArrayBuffer` or a `DataView`;
+the reads of a BigInt other than the generic rows above, which are the
+kind tests of any decoded value and the comparison of a scalar with a
+literal by the operators of its row, among them `toString`,
+`toLocaleString`, a `+` with no text operand, a tagged template, a conversion to a Number, arithmetic,
 object coercion, a property read and a raw child (B2 item 7 admits a
 BigInt only by the text forms of B33, B31, B32); a comparison with no
 literal in which an operand is not a read scalar of B30 item 2, such
@@ -947,7 +971,8 @@ it, is the derived tree of that run.
 Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
 component code of `PB` with `T`, SG (B2 item 3) for code that reads
 the global `Array`, `String` or `Date`, `DW` and `DI` of B35 for code
-that makes a Date read, and two schedules that complete and
+that makes a Date read, `TS` and `LE` of B36 for code that makes a
+typed-array read, and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
@@ -959,7 +984,8 @@ of B3 carries it to the two runs with their React registrations (B5).
 B5 makes
 each declared read congruent under `≈`, with SG for the kind tests
 `Array.isArray` and `instanceof Date` and each `String` call, and with
-`DW` and `DI` for the Date reads of B35. B6 and LLP 0111 B3 give equal
+`DW` and `DI` for the Date reads of B35, and with `TS` and `LE` for
+the typed-array reads of B36. B6 and LLP 0111 B3 give equal
 derived trees. B7 shows that in each run the sampled observation is
 its derived tree. ∎
 
@@ -1042,7 +1068,9 @@ of B2 item 3. B34 adds the comparison of two read scalars to the
 reads of L4 for `D`, for the direct carries and, for the container,
 for the virtual carries that read B5. B35 adds the kind test
 `instanceof Date` and the value reads of a valid decoded Date to the
-reads of L4 in the same way, under SG, `DW` and `DI`.
+reads of L4 in the same way, under SG, `DW` and `DI`. B36 adds the
+length and element reads of a decoded typed array to the reads of L4
+in the same way, under SG, `TS` and `LE`.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1119,7 +1147,10 @@ obligation.
   other than the kind tests and the reads of B35 (its identity,
   setters, conversions, local-time and locale reads, invalid Dates and
   the other methods), symbols, Blob
-  bytes, and the reads of binary leaves and BigInts that B5 does not
+  bytes, the reads of binary leaves other than the kind tests and the
+  reads of B36 (the buffer, the offset and the identity of a typed
+  array, element writes, methods, and every read of an `ArrayBuffer`
+  or a `DataView`), and the reads of BigInts that B5 does not
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
   its row, which are all eight for every scalar, a BigInt included
@@ -1147,7 +1178,8 @@ obligation.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, SG of B2 item 3 for code that calls `String` or
   `Array.isArray` or tests `instanceof Date`, `DW` and `DI` of B35 for
-  code that makes a Date read, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  code that makes a Date read, SG, `TS` and `LE` of B36 for code that
+  makes a typed-array read, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -1496,8 +1528,9 @@ each regular completion in the run of `R` reads the bytes of its row
 of `W0`, and each hint completion the bytes of its hint row. So P1 of
 LLP 0155 B1 holds for the run of `R` with the rows of `W0`. B11 takes
 SIR as a premise and does not read it from the delivery premises of
-`F`. No step and no declared read of `PB` reads a binary value after
-the completion of its row (B5), so B11 needs no premise for that
+`F`. The inputs of `SR` and `SRH` hold no binary leaf (B36,
+carries), so no step and no declared read of `PB` reads a binary value
+after the completion of its row, and B11 needs no premise for that
 time.
 
 **The word and the calls.** With the hint rows erased, the regular
@@ -2067,8 +2100,9 @@ before the status of its chunk is set. `WS` stays a premise for
 client writes that the cited proofs do not trace.
 
 **Claim for `SU`.** B5–B8 hold for `SU` with `ΠS` and `≈S`. The reads
-of B5 are the declared reads only. Binary leaves and the other
-LLP 0107 leaves are not declared, so `PB` reads no such leaf. Take an
+of B5 are the declared reads only. `PB` reads a binary leaf or another
+LLP 0107 leaf only by those reads. They include the typed-array reads
+of B36, under SG, `TS` and `LE` (B36, carries). Take an
 input of `SU`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
 equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
@@ -4584,8 +4618,12 @@ of the input chunk or copies the bytes
 (`Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`).
 So the state compares a binary value by its constructor and by its
 length and bytes at the completion of its row. No step of the
-induction and no declared read reads its buffer or its offset, or its
-bytes or its length after the row (B5).
+induction and no declared read reads its buffer or its offset. Only
+the typed-array reads of B36 read its length or its bytes after the
+row, in a React job. Under `TS` these are its length and bytes at the
+completion of its row in the run of `BH`, and in the client run of
+the re-split no code changes a slice (B36). So a job with such a read
+makes the same renders in both runs.
 
 **Stable receipt.** The client reads the bytes of a row from the
 input chunks that hold it. A row that ends in the input chunk where it
@@ -4607,10 +4645,10 @@ read the same bytes for each row. After its completion a binary value
 can still share the buffer of an input chunk: an `o` row with no
 earlier view keeps a view of its input chunk
 (`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`),
-and so does an aligned typed array. SIR does not cover that time, and
-B21 and B22 do not need it, because no step and no declared read
-reads such a value after its row. B23 needs more for the parts of a
-Blob (SI of B23).
+and so does an aligned typed array. SIR does not cover that time. No
+step of the client, the program or the induction reads such a value
+after its row. The typed-array reads of B36 do, and B36 takes `TS` for
+that time. B23 needs more for the parts of a Blob (SI of B23).
 
 **Claim `ST-M` (mixed slice transfer).** Take a completed run of an
 input `BH` of `MH` under a program, and the re-split of its accepted
@@ -5465,7 +5503,9 @@ bytes of the row.
 view. B21 compares a binary value by its constructor and by its length
 and bytes at the completion of its row, because its buffer and its
 offset depend on the byte partition (stable receipt in B21). In `ST-M`
-and `ST-X` no step reads these bytes after the row. A part chunk is
+and `ST-X` no step of the client or the program reads these bytes
+after the row, and the typed-array reads of B36 read them in a React
+job under `TS`. A part chunk is
 different: the parse of the model at its `b` reads it, and that parse
 can come much later than the part row. No other step reads it: no `$@`
 names it and it is not in `C`. That parse calls `createBlob`, which
@@ -6133,7 +6173,9 @@ It can also never run, when no parse reaches the holder row, for
 example when React never reads the chunk of a `q` that holds it. Then
 the model at `b` stays a recipe, the window of SIP has no end, and
 SIR covers the reads of that run, as in B23. The rows at `q` and `L`
-are model rows, and no step reads a binary value after its row.
+are model rows, and no step of the client or the program reads a
+binary value after its row. The typed-array reads of B36 read one in
+a React job under `TS`.
 
 **Program state.** The program state of B23, with these parts for
 the new work:
@@ -7475,9 +7517,11 @@ argument, and with these properties:
      of one of these declared reads of B5: `x.k`, `a[i]`, `a.length`,
      `m.size`, `s.size`, the key or the value of a Map entry, a member
      of a Set, `r.done`, `r.value`, `b.size`, `b.type`, `use(c)`, a
-     `get` of this section, or a Date read of B35 items 2–4. Some of
-     these results, such as `a.length`, `r.done`, `b.size` and the
-     results of B35, are not decoded values;
+     `get` of this section, a Date read of B35 items 2–4, or a
+     typed-array read of B36, which adds `t.byteLength` and reads
+     `a.length` and `a[i]` on a typed array. Some of these results,
+     such as `a.length`, `r.done`, `b.size` and the results of B35 and
+     B36, are not decoded values;
    - a **kind test**: the result of a kind test of B5, which is
      `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`,
      `Set` or `Blob`, or `x instanceof Date` (B35), on a value that the
@@ -8405,7 +8449,8 @@ way. No model result is a premise. No model run checks the text.
 B30 item 2 that is a primitive BigInt: a BigInt value of `MRI` read by
 `x.k`, `a[i]`, the iteration row of a Map or `use(c)`, a BigInt key of a
 Map entry or a BigInt member of a Set of `MRG` read by the iteration
-rows of B5, or the result of a `get` of B30. No other BigInt is
+rows of B5, the result of a `get` of B30, or an element of a
+`BigInt64Array` or a `BigUint64Array` read by B36. No other BigInt is
 admitted. A BigInt literal such as `5n` is fixed code, and a string
 literal gives the same text, so it is not admitted, by scope. B5
 declares no arithmetic, unary minus, `BigInt` call, `Object(x)` or
@@ -8554,7 +8599,8 @@ does not claim:
 **Carries.** Each names the extent that is established:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  inputs of `MRI` and `MRG` have admitted BigInts. An input with no
+  inputs of `MRI` and `MRG` have admitted BigInts, and so has an input
+  with a `BigInt64Array` or a `BigUint64Array` (B36). An input with no
   BigInt gets no case.
 - **The other carries of B11–B30.** The proof uses only that the two
   values of an admitted BigInt are SameValue in the two runs, which
@@ -8914,18 +8960,22 @@ adds no text form, key rule, `use` operand class or element kind.
   goes through a Date (LLP 0133 B1), so no `parentObject[key]` of
   `WS` has a Date as its parent. The program writes no decoded value
   (B1 item 3), and no component writes a value that it can reach
-  (B2 item 3). With `DW` for React, the method read of items 2–4
-  finds the property of `%Date.prototype%`.
-- **`DW`, no Date write.** No step of React defines a property on a
-  decoded Date or calls a method of `Date.prototype` on it. This is a
+  (B2 item 3). With `DW` for React, a decoded Date keeps no own
+  property and keeps `%Date.prototype%` as its prototype, so the method
+  read of items 2–4 finds the property of `%Date.prototype%`.
+- **`DW`, no change to a decoded Date.** No step of React writes the
+  `[[DateValue]]` of a decoded Date, defines, changes or deletes an
+  own property of it, or changes its `[[Prototype]]`. This is a
   premise about React, as `RW` is. This LLP does not search the
-  reconciler for such a call. For the client it is `WS`, and for the
+  reconciler for such a step. For the client it is `WS`, and for the
   program and the components it is B1 item 3 and B2 item 3.
-- **`DI`, one ISO text per time value.** The client `toISOString`
-  gives the same string for the same time value in both runs. Fact 4
-  fixes every element of the result except the form of a year from 0
-  to 9999, for which the Date Time String Format admits four digits and
-  an expanded year. `DI` is a premise only for item 3.
+- **`DI`, one ISO text per time value.** The client `toISOString` is a
+  fixed function of the time value: it gives the same string for the
+  same time value in both runs. Fact 4 does not give this. The
+  specification states the result only as a String representation of
+  the time value in the Date Time String Format, and that format can
+  represent one time value by more than one string. `DI` is a premise
+  only for item 3.
 
 **`T`.** On the decoded values of the input, the receiver of each read
 of items 2–4 is a decoded Date. The decoded kind is part of `≈`
@@ -8961,8 +9011,10 @@ allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
    `MinFromTime(tv)`, `SecFromTime(tv)` and `msFromTime(tv)`, which
    are arithmetic on `tv` alone. `toISOString` throws a `RangeError`
    when `tv` is `NaN` or its year cannot be represented in the format.
-   Otherwise it returns `tv` in the Date Time String Format on the UTC
-   time scale, with all format elements and `Z`. An expanded year has
+   Otherwise it returns a String representation of `tv` in the Date
+   Time String Format on the UTC time scale, with all format elements
+   and `Z`. It does not state which string when the format has more
+   than one for `tv`. An expanded year has
    six digits, and the years of the time range are from -271821 to
    275760 (the examples of the expanded years), so a finite `tv` never
    gives the second `RangeError`.
@@ -8999,15 +9051,17 @@ same position of the code in both runs, with the same branch tests and
 traversal steps. Item 1: the decoded kind is part of `≈`. Under SG,
 IN and A3 the global `Date`, its `Symbol.hasInstance` and its
 `prototype` are fixed, and the prototype chain of a value is fixed by
-its kind. So by fact 5 the result is the same. Items 2–4: the receiver
+its kind, with `DW` for a decoded Date. So by fact 5 the result is the
+same. Items 2–4: the receiver
 of each run is a decoded Date at the same authored position, reached
 by declared reads that B5 makes congruent. Its time value is the same
 in both runs by `≈`. It is finite, so no step throws (fact 4). By the
 premise on own properties, the method read finds the property of
 `%Date.prototype%`, which IN makes the built-in method. The Date is
 made in the parse of its holder, before the status of the chunk that
-holds it is set (B4). By fact 3, `DW`, `WS`, B1 item 3 and B2 item 3
-no setter runs on it after that. So its time value at the read is the
+holds it is set (B4). By `DW`, `WS`, B1 item 3 and B2 item 3 no step
+writes its `[[DateValue]]` after that, and fact 3 names the steps
+that can. So its time value at the read is the
 value of `≈`. By fact 4 `getTime`, `valueOf` and the UTC getters are
 functions of that value, and by `DI` so is `toISOString`. So the
 results are the same. ∎
@@ -9108,6 +9162,409 @@ text form, no key rule and no ruling.
 - **Other methods.** `toUTCString`, `toJSON` and the other methods need
   a row of B5 for that method.
 - **The other limits.** As in the limits of B30–B34.
+
+### B36: Length and element reads of a typed array
+
+Prose-only. B5 up to B35 declares no read of a binary leaf other than
+the kind tests of any decoded value. This section adds three reads of
+a decoded typed array to B5: `t.length`, `t.byteLength` and the
+element read `t[i]` with an index in bounds. It proves their
+congruence for every input of `D`, with the premises of B1–B4, SG of
+B2 item 3 with the typed-array globals of the client decoder added,
+and the premises `TS` and `LE` below. It states where the earlier
+lifts carry them. For the language facts it reads the ECMAScript
+specification: the 2025 edition and the current draft, which state
+these steps with the same results. B36 adds no input, no wire form and
+no tree family. No model result is a premise. No model run checks the
+reads.
+
+**The typed arrays of the inputs.** A **typed array** of B36 is a
+value of one of these eleven kinds: `Int8Array`, `Uint8Array`,
+`Uint8ClampedArray`, `Int16Array`, `Uint16Array`, `Int32Array`,
+`Uint32Array`, `Float32Array`, `Float64Array`, `BigInt64Array` and
+`BigUint64Array`. These are the view kinds of the table of LLP 0097
+(Model) other than `DataView`. An `ArrayBuffer`, a `DataView` and a
+`Float16Array` are not typed arrays of B36. LLP 0107 (Boundary
+contract) admits the native ArrayBuffer and view types of LLP 0097 as
+leaves. So an input of `D` can hold a typed array at these positions:
+
+- in the ordinary part of the base input: at a field of a record, at an
+  index of a dense array, as the result of a Promise, as a Map key or
+  value, or as a Set member. One binary leaf can be at several of these
+  slots (LLP 0134 B8, the Boundary contract of LLP 0117);
+- in an outcome tree of a handle, also as a whole direct binary item
+  (LLP 0126 B1 and B2, LLP 0156 B1, LLP 0157 B1 item 1). The roots
+  `SU`, `SB` and `SX` of B12, B14 and B15 can have such outcomes.
+
+The fresh trees of `MRF` and its widenings hold no binary leaf: the
+grammar of LLP 0159 B19 has none. The part views of a Blob are not
+decoded values: only `createBlob` reads them, no `$@` names their
+chunks and they are not in `C` (B23).
+
+**The client values.** The dispatch of a binary row selects the
+constructor by the tag of the row
+(`Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`).
+The last part of a row is a `Uint8Array` view of the input chunk
+(`Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`).
+For the tag `o` the value is that view when the row is in one input
+chunk, and otherwise a copy that `mergeBuffer` makes in a new
+`Uint8Array`
+(`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:5461@f732f2ad70f3`).
+For the other ten tags of B36, `resolveTypedArray` uses the buffer of
+the input chunk when the row is in one input chunk and its offset is a
+multiple of the element size, and otherwise the buffer of such a copy.
+It calls the constructor of the tag with that buffer, the offset and
+the byte length divided by the element size. It does not convert the
+byte order
+(`Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`).
+`resolveBuffer` puts the view in the chunk of the row, or gives it to
+the controller of a handle
+(`Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`).
+So a run of the client has two forms of a typed array:
+
+- a **backed view**, whose buffer is the buffer of an input chunk that
+  the transport gave to the client;
+- a **copy**, whose buffer is a new buffer that the client made and
+  filled before it made the view. That buffer is not resizable
+  (fact 3).
+
+The form of a value depends on the byte partition (B21). In both forms
+the constructor gets a length, so the view has a fixed length `n / e`,
+where `n` is the byte count of the row and `e` the element size
+(fact 3). The client run of the re-split of B20–B29 has a third form, a
+**virtual slice view**: a view of a fresh slice of that construction.
+No code writes, detaches or transfers a slice (B21). B36 also takes
+each slice with a buffer that no code resizes. A copy can occur in
+every run.
+
+LLP 0107 (Boundary contract) compares each binary leaf by its type and
+its ordered window. LLP 0097 (Model) states this observation as the
+exact native kind, the length and the ordered bytes, not a list of
+numbers, and LLP 0126 B1 reads it for the outcomes. The observation
+`≈` of B5 includes it. B21 compares a binary value in the same way at
+the completion of its row. So corresponding decoded typed arrays have
+the same kind and the same ordered bytes `w` at the completion of
+their rows.
+
+**The admitted reads.** A typed-array read of B36 is one of these, in
+code of `PB`, on a receiver `t` that the code reaches from its props
+or from the result of a `use` position by the declared reads of B5:
+
+1. **Length.** `t.length`.
+2. **Byte length.** `t.byteLength`.
+3. **Element.** `t[i]`, where `i` is a traversal index or a numeric
+   literal whose value is a nonnegative integer, and `0 ≤ i` and
+   `i < t.length` hold on the fixed input (`T`).
+
+The property is read by its name or its index on `t`. There is no
+optional access, no method such as `at`, and no other key: no string
+key, no key that is a read scalar, and no negative or fractional
+index. B2 item 6 now also admits a traversal over a decoded typed
+array by index from `0` to `t.length - 1`. Its index is a traversal
+index, and the key of each element that it produces is the index as a
+string or a literal, as for a dense array.
+
+**Result closure.** The result of each read is a read scalar of B30
+item 2. `t.length` and `t.byteLength` give nonnegative integral
+Numbers. `t[i]` gives a Number for the nine kinds that are not BigInt
+kinds, and a BigInt for `BigInt64Array` and `BigUint64Array`. For
+`Float32Array` and `Float64Array` that Number can be `NaN`, negative
+zero or an infinity. B36 adds these reads to the list of declared
+reads in B30 item 2. So a result can go only where B2, B5, B30 and B34
+already let a read scalar go:
+
+- a comparison with a literal by the row of B5, with B31 and B32
+  Part 3 for a BigInt, or with another read scalar by B34;
+- text of B2 item 7: a Number only through `String(n)`, also in a
+  concatenation, and a BigInt only by the forms of B33. B36 adds the
+  BigInt elements to the admitted BigInts of B33, whose proof uses only
+  that the two values are SameValue;
+- an argument of a lookup of B30, by the read scalar form or by a form
+  that uses it.
+
+A result is not the key of an element and not an index of a read of
+B36, which stay an index or a literal (B2 item 6). It is not a `use`
+operand and not an element kind. B36 adds no text form, key rule,
+`use` operand class or element kind.
+
+**Premises.**
+
+- **SG.** The client decoder reads the global binding of the
+  constructor of each tag, and `Uint8Array` at the lines above. B36
+  reads SG of B2 item 3 for the eleven bindings of its kinds, as B35
+  reads it for the `Date` of the decoder. So each decoded typed array
+  is made by the built-in constructor of its kind. The components read
+  none of these bindings, because B36 adds no kind test.
+- **IN.** IN of LLP 0160 B1 keeps the intrinsics unmodified. B36 reads
+  it for `%TypedArray.prototype%`, whose `length` and `byteLength` are
+  the built-in getters, and for the prototypes of the eleven kinds.
+  These accessor properties are configurable (clause 18), so the
+  language alone does not fix them. An element read reads no
+  prototype (fact 1).
+- **No own property.** A decoded typed array has no own property other
+  than its elements. `TypedArrayCreate` makes none (fact 3). The client
+  puts the view in a chunk or gives it to a controller, and defines no
+  property on it (lines above). A reference path never goes through a
+  binary leaf: its address ends at the field that gets the leaf
+  (item 2 of the authored certificate of LLP 0107, Model). So no
+  `parentObject[key]` of `WS` has a typed array as its parent. The
+  program writes no decoded value (B1 item 3), and no component writes
+  a value that it can reach (B2 item 3). With `TS` for the other
+  steps, the reads of items 1 and 2 find the getters of
+  `%TypedArray.prototype%`.
+- **`TS`, stable typed-array storage.** For each decoded typed array,
+  from the completion of its row until the sample, no step writes a
+  byte of its window, detaches, transfers or resizes its buffer,
+  defines, changes or deletes an own property of it, or changes its
+  `[[Prototype]]`. For a backed view this is a premise about the
+  transport, the host and every holder of the input chunk. SIR of B21
+  is the same premise for the time from the receipt of the chunk to the
+  completion of the row, and LLP 0097 (Model) states that the transport
+  storage is not detached or changed while the result is in use. For a
+  copy and for a backed view it is also a premise about the client and
+  React, as `WS`, `RW` and `DW` are. This LLP does not search the
+  client, the reconciler or the host for such a step. For the program
+  and the components it is B1 item 3 and B2 item 3.
+- **`LE`, one byte order.** The `[[LittleEndian]]` field of the Agent
+  Record of the client is the same in both runs. The language fixes it
+  in one agent after the first read, but the choice is
+  implementation-defined (fact 2). So two runs in two agents need this
+  premise. LLP 0107 (Boundary contract) states that endianness is
+  fixed, and LLP 0097 (Model) states that element values agree on a
+  producer and a client with one byte order. B36 needs only the
+  premise on the client of the two runs. `LE` is a premise only for
+  item 3 on a kind with more than one byte per element.
+
+**`T`.** On the decoded values of the input, the receiver of each read
+of items 1–3 is a decoded typed array of one of the eleven kinds, and
+the index of item 3 is less than its length. The decoded kind and the
+byte count are part of `≈` (B5), so this holds in both runs or in
+neither. `T` of B2 item 8 is the check that each typed-array read of
+the code has such a receiver and index on the fixed input. A BigInt
+that item 3 makes is a value that the host must allocate. The
+allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
+
+**Language facts.** The specification gives these facts:
+
+1. **Element reads.** A typed array has its own `[[Get]]`. For a String
+   key it applies `CanonicalNumericIndexString`, and when that gives a
+   Number it returns `TypedArrayGetElement(t, index)`. It does not
+   read the prototype for such a key. The key of `t[i]` is
+   `ToPropertyKey(i)`, which is `ToString(i)` for a Number `i`. For a
+   nonnegative integer `i` that is a string for which
+   `CanonicalNumericIndexString` gives `i` again.
+   `TypedArrayGetElement` gives `undefined` when `IsValidIntegerIndex`
+   is false: when the buffer is detached, when the index is not an
+   integer, is negative or is negative zero, when the view is out of
+   bounds of its buffer, or when the index is not less than the
+   length. Otherwise it returns `GetValueFromBuffer` of the buffer at
+   the byte index `i × e` plus the byte offset, with the element type
+   of the kind and no byte-order argument. Every other key, such as
+   `length`, goes to `OrdinaryGet`.
+2. **Bytes to values.** `GetValueFromBuffer` takes the `e` bytes at
+   that index of the data block of the buffer. With no byte-order
+   argument it uses the `[[LittleEndian]]` field of the Agent Record
+   of the surrounding agent. This field is implementation-defined, and
+   it cannot change after it is first read. Then `RawBytesToNumeric`
+   reverses the bytes when the flag is false. It reads `float32` and
+   `float64` as IEEE 754-2019 binary32 and binary64. It returns `NaN`
+   for every NaN encoding and otherwise the Number of the value,
+   negative zero and the infinities included. It reads an unsigned
+   type as an unsigned binary number and a signed type as a two's
+   complement number. It returns a BigInt for `bigint64` and
+   `biguint64` and a Number for the other types. So the result is a
+   function of the element type, the `e` bytes and the flag. For
+   `e = 1` the reversal changes nothing.
+3. **Construction.** `TypedArrayCreate` makes an object with the
+   typed-array internal methods, the internal slots and the given
+   prototype, and no own property. The constructor of a kind gets that
+   prototype from its own `prototype` property, which is not writable
+   and not configurable. Its prototype object has
+   `%TypedArray.prototype%` as its `[[Prototype]]`. With a buffer, an
+   offset and a length, `InitializeTypedArrayFromArrayBuffer` sets the
+   buffer and the offset, sets `[[ArrayLength]]` to that length and
+   sets `[[ByteLength]]` to that length times `e`. With a length only,
+   `AllocateTypedArray` allocates a new `ArrayBuffer` of that length
+   times `e` bytes with no maximum byte length, so the buffer is not
+   resizable, and sets `[[ArrayLength]]` and `[[ByteLength]]` in the
+   same way. In both cases neither is `auto`.
+4. **Length reads.** The getters of `length` and `byteLength` of
+   `%TypedArray.prototype%` do `RequireInternalSlot(t,
+   [[TypedArrayName]])`, which throws a `TypeError` for a value that is
+   not a typed array. They return `+0` when the view is out of bounds:
+   when its buffer is detached, or when the end of its window is after
+   the end of the buffer. Otherwise, when they are not `auto`, `length`
+   returns `[[ArrayLength]]` and `byteLength` returns `[[ByteLength]]`,
+   or `0` for a length of `0`.
+5. **Changes.** A write to the data block of the buffer changes the
+   bytes that fact 2 reads. `DetachArrayBuffer` sets the data block to
+   `null` and the byte length to `0`. `transfer` detaches the buffer.
+   `resize` changes the byte length of a resizable buffer. So each of
+   these changes can change the results of facts 1 and 4. B36 does not
+   list the writers. `TS` excludes each change.
+
+The draft states facts 1–5 with renamed variables. Its `byteLength`
+getter tests the bounds itself, with the same result.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG, `TS`, and `LE` for
+item 3 on a kind with more than one byte per element. Then each
+typed-array read of B36 gives SameValue results in both runs at
+corresponding positions.
+
+*Proof.* B6 and the induction of the claim of B30 put the read at the
+same position of the code in both runs, with the same branch tests and
+traversal steps. The receivers are decoded typed arrays at the same
+authored position, reached by declared reads that B5 makes congruent.
+They have the same kind and the same bytes `w` at the completion of
+their rows (`≈`). Under SG the client made each with the built-in
+constructor of its kind, with `[[ArrayLength]]` equal to `|w| / e`
+and `[[ByteLength]]` equal to `|w|`, on a window that holds `w` at
+that completion (the client values, fact 3). By `TS` the window keeps
+the bytes `w` until the sample, and the buffer is not detached,
+transferred or resized, so the view stays in bounds. By the premise on
+own properties, `TS` and IN, items 1 and 2 read the built-in getters
+of `%TypedArray.prototype%`, which return `|w| / e` and `|w|`
+(fact 4). These are the same Numbers in both runs. Item 3: the index
+is the same in both runs, because it is a literal or the index of a
+traversal at the same step. By `T` it is a nonnegative integer less
+than `|w| / e`. By fact 1 the read is `TypedArrayGetElement`, which
+reads no prototype. By fact 2 it returns `RawBytesToNumeric` of the
+element type of the kind, the `e` bytes of `w` from byte `i × e`, and
+the flag `[[LittleEndian]]`. The kind and the bytes are the same in
+both runs, and by `LE` so is the flag. For `e = 1` the flag has no
+effect. So the result is the same Number or BigInt. Every NaN
+encoding gives the one `NaN`, and negative zero comes from the same
+bytes in both runs, so the two results are SameValue. ∎
+
+**Readings.** These are the facts that follow, and the facts that B36
+does not claim:
+
+- **Results.** The results are read scalars of B30 item 2. The proofs
+  of B30 and B34 use only that corresponding read scalars are
+  SameValue, and the claim gives that for these results. So a
+  comparison with them is congruent by the row of B5, B31, B32 Part 3
+  or B34, `String` of a Number by B2 item 7, the text of a BigInt by
+  B33, and a lookup with them by B30. A negative zero element becomes
+  `+0` in a lookup (B30 fact 2), and `String(n)` gives `'0'` for it.
+- **Byte order and authored values.** The claim is about the two runs
+  of the client, not about the authored elements. The pinned client
+  does not convert the byte order (the client values). LLP 0097
+  (Model) gives the authored element on a producer and a client with
+  one byte order. B36 does not claim it.
+- **NaN encodings.** `≈` compares the bytes, so the two runs have the
+  same NaN encoding. The element read gives `NaN` for each encoding,
+  so the results do not tell encodings apart.
+- **Placement and identity.** The buffer, the offset and the
+  identity of the buffer of a typed array depend on the byte partition
+  (B21). `t.buffer`, `t.byteOffset`, an identity test and a typed
+  array as an operand stay outside, by scope. Two slots of one shared
+  binary leaf hold one object in one run (LLP 0097 B1), but B5
+  declares no identity test.
+- **Backed views and copies.** Under `TS` a backed view and a copy of
+  the same row have the same kind, length and bytes. So the reads of
+  B36 give the same results for both forms. B36 does not claim that a
+  value is a backed view or a copy.
+- **Other reads.** An element write, `set`, `fill`, `subarray`,
+  `slice`, `at`, an iteration by `for…of` or spread,
+  `BYTES_PER_ELEMENT`, `toString`, `join` and the other methods and
+  properties of a typed array are not declared. They need a row of B5.
+  A write is also excluded by B2 item 3 and `TS`.
+- **`ArrayBuffer`, `DataView` and `Float16Array`.** These are not
+  typed arrays of B36. An `ArrayBuffer` has no element. A `DataView`
+  reads by methods with an argument for the byte order. LLP 0097 does
+  not list `Float16Array`, and the pinned dispatch has no tag for it.
+  Their reads are not declared.
+- **B2.** Item 3: SG now also covers the eleven bindings of the client
+  decoder. The components read none of them. Item 6 adds the traversal
+  over a decoded typed array. Item 8 adds the receiver and index check
+  above and the BigInt of item 3. Items 1, 2, 4, 5 and 7 do not
+  change.
+- **B3, `RJ`, `EX` and B4.** A typed-array read is a step of a render.
+  It runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ` and `EX` do
+  not change. B4 does not change, and `TS` gives for the length and
+  the elements of a decoded typed array what B4 gives for a slot.
+- **B6–B8, B16 and B17.** The derivation of B6 has the typed-array
+  reads as declared reads, as branch tests of B5 and as the bound of a
+  traversal, each congruent by the claim. The commit argument of B7
+  does not read them. The nodes of `ΠL` and `ΠN` read `v` only by
+  declared reads. So B8, B16 and B17 hold with the typed-array reads
+  for every input of `D`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B36
+  holds for them.
+- **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
+  `SWH` and `SUH` are strings, values of Rscalar or Rlong, and records
+  of such values (B11–B13, LLPs 0143–0145 and 0147–0154). They hold no
+  binary leaf, so items 1–3 do not run on them under `T`. The outcomes
+  of `SU` and `SJ` can hold typed arrays (LLP 0126 B1, LLP 0156 B1),
+  and their `≈` compares each by its kind and bytes (LLP 0126 B1).
+  Their runs are runs of the client with backed views and copies, so
+  the proof holds for them as it is, under their premises, SG, `TS`
+  and `LE`. For `SJH`, B20 gives B5 for the container through `ST-J`,
+  and its program state holds the binary chunks of each handle. B36
+  reads that state with the comparison of binary values of B21,
+  because the buffer and the offset depend on the byte partition. Then
+  the claim holds for `SJH` as for the virtual carries below, for the
+  container only.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. Their state compares a binary value by its constructor,
+  its length and its bytes at the completion of its row (B21). The
+  actual run has backed views and copies, and `TS` keeps the length
+  and the bytes of each at every read. The client run of the re-split
+  has virtual slice views and copies. No code writes, detaches,
+  transfers or resizes a slice (B21 and above), and `TS` holds there
+  for the client, React, the program and the components. No string of
+  a hint model begins with `$` (KH3 of LLP 0156 B13), and a hint row
+  is not a binary row, so the hint path makes no typed array and writes
+  none. So each typed array of the container has the same kind, length
+  and bytes at each read in the actual and the virtual run, and `≈` of
+  `B` gives them. So the claim holds for `MH`, `MXH`, `MBH`, the
+  classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and
+  `MRGH`, for the container only, under the premises of those parts,
+  SG, `TS` and `LE`. The comparisons, the text of B33 and the lookups
+  with a result of B36 hold there in the same way, because their
+  proofs use only that the two values are SameValue. B36 does not
+  claim that these inputs are in `D`,
+  a replay of the erased run, or any host effect of a hint.
+
+**What B36 does not claim.** That an element is the authored element
+on a host of another byte order, that two slots of one binary leaf are
+one object in the observation, or that a decoded typed array is a
+backed view or a copy. No result for `t.buffer`, `t.byteOffset`, an
+identity test, an index out of bounds or not an integer, an element
+write, a method, an iteration protocol or a kind test of a typed
+array. No result for an `ArrayBuffer`, a `DataView`, a `Float16Array`
+or the bytes of a Blob. B36 adds no wire form, no tree family, no
+`use` operand class, no element kind, no text form, no key rule and
+no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Kind tests.** A test such as `t instanceof Uint8Array` needs SG for
+  that binding in the components and a row of B5. Without it, code
+  relies on `T` for the kind of the receiver.
+- **Placement and identity.** `t.buffer`, `t.byteOffset` and an
+  identity test need an observation of the placement or of the alias
+  partition. The families compare only the kind, the length and the
+  bytes (LLP 0097 Model).
+- **`ArrayBuffer` and `DataView`.** Their reads need a row of B5 for
+  each read, with the byte-order argument of each `DataView` method.
+- **Writes and methods.** A write or a method needs a write-site
+  inventory in place of `TS`, or a row of B5.
+- **Authored elements.** An element equal to the authored element
+  needs a producer and a client with one byte order, or a conversion
+  that the pinned client does not make.
+- **Other positions.** A typed array in a fresh tree needs a family
+  that admits it, with its walk, delivery and `≈`.
+- **The other limits.** As in the limits of B30–B35.
 
 ## Boundary contract
 
@@ -9257,6 +9714,15 @@ the client decoder, IN for `%Date%` and `%Date.prototype%`, `DW`, `DI`
 for `toISOString`, and the allocation premise of LLP 0126 B3 for its
 string. The Dates are the valid Dates of the ordinary part of `M`,
 `MX` or `MB` with the premises of LLP 0133 and LLP 0156 B10 item 1.
+For B36, the premises of the lift that it carries, with code of `PB`
+that can make the typed-array reads of B36 under `T`, SG of B2 item 3
+with the eleven typed-array globals of the client decoder, IN for
+`%TypedArray.prototype%` and the prototypes of the eleven kinds,
+`TS`, `LE` for an element read of a kind with more than one byte per
+element, and the allocation premise of LLP 0126 B3 for a BigInt
+element. The typed arrays are the binary leaves of LLP 0107 of those
+kinds in the ordinary part of the base input and in the outcomes of
+its handles.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -9339,18 +9805,26 @@ substitution of an untagged template or `+` with a text operand, a
 BigInt key or member included: each such text is the same string in
 both runs, with no claim that the texts of values of different types
 are distinct. This widens the reads of B31 and B32, which declare no
-text. B34 gives the guarantee of B8, B16 and B17 for `D`, and of the
-direct and virtual carries for their inputs, with code that also
+text. B34 gives the guarantee of B8, B16 and B17 for `D`, of the
+direct carries, and, for the container, of the virtual carries, with
+code that also
 compares two read scalars by any of the eight operators: each such
 comparison gives the same boolean in both runs, with no claim that it
 tells negative zero from `+0` or `NaN` from itself, and no symbol or
 object operand. B35 gives the guarantee of B8, B16 and B17 for `D`,
-and of the direct and virtual carries for their inputs, with code that
-also tests `x instanceof Date` and reads `getTime`, `valueOf`,
+of the direct carries, and, for the container, of the virtual
+carries, with code that also tests `x instanceof Date` and reads `getTime`, `valueOf`,
 `toISOString` or a UTC getter of a decoded Date: each such read gives
 the same number or string in both runs, with no claim on Date
 identity, invalid Dates, setters, conversions or local-time and locale
-reads. Completed decoded equality for `Π`,
+reads. B36 gives the guarantee of B8, B16 and B17 for `D`, of `SU`
+and `SJ`, and, for the container, of `SJH` and the virtual carries,
+with code that also reads `t.length`, `t.byteLength` or an element
+`t[i]` in bounds of a decoded typed array: each such read gives the
+same Number or BigInt in both runs, with no claim on the buffer, the
+offset or identity, on the authored element under another byte order,
+or on writes, methods, an `ArrayBuffer` or a `DataView`. Completed
+decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
 
@@ -9783,6 +10257,34 @@ exclusions. The list is not complete.
   `InstanceofOperator`, `OrdinaryHasInstance`,
   `Function.prototype[Symbol.hasInstance]`, `Date.prototype` and the
   global `Date` for B35 and SG of B2 item 3.
+- LLP 0107 (Boundary contract and Model), LLP 0097 B1 and its Model,
+  LLP 0117 (Boundary contract), LLP 0126 B1 and B2, LLP 0134 B8,
+  LLP 0156 B1 and LLP 0157 B1 give the typed arrays of B36, their
+  positions and their kind and bytes in `≈`. LLP 0159 B19 and
+  LLPs 0143–0145 and 0147–0154 give the positions that hold none.
+  `Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`
+  selects the constructor,
+  `Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`
+  makes the view of the input chunk,
+  `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
+  and
+  `Source packages/react-client/src/ReactFlightClient.js:5461@f732f2ad70f3`
+  give the `Uint8Array` value or its copy,
+  `Source packages/react-client/src/ReactFlightClient.js:5484@f732f2ad70f3`
+  gives the other kinds with no byte-order conversion, and
+  `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`
+  puts the view in its chunk or controller. The ECMAScript
+  specification, 2025 edition and current draft, gives the typed-array
+  constructors and element types, `TypedArrayCreate`,
+  `AllocateTypedArray`, `InitializeTypedArrayFromArrayBuffer`, the
+  typed-array `[[Get]]` and `[[GetOwnProperty]]`, `ToPropertyKey`,
+  `CanonicalNumericIndexString`, `TypedArrayGetElement`,
+  `IsValidIntegerIndex`, `IsTypedArrayOutOfBounds`, `TypedArrayLength`,
+  `TypedArrayByteLength`, the getters of `length` and `byteLength` of
+  `%TypedArray.prototype%`, the prototypes of the kinds,
+  `GetValueFromBuffer`, `RawBytesToNumeric`, the `[[LittleEndian]]`
+  field of the Agent Record, `DetachArrayBuffer`, `transfer`, `resize`
+  and the attributes of clause 18 for B36.
 
 ## Invariants
 
@@ -9797,15 +10299,17 @@ of `MRIH` under a program of B31, or of `MRGH` under a program of
 B32,
 and
 code of `PB`, with the lookups of B30, the text of B33, the
-comparisons of B34 and the Date reads of B35,
+comparisons of B34, the Date reads of B35 and the typed-array reads of
+B36,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
 runs inside React work, a path-N node runs only in a promise job,
 each loop of `ΠN` makes its fixed number of calls, the React
 registrations change neither the calls of the program nor their
-outcomes, no settled decoded slot changes before the sample, and no
-decoded Map or Set changes after its construction. Two completed and
+outcomes, no settled decoded slot changes before the sample, no
+decoded Map or Set changes after its construction, and under `TS` no
+decoded typed array changes its length or its bytes after its row. Two completed and
 render-serviced runs commit the same derived tree.
 
 ## Model
@@ -9858,7 +10362,10 @@ Q66.
    0159 and 0161. B34 with B1–B8, B11–B33, the ECMAScript
    specification and LLPs 0107, 0126, 0133, 0156 and 0159. B35 with
    B1–B8, B11–B34, the cited lines, the ECMAScript specification and
-   LLPs 0107, 0126, 0133, 0134, 0145, 0147 and 0156–0159.
+   LLPs 0107, 0126, 0133, 0134, 0145, 0147 and 0156–0159. B36 with
+   B1–B8, B11–B35, the cited lines, the ECMAScript specification and
+   LLPs 0097, 0107, 0117, 0126, 0134, 0143–0145, 0147–0154, 0156,
+   0157 and 0159.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
