@@ -7203,7 +7203,7 @@ that it completes.
     index 0 of a pair and at an index of a Set list. The parse of the
     row at `L` revives the marker by case `I`, `-` or `N`
     (`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`)
-    and writes the number back to the index (6515). It adds no
+    and writes the number back to the index (6531–6532). It adds no
     dependency to the list group.
 20. **The construction.** Fact 8 of B25 holds. With the same list,
     `new Map` and `new Set` add each key and member once, in the order

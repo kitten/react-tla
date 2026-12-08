@@ -1093,7 +1093,7 @@ negative zero (LLP 0159 B23 item 2). The marker is read in the one
 parse of that row. `parseModelString` takes case `I`, `-` or `N` with
 no chunk lookup, no handler, no reference and no entry
 (`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`),
-and the array branch writes the number back to the index (6515). So
+and the array branch writes the number back to the index (6531–6532). So
 the marker adds no readiness edge and names no chunk. The list group of
 `L` keeps only the dependencies of its Blob and list uses.
 

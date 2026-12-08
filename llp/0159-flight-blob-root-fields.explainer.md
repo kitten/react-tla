@@ -3432,8 +3432,8 @@ Let `MRK` be `MRS` with these changes:
    and `MRK` has no new case for it. This section makes no claim
    about the value that authored code passed. It compares the decoded
    collection with the keys and members that the collection holds.
-   No host operation adds a key or a member to a collection of the
-   input by other steps.
+   The input admits no host operation that adds a key or member
+   by any other step.
 3. **Distinct keys and members.** The keys of each Map are distinct
    by SameValueZero, and the scalar members of each Set are distinct
    by SameValueZero, as in every native Map and Set: `set` and `add`
@@ -3467,7 +3467,7 @@ in order
 `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`).
 The walk of `E` is a walk of kind W3. It reaches index 0 of each pair
 and each index of the Set list `E` by the index loop of an array
-(`Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+(`Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`).
 At a key or a member that is a special number it takes the
 special-number step of B22, with the pair or `E` as `c` and the index
 as `k`. The `toJSON` test stops at its `typeof` conjunct (3572), the
@@ -3486,9 +3486,10 @@ array branch of `reviveModel` revives each element of `E` and of each
 pair. At a key or a member that holds a marker, case `I` or `-` or `N`
 returns the number
 (`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`),
-and the branch writes it back to the index (6515). A number at index 0
-of a pair or of `E` is not the element tag (6535), as in B22. After
-the list group has no dependency, the mapper calls `createMap` or
+and the array branch writes it back to the index (6531–6532).
+A number at index 0 of a pair or of `E` is not the element tag
+(6535), as in B22. Once the list group has no dependency, the mapper
+calls `createMap` or
 `createSet` once
 (`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:2898@f732f2ad70f3`).
