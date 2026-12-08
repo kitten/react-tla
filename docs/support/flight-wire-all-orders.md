@@ -635,7 +635,11 @@ chunk stay premises. Its B11 proves the same lift directly for the
 hint-free standalone roots of LLPs 0150–0154 with one reader: root
 acquisition and delivery from the pinned client, site delivery from
 LLP 0160 and completed equality from the family source proofs, with
-completion as a premise. It has no model and adds no gate result.
+completion as a premise. It proves that a hint row runs no React
+render, commit or scheduling inside a client step, touches no chunk
+and writes outside the container, under host premises for the React
+DOM dispatcher, and so lifts the input with admitted hints of those
+families for the container. It has no model and adds no gate result.
 
 ### Round-wide obligation ledger
 
