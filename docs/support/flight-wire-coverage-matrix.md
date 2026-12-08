@@ -285,8 +285,8 @@ has one.
 | LLPs 0143–0144, text yields beside hints | S, erasure and re-split, LLP 0143 B6. F, LLP 0143 B8 | S, reduced to LLP 0126 by LLP 0143 B6 | S by the same reduction | As LLP 0126 | As LLP 0126 | O. Hints after a later suspension and `$` keys O. Q61 O |
 | LLPs 0145, 0147, 0148 returns | S, LLP 0146 block lemma. Cut reachability O | S | S: LLP 0145 B4, LLP 0147 B4, LLP 0148 B7 | As LLP 0126 | S under the cited service | O. Q61 O |
 | LLP 0149 record return with long fields | S. Cut reachability O | S, B8 | S, inherited: B8 → LLP 0147 B7 → LLP 0145 B7 and B4 | As LLP 0126 | S under the cited service | O. Q61 O |
-| LLPs 0150–0151 record yields, `undefined` return | S, LLP 0151 B3 and B5, LLP 0146 B5 for every partition, B7 successor. F, B11 | S, B4 and B8. F, B12–B13 with early and late terminal calls | S, [LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md) B2–B7. F, LLP 0155 B10 abstract client model. M, LLP 0155 B13: the B10 laws at every size of that model only. F, LLP 0155 B11 producer composition (`FlightSurplusYield`). Demand models bounded through `M + 1` (LLP 0151 B13) | S for cell states. F with a listener flag, read as the eager grant by [LLP 0160](../../llp/0160-flight-iterator-callback-delivery.explainer.md) B8. S, LLP 0160 B2–B7: each registration with a resolve function gets one call with its result object, eager, late or deferred, in the normal service domain. Callback order only LLP 0160 B7 | S, B7–B8. F, B11 | O. Q61 O |
-| LLP 0152 scalar return beside yields | S, B3–B5 | S, B4 and B7. F, B6 | S, LLP 0155 B2–B7. F, LLP 0155 B11 producer composition with the plain writer (`FlightSurplusReturn`); no B10 configuration has a plain writer. M, LLP 0155 B13: the B10 laws at every size of the abstract model with the plain writer, not of the composition. Demand models bounded through `M + 1` | S for cell states. No split model. Delivery S, LLP 0160 B2–B7 as LLPs 0150–0151 | S, B7 | O. Q61 O |
+| LLPs 0150–0151 record yields, `undefined` return | S, LLP 0151 B3 and B5, LLP 0146 B5 for every partition, B7 successor. F, B11 | S, B4 and B8. F, B12–B13 with early and late terminal calls | S, [LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md) B2–B7. F, LLP 0155 B10 abstract client model. M, LLP 0155 B13: the B10 laws at every size of that model only. F, LLP 0155 B11 producer composition (`FlightSurplusYield`). M, LLP 0155 B16: the composition refines B10 for every admitted profile, safety-only hand proof, the B10 laws carry to it, and a finite owed program of calls and `then` calls, surplus sites included, completes on it under per-obligation fairness, hand proof, no delivery claim, no split projection; F at a fixed profile. Demand models bounded through `M + 1` (LLP 0151 B13) | S for cell states. F with a listener flag, read as the eager grant by [LLP 0160](../../llp/0160-flight-iterator-callback-delivery.explainer.md) B8. S, LLP 0160 B2–B7: each registration with a resolve function gets one call with its result object, eager, late or deferred, in the normal service domain. Callback order only LLP 0160 B7 | S, B7–B8. F, B11 | O. Q61 O |
+| LLP 0152 scalar return beside yields | S, B3–B5 | S, B4 and B7. F, B6 | S, LLP 0155 B2–B7. F, LLP 0155 B11 producer composition with the plain writer (`FlightSurplusReturn`); no B10 configuration has a plain writer. M, LLP 0155 B13: the B10 laws at every size of the abstract model with the plain writer. M, LLP 0155 B16: the composition refines B10 for every admitted profile, safety-only hand proof, the B10 laws carry to it, and a finite owed program of calls and `then` calls, surplus sites included, completes on it under per-obligation fairness, hand proof, no delivery claim, no split projection; F at a fixed profile. Demand models bounded through `M + 1` | S for cell states. No split model. Delivery S, LLP 0160 B2–B7 as LLPs 0150–0151 | S, B7 | O. Q61 O |
 | LLP 0153 record return beside yields | S, B3–B5 | S, B4 and B7. M, B12–B13. F, B11 | S, LLP 0155 B2–B7: no surplus object beside the result object, only `M + 1` reads `U`. F, LLP 0155 B10 and B11 (`FlightSurplusRecordReturn`). M, LLP 0155 B12: the composition refines B10 for every admitted profile with `p ≥ 1`, safety-only hand proof. M, LLP 0155 B13: the B10 safety laws for every such profile, safety-only hand proof. M, LLP 0155 B14: the composition maps to the split certificate (B11) for every such profile, safety-only hand proof, and its image reaches `STerminates` under four obligations with `Calls ≥ NItems + 1`, hand proof; F, both at fixed profiles. M, LLP 0155 B15: a finite owed program of calls and `then` calls, surplus sites included, completes on the composition under per-obligation fairness, each owed site settled by the loop, late or fast-path route, hand proof, no delivery claim; F at fixed profiles. Demand and split models bounded through `M + 1` | S: attachments fix the object creation order (B4). M, B12–B13, with the flag read as the eager grant (LLP 0160 B8). Delivery S, LLP 0160 B2–B7. Callback order only LLP 0160 B7 | M, B14 with `Want = NItems + 1`. Item 5 `QSMFair` only in the checked reading. Source liveness O | O. Q61 O |
 | LLP 0154 long text return beside yields | S, B3–B5 | S, B4. M, LLP 0153 B12–B13 with `RetText` (B11). F | S, LLP 0155 B2–B7 and B12: only `M + 1` reads `U` and `U + 1`, and no object is made for `r`. M, LLP 0155 B12: the text composition refines B10 for every admitted profile, safety-only hand proof. M, LLP 0155 B13: the B10 safety laws and `TextTerminalOnly` for every such profile, safety-only hand proof. F, LLP 0155 B12 (`FlightSurplusTextReturn`, text writer kind). M, LLP 0155 B14: the text composition maps to the split certificate for every such profile, safety-only hand proof, and its image reaches `STerminates` under four obligations with `Calls ≥ NItems + 1`, hand proof; F, both at fixed profiles. M, LLP 0155 B15: a finite owed program of calls and `then` calls, surplus sites included, completes on the composition under per-obligation fairness, each owed site settled by the loop, late or fast-path route, hand proof, no delivery claim; F at fixed profiles. Demand and split models bounded through `M + 1` | As LLP 0153 | M, LLP 0153 B14 with `RetText`. F certificate only. No concrete completion run | O. Q61 O |
 | [LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md), `k ≥ 2` LLP 0126 single-shot fields with fresh disjoint outcomes and one reader each | S, B2–B5: isolated jobs, one shared counter, per-handle blocks, a stop unit per handle, every cut and partition. F, B8 | S, B4 projection and B6 per-handle routing. F, B8 | S, B6: LLP 0126 B4 per handle, cross-handle calls at step boundaries. LLPs 0151–0155 per handle only within B9, with renamed IDs. F, B8 | As LLP 0126 per handle. Cross-handle listener calls S, B6. Delivery S per handle, LLP 0160 B3 and B6 | S, B7 under the cited service. F, B8 | S with the LLP 0134 Promise, collection, Date and symbol parts (B10) in the ledger-off profile of LLP 0134, with native Promises, valid Dates, the total ID bound and two-way disjointness of outcome objects. S for the same mixed input in the pinned flag-on build with no authored ledger use (B12). Hints across generators, rejection, aliases across iterator outcomes, authored ledger use and shared identities O; successful `X` in the next row. Q61 O |
@@ -322,8 +322,9 @@ Premises of the S and M cells, in addition to the bounds in each B1:
   (`p ≥ 1`) and 0154 are the hand inductions of LLP 0155 B12 and B13:
   safety refinement to B10 for every admitted profile, and the B10
   safety laws at every size carried through it. Both are safety only.
-  For LLPs 0150–0152 B13 covers the abstract model only, and their
-  compositions stay F. No refinement links the bounded clients of the
+  For LLPs 0150–0152, LLP 0155 B16 proves the same refinement for the
+  yield and plain-writer compositions for every admitted profile (M),
+  and B13 carries the laws to them. No refinement links the bounded clients of the
   demand and split models to B10. For LLPs 0153 (`p ≥ 1`) and 0154,
   LLP 0155 B14 maps the same compositions to the split certificate of
   LLP 0153 B11 for every admitted profile, safety only (M). With a
@@ -333,7 +334,8 @@ Premises of the S and M cells, in addition to the bounds in each B1:
   no completion of surplus calls. LLP 0155 B15 gives, on the same
   compositions, completion of a finite owed program of calls and
   `then` calls, surplus sites included, for every admitted profile (M),
-  as settled model states only.
+  as settled model states only. LLP 0155 B16 gives the same on the
+  yield and plain-writer compositions (M), with no split projection.
 - **Models.** For M cells, the `ASSUME` clauses, the stated fairness and
   the `ENABLED` reading of LLP 0153 B14. Source liveness, that the
   server, host and consumer supply that fairness, is a premise.
@@ -367,11 +369,12 @@ This order adds no proof, probe or gate grade by itself.
    surplus calls. LLP 0155 B15 proves, on the compositions, that a
    finite owed program of calls and `then` calls completes under
    per-obligation fairness, surplus sites included, with no delivery
-   claim.
-   What is left: the same for LLP 0151 B12–B13 and the yield and
-   plain-writer compositions, which have no projection; and the
-   bounded clients of the demand and split models, which stay bounded
-   through `NItems + 1`.
+   claim. LLP 0155 B16 proves the refinement to B10, transport progress
+   and the same owed completion for the yield and plain-writer
+   compositions, with no projection.
+   What is left: LLP 0151 B12–B13 past `NItems + 1`, a split model of
+   LLP 0152, and the bounded clients of the demand and split models,
+   which stay bounded through `NItems + 1`.
 2. **Callback delivery.** Done for successful iterator sites in
    LLP 0160: the designated and surplus sites of LLPs 0150–0155, per
    handle in LLP 0156, the readers of LLP 0157 and the Blob leaves of

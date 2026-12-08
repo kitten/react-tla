@@ -45,7 +45,10 @@ and a program of at least `M + 1` calls, its image reaches
 proof. B15 proves, for the same compositions and every admitted
 profile, that a finite owed program of calls and attachments completes,
 surplus calls and their sites included, under per-obligation fairness.
-It claims no callback delivery.
+It claims no callback delivery. B16 proves row dispatch safety,
+transport progress and the same owed completion for the yield and
+plain-writer compositions of B11, for every admitted profile, with no
+split projection.
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -57,7 +60,8 @@ B8. B9 gives the observation equality and the limits. B10 gives the
 bounded model. B11 gives the producer compositions. B12 gives the text
 writer and the induction of the compositions. B13 gives the induction
 of the B10 laws. B14 gives the projection onto the split certificate.
-B15 gives the completion of an owed program on the compositions.
+B15 gives the completion of an owed program on the compositions. B16
+carries B15 to the yield and plain-writer compositions.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -917,8 +921,8 @@ B13 proves the safety laws of B10 for every `M` and `K` and carries
 them to the compositions through this refinement. For the pinned
 source, B2–B7 give these laws in prose. The induction covers only the
 compositions over `FlightRecordReturnDemand`, where R1 and R2 of
-LLP 0153 B13 are proved. `FlightSurplusYield` and `FlightSurplusReturn`
-stay finite evidence (B11). A record return with `p = 0` (LLP 0153 B1)
+LLP 0153 B13 are proved. B16 gives the same induction for
+`FlightSurplusYield` and `FlightSurplusReturn`. A record return with `p = 0` (LLP 0153 B1)
 is excluded by the `ASSUME` `RetP ≥ 1`. Its terminal would read only
 `U`, and the record kind of B10 reads `{U, rdef}`. B2–B7 still cover
 it in source prose. The induction is safety only.
@@ -1197,10 +1201,9 @@ This carries, for every such profile and safety only:
   `qbuf`.
 
 **What it does not carry.** `ExcludeWitness` is not a law, and the
-witnesses stay finite checks. `FlightSurplusYield` and
-`FlightSurplusReturn` have no induction of their refinement, so their
-`MappedLaws` stay finite checks, though the laws of the abstract model
-hold at their constants. A record return with `p = 0` is not an
+witnesses stay finite checks. B16 proves the refinement of
+`FlightSurplusYield` and `FlightSurplusReturn` and carries the laws to
+them in the same way. A record return with `p = 0` is not an
 admitted profile of the record composition. The bounded clients of
 `FlightYieldDemand` and of the demand and split models of LLPs 0151
 and 0153 are not linked to `FlightSurplusNext`. The results are about
@@ -1234,9 +1237,10 @@ alternate profile).
 
 **Limits.** The induction holds for every size of the abstract model.
 The step check covers the two small profiles only and is not a Q60
-bound. The transfer covers the record and text compositions of B12
-only. The finite profiles of B10–B12 are regressions, and no finite
-profile stands in for the induction.
+bound. The transfer covers the record and text compositions of B12,
+and by B16 the yield and plain-writer compositions. The finite
+profiles of B10–B12 are regressions, and no finite profile stands in
+for the induction.
 
 ### B14: A projection of the record and text compositions onto the split certificate
 
@@ -1651,7 +1655,9 @@ at its row, and another cell at its write with a listener or at a
 an owed program. Every behaviour of `OFairSpec` satisfies `OwedCalls`:
 eventually `Len(qsites) ≥ NeedCalls`. It satisfies `OwedThens`: for
 each `k` in `NeedThens`, eventually call `k` is made and its site is
-settled. Both are stable.
+settled. Both are stable. Stability comes only from the hand argument
+(K4 and K5 below). The checked properties are `◇` forms and do not
+check it.
 
 The proof is a hand argument, not TLAPS. It uses the method of B14
 and these steps of B14 as they stand.
@@ -1683,8 +1689,9 @@ and these steps of B14 as they stand.
   2. *An early reserved extra,* `k ≥ NItems + 2` and the call came
      before the latch: the cell `k − 1 ≥ NItems + 1`, which only the
      close loop writes, with the done row (B3). If a `then` gave it a
-     listener before that write, the write initializes it at once and
-     starts a wake, which K1 ends. Call this the **loop** route.
+     listener before that write, the write initializes it at once, so
+     the site is settled at that write, and the write starts a wake,
+     which K1 ends. Call this the **loop** route.
      Otherwise the write leaves it resolved, and a `then` after the
      write initializes it. Call this the **late** route. Its parse
      reads no chunk, so it changes neither the writer chunk nor `qbad`.
@@ -1717,7 +1724,10 @@ initialized at a late `then` keeps no listener flag. The flag records
 only a `then` on a pending cell.
 
 **Delivery is not claimed.** Settled is a state of the model: an
-initialized chunk, and for the loop route a wake that ended. The model
+initialized chunk. A fill that writes a cell with a listener
+initializes it, so the site is settled at that fill, before the wake
+that the fill starts ends. This holds on the loop route and for an
+item or terminal cell. Settled does not need the wake to end. The model
 does not run callbacks. It has no `then` on an initialized cell or on
 a fast-path chunk, it does not count notifications, and one wake
 stands for all listeners of a cell. So the claim gives no callback
@@ -1737,7 +1747,10 @@ K4 and K5 of B14, so K6 of B14 gives `SplitTerminates` under
 
 **Checks.** `pnpm check` runs, with one record item, `RetP = 1`,
 `Calls = 3`, `NeedCalls = 3` and `NeedThens = {1, 2, 3}`, so one owed
-surplus call with an owed `then`:
+surplus call with an owed `then`. So `NeedCalls = Calls = NItems + 2`,
+and a `then` is owed on every site. No checked profile has
+`NeedCalls < Calls`, `NeedCalls ≤ NItems + 1` or a `NeedThens` that
+leaves out a site:
 
 | Model | Writer | Properties | Distinct states |
 | --- | --- | --- | --- |
@@ -1766,9 +1779,272 @@ program with the two premises, under the four obligations of
 `OFairSpec`. It is a hand proof, not TLAPS, and not a Q60 bound. That
 the server, the host and the program supply the obligations is a
 premise. It gives no callback, no fairness of the image and no claim
-about a call or `then` that is not owed. The yield and plain-writer
-compositions of B11 are not covered. The link to the pinned client is
-the prose of B2–B7.
+about a call or `then` that is not owed. B16 carries the claim to the
+yield and plain-writer compositions of B11. The link to the pinned
+client is the prose of B2–B7.
+
+### B16: Transfer of owed completion to the yield and plain-writer compositions
+
+TLA tree/l4/flight-wire/FlightSurplusYieldOwed.tla#SurplusRelation
+TLA tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedCalls
+TLA tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedThens
+TLA tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedWitness
+TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#SurplusRelation
+TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#OwedCalls
+TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#OwedThens
+TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#OwedWitness
+
+B12–B15 cover the compositions over `FlightRecordReturnDemand`. This
+section carries B15 to `FlightSurplusYield` (LLP 0151, no writer) and
+`FlightSurplusReturn` (LLP 0152, the plain writer) of B11. It has
+three steps, in this order: row dispatch safety, transport progress and
+owed completion. Each step is a hand proof, not TLAPS. It adds no step,
+variable or obligation to the B11 compositions. The claims, modules,
+checks and mutants of B11–B15 are unchanged.
+
+**Admitted profiles.** For each composition: constants that meet every
+`ASSUME` of the module and of the modules that it extends. For
+`FlightSurplusYield`: `NItems ≥ 1`, `NRoot = 2`, `NReg = JobNReg`,
+`RPair = JobRPair` and any call bound `Want ∈ Nat`. For
+`FlightSurplusReturn`: the same with `NReg = RetNReg`,
+`RPair = RetRPair`, `Want = 0` and any call bound `Calls ∈ Nat`. In
+this section `K` is the call bound, `Want` or `Calls`. `Done` is the
+entry of `C`: `JobNReg` in the yield word and `Done` of
+`FlightReturnDemand` in the plain word. In both words `Done = NReg`.
+`Writer` is the entry of the plain writer row. The yield word has no
+writer row.
+
+**Step 1a: the word relation.** Let R1⁻ be R1 of LLP 0153 B13 without
+its two job clauses (on `InBlock` with `JobStart`, and on `InRet`),
+with `Done = NReg`. R2 is as it stands. `WordRel` and `ReadRel` of
+`FlightSurplusWordRelation` state them.
+
+*Lemma W.* For the loop model of `FlightIteratorHintsFlush` with any
+word, `Init` satisfies R1⁻ and R2, and each `Next` step from a state
+that satisfies them goes to a state that satisfies them.
+
+*Proof.* The cases of LLP 0153 B13 for these clauses use only the
+guards and effects of the actions of `Next`, the definition of
+`Chunks` and R1⁻ and R2. They use no job clause and no `JobNext`
+guard. `QueueRow` appends `Chunks(reg + 1)` to `rq`. `RegEntry` takes
+`Width` chunks from the head of `rq`, which is the first chunk of
+`Chunks(N + 1)` by R1⁻. That chunk is `"P"` exactly when the entry is
+a pair, so the whole block moves to `sub`, and `N` grows by one.
+`HintEntry` appends one hint block. `End` appends `sub` to `wire`, so
+`wire ∘ sub` does not change. It sets `closed` only with
+`reg = NReg` and `rq = ⟨⟩`, and `EntryWord(N + 1, reg)` is empty only
+when `N = reg`, so `N = NReg`. After `closed`, `Begin` is disabled, so
+no later entry is submitted. `Begin` and `End` make `sub` empty, and
+only `Begin` leaves `Idle`. A `Read` at the end of a block of `wire`
+takes the whole next block, and appends its regular ID or nothing.
+∎
+
+A step of either composition is a `Next` step with more conjuncts:
+`BlocksNext` or `JobNext`, the wait of a read for `SC!Idle`,
+`SC!DispatchStep`, and `UNCHANGED cvars` in the plain composition. A
+client step changes no producer variable. So R1⁻ and R2 hold in every
+reachable state of both compositions. The job clauses serve the
+certificate images of LLP 0153 B13, and this section does not use
+them.
+
+**Layout.** L1, L2 and L5 of LLP 0153 B13 hold for the two words with
+these changes, from the definitions of `EStart`, `ItemWidth`, `DefId`
+and `CRow`. L1: the item spans are consecutive from entry 3. The yield
+word then has only `C`. The plain word then has `Writer` and
+`C = Writer + 1`. No word has a return definition entry. L2: `DefId` is
+one-to-one from the item definition entries onto `2 … MaxId`. In the
+plain word `U = MaxId + 1`. L5: the references of the owner of record
+`a` are the `DefId` values of its own definition entries.
+
+**Step 1b: the relation Z′.** Let `m = Len(dec)`. Z′ is R1⁻, R2 and
+these client clauses:
+
+- C1, C5 and C6 of B12 as they stand.
+- C2: `qdefs` is the set of `DefId(k)` for the item definition entries
+  `k ≤ m`.
+- C3, yield: `qwst = "none"` and `qwrefs = {}`. C3, plain:
+  `qwst = "none"` exactly when `m < Writer`, and `qwrefs = {}`.
+- C4: `qlatch` holds exactly when `m = Done`.
+
+`SurplusRelation` of `FlightSurplusYieldOwed` and of
+`FlightSurplusReturnOwed` states Z′.
+
+**Claim (row dispatch safety).** Fix an admitted profile of either
+composition. Then `CInit` satisfies Z′, and each `CNext` step from a
+state that satisfies Z′ goes to a state that satisfies Z′. Under
+`SC!SN`, `CInit` maps to `Init` of `FlightSurplusNext` with
+`M = NItems`, `Recs` the record items, `Ret = "none"` or `"plain"` and
+`K` the call bound. Each `CNext` step from a state that satisfies Z′
+maps to a `Next` step or to a step that changes none of its variables.
+So every behaviour of `CSpec` maps to a behaviour of `Spec`. This is
+`SurplusRefines` of B11 for every admitted profile, and `DispatchReady`
+is C5. B13 gives the ten laws of B10 at these constants, so
+`MappedLaws` of B11 holds for every admitted profile.
+
+*Proof.* The case analysis of B12, with Z′ for Z and the layout above.
+These cases change.
+
+- Base: `m = 0`. `QInit` gives C1–C6. In the yield word
+  `Done = JobNReg ≥ 4`, and in the plain word `Writer ≥ 4`.
+- A read that appends no regular entry, the start row, the root model
+  row, an item definition row and an item row: word for word as in
+  B12. No return definition row exists.
+- The writer row, plain only: `URow`. `Ret ≠ "none"`.
+  `m = Writer − 1`, so `qwst = "none"` (C3), which is `uSt`. No latch
+  (C4) and no wake (`SC!Idle`). After the step `qwst = "resolved"` and
+  `qwrefs = {}`, the references of the row. `qbad` stays false. C3
+  holds.
+- `C`, yield: `Close`. No latch (C4) and no wake. Every item entry is
+  at most `m` (L1), so `SRows = NItems`. With `Ret = "none"` the guard
+  of `Close` needs no writer. The yield `C` row has no references, so
+  its parse reads nothing and changes neither `qwst`, `qwobj` nor
+  `qbad`, and it makes one object. In `FlightSurplusNext`,
+  `Reads(Term)` is empty for `Ret = "none"`, `ReadsU` is false, and one
+  object is made. `SUSt` is `"none"`.
+- `C`, plain: `Close`. As for the yield, and `m = Writer`, so
+  `qwst ≠ "none"` (C3), which is `uSt ≠ "none"`. The plain `C` row
+  refers to `U`. An eager write reads `{U} ∪ qwrefs = {U}`, which `Rd`
+  maps to `{U}`, the `Reads(Term)` of `Ret = "plain"`. Its parse sets
+  `qwst` to `"init"` from `"resolved"` or `"init"`, and
+  `FlightSurplusNext` sets `uSt` to `"init"` because `ReadsU` holds.
+  Neither model makes an object for `U`: `WObj` needs `Ret = "ref"`,
+  and `MakesObj` is false. `qbad` stays false, because
+  `qwst ≠ "none"` and `qwrefs = {} ⊆ qdefs`. A lazy write reads
+  nothing.
+- Client steps: as in B12. A `then` on a resolved `C` cell is the
+  eager case above: the `C` row is in a cell only when `m = Done` (C6),
+  and then C3 gives `qwst ≠ "none"` for the plain writer.
+
+So Z′ holds after each step, and both parts follow. ∎
+
+**Step 2: transport progress.** The transport obligation of the yield
+composition is weak fairness of each fair step of `BlocksFairSpec`,
+lifted by `Lift`: `StartRender`, `Call`, `RootRow`, `Push`,
+`Pipe ∧ ¬InJob`, `Begin ∧ ¬InJob`, `HintEntry`, `HintDone`,
+`RegEntry`, `RegDone`, `End`, `Drain ∧ ¬InJob` and `Read`. The
+transport obligation of the plain composition is `Service` of
+`FlightReturnDemand`, lifted by `CLift`, as in B14. `OService` of each
+check module states it. The controller obligation is `PClient` of B14
+(`OClient`).
+
+**Claim (transport progress).** Fix an admitted profile of either
+composition. Under the transport and controller obligations, every
+behaviour reaches `GC`, `closed ∧ rd = Len(wire)`, and `GC` is stable.
+In every state of `GC`, `Len(dec) = Done`. No call or attachment
+obligation is used.
+
+*Proof.* K0 and K1 of B14 hold word for word. They use only the client
+steps, the wait of a read for `SC!Idle`, and that `C` is the last row
+of the word (L1). K2 of B14 holds with R1⁻ and R2 in place of R1 and
+R2:
+
+- C0: a lifted transport step other than a read changes neither `rd`
+  nor `dec`. So its added conjuncts are `UNCHANGED qvars`, and
+  `UNCHANGED cvars` in the plain composition, which can always be met.
+  Its enablement depends only on producer variables, and no client step
+  changes one.
+- C1: `rendering` implies transport `Idle`, and `InJob` implies
+  transport `Idle`. In the yield model `InJob` is a strict prefix of a
+  block, and in the plain model it is `InBlock` or `reg = Writer`. The
+  first `Push` of each job needs `Idle`, and inside a job only `Push`
+  and `Read` run (`BlocksNext`, `JobNext`). With R1⁻ and R2, the lifted
+  `Read` is enabled exactly when `rd < Len(wire)` and `SC!Idle`.
+- C2–C5 of LLP 0153 B14: they use the flush steps, R1⁻ and two facts
+  that hold in each word. Every job ends at or before entry `NReg`, so
+  `InJob` is false once `reg = NReg`. `Push` is enabled when
+  `¬rendering`, `Idle`, `pc > NCalls` and `NRoot ≤ reg < NReg`.
+- C6, with K1, as in K2 of B14.
+
+In `GC`, `closed` holds. `End` set it together with `fl = "idle"`,
+and `Begin` needs `¬closed`, so `fl = "idle"` and `sub = ⟨⟩` (R1⁻).
+`closed` gives `N = NReg` (R1⁻), and `rd = Len(wire)` gives
+`dec = RIds(wire) = ⟨1, …, NReg⟩` (R2). So `m = Done`. ∎
+
+The image of `GC` under a certificate mapping, and T3 and T4 of
+LLP 0153 B14, are not used.
+
+**Step 3: owed completion.** The owed program is that of B15 with the
+call bound `K`: `NeedCalls ≤ K` and `NeedThens ⊆ 1 … NeedCalls`.
+`OFairSpec` of `FlightSurplusYieldOwed` and `FlightSurplusReturnOwed`
+is `CSpec` with the transport obligation, the controller obligation
+and the call and attachment obligations of B15.
+
+**Claim (owed completion).** Fix an admitted profile of either
+composition and an owed program. Every behaviour of `OFairSpec`
+satisfies `OwedCalls` and `OwedThens`, with **settled** as in B15. Both
+are stable. As in B15, stability comes only from the hand argument.
+
+*Proof.* K3, K4 and K5 of B15 hold word for word. K3 uses `GC` and
+`Len(dec) = Done` (step 2), C1 and C4 of Z′, K0 and K1, and
+`SharpCursor` and `WriteOnce` on the image (step 1 and B13). K4 uses
+`ProgramRuns`, `NeedCalls ≤ K` and the call obligation. K5 uses
+`OutcomeLaw`, `SurplusSplit` and `DistinctSites` on the image, and the
+attachment obligation. The parse of the terminal cell depends on the
+writer kind (step 1), but K5 reads only the state of the cell. ∎
+
+**The split projection is not needed.** B15 uses K0–K3 of B14, Z and
+the B10 laws. K2 of B14 ends with the image of `GC` under `PS` and T3
+and T4 of LLP 0153 B14, but only K6 of B14 uses them, and B15 does
+not. Steps 1–3 use no certificate. The two producers also have no split
+certificate: LLP 0151 has only its demand model, and LLP 0152 has no
+split model. So this section gives no analogue of `SplitTerminates` and
+no fairness of an image. With `NeedCalls ≥ NItems + 1` and
+`1 … NItems + 1 ⊆ NeedThens`, K5 gives a fact on the composition: each
+of the cells `1 … NItems + 1` is initialized. For the plain writer the
+parse of the terminal cell then has set `qwst` to `"init"`.
+
+**Exact model obligations.** For the yield composition, weak fairness
+on `cvars` of each conjunct of `OService`, of
+`SC!QLoop ∧ UNCHANGED vars`, of `SC!QEndWake ∧ UNCHANGED vars`, of
+`SC!QCall ∧ Len(qsites) < NeedCalls ∧ UNCHANGED vars`, and, for each
+`k` in `NeedThens`, of `k ≤ Len(qsites) ∧ SC!QThen(k) ∧ UNCHANGED vars`.
+For the plain composition, the same on `zvars`, with `CLift` and
+`UNCHANGED dvars`. Each obligation names a step of the composition, so
+`ENABLED` is read in the composition only, as in B14. That the server,
+the host and the program supply them is a premise.
+
+**No callback claim.** As in B15. Settled is a state of the model. The
+claim gives no callback call, count or order. Delivery and order are
+only those of B8.
+
+**Checks.** `pnpm check` runs, with one record item, the call bound 3,
+`NeedCalls = 3` and `NeedThens = {1, 2, 3}`. So
+`NeedCalls = K = NItems + 2`, one owed surplus call, and a `then` owed
+on every site:
+
+| Model | Writer | Properties | Distinct states |
+| --- | --- | --- | --- |
+| `FlightSurplusYieldOwed` | none | `SurplusRelation`, `OwedWitness`, `OwedCalls`, `OwedThens` under `OFairSpec` | 6,432 |
+| `FlightSurplusReturnOwed` | plain | `SurplusRelation`, `OwedWitness`, `OwedCalls`, `OwedThens` under `OFairSpec` | 10,481 |
+
+Each count is that of a tla-ts 0.0.10 run of the committed module and
+configuration from a `git archive` of the commit that added them. Each
+check took less than 10 s.
+
+`surplus-transfer.mutants.mjs` has twelve mutants. Faults: the call
+obligation only through `NItems + 1` (`OwedCalls`, both writers); no
+attachment obligation on the site of call `NItems + 2` (`OwedThens`,
+both writers); a definition row that does not record its chunk
+(`SurplusRelation`, yield); and a writer row that does not resolve
+chunk `U` (`SurplusRelation`, plain). Witnesses: the checker reaches
+each route of an owed surplus site, fast, loop and late, with both
+writers.
+
+**Limits of the checks.** As in B15: one item and three calls give one
+surplus call, at most one extra and at most one turn of the close loop.
+Z′ is checked on the reachable states of these two profiles only. No
+one-step check from arbitrary states of Z′ was run. The checks are
+regressions of the proof, not a premise of it.
+
+**Limits.** The claims cover `FlightSurplusYield` and
+`FlightSurplusReturn` for every admitted profile, under the four
+obligations above. They are hand proofs, not TLAPS, and not a Q60
+bound. They give no callback, no fairness of an image and no claim
+about a call or `then` that is not owed. `FlightYieldDemand`, the
+demand models of LLPs 0151 and 0152 and LLP 0151 B12–B13 stay bounded
+through `M + 1`. EOF, rejection, a `then` with only a reject function
+and the development client are not covered. The link to the pinned
+client is the prose of B2–B7.
 
 ## Boundary contract
 
@@ -1786,7 +2062,9 @@ obligations of B14 and `Calls ≥ NItems + 1`, the image reaches
 B15 gives, under the transport and controller obligations of B14 and
 an obligation for each owed call and `then`, that a finite owed
 program completes on the compositions, with each owed site settled.
-That is a hand proof of model states, not of callback delivery.
+That is a hand proof of model states, not of callback delivery. B16
+gives the row word, transport progress and the same owed completion
+for the yield and plain-writer compositions, by hand proof.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -1857,6 +2135,10 @@ LLP 0153 B11. `FlightSurplusRecordSplit` and `FlightSurplusTextSplit`
 check that projection and the completion of its image.
 `FlightSurplusRecordOwed` and `FlightSurplusTextOwed` (B15) check the
 completion of an owed program on the compositions.
+`FlightSurplusWordRelation` (B16) states R1 and R2 of LLP 0153 B13
+without the job clauses for any word. `FlightSurplusYieldOwed` and
+`FlightSurplusReturnOwed` check the relation of B16 and the owed
+completion on the yield and plain-writer compositions.
 
 ## Rulings
 
@@ -1873,7 +2155,9 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    of B13. The safety projection of B14, with B12, B13 and LLP 0153
    B12–B13. The liveness projection of B14, with the safety
    projection, `Z` of B12, the B10 laws and LLP 0153 B14. The owed
-   completion of B15, with K0–K3 of B14 and the B10 laws.
+   completion of B15, with K0–K3 of B14 and the B10 laws. The transfer
+   of B16, with Lemma W, B12, B13, K0–K2 of B14, LLP 0153 B14 C0–C6 and
+   B15.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
@@ -1888,6 +2172,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusRecordSplit --only FlightSurplusRecordSplit.alt --only FlightSurplusTextSplit --only FlightSurplusTextSplit.alt`),
    the owed completion of B15 and its mutants
    (`--only FlightSurplusRecordOwed --only FlightSurplusTextOwed`),
+   the transfer of B16 and its mutants
+   (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.
