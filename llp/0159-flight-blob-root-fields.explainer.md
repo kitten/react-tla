@@ -513,8 +513,9 @@ missing premise. The list is not complete.
   modified built-ins.** As in LLP 0158 B10.
 - **Hints.** Hints that the generators of the iterator fields make
   before they first suspend are covered for `MRF` of B19 by LLP 0156
-  B16 (`MRFH`), under KH1–KH5, KR and EH of that section. Other hint
-  sites are as in the limits of LLP 0156 B16.
+  B16 (`MRFH`), under KH1–KH5, KR and EH of that section, and
+  LLP 0162 B25 carries `MRFH` to the final tree for the container.
+  Other hint sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
   LLP 0157 B10.

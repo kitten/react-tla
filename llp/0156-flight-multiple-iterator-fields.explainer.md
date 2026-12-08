@@ -1358,7 +1358,7 @@ about what a host does with a dispatch.
 to the final tree for the container, with no claim on host effects.
 Its B22 carries `MXH` and its B23 carries `MBH` in the same way, with
 the added premise SI of stable input for `MBH`. Its B24 carries the
-classes of B15. No section of it carries `MRFH` of B16.
+classes of B15, and its B25 carries `MRFH` of B16.
 
 **Limits.** Each names its first missing obligation.
 
@@ -1787,17 +1787,15 @@ node of a tree. A ping and a hint write the shared flush flag, and
 step 3 shows that this changes only when a flush runs.
 
 **Host effects and Q61.** As in B14, this section makes no claim
-about what a host does with a dispatch. It does not carry `MRFH` to
-the final tree. [LLP 0162](0162-flight-final-tree-lift.explainer.md)
-B10 and the limits of its B24 name the first missing obligation.
+about what a host does with a dispatch.
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 carries
+`MRFH` to the final tree for the container, through a slice transfer
+`ST-F` for the root, list and Promise groups of LLP 0159 B19 over the
+re-split of step 6, with SIP for the part rows of the Blobs of the
+trees and no claim on host effects.
 
 **Limits.** Each names its first missing obligation.
 
-- **Q61 for `MRFH`.** A slice transfer that adds to `ST-B` of
-  LLP 0162 B23 the root group with its Blob and list dependencies, the
-  list chunks and their groups, the Promise chunks at `q` and the
-  release chain of LLP 0159 B19, read for the client run of the
-  re-split of step 6, with SIP for the part rows of the new Blobs.
 - **Inputs outside `MRF`.** As in LLP 0159 B10 and the list beyond
   B19 of that LLP.
 - **Other hint sites.** A hint in the host read code of a Blob is
