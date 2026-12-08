@@ -46,13 +46,13 @@ negative zero, `NaN` and the infinities at the value positions of those
 trees. B23 adds `NaN` and the infinities as Map keys and Set members.
 Negative zero is never a key or a member of a native Map or Set. B24
 adds BigInt values at the value positions, and B25 adds BigInt Map
-keys and Set members.
+keys and Set members. B26 adds fresh valid Dates at value positions.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
-`undefined` slots, special numbers, BigInts, containers, collections,
+`undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17 and
-B19–B25. It
+B19–B26. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -2468,7 +2468,8 @@ first missing premise.
   short scalars. B22 admits negative zero, `NaN` and the infinities at
   the value positions, and B23 admits `NaN` and the infinities as Map
   keys and Set members. B24 admits BigInt values at the value
-  positions, and B25 as Map keys and Set members.
+  positions, and B25 as Map keys and Set members. B26 admits fresh
+  valid Dates only at the stated value positions.
 - **A Blob or another node as a Map key.** An equality certificate for
   a key whose value is made after the list parse (B13).
 - **A shared node, a second path or a cycle.** An alias certificate
@@ -4049,12 +4050,186 @@ first missing premise.
   LLP 0162 B30 checked for the keys and members, and carries `MRGH` to
   the container.
 
-No model run checks `MRG`.
+B26 admits valid Dates at its value positions, but not as keys or
+members. No model run checks `MRG`.
+
+### B26: Valid Dates at value positions of fresh trees
+
+Prose-only. Let `MRD` be `MRG` (B25) with one additional terminal leaf:
+a valid native Date at a field of the mixed root `R`, a nested record
+value, an own dense-array index, a Map value, or the whole fulfillment
+value of an admitted native Promise. These are the value positions of
+B22 item 2, not a new kind of task. The request root remains `R`, not
+a bare Date. A tree may contain a Set whose admitted member contains a
+Date at an admitted position, but the Date is not itself a Set member
+or Map key. Replacing every new Date by `null` at its own position
+gives an input of B25 with the same nodes other than the new leaves.
+
+**Premises.** Each new Date is an exact, non-proxy Date of the request
+realm, with the ordinary `[[DateValue]]` slot, finite time value `t`,
+unmodified `%Date.prototype%` and no own properties. B19 item 6
+applies to these objects too: each occurs once, is disjoint from the
+base, the other new leaves and the handle outcomes, and its time value
+and shape do not change. The producer uses the unmodified Date
+constructor, `@@toPrimitive`, `valueOf`, `toJSON` and `toISOString`,
+and the inherited built-ins of B19. No new Date is a registered
+reference or tainted, nor is its ISO text tainted. On the client the
+global Date, `Date.parse`, `%Date.prototype%`, its prototype chain
+and string `slice` are unmodified. The allocation premise of LLP
+0126 B3 covers the ISO text, markers, containing rows and client
+allocations, with B19's usual service and framing bounds.
+
+For claims comparing producer bytes at a logical position, take
+**DS**: the producer's native ISO representation of the fixed time
+value is stable across the compared walks, including the hinted and
+unhinted walks of LLP 0156 B23. This is a producer premise, not client
+`DI` of LLP 0162 B35. The proof of epoch preservation itself does
+not need DS.
+
+**Language facts.** In ECMAScript 2025, `Date.prototype.toJSON` takes
+the number-hint primitive of its receiver. The Date's built-in
+conversion with that hint uses `valueOf` here, yielding its finite
+time value, so `toJSON` calls the built-in `toISOString`. The key
+argument is not used. LLP 0162 B35 facts 1, 2 and 4 give the range of
+the time value, the ISO formatting step and parsing of the Date Time
+String Format. The year fits the format even at the endpoints of the
+time range. The representation is of `t` on the UTC scale, with all
+fields, milliseconds and `Z`, using four year digits or a sign and
+six year digits. It is 24 or 27 ASCII code units. Such a representation
+parses by the specified format to `t`, including expanded years,
+without a default offset, local time, or fallback heuristics. Ambiguity
+of spelling, for example the format's two representations of midnight,
+does not make the represented epoch ambiguous. `new Date(t)` applies
+`TimeClip`, which leaves this integral in-range time value unchanged.
+Neither allocation reads the clock nor requires the client to format a
+Date. The specification's ISO representation rule is not a claim of
+a unique spelling across hosts.
+
+**Nested walk (W1–W3).** At a field of `R` or a nested record, a dense
+array index, or index 1 of a Map entry pair, `resolveModel` calls
+`d.toJSON(k)` on the authored Date before entering `renderModel`
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+The existing object and array walks visit the own slot exactly once
+(`Source packages/react-server/src/ReactFlightServer.js:3660@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+In particular `Array.from(map)` puts the Date itself at index 1 of
+the fresh pair used by W3
+(`Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`).
+The destructive render sees the resulting string, but its parent
+still holds the Date at `k`. The trailing-`Z` test succeeds, the
+original slot passes `instanceof Date`, and the return is `"$D"`
+plus this string. It is before long-text outlining and string escape
+(`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`).
+There is no object dedupe lookup or write for this Date, no recursive
+visit into it, and no second call to `toJSON`. The copy of the slot
+contains a primitive marker, not the authored object.
+
+**Whole Promise result (W4).** The Promise task is created with the
+handle as its model and the native reaction replaces the model and
+pings the task, without installing an entry for the result
+(`Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
+The retry sets `modelRoot` to the Date and enters the destructive
+render directly with `emptyRoot` and the empty key
+(`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+The Date misses
+in `writtenObjects`; it has no callable `then`, and the shared empty
+parent has no entry, so there is no path write. The Date object branch
+returns `serializeDate(d)`, which calls `d.toJSON()` once. There is
+no own-root dedupe hit: the earlier registration was for the Promise.
+The retry sets `modelRoot` to the marker, skips the object registration
+and `emitChunk`, and stringifies the marker at the existing ID `q`
+(`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5197@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`).
+Thus there is one W4 visit, no W2 visit of the Date or its marker.
+
+**Two holders, no extra conversion.** The explicit Flight holder
+`{'': value}` in the object-row path starts the second visit of the
+record, array or collection list shell, not an extra Date visit
+(`Source packages/react-server/src/ReactFlightServer.js:7685@f732f2ad70f3`).
+After Flight's walk, `JSON.stringify` creates its *own* wrapper with
+the empty-string key and the already resolved model as its value
+(ECMAScript `JSON.stringify`, `SerializeJSONProperty`). Its object
+or BigInt `toJSON` step never sees the authored Date: in a nested
+slot it sees the string marker, and at a whole result that marker
+is the wrapper value itself. This is a JSON encoding pass, not a
+Flight walk or replacer call. LLP 0133 B1 supplies the same distinction
+between nested and bare-result serialization and between slot and
+object identity. Its early registration of an initial bare Date root
+does not apply to a new Date of `MRD`.
+
+**Charges and service.** A nested slot adds `k.length` and the ISO
+text's length to `serializedSize`, not the two marker characters.
+The W4 step adds neither key nor ISO length there: it bypasses
+`renderModel` and the string arm. The limit tests in the element
+and lazy branches are unreachable in the admitted walks (LLP 0156
+B2 item 4). The actual quoted JSON token occupies 28 or 31 ASCII
+bytes in either placement, with no escape or embedded LF
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+Measure pressure on the actual rows, not on the rows with `null`.
+No Date reserves an ID or pending unit, adds a ledger reference,
+emits a pair, or introduces a tag or row; the root, list or Promise
+row keeps its existing charge. The publication order, creator
+relation, close debt and binary/text length bounds of B19–B25 still
+apply. B5 and LLP 0100 frame each resulting word independently under
+every complete cut, including pressure that cuts inside the marker.
+
+**Revival and induction.** Case `D` returns
+`new Date(Date.parse(value.slice(2)))` directly, with no lookup,
+handler creation, readiness edge, listener or recursion into the
+Date
+(`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+It keeps the existing own record field or array index, including
+index 1 of a Map pair
+(`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6530@f732f2ad70f3`).
+The pair value is ready in the list before construction of the Map
+with its unchanged keys
+(`Source packages/react-client/src/ReactFlightClient.js:2891@f732f2ad70f3`,
+B15). The empty-key revival returns the Date as the whole result
+(`Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`). No
+reference targets or writes a Date slot, or traverses a Date. There
+is one client Date allocation per materialized new marker, retained
+by the slot or the initialized result, not a new allocation per grant,
+cut, or Map construction. It is not the authored object.
+
+In the induction of B19–B25 replace the terminal step at each of
+these positions by the corresponding step above. The other visits,
+ID reservations, reference fills, readiness ranks and release tests
+are unaffected. For a holder that waits on another slot, the Date
+is already in place and the fill only changes its own destination
+(B15). Completed observation extends B7 by native Date kind and
+finite epoch at each new slot, including each corresponding Map
+value, with the same key order, presence and sizes. The epoch equals
+the authored one in every completed run. No identity observation
+is added, and equal epochs are not an alias test. DS fixes the marker
+for a given slot, not the entire wire word across different schedules.
+
+**First missing obligations.** An invalid Date needs a
+location-sensitive observation for plain null versus `"$Dnull"`
+and the latter's fallback parse (LLP 0133 B1). A Date key or Set
+member needs a keyed identity/equality and construction certificate.
+Shared Dates and identity reads need an explicit alias observation
+and renderer rule, not epoch equality. A Date outside these value
+positions, including a handle outcome or a bare request root of
+this family, needs a family and delivery argument for that site.
+Local-time or locale reads need an appropriate host premise and a
+declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
+hint inventory, delivery and bounded renderer lift, respectively.
+No model run checks `MRD`.
 
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
-of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21, `MRS` of B22, `MRK` of B23, `MRI` of B24 and `MRG` of B25, in the pinned
+of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
+`MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25 and `MRD` of B26,
+in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -4065,7 +4240,8 @@ collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
 B20 for long texts, of B21 for `undefined`, of B22 for the special
 numbers, of B23 for the special-number keys and members, of B24 for
-the BigInt values and of B25 for the BigInt keys and members. Every
+the BigInt values, of B25 for the BigInt keys and members, and of
+B26 for Date kind and epoch. Every
 long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
@@ -4076,7 +4252,7 @@ the observation compares it by SameValue. Each BigInt is at a value
 position, or is a Map key or a Set member, its decimal text is in the
 premise of B24 item 5, and the observation compares it by SameValue.
 Every other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B25 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B26 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -4351,7 +4527,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B25 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B26 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

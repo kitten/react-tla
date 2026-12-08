@@ -23,9 +23,8 @@ one class of inputs and one class of renderers:
   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19, and by
   B26 those of `MRL` of its B20, by B27 those of `MRU` of its B21,
   by B28 those of `MRS` of its B22, by B29 those of `MRK` of its B23,
-  by B31 those of `MRI` of its B24 and by B32 those of `MRG` of its
-  B25,
-  over the
+  by B31 those of `MRI` of its B24, by B32 those of `MRG` of its
+  B25 and by B47 those of `MRD` of its B26, over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
   [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
   with its B12, and
@@ -366,6 +365,10 @@ for chunk delivery. So `D` also contains these inputs. Their BigInt
 keys and members add no chunk, and the declared reads of a collection
 with such keys and members are those of B32, with the comparisons
 of B34 and the text of B33.
+
+**`MRD` in `D`.** B47 checks these prerequisites for LLP 0159 B26
+over the same bases, with LLP 0161 B19 for chunk delivery. Its Date
+values add no chunk. B35 gives the reads along its admitted paths.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -963,7 +966,7 @@ with the React registrations of the renderer.
 | `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob`, and `x instanceof Date` (B35) | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the globals `Array` and `Date` the built-ins (B2 item 3). IN keeps `Array.isArray` and `%Date%` unmodified. |
 | A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). A numeric literal, `StringToNumber` of a string that the comparison converts, which is a string against a Number or a boolean and, for a relational operator, also against `null` (F6 of B40), and `String(n)` give the same value in both runs when the language fixes them, and otherwise under `NC` (B40). So the results are the same. |
 | Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34), with `NC` for a comparison that reaches `StringToNumber` of a string whose parse the language does not fix: a string against a Number or a boolean, or against `null` by a relational operator (F6 of B40). So the results are the same boolean. |
-| `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
+| `d.getTime()`, `d.valueOf()`, `d.toISOString()` and the UTC getters `getUTCFullYear`, `getUTCMonth`, `getUTCDate`, `getUTCDay`, `getUTCHours`, `getUTCMinutes`, `getUTCSeconds` and `getUTCMilliseconds` of a decoded Date `d` (B35) | Corresponding Dates have the same finite time value (LLP 0133 B4, LLP 0159 B26), and no step writes it after the parse of its holder (`DW`). Under SG and IN each method is the built-in, and it is a function of the time value, for `toISOString` with `DI` (B35). So the results are the same number or string. |
 | `t.length`, `t.byteLength` and `t[i]` of a decoded typed array `t`, `i` a literal or traversal index less than `t.length` (B36), or a read scalar key of B38 | Corresponding typed arrays have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the window, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the length reads are the built-in getters, and an element read is `TypedArrayGetElement` on the same bytes with the same byte order (`LE`). So the results are SameValue Numbers or BigInts (B36). |
 | `a.byteLength` of a decoded `ArrayBuffer` `a`, `v.byteLength` of a decoded `DataView` `v`, and `v.g(o)` or `v.g(o, b)` for one of the ten getters `g` of B37, a Number literal offset `o`, not a BigInt literal, with `o` plus the width of `g` at most `v.byteLength`, or a read scalar offset of B38, and a literal Boolean or omitted `b` (B37), or a read scalar `b` of B39 for the eight getters with more than one byte | Corresponding values have the same kind and the same bytes in `≈` (LLP 0107, LLP 0097), and no step changes the bytes, the buffer, the own properties or the prototype after the row (`TS`). Under SG and IN the reads are the built-in getters and methods, and a getter is `RawBytesToNumeric` of the same bytes with the byte order of the code. So the results are SameValue Numbers or BigInts (B37). |
 | `t[x]` of B36 and `v.g(x)` or `v.g(x, b)` of B37 with a read scalar `x` of B30 item 2: for `t[x]` the key `ToPropertyKey(x)` is canonical and a valid index in bounds, and for `v.g` the value `x` is not a BigInt and `ToIndex(x)` does not throw and is in bounds (B38) | Corresponding operands are SameValue, so the key, its index and the offset are the same in both runs: each key that `T` admits with no premise, and a String offset when the language fixes its parse and otherwise under `NC` (B40). `ToPropertyKey`, `ToNumber` and `ToIndex` of a primitive read no property and call no function of the program. Under `T` the key reads an element by `TypedArrayGetElement`, and the offset reads the same bytes as in B37. So the results are SameValue Numbers or BigInts (B38). |
@@ -977,13 +980,12 @@ with the React registrations of the renderer.
 No other read is declared. In particular these are not declared: an
 identity test between decoded objects, chunks or result objects; a
 decoded object as a key of a Map, Set or WeakMap; an element read
-`a[i]` of a dense array with an index outside its row and outside
-B46, such as an index that is not an integer or not below `a.length`,
-a `null` or Boolean literal, a string that is not the decimal digits
-of such an index, or an index from arithmetic, whose `[[Get]]` reads
-`%Array.prototype%` (B45 correction 1, B46), and a list index outside
-B41 item 4 and B46; `in`, own keys, spread or serialization of a
-result object; the presence reads of a record other than those of B41,
+`a[i]` of a dense array with an index outside its row and B46. A
+key that is neither an own index nor the own `length` reads
+`%Array.prototype%` (B45 correction 1, B46). An arithmetic operand
+is outside by form even when its key names an own index. A list
+index outside B41 item 4 and B46 is also not declared. Nor are
+`in`, own keys, spread or serialization of a result object; the presence reads of a record other than those of B41,
 among them `x.hasOwnProperty(k)`, `for…in`, `Object.entries` and
 `Object.values` of a record that is not an ordered record of B41 (B43
 and B44 declare them for an ordered record),
@@ -9114,20 +9116,21 @@ result is a premise. No model run checks the reads.
 Dates with the native `toJSON` at ordinary field, index or result
 slots of the ordinary part, as in LLP 0133 and the joint covered
 domain of LLP 0134. `MX` and `MB` keep that ordinary part
-(LLP 0157 B1, LLP 0158 B1). So in an input of `D` a decoded Date is
-at a field of a record, at an index of a dense array, or the whole
-result of a Promise of the ordinary part of the base input. These are
-not Dates:
+(LLP 0157 B1, LLP 0158 B1). In the ordinary part of an input of
+`D`, a Date can be a record field, dense-array element or whole
+Promise result. LLP 0159 B26
+and B47 also admit new fresh-tree Dates at the positions of that
+family, including Map values. The following positions do not
+carry Dates:
 
 - the root `v`, which is a record;
-- an entry of a Map or a Set, because LLP 0134 admits no Date through
-  a collection list;
+- a Map key or a Set member. LLP 0134 admits no Date through a
+  collection list of the ordinary part, and LLP 0159 B26 adds only
+  Map values;
 - a value in an outcome of a handle, because no item or done job of a
   handle reaches a Date (LLP 0156 B10 item 3). The outcomes are in the
   domain of LLP 0107, which has no Date (LLP 0126 B1, LLP 0157 B1
   item 1), with the Blob leaves of LLP 0158 for `MB`;
-- a value in a fresh tree of `MRF` and its widenings, because
-  LLP 0159 leaves Dates outside B19–B25;
 - a value of the standalone roots `SB` and `SX`, because LLPs 0127,
   0128 and 0130 admit no Date.
 
@@ -9139,7 +9142,8 @@ not walk into it
 (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
 LLP 0133 B1 gives one Date per materialized slot, with the authored
 epoch. LLP 0133 B4, with LLP 0156 B10 and B12 for `M`, puts the native
-kind and data of each Date in `≈`. So corresponding decoded Dates have
+kind and data of each ordinary Date in `≈`; LLP 0159 B26 gives
+kind and epoch for the fresh-tree slots. So corresponding Dates have
 the same time value. The authored Date is valid, so that time value
 is finite.
 
@@ -9376,7 +9380,7 @@ does not claim:
   `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container only, under
   the premises of those parts, SG, `DW` and `DI`. B35 does not claim
   that these inputs are in `D`, a replay of the erased run, or any
-  host effect of a hint.
+  host effect of a hint. B47 gives the container carry for `MRDH`.
 
 **What B35 does not claim.** That a decoded Date is the authored Date
 object, that two slots of one authored Date are one Date, that
@@ -9390,8 +9394,9 @@ text form, no key rule and no ruling.
 **Limits.** Each names its first missing obligation.
 
 - **Dates in other positions.** A Date in a collection, an outcome or
-  a fresh tree needs a family that admits it, with its walk, delivery
-  and `≈`.
+  a fresh tree outside LLP 0159 B26 needs a family that admits the
+  site, with its walk, delivery and `≈`. A Date receiver reached
+  outside the paths of items 2–4 needs a declared receiver path.
 - **Invalid Dates.** A family with invalid Dates needs the decode of
   `"$Dnull"` at a bare result and an observation rule for it.
 - **Date identity.** An identity test needs the alias partition of
@@ -11994,7 +11999,8 @@ result is a premise. No model run checks the reads.
 2. **The value list.** `vs.length`, and `vs[i]` with a list index `i`
    of B41 item 4 less than `vs.length`, on a value list `vs` of
    item 1. A traversal of B2 item 6 goes over `vs` by index from `0`
-   to `vs.length - 1`, as over a key list of B41.
+   to `vs.length - 1`, as over a key list of B41. B46 also admits
+   `vs[x]` with its computed-index guard.
 
 Code reads the global `Object` by that name and the method by the
 name `values` on it, and calls it with exactly the argument `x`. There
@@ -12321,12 +12327,15 @@ result is a premise. No model run checks the reads.
    result object, a wrapper, a key list of B41, a value list of B43,
    an entry list, a pair or a chunk.
 2. **The entry list.** `es.length`, and `es[i]` with a list index `i`
-   of B41 item 4 below `es.length`, on an entry list `es` of item 1. A
-   traversal of B2 item 6 goes over `es` by index from `0` to
-   `es.length - 1`, as over a key list of B41.
-3. **The pair.** `p[0]` and `p[1]`, on a pair `p` that item 2 gives,
-   with exactly the decimal literal `0` or `1` as the index. `p` is
-   `es[i]` itself, as in `es[i][0]`, or a binding that holds it.
+   of B41 item 4 below `es.length`, on an entry list `es` of item 1.
+   B46 also admits `es[x]` with its computed-index guard. A traversal
+   of B2 item 6 goes over `es` by index from `0` to `es.length - 1`,
+   as over a key list of B41.
+3. **The pair.** `p[0]` and `p[1]`, on a pair `p` from `es[i]` of
+   item 2 or `es[x]` of B46, with exactly the decimal literal `0` or
+   `1` as the index. `p` is that selected pair itself, as in
+   `es[i][0]` or `es[x][0]`, or a
+   binding that holds it.
 
 Code reads the global `Object` by that name and the method by the
 name `entries` on it, and calls it with exactly the argument `x`.
@@ -12643,7 +12652,8 @@ premise. No model run checks the reads.
 2. **Own keys by reflection.** `ns = Reflect.ownKeys(x)`, with an
    ordered record `x` of B41.
 3. **The list.** `ns.length`, and `ns[i]` with a list index `i` of B41
-   item 4 below `ns.length`, on a list `ns` of item 1 or 2. B41 item 4
+   item 4 below `ns.length`, on a list `ns` of item 1 or 2. B46 also
+   admits `ns[x]` with its computed-index guard. B41 item 4
    calls such a list a key list. A traversal of B2 item 6 goes over it
    by index from `0` to `ns.length - 1`, as over a key list of B41.
 
@@ -13001,9 +13011,14 @@ the list. Facts 1–4 below give the key of each kind:
   element at index 0. `NaN` gives `"NaN"`, an infinity gives
   `"Infinity"` or `"-Infinity"`, `1.5` gives `"1.5"` and `-1` gives
   `"-1"`. These keys, and the key of an integer not below `L`, name no
-  own element, so `T` fails. A list element is never negative zero,
-  because a `NumericLiteral` has no sign. Negative zero comes only
-  from a read scalar, such as a field of `MRS`.
+  own element, so `T` fails. More generally, for an index `m < L`,
+  the exact decimal integer spelling of `m` rounds to the Number
+  `m` because `L < 2^32`. Each finite nonzero Number spelling
+  allowed by `Number::toString` must round back to its input
+  (B40 fact 5), so no non-integer Number can give such digits.
+  A list element is never negative zero, because a `NumericLiteral`
+  has no sign. Negative zero comes only from a read scalar, such as
+  a field of `MRS`.
 - **A BigInt `x`.** The key is `BigInt::toString(x, 10)`. `T` holds
   exactly when `0 ≤ x < L`. A negative BigInt gives `"-"` and its
   digits. That key, and the key of a BigInt not below `L`, name no own
@@ -13258,6 +13273,64 @@ ruling.
   collection, a Date or a binary leaf needs its own row (B5,
   LLP 0157 B7). A typed array has B36, B38 and B39.
 - **The other limits.** As in the limits of B30–B45.
+
+### B47: Valid Date values in fresh trees, with and without hints
+
+Prose-only. Take `B` of LLP 0159 B26 over a base of B1. The four
+prerequisites of B32 Part 1 hold with these changes. The certified
+observation adds Date kind and finite epoch at each new slot, and
+LLP 0161 B19 gives the delivery cases for each holder and `q`. The
+site proof of LLP 0160 B1 items 2–4, and B11 for `MX1`, still
+applies: no iterator outcome reaches a new Date, and its producer
+step adds no call, unit, task or reference and changes no site state.
+The family lemmas of the base are unchanged. Thus these hint-free
+inputs are in `D`.
+
+The permitted `use` operand is still the strong chunk, not a Date.
+The delivery proof initializes it once with the corresponding kind
+and epoch even if React changes the time of the parse (`EX`). The
+reference-write sites of B4 never write into or through the Date.
+No new scalar, collection key or lookup argument is admitted. Map
+construction preserves the unchanged key sequence, and an admitted
+lookup has the same match in both runs and returns corresponding
+values, now possibly Dates (B30). For Date method calls use only the
+receiver paths of B35; in particular a Map value in the observation
+does not add a method call on a direct `m.get(k)` result to that
+grammar. Under its SG, IN, `DW` and `T`, B35's kind, epoch and UTC
+read proofs apply to the admitted paths, with client `DI` only for
+the ISO-text read. Producer DS is not a substitute for `DI`.
+Consequently B8, B16 and B17 apply with the B35 reads under their
+respective premises. No identity, setter, conversion, time-zone
+or locale read is added.
+
+For `BH` of LLP 0156 B23 (`MRDH`), take the program, profile, host
+and slice premises of B32 Part 2, using the family and delivery
+facts just proved. The inventory gives the main word `w0` under
+erasure and the re-split. Extend the program state of `ST-F` with
+the Date kind and time value at each retained slot and initialized
+result of this family. On receipt that retains a recipe, the bytes
+are unchanged; on initialization, case `D` reads that recipe's
+marker and deterministically constructs the corresponding Date,
+with no new handler or reference. The same write to an own slot,
+or initialization at `q`, occurs in the two states under the
+slot correspondence, including in a list parse that waits for
+another slot. When a list releases, the Map constructor takes the
+already decoded value without copying or inspecting its Date data
+and uses the same keys in order. No later fill changes a Date
+slot. These are the only added effects on the `ST-F` induction,
+including initializations triggered by registrations between
+receipts. KH3 excludes the Date marker from the hint path, so
+deleting a hint slice preserves this state and the applicable
+`DW` and `WS` premises. Thus the same root grant, Lemmas N, O, NN
+and S, L1–L3, delivery, `RJ` and `EX` route of B32 applies.
+
+For two completing runs satisfying those premises, `RS`, and
+H1–H3 and `FA` for `ΠN`, B5–B8 give equal sampled container
+observations with the B35 reads above and `≈` of `B`. This uses
+the client run of the re-split. It does not put `BH` in `D`,
+run or assert an actual erased replay, or prove equality of host
+hint effects. The limits of B35 and LLP 0159 B26 remain in force.
+No model checks the lift.
 
 ## Boundary contract
 
