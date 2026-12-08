@@ -29,8 +29,9 @@ B9 lists the only order facts that hold. B10 separates
 schedule-dependent order from observation equality. B11 admits the
 same-row aliases of LLPs 0107 and 0117 in the base input and proves
 their parser-local patches. B12 gives the limits. B13 reads B1–B11
-for the long-text leaves of `MRL` of LLP 0159 B20, and B14 for the
-`undefined` slots of `MRU` of LLP 0159 B21.
+for the long-text leaves of `MRL` of LLP 0159 B20, B14 for the
+`undefined` slots of `MRU` of LLP 0159 B21, and B15 for the special
+numbers of `MRS` of LLP 0159 B22.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -711,8 +712,9 @@ Prose-only. This LLP does not cover:
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
 - the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
-  other than the long texts of `MRL`, which B13 admits, and the
-  `undefined` slots of `MRU`, which B14 admits,
+  other than the long texts of `MRL`, which B13 admits, the
+  `undefined` slots of `MRU`, which B14 admits, and the special
+  numbers of `MRS`, which B15 admits,
   and lazy values, elements, server references, client modules and
   readable streams;
 - iterator cells and stream chunks, which are the domain of LLP 0160;
@@ -947,12 +949,138 @@ The limits of B12 hold for `MRU`, with the cases beyond B21 of
 LLP 0159 in place of the cases outside `MRF`. An array hole is among
 them.
 
+### B15: Special numbers of `MRS`
+
+Prose-only. B14 takes the inputs of `MRU`. This section reads B1–B11
+for an input of `MRS` of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B22, with the
+premises of that section and with A1–A7 read as below. Each input of
+`MRU` is an input of `MRS` with no special number, so for those inputs
+the section repeats B14.
+
+**The marker.** Each special number of the trees is a value at a value
+position: a field of `R`, the value at a record key, an array index, a
+Map value or a whole Promise result. It is the string `"$-0"`,
+`"$Infinity"`, `"$-Infinity"` or `"$NaN"` in the row of its holder
+(LLP 0159 B22). It is read in the one parse of that row.
+`parseModelString` takes case `I`, `-` or `N` and returns the number
+with no chunk lookup, no handler, no reference and no entry
+(`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`).
+It does not revive through `getOutlinedModel`, so it is not a
+readiness edge, and it is not `$@`, so it names no chunk (B1). Then
+`reviveModel` writes the number back. The number is not `undefined`,
+so the plain-record branch writes it to the field
+(`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`),
+and the array branch writes it to the index of an array or to index 1
+of a pair
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`).
+Both are writes to the fresh value that `JSON.parse` made for the row,
+in the same parse, and they call no function. No field is deleted.
+
+**The chunk at `q` with a special-number result.** A row at a `q` whose
+whole result is a special number is the model row `q:"$-0"`,
+`q:"$Infinity"`, `q:"$-Infinity"` or `q:"$NaN"` (LLP 0159 B22). So chunk
+`q` is in the domain, as in B1. Its parse revives the root at the empty
+key to the number (6507). It makes no handler, so
+`completeChunkInitialization` makes chunk `q` `INITIALIZED` with that
+value and the reason `null`
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+
+**No reference writes a special-number slot.** A slot that waits holds
+the placeholder `null` of `getOutlinedModel`, and a fill writes only
+its own slot (LLP 0159 B15). A special-number slot holds its number
+from the parse and never waits. No plain or path reference of the
+class names a chunk `q`: a `q` is named only by one `$@` (B2). So no
+mapped value is a special number, and no reference writes a
+special-number slot.
+
+**The premises for `MRS`.**
+
+- **A1.** The marker adds no edge. A special number has no identity in
+  the walk and gets no dedupe entry (N5 and N6 of LLP 0159 B22), so it
+  adds no same-row alias. The readiness edges between distinct chunks
+  are those of the same input with each special number removed.
+- **A2.** The cases `I`, `-` and `N` do not throw. A path of a
+  reference names own data fields (LLP 0107). The server writes a path
+  entry only for an object, so no path ends at a special-number slot,
+  and no path goes through one.
+- **A3.** The write back sets an own data field or element of an
+  object that `JSON.parse` made, so it calls no setter and no function
+  of the program. A3 keeps `Object.prototype` and `Array.prototype` of
+  the client unmodified, and LLP 0159 B22 item 4 the globals `Infinity`
+  and `NaN` that the cases read.
+- **A5.** The service of LLP 0159 B8 and B19, read for `MRS` by
+  LLP 0159 B22. The special-number step adds no row and no pair, so
+  every row of the domain is written before close, and complete FIFO
+  delivery gives each row to the client.
+- **A7.** A special number is a primitive, not a function and not an
+  object. Under A3 its prototype is the unmodified `Number.prototype`,
+  which has no `then`. So H2 holds for a value with special-number
+  slots and for a chunk `q` whose value is a special number: no
+  callable `then` is reachable from it.
+
+A4 and A6 do not read a value of the class.
+
+**B2–B11 for `MRS`.**
+
+- **B2.** The marker names no chunk. A `q` whose whole result is a
+  special number is named by one `$@`, so it is exposed. The chunks at
+  `q`, `L` and `b` are exposed or internal-only as in B2.
+- **B3.** M1–M6 hold for every chunk of the domain. The marker adds no
+  entry. A parse of a row at `q` with a special-number result makes no
+  handler and ends `INITIALIZED` in its own completion (1232).
+- **B4.** The marker adds no link to a chain, and the write back calls
+  nothing. So the chains of B4, and the release chains of the new
+  work, are those of the same input with each special number read as
+  a value that is present at the parse.
+- **B5.** The claim holds as stated. For a `q` whose whole result is a
+  special number `z`, `vH` is `z`, so each path-D registration with a
+  resolve function gets one call with the argument `z`
+  (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
+  For a holder with special-number slots, `vH` is the decoded value of
+  LLP 0159 B22: each special-number field, index and Map value is kept,
+  with a value that is SameValue to the authored value.
+- **B6.** No reference targets a chunk through the marker, and no
+  reference writes a special-number slot (above).
+- **B7.** The grant kinds and boundaries hold. A grant on a `q` whose
+  whole result is a special number is eager or late, never deferred,
+  because its parse ends `INITIALIZED`. A holder with special-number
+  slots keeps its Blob and list uses, so a grant on it takes the forms
+  of B7. For item 5, such a chunk `q` has the reason `null`, so the
+  close step does not change it
+  (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+  The marker makes no chunk, so a parse after EOF looks up no ID for
+  it.
+- **B8 and B9.** A `then` on a recipe at a `q` with a special-number
+  result parses it and grants at once. The order facts of B9 hold, and
+  the marker adds no grant. A special number is a value, not an
+  allocation, so fact 4 is unchanged.
+- **B10.** Registrations are named by position. Both schedules revive
+  the same rows by the same client cases, so each position decodes to
+  a SameValue value in both schedules (LLP 0159 B22, observation).
+- **B11.** The same-row aliases of the base input are unchanged. An
+  alias path ends at a shell or a binary slot, never at a
+  special-number slot (A2 above). The trees of the new work have no
+  alias.
+
+**Claim.** B2–B11, the Boundary contract guarantee and the invariants
+of this LLP hold for every input of `MRS` of LLP 0159 B22 under B1,
+with A1–A7 read as above. The marker adds no chunk, edge, entry or
+reference, and no field is deleted. A registration on a `q` whose whole
+result is a special number gets that number as its argument. ∎
+
+The limits of B12 hold for `MRS`, with the cases beyond B22 of
+LLP 0159 in place of the cases outside `MRF`. A special number as a Map
+key or a Set member, a BigInt and an array hole are among them.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
 production client. B13: an input of `MRL` of LLP 0159 B20 with A1–A7
 read for it. B14: an input of `MRU` of LLP 0159 B21 with A1–A7 read
-for it.
+for it. B15: an input of `MRS` of LLP 0159 B22 with A1–A7 read for
+it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
@@ -1010,6 +1138,9 @@ before that chunk is `INITIALIZED`. Only the order facts of B9 hold.
 - `Source packages/react-client/src/ReactFlightClient.js:3243@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`
   decode `undefined` and delete an `undefined` record field (B14).
+- `Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`
+  decode a special number and write it back to a record field (B15).
 - LLPs 0093, 0107, 0117, 0133, 0134, 0141, 0155, 0156, 0159 and 0160
   give the delivery relation, the order of readiness edges, the
   admitted same-row aliases, the service, the path-N premises and the
@@ -1043,7 +1174,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11, B13 and B14 with the cited lines and LLPs.
+1. **Proof.** B2–B11 and B13–B15 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

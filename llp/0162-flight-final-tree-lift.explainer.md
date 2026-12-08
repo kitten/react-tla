@@ -21,7 +21,8 @@ one class of inputs and one class of renderers:
 
 - the inputs are those of `MRF` of
   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19, and by
-  B26 those of `MRL` of its B20 and by B27 those of `MRU` of its B21,
+  B26 those of `MRL` of its B20, by B27 those of `MRU` of its B21 and
+  by B28 those of `MRS` of its B22,
   over the
   mixed roots of [LLPs 0156](0156-flight-multiple-iterator-fields.explainer.md),
   [0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md),
@@ -109,7 +110,12 @@ with the text chunks added. B27 puts the hint-free inputs of `MRU` of
 LLP 0159 B21, with `undefined` at the own slots of the trees, in `D`,
 with the declared reads checked at the record fields that the revival
 deletes, and carries `MRUH` of LLP 0156 B18 in the same way, through
-`ST-F` with the `undefined` slots read.
+`ST-F` with the `undefined` slots read. B28 puts the hint-free inputs
+of `MRS` of LLP 0159 B22, with negative zero, `NaN` and the infinities
+at the value positions of the trees, in `D`, with the text of B2
+item 7 and the comparisons with literals checked, and carries `MRSH`
+of LLP 0156 B19 in the same way, through `ST-F` with the special
+numbers read.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -138,7 +144,8 @@ B3–B5 and LLP 0160 B1 item 4 and B4. B24 also reuses LLP 0156 B15,
 LLP 0157 B12, LLP 0158 B12–B14 and LLP 0160 B11. B25 also reuses
 LLP 0156 B16 and LLP 0159 B5, B6, B9, B12–B17 and B19. B26 also
 reuses LLP 0156 B17, LLP 0159 B20 and LLP 0161 B13. B27 also reuses
-LLP 0156 B18, LLP 0159 B21 and LLP 0161 B14. B16–B27 do not use the
+LLP 0156 B18, LLP 0159 B21 and LLP 0161 B14. B28 also reuses
+LLP 0156 B19, LLP 0159 B22 and LLP 0161 B15. B16–B28 do not use the
 pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
@@ -196,6 +203,12 @@ inputs of `MRU` of LLP 0159 B21 over these bases, with LLP 0161 B14
 for chunk delivery. So `D` also contains these inputs. Their
 `undefined` slots add no chunk, and the declared reads at a deleted
 record field are those of B27.
+
+**`MRS` in `D`.** B28 Part 1 checks the same prerequisites for the
+inputs of `MRS` of LLP 0159 B22 over these bases, with LLP 0161 B15
+for chunk delivery. So `D` also contains these inputs. Their special
+numbers add no chunk, and the declared reads of a special number are
+those of B28.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -698,9 +711,12 @@ with the React registrations of the renderer.
 No other read is declared. In particular these are not declared: an
 identity test between decoded objects, chunks or result objects; a
 decoded object as a key of a Map, Set or WeakMap; `in`, own keys,
-spread or serialization of a result object; the own-key order of a
-record; Dates, symbols, binary leaves, BigInts and the other LLP 0107
-leaves; Blob bytes; a method of an iterator other than the calls of
+spread or serialization of a result object; the presence reads of a
+record, which are `in`, `hasOwnProperty` and its own keys; the own-key
+order of a record; Dates and symbols; binary leaves and BigInts, the
+LLP 0107 leaves that no row above reads (the rows above read `null`,
+booleans, numbers, strings and `undefined`); Blob bytes; a method of
+an iterator other than the calls of
 `Π`; any field of a chunk other than through `use`.
 
 ### B6: The finite derivation
@@ -862,7 +878,9 @@ gets them for `MRFH` of LLP 0156 B16 from the slice transfer `ST-F`,
 and B26 for the inputs of `MRL` through membership in `D` and for
 `MRLH` of LLP 0156 B17 from `ST-F` with the text chunks. B27 gets them
 for the inputs of `MRU` through membership in `D` and for `MRUH` of
-LLP 0156 B18 from `ST-F` with the `undefined` slots. LLP 0111 B5 is the
+LLP 0156 B18 from `ST-F` with the `undefined` slots. B28 gets them for
+the inputs of `MRS` through membership in `D` and for `MRSH` of
+LLP 0156 B19 from `ST-F` with the special numbers. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -920,15 +938,18 @@ obligation.
   inputs of `MRL` of LLP 0159 B20 in `D` and carries `MRLH` of
   LLP 0156 B17 in the same way. B27 puts the inputs of `MRU` of
   LLP 0159 B21 in `D` and carries `MRUH` of LLP 0156 B18 in the same
-  way.
+  way. B28 puts the inputs of `MRS` of LLP 0159 B22 in `D` and carries
+  `MRSH` of LLP 0156 B19 in the same way.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
   and B17, and the limits of B18 and B19) are not examined here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
-  object, the own-key order of a record, Dates, symbols, binary leaves,
-  Blob bytes and the other LLP 0107 leaves.
+  object, the presence reads of a record (`in`, `hasOwnProperty` and
+  its own keys), the own-key order of a record, Dates, symbols, Blob
+  bytes, and binary leaves and BigInts, the LLP 0107 leaves that B5
+  does not read.
 - **Other renderers.** L5 and L6: nested boundaries, `use` in the
   static part, `use` on a thenable that is not an admitted chunk (React
   writes its `status`), `next()` calls in render (their count depends
@@ -942,12 +963,12 @@ obligation.
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
   stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
-  the classes of B24, `MRFH`, `MRLH` and `MRUH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
+  the classes of B24, `MRFH`, `MRLH`, `MRUH` and `MRSH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21–B27. For `SRH`,
+  direct programs of B18–B20 and the programs of B21–B28. For `SRH`,
   `SUH`, `SWH`, `SJH`, the direct carries of B18 with hints and
-  B21–B27 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
-  and `MRFH`, `MRLH` and `MRUH` with a Blob SI. The search for
+  B21–B28 SIR also stays, and for `MBH`, the classes of B24 with a Blob leaf
+  and `MRFH`, `MRLH`, `MRUH` and `MRSH` with a Blob SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -6173,7 +6194,8 @@ or any host effect of a hint.
   B10 and the list beyond its B19. B26 covers the long texts of `MRL`
   of LLP 0159 B20, without hints in `D` and with hints as `MRLH`, and
   B27 the `undefined` slots of `MRU` of LLP 0159 B21 in the same way,
-  as `MRUH` with hints.
+  as `MRUH` with hints, and B28 the special numbers of `MRS` of
+  LLP 0159 B22, as `MRSH` with hints.
 - **Other hint sites.** A hint in the host read code of a Blob of a
   tree, in the executor or a reaction of a Promise of a tree, or in a
   generator after its first suspension, as in the limits of LLP 0156
@@ -6755,9 +6777,298 @@ any host effect of a hint.
   `undefined` field of a record that is not a plain record, an
   accessor, a symbol key or a non-enumerable field needs the premises
   of LLP 0159 B12 item 2. The leaves of LLP 0107 other than `undefined`
-  and the other cases beyond B20 are as in the limits of B26.
+  and the other cases beyond B20 are as in the limits of B26. B28 puts
+  the special numbers of `MRS` of LLP 0159 B22 in `D` and carries
+  `MRSH` of LLP 0156 B19.
 - **Reads of presence.** `in`, `hasOwnProperty`, own keys and the
   own-key order of a record: L4, as in B10.
+- **Other hint sites and the other limits.** As in the limits of B25.
+
+### B28: Special numbers: `MRS` in `D`, and `MRSH` with hints
+
+Prose-only. B27 takes `MRU`. This section widens B27 to the special
+numbers of `MRS` of LLP 0159 B22: negative zero, `NaN`, `Infinity` and
+`-Infinity` at the value positions of the trees, which are the fields
+of `R`, the values at record keys, array indices, Map values and whole
+Promise results. Part 1 puts the hint-free inputs of `MRS` over the
+bases of B1 in `D`, and checks the reads of B3–B8, B16 and B17 for the
+special numbers, with the text of B2 item 7 and the comparisons with
+literals. Part 2 carries the class `MRSH` of LLP 0156 B19 to the
+container, through `ST-F` with the special numbers read. No model
+result is a premise. No model run checks `MRS` or `MRSH`.
+
+**Part 1: `MRS` in `D`.** Let `B` be an input of `MRS` whose base
+input is one of the bases of B1, with the premises of LLP 0159 B22.
+These prerequisites hold for `B`, and they are the ones that B3–B8
+use for the inputs of `MRF`, `MRL` and `MRU`:
+
+1. **Base of LLP 0159.** LLP 0159 B22 gives B2–B9 for `MRS` in the
+   pinned build with the ledger flag on and no authored ledger use,
+   with the certified observation of its B7 with the additions of its
+   B12–B14, B17 and B19–B22. Each special number is compared by
+   SameValue. Two completed decodes of one input are equal with no
+   projection between them.
+2. **Chunk delivery.** LLP 0161 B15 reads LLP 0161 B1–B11 for every
+   input of `MRS`. The marker adds no chunk, edge, entry or reference,
+   no field is deleted, and a chunk `q` whose whole result is a special
+   number is in the domain with that value.
+3. **Site delivery.** The special-number step reads only its slot and
+   the length of its key, writes only the task model, the row size and
+   a slot of the server copy, and gets no dedupe entry (LLP 0159 B22,
+   LLP 0156 B19 step 3). So no new work reads or writes a controller
+   or a value of a handle, and each iterator site of `B` is a site of
+   LLP 0160 B1 items 2–4, with LLP 0160 B11 for `MX1`, as in B1.
+4. **Family lemmas.** The base input of `B` is a base input of B1, with
+   its own family lemmas.
+
+So `D` also contains these inputs. The proofs of B3–B8, B16 and B17
+read an input of `D` only through these prerequisites, the parse
+forms and the slot lemma of LLP 0159 B6 and B15, and the client.
+These are the readings for the special numbers:
+
+- **B2 and B3.** The marker names no chunk, so it is never an operand
+  of `use`, and React registers on no chunk for it. A `q` whose whole
+  result is a special number is named by one `$@`, so it is an
+  admitted chunk, and `use` returns its value after `'fulfilled'`
+  (B3 item 1). Its parse makes no handler and ends `INITIALIZED`, so
+  each grant on it is eager or late (LLP 0161 B15). A holder with
+  special-number slots, the root, a `q` with a record or array result,
+  or an `L`, keeps its Blob and list uses. So a grant on the root, or
+  on such a `q`, takes the forms of B25 and can be deferred. `RJ` does
+  not change: the row at a `q` whose whole result is a special number
+  is a model row at `q`, and its fill and dispatch are those of fact 5
+  of B25. `EX` reads the parse forms of LLP 0159 B6 and B15 for each
+  holder. The marker adds no dependency, and the write back is a step
+  of the one parse of the holder, so these forms are those of the same
+  holder with each special number present at the parse.
+- **B4.** A special-number field, array index or Map value is written
+  by the parse that makes its container, the first write site of `WS`.
+  No later write site writes it: a fill writes only its own slot, and
+  a slot that waits holds `null` (LLP 0161 B15). The value of a `q`
+  whose whole result is a special number is written once, when the
+  chunk is initialized.
+- **B5.** No new read is declared. Both runs decode each marker by the
+  same client case to the same number (LLP 0159 B22), so corresponding
+  special numbers are SameValue. The rows of B5 read them in these
+  ways:
+  - **Kind tests.** `typeof` gives `'number'`, and `x === null`,
+    `Array.isArray(x)` and `instanceof` give `false`, in both runs.
+  - **A comparison with a literal.** The row of B5 compares a scalar
+    with a literal. The result is a function of the two operands, and
+    the operands are the same in both runs. So the result is the same
+    in both runs, for each comparison operator. The result of strict
+    equality is not SameValue: negative zero is strictly equal to `0`,
+    and `NaN` is not strictly equal to `NaN`. B28 claims only that the
+    two runs give the same result.
+  - **Text.** B2 item 7 admits `String(n)` of a number from a declared
+    read. `String` of the same number gives the same string, so the
+    text is the same in both runs. B28 does not claim that this text
+    tells a special number from another number.
+  - **Records.** A special-number field is an own field in both runs,
+    because the revival writes it back and deletes nothing (LLP 0159
+    B22, 6548). So `x.k` gives corresponding values, and no read at a
+    special-number key goes to `Object.prototype`.
+  - **Arrays and Maps.** A special-number index is an own element, so
+    the array stays dense, and `a.length` and `a[i]` read the authored
+    length and a SameValue number in both runs. A Map value is read in
+    the iteration order of the entries. No Map key and no Set member is
+    a special number (LLP 0159 B22 item 2), so the text rule for Map
+    keys and the reads of Set members see only the keys and members
+    of B27.
+  - **No other read.** The row `x.k` of B5 is a read on a record, so a
+    property read on a number is not declared. B5 declares no
+    arithmetic. So a component reads a special number, and the value
+    of a `q` whose whole result is a special number, only by the kind
+    tests, comparisons with literals and `String(n)`.
+- **B6–B8.** The derivation and the commit argument read the new
+  values only through the reads above. A text child of B2 item 7 that
+  holds `String(n)` of a special number is the same string in both
+  runs.
+- **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
+  on iterator sites, and they read `v` only by declared reads. So the
+  claims of B16 and B17 hold for these inputs.
+
+B8, B16 and B17 then hold for every input of `D`, the inputs of `MRS`
+included. Each input of `MRU` is an input of `MRS` with no special
+number, so Part 1 changes no earlier result.
+
+**Part 2: the class `MRSH`.** An input `BH` of `MRSH` (LLP 0156 B19)
+has a base input `B` of `MRS`, and `B` has the base input `B0`. Take
+the premises of B27 with `MRS` in place of `MRU`:
+
+- the premises of `MRS` for `B`: those of LLP 0159 B22, items 1–4 of
+  that section, over the premises of `MRU` that B27 takes;
+- the premise of no authored ledger use of LLP 0156 B12, with EH,
+  KH1–KH5 and KR as LLP 0156 B19 reads them;
+- the family premises of B1 for `B`, with SV read as the service of
+  LLP 0159 B8 and B19–B22, and A1–A7 of LLP 0161 B1 read as
+  LLP 0161 B15 reads them;
+- SIR of B21, and SI of B23 when `B` has a Blob, with SIP for each part
+  row of each Blob;
+- HD, HN, CD, HL and HE of B11.
+
+The profile, the client and the programs are those of B25. `B` is in
+`D` by Part 1.
+
+**Actual and erased.** As in B27, with LLP 0156 B19 in place of
+LLP 0156 B18. `BH` is not claimed to be in `D`. The server facts of the
+run of `BH` come from LLP 0156 B19 only. The erased object is the word
+`w0` of a completed run of `BH` and the client run of its re-split, a
+virtual run. B28 does not claim that a run of `B` produces `w0`, or
+that the two runs have the same IDs, host write results, host read
+schedule, Promise fulfillment order or flush cuts.
+
+**The server inventory.** Items 1–7 of B27 hold for `BH` as
+LLP 0156 B19 states them, with these readings for the special numbers:
+
+- **Item 1.** The special-number step makes no task, no ping and no
+  flush, so every hint call still runs in the root task (LLP 0156 B19
+  step 1).
+- **Item 3.** The runs of `BH` and `B` push the same rows, with the
+  same markers at the same slots of the same holder rows, and one
+  model row at `q` in the retry of each `q` whose whole result is a
+  special number. The step adds no ID, no pending unit, no row and no
+  pair (LLP 0156 B19 step 3).
+- **Item 4.** The step adds no row kind. The row at such a `q` is an
+  untagged model row with a hex ID and a colon (LLP 0156 B19 step 4).
+- **Items 5 and 6.** As in B27. The step adds no empty length row
+  (LLP 0156 B19 steps 5 and 6).
+- **Item 7.** The certified observation of `B` has the leaf rule of
+  LLP 0159 B22, SameValue for each special number (LLP 0156 B19
+  step 7).
+
+**The special numbers on the client.** These facts add to facts 1–15
+of B25–B27. Each reads only the program state and the bytes of the
+row that it completes.
+
+16. **The marker.** The marker is read in the one parse of its holder.
+    Case `I`, `-` or `N` returns the number with no chunk lookup, no
+    handler, no dependency, no reference and no entry
+    (`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`).
+    The case reads only the bytes of the marker and the globals of
+    LLP 0159 B22 item 4. So the count of fact 6 of B25 does not change:
+    the marker adds no dependency at its holder.
+17. **The revival.** In the same parse the plain-record branch writes
+    the number back to the field
+    (`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`),
+    and the array branch writes it back to the index of an array or to
+    index 1 of a pair (6515). Both write the fresh value that
+    `JSON.parse` made for the row, before the holder is initialized and
+    before a reference fills a slot of it, and they call nothing. No
+    field is deleted. So with the same program state and row bytes both
+    runs write the same numbers at the same slots. The test of the
+    element tag at index 0 is false (LLP 0159 B22).
+18. **The row at `q` with a special-number result.** Fact 5 of B25
+    holds: the fill keeps a recipe, or resolves the chunk in place and
+    parses it at once. The parse revives the root at the empty key to
+    the number (6507). It makes no handler, so the chunk ends
+    `INITIALIZED` with that value and the reason `null` (1232, 2016).
+    Its wake passes the number to the entries of React.
+
+**Program state.** The program state of B27, with these parts added:
+each special-number slot of a decoded tree and each chunk `q` whose
+value is a special number. A special number is compared by SameValue.
+
+**Claim `ST-F` for `MRSH`.** `ST-F` of B25 holds for every completed
+run of an input `BH` of `MRSH`, with the program state above. Each
+slice also causes the same special-number writes.
+
+*Proof.* The proof of `ST-F` in B27, with these additions.
+
+1. **Base.** The marker makes no chunk, so step 1 of B27 is unchanged.
+2. **A slice.** A parse of a holder revives each marker by facts 16
+   and 17, and the completion of a row at `q` with a special-number
+   result is that of fact 18. Each of these reads only the program
+   state and the bytes of the row. So with the same program state
+   before a completion, the completion has the same effects in both
+   runs. A hint row changes none of this.
+3. **Empty length rows.** The step adds none, so step 3 of B27 is
+   unchanged.
+4. **A job.** A `then` of React on a recipe at a `q` whose row holds a
+   marker, or whose whole result is a special number, parses it in
+   that job by facts 16–18. With the same program state the parse
+   makes the same values and the same grant.
+5. **EOF.** A chunk `q` whose value is a special number is
+   `INITIALIZED` with the reason `null`, so the sweep does not change
+   it
+   (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`).
+   The marker names no ID, so a parse after EOF looks up no chunk for
+   it. Step 5 of B27 treats the rest. ∎
+
+**Each base.** As in B25. The step adds no chunk, so the chunks of the
+trees and of `B0` stay disjoint as in B25–B27.
+
+**The client run of the re-split.** The paragraphs of B27 hold, with
+LLP 0159 B22 and LLP 0161 B15 added to the client lemmas. Their reads
+hold for the virtual run:
+
+- LLP 0159 B22 reads the pinned client and the rows. The rows are
+  facts of `w0` (server inventory item 3), and the client run of the
+  re-split gets `w0` in order.
+- LLP 0161 B15 reads A1–A7 for `MRS`. A5 enters only as the delivery of
+  every row of `w0`, which item 5 gives.
+
+None of them reads a host write result, a server schedule or a server
+state other than the rows. So the client run of the re-split is a
+completed client run of a word with the facts of `B`.
+
+**The route through `D` for the run of `BH`.** The items of the route
+of B27 hold, with these readings:
+
+1. **Root grant.** The marker adds no dependency to the root, so the
+   form of the root grant is that of B25 item 1.
+2. **Nodes and counts.** As in B25 item 2.
+3. **L1.** Server inventory item 7 gives the certified observation of
+   `B`, with the leaf rule of LLP 0159 B22. A grant on a `q` whose
+   whole result is a special number is eager or late. A holder with
+   special-number slots keeps its other dependencies, so its grant can
+   still be deferred, as in B25.
+4. **L2.** `RJ` holds as in B25 item 4. A grant on a `q` whose value is
+   a special number calls the React entries with that number.
+5. **L3.** A special-number slot is written by the parse that makes
+   its container. The value of a `q` whose whole result is a special
+   number is written once, at its initialization (fact 18). So no read
+   sees a placeholder.
+6. **Render capture.** As in B25 item 6. A special number is in the
+   reads only through the declared reads of Part 1.
+7. **EOF.** Step 5 above and B25 item 7.
+
+**Claim.** B5–B8 hold for `MRSH` with a program of `Π`, `ΠL` or `ΠN`
+and `≈` of B5 for the base input, for the container only, under the
+premises of Part 2. Take an input `BH` of `MRSH`, a program, code of
+`PB` with `T`, and two schedules that complete and satisfy `RS`, with
+H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
+container are equal.
+
+*Proof.* `ST-F` for `MRSH`, the client run of the re-split and the
+route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
+and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
+of `B` as in B25, with the readings of Part 1: each special number
+compared by SameValue, each comparison with a literal and each
+`String(n)` the same in both runs. LLP 0156 B19 step 7 carries the
+observation of `B` to `BH`. B6–B8 then give equal sampled host
+observations, with the hint writes outside the container as in B25. ∎
+
+**What B28 does not claim.** The paragraphs of B27 hold with `BH` in
+place of its input. In addition, B28 does not claim that strict
+equality or `String(n)` tells a special number from another number,
+that a program may compute with a special number, or any result for a
+special number as a Map key or a Set member, a BigInt or an array
+hole. It does not claim that `BH` is in `D`, a replay of the erased
+run, or any host effect of a hint.
+
+**Limits.** Each names its first missing obligation.
+
+- **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159. A
+  special number as a Map key or a Set member is first: it needs a key
+  and member equality argument under SameValueZero. A BigInt needs a
+  declared read in B5, and an array hole an observation rule for
+  holes. The other leaves of LLP 0107 and the other cases beyond B21
+  are as in the limits of B27.
+- **Arithmetic and other reads.** Arithmetic on a decoded number, and
+  the reads of L4 of B10.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
 ## Boundary contract
@@ -6871,7 +7182,11 @@ in place of `MRF`, and is not claimed to be in `D`. For B27, an input
 of `MRU` of LLP 0159 B21 over a base of B1 with the premises of that
 section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B14. An
 input of `MRUH` of LLP 0156 B18 takes the premises of B26 with `MRU`
-in place of `MRL`, and is not claimed to be in `D`.
+in place of `MRL`, and is not claimed to be in `D`. For B28, an input
+of `MRS` of LLP 0159 B22 over a base of B1 with the premises of that
+section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B15. An
+input of `MRSH` of LLP 0156 B19 takes the premises of B27 with `MRS`
+in place of `MRU`, and is not claimed to be in `D`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -6921,7 +7236,10 @@ its code units. B27 gives the same for the inputs of `MRU` in `D` and
 for `MRUH` of LLP 0156 B18, with `undefined` compared by SameValue and
 each deleted record field absent in both runs, where a read at its key
 gives the same inherited value of the unmodified `Object.prototype`,
-not always `undefined`. Completed decoded equality for `Π`, `ΠL` and
+not always `undefined`. B28 gives the same for the inputs of `MRS` in
+`D` and for `MRSH` of LLP 0156 B19, with each special number compared
+by SameValue, and each comparison with a literal and each `String(n)`
+the same in both runs. Completed decoded equality for `Π`, `ΠL` and
 `ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -7281,6 +7599,11 @@ exclusions. The list is not complete.
   `Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`
   give the EOF sweep and the error chunk for a missing ID after close.
+- LLP 0156 B19, LLP 0159 B22 and LLP 0161 B15 give the inputs, the
+  server inventory and the special numbers of B28.
+  `Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`
+  decode a special number and write it back to a record field.
 
 ## Invariants
 
@@ -7289,7 +7612,8 @@ of B11–B13 under a direct program of B18, an input of `SJ` under a
 direct program of B19, an input of `SJH` under a direct program of
 B20, or an input of `MH`, `MXH` or `MBH` under a program of B21, B22
 or B23, of a class of B24 or of `MRFH` under a program of B25, or of
-`MRLH` under a program of B26, or of `MRUH` under a program of B27,
+`MRLH` under a program of B26, of `MRUH` under a program of B27, or
+of `MRSH` under a program of B28,
 and
 code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
@@ -7337,7 +7661,8 @@ Q66.
    0128, 0134 and 0156–0161. B26 with B1, B3–B8, B16, B17, B21 and
    B25, the cited lines and LLPs 0107, 0126, 0156, 0159 and 0161.
    B27 with B1, B3–B8, B16, B17, B21, B25 and B26, the cited lines and
-   LLPs 0107, 0156, 0159 and 0161.
+   LLPs 0107, 0156, 0159 and 0161. B28 with B1–B8, B16, B17, B21 and
+   B25–B27, the cited lines and LLPs 0107, 0156, 0159 and 0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

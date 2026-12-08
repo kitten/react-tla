@@ -41,12 +41,14 @@ with scalar keys, Sets and exact native Promises at any depth, with
 short scalar leaves and empty containers. B20 adds long-text leaves at
 every position of those trees, Map keys and whole Promise results
 included. B21 adds `undefined` at the same positions, with the R-087
-deletion at plain-record fields only.
+deletion at plain-record fields only. B22 adds the special numbers
+negative zero, `NaN` and the infinities at the value positions of those
+trees, with no Map key and no Set member among them.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
-`undefined` slots, containers, collections, Promises and windows under
-the premises of B1, B12–B15, B17, B19, B20 and B21. It
+`undefined` slots, special numbers, containers, collections, Promises
+and windows under the premises of B1, B12–B15, B17 and B19–B22. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -521,7 +523,8 @@ missing premise. The list is not complete.
   LLP 0156 B17 (`MRLH`) and LLP 0162 B26 do the same for the long
   texts of B20, and LLP 0162 B26 also puts the inputs of `MRL` in its
   set `D`. LLP 0156 B18 (`MRUH`), LLP 0161 B14 and LLP 0162 B27 do the
-  same for `undefined` of B21. Other hint
+  same for `undefined` of B21, and LLP 0156 B19 (`MRSH`), LLP 0161 B15
+  and LLP 0162 B28 for the special numbers of B22. Other hint
   sites are as in the limits of LLP 0156 B16.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
@@ -2442,7 +2445,8 @@ first missing premise.
 - **Negative zero, NaN, the infinities, BigInt and the other leaves of
   LLP 0107, and Dates.** The walk step of their encodings (4061) and
   their charges. This section proves the scalar step only for the
-  short scalars.
+  short scalars. B22 admits negative zero, `NaN` and the infinities at
+  the value positions, not as Map keys or Set members.
 - **A Blob or another node as a Map key.** An equality certificate for
   a key whose value is made after the list parse (B13).
 - **A shared node, a second path or a cycle.** An alias certificate
@@ -2806,7 +2810,7 @@ first missing premise.
 - **The other leaves of LLP 0107, Dates, Blob or node keys, shared
   nodes, other keys, authored code, trees in handle outcomes and the
   other cases beyond B19.** As in the list beyond B19. B21 admits
-  `undefined`.
+  `undefined`, and B22 the special numbers at the value positions.
 
 Hints and Q61 for `MRL` are proved in other LLPs. LLP 0156 B17 (`MRLH`)
 reads the hint inventory of its B16 for `MRL`: the text pairs are the
@@ -3097,10 +3101,287 @@ first missing premise.
 
 No model run checks `MRU`.
 
+### B22: Special numbers at the value positions of fresh trees
+
+Prose-only. This section widens the leaves of B21 by four values of
+the number type: negative zero, `NaN`, `Infinity` and `-Infinity`.
+Call them the **special numbers**. They are the numbers that are not
+short scalars (B19). It is a source proof in prose, in the pinned
+production build, for every finite number of special-number slots. Let
+`MRS` be `MRU` with these changes:
+
+1. **Grammar.** `V ::= s | ℓ | undefined | z | β | {…} | […] | Map⟨…⟩ | Set⟨…⟩ | Promise⟨W⟩`,
+   where `z` is a special number and the other forms are as in B21.
+   `W` is a `V` that is not a Promise, so `W` can be a special number.
+   A special number is a **leaf**, not a node. It has no identity in
+   the walk.
+2. **Value positions.** A special number can be only at a **value
+   position**: a field of `R`, the value at a record key, an array
+   index, a Map value or the result of one Promise. A tree field of
+   item 1 of B19 can hold a special number itself. A special number is
+   never a Map key or a Set member. Each Map key `ci` and each scalar
+   Set member is a short scalar, a long text or `undefined`, as in
+   B21.
+3. **Own slots.** Each value position is an own data slot, as in B21
+   item 3. An array hole is not a position of `MRS`.
+4. **Intrinsics.** On the server, the global `Number`, its `isFinite`
+   function and the global `Infinity` are unmodified built-ins, as
+   `Object.prototype` and `Date` are in B19 item 5. On the client, the
+   globals `Infinity` and `NaN` are unmodified, with the intrinsics of
+   A3 of LLP 0161 B1. The finite-number step of B19 calls the same
+   `Number.isFinite`. B19 item 5 does not name it, and B22 does not
+   change the premises of B19.
+
+Items 1–7 of B19, items 3–5 of B20 and items 1–4 of B21 hold for the
+nodes, long texts and `undefined` slots of `MRS`. Each input of `MRU`
+is an input of `MRS` with no special number. So this section repeats
+the results of B19–B21 as cases of one induction, with one more leaf
+step.
+
+**Server: the special-number step.** Take a visit of a slot that holds
+a special number `z` by a walk of kind W1–W3, with a parent `c` and a
+slot key `k`. `resolveModel` reaches the slot from the own-field loop
+of a record or from the index loop of an array or a pair
+(`Source packages/react-server/src/ReactFlightServer.js:3657@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:3668@f732f2ad70f3`).
+The `toJSON` test of `resolveModel` runs. Its conjunct
+`value !== null` is true and its conjunct `typeof value === 'object'`
+is false, so the test stops before it reads `value.toJSON`
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+So the test reads no property of `z`, and there is no tee.
+`renderModel` adds the length of `k` to the row size
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`).
+`renderModelDestructive` sets the task model to `z`
+(`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`).
+`z` is not the element symbol and not `null`, and `typeof` gives
+`number`. So the walk takes the number branch and calls
+`serializeNumber`
+(`Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`):
+
+- For negative zero, `Number.isFinite` gives `true`, the value is
+  equal to `0`, and `1 / z` is `-Infinity`. So it returns `$-0`.
+- For `Infinity` and `-Infinity`, `Number.isFinite` gives `false`,
+  and the value is equal to `Infinity` or to `-Infinity`. So it
+  returns `$Infinity` or `$-Infinity`.
+- For `NaN`, `Number.isFinite` gives `false`, and `NaN` is equal to
+  neither. So it returns `$NaN`.
+
+By item 4 these calls and reads run no authored code. `resolveModel`
+gets a string and stores it at `k` in its copy. So the row of the
+holder has the marker as a JSON string at the slot, and no special
+number reaches the JSON text as a number.
+
+The step makes no lookup, writes no path entry, reads no `modelRoot`
+and runs no Date test, because the Date test is in the string branch
+only (5250). It runs no authored code, reads no registry, adds nothing
+to the row size beyond the key, and reserves nothing: no task, ID,
+pending unit, unit object, dedupe entry, row, pair or creator read. It
+reads no `currentUnit` and makes no ledger call. The write of the task
+model is that of every visit (B19 and B21).
+
+Take the visit of the result `W = z` of a Promise task `q` by the first
+render W4. The value reaction sets the task model to `z` (1849), and
+the retry sets `modelRoot` to it (7754). The retry calls
+`renderModelDestructive` directly, with the empty root as `c` and the
+empty key as `k`. It takes the same branch and returns the marker of
+`z`. The retry sets `modelRoot` to that string (7778). It is not an
+object, so the retry writes no entry, makes no second walk and queues
+the row at `q` with `stringify` of the string
+(`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`,
+6208). The row is `q:"$-0"`, `q:"$Infinity"`, `q:"$-Infinity"` or
+`q:"$NaN"`, and LF. Its first byte after the colon is `"`, so it is an
+untagged model row (B19, W4). `modelRoot` is compared only with an
+object at a hit (4776, 5015, 5039, B4 item 3). So the value `z` at
+7754 and the string left at 7778 have no effect, as for a short scalar.
+
+The step does not change `modelRoot` within a walk and makes no
+outline. So the walk lemma, the table of N1, the creators and the
+dedupe isolation of B19 hold for `MRS` as stated, and the steps of B20
+and B21 are not changed.
+
+**Tokens, bound and debt.** A special number is in none of the sets
+`P`, `B` and `L` of the LLP 0107 charge table. So it is charged
+nothing at any position, and the bound `AT` of B20 holds with the same
+terms. The lifetime pending count is that of B20. No term of the debt
+of LLP 0158 B5 changes. The IDs within a job are those of B20, because
+the step advances no counter.
+
+**Publication.** The step adds no row and no pair. A row that holds a
+marker is the row of the holder of the slot, queued in the same job
+and at the same place as for any other value at that slot. So P1–P4
+of B19 and B20 hold for `MRS`, with the same rows and pairs. The row at
+`q` with a special-number result is one row at `q`, as for a short
+scalar result.
+
+**Client: revival.** The marker is read in the one parse of its holder
+row (U1 of B19). `reviveModel` sees a leading `$` and calls
+`parseModelString` (3045). The marker is not the one-character string
+`$`. Its second character is `I`, `-` or `N`. Case `I` returns
+`Infinity`, case `-` returns negative zero when the whole string is
+`$-0` and `-Infinity` otherwise, and case `N` returns `NaN`, with no
+chunk lookup, no handler, no dependency and no listener
+(`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`).
+By item 4 the globals that these cases read are the built-ins. The
+caller then acts by the kind of the parent
+(`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`):
+
+- **Record field.** A special number is not `undefined`, so the
+  plain-record branch writes it back to the field
+  (`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`).
+  The branch deletes no field, so the decoded record has the authored
+  keys in the same order. A field of `R` is a field of the plain
+  record at row 0 and takes the same branch.
+- **Array or pair index.** The array branch writes the revived value
+  back to the index. So the index stays an own element that holds the
+  special number, and the length does not change. This holds for an
+  index of a record array and for index 1 of a Map pair.
+- **Element test.** After the elements of an array are revived, the
+  client tests whether index 0 is the element tag (6535). A number is
+  not that tag, and no marker is the one-character string `$`. So a
+  special number at index 0 does not make the array an element tuple.
+- **Empty key.** For a row at `q` with a special-number result,
+  `parseModel` revives the root at the empty key of its wrapper (6507)
+  and returns the number.
+
+No other value of `MRS` revives to a special number. A short scalar
+revives to itself, and it is not a special number (B19). A `$@`, `$Q`,
+`$W`, `$B` or `"$t"` revives to a chunk, a value, the placeholder
+`null` or a string, and `"$undefined"` to `undefined` (B19–B21).
+
+**Client: the chunk at `q`.** A row at `q` with a special-number result
+is parsed in the fill or at the first `then`, as every row at `q`. Its
+parse makes no handler. So `completeChunkInitialization` takes the
+last step, and `initializeBlockedChunk` makes chunk `q` `INITIALIZED`
+with the value `z` and the reason `null`
+(`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+The wake of its listeners passes `z`. A later `then` with a resolve
+function calls it with `z`
+(`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
+So the Promise group of `q` has a zero count, and chunk `q` completes
+in its parse.
+
+**N1–N7 for `MRS`.** Each obligation of B18 holds as in B19–B21, with
+these readings for the special numbers:
+
+- **N1.** The step makes no outline, so the sites and the table of N1
+  are those of B19.
+- **N2.** A special number is not a Promise. A special-number Promise
+  result is rendered in the retry of `q`, after the holder job ends
+  (P2).
+- **N3.** A marker is not a use in the sense of B15. It names no
+  chunk, so it adds no dependency and no listener. U1–U4 hold with
+  these markers added.
+- **N4.** The slot keys are those of B19. A marker is at the empty key
+  only in a row at `q` whose result is a special number. The holder
+  value of such a row is a number, which is not an element. So the
+  element arm of `fulfillReference` is not taken (2083). No index 0
+  revives to the element tag.
+- **N5.** A special number is charged nothing and reserves nothing. It
+  has no identity in the walk, so the LLP 0117 same-row alias rules
+  have no case for it.
+- **N6.** A special number adds no node, no edge and no listener. So
+  the joint graph of B19 and the rank induction of LLP 0134 B8 do not
+  change, and the cycle steps of 1232 and 785 do not run.
+- **N7.** A special-number slot is inline in the row of its holder and
+  adds no dependency to its group.
+
+**Groups and readiness.** The group lemma of B19 holds with one more
+case: each marker adds no dependency. So the counts of the root group,
+each list group and each Promise group are those of B21 for the same
+Blob and list uses. A row whose slots hold only short scalars, long
+texts, `undefined`, special numbers and empty containers has a zero
+count, apart from the base dependencies of the root. A row at `q` with
+a special-number result completes in its parse. A special-number slot
+holds its number from the parse of its holder and is never filled:
+only a `$B`, `$Q` or `$W` slot waits, and a fill writes only its own
+slot (B15).
+
+**Once-only reads and EOF.** A special number is a value, not an
+allocation, so B15 claim 7 and the once-only allocation of B19 do not
+change. At EOF a chunk `q` with a special-number result is
+`INITIALIZED` with a `null` reason, so the EOF sweep does not change it
+(1539, 1553, 1557). The step makes no other chunk.
+
+**Observation.** The certified observation of B19–B21 holds for `MRS`
+with the LLP 0107 leaf rule for numbers: SameValue. SameValue tells
+negative zero from `+0` and makes `NaN` equal to `NaN`, so the
+comparison is exact for each special number. Strict equality is not
+the rule: it would make negative zero equal to `+0` and `NaN` unequal
+to itself.
+
+- **Record fields.** Each decoded record has the authored own fields
+  in the same order, and each special-number field holds a value that
+  is SameValue to the authored value. R-087 removes only `undefined`
+  fields (B21), so no projection applies to a special number.
+- **Array indices.** Each decoded array has the authored length and an
+  own element at each index, with a SameValue value at each
+  special-number index. No projection applies.
+- **Map values.** Each pair keeps index 0 and index 1, so `createMap`
+  gets each entry with its special-number value, in iteration order
+  (2891). `new Map` compares keys, not values. By item 2 no key is a
+  special number, so the keys of each decoded Map are those of B21,
+  and each value at a special-number position is SameValue to the
+  authored value. No projection applies.
+- **Promise results.** A Promise whose result is a special number
+  decodes to a thenable that fulfills with a SameValue value. No
+  projection applies.
+
+Two completed decodes of one input revive the same rows by the same
+client cases. So they have equal decoded trees, with no projection
+between them, and each special number is SameValue in the two decodes.
+This composes the observations of LLP 0107 and LLP 0112 B3, with
+R-087 at plain-record fields as in B21, and LLP 0117 B3, LLP 0128 B1
+and LLP 0134 B1 item 5. It adds no ruling and no observation.
+
+**Ledger flag.** B9 and the ledger flag paragraphs of B19–B21 hold.
+The step makes no ledger call and reads no unit (above). On the client
+the markers take the cases `I`, `-` and `N`, which are not the ledger
+case `$y`. Each step keeps `J1`–`J6` of LLP 0156 B12.
+
+**Isolation, service and the handles.** A special number gets no
+dedupe entry and reads none, so the dedupe isolation of B19 holds with
+no new key. The step adds no task and no row, so it needs no service.
+The projection of B5 does not change. So the lemmas of LLP 0156 B6,
+LLP 0157 B4 and LLP 0158 B6 hold.
+
+**Claim.** B2–B9 hold for `MRS`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7, the additions of
+B12–B14, B17 and B19–B21, and the observation above with SameValue for
+each special number. N1–N7 of B18 are discharged for `MRS`.
+
+**Beyond B22.** Each case is outside `MRS`. The second part names its
+first missing premise.
+
+- **A special number as a Map key or a Set member.** The client makes
+  each Map and Set with `new Map` and `new Set` (2891, 2898), which
+  compare keys and members by SameValueZero. SameValueZero does not
+  tell negative zero from `+0`. A direct key and member equality
+  argument for the special numbers, as B20 and B21 give for long texts
+  and `undefined`.
+- **A BigInt at any position.** The walk step of its `$n` marker, the
+  client case `n`
+  (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`)
+  and a read of LLP 0162 B5 for it. B5 declares no BigInt read.
+- **An array hole.** As in the list beyond B21.
+- **The other cases beyond B21.** As in the list beyond B21.
+- **Hints, delivery and Q61 for `MRS`.** LLP 0156 B19 gives the hint
+  inventory of `MRS` (`MRSH`). LLP 0161 B15 reads LLP 0161 B1–B11 for
+  `MRS`, with a chunk `q` whose value is a special number and markers
+  that name no chunk. LLP 0162 B28 puts the hint-free inputs of `MRS`
+  in its set `D`, with the declared reads of LLP 0162 B5 checked for a
+  special number, and carries `MRSH` to the container. The cases above
+  stay outside them.
+
+No model run checks `MRS`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
-of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20 and `MRU` of B21, in the pinned
+of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21 and `MRS` of B22, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
@@ -3109,12 +3390,15 @@ fulfills. Its certified observation is that
 of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
-B20 for long texts and of B21 for `undefined`. Every long text has no
+B20 for long texts, of B21 for `undefined` and of B22 for the special
+numbers. Every long text has no
 lone surrogate and is in the bounds of B20 item 5. Each `undefined` is
 at an own slot, never a hole, and the observation removes an
-`undefined` field of a plain record by R-087 and nothing else. Every
+`undefined` field of a plain record by R-087 and nothing else. Each
+special number is at a value position, never a Map key or a Set
+member, and the observation compares it by SameValue. Every
 other input is open, as in LLP 0134
-B7. B10, B12–B14, B17 and B19–B21 name the first missing premise of
+B7. B10, B12–B14, B17 and B19–B22 name the first missing premise of
 the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
@@ -3271,6 +3555,13 @@ the obligations for further nesting. The list is not complete.
   `Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`
   queue the row at `q` for a result that is not an object (B21).
+- `Source packages/react-server/src/ReactFlightServer.js:5274@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`
+  encode a special number,
+  `Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`
+  decodes it, and
+  `Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`
+  writes it back to a record field (B22).
 
 ## Invariants
 
@@ -3306,14 +3597,16 @@ text adds no dependency, and each long-text slot reserves one ID and
 two pending units. An `undefined` slot reserves nothing and adds no
 dependency. Its record field is absent in the decoded record, and an
 `undefined` array index, Map key, Map value, Set member or Promise
-result is kept.
+result is kept. A special number reserves nothing and adds no
+dependency. It is kept at its field, array index, Map value or Promise
+result, with a SameValue value.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
-`MRF`, `MRL` or `MRU`.
+`MRF`, `MRL`, `MRU` or `MRS`.
 
 ## Rulings
 
@@ -3334,6 +3627,8 @@ adds the LLP 0107 observation of long text, with no new observation.
 B21 adds the LLP 0107 observation of `undefined`. It uses R-087 only
 for own enumerable string-keyed `undefined` fields of plain records,
 as that ruling states, and adds no ruling and no observation.
+B22 adds the LLP 0107 observation of the special numbers, SameValue,
+with no projection, and adds no ruling and no observation.
 B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
@@ -3344,7 +3639,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B21 with the cited
+2. **Source correspondence.** B2–B9, B12–B17 and B19–B22 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
