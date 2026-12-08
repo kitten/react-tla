@@ -56,7 +56,11 @@ uses for them. B15 checks that the successful standalone roots of
 LLP 0130, with or without Blob leaves, are in `D` under stated
 premises for the fixed program `ΠX` with two readers, and traces the
 two factory calls, the sharing of cells and wrappers and the exclusion
-of listener demand.
+of listener demand. B16 widens `Π` to a class `ΠL` with staggered
+factory and `next()` calls and demand from returning listeners on any
+reader, with one `render` in `f0` that captures only the calls of
+`f0`, for every input of `D`. It names the exact failures outside
+`ΠL`.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -71,7 +75,10 @@ B2–B7, LLP 0148 B2–B9, LLP 0149 B2–B8, LLP 0150 B2, LLP 0151 B1–B4,
 B7 and B8, LLPs 0152–0154 B2–B4 and B7, and LLP 0155 B1–B6 and B9.
 B14 also reuses LLP 0127 B1–B5, LLP 0128 B1–B5 and LLP 0158 B1, B6,
 B8, B9 and B12. B15 also reuses LLP 0130 B1–B5, LLP 0157 B1, B4–B8
-and B12, and LLP 0160 B11. It does not assume that the final tree is a
+and B12, and LLP 0160 B11. B16 also reuses LLP 0156 B1, LLP 0157 B1,
+B4, B5 and B7, LLP 0160 B2–B4, B6 and B7, and LLP 0161 B4 and B5. It
+does not use the pairing of LLP 0160 B9 for its later callbacks. This
+LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
 
@@ -757,8 +764,9 @@ proves them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
 and for their inputs `SWH` with admitted hints under the same host
 premises. B14 gets them for the standalone Blob roots `SB` of
 LLPs 0127–0128 from B8, through a checked membership in `D`, and B15
-for the standalone repeatable roots `SX` of LLP 0130 under `ΠX`.
-LLP 0111 B5 is the
+for the standalone repeatable roots `SX` of LLP 0130 under `ΠX`. B16
+gets them for `D` under the wider program class `ΠL`, with L1 from
+`RJ` and `EX` for `ΠL`. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -794,9 +802,11 @@ obligation.
   LLP 0158 B1, so B8 covers them. B15 shows
   that the successful standalone roots `SX` of LLP 0130 are in `D`
   under the generator, ledger, Blob and delivery premises of its
-  items 1–4, for the program `ΠX`. The other standalone roots of
-  LLP 0126 (end of B12 and B14) and the other inputs and programs of
-  LLP 0130 (end of B15) are not examined here.
+  items 1–4, for the program `ΠX`. B16 widens the program of every
+  input of `D`, `SX` included, to `ΠL`. The other standalone roots of
+  LLP 0126 (end of B12 and B14), the other inputs of LLP 0130 (end of
+  B15) and the programs outside `ΠL` (end of B16) are not examined
+  here.
 - **Other reads.** L4: identity tests (relation 3 of LLP 0157 B5 and
   wrapper identity depend on the schedule), the shape of a result
   object, the own-key order of a record, Dates, symbols, binary leaves,
@@ -2379,7 +2389,10 @@ LLP 0130 states: the ID and length conditions of LLP 0130 B2 are those
 of LLP 0128 B3 with zero Blob counts, that is the bounds of LLP 0126
 B3, and with `k = 1` the maximum ID is `1 + R1 + D1` (LLP 0157 B12
 item 2). The size conditions of LLP 0130 B3 are the bounds of
-LLP 0157 B4.
+LLP 0157 B4. They are the two storage premises of LLP 0110, for the
+designated prefix and for each reservation before `C`, which
+LLP 0126 B4 states for one reader, taken for the combined demand of
+both readers. They hold for `SX0` and `SXB`.
 
 **Program `ΠX`.** This is `Π` of B1 for one `X` field with two
 readers:
@@ -2390,7 +2403,7 @@ readers:
    the decoded iterable `J`: the `X` row passes `false` to
    `startAsyncIterable`, which stores the iterable and not an
    iterator
-   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+   (`Source packages/react-client/src/ReactFlightClient.js:6075@f732f2ad70f3`,
    LLP 0130 B3). `f0` calls the factory of `J` twice. This gives the
    readers `ρ = 1, 2`. Then, in a fixed order, it makes `c(1,1)` and
    `c(1,2)` no-argument calls `next()` on the iterators of the two
@@ -2409,7 +2422,7 @@ factory call, because a method of the iterable is not a declared read
 (B5), and React makes none (B3). Each factory call makes an iterator
 with its own read index `0`. It reads no slot of the buffer, changes
 no state of the controller and does not reach the producer
-(`Source packages/react-client/src/ReactFlightClient.js:4198@f732f2ad70f3`,
+(`Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`,
 LLP 0130 B3). So it adds no client step, chunk or registration. The
 two readers and their fixed counts satisfy LLP 0157 B1 item 5 with
 `r = 2`.
@@ -2427,7 +2440,8 @@ call of `ΠX` or of React runs in a fill, a wake or the close loop of
 the controller. The wake transient
 of LLP 0157 B4 then has no call of `ΠX` in it, and the pending clause
 of the open lemma holds at each call of `ΠX`. B15 covers only the
-programs of LLP 0130 B1 that are `ΠX`.
+programs of LLP 0130 B1 that are `ΠX`. B16 widens this to the
+programs of `ΠL`.
 
 **Membership in `D`.**
 
@@ -2465,7 +2479,8 @@ programs of LLP 0130 B1 that are `ΠX`.
 - **`SXB` is an `X`-field `MB1`.** `U` is `MB1` of LLP 0158 B12 whose
   one field is an `X` field of LLP 0157 B1 with `r = 2` readers with
   fixed counts. The checks of `SX0` hold for it, except that the
-  outcomes have Blob leaves. Item 1 of LLP 0157 B1 holds for the field
+  outcomes have Blob leaves and that BD (item 6 of LLP 0158 B1)
+  replaces the bounds with zero Blob counts. Item 1 of LLP 0157 B1 holds for the field
   with the Blob leaves as the one exception, which item 2 of LLP 0158
   B1 admits. LLP 0158 B1 item 1 replaces item 2 of LLP 0157 B1, and
   LLP 0158 B12 replaces that item by the one-field rule. Items 2–7 of
@@ -2571,8 +2586,9 @@ obligation in the order of B9.
   build has no proof: LG is the first missing premise.
 - **Programs of LLP 0130 B1 that are not `ΠX`.** A factory call or a
   `next()` call outside `f0`, such as staggered calls in a later
-  callback or demand from a returning listener: L1, because `EX` of
-  B3 is proved only for `Π`.
+  callback or demand from a returning listener. B16 covers those in
+  `ΠL`, and the end of B16 names the first missing obligation for the
+  others.
 - **Ordinary Rejecting `X`, the Q64 input and the Q65 pair.** L1, as
   in B10.
 - **Blobs that are not benign, other host reads, shared Blobs and
@@ -2580,6 +2596,270 @@ obligation in the order of B9.
 - **Chunk, wrapper or result identity and shape reads.** L4, as in
   B10.
 - **The development profile.** L2 and L3, as in B10.
+
+### B16: Staggered and listener-issued demand
+
+Prose-only. `Π` of B1 makes every call in `f0`. The family programs
+admit more. A single-shot call can come from a listener of any handle
+(LLP 0156 B1 item 4). A factory call can come at any time after the
+root is observed, and a call can come from a listener of any reader
+of any handle (LLP 0157 B1 item 5). LLP 0130 B1 lets calls and
+subscriptions be staggered and lets returning listeners issue further
+demand. This section widens `Π` to a class `ΠL` of such programs. It
+keeps one `render` call in `f0`, and it captures the render input
+there.
+
+**Program `ΠL`.** A program of `ΠL` is a finite tree of **nodes**,
+fixed before the schedule. Each node is a function of the program.
+The root node is `f0` of `Π` item 1. Each other node `h` is the
+resolve function of one path-D registration `then(h)` that its
+**parent** node makes. Each node has a fixed finite list of actions,
+in this order:
+
+1. **Calls.** Factory calls on the decoded iterable of an `X` field,
+   and no-argument `next()` calls. A `next()` call is on the one
+   iterator of a single-shot handle (P2 of LLP 0155 B1) or on a reader
+   that the node or one of its ancestors made.
+2. **Registrations.** Path-D registrations `then(h')` with one
+   argument, each on the chunk that a call of the node or of one of
+   its ancestors returned. Each `h'` is a child node.
+3. **Render.** Only in `f0`: one call `render(e)`, last, as in `Π`
+   item 2.
+
+`f0` reads the handles from `v` and stores the chunk of each of its
+own calls in `C` at the position (field, reader, ordinal), as in `Π`
+item 2. Another node reaches a handle, a reader or a chunk only
+through a binding that an ancestor made. These rules hold:
+
+- **Fixed lists.** The list of a node does not depend on its argument,
+  on an outcome, on the order or the step of a grant, on EOF or on
+  identity. A node can read its argument, but its list does not depend
+  on what it reads. So each reader makes a fixed finite number of
+  calls, as LLP 0156 B1 item 4 and LLP 0157 B1 item 5 require, and P8
+  of LLP 0155 B1 holds. With item 1 and the next rule, P3 holds.
+- **No writes.** No node writes a decoded value, a result object, an
+  iterator, a chunk, a buffer or an entry of `C`.
+- **No other API or trigger.** No node calls a React API other than
+  the one `render` of `f0`. No node registers on chunk 0 again, on a
+  `$@` chunk or on any chunk other than an iterator site that a call
+  of the program returned. No node uses `catch`, `finally` or
+  `await`, or starts a host job: a timer, `queueMicrotask`, an event
+  listener or another trigger.
+- **Return.** Each node returns normally (NS of LLP 0160 B1), and
+  gives no input to the response (P4).
+
+A program of `Π` is a program of `ΠL` with no registrations other
+than `then(f0)`. `ΠS` of B11–B14 and `ΠX` of B15 are programs of `ΠL`.
+
+**Names.** A reader is named by the node that makes its factory call
+and the index of that call in the list of the node. The one reader of
+a single-shot handle is named by its field. A call is named by its
+field, its reader and its **ordinal**: the number of calls of that
+reader in the trace up to and including it.
+
+**Lemma N: each node runs once.** In a completed run of an input of
+`D` under `ΠL` and `RS`, each node runs exactly once.
+
+*Proof.* Induction on the depth of the node. `f0` runs once at the
+root grant (LLP 0161 B5). A node other than `f0` runs only as the
+resolve function of its registration. Its parent runs once, so it
+makes that registration once. The registration is a path-D
+registration on an iterator site, so LLP 0160 B3 gives it exactly one
+call, with LLP 0160 B6 when it is made inside a callback. When React
+entries are on the same resolve array, each entry before it returns
+(consequence 2 of B3), so the loop reaches it. ∎
+
+So each reader makes its fixed number of calls in every completed
+run. Two completed runs make the same named calls, by (field, reader,
+ordinal). The certified observation `≈` of B5 is over these names.
+
+**Lemma O: the ordinals of `C`.** The `m`-th call of `f0` on a reader
+has ordinal `m` in every run.
+
+*Proof.* A reader that a call of `f0` uses is the iterator of a
+single-shot handle or a reader that `f0` made. Before `f0` the program
+has made only the registration `then(f0)`, and only `f0` reads `v`.
+Inside `f0` the calls come before the registrations. A child node runs
+only in a registration of its parent or later (LLP 0160 B4), so no
+node other than `f0` runs before the last call of `f0`. React makes no
+call (B3). ∎
+
+So each position (field, reader, `m`) of `C` holds the chunk of
+ordinal `m` of that reader in every run, as for `Π`. The row
+`C[i][ρ][m]` of B5 holds for `ΠL`.
+
+**Ordinals outside `f0` are not positional.** A call of another node
+need not have the same ordinal in every run. Example: `f0` makes a
+reader `ρ` of an `X` field, makes a call `a` on one handle and a call
+`b` on another handle, and registers `then(h1)` on the chunk of `a`
+and `then(h2)` on the chunk of `b`. `h1` and `h2` each make one call
+on `ρ`. LLP 0160 B7 gives no order between grants on cells of
+different handles. So the call of `h1` has ordinal 1 in a run where
+`h1` runs first and ordinal 2 in a run where `h2` runs first, and the
+chunk on which a child of `h1` registers changes with it. So B16
+names a call outside `f0` by its ordinal, not by its node. It claims
+no equality at a node other than `f0`. It does not use the pairing of
+LLP 0160 B9. That pairing names a registration by the ordinal of the
+call that returned its chunk, and in this example that ordinal depends
+on the order of the callbacks. Item 4 of
+`EX` holds in each run, and the derived tree reads no delivery of a
+node.
+
+**`RJ` for `ΠL`.** The claim of `RJ` in B3 holds for `ΠL`, with the
+proof of B3 and these two additions.
+
+1. A node calls no React API other than `render` in `f0`. So the
+   React code in a client step is still only `noop`, `settle`,
+   `onResolution` and the `render` of `f0`.
+2. No node runs inside React code. React passes only `noop`,
+   `onResolution` and `settle` to `then` (B3 items 2–4). A `then` call
+   calls only its own resolve function (L1 of LLP 0160 B2). A parse
+   that it starts calls no function of the program (IN) and wakes no
+   list (W of LLP 0161 B4). By L5 of LLP 0160 B2 and the deferred kind
+   of LLP 0160 B4, every other call of a function on the list of an
+   iterator site is in a row dispatch. So a node runs in a client
+   step or inside the `then` call of its parent that registers it,
+   and never in a React render, commit or listener job.
+
+So React jobs and nodes do not nest. `EL` and item 1 still put every
+React render and commit in a job after `f0` returns. A node can run
+before, between or after React jobs, as the rows and the calls decide.
+
+**`EX` for `ΠL`.** The claim of `EX` in B3 holds with `ΠL` in place
+of `Π`. Three steps of the proof change. The steps for the effect of
+one React `then`, items 1 and 3, the parse timing and the delivery of
+React entries stay as in B3.
+
+1. **The call program.** By Lemma N each node runs once and makes the
+   calls of its list. Each call returns the chunk of its site by the
+   site law at the call: LLP 0155 B7 for a single-shot reader,
+   LLP 0157 B4 for an `X` reader, with the wake transient for a call
+   inside a wake, and LLP 0156 B6 across handles, as LLP 0160 B6
+   states for callbacks. React makes no call and moves no cursor
+   (B3), and no React `then` writes a controller field (item 3 of the
+   effect of one React `then` in B3). So each run makes the named
+   calls of `ΠL`, and each call has the outcome of its ordinal
+   (LLP 0155 B5, LLP 0157 B5). The trace order of the calls of nodes
+   other than `f0` can differ between runs. The family proofs admit
+   any interleaving of calls with rows and with each other
+   (LLP 0156 B6, LLP 0157 B7), so this is a schedule fact.
+2. **Shared arrays.** Item 2 of the effect of one React `then` uses
+   that `Π` registers only on chunk 0. Under `ΠL` a node can be on the
+   same resolve array as React entries: on a chunk in `C`, on a
+   designated cell that a call of `f0` and another call share
+   (relation 1 of LLP 0157 B5), or on a retained surplus cell shared
+   by relation 3. The positions of the React entries in the array
+   depend on the steps of the renders. Each React entry returns and
+   acts on no Flight state and on no state of the program (`RJ`,
+   consequence 2). So the React entries between two nodes of one loop
+   change nothing that a node or the client reads. The nodes of the
+   array are called in their order of registration, with the one
+   result object of the cell (L5 of LLP 0160 B2, LLP 0160 B3). Each
+   call by a node during the loop is the reentrant call of
+   LLP 0160 B6.
+3. **Grant steps of the nodes.** A React `then` can parse a cell
+   before the program does (B3). A later registration of a node on
+   that cell is then granted inside its `then` call, or, when the
+   parse ended `BLOCKED`, in the dispatch of the row at the last
+   missing Blob ID `b`. A registration on a `PENDING` cell is granted
+   in the step that completes the cell, whatever React entries the
+   array holds. Each of these is a grant kind of LLP 0160 B4 for a
+   registration of the program, made at a step boundary or inside a
+   callback (LLP 0160 B6). Items 1–3 of the claim do not depend on the
+   grant step: the outcome of a call is fixed by its ordinal, and a
+   decoded value by the input and its row (B4). So B16 needs no
+   comparison of grant steps, grant kinds or the trace order of nodes
+   between runs, and it claims none.
+
+So the calls, their outcomes and the decoded value at each authored
+position are those that the family proofs specify for `ΠL`, and item 4
+is Lemma N with LLP 0160 B3. ∎
+
+**Render capture.** One render reads one input. `f0` calls `render`
+once, after its calls, with `v` and `C`. No node writes `C`, a decoded
+value or a result object, and no node calls React. So the render
+input is fixed at that call, and every render and retry reads the
+same `v` and `C` (B4 and the rules of `ΠL`). A call of another node returns a chunk that is
+in `C` only when it shares a cell with a call of `f0` (relations 1
+and 3 of LLP 0157 B5). That chunk is admitted through `C`, so the
+later call adds no chunk to the reads. The other chunks of later
+calls are not admitted chunks (B2 item 5), and React never reads or
+registers on them.
+
+**Claim.** B4–B8 hold for `D` with `ΠL` in place of `Π`. Take an
+input of `D`, a program of `ΠL`, code of `PB` with `T`, and two
+schedules that complete and satisfy `RS`. Then the two sampled host
+observations are equal.
+
+*Proof.* The rules of `ΠL` make it a program of the families
+(LLP 0156 B1 item 4, LLP 0157 B1 item 5). Lemma N gives the named
+calls, and Lemma O fixes the positions of `C`. `EX` for `ΠL` gives `≈` for the two runs with
+their React registrations, as in B5. B4 holds, because no node writes
+a decoded value or a result object, and the client write sites are
+those of B4. B5 holds with the row of `C` from Lemma O. B6 and B7 hold
+as they are: there is one `render`, in `f0`, and the renderer reads
+only `v`, `C` and the results of `use`. B8 then gives equal sampled
+host observations. ∎
+
+**Instances.** The claim needs only membership in `D`.
+
+- **`SX` of B15.** The membership checks of B15 hold for a program of
+  `ΠL` with exactly two factory calls, at any nodes, in place of
+  `ΠX`. Item 5 of LLP 0157 B1 holds with `r = 2` and fixed counts.
+  So B16 covers the programs of LLP 0130 B1 in `ΠL`: staggered
+  factory and `next()` calls, subscriptions on more than one
+  outstanding result, and demand from returning listeners. The
+  rendered calls are the calls of `f0`. A reader with no call in `f0`
+  adds no position to `C`. The flag bridge, site delivery, sharing,
+  settled reads and EOF steps of B15 hold, with the wake transient of
+  LLP 0157 B4 for a call inside a wake.
+- **`SB` of B14 and `SU` of B12 in `D`.** A program of `ΠL` with one
+  reader per handle in place of `ΠS`. Item 4 of LLP 0156 B1 holds with
+  a fixed count. `SU` is in `D` only under the premises of `M`
+  (B12).
+- **Not lifted.** The direct carries of B11–B13 for `SR`, `SRH`,
+  `SUH`, `SW` and `SWH` use `ΠS`. Their `RJ`, `RJ-H` and `EX` steps
+  are stated for `ΠS`, so L1 is the first missing obligation for them
+  under `ΠL`.
+
+**Exact failures outside `ΠL`.**
+
+- **A write to the render input after `render`.** Take an input
+  of `D` with a field whose word puts row 0 before the row of item 1.
+  `f0` makes call 1 on its reader, stores its chunk at (1, 1, 1),
+  registers `then(h)` on that chunk and calls `render(e)`. `A`
+  renders a `ul` with one `li` with literal text for each entry of
+  the list of `C` for (1, 1). `h` makes call 2 and stores its chunk at
+  (1, 1, 2). That write is outside `ΠL`. In a schedule where the row
+  of item 1 is dispatched before the first React render job, `h` runs
+  first, and the tree has two `li`. In a schedule where that row comes
+  in a later data callback, after the first commit, the commit has
+  one `li`. The write to `C` schedules no React work, and the class
+  has no state, so no later render reads `C`. The final tree has one
+  `li`. Both are schedules of B8 under `RS`. This is a source
+  derivation, not an execution witness, a check or a counted FAIL.
+  The render input changes after the render in the second schedule,
+  so the program is outside the fixed render inputs of Q61
+  ([R-088](../docs/support/rulings.md#r-088)).
+- **A render input from a call outside `f0`.** If a node other
+  than `f0` calls `render`, or puts the chunk of its call in the render
+  input, the example of the ordinals above gives a rendered item 1 in
+  one run and item 2 in the other, when the two items differ. A render
+  outside `f0` needs a proof that the ordinals of its captured calls
+  are fixed. This LLP gives none, so L1 is the first missing
+  obligation.
+- **Lists that depend on an outcome or on order.** Outside LLP 0157
+  B1 item 5, LLP 0156 B1 item 4 and P8 of LLP 0155 B1: L1, with no
+  family proof.
+- **Path N, other triggers and other chunks.** `await`, `catch`,
+  `finally`, timers and other host triggers, and registrations of the
+  program on chunk 0 again or on a `$@` chunk. LLP 0160 B5 gives the
+  delivery of a path-N registration, but Lemma N and `RJ` and `EX`
+  for `ΠL` are stated only for path-D nodes on iterator sites: L1 is
+  the first missing obligation. A host trigger also needs a
+  service premise that it runs.
+- **Several `render` calls.** L6, as in B10.
+- **Throwing nodes and reentrant input.** L1, as in B10 (NS, P4).
 
 ## Boundary contract
 
@@ -2622,7 +2902,10 @@ and BD, the client made without `unstable_allowPartialStream`, P1–P5
 of LLP 0155 B1 for its handle with P2 replaced by the reader structure
 of LLP 0157 B4, NS, SV, IN and H1–H3 of LLP 0160 B1 and A1–A7 of
 LLP 0161 B1. Also the program `ΠX` and the same renderer, React and
-host premises.
+host premises. For B16, an input of `D` with the premises of B1, a
+program of `ΠL` and the same renderer, React and host premises. For
+`SX`, `SB` and `SU`, the premises of B15, B14 and B12 that put the
+input in `D`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -2644,8 +2927,10 @@ their inputs `SWH` with admitted hints. B14 gives the guarantee of B8
 for the standalone Blob roots `SB` of LLPs 0127–0128, with eager, late
 and deferred grants. B15 gives it for the successful standalone
 roots `SX` of LLP 0130 under `ΠX`, with two readers and calls past the
-terminal. Completed decoded equality for
-`Π` alone is the
+terminal. B16 gives it for `D` under a program of `ΠL`, with
+staggered calls and demand from returning listeners, and one render
+input captured in `f0`. Completed decoded equality for
+`Π` and `ΠL` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
@@ -2839,17 +3124,22 @@ exclusions. The list is not complete.
 - [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B1–B5,
   LLP 0157 B1, B4, B5, B8 and B12, LLP 0158 B12 and LLP 0160 B11 give
   the inputs, readers, identity relations and site delivery of B15.
-  `Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`
-  and `Source packages/react-client/src/ReactFlightClient.js:4198@f732f2ad70f3`
+  `Source packages/react-client/src/ReactFlightClient.js:6075@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`
   give the stored iterable and its factory.
+- LLP 0156 B1 item 4, LLP 0157 B1 item 5, B4, B5 and B7, LLP 0130 B1,
+  LLP 0155 B1 P3 and P8, LLP 0160 B2 L1 and L5, B3, B4, B6 and B7, and
+  LLP 0161 B4 (W) and B5 give the program class, the grant points,
+  the site law in callbacks and the delivery of B16.
 
 ## Invariants
 
-Prose-only. For an input of `D` under `Π` and code of `PB`, each `use`
-returns only the settled value of an admitted chunk, each React
-registration on an admitted chunk gets one call with that value, no
-React work runs inside a Flight client step, the React registrations
-change neither the calls of `Π` nor their outcomes, and no settled
+Prose-only. For an input of `D` under `Π` or `ΠL` and code of `PB`,
+each `use` returns only the settled value of an admitted chunk, each
+React registration on an admitted chunk gets one call with that value,
+no React work runs inside a Flight client step, no program callback
+runs inside React work, the React registrations change neither the
+calls of the program nor their outcomes, and no settled
 decoded slot changes before the sample. Two completed and
 render-serviced runs commit the same derived tree.
 
@@ -2873,6 +3163,7 @@ pass. No Q60 cutoff and no Q66.
    0155, 0156 and 0160. B13 with B11, B12 and LLPs 0141 and
    0143–0149. B14 with the cited lines and LLPs 0126–0128 and
    0156–0161. B15 with the cited lines and LLPs 0126–0128, 0130 and
+   0155–0161. B16 with B3–B8, B12, B14, B15 and LLPs 0130 and
    0155–0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
