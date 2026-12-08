@@ -37,7 +37,8 @@ and members of `MRK` of LLP 0159 B23, B17 for the BigInt values of
 `MRG` of LLP 0159 B25, B19 for the valid Date values of `MRD`
 of LLP 0159 B26, B20 for the invalid Date values of `MRDN` of
 LLP 0159 B27, and B21 for the shared valid Dates of `MRDS` of LLP
-0159 B28.
+0159 B28. B22 admits the same-row aliases of the shared records and
+arrays of `MRA` of LLP 0159 B29.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -79,7 +80,8 @@ The premises are these:
 - **A1, acyclic readiness.** The readiness edges between distinct
   chunks form a finite DAG. The only readiness edges from a row to its
   own ID are the same-row aliases of B11. For the new work this is N6
-  and U2 of LLP 0159 B19, with no same-row alias. For the base input it
+  and U2 of LLP 0159 B19, with no same-row alias, and for `MRA` the
+  same-row aliases of B22. For the base input it
   is the rank induction of LLP 0134 B8 and the backward model order of
   LLP 0107, and its same-row aliases are those of B11. A1 does not
   restrict `$@`. The relation that also has the `$@` edges need not be
@@ -713,8 +715,8 @@ Prose-only. This LLP does not cover:
   for a reference that is not a self reference of B11;
 - a same-row path that ends at or goes through a Map, Set or Blob
   slot, a `$@` slot, a handle slot, a deleted field or another alias
-  slot, same-row aliases in the new work, and malformed or forged
-  rows;
+  slot, same-row aliases in the new work other than those of B22, and
+  malformed or forged rows;
 - the development wrapper of `then`, profiling, debug rows, the tee and
   authored ledger use;
 - the cases outside `MRF` that LLP 0159 B10, B12–B14, B17 and B19 list,
@@ -1444,6 +1446,73 @@ arguments of B7–B11 are unchanged. The limits of B12 apply with the
 cases outside LLP 0159 B28. This does not add a Date-valued iterator
 outcome.
 
+### B22: Same-row aliases of the shared nodes of `MRA`
+
+Prose-only. Take LLP 0159 B29 with A1–A7 of B1 as follows. The
+readiness edges between distinct chunks are those of `MRF` for the
+input with a short string at each later position of a shared node,
+because the rows have the same uses (LLP 0159 B29). So they form the
+DAG of N6 of LLP 0159 B19. The only new edges are the aliases
+`$H:k1:…:kn` from the row of `H` to `H` itself. So A1 holds, with
+these aliases as same-row aliases of B11. A2 holds: each path names
+own data fields of first-home shells. A3–A7 are unchanged, because
+the decoded values are those of B1 with more references to the same
+records and arrays.
+
+**S1 of B11.** Each alias is in the class of B11 S1. The path starts
+at the value of the row of `H`, which is a record or an array: the
+root record at 0, a list at `L`, or a record or array result at `q`.
+It goes only through first-home slots of records, arrays and pairs,
+so through no alias, constructor, Blob, `$@`, handle or deleted
+field, and it ends at the inline shell of the shared node. The new
+rows of LLP 0159 B19 with such aliases are thus admitted beside the
+base rows of B11 S1. The hex ID starts with a digit or a lowercase
+letter from `a` to `f`, and no tagged case of `parseModelString`
+takes such a byte, so the alias reaches the reference case
+(`Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`,
+2664).
+
+**Readiness at the alias.** Each parse of `H` starts with `H`
+`BLOCKED` and no handler (1205): the root and each `q` in its fill or
+at its first `then`, and each list `L` nested in the parse of its
+holder, at its one marker. So `getOutlinedModel` finds `H` `BLOCKED`
+at each alias and calls `waitForReference` (2328), as in B11 S2. A
+nested parse in the parse of `H` is the parse of a chunk that the row
+of `H` names by a readiness edge between distinct chunks. Such a row
+has no readiness edge to `H`, by the DAG above, and a nested list row
+of `MRA` has only the aliases of its own ID. So no nested parse waits
+on `H`, and the nested handler is saved and restored (1337). U2 of LLP 0159 B19 holds
+with one change: the row of `H` names `H` only by these aliases, and
+each list ID is still named once, in the row of its holder.
+
+**S2–S5 of B11.** These hold with `s ≥ 1` aliases and `e ≥ 0` waits
+on other chunks. A wait is a Blob use whose model at `b` is missing or
+a list use that ends with a dependency (LLP 0159 B19, group lemma).
+The completion writes the shell of the shared node into each alias
+slot, in revival order, before `H` is `INITIALIZED`. If `e = 0`, `H`
+is initialized in that completion. Then a list `L` is a ready input of
+its mapper, which reads the patched list, so a Map value or a Set
+member at an alias slot is the shell itself. If `e > 0`, the last
+wake of a missing `b` or of a waiting inner list initializes `H`, and
+each such wake fills a slot of a first-home shell or of a list. No
+wake writes an alias slot. A slot that waits can be inside the shared
+node. It is filled once, in the one shell, so each position of the
+shared node sees the filled slot. The release chain of LLP 0159 B19
+is unchanged.
+
+**B2–B11.** These follow with the self references of B11. The root
+and the `$@` chunks are exposed, the list and Blob chunks are
+internal-only. Each registration with a resolve function on an
+exposed chunk gets one call with the value of that chunk, after all
+self patches of the chunk. Each reference on a chunk of the domain is
+fulfilled once. Only the order facts of B9 hold. A model row is
+parsed only when it is complete
+([LLP 0100](0100-flight-row-completion.explainer.md)), so a byte
+partition is a schedule fact of B10: it changes the step in which a
+parse runs, not its value. Across runs the certified comparison is
+the observation of LLP 0159 B29, with the alias partition. The limits of B12 apply with the cases outside LLP 0159
+B29.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -1456,6 +1525,7 @@ an input of `MRG` of LLP 0159 B25 with A1–A7 read for it. B19:
 an input of `MRD` of LLP 0159 B26 with A1–A7 read for it. B20: an
 input of `MRDN` of LLP 0159 B27 with A1–A7 read for it, under DN.
 B21: an input of `MRDS` of LLP 0159 B28 with A1–A7 read for it.
+B22: an input of `MRA` of LLP 0159 B29 with A1–A7 read for it.
 
 **Guarantee.** Each path-D registration with a resolve function on an
 exposed chunk gets exactly one call, with the value of the chunk and no
