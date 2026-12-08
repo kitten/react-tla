@@ -144,11 +144,16 @@ operators, by the value-only steps of `IsLooselyEqual` and
 `IsLessThan`. B33 admits the decimal text of a BigInt from a declared
 read: `String(x)`, a substitution of an untagged template and a binary
 `+` with a text operand, by `ToString` and `BigInt::toString`, under
-the premise SG that the global `String` is the built-in. It checks
-them for `D`, with Map keys and Set members shown as text, and carries
-them to `MRIH` and `MRGH`. A raw BigInt child, a conversion to a
-Number, arithmetic, methods and object coercion of a BigInt stay
-undeclared.
+the premise SG of B2 item 3 that the globals `Array` and `String` are
+the built-ins. It checks them for `D`, with Map keys and Set members
+shown as text, and carries them to `MRIH` and `MRGH`. A raw BigInt
+child, a conversion to a Number, arithmetic, methods and object
+coercion of a BigInt stay undeclared. B34 widens the comparison rows
+of B5 to two read scalars by all eight operators, numbers, strings,
+booleans, `null`, `undefined` and BigInts with special numbers and
+long texts included, by the value-only steps of `IsStrictlyEqual`,
+`IsLooselyEqual` and `IsLessThan`. It checks them for `D` and carries
+them to each lift that reads B5. Symbols and objects stay outside.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -184,7 +189,8 @@ LLP 0117 B2 and its Boundary contract, LLP 0159 B13, B19, B21 and B23,
 LLP 0160 B1, LLP 0161 B1 and KH3 of LLP 0156 B13. B31 also reuses
 LLP 0156 B21, LLP 0159 B24 and LLP 0161 B17. B32 also reuses
 LLP 0156 B22, LLP 0159 B25 and LLP 0161 B18. B33 also reuses
-LLP 0126 B3 and LLP 0159 B24 and B25. B16–B33 do not use
+LLP 0126 B3 and LLP 0159 B24 and B25. B34 also reuses LLP 0126 B3,
+LLP 0133 and LLP 0159 B20–B25. B16–B34 do not use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
@@ -259,13 +265,15 @@ of a collection with such keys and members are those of B29.
 inputs of `MRI` of LLP 0159 B24 over these bases, with LLP 0161 B17
 for chunk delivery. So `D` also contains these inputs. Their BigInt
 values add no chunk, and the declared reads of a BigInt are those of
-B31, with the comparisons of B32 Part 3 and the text of B33.
+B31, with the comparisons of B32 Part 3 and B34 and the text of
+B33.
 
 **`MRG` in `D`.** B32 Part 1 checks the same prerequisites for the
 inputs of `MRG` of LLP 0159 B25 over these bases, with LLP 0161 B18
 for chunk delivery. So `D` also contains these inputs. Their BigInt
 keys and members add no chunk, and the declared reads of a collection
-with such keys and members are those of B32, with the text of B33.
+with such keys and members are those of B32, with the comparisons
+of B34 and the text of B33.
 
 Every model chunk of an input of `D` is in the domain of LLP 0161 B1.
 The handles of the base input keep their controllers, rows and
@@ -361,12 +369,31 @@ its descendants that satisfies items 1–8.
    attribute, `style`, event handler, `ref` or
    `dangerouslySetInnerHTML`. A `Suspense` gets only `key`, `fallback`
    and `children`.
-3. **Hooks and effects.** No hook other than `use`. So there is no
-   state, reducer, effect of any kind, ref, context, memo, callback,
-   ID, transition, deferred value, optimistic state, action state or
-   external store. No component reads a global, the time, a random
-   source or any ambient value. No component writes a value that it
-   can reach from its props.
+3. **Hooks, effects and globals.** No hook other than `use`. So there
+   is no state, reducer, effect of any kind, ref, context, memo,
+   callback, ID, transition, deferred value, optimistic state, action
+   state or external store. A component reads only these global
+   bindings: `Map`, `Set` and `Blob` as the right operand of the
+   `instanceof` kind tests of B5, which A3 of LLP 0161 B1 keeps
+   unmodified, `Array` in the kind test `Array.isArray(x)` of B5, and
+   `String` in `String(n)` of item 7, `String(x)` of B33 and
+   `String(i)` of B30 item 2. It reads no other global binding, such
+   as `NaN`, `Infinity`, `undefined` or `globalThis`, and no time,
+   random source or other ambient value. No component writes a value
+   that it can reach from its props.
+
+   **SG.** The global bindings `Array` and `String` are data
+   properties of the global object with `[[Writable]]` true (clause 18
+   for the properties of clause 19), so the language does not fix
+   them. IN and A3, as they are stated, keep the intrinsics and the
+   globals `Map`, `Set` and `Blob` unmodified, and do not name these
+   two bindings. This LLP reads them as the unmodified built-in
+   `Array` and `String` of the client realm (**SG**). Then
+   `Array.isArray` is the built-in function of the intrinsic `Array`,
+   which IN keeps unmodified, and `String` is the function of B33
+   fact 3. SG is a premise of B8 and of each lift of this LLP for code
+   that reads either binding. A component with no `Array.isArray` and
+   no `String` call reads neither binding and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
    a function component that is the only child of a `Suspense`
    element `S`. The key of `S` is a literal or a traversal index, and
@@ -390,7 +417,8 @@ its descendants that satisfies items 1–8.
 7. **Text.** A string child is text of this item. Text is a literal, a
    string from a declared read, `String(n)` of a number from a declared
    read, `String(x)` of a BigInt from a declared read (B33), or a
-   concatenation. A concatenation is a binary `+` or an untagged
+   concatenation. `String(n)` and `String(x)` read the global `String`
+   under SG (item 3). A concatenation is a binary `+` or an untagged
    template literal. Each operand of the `+` and each substitution of
    the template is text of this item or a BigInt from a declared read
    (B33), and at least one operand of the `+` is text of this item. A
@@ -410,7 +438,15 @@ its descendants that satisfies items 1–8.
    decoded values of the input. The decoded values are fixed by the
    input (B5), so `T` is a check on the fixed input and the code, not
    a schedule fact. For a lookup of B30, `T` includes the kinds of its
-   receiver and argument (B30 item 3).
+   receiver and argument (B30 item 3), and for a comparison of B34 the
+   scalar kind of each operand. A string that `String` or a
+   concatenation of item 7 makes, and a BigInt that `StringToBigInt`
+   makes in a comparison, are values that the host must allocate. The
+   language bounds a string at `2^53 - 1` code units. The allocation
+   premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
+   reads it for the values of the input (B33, B34). So `T` does not
+   check their size, and a host that cannot make one of them is
+   outside the class.
 
 ### B3: React reads a chunk and registers on it
 
@@ -774,9 +810,10 @@ with the React registrations of the renderer.
 | `x.k` for a literal key `k` on a record | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, both sides read the same inherited value of the unmodified `Object.prototype` (A3), for example `undefined`, or the same intrinsic for `constructor`. |
 | `a.length` and `a[i]` on a dense array, `i` a literal or traversal index | The same length and corresponding elements (LLP 0159 B19, LLP 0112). |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
-| `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). |
-| `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob` | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance` and the prototypes unmodified. |
-| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33 under SG). So the results are the same. |
+| `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
+| `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob` | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the global `Array` the built-in (B2 item 3). |
+| A scalar `x` compared with a literal, in either order, by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=`, a BigInt `x` included (B31 for `===` and `!==`, B32 Part 3 for the other six). `String(n)` of a number, `String(x)` of a BigInt from a declared read (B33), and a concatenation of B2 item 7 | Scalars are equal by the leaf rules of LLP 0107: SameValue, and code units for strings. On two primitive operands each of these operators, `String(n)`, `String(x)` and the concatenation is a function of the values and calls no function of the program (B30 fact 7, B33). `String(n)` and `String(x)` read the global `String`, which SG makes the built-in (B2 item 3). So the results are the same. |
+| Two read scalars `x` and `y` of B30 item 2 compared by `===`, `!==`, `==`, `!=`, `<`, `<=`, `>` or `>=` (B34) | Corresponding operands are SameValue, so they are the same values of the language (B30 fact 6). On two primitive operands that are not symbols each operator is a function of the two values, does not throw, reads no binding and calls no function of the program (B30 fact 7, B34). So the results are the same boolean. |
 | `b.size` and `b.type` of a Blob | The same bytes and normalized type (LLP 0158 B7, LLP 0159 B7). The bytes need an asynchronous read and are not declared. |
 | `C[i][ρ][m]` | The program puts the chunk of the same call site at the same position in both runs (B1). |
 | `use(c)` on an admitted chunk | It returns only `c.value` after `'fulfilled'` (B3). Chunk 0 is not an operand: `Π` passes its value `v`, not the chunk (B1, B2 item 5). For a `$@` chunk the value is its decoded result (LLP 0161 B5), and for a site the result object of its ordinal (LLP 0160 B3, LLP 0155 B5, LLP 0157 B5, LLP 0156 B6). Corresponding chunks have corresponding values. A pending status only causes a suspension, and no value comes from it (LLP 0111 B5). |
@@ -795,10 +832,11 @@ the operators of its row: the bytes, length and elements of a binary
 leaf, and for a BigInt `toString`, `toLocaleString`, a `+` with no
 text operand, a tagged template, a conversion to a Number, arithmetic,
 object coercion, a property read and a raw child (B2 item 7 admits a
-BigInt only by the text forms of B33, B31, B32); a comparison of two
-decoded scalars with no literal, for every scalar, which is a choice
-of scope because each operator is a function of two primitive values
-(B30 fact 7); Blob bytes; a method of an iterator other than the calls
+BigInt only by the text forms of B33, B31, B32); a comparison with no
+literal in which an operand is not a read scalar of B30 item 2, such
+as a symbol, an object, a traversal index, text or the result of a
+kind test, a comparison or a `has`, which is a choice of scope (B34
+declares a comparison of two read scalars); Blob bytes; a method of an iterator other than the calls
 of `Π`; any field of a chunk other than through `use`; a lookup other
 than those of
 B30, which includes `delete` and the other methods of a Map or a Set,
@@ -887,7 +925,8 @@ it, is the derived tree of that run.
 ### B8: Equal final trees
 
 Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
-component code of `PB` with `T`, and two schedules that complete and
+component code of `PB` with `T`, SG (B2 item 3) for code that reads
+the global `Array` or `String`, and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
@@ -897,7 +936,8 @@ observations are equal.
 *Proof.* The family proofs give `≈` for runs of `Π` alone, and `EX`
 of B3 carries it to the two runs with their React registrations (B5).
 B5 makes
-each declared read congruent under `≈`. B6 and LLP 0111 B3 give equal
+each declared read congruent under `≈`, with SG for the kind test
+`Array.isArray` and each `String` call. B6 and LLP 0111 B3 give equal
 derived trees. B7 shows that in each run the sampled observation is
 its derived tree. ∎
 
@@ -975,7 +1015,9 @@ in `D` and for `MRIH` of LLP 0156 B21 from `ST-F` with the BigInt
 values. B32 gets them for the inputs of `MRG` through membership in
 `D` and for `MRGH` of LLP 0156 B22 from `ST-F` with the BigInt keys
 and members. B33 adds the decimal text of a BigInt from a declared
-read to the reads of L4 for `D` and for `MRIH` and `MRGH`, under SG.
+read to the reads of L4 for `D` and for `MRIH` and `MRGH`, under SG
+of B2 item 3. B34 adds the comparison of two read scalars to the
+reads of L4 for `D` and for each carry that reads B5.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1053,11 +1095,13 @@ obligation.
   declare: all reads other than the kind tests of any decoded value
   and the comparison of a scalar with a literal by the operators of
   its row, which are all eight for every scalar, a BigInt included
-  (B31, B32 Part 3), and the text forms of B33 for a BigInt from a
+  (B31, B32 Part 3), the comparison of two read scalars by the same
+  operators (B34), and the text forms of B33 for a BigInt from a
   declared read. So a raw BigInt child, a conversion to a Number,
   arithmetic, methods, object coercion and property reads of a BigInt
-  stay here, and so does a comparison of two decoded scalars with no
-  literal, by scope. The lookups that B30
+  stay here, and so does a comparison with no literal in which an
+  operand is not a read scalar of B30 item 2, such as a symbol, by
+  scope. The lookups that B30
   does not declare: `delete` and the other methods of a Map or a Set,
   and a lookup with an object argument or an argument that is not of
   the forms of B30 item 2, such as the result of arithmetic.
@@ -1073,7 +1117,8 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, SG of B33 for code that calls `String`, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
+  stay premises, SG of B2 item 3 for code that calls `String` or
+  `Array.isArray`, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
   direct programs of B18–B20 and the programs of B21–B29, B31 and B32. For `SRH`,
@@ -7409,7 +7454,8 @@ argument, and with these properties:
    - a **comparison**: the result of the comparison of B5 of a scalar
      of these forms with a literal, by an operator of the row of B5,
      which admits all eight for every scalar, a BigInt included (B31,
-     B32 Part 3);
+     B32 Part 3), or the result of a comparison of two read scalars by
+     one of the same eight operators (B34);
    - a **number as text**: `String(n)` of a number `n` that is a read
      scalar, as B2 item 7 admits it, or `String(i)` of a traversal
      index `i`. `String(i)` is an operation of the code that B30
@@ -7532,7 +7578,10 @@ argument, and with these properties:
    item 5 reads it for the BigInts of the input.
 
 **Intrinsics.** The lookups read IN of LLP 0160 B1 and A3 of LLP 0161
-B1 as they are stated, and add no premise. A3 keeps the global `Map`
+B1 as they are stated. A lookup reads no global binding. The argument
+form `String(i)`, as `String(n)` of B2 item 7, reads the global
+`String`, and B30 reads SG of B2 item 3 for it. SG is a premise of B2,
+not one that B30 adds. A3 keeps the global `Map`
 and `Set` of the client unmodified. So `new Map` and `new Set` make an
 ordinary object whose prototype is `Map.prototype` or `Set.prototype`
 of the client realm, with no own property. No write site of `WS`
@@ -7589,7 +7638,7 @@ the same position of the code in both runs.
   kind is part of `≈` and A3 keeps `Symbol.hasInstance` and the
   prototypes unmodified (B5).
 - A comparison, a number or a BigInt as text and a concatenation take
-  operands of these forms. By the induction the operands are SameValue
+  operands of these forms. A comparison of B34 takes two read scalars. By the induction the operands are SameValue
   scalars, so by fact 6 they are the same values. Each operation is a
   function of those values (B5, fact 7, B33), so the results are the
   same value.
@@ -7664,8 +7713,9 @@ does not claim:
   never text, because B2 item 7 takes no boolean.
 - **The operations.** Each kind test, comparison with a literal,
   `String(n)` of a read number, `String(x)` of a read BigInt and
-  concatenation of item 2 is one that B5 and B2 item 7 already admit, with the operators of the comparison
-  row of B5. The one operation that item 2 adds is `String(i)` of a
+  concatenation of item 2 is one that B5 and B2 item 7 already admit,
+  with the operators of the comparison rows of B5, the row of B34
+  included. The `String` calls read the global `String` under SG. The one operation that item 2 adds is `String(i)` of a
   traversal index, as an argument only. It is a function of the index
   (fact 7), which is the same in both runs. Arithmetic, other
   conversions, the methods of strings and numbers and callbacks stay
@@ -8280,11 +8330,11 @@ substitution, `+`, a conversion to a Number such as `Number(x)` or
 unary `+`, arithmetic, unary minus, a property read, and a BigInt as a
 child, as text or as the key of an element. B33 admits `String(x)`, a
 substitution of an untagged template and `+` with a text operand for
-a BigInt from a declared read, and nothing else of this list. A comparison of two decoded
-scalars with no literal stays undeclared for every scalar: B5 declares
-a comparison only with a literal. That is also a choice of scope,
-because B30 fact 7 makes each operator a function of two primitive
-values.
+a BigInt from a declared read, and nothing else of this list. As
+B32 stated it, B5 declared a comparison only with a literal, by
+scope. B34 adds the comparison of two read scalars of B30 item 2, a
+BigInt included, because B30 fact 7 makes each operator a function of
+two primitive values.
 
 **What B32 does not claim.** The paragraphs of B31 hold with `BH` in
 place of its input. In addition, B32 does not claim that the texts of
@@ -8301,7 +8351,7 @@ text form, no key rule and no ruling. B33 adds the text forms. It does not claim
   array hole needs an observation rule for holes.
 - **Other reads of a BigInt.** Conversion, arithmetic and property
   reads need a row of B5 for that operation. B33 admits the text
-  forms. A comparison of two decoded scalars needs a row of B5 for it.
+  forms. B34 adds the comparison of two read scalars.
 - **Lookups and the other limits.** As in the limits of B29 and B30.
 
 ### B33: BigInt decimal text
@@ -8341,9 +8391,11 @@ a wrapper object.
 Each form gives a string, which is text of B2 item 7. So it can be a
 string child, a part of a larger concatenation, or an argument of a
 lookup of B30. A `+` of `x` and an operand that is not text is not a
-form: with a BigInt it is arithmetic, and with any other primitive it
-throws a `TypeError` by step 5 of `ApplyStringOrNumericBinaryOperator`
-(fact 5). So `x + y + 's'` is outside, because its inner `+` has no
+form. With a BigInt it is arithmetic. With a Number, a boolean, `null`
+or `undefined`, `ToNumeric` gives a Number for that operand, and step
+5 of `ApplyStringOrNumericBinaryOperator` throws a `TypeError` because
+the types differ. With a symbol, `ToNumeric` throws a `TypeError`
+through `ToNumber` at step 3 or 4, before step 5 (fact 5). So `x + y + 's'` is outside, because its inner `+` has no
 text operand, and `'s' + x + y` is a form, because each `+` has a
 string on the left. A tagged template is not a form: it calls its tag
 function with the strings and the raw values.
@@ -8374,24 +8426,26 @@ function with the strings and the raw values.
    unchanged (step 2), and reads no `Symbol.toPrimitive`, `valueOf` or
    `toString`. When either result is a string, it applies `ToString` to
    both and returns the string-concatenation. Otherwise it applies
-   `ToNumeric` to both and throws a `TypeError` when one is a BigInt
-   and the other a Number.
+   `ToNumeric` to the left operand at step 3 and to the right operand
+   at step 4. `ToNumeric` returns a BigInt unchanged, applies
+   `ToNumber` to every other primitive and throws a `TypeError` for a
+   symbol. Step 5 throws a `TypeError` when one result is a BigInt and
+   the other a Number.
 6. **No program call.** Facts 1–5 on an admitted BigInt and a string
    read no property, so they read neither `BigInt.prototype.toString`
    nor `Object.prototype`. They call no function of the program and
    write nothing. The one binding that the forms read is the global
    `String` of form 1.
 
-**SG: the global `String`.** `String(x)` reads the global binding
-`String`. It is a data property of the global object with
-`[[Writable]]` true (clause 18 for the properties of clause 19), so
-the language does not fix it. IN and A3, as they are stated, keep the
-intrinsics and the globals `Map`, `Set` and `Blob` of the client
-unmodified, and do not name this binding. B33 reads it as the
-unmodified built-in `String` of the client realm (**SG**). B2 item 7
+**SG.** `String(x)` reads the global binding `String`. It is a data
+property of the global object with `[[Writable]]` true (clause 18 for
+the properties of clause 19), so the language does not fix it, and IN
+and A3, as they are stated, do not name it. SG of B2 item 3 reads it
+as the unmodified built-in `String` of the client realm. B2 item 7
 reads the same binding for `String(n)`, and B30 for `String(i)`. SG
-is the premise of every `String` call of code of `PB`, and B33 states
-it for all three. The template and `+` forms read no binding. No form
+is a premise of B2 for every `String` call of code of `PB` and for
+`Array.isArray`, and B33 reads it. The template and `+` forms read no
+binding. No form
 reads the client `BigInt.prototype.toString`, so B33 adds no premise
 on it, and the server premise of LLP 0159 B24 item 4 does not change.
 
@@ -8429,13 +8483,16 @@ does not claim:
   never text of a key or a member. A string is not a chunk, so no form
   is a `use` operand.
 - **`T`.** No step of facts 1–5 throws on an admitted BigInt and a
-  string. So `T` of B2 item 8 adds no check for the forms. A `+` that
-  can throw a `TypeError` is not a form.
+  string, given the allocation premise of LLP 0126 B3 for the decimal
+  text and each concatenation (Allocation above, B2 item 8). So `T`
+  of B2 item 8 adds no check for the forms. A `+` that can throw a
+  `TypeError` is not a form.
 - **B5 and Map key display.** The comparison row of B5 adds
   `String(x)` and the concatenations with an admitted BigInt part. The
   row for Map entries uses a key as text when `typeof` gives `string`,
-  `number` or `bigint`, and a BigInt member of a Set is text in the
-  same way. So for `MRG` code can show a BigInt key or member as
+  `number` or `bigint`, and the row for Set members uses a member in
+  the same way, so a BigInt member of a Set is text by the same forms.
+  Neither row adds a form to B2 item 7. So for `MRG` code can show a BigInt key or member as
   `String(k)`, as a template substitution or after a string by `+`.
   The texts of keys of different types need not be distinct: `1n`, `1`
   and `'1'` all give `'1'`. B33 does not claim distinct texts, and B2
@@ -8512,11 +8569,217 @@ and no ruling.
   BigInt needs an operand class of B2 item 5.
 - **The other limits.** As in the limits of B30–B32.
 
+### B34: Comparisons of two read scalars
+
+Prose-only. B5 up to B33 compares a scalar only with a literal. That
+limit was a choice of scope (B32 Part 3). This section widens the
+comparison rows of B5: two read scalars can be compared by `===`,
+`!==`, `==`, `!=`, `<`, `<=`, `>` and `>=`. It proves their
+congruence for every input of `D`, with the premises of B1–B4, and
+states where the earlier lifts carry them. For the language facts it
+reads the ECMAScript specification: the 2025 edition and the current
+draft, which state these steps in the same way. No model result is a
+premise. No model run checks the comparisons.
+
+**The admitted comparisons.** A comparison of B34 is an expression
+`x op y` in code of `PB`, where `op` is one of the eight operators
+and each of `x` and `y` is a read scalar of B30 item 2. A read scalar
+is a value that is `undefined`, `null`, a boolean, a number, a BigInt
+or a string, and that is the result of a declared read of that item:
+`x.k`, `a[i]`, `a.length`, `m.size`, `s.size`, the key or the value of
+a Map entry, a member of a Set, `r.done`, `r.value`, `b.size`,
+`b.type`, `use(c)` or a `get` of B30. In the inputs of `D` these are:
+
+1. **Numbers.** The numbers of LLP 0107, negative zero, `NaN` and the
+   infinities at the value positions of `MRS` (LLP 0159 B22), `NaN`
+   and the infinities as Map keys and Set members of `MRK`
+   (LLP 0159 B23), and the sizes and lengths of the reads above.
+2. **Strings.** The strings of LLP 0107, the long texts of `MRL`
+   (LLP 0159 B20) and `b.type`.
+3. **Booleans and `null`.** The leaves of LLP 0107 and `r.done`.
+4. **`undefined`.** A slot of `MRU` (LLP 0159 B21), an inherited read
+   with no value (B27), `r.value` of a surplus site (B5) and a `get`
+   with no match (B30).
+5. **BigInts.** The values of `MRI` and the keys and members of `MRG`
+   (LLP 0159 B24 and B25).
+
+These are not operands of B34:
+
+- **Symbols.** `M` admits registry symbols in the ordinary part
+  (LLP 0133). A symbol is a decoded value, but it is not a read scalar
+  (B30 item 2), and B5 declares no read of a symbol. So a comparison
+  with a symbol operand stays outside, by scope.
+- **Objects.** A decoded object, a chunk or a result object. Their
+  comparison is an identity test, which B5 does not declare.
+- **The other forms of B30 item 2.** A literal is the existing row of
+  B5. A traversal index, a list element, the result of a kind test, a
+  comparison or a `has`, and text are not read scalars. A comparison
+  of one of them with a read scalar stays outside, by scope.
+
+**`T`.** On the decoded values of the input, each operand has a scalar
+kind of the list above. The decoded kind is part of `≈` (B5), so this
+holds in both runs or in neither. `T` of B2 item 8 is the check that
+each operand of each comparison of the code has such a kind on the
+fixed input, as B30 item 3 states it for a lookup argument.
+
+**Language facts.** The specification gives these facts. B30 fact 7
+states the steps of each operator, and these facts read them for two
+read scalars.
+
+1. **Evaluation.** Each operator evaluates its left and then its right
+   operand and applies `GetValue` to each. `===` returns
+   `IsStrictlyEqual` and `!==` its negation. `==` returns
+   `IsLooselyEqual` and `!=` its negation. Both are called with the
+   right value first, and on primitive operands both give the same
+   result in either order. The relational operators call `IsLessThan`
+   in the order of B30 fact 7. No operator reads a binding or a
+   property.
+2. **Strict equality.** `IsStrictlyEqual` gives `false` when the types
+   differ. Two numbers compare by `Number::equal`, so `NaN` is not
+   equal to `NaN`, and `+0` and negative zero are equal. Other values
+   compare by `SameValueNonNumber`: BigInts by `BigInt::equal`,
+   strings by code units, booleans by value, and `undefined` and
+   `null` each equal only themselves.
+3. **Loose equality.** For one type, `IsLooselyEqual` is
+   `IsStrictlyEqual`. `null` and `undefined` are equal to each other.
+   A boolean becomes `+0` or `1` by `ToNumber`. A string against a
+   Number becomes a Number by `StringToNumber`, and a string against a
+   BigInt becomes a BigInt or `undefined` by `StringToBigInt`, where
+   `undefined` gives `false`. A BigInt and a Number give `false` when
+   the Number is not finite, and otherwise compare by mathematical
+   value. Every other pair, such as `null` and `0` or `undefined` and
+   `''`, gives `false`. The normative optional step for
+   `[[IsHTMLDDA]]` applies only to an object.
+4. **Relational comparison.** `IsLessThan` applies `ToPrimitive`, which
+   returns a primitive unchanged with no property read. Two strings
+   compare by code units. A BigInt and a string use `StringToBigInt`
+   and give `undefined` when it gives `undefined`. Otherwise
+   `ToNumeric` keeps a BigInt and applies `ToNumber` to every other
+   primitive: `undefined` gives `NaN`, `null` and `false` give `+0`,
+   `true` gives `1`, and a string gives `StringToNumber` of it. Two
+   Numbers compare by `Number::lessThan`, which gives `undefined` for
+   `NaN` and does not tell negative zero from `+0`. Two BigInts
+   compare by `BigInt::lessThan`. A BigInt and a Number give
+   `undefined` when the Number is `NaN`, are ordered against an
+   infinity by its sign, and otherwise compare by mathematical value.
+   `<` and `>` give `false` for `undefined`, and `<=` and `>=` give
+   `false` when the call returns `true` or `undefined`.
+5. **No throw.** `ToNumber` throws only for a symbol or a BigInt.
+   `IsLooselyEqual` applies it only to a boolean and to a string
+   against a Number, and `ToNumeric` only to an operand that is not a
+   BigInt. No operand is a symbol. `ToPrimitive` of a primitive,
+   `StringToNumber` and `StringToBigInt` do not throw. So no step of
+   facts 1–4 throws on two read scalars.
+6. **Value only.** Facts 1–5 read no property and no binding, call no
+   function of the program and write nothing. So each result is a
+   function of the two values. `StringToBigInt` of a read string makes
+   a BigInt. The allocation premise of LLP 0126 B3 covers that value,
+   as LLP 0159 B24 item 5 reads it for the BigInts of the input
+   (B2 item 8).
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`. Then each comparison of B34
+gives the same boolean in both runs at corresponding positions.
+
+*Proof.* By the well-founded induction of the claim of B30, with the
+comparisons of B34 as forms of B30 item 2 and as branch tests of B5.
+B6 and that induction put the comparison at the same position of the
+code in both runs, with the same branch tests and traversal steps.
+Each operand is the result of a declared read. B5 gives corresponding
+results, and for a `get` the claim of B30 gives them. Corresponding
+scalars are SameValue (the scalar row of B5), so by fact 6 of B30 they
+are the same values of the language. By facts 1–6 the operator is a
+function of the two values, with no throw, no program call and no
+write. So the results are the same boolean. ∎
+
+**Readings.** These are the facts that follow, and the facts that B34
+does not claim:
+
+- **Special numbers.** `NaN === NaN` is `false`, `NaN != NaN` is
+  `true`, and each relational comparison with `NaN` is `false`.
+  Negative zero and `+0` are equal by `===` and `==`, and neither is
+  less than the other. So B34 claims that both runs give the same
+  boolean, not that a comparison tells a special number apart.
+  SameValue of the operands, not the comparison, is the leaf rule of
+  `≈`.
+- **Mixed types.** `1n == 1`, `'1' == 1`, `'1' == 1n` and
+  `null == undefined` are `true`, and `1n === 1` and `null == 0` are
+  `false`. A string compares with a Number or a BigInt by its numeric
+  value, and two strings by code units, not by locale. B34 claims only
+  that both runs give the same result.
+- **Lookup arguments.** The result of a comparison of B34 is a form
+  of B30 item 2 (the comparison form). It is a boolean, the same in
+  both runs by the claim. So the SameValue closure of B30 holds with
+  it, and a lookup with it as argument finds only a boolean key or
+  member. It is not a read scalar, so it is not an operand of another
+  comparison of B34. B34 adds no text form, no key rule, no `use`
+  operand class and no element kind: B2 item 7 takes no boolean, the
+  key of each element is still an index or a literal (B2 item 6), and
+  a boolean is not a chunk.
+- **B2.** Item 3: the operators read no global binding, so B34 needs
+  no SG. Items 1, 2 and 4–7 do not change. Item 8 adds the kind check
+  of the operands above.
+- **B3, `RJ`, `EX` and B4.** A comparison is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot (fact 6). So B3, `RJ`,
+  `EX` and B4 do not change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the comparisons as
+  branch tests of B5 and as rules, each congruent by the claim. The
+  commit argument of B7 does not read them. The nodes of `ΠL` and
+  `ΠN` read `v` only by declared reads. So B8, B16 and B17 hold with
+  the comparisons for every input of `D`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B34
+  holds for them.
+- **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
+  `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
+  The proof uses only that the two operands of a comparison are
+  SameValue in the two runs, which the scalar row of B5 gives for each
+  lift that reads B5, as in B32 Part 3. So B34 holds for these inputs
+  with the same `≈`, under their premises, for the container where
+  the lift is for the container.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. No string of a hint model begins with `$` (KH3 of
+  LLP 0156 B13), so the hint path writes no decoded slot. The
+  comparisons read only read scalars, which those parts give for the
+  container. So the claim holds for `MH`, `MXH`, `MBH`, the classes of
+  B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, for
+  the container only, under the premises of those parts. B34 does not
+  claim that these inputs are in `D`, a replay of the erased run, or
+  any host effect of a hint.
+
+**What B34 does not claim.** That `===` or `==` agrees with SameValue
+or with a lookup, that a comparison tells negative zero from `+0`, or
+that an order of strings is a locale order. No result for a
+comparison with a symbol, an object, a chunk or a result object
+operand, for a comparison of a read scalar with an operand that is not
+a read scalar or a literal, for `Object.is`, `localeCompare`, a sort
+or any other method. B34 adds no premise, no `use` operand class, no
+element kind, no text form, no key rule and no ruling.
+
+**Limits.** Each names its first missing obligation.
+
+- **Symbols.** A comparison with a registry symbol of LLP 0133 needs a
+  declared read of a symbol in B5. A relational operator throws a
+  `TypeError` on a symbol in `ToNumber`, which `T` would exclude.
+- **Objects.** An identity test between decoded objects needs the
+  alias partition as a declared read (B30 limits).
+- **Other operand forms.** A comparison of a read scalar with a
+  traversal index, text, or the result of a kind test, a comparison or
+  a `has` needs a row of B5 for that pair.
+- **The other limits.** As in the limits of B30–B33.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
-program `Π`, code of `PB` with `T`, `RS` with `RW`, `WS`, and the host
-premise `EL` of B3. For B11, an input of `SR` with the premises of its
+program `Π`, code of `PB` with `T`, SG of B2 item 3 for code that
+reads the global `Array` or `String`, `RS` with `RW`, `WS`, and the
+host premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
 For an input of `SRH`, also HD, HN, CD, HL and HE of B11, SIR of B21
@@ -8633,7 +8896,8 @@ section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B16. An
 input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
 in place of `MRS`, and is not claimed to be in `D`. For B30, the
 premises of the lift that it carries, with code of `PB` that can make
-the lookups of B30 under `T`, and IN and A3 as stated. For B31, an
+the lookups of B30 under `T`, IN and A3 as stated, and SG for
+`String(i)` and `String(n)`. For B31, an
 input of `MRI` of LLP 0159 B24 over a base of B1 with the premises of
 that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
 B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
@@ -8643,9 +8907,13 @@ that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
 B18. An input of `MRGH` of LLP 0156 B22 takes the premises of B31 with
 `MRG` in place of `MRI`, and is not claimed to be in `D`. The
 comparisons of B32 Part 3 add no premise. For B33, the premises of the
-lift that it carries, SG for each call of `String` by code of `PB`,
-which B2 item 7 and B30 also read, and the allocation premise of
-LLP 0126 B3 for the strings of its text forms.
+lift that it carries, SG of B2 item 3 for each call of `String` by
+code of `PB`, which B2 item 7 and B30 also read, and the allocation
+premise of LLP 0126 B3 for the strings of its text forms. For B34, the
+premises of the lift that it carries, with code of `PB` that can make
+the comparisons of B34 under `T`, and the allocation premise of
+LLP 0126 B3 for a BigInt that `StringToBigInt` makes. The comparisons
+read no global binding.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -8728,7 +8996,12 @@ substitution of an untagged template or `+` with a text operand, a
 BigInt key or member included: each such text is the same string in
 both runs, with no claim that the texts of values of different types
 are distinct. This widens the reads of B31 and B32, which declare no
-text. Completed decoded equality for `Π`,
+text. B34 gives the guarantee of B8, B16 and B17 for `D`, and of the
+direct and virtual carries for their inputs, with code that also
+compares two read scalars by any of the eight operators: each such
+comparison gives the same boolean in both runs, with no claim that it
+tells negative zero from `+0` or `NaN` from itself, and no symbol or
+object operand. Completed decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
 
@@ -9132,7 +9405,17 @@ exclusions. The list is not complete.
   substitution template, `ApplyStringOrNumericBinaryOperator`,
   `ToPrimitive`, the attributes of the properties of the global object
   and the bound on the length of a string for B33, and the evaluation
-  of the relational operators for B30 fact 7.
+  of the relational operators for B30 fact 7. It gives the global
+  bindings `Array` and `String`, `Array.isArray` and the attributes of
+  the properties of the global object for SG of B2 item 3.
+- LLP 0107 and LLP 0159 B20–B25 give the read scalars of B34, and
+  LLP 0133 the registry symbols that B34 leaves outside. The ECMAScript
+  specification, 2025 edition and current draft, gives the evaluation
+  of the equality and relational operators, `IsStrictlyEqual`,
+  `IsLooselyEqual`, `IsLessThan`, `ToPrimitive`, `ToNumeric`,
+  `ToNumber`, `StringToNumber`, `StringToBigInt`, `Number::equal`,
+  `Number::lessThan`, `BigInt::equal` and `BigInt::lessThan` for B34.
+  LLP 0126 B3 gives the allocation premise of B2 item 8 and B34.
 
 ## Invariants
 
@@ -9146,7 +9429,8 @@ or B23, of a class of B24 or of `MRFH` under a program of B25, or of
 of `MRIH` under a program of B31, or of `MRGH` under a program of
 B32,
 and
-code of `PB`, with the lookups of B30 and the text of B33,
+code of `PB`, with the lookups of B30, the text of B33 and the
+comparisons of B34,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -9204,7 +9488,8 @@ Q66.
    B25–B31, the cited lines, the ECMAScript specification and LLPs
    0107, 0117, 0126, 0156, 0159 and 0161. B33 with B1–B8, B16, B17,
    B21 and B25–B32, the ECMAScript specification and LLPs 0126, 0156,
-   0159 and 0161.
+   0159 and 0161. B34 with B1–B8, B11–B33, the ECMAScript
+   specification and LLPs 0107, 0126, 0133, 0156 and 0159.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
