@@ -227,7 +227,13 @@ pair, whose keys and values are those of `Object.keys` and
 the audit of B43, which limits a literal index of a key or value list
 to a value that the language fixes or `NC`. Other receivers and the
 methods, iteration, destructuring and identity of a list or a pair
-stay outside.
+stay outside. B45 adds `Object.getOwnPropertyNames(x)` and
+`Reflect.ownKeys(x)` of the same records, whose lists are the list of
+`Object.keys`, because the client makes only enumerable string data
+properties on a record. It adds the global `Reflect` to SG, bounds the
+index of the row of B5 for a dense array to an own index, and folds
+the audit of B44. Descriptors, symbols, the prototype and other
+reflection stay outside.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -271,8 +277,8 @@ LLP 0158 B1. B36 also reuses LLP 0097 B1 and its Model, LLP 0107,
 LLP 0117, LLP 0126 B1–B3, LLP 0134 B8, LLPs 0143–0145 and 0147–0154,
 LLP 0156 B1 and B13, LLP 0157 B1 and LLP 0159 B19. B37–B39 also reuse
 the same LLPs as B36. B41 also reuses LLP 0107, LLP 0157 B7,
-LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B42–B44
-reuse the same LLPs as B41. B16–B44 do not
+LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B42–B45
+reuse the same LLPs as B41. B16–B45 do not
 use
 the pairing of
 LLP 0160 B9 for their later callbacks. This
@@ -461,37 +467,40 @@ its descendants that satisfies items 1–8.
    unmodified, `Array` in the kind test `Array.isArray(x)` of B5,
    `String` in `String(n)` of item 7, `String(x)` of B33 and
    `String(i)` of B30 item 2, `Date` in the kind test
-   `x instanceof Date` of B35, and `Object` in `Object.hasOwn(x, k)`
-   and `Object.keys(x)` of B41, `Object.values(x)` of B43 and
-   `Object.entries(x)` of B44. It reads no other global binding, such
-   as `NaN`, `Infinity`, `undefined` or `globalThis`, and no time,
-   random source or other ambient value. No component writes a value
-   that it can reach from its props.
+   `x instanceof Date` of B35, `Object` in `Object.hasOwn(x, k)`
+   and `Object.keys(x)` of B41, `Object.values(x)` of B43,
+   `Object.entries(x)` of B44 and `Object.getOwnPropertyNames(x)` of
+   B45, and `Reflect` in `Reflect.ownKeys(x)` of B45. It reads no
+   other global binding, such as `NaN`, `Infinity`, `undefined` or
+   `globalThis`, and no time, random source or other ambient value. No
+   component writes a value that it can reach from its props.
 
-   **SG.** The global bindings `Array`, `String`, `Date` and `Object` are data
-   properties of the global object with `[[Writable]]` true (clause 18
-   for the properties of clause 19), so the language does not fix
-   them. IN and A3, as they are stated, keep the intrinsics and the
-   globals `Map`, `Set` and `Blob` unmodified, and do not name these
-   four bindings. This LLP reads them as the unmodified built-in
-   `Array`, `String`, `Date` and `Object` of the client realm (**SG**). SG fixes
-   the bindings only. The property `isArray` of the intrinsic `Array`
-   is the built-in function by IN, which keeps the intrinsics
-   unmodified, and so are the methods of `%Date.prototype%` that B35
-   reads. `String` is the function of B33 fact 3. The properties
-   `hasOwn`, `keys`, `values` and `entries` of the intrinsic `Object`
-   are the built-in functions by IN, as B41, B43 and B44 read them. SG
-   is a premise of
-   B8 and of each lift of this LLP for code that reads one of these
-   bindings, and B35 reads it also for the `Date` of the client
-   decoder. For code that makes a typed-array read, B36 reads SG also
-   for the global bindings of the eleven typed-array constructors that
-   the client decoder reads, and B37 for its `DataView`. B38 and B39
-   read no binding, and B41, B43 and B44 read only `Object`. A
-   component with no `Array.isArray`, no `String` call, no
-   `instanceof Date` and no call of `Object.hasOwn`, `Object.keys`,
-   `Object.values` or `Object.entries` reads none of these bindings
-   and needs no SG.
+   **SG.** The global bindings `Array`, `String`, `Date`, `Object` and
+   `Reflect` are data properties of the global object with
+   `[[Writable]]` true (clause 18 for the properties of clause 19), so
+   the language does not fix them. IN and A3, as they are stated, keep
+   the intrinsics and the globals `Map`, `Set` and `Blob` unmodified,
+   and do not name these five bindings. This LLP reads them as the
+   unmodified built-in `Array`, `String`, `Date`, `Object` and
+   `Reflect` of the client realm (**SG**). SG fixes the bindings only.
+   The property `isArray` of the intrinsic `Array` is the built-in
+   function by IN, which keeps the intrinsics unmodified, and so are
+   the methods of `%Date.prototype%` that B35 reads. `String` is the
+   function of B33 fact 3. The properties `hasOwn`, `keys`, `values`,
+   `entries` and `getOwnPropertyNames` of the intrinsic `Object` are
+   the built-in functions by IN, as B41 and B43–B45 read them, and so
+   is the property `ownKeys` of the intrinsic `%Reflect%` (B45). SG is
+   a premise of B8 and of each lift of this LLP for code that reads
+   one of these bindings, and B35 reads it also for the `Date` of the
+   client decoder. For code that makes a typed-array read, B36 reads
+   SG also for the global bindings of the eleven typed-array
+   constructors that the client decoder reads, and B37 for its
+   `DataView`. B38 and B39 read no binding, B41, B43 and B44 read only
+   `Object`, and B45 reads `Object` or `Reflect`. A component with no
+   `Array.isArray`, no `String` call, no `instanceof Date` and no call
+   of `Object.hasOwn`, `Object.keys`, `Object.values`,
+   `Object.entries`, `Object.getOwnPropertyNames` or `Reflect.ownKeys`
+   reads none of these bindings and needs no SG.
 4. **Boundaries.** Each `use` call is in a **boundary component** `Q`:
    a function component that is the only child of a `Suspense`
    element `S`. The key of `S` is a literal or a traversal index, and
@@ -539,37 +548,41 @@ its descendants that satisfies items 1–8.
 8. **Totality (`T`).** No declared read and no component throws on the
    decoded values of the input. The decoded values are fixed by the
    input (B5), so `T` is a check on the fixed input and the code, not
-   a schedule fact. For a lookup of B30, `T` includes the kinds of its
-   receiver and argument (B30 item 3), for a comparison of B34 the
-   scalar kind of each operand, for a Date read of B35 that its
-   receiver is a decoded Date, for a typed-array read of B36 that
-   its receiver is a decoded typed array of the kinds of B36 and that
-   an element index is less than its length, for a read of B37 the
-   kind of its receiver and that the offset plus the width of a getter
-   is at most the byte length, for a read of B38 that its key is a
-   valid index or its offset is in bounds after `ToIndex`, as B38
-   states for each operator, for a read of B39 that its offset is
+   a schedule fact. For a read `a[i]` of a dense array, `T` includes
+   that its index is an own index of `a` below `a.length`, as the row
+   of B5 states (B45 correction 1). For a lookup of B30, `T` includes
+   the kinds of its receiver and argument (B30 item 3), for a
+   comparison of B34 the scalar kind of each operand, for a Date read
+   of B35 that its receiver is a decoded Date, for a typed-array read
+   of B36 that its receiver is a decoded typed array of the kinds of
+   B36 and that an element index is less than its length, for a read
+   of B37 the kind of its receiver and that the offset plus the width
+   of a getter is at most the byte length, for a read of B38 that its
+   key is a valid index or its offset is in bounds after `ToIndex`, as
+   B38 states for each operator, for a read of B39 that its offset is
    in bounds or its key passes the gate of B39 item 2, is canonical and
    misses, as B39 states, and for a read of B41 the kind of its
-   receiver and key operand and that an index of a key list is an
-   integer below its length, as B41 states, and for a read of B42 the
-   kind of its receiver and key operand and that its key is own or
-   missing, as B42 states, and for a read of B43 that its receiver is an
-   ordered record and that an index of a value list is an integer
-   below its length, as B43 states, and for a read of B44 that its
-   receiver is an ordered record and that an index of an entry list is
-   an integer below its length, as B44 states. Where `T` depends on a
+   receiver and key operand and that an index of a key list is a
+   nonnegative integer below its length, as B41 and B45 state, and for
+   a read of B42 the kind of its receiver and key operand and that its
+   key is own or missing, as B42 states, and for a read of B43 that
+   its receiver is an ordered record and that an index of a value list
+   is a nonnegative integer below its length, as B43 states, and for a
+   read of B44 that its receiver is an ordered record and that an
+   index of an entry list is a nonnegative integer below its length,
+   as B44 states, and for a read of B45 that its receiver is an
+   ordered record, as B45 states. Where `T` depends on a
    numeric conversion that the language does not fix, it reads `NC`
    (B40). A string that `String` or
    a concatenation of item 7 makes, the string of `toISOString` of
    B35, a BigInt that `StringToBigInt` makes in a comparison, a
    BigInt element of B36, a BigInt result of B37 and the string of a
-   key of B38, B39, B41 or B42, a key list of B41, a value list of
-   B43, and an entry list and its pairs of B44, are values that
+   key of B38, B39, B41 or B42, a key list of B41 or B45, a value list
+   of B43, and an entry list and its pairs of B44, are values that
    the host must allocate. The language bounds a string at `2^53 - 1`
    code units. The allocation
    premise of LLP 0126 B3 covers these values, as LLP 0159 B24 item 5
-   reads it for the values of the input (B33–B44). So `T` does not
+   reads it for the values of the input (B33–B45). So `T` does not
    check their size, and a host that cannot make one of them is
    outside the class.
 
@@ -933,11 +946,12 @@ with the React registrations of the renderer.
 | Declared read | Congruence under `≈` |
 | --- | --- |
 | `x.k` for a literal key `k` on a record: an IdentifierName after `.`, or a string or numeric literal between brackets (B40) | Corresponding records have the same own fields (LLP 0107, LLP 0159 B19), so `x.k` gives corresponding values. For a key that is not an own field, each side reads the unmodified `%Object.prototype%` of its own client realm (A3). Under `OP` of B42 both give `undefined`, or both give a built-in function of their realm, for example for `constructor`: corresponding intrinsics, not SameValue when the realms differ, which only the kind tests take, with the same results (B27, B42). A key with an accessor on either side, such as `__proto__` where the host provides it, is outside. A numeric literal key is the text of its value, the same in both runs when the language fixes it, and otherwise under `NC` (B40). |
-| `k in x` and `Object.hasOwn(x, k)` on a decoded plain record `x`, `k` a literal or a read scalar, and `Object.keys(x)` on an ordered record `x`, with `ks.length` and `ks[i]` of its list, `i` a list index of B41 item 4 less than `ks.length` (B41) | Corresponding records have the same own keys, and ordered records the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21). No write adds or deletes a key or sets a prototype after the parse (B4, `WS`). The key `ToPropertyKey(k)` is the same in both runs, with `NC` for a Number key that the language does not fix (B40). A list index is a traversal index or a Number literal whose value is fixed by F1 of B40 or the same under `NC`, and `T` checks that it is an integer below the length before its key is made, so the key is fixed and own (B44 correction 1). Under SG and IN the two methods are the built-ins. `Object.hasOwn` reads only own keys. For a key that is not own, `in` reads the unmodified `%Object.prototype%` of each client realm (A3), which have the key in both runs or in neither under `OP` of B42. So the results are the same boolean, or lists with the same strings in the same order (B41, B42). |
+| `k in x` and `Object.hasOwn(x, k)` on a decoded plain record `x`, `k` a literal or a read scalar, and `Object.keys(x)` on an ordered record `x`, with `ks.length` and `ks[i]` of its list, `i` a list index of B41 item 4 less than `ks.length` (B41) | Corresponding records have the same own keys, and ordered records the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21). No write adds or deletes a key or sets a prototype after the parse (B4, `WS`). The key `ToPropertyKey(k)` is the same in both runs, with `NC` for a Number key that the language does not fix (B40). A list index is a traversal index or a Number literal whose value is fixed by F1 of B40 or the same under `NC`, and `T` checks that it is a nonnegative integer below the length before its key is made, so the key is fixed and own (B44 correction 1, B45 correction 2). Under SG and IN the two methods are the built-ins. `Object.hasOwn` reads only own keys. For a key that is not own, `in` reads the unmodified `%Object.prototype%` of each client realm (A3), which have the key in both runs or in neither under `OP` of B42. So the results are the same boolean, or lists with the same strings in the same order (B41, B42). |
 | `x[k]` on a decoded plain record `x`, `k` a key operand of B41, when the key `ToPropertyKey(k)` is an own key of `x` or the `%Object.prototype%` of the client realm has no property with it (B42) | Corresponding records have the same own fields, each a data property, with corresponding values, and the key is the same in both runs, with `NC` for a Number key that the language does not fix (B40). An own key gives the corresponding values of that field, as `x.k` does. A missing key gives `undefined` in both runs under `OP`. No inherited property is read, and no getter or function of the program runs (B42). |
 | `vs = Object.values(x)` on an ordered record `x` of B41, with `vs.length` and `vs[i]` of its list, `i` a list index of B41 item 4 less than `vs.length` (B43) | Corresponding ordered records have the same own fields in the same order, each an enumerable data property, with corresponding values (LLP 0107, LLP 0159 B12, B19 and B21), and no write changes them after the settled parse (B4, `WS`). Under SG and IN the method is the built-in. It takes the own keys in the order of `Object.keys` and reads the value of each own data property, with no getter and no prototype read. So the lists have the same length and corresponding values in the same order, and `vs[i]` goes only where `x.k` with the key at place `i` goes. The list is a new Array, read only by index below its length. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B43, B44 correction 1). |
 | `es = Object.entries(x)` on an ordered record `x` of B41, with `es.length` and `es[i]` of its list, `i` a list index of B41 item 4 less than `es.length`, and `p[0]` and `p[1]` of a pair `p` of it with the literal index `0` or `1` (B44) | Corresponding ordered records have the same own fields in the same order, each an enumerable data property, with corresponding values (LLP 0107, LLP 0159 B12, B19 and B21), and no write changes them after the settled parse (B4, `WS`). Under SG and IN the method is the built-in. It takes the own keys in the order of `Object.keys` and makes a new pair of the key and the value of each own data property, with no getter and no prototype read. So the lists have the same length, `p[0]` gives the same string as `ks[i]`, and `p[1]` gives corresponding values and goes only where `x.k` with that key goes. The list and the pairs are new Arrays, read only by index below their lengths. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B44). |
-| `a.length` and `a[i]` on a dense array, `i` a literal or traversal index | The same length and corresponding elements (LLP 0159 B19, LLP 0112). |
+| `ns = Object.getOwnPropertyNames(x)` and `ns = Reflect.ownKeys(x)` on an ordered record `x` of B41, with `ns.length` and `ns[i]` of its list, `i` a list index of B41 item 4 less than `ns.length` (B45) | Corresponding ordered records have the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21), and no write adds, deletes or redefines a key after the parse (B4, `WS`). Each own property is an enumerable data property with a string key, and no record has a symbol key (B45). Under SG and IN the methods are the built-ins. Both take the keys of `[[OwnPropertyKeys]]`, the first only the strings, so on these records both give the list of `Object.keys`. So the lists have the same strings in the same order. A list is a new Array, read only by index below its length. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B45). |
+| `a.length` and `a[i]` on a dense array `a`, `i` a traversal index, a Number literal, a BigInt literal or a string literal whose key `T` checks to be an own index of `a` (B45 correction 1) | The same length and corresponding elements (LLP 0159 B19, LLP 0112). A decoded dense array has an own data element at each index below its `length` (B45 correction 1). A traversal index is fixed, the value of a Number literal is fixed by F1 of B40 or else the same in both runs under `NC`, and a BigInt or string literal has the same value in both runs. Before the key is made, `T` checks that the value of a traversal index, a Number literal or a BigInt literal is a nonnegative integer below `a.length`, and that a string literal is the decimal digits of such an integer with no sign and no leading zero other than `"0"`. So the key is fixed (F3) and own, and the read reads no prototype. Another index, such as one out of range or not an index, a `null` or Boolean literal or a string such as `"01"` or `"length"`, is outside, because its `[[Get]]` reads `%Array.prototype%`. |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
 | `typeof x`, `x === null`, `Array.isArray(x)`, `x instanceof Map`, `Set` or `Blob`, and `x instanceof Date` (B35) | The decoded kind is part of `≈`. A3 keeps `Symbol.hasInstance`, the prototypes and the globals `Map`, `Set` and `Blob` unmodified, and SG makes the globals `Array` and `Date` the built-ins (B2 item 3). IN keeps `Array.isArray` and `%Date%` unmodified. |
@@ -956,37 +970,45 @@ with the React registrations of the renderer.
 
 No other read is declared. In particular these are not declared: an
 identity test between decoded objects, chunks or result objects; a
-decoded object as a key of a Map, Set or WeakMap; `in`, own keys,
-spread or serialization of a result object; the presence reads of a
-record other than those of B41, among them `x.hasOwnProperty(k)`,
-`for…in`, `Object.entries` and `Object.values` of a record that is
-not an ordered record of B41 (B43 and B44 declare them for an ordered
-record),
-`Object.getOwnPropertyNames`, `Reflect.has`, spread and
-serialization, and the reads of B41 with another receiver or key
-form; the own keys of a record that is not an ordered record of B41;
-a method, an iteration, a spread, a destructuring, the identity or a
-write of a key list of B41, a value list of B43, or an entry list or a
-pair of B44, and a read of a pair other than `p[0]` and `p[1]`;
-a value read of a record with a computed key other than those of B42, among them a key of
-`%Object.prototype%`; an inherited read of the row `x.k` without `OP` of B42 or at an accessor; the reads of a Date other than the kind tests and
-the reads of B35, among them its identity, a setter, a conversion and
-the local-time reads; symbols; the reads of a binary leaf other than
-the kind tests of any decoded value and the reads of B36, B38 and B39,
-among them the buffer, the offset and the identity of a typed array,
-an element write, a method, and the reads of an `ArrayBuffer` or a
-`DataView` other than those of B37–B39, among them its buffer, its offset, its
-identity, a setter, `getFloat16`, a getter with an offset that is
-neither a Number literal nor a read scalar of B38 or a byte order that
-is neither a literal nor a read scalar of B39, a byte order of
-`getInt8` or `getUint8`, an offset of B38 that fails its `T`, and an
-element key that is not canonical, or not fixed without `NC` (B39,
-B40);
-the reads of a BigInt other than the generic rows above, which are the
-kind tests of any decoded value and the comparison of a scalar with a
-literal by the operators of its row, among them `toString`,
-`toLocaleString`, a `+` with no text operand, a tagged template, a conversion to a Number, arithmetic,
-object coercion, a property read and a raw child (B2 item 7 admits a
+decoded object as a key of a Map, Set or WeakMap; an element read
+`a[i]` of a dense array with an index outside its row, such as an
+index that is not an integer or not below `a.length`, a `null` or
+Boolean literal, a string that is not the decimal digits of such an
+index, or a read scalar, whose `[[Get]]` reads `%Array.prototype%`
+(B45 correction 1); `in`, own keys, spread or serialization of a
+result object; the presence reads of a record other than those of B41,
+among them `x.hasOwnProperty(k)`, `for…in`, `Object.entries` and
+`Object.values` of a record that is not an ordered record of B41 (B43
+and B44 declare them for an ordered record),
+`Object.getOwnPropertyNames` and `Reflect.ownKeys` of a record
+that is not an ordered record of B41 (B45 declares them for an
+ordered record), other reflection, among them `Reflect.has` and the
+descriptor, symbol and prototype reads, spread and serialization,
+and the reads of B41 with another receiver or key form; the own keys
+of a record that is not an ordered record of B41; a method, an
+iteration, a spread, a destructuring, the identity or a write of a key
+list of B41, a value list of B43, or an entry list or a pair of B44,
+and a read of a pair other than `p[0]` and `p[1]`; a value read of a
+record with a computed key other than those of B42, among them a key
+of `%Object.prototype%`; an inherited read of the row `x.k` without
+`OP` of B42 or at an accessor; the reads of a Date other than the kind
+tests and the reads of B35, among them its identity, a setter, a
+conversion and the local-time reads; symbols; the reads of a binary
+leaf other than the kind tests of any decoded value and the reads of
+B36, B38 and B39, among them the buffer, the offset and the identity
+of a typed array, an element write, a method, and the reads of an
+`ArrayBuffer` or a `DataView` other than those of B37–B39, among them
+its buffer, its offset, its identity, a setter, `getFloat16`, a getter
+with an offset that is neither a Number literal nor a read scalar of
+B38 or a byte order that is neither a literal nor a read scalar of
+B39, a byte order of `getInt8` or `getUint8`, an offset of B38 that
+fails its `T`, and an element key that is not canonical, or not fixed
+without `NC` (B39, B40); the reads of a BigInt other than the generic
+rows above, which are the kind tests of any decoded value and the
+comparison of a scalar with a literal by the operators of its row,
+among them `toString`, `toLocaleString`, a `+` with no text operand, a
+tagged template, a conversion to a Number, arithmetic, object
+coercion, a property read and a raw child (B2 item 7 admits a
 BigInt only by the text forms of B33, B31, B32); a comparison with no
 literal in which an operand is not a read scalar of B30 item 2, such
 as a symbol, an object, a traversal index, text or the result of a
@@ -1206,7 +1228,10 @@ reads of B5, B27 and B41 read `OP`. B43 adds the value list
 `Object.values(x)` of an ordered record in the same way, under SG
 with `Object`. B44 adds the entry list `Object.entries(x)` of an
 ordered record and the reads of its pairs in the same way, under SG
-with `Object`.
+with `Object`. B45 adds `Object.getOwnPropertyNames(x)` and
+`Reflect.ownKeys(x)` of an ordered record in the same way, under SG
+with `Object` and `Reflect`, and bounds the index of the row of B5
+for a dense array to an own index.
 LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
@@ -1280,11 +1305,14 @@ obligation.
   wrapper identity depend on the schedule), the shape of a result
   object, the presence reads of a record other than those of B41
   (`x.hasOwnProperty(k)`, `for…in` and the other forms of the limits
-  of B41), the own keys, the values (B43) and the entries (B44) of a
-  record that is not an ordered record of B41, the methods, iteration,
-  destructuring and identity of a key list, a value list, an entry list
-  or a pair, a value read of a record with a computed key other than
-  those of B42 (an inherited value, another key form or receiver), an
+  of B41), the own keys (B41, B45), the values (B43) and the entries
+  (B44) of a record that is not an ordered record of B41, reflection
+  other than that of B45 (descriptors, symbols, the prototype), an
+  element read of a dense array with an index outside the row of B5
+  (B45 correction 1), the methods, iteration, destructuring and
+  identity of a key list, a value list, an entry list or a pair, a
+  value read of a record with a computed key other than those of B42
+  (an inherited value, another key form or receiver), an
   inherited read without `OP` of B42 or at an accessor, the reads of a
   Date
   other than the kind tests and the reads of B35 (its identity,
@@ -1299,21 +1327,20 @@ obligation.
   `getInt8` and `getUint8`, offsets of B38 that fail its `T`,
   element keys that are not canonical, whose `[[Get]]` reads the
   prototype chain, and element keys that are not fixed, without `NC`
-  (B40), with no claim on what their `[[Get]]` reads),
-  and the reads of BigInts that B5 does not
-  declare: all reads other than the kind tests of any decoded value
-  and the comparison of a scalar with a literal by the operators of
-  its row, which are all eight for every scalar, a BigInt included
-  (B31, B32 Part 3), the comparison of two read scalars by the same
-  operators (B34), and the text forms of B33 for a BigInt from a
-  declared read. So a raw BigInt child, a conversion to a Number,
-  arithmetic, methods, object coercion and property reads of a BigInt
-  stay here, and so does a comparison with no literal in which an
-  operand is not a read scalar of B30 item 2, such as a symbol, by
-  scope. The lookups that B30
-  does not declare: `delete` and the other methods of a Map or a Set,
-  and a lookup with an object argument or an argument that is not of
-  the forms of B30 item 2, such as the result of arithmetic.
+  (B40), with no claim on what their `[[Get]]` reads), and the reads
+  of BigInts that B5 does not declare: all reads other than the kind
+  tests of any decoded value and the comparison of a scalar with a
+  literal by the operators of its row, which are all eight for every
+  scalar, a BigInt included (B31, B32 Part 3), the comparison of two
+  read scalars by the same operators (B34), and the text forms of B33
+  for a BigInt from a declared read. So a raw BigInt child, a
+  conversion to a Number, arithmetic, methods, object coercion and
+  property reads of a BigInt stay here, and so does a comparison with
+  no literal in which an operand is not a read scalar of B30 item 2,
+  such as a symbol, by scope. The lookups that B30 does not declare:
+  `delete` and the other methods of a Map or a Set, and a lookup with
+  an object argument or an argument that is not of the forms of B30
+  item 2, such as the result of arithmetic.
 - **Other renderers.** L5 and L6: nested boundaries, `use` in the
   static part, `use` on a thenable that is not an admitted chunk (React
   writes its `status`), `next()` calls in render (their count depends
@@ -1333,7 +1360,9 @@ obligation.
   a read of B37, the same premises for a read of B38 or B39, `NC` of
   B40 for code with a numeric conversion that the language does not
   fix, SG with `Object` and IN for code that calls `Object.hasOwn`,
-  `Object.keys`, `Object.values` or `Object.entries` (B41, B43, B44),
+  `Object.keys`, `Object.values`, `Object.entries` or
+  `Object.getOwnPropertyNames` (B41, B43–B45), SG with `Reflect` and
+  IN for code that calls `Reflect.ownKeys` (B45),
   `OP` of B42 for code whose reads reach
   `%Object.prototype%` at a key that is not own, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH`, `MXH`, `MBH`,
   the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` also HD, HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
@@ -6985,8 +7014,9 @@ These are the readings for the `undefined` slots:
     gives `undefined` at a deleted key only when it is missing on the
     prototype. B43 adds `Object.values(x)` of an ordered record,
     which holds no deleted field in either run, and B44 adds
-    `Object.entries(x)`, which holds no pair of a deleted field. They
-    do not tell `{}`
+    `Object.entries(x)`, which holds no pair of a deleted field, and B45
+    adds `Object.getOwnPropertyNames(x)` and `Reflect.ownKeys(x)`, which
+    hold no deleted key. They do not tell `{}`
     from `{k: undefined}` (R-087).
 - **B6–B8.** The derivation and the commit argument read the new
   values only through the reads above. A text child of B2 item 7 is
@@ -11242,15 +11272,18 @@ a Promise, a symbol and every other value. Their shape is outside `≈`
    record `x` and a key operand `k`.
 3. **Own keys.** `ks = Object.keys(x)`, with an ordered record `x`.
 4. **The key list.** `ks.length`, and `ks[i]` with a list index `i`
-   less than `ks.length`, on a key list `ks` of item 3. A traversal of
-   B2 item 6 goes over `ks` by index, as over a dense array. A **list
-   index** is a traversal index of B2 item 6, or a Number literal, not
-   a BigInt or a string literal. The value of a Number literal is fixed
-   by F1 of B40, or else the same in both runs under `NC`. `T` checks
-   that the value is an integer below the length before
-   `ToPropertyKey` makes its key, so the key is the decimal text of
-   that integer, which F3 fixes, and an own element of the list
-   (B44 correction 1).
+   less than `ks.length`, on a key list `ks` of item 3. The lists of
+   `Object.getOwnPropertyNames(x)` and `Reflect.ownKeys(x)` of B45 are
+   also key lists. A traversal of B2 item 6 goes over `ks` by index,
+   as over a dense array. A **list index** is a traversal index of B2
+   item 6, or a Number literal, not a BigInt or a string literal. The
+   value of a Number literal is fixed by F1 of B40, or else the same in
+   both runs under `NC`. A `NumericLiteral` has no sign, so `-1` is a
+   unary expression and not a list index, and a traversal index starts
+   at `0`. `T` checks that the value is a nonnegative integer below
+   the length before `ToPropertyKey` makes its key, so the key is the
+   decimal digits of that integer with no sign, which F3 fixes, and an
+   own element of the list (B44 correction 1, B45 correction 2).
 
 A **key operand** is a `Literal` of B30 item 2 or a read scalar of B30
 item 2: `undefined`, `null`, a boolean, a Number, a BigInt or a
@@ -11300,14 +11333,14 @@ which IN keeps unmodified. So no decoded field can shadow it.
 **`T`.** On the decoded values of the input, the receiver of items
 1 and 2 is a decoded plain record, the receiver of item 3 is an
 ordered record, each key operand is a `Literal` or has a scalar kind,
-and each index of item 4 is an integer below `ks.length`. The decoded
-kind is part of `≈` (B5), the length of `ks` is the same in both runs
-by the claim, and the value of a list index is the same in both runs
-(item 4). So `T` holds in both runs or in neither. `T` of B2 item 8
-is the check that each read of B41 in the code has such a receiver and
-operand on the fixed input. `ToPropertyKey` of a Number or a BigInt
-makes a string, and `Object.keys` makes an Array. The allocation
-premise of LLP 0126 B3 covers them, as B2 item 8 reads it.
+and each index of item 4 is a nonnegative integer below `ks.length`.
+The decoded kind is part of `≈` (B5), the length of `ks` is the same
+in both runs by the claim, and the value of a list index is the same
+in both runs (item 4). So `T` holds in both runs or in neither. `T` of
+B2 item 8 is the check that each read of B41 in the code has such a
+receiver and operand on the fixed input. `ToPropertyKey` of a Number
+or a BigInt makes a string, and `Object.keys` makes an Array. The
+allocation premise of LLP 0126 B3 covers them, as B2 item 8 reads it.
 
 **The client record.** These facts hold for each decoded plain record
 in each run, from the pinned client and facts 1–7 below:
@@ -11444,9 +11477,9 @@ the same order, each own property is an enumerable data property with
 a string key (client fact 1), and so `Object.keys` gives the same list
 (fact 5). `ks` is a new Array, and no step writes it after its
 creation, so item 4 reads the same length and elements. The value of
-a list index is the same in both runs, and by `T` it is an integer
-below the length before its key is made, so the key is fixed (F3) and
-own, and the read reads no prototype. By `T` no step
+a list index is the same in both runs, and by `T` it is a nonnegative
+integer below the length before its key is made, so the key is fixed
+(F3) and own, and the read reads no prototype. By `T` no step
 throws. No step reads the value of a field, runs a getter or calls a
 function of the program, and no step writes a decoded slot. ∎
 
@@ -11535,9 +11568,10 @@ no ruling. It adds `Object` to SG and no other premise.
   that it reads is the built-in, which fails for a record with an own
   field `hasOwnProperty`. `Object.prototype.hasOwnProperty.call`,
   `Reflect.has`, `for…in`,
-  `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`,
-  spread and serialization each need a row of B5. B43 adds
-  `Object.values` and B44 adds `Object.entries` of an ordered record.
+  `Object.getOwnPropertyDescriptor`, spread and serialization each
+  need a row of B5. B43 adds `Object.values`, B44 adds
+  `Object.entries`, and B45 adds `Object.getOwnPropertyNames` and
+  `Reflect.ownKeys` of an ordered record.
 - **Other receivers.** A result object, a wrapper, an array, a
   collection, a Date, a Blob, a binary leaf or a chunk needs its shape
   in `≈` (B5, LLP 0157 B7). A Proxy runs traps. No decoded record is a
@@ -11986,15 +12020,14 @@ method that code keeps in a binding.
   none.
 
 **`T`.** On the decoded values of the input, the receiver of item 1 is
-an ordered record, and each index of item 2 is an integer below
-`vs.length` (B41 item 4). The decoded kind and the own keys are part
-of `≈` (B5, B41 client fact 4), the length of `vs` is the same in both
-runs by the claim, and the value of a list index is the same in both
-runs.
-So `T` holds in both runs or in neither. `T` of B2 item 8 is the check
-that each read of B43 in the code has such a receiver and index on the
-fixed input. `Object.values` makes an Array. The allocation premise of
-LLP 0126 B3 covers it, as B2 item 8 reads it.
+an ordered record, and each index of item 2 is a nonnegative integer
+below `vs.length` (B41 item 4). The decoded kind and the own keys are
+part of `≈` (B5, B41 client fact 4), the length of `vs` is the same in
+both runs by the claim, and the value of a list index is the same in
+both runs. So `T` holds in both runs or in neither. `T` of B2 item 8
+is the check that each read of B43 in the code has such a receiver and
+index on the fixed input. `Object.values` makes an Array. The
+allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
 
 **The client record.** B41 client facts 1–4 hold for each ordered
 record in each run. It is an ordinary object with the
@@ -12046,9 +12079,10 @@ each own property of a record is a data property, with no getter.
    methods except `[[DefineOwnProperty]]`. So `vs.length` returns the
    value of its own data property, and `vs[i]` with an index below the
    `length` returns the own element, with no prototype read. The key
-   of a list index is made after `T` checks that its value is an
-   integer below the `length`, so it is the decimal text of that
-   integer, which the language fixes (F3 of B40, B41 item 4).
+   of a list index is made after `T` checks that its value is a
+   nonnegative integer below the `length`, so it is the decimal digits
+   of that integer with no sign, which the language fixes (F3 of B40,
+   B41 item 4).
 
 The draft states facts 1–5 with renamed variables and the same steps.
 
@@ -12081,9 +12115,9 @@ order. By fact 4 each `vs` is a new Array that holds exactly these
 elements. No step writes it: the client has no reference to it, the
 renderer writes no value (B2 item 3), and the uses above admit no
 write. The value of a list index is the same in both runs (B41
-item 4), and by `T` it is an integer below the length. So by fact 5
-item 2 reads the same length and corresponding elements, with no
-prototype read.
+item 4), and by `T` it is a nonnegative integer below the length.
+So by fact 5 item 2 reads the same length and corresponding
+elements, with no prototype read.
 Under SG and IN, `Object` is the built-in, and its property `values`
 is the built-in function. By `T` no step throws: `ToObject` returns its
 object, the steps of facts 2 and 3 return normally on an ordinary
@@ -12125,9 +12159,8 @@ does not claim:
 - **No inherited read.** `ToObject`, `[[OwnPropertyKeys]]`,
   `[[GetOwnProperty]]` and `OrdinaryGet` at an own key read no
   prototype, and under `T` item 2 reads only own properties of `vs`.
-  So B43
-  reads no property of `%Object.prototype%` or `%Array.prototype%`,
-  and needs no `OP`.
+  So B43 reads no property of `%Object.prototype%` or
+  `%Array.prototype%`, and needs no `OP`.
 - **B2.** Item 3: SG reads `Object` also for `Object.values`, and IN
   keeps its property `values`. Item 6: a traversal can go over a value
   list. Item 8 adds the receiver and index checks above and the value
@@ -12236,10 +12269,10 @@ with `Object` and IN for the method `values`.
 - **Other records.** `Object.values` of a record that is not an
   ordered record needs the order of its own keys in the observation of
   its family.
-- **Other forms.** B44 adds `Object.entries` of an ordered record.
-  `for…in`,
-  `Object.getOwnPropertyNames`, `Object.getOwnPropertyDescriptor`,
-  `Reflect.ownKeys`, spread and serialization each need a row of B5.
+- **Other forms.** B44 adds `Object.entries`, and B45 adds
+  `Object.getOwnPropertyNames` and `Reflect.ownKeys` of an ordered
+  record. `for…in`, `Object.getOwnPropertyDescriptor`, spread and
+  serialization each need a row of B5.
 - **Other receivers.** An array, a collection, a Date, a binary leaf,
   a result object, a wrapper, a key list, a value list, an entry list,
   a pair or a chunk needs its own row (B5, LLP 0157 B7). A Proxy runs
@@ -12320,9 +12353,9 @@ and no method that code keeps in a binding.
   (B2 item 5). So B44 adds no `use` operand class and no identity test.
 
 **`T`.** On the decoded values of the input, the receiver of item 1 is
-an ordered record, and each index of item 2 is an integer below
-`es.length` (B41 item 4). The index of item 3 is `0` or `1`, and each
-pair has the length 2 (fact 3), so item 3 needs no other check. The
+an ordered record, and each index of item 2 is a nonnegative integer
+below `es.length` (B41 item 4). The index of item 3 is `0` or `1`, and
+each pair has the length 2 (fact 3), so item 3 needs no other check. The
 decoded kind and the own keys are part of `≈` (B5, B41 client fact
 4), the length of `es` is the same in both runs by the claim, and the
 value of a list index is the same in both runs (B41 item 4). So `T`
@@ -12402,14 +12435,14 @@ corresponding values. By fact 3 `es` and each pair are new Arrays that
 hold exactly these elements. No step writes them: the client has no
 reference to them, the renderer writes no value (B2 item 3), and the
 uses above admit no write. The value of a list index is the same in
-both runs (B41 item 4), and by `T` it is an integer below the length
-before `ToPropertyKey` makes its key (fact 5). So its key is the
-decimal text of that integer, which F3 fixes, and by fact 4 item 2
-reads the same length and corresponding pairs, and item 3 reads the
-same key and corresponding values, each with no prototype read. Under
-SG and IN, `Object` is the built-in, and its property `entries` is the
-built-in function. By `T` no step throws: `ToObject` returns its
-object, the steps of fact 2 and B43 fact 3 return normally on an
+both runs (B41 item 4), and by `T` it is a nonnegative integer below
+the length before `ToPropertyKey` makes its key (fact 5). So its key
+is the decimal digits of that integer, which F3 fixes, and by fact 4
+item 2 reads the same length and corresponding pairs, and item 3 reads
+the same key and corresponding values, each with no prototype read.
+Under SG and IN, `Object` is the built-in, and its property `entries`
+is the built-in function. By `T` no step throws: `ToObject` returns
+its object, the steps of fact 2 and B43 fact 3 return normally on an
 ordinary object whose own properties are data properties, and
 `CreateArrayFromList` cannot fail. No step reads an inherited
 property, runs a getter or calls a function of the program, and no
@@ -12512,19 +12545,20 @@ does not claim:
    index, and `[[Get]]` reads `%Array.prototype%`. The second reads
    the own element at 1. B41 item 4 now defines a **list index**: a
    traversal index, or a Number literal whose value is fixed by F1, or
-   under `NC` any Number literal. `T` checks that its value is an integer
-   below the length before `ToPropertyKey` makes the key, so the key
-   is fixed by F3 and is an own element. A BigInt literal and a string
-   literal are not list indices. B41 item 4, B43 item 2, fact 5, the
-   `T` of B41 and B43, B2 item 8, their claims, the rows of B5, the
-   intro, the Boundary contract and the matrix now state it. `NC` is a
-   premise only for a Number literal index whose value the language
-   does not fix. B43 needs no `OP` for any read, and it needs `NC`
-   only for such an index. The other index forms do not claim that a
-   literal index needs no `NC`: a numeric literal of B5, an index of
-   the row for a dense array included, and of B36 item 3 has its value
-   by F1 or under `NC` (B40), `T` checks an index of B36 in bounds, and
-   a traversal index is fixed.
+   under `NC` any Number literal. `T` checks that its value is a
+   nonnegative integer below the length before `ToPropertyKey` makes
+   the key, so the key is fixed by F3 and is an own element. A BigInt
+   literal and a string literal are not list indices. B41 item 4, B43
+   item 2, fact 5, the `T` of B41 and B43, B2 item 8, their claims,
+   the rows of B5, the intro, the Boundary contract and the matrix now
+   state it. `NC` is a premise only for a Number literal index whose
+   value the language does not fix. B43 needs no `OP` for any read,
+   and it needs `NC` only for such an index. The other index forms do
+   not claim that a literal index needs no `NC`: a numeric literal key
+   of the row `x.k` of B5 and a numeric literal index of B36 item 3
+   have their values by F1 or under `NC` (B40), `T` checks an index of
+   B36 in bounds, and a traversal index is fixed. B45 correction 1
+   states the index of the row of B5 for a dense array.
 2. **The spelling of the prototype.** The matrix named the prototype
    of the inherited reads of B41 and B42 and of the row of B27 as
    `Object.prototype`, and so did the heading of `OP` in B42 and the
@@ -12558,10 +12592,10 @@ reads SG with `Object` and IN for the method `entries`.
 - **Other records.** `Object.entries` of a record that is not an
   ordered record needs the order of its own keys in the observation of
   its family.
-- **Other forms.** `for…in`, `Object.getOwnPropertyNames`,
-  `Object.getOwnPropertyDescriptor`, `Reflect.ownKeys`,
-  `Object.fromEntries`, spread and serialization each need a row of
-  B5.
+- **Other forms.** B45 adds `Object.getOwnPropertyNames` and
+  `Reflect.ownKeys` of an ordered record. `for…in`,
+  `Object.getOwnPropertyDescriptor`, `Object.fromEntries`, spread and
+  serialization each need a row of B5.
 - **Other receivers.** An array, a collection, a Date, a binary leaf,
   a result object, a wrapper, a key list, a value list, an entry list,
   a pair or a chunk needs its own row (B5, LLP 0157 B7). A Proxy runs
@@ -12573,11 +12607,335 @@ reads SG with `Object` and IN for the method `entries`.
   a pair needs a row of B5.
 - **The other limits.** As in the limits of B30–B43.
 
+### B45: Own-key reflection of an ordered record, and the index of a dense array
+
+Prose-only. B41 gives the own keys of an ordered record by
+`Object.keys`, and the limits of B41, B43 and B44 list
+`Object.getOwnPropertyNames` and `Reflect.ownKeys`. This section adds
+the reads `Object.getOwnPropertyNames(x)` and `Reflect.ownKeys(x)` on
+an ordered record `x` of B41, with the reads of the list that each
+returns. It proves their congruence for every input of `D`, with the
+premises of B1–B4, and states where the earlier lifts carry them. It
+adds the global `Reflect` to SG of B2 item 3. It corrects the row of
+B5 for a dense array, and it folds the audit of B44. For the language
+facts it reads the ECMAScript specification: the 2025 edition and the
+current draft, which state these steps with the same results. B45
+adds no input, no wire form, no tree family, no `use` operand class,
+no element kind and no key rule of B2 item 6. No model result is a
+premise. No model run checks the reads.
+
+**The admitted reads.** A read of B45 is one of these, in code of
+`PB`:
+
+1. **Own property names.** `ns = Object.getOwnPropertyNames(x)`, with
+   an ordered record `x` of B41.
+2. **Own keys by reflection.** `ns = Reflect.ownKeys(x)`, with an
+   ordered record `x` of B41.
+3. **The list.** `ns.length`, and `ns[i]` with a list index `i` of B41
+   item 4 below `ns.length`, on a list `ns` of item 1 or 2. B41 item 4
+   calls such a list a key list. A traversal of B2 item 6 goes over it
+   by index from `0` to `ns.length - 1`, as over a key list of B41.
+
+A decoded plain record that is not an ordered record is not a
+receiver of items 1 and 2, and neither is a value of the kinds that
+B41 excludes, such as an array, a Map, a Set, a Date, a binary leaf, a
+result object, a wrapper, a key list, a value list, an entry list, a
+pair or a chunk. Code reads the global `Object` by that name and the
+method by the name `getOwnPropertyNames` on it, or the global
+`Reflect` by that name and the method by the name `ownKeys` on it,
+and calls it with exactly the argument `x`. There is no optional
+access or call, no `call`, `apply` or `bind`, and no method that code
+keeps in a binding.
+
+**Uses of the results.** A list of item 1 or 2 is a key list of B41
+item 4, with the uses that B41 gives a key list. It is a new Array of
+the client realm, not a decoded value and not part of `≈`. Code uses
+it only as the receiver of item 3 and in a traversal by index. Code
+does not call a method of it, does not iterate, spread or destructure
+it, and does not test its identity or write to it. `ns.length` is a
+Number and `ns[i]` is a string. Both are read scalars of B30 item 2,
+and `ns[i]` is a key operand of B41, as `ks[i]` is. So they go only
+where `ks.length` and `ks[i]` go. The key of each element that a
+traversal produces is still the index or a literal (B2 item 6).
+
+**`T`.** On the decoded values of the input, the receiver of items 1
+and 2 is an ordered record, and each index of item 3 is a nonnegative
+integer below `ns.length` (B41 item 4). The decoded kind and the own
+keys are part of `≈` (B5, B41 client fact 4), the length of `ns` is
+the same in both runs by the claim, and the value of a list index is
+the same in both runs. So `T` holds in both runs or in neither. `T` of
+B2 item 8 is the check that each read of B45 in the code has such a
+receiver and index on the fixed input. `Reflect.ownKeys` throws a
+`TypeError` on a value that is not an object, and `T` excludes that
+case, because its receiver is an ordered record. Each call makes an
+Array. The allocation premise of LLP 0126 B3 covers it, as B2 item 8
+reads it for a key list.
+
+**The client record.** These facts hold for each ordered record in
+each run, from the pinned production client:
+
+1. **Enumerable string data properties.** The parse makes each own
+   property of a record from a member of the text, with a string key,
+   as an enumerable, writable and configurable data property (B41
+   client fact 1 and fact 6, language fact 5). A JSON text has no
+   symbol key.
+2. **The writes keep the attributes.** The revival writes each other
+   field back with an ordinary assignment, or deletes it (B41 client
+   fact 2). An assignment to an existing writable own data property
+   defines only its `[[Value]]` (language fact 5), so its attributes
+   stay. A deletion removes the property. The write sites of `WS`
+   assign a slot that already holds a value, at the string key of a
+   field (B41 client fact 3). So no write site of `WS` defines a
+   property with a descriptor, a symbol key or an accessor. The client
+   defines an accessor on a decoded parent only in the development
+   branches that B4 cites.
+3. **No later change.** From the settled parse to the sample the own
+   keys, their order and their attributes do not change (B41 client
+   fact 3, B4).
+
+So each own property of an ordered record is an enumerable data
+property with a string key. The record has no symbol key and no
+property that is not enumerable. This holds in each run, and also in
+the client run of the re-split of a virtual carry, which parses its
+rows with the same client.
+
+**Language facts.** The specification gives these facts:
+
+1. **`Object.getOwnPropertyNames`.** `Object.getOwnPropertyNames(O)`
+   returns `CreateArrayFromList` of `GetOwnPropertyKeys(O, string)`.
+   `GetOwnPropertyKeys` applies `ToObject` to `O`, which returns an
+   object unchanged, takes the list of `O.[[OwnPropertyKeys]]()`, and
+   keeps each key that is a String, in order. It reads no descriptor,
+   so it also keeps a key that is not enumerable.
+2. **`Reflect.ownKeys`.** `Reflect.ownKeys(target)` throws a
+   `TypeError` when `target` is not an object. Otherwise it returns
+   `CreateArrayFromList` of `target.[[OwnPropertyKeys]]()`, which
+   keeps every key, the symbols included, in order.
+3. **The own keys.** For an ordinary object `[[OwnPropertyKeys]]` is
+   `OrdinaryOwnPropertyKeys`: the array index keys in ascending
+   numeric order, then the other string keys in the order of their
+   creation, then the symbols in the order of their creation (B41
+   fact 5). It reads no value and calls no function.
+4. **`Object.keys`.** `Object.keys(O)` takes the same list and keeps
+   each string key with an own enumerable descriptor (B41 fact 5). So
+   on an object whose own properties all have string keys and are
+   enumerable, `Object.keys`, `Object.getOwnPropertyNames` and
+   `Reflect.ownKeys` give lists of the same keys in the same order.
+5. **The attributes.** `CreateDataProperty` defines a property with
+   `[[Writable]]`, `[[Enumerable]]` and `[[Configurable]]` true.
+   `OrdinarySetWithOwnDescriptor` on an existing writable own data
+   property calls `[[DefineOwnProperty]]` with a descriptor that has
+   only a `[[Value]]` field, and `ValidateAndApplyPropertyDescriptor`
+   sets only the attributes of the fields of that descriptor.
+6. **The globals.** `Object` and `Reflect` are data properties of the
+   global object with `[[Writable]]` true (clause 18 for the
+   properties of clause 19). `%Reflect%` is an ordinary object, and
+   its property `ownKeys` is a built-in function.
+7. **The new lists.** `CreateArrayFromList` makes a new Array, as B43
+   fact 4 states. Its reads are as B43 fact 5 and B44 fact 5 state.
+
+The draft states facts 1–7 with renamed variables and the same steps.
+
+**Claim.** Take two completed schedules of one input of `D` under `Π`,
+`ΠL` or `ΠN`, and code of `PB` with `T`, SG with `Object` and
+`Reflect`, IN, A3 and `WS`, and `NC` of B40 for a Number literal index
+of item 3 whose value the language does not fix. Then at
+corresponding positions `Object.getOwnPropertyNames(x)` and
+`Reflect.ownKeys(x)` give lists of the same length with the same
+strings in the same order, and `ns.length` and `ns[i]` give the same
+Number and the same strings in both runs. In one run each list has
+the strings of `Object.keys(x)` in the same order. No read of B45
+reaches `%Object.prototype%` or `%Array.prototype%`, so the claim
+needs no `OP`.
+
+*Proof.* By the well-founded induction of the claim of B30, with the
+reads of B45 as declared reads. B6 and that induction put each read at
+the same position of the code in both runs, with the same branch tests
+and traversal steps. The receivers are corresponding ordered records.
+By B41 client facts 3 and 4 they have the same own keys in the same
+order at the read. By the client record each own property has a
+string key and is enumerable, and there is no symbol key. So by facts
+1–4 both methods give in each run the list of `Object.keys(x)`, which
+the claim of B41 makes the same in both runs. Under SG and IN,
+`Object` and `Reflect` are the built-ins, and their properties
+`getOwnPropertyNames` and `ownKeys` are the built-in functions. By
+fact 7 each list is a new Array with exactly these elements. No step
+writes it: the client has no reference to it, the renderer writes no
+value (B2 item 3), and the uses above admit no write. The value of a
+list index is the same in both runs, and by `T` it is a nonnegative
+integer below the length before `ToPropertyKey` makes its key (B44
+fact 5). So its key is the decimal digits of that integer, which F3
+fixes, and item 3 reads the same length and the same strings, with no
+prototype read. By `T` no step throws: the receiver is an object,
+`ToObject` returns it, `[[OwnPropertyKeys]]` of an ordinary object
+returns normally, and `CreateArrayFromList` cannot fail. No step reads
+a value or a descriptor of a field, runs a getter or calls a function
+of the program, and no step writes a decoded slot. ∎
+
+**Readings.** These are the facts that follow, and the facts that B45
+does not claim:
+
+- **The same keys.** In one run `Object.getOwnPropertyNames(x)`,
+  `Reflect.ownKeys(x)` and `Object.keys(x)` on an ordered record give
+  the same strings in the same order. So B45 gives no key that B41
+  does not give. This depends on the client record. On an object with
+  a property that is not enumerable, such as the `length` of an Array,
+  or with a symbol key, the lists differ, and B45 does not admit such
+  a receiver.
+- **R-087.** A field that the revival deletes is in neither list in
+  either run. B45 does not tell an authored `undefined` field from an
+  absent one.
+- **Fresh lists.** Each call makes a new list, so the lists of two
+  calls in one run, and of the calls of two runs, are not SameValue.
+  B45 claims no identity, and the code tests none.
+- **No descriptor and no inherited key.** The two methods read only
+  the own keys. B45 claims nothing on property descriptors, on the
+  keys of `%Object.prototype%`, on the prototype or on extensibility.
+- **B2.** Item 3: SG gets `Reflect`, and IN keeps the functions
+  `getOwnPropertyNames` and `ownKeys`. Item 6: a traversal can go over
+  these lists as over key lists. Item 8 adds the receiver check above
+  and these lists. Items 1, 2, 4, 5 and 7 do not change.
+- **B3, `RJ`, `EX` and B4.** A read of B45 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
+- **B6–B8, B16 and B17.** The derivation of B6 has the reads of B45 as
+  declared reads and as branch tests of B5, each congruent by the
+  claim. The commit argument of B7 does not read them. The nodes of
+  `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
+  hold with the reads of B45 for every input of `D`.
+
+**Carries.** Each names the extent that is established:
+
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B45
+  holds for them.
+- **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
+  `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
+  B45 uses only that corresponding ordered records have the same own
+  keys in the same order, B41 client facts 1–3 and the client record
+  above for the client of each run, and SG with `Object` and `Reflect`
+  and IN. The lifts give the order only for the root `v` of B11 and
+  the record `o` of B13 step 7. So the claim holds for these records
+  only, under the premises of these inputs and SG with `Object` and
+  `Reflect`, with `NC` for a Number literal index that the language
+  does not fix. For `SRH`, `SUH`, `SWH` and `SJH` the claim is for the
+  container where the lift is for the container.
+- **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
+  for the container with `≈` of the base input `B`, through the slice
+  transfers and the client run of the re-split, and L1–L3 for the
+  actual run. The client run of the re-split parses its rows with the
+  same client, so B41 client facts 1–3 and the client record hold for
+  it, and `NC` covers it (B40). No string of a hint model begins with
+  `$` (KH3 of LLP 0156 B13), so the hint path writes no decoded slot.
+  So the claim holds for the records of the trees of `MRFH`, `MRLH`,
+  `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, whose order LLP 0156
+  B16–B22 carry from LLP 0159 B19–B25, for the container only, under
+  the premises of those parts and SG with `Object` and `Reflect`, with
+  `NC` for a Number literal index that the language does not fix. B45
+  does not claim that these inputs are in `D`, a replay of the erased
+  run, or any host effect of a hint.
+
+**Corrections.** These correct the row of B5 for a dense array and
+fold the audit of B44:
+
+1. **The index of a dense array.** The row of B5 for a dense array
+   admitted `a[i]` with "a literal or traversal index", with no bound
+   and no condition on the literal, and `T` of B2 item 8 had no check
+   for it. A decoded dense array is an Array with an own data element
+   at each index below its `length`: the parse makes an element at
+   each index, and the revival writes each element back with an
+   assignment and deletes none
+   (`Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
+   B27). An index whose key is not an own index, such as `a[2]` on an
+   array with the length 2, `a[0.5]`, `a["01"]`, `a[1e21]`, `a[null]`
+   or `a[true]`, makes `[[Get]]` read `%Array.prototype%` and then
+   `%Object.prototype%` of each client realm. A host can add
+   properties to these objects (B41 fact 7), and `OP` of B42 does not
+   state `%Array.prototype%`. So the row did not prove corresponding
+   results for such an index. The row now admits only these indices:
+   a traversal index, a Number literal whose value is fixed by F1 of
+   B40 or else the same in both runs under `NC`, a BigInt literal,
+   whose value F1 fixes, and a string literal. Before `ToPropertyKey`
+   makes the key, `T` checks that the value of a traversal index, a
+   Number literal or a BigInt literal is a nonnegative integer below
+   `a.length`, and that a string literal is the decimal digits of such
+   an integer, with no sign and no leading zero other than the string
+   `"0"`. Then the key is the decimal digits of an integer below
+   `a.length`, which F3 and `BigInt::toString` fix, and an own element
+   of `a`, so the read reads no prototype. Corresponding arrays have
+   the same length, so `T` holds in both runs or in neither. A
+   `NumericLiteral` has no sign, so `-1` and `-0` are unary
+   expressions and not literals. An index that fails this check, a
+   `null` or Boolean literal, a string such as `"01"`, `"1.0"` or
+   `"length"`, and an index of another form, such as a read scalar,
+   are outside the row. The row of B5, B2 item 8, the reads that B5
+   does not declare, B10 and the matrix now state it. B27, B28, B30,
+   B31, B33 and B34 read `a[i]` by the row, and do not change: each
+   element that they read is an own element.
+2. **The lower bound of a list index.** B41 item 4, the `T` of B41,
+   B43 and B44, B2 item 8, the proofs, B43 fact 5, B44 correction 1
+   and the rows of B5 said "an integer below the length". The proof
+   was sound, because a Number literal has no sign and a traversal
+   index starts at `0`, but the text did not say so. They now say "a
+   nonnegative integer below the length", and B41 item 4 states why a
+   list index cannot be negative. The key of such an index is the
+   decimal digits of the integer, with no sign (F3).
+3. **Short lines.** A short line in the list of B10 and one in the
+   readings of B43 are joined to the lines around them. The text is
+   the same.
+4. **The other index forms.** The last sentence of B44 correction 1
+   named "an index of the row for a dense array" with the numeric
+   literals, but that row admitted any literal, a string or a BigInt
+   literal included. That sentence now names the numeric literal key
+   of the row `x.k` of B5 and the index of B36 item 3, and points to
+   correction 1 above for the index of a dense array.
+
+**What B45 does not claim.** No result for a receiver that is not an
+ordered record, for an index of a list that is not a list index below
+the length, or for a Number literal index that the language does not
+fix without `NC`. No claim on `Object.getOwnPropertySymbols`,
+`Object.getOwnPropertyDescriptor`, `Object.getOwnPropertyDescriptors`,
+`Reflect.getOwnPropertyDescriptor`, `Reflect.has`, `Reflect.get`,
+`Object.getPrototypeOf`, `Reflect.getPrototypeOf`,
+`Object.isExtensible`, `Object.isFrozen` or other reflection, on the
+identity of a list, on a method, an iteration, a spread, a
+destructuring or a write of it, on the authored value of a deleted
+field, or on the own keys of a record whose own-key order is not in
+the observation. For a dense array, no claim on an index outside the
+row of B5. B45 adds no wire form, no tree family, no `use` operand
+class, no element kind, no key rule of B2 item 6 and no ruling. It
+adds `Reflect` to SG and no other premise.
+
+**Limits.** Each names its first missing obligation.
+
+- **Other records.** `Object.getOwnPropertyNames` and
+  `Reflect.ownKeys` of a record that is not an ordered record need the
+  order of its own keys in the observation of its family.
+- **Other receivers.** An array has the own property `length`, which
+  is not enumerable, so its lists are not those of `Object.keys`. An
+  array, a collection, a Date, a binary leaf, a result object, a
+  wrapper, a key list, a value list, an entry list, a pair or a chunk
+  needs its own row (B5, LLP 0157 B7). A Proxy runs traps. No decoded
+  record is a Proxy.
+- **Other reflection.** Descriptors, symbols, the prototype and
+  extensibility each need a row of B5, and a descriptor read needs the
+  attributes in the observation. `for…in`, `Object.fromEntries`,
+  spread and serialization each need a row of B5.
+- **The lists as values.** A method, an iteration, a spread or a
+  destructuring of a list reads properties of `%Array.prototype%` and
+  calls its functions, and needs a row of B5 for that form. An
+  identity test, a write or a new use of a list needs a row of B5.
+- **Other indices of a dense array.** An index that is not an own
+  index reads `%Array.prototype%` and `%Object.prototype%`, and needs
+  a premise like `OP` for `%Array.prototype%` and a row of B5.
+- **The other limits.** As in the limits of B30–B44.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
 program `Π`, code of `PB` with `T`, SG of B2 item 3 for code that
-reads the global `Array`, `String`, `Date` or `Object`, `RS` with `RW`, `WS`, and the
+reads the global `Array`, `String`, `Date`, `Object` or `Reflect`, `RS` with `RW`, `WS`, and the
 host premise `EL` of B3. For B11, an input of `SR` with the premises of its
 family `F`, P1–P8 of LLP 0155 B1 and NS, SV, IN and H1–H3 of LLP 0160
 B1, the program `ΠS`, and the same renderer, React and host premises.
@@ -12764,8 +13122,16 @@ a Number literal index that the language does not fix, and no `OP`.
 For B44, the premises of B43 with `Object.entries` for
 `Object.values`, IN for the function `entries`, the allocation premise
 for the entry list and its pairs, `NC` for a Number literal index that
-the language does not fix, and no `OP`. For the row `x.k` of B5 and
-for B27, `OP` for each key at which a read reaches
+the language does not fix, and no `OP`. For B45, the premises of the
+lift that it carries, with code of `PB` that can make the reads of
+B45 under its `T`, SG of B2 item 3 with the global `Object` for code
+that calls `Object.getOwnPropertyNames` and with the global `Reflect`
+for code that calls `Reflect.ownKeys`, IN for those two functions,
+A3, `WS`, the allocation premise of LLP 0126 B3 for the list, `NC` of
+B40 for a Number literal index that the language does not fix, and no
+`OP`. For the row of B5 for a dense array, `NC` for a Number literal
+index that the language does not fix (B45 correction 1). For the row
+`x.k` of B5 and for B27, `OP` for each key at which a read reaches
 `%Object.prototype%`.
 
 **Guarantee.** Two completed schedules give equal sampled host
@@ -12919,7 +13285,14 @@ and the key and the value of its pairs: each list has the same length,
 and the pairs at one place have the same key and corresponding decoded
 values, in the same order, in both runs, with no claim on the identity
 of a list or a pair, on their methods, on a destructuring or on an
-authored `undefined` field (R-087). Completed
+authored `undefined` field (R-087). B45 gives the guarantee of B8,
+B16 and B17 for `D`, and in the extents that it states for the direct
+and the virtual carries, with code that also reads
+`Object.getOwnPropertyNames(x)` or `Reflect.ownKeys(x)` of an ordered
+record with the length and the elements of its list: each list has
+the strings of `Object.keys(x)` in the same order, the same in both
+runs, with no claim on descriptors, symbols, the prototype, the
+identity of a list or an authored `undefined` field (R-087). Completed
 decoded equality for `Π`,
 `ΠL` and `ΠN` alone is the premise that the family LLPs prove. This
 LLP does not change it.
@@ -13472,6 +13845,16 @@ exclusions. The list is not complete.
   `Object.entries`, `EnumerableOwnProperties` with the kind
   `key+value`, `EvaluatePropertyAccessWithExpressionKey`, `GetValue`,
   `ToPropertyKey`, `NumericValue` and `RoundMVResult` for B44.
+- `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`
+  revives a parsed array in place, with no deletion, for the row of B5
+  for a dense array (B45 correction 1). The ECMAScript specification,
+  2025 edition and current draft, gives `Object.getOwnPropertyNames`,
+  `GetOwnPropertyKeys`, `Reflect.ownKeys`, the `Reflect` object, the
+  property attributes of clause 18, `OrdinaryOwnPropertyKeys`,
+  `CreateDataProperty`, `OrdinarySetWithOwnDescriptor`,
+  `ValidateAndApplyPropertyDescriptor`, `CreateArrayFromList`,
+  `CanonicalNumericIndexString`, `BigInt::toString` and the Array
+  exotic objects for B45.
 
 ## Invariants
 
@@ -13488,8 +13871,8 @@ and
 code of `PB`, with the lookups of B30, the text of B33, the
 comparisons of B34, the Date reads of B35, the typed-array reads of
 B36, the reads of B37, B38 and B39, the presence and own-key
-reads of B41, the value reads of B42, the value lists of B43 and the
-entry lists of B44,
+reads of B41, the value reads of B42, the value lists of B43, the
+entry lists of B44 and the own-key lists of B45,
 with `NC` of B40 for a
 numeric conversion that the language does not fix and `OP` of B42 for
 a read that reaches `%Object.prototype%`,
@@ -13571,7 +13954,8 @@ Q66.
    specification and the LLPs of B41. B43 with B1–B8, B11–B42, the
    cited lines, the ECMAScript specification and the LLPs of B41. B44
    with B1–B8, B11–B43, the cited lines, the ECMAScript specification
-   and the LLPs of B41.
+   and the LLPs of B41. B45 with B1–B8, B11–B44, the cited lines, the
+   ECMAScript specification, LLP 0112 and the LLPs of B41.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
