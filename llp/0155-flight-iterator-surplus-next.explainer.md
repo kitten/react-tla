@@ -42,7 +42,10 @@ B11, which has no call past `M + 1`. That projection is a safety
 refinement for every admitted profile. Under four fairness obligations
 and a program of at least `M + 1` calls, its image reaches
 `STerminates` of LLP 0153 B11 for every admitted profile, by hand
-proof.
+proof. B15 proves, for the same compositions and every admitted
+profile, that a finite owed program of calls and attachments completes,
+surplus calls and their sites included, under per-obligation fairness.
+It claims no callback delivery.
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -54,6 +57,7 @@ B8. B9 gives the observation equality and the limits. B10 gives the
 bounded model. B11 gives the producer compositions. B12 gives the text
 writer and the induction of the compositions. B13 gives the induction
 of the B10 laws. B14 gives the projection onto the split certificate.
+B15 gives the completion of an owed program on the compositions.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -1590,7 +1594,8 @@ profile with `Calls ≥ NItems + 1`, under the four obligations. Both
 are hand proofs, not TLAPS. Neither is a Q60 bound. The liveness claim
 gives `STerminates` on the image only. It does not give the fairness of
 the certificate on the image, and it does not give completion of
-surplus calls or of a `then` on a surplus site. That the server, the
+surplus calls or of a `then` on a surplus site; B15 gives that on the
+composition, and leaves this claim unchanged. That the server, the
 host and the program supply the four obligations is a premise, as
 source liveness in LLP 0153 B14. The yield and plain-writer
 compositions of B11, `FlightYieldDemand` and the demand model of
@@ -1598,6 +1603,172 @@ LLP 0151 are not projected. LLP 0152 has no split model. Delivery,
 callback order, EOF, rejection, a `then` with only a reject function
 and the development client are not covered. The link to the pinned
 client is the prose of B2–B7 and of LLP 0153 B4 and B11.
+
+### B15: Completion of an owed program on the record and text compositions
+
+TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#OwedCalls
+TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#OwedThens
+TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#OwedWitness
+TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedCalls
+TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedThens
+TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedWitness
+
+B14 gives completion on the image only, through `M + 1`. This section
+gives completion on the composition itself, for a finite program that
+can owe calls and attachments past `M + 1`. It is a hand proof for
+every admitted profile of B14. It adds no step, variable or obligation
+to B14, and the claims, modules, checks and mutants of B14 are
+unchanged.
+
+**The owed program.** Fix `NeedCalls` and a set `NeedThens` with
+`NeedCalls ≤ Calls` and `NeedThens ⊆ 1 … NeedCalls`. The program owes
+the calls `1 … NeedCalls` and a `then` with a resolve function on the
+site of each call in `NeedThens`. It owes nothing else. A call past
+`NeedCalls`, up to `Calls`, and a `then` on another site can run or
+not. The program is finite: `Calls` bounds its calls.
+
+**Obligations.** `OFairSpec` of `FlightSurplusRecordOwed` and
+`FlightSurplusTextOwed` keeps `PSpec`, the transport obligation
+`PService` and the controller obligation `PClient` of B14, and has
+two obligations in place of `PCalls` and `PThens`:
+
+- Calls: weak fairness of `QCall` while `Len(qsites) < NeedCalls`.
+- Attachments: for each `k` in `NeedThens`, weak fairness of `QThen(k)`
+  once call `k` is made.
+
+Each one names a step of the composition, so `ENABLED` is read in the
+composition only, as in B14. With `NeedCalls = NItems + 1` and
+`NeedThens = 1 … NItems + 1` the two are equivalent to `PCalls` and
+`PThens`, so `OFairSpec` is equivalent to `PFairSpec`.
+
+**Settled.** A site is **settled** when its chunk is initialized: the
+cell of the call is `"init"`, or the call took the fast path, which
+makes an initialized chunk at the call (B4). A text item cell settles
+at its row, and another cell at its write with a listener or at a
+`then` after its write (B10).
+
+**Claim (owed completion).** Fix an admitted profile, as in B14, and
+an owed program. Every behaviour of `OFairSpec` satisfies `OwedCalls`:
+eventually `Len(qsites) ≥ NeedCalls`. It satisfies `OwedThens`: for
+each `k` in `NeedThens`, eventually call `k` is made and its site is
+settled. Both are stable.
+
+The proof is a hand argument, not TLAPS. It uses the method of B14
+and these steps of B14 as they stand.
+
+- **K0–K3 need no call or attachment obligation.** K0 is about the
+  steps of the composition. K1 uses only the controller obligation. K2
+  uses only the transport obligation, `Z` of B12 and LLP 0153 B14, and
+  no transport step waits for a call or a `then`. K3 uses only K0–K2
+  and the B10 laws. So `G2` comes under `PSpec`, `PService` and
+  `PClient`, for any program: `GC` and `Idle` hold, `qlatch` holds,
+  `qwi = Len(qbuf) ≥ NItems + 1`, `ProgramRuns` holds, and `QLoop` and
+  `QEndWake` are disabled, in every later state. Every cell of `qbuf`
+  is below `qwi`, so it is written (`WriteOnce`), and it is resolved or
+  initialized, as in K3. In `G2`, `QCall` appends
+  no cell, because `qlatch` holds, and only `QCall` and `QThen` change
+  a client variable.
+- **K4 with `NeedCalls`.** In `G2` the step of the call obligation is
+  enabled exactly when `Len(qsites) < NeedCalls`: `ProgramRuns` holds,
+  and `NeedCalls ≤ Calls` gives `Len(qsites) < Calls`. Only `QCall`
+  changes `qsites`, and it appends one site. By the method with
+  `NeedCalls − Min(Len(qsites), NeedCalls)` and the call obligation,
+  `Len(qsites) ≥ NeedCalls` comes. That is `OwedCalls`. After that,
+  call `k` is made for each `k` in `NeedThens`, and `qsites[k]` does
+  not change again.
+- **K5 with `NeedThens`.** Take `k` in `NeedThens`, in a state of `G2`
+  after K4. The site of call `k` is one of these, by `OutcomeLaw` and
+  `SurplusSplit`:
+  1. *An item or terminal site,* `k ≤ NItems + 1`: the cell `k − 1`.
+  2. *An early reserved extra,* `k ≥ NItems + 2` and the call came
+     before the latch: the cell `k − 1 ≥ NItems + 1`, which only the
+     close loop writes, with the done row (B3). If a `then` gave it a
+     listener before that write, the write initializes it at once and
+     starts a wake, which K1 ends. Call this the **loop** route.
+     Otherwise the write leaves it resolved, and a `then` after the
+     write initializes it. Call this the **late** route. Its parse
+     reads no chunk, so it changes neither the writer chunk nor `qbad`.
+  3. *A fast-path site,* `k ≥ NItems + 2` and the call came at or after
+     the latch: no cell. The site is settled from its call on. The
+     model has no `then` step on it, so the conjunct `k` of the
+     attachment obligation is never enabled and owes nothing.
+
+  In cases 1 and 2 the cell `k − 1` is below `qwi`, so it is resolved
+  or initialized. If it is initialized, the site is settled. If it is
+  resolved, the conjunct `k` of the attachment obligation is enabled:
+  `ProgramRuns` holds and the cell is not `-1`. It stays enabled until
+  `QThen(k)` runs. In `G2` no read, `QLoop` or `QEndWake` runs, a
+  `QCall` does not change `qbuf`, and only `QThen(k)` changes the cell
+  `k − 1`: no other call has that index (`DistinctSites`). So the
+  attachment obligation gives a `QThen(k)` step. Its resolved branch
+  initializes the cell. An initialized cell does not change again,
+  because `QThen` is disabled on it and no write reaches it. That is
+  `OwedThens`.
+
+**Separation of the routes.** The claim does not say which route a
+surplus site takes. The schedule decides it. A surplus call before the
+latch reserves an extra that the close loop writes; a surplus call at
+or after the latch takes the fast path (B5). The loop route needs a
+`then` before the loop write, and the late route needs one after it.
+Only the late route needs the attachment obligation. An early reserved
+extra with no owed `then` can stay resolved forever, and a fast-path
+site needs no step. An item, terminal or extra cell that is
+initialized at a late `then` keeps no listener flag. The flag records
+only a `then` on a pending cell.
+
+**Delivery is not claimed.** Settled is a state of the model: an
+initialized chunk, and for the loop route a wake that ended. The model
+does not run callbacks. It has no `then` on an initialized cell or on
+a fast-path chunk, it does not count notifications, and one wake
+stands for all listeners of a cell. So the claim gives no callback
+call, count or order. Delivery and order are only those of B8, under
+the premises of LLP 0141 B8, which B8 derives from the source, not
+from this model.
+
+**Premises.** `NeedCalls ≤ Calls`: with `NeedCalls > Calls`, every
+state has `Len(qsites) ≤ Calls < NeedCalls`, so `OwedCalls` fails on
+every behaviour. `NeedThens ⊆ 1 … NeedCalls`: a `then` on a call that
+is not owed can stay disabled forever. The proof needs both, and no
+premise on a call or `then` that is not owed. It does not need
+`NeedCalls ≥ NItems + 1`. With `NeedCalls ≥ NItems + 1` and
+`1 … NItems + 1 ⊆ NeedThens`, K4 and K5 above give the conclusions of
+K4 and K5 of B14, so K6 of B14 gives `SplitTerminates` under
+`OFairSpec` too. That corollary is a hand proof and is not checked.
+
+**Checks.** `pnpm check` runs, with one record item, `RetP = 1`,
+`Calls = 3`, `NeedCalls = 3` and `NeedThens = {1, 2, 3}`, so one owed
+surplus call with an owed `then`:
+
+| Model | Writer | Properties | Distinct states |
+| --- | --- | --- | --- |
+| `FlightSurplusRecordOwed` | record | `OwedCalls`, `OwedThens`, `OwedWitness` under `OFairSpec` | 14,237 |
+| `FlightSurplusTextOwed` | text | `OwedCalls`, `OwedThens`, `OwedWitness` under `OFairSpec` | 14,237 |
+
+Each count is that of the B14 checks at the same constants, so the two
+new constants add no state. Each check took about 31 s on tla-ts.
+
+`surplus-owed.mutants.mjs` has ten mutants. Faults: the call
+obligation only through `NItems + 1`, as `PCalls` (`OwedCalls`, both
+writers); and no attachment obligation on the site of call
+`NItems + 2` (`OwedThens`, both writers). Witnesses: `OwedWitness`
+excludes the states where an owed surplus site has settled by one
+route, and the checker reaches each route, fast, loop and late, with
+both writers.
+
+**Limits of the checks.** One item and three calls give one surplus
+call. So at most one extra is reserved, the close loop runs at most
+one turn, and no call runs inside a loop wake. The checks are
+regressions of the proof, not a premise of it.
+
+**Limits.** The claim covers the record compositions with `p ≥ 1` and
+the text compositions, for every admitted profile and every owed
+program with the two premises, under the four obligations of
+`OFairSpec`. It is a hand proof, not TLAPS, and not a Q60 bound. That
+the server, the host and the program supply the obligations is a
+premise. It gives no callback, no fairness of the image and no claim
+about a call or `then` that is not owed. The yield and plain-writer
+compositions of B11 are not covered. The link to the pinned client is
+the prose of B2–B7.
 
 ## Boundary contract
 
@@ -1612,6 +1783,10 @@ about models, safety only. B14 maps those compositions to the split
 certificate of LLP 0153 B11 for every such profile. Under the four
 obligations of B14 and `Calls ≥ NItems + 1`, the image reaches
 `STerminates`. That is a hand proof of completion on the image only.
+B15 gives, under the transport and controller obligations of B14 and
+an obligation for each owed call and `then`, that a finite owed
+program completes on the compositions, with each owed site settled.
+That is a hand proof of model states, not of callback delivery.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -1680,6 +1855,8 @@ clients to `FlightSurplusNext`. `FlightSurplusSplitProjection` (B14)
 maps the record and text compositions to the split certificate of
 LLP 0153 B11. `FlightSurplusRecordSplit` and `FlightSurplusTextSplit`
 check that projection and the completion of its image.
+`FlightSurplusRecordOwed` and `FlightSurplusTextOwed` (B15) check the
+completion of an owed program on the compositions.
 
 ## Rulings
 
@@ -1695,7 +1872,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    0150–0154. The induction of B12, with LLP 0153 B13. The induction
    of B13. The safety projection of B14, with B12, B13 and LLP 0153
    B12–B13. The liveness projection of B14, with the safety
-   projection, `Z` of B12, the B10 laws and LLP 0153 B14.
+   projection, `Z` of B12, the B10 laws and LLP 0153 B14. The owed
+   completion of B15, with K0–K3 of B14 and the B10 laws.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
@@ -1708,6 +1886,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusNextInduction --only FlightSurplusNextInduction.alt`),
    the projection of B14 and its mutants
    (`--only FlightSurplusRecordSplit --only FlightSurplusRecordSplit.alt --only FlightSurplusTextSplit --only FlightSurplusTextSplit.alt`),
+   the owed completion of B15 and its mutants
+   (`--only FlightSurplusRecordOwed --only FlightSurplusTextOwed`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.
