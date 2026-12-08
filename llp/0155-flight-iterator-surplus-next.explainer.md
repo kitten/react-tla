@@ -48,7 +48,11 @@ surplus calls and their sites included, under per-obligation fairness.
 It claims no callback delivery. B16 proves row dispatch safety,
 transport progress and the same owed completion for the yield and
 plain-writer compositions of B11, for every admitted profile, with no
-split projection.
+split projection. B17 projects the plain-writer composition onto the
+split certificate of LLP 0152 B11, as B14 does for the record and text
+compositions: a safety refinement for every admitted profile and, under
+the four obligations of B14 and at least `M + 1` calls, `STerminates`
+of LLP 0152 B11 on the image, by hand proof.
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -61,7 +65,9 @@ bounded model. B11 gives the producer compositions. B12 gives the text
 writer and the induction of the compositions. B13 gives the induction
 of the B10 laws. B14 gives the projection onto the split certificate.
 B15 gives the completion of an owed program on the compositions. B16
-carries B15 to the yield and plain-writer compositions.
+carries B15 to the yield and plain-writer compositions. B17 gives the
+projection of the plain-writer composition onto the split certificate
+of LLP 0152.
 
 This LLP advances Q62 coverage for these families only. The Q62
 coverage requirement is still unmet. It gives no qualified pass and no
@@ -1603,9 +1609,8 @@ composition, and leaves this claim unchanged. That the server, the
 host and the program supply the four obligations is a premise, as
 source liveness in LLP 0153 B14. The yield and plain-writer
 compositions of B11, `FlightYieldDemand` and the demand model of
-LLP 0151 are not projected. LLP 0152 B11 adds a split certificate of
-the scalar return, but no projection of the plain-writer composition
-onto it is proved. Delivery,
+LLP 0151 are not projected here. B17 projects the plain-writer
+composition onto the split certificate of LLP 0152 B11. Delivery,
 callback order, EOF, rejection, a `then` with only a reject function
 and the development client are not covered. The link to the pinned
 client is the prose of B2–B7 and of LLP 0153 B4 and B11.
@@ -1988,10 +1993,12 @@ writer kind (step 1), but K5 reads only the state of the cell. ∎
 the B10 laws. K2 of B14 ends with the image of `GC` under `PS` and T3
 and T4 of LLP 0153 B14, but only K6 of B14 uses them, and B15 does
 not. Steps 1–3 use no certificate. LLP 0151 has only its demand model,
-with no split certificate. LLP 0152 B11 adds a split certificate of the
-scalar return, but no projection of `FlightSurplusReturn` onto it is
-proved. So this section gives no analogue of `SplitTerminates` and no
-fairness of an image. With `NeedCalls ≥ NItems + 1` and
+with no split certificate. So this section gives no analogue of
+`SplitTerminates` and no fairness of an image. B17 projects
+`FlightSurplusReturn` onto the split certificate of LLP 0152 B11 and
+gives the analogue of `SplitTerminates` for it, with steps 1 and 2 of
+this section as premises. B17 does not change this section.
+With `NeedCalls ≥ NItems + 1` and
 `1 … NItems + 1 ⊆ NeedThens`, K5 gives a fact on the composition: each
 of the cells `1 … NItems + 1` is initialized. For the plain writer the
 parse of the terminal cell then has set `qwst` to `"init"`.
@@ -2049,6 +2056,239 @@ through `M + 1`. EOF, rejection, a `then` with only a reject function
 and the development client are not covered. The link to the pinned
 client is the prose of B2–B7.
 
+### B17: A projection of the plain-writer composition onto the split certificate of LLP 0152
+
+TLA tree/l4/flight-wire/FlightSurplusReturnSplit.tla#SplitRefines
+TLA tree/l4/flight-wire/FlightSurplusReturnSplit.tla#SplitListener
+TLA tree/l4/flight-wire/FlightSurplusReturnSplit.tla#SplitLaws
+TLA tree/l4/flight-wire/FlightSurplusReturnSplit.tla#SplitTerminates
+
+This section is the analogue of B14 for `FlightSurplusReturn` of B11
+(LLP 0152, the plain writer). The target is the split certificate
+`FlightReturnSplitCertificate` of LLP 0152 B11, which has no call past
+`M + 1`. It has a safety part and a liveness part. Each is a hand proof
+for every admitted profile, and the liveness part needs
+`Calls ≥ NItems + 1`. The section adds no step, variable or obligation
+to `FlightSurplusReturn`. The bounded clients of `FlightReturnDemand`
+and `FlightReturnSplitDemand` and the claims, modules, checks and
+mutants of B11–B16 and of LLP 0152 do not change.
+
+**Admitted profiles.** Those of `FlightSurplusReturn` in B16:
+`NItems ≥ 1`, `NRoot = 2`, `NReg = RetNReg`, `RPair = RetRPair`,
+`Want = 0`, any `Calls ∈ Nat`, and the other `ASSUME` clauses of the
+modules that it extends. They meet the profile of LLP 0152 B12.
+
+**The projection `PR`.** `FlightSurplusReturnSplit` maps a state of the
+composition to a state of the split certificate.
+
+- The producer and transport variables map as in `RD` of LLP 0152 B6
+  (`YIt`, `YNid`, `YDebt`, `{0}`, `YQ`, `YWire`, `YClosed`), and `rd`
+  maps to `Len(dec)`.
+- `cells`, `tc`, `ri` and `wi` map as in `PS` of B14: the cells
+  `1 … Min(Len(qbuf), M)`, cell `M + 1` as `tc`, the program ordinal
+  cut at `M + 1`, and the number of dispatched item rows.
+- `objs` counts the objects of the initialized record item cells, and
+  each `val` is the rank of its object in that set. The plain writer
+  makes no object (`WObj` needs `Ret = "ref"`), so no writer object
+  exists. The objects of text items, of the terminal result, of extras
+  and of the fast path are not certificate objects.
+- `chunk` comes from `qdefs`, `wch` is `qwst` and `bad` is `qbad`. The
+  certificate has no `wrefs`, `xch` or `tval`, because the word has no
+  return definition and the terminal value is a scalar.
+
+`pv` is the producer part of the mapping, as in B14. It adds no state:
+each check has the distinct-state count of `FlightSurplusReturn` at the
+same constants.
+
+**Claim (safety projection).** Fix an admitted profile. Under `PR`,
+`CInit` maps to a state of `RInit` of the certificate, and each `CNext`
+step from a reachable state maps to an `SNext` step or to a step that
+changes no certificate variable. So every behaviour of `CSpec` maps to a
+behaviour of `SSpec`. This is `SplitRefines` for every admitted profile.
+LLP 0152 B12 proves the five split invariants and `SListenerLaw` of
+`SSpec` for every admitted profile, so `SplitLaws` and `SplitListener`
+hold on every behaviour of the composition. A step that changes no
+certificate variable keeps `cells` and `tc`, so it meets `ListenerStep`.
+
+The proof is a hand case analysis, not TLAPS. It uses these facts about
+reachable states of the composition, each proved for every admitted
+profile: `Z′` of B16 (R1⁻, R2 and C1–C6), the B10 laws on the mapped
+state (B13, through the refinement of B16 step 1), and the layout
+lemmas of B16 for the plain word.
+
+**The job clauses.** `RD` reads `InBlock` and `JobStart`, so the
+producer steps need R1 of LLP 0152 B13, which is R1⁻ and the two job
+clauses `SRelJobs`. The argument of LLP 0152 B13 holds here: a step of
+the composition is a `Next` step of the loop model with more conjuncts,
+or a client step that keeps every producer variable. The first push of
+a record job takes `reg` to `JobStart[1]` and the push of the writer row
+takes `reg` to `Writer`, with `N ≤ reg` before (R1⁻). Inside a job only
+`Push` and `Read` run (`JobNext`), and neither changes `N`.
+
+**Producer and transport steps.** A `CLift(JobNext)` step with no
+regular read changes no client variable and does not change `dec`. The
+producer and transport cases of LLP 0152 B13 name only producer
+variables, `dec`, R1 and R2. So each maps, word for word, to `RYield`,
+`RReturn`, `RFlush` or a stutter.
+
+**Read steps.** A read of the regular entry `k = Len(dec) + 1`
+dispatches `r = CRow(k)`. The read waits for `Idle`, so no wake runs and
+close is not inside its loop. Before `C` the latch is open (C4), so
+`qwi` is the number of dispatched item rows (`CursorLaw`). The cases are
+by L1.
+
+- `k ≤ 2`, an item definition, a text item and a record owner: as in
+  B14, with LLP 0152 B13 for the certificate actions (`Read`, `Read`,
+  `Read` and `SReadY`).
+- The writer row: `ReadW`. `m = Writer − 1`, so `qwst = "none"` (C3).
+  After the step `qwst = "resolved"` and `qwrefs = {}`, and `qbad` stays
+  false. `wch` goes from `"none"` to `"resolved"`.
+- `C`: `SReadC`. Every item row is read (L1), so the latch write is at
+  index `M`, and `m ≥ Writer` gives `qwst ∈ {"resolved", "init"}` (C3).
+  With a listener on the reserved cell `M + 1`, the cell initializes.
+  Its parse reads `{U}`, sets `qwst` to `"init"` and keeps `qbad`,
+  because `qwrefs = {}`. It makes one object, the result, which is not a
+  certificate object. So `objs` and every rank stay the same. This is
+  `SReadC` with `Settle(wch) = "init"`. With no listener the cell is
+  resolved with the job of `C`, as a new cell when no call reserved it.
+  The latch and the terminal wake are not mapped.
+
+**Program steps.** As in B14. A call with ordinal `n + 1 ≤ M` is
+`SDemand`, the call with ordinal `M + 1` is `SDemandDone`, and a call
+with ordinal at least `M + 2` is a stutter. A `then` on the cell of call
+`k ≤ M` is `SAttach(k)`. A `then` on the cell of call `k ≥ M + 2` is a
+stutter. A `then` on the cell of call `M + 1` is `SAttachDone`. A
+resolved terminal cell exists only after `C` is read (C6), so
+`qwst ∈ {"resolved", "init"}` (C3). Its first `then` initializes it,
+sets `qwst` to `"init"`, keeps `qbad` and makes only the result object.
+So `objs` stays the same, as in `SAttachDone`. A fast-path call makes an
+object that is not a certificate object, so no rank changes.
+
+**Controller steps.** As in B14: a turn of the close loop and the end of
+a wake are stutters.
+
+**The scalar terminal makes no certificate object.** `SReadC` and
+`SAttachDone` keep `objs` and `bad`. This is a fact of the two actions,
+which `SplitRefines` checks on each step of the projection. It is not
+part of `SCellIdentity`, which reads only the item cells. The mutant
+`surplus-return-split-terminal-object` counts the result object of the
+terminal cell as a certificate object, and `SplitRefines` fails.
+
+**Projection direction.** As in B14. The mapping goes from the
+composition to the certificate only. The composition has behaviours
+that the certificate forgets: surplus calls, extras, the fast path, the
+close loop and wakes, and its reads wait for `Idle`. Each case shows
+the guard of the certificate action true only for a concrete step that
+happened. So the claim gives no fairness of the image.
+
+**Liveness.** `PFairSpec` of `FlightSurplusReturnSplit` has the four
+obligations of B14 on the steps of the composition: the transport
+obligation, which is `OService` of B16 (the `Service` steps of
+`FlightReturnDemand`, lifted by `CLift`), the controller obligation,
+calls through the terminal ordinal, and a `then` on the cell of each
+call through the terminal ordinal. No surplus call and no `then` on a
+surplus site is owed. `SplitTerminates` is `STerminates` of LLP 0152
+B11 on the image.
+
+**Claim (liveness projection).** Fix an admitted profile with
+`Calls ≥ NItems + 1`. Then every behaviour of `PFairSpec` satisfies
+`SplitTerminates`.
+
+The proof is a hand argument, not TLAPS. It uses the safety claim
+above, `Z′` of B16, the B10 laws on the mapped state, and B16 steps 2
+and 3. It uses no finite check as a premise. Each fairness conjunct names a step of the composition, so `ENABLED`
+is read in the composition only, as in B14.
+
+- H0, **transport progress.** B16 step 2 gives, under the transport and
+  controller obligations, that every behaviour reaches `GC`, `GC` is
+  stable and `Len(dec) = Done` in `GC`. It uses K0 and K1 of B14 and
+  no call or attachment obligation.
+- H1, **the image of `GC`.** At `GC`, `fl = "idle"` gives `sub = ⟨⟩`,
+  `closed` gives `N = Done` (R1⁻) and R2 gives `m = N`. The producer
+  part of `PR` is that of `RD`. So, as in LLP 0152 B14 part b, the image
+  has `YClosed`, every row read, `YReg = Done` and `YIt = NItems + 2`:
+  it satisfies `GT`, and `GT` is stable on the image because `GC` is
+  stable.
+- H2, **owed completion of the terminal program.** Take the owed
+  program of B16 step 3 with `NeedCalls = NItems + 1` and
+  `NeedThens = 1 … NItems + 1`. It is admitted, because
+  `Calls ≥ NItems + 1`. Its call obligation is `PCalls` and its
+  attachment obligation is `PThens`, so `PFairSpec` is `OFairSpec` of
+  `FlightSurplusReturnOwed` with `pv`, which constrains no step. B16
+  step 3 gives `OwedCalls` and `OwedThens`, and both are stable. So a
+  state comes in which `Len(qsites) ≥ NItems + 1`, and the image has
+  `ri = NItems + 1`. By `OutcomeLaw` the site of call `k ≤ NItems + 1`
+  has the cell `k − 1`, so it is settled exactly when the cell `k` is
+  initialized. So a state comes in which each of the cells
+  `1 … NItems + 1` is initialized. By the stability of `GC` and of the
+  two owed properties, a state comes in which all of these hold. K3 of
+  B14, which B16 step 3 uses, gives `Len(qbuf) ≥ NItems + 1` there.
+- H3, **the goal on the image.** In that state the image has `GT`,
+  `ri = NItems + 1`, each item cell initialized (`ItemCells` is
+  `1 … NItems`, by K3) and `tc.st = "init"`. `SWriterReady` on the image
+  (the safety claim) gives `wch = "init"`. No return definition is
+  owed. This is the body of `STerminates`, which is `RTerminates` of
+  LLP 0152 B7. So `SplitTerminates` holds.
+
+With `Calls ≤ NItems` the image never has `ri = NItems + 1`, and
+`SplitTerminates` fails on every behaviour, as in B14. The proof gives
+no claim about surplus calls or a `then` on a surplus site. B16 gives
+their completion on the composition when they are owed.
+
+**No fairness of the image and no callback claim.** The proof does not
+show that the image satisfies `STransport`, `SCalls` or `SHandlers` of
+the certificate, and it uses none of them. A listener is a flag, as in
+LLP 0152 B11. The claim gives no callback call, count or order.
+Delivery and order are only those of B8 and of LLP 0160.
+
+**Checks.** `pnpm check` runs, with one record item and three calls,
+so one surplus call:
+
+| Model | Properties | Distinct states |
+| --- | --- | --- |
+| `FlightSurplusReturnSplit` | `SplitLaws`, `SplitRefines`, `SplitListener` | 10,481 |
+| `FlightSurplusReturnSplit.alt` | `SplitTerminates` under `PFairSpec` | 10,481 |
+
+Each count is the distinct-state count of a tla-ts 0.0.10 run of the
+committed module and configuration, the count of
+`FlightSurplusReturnOwed` at the same constants. Each check took about
+10 s.
+
+`surplus-return-split.mutants.mjs` has seven faults. Projection: the
+result object of the terminal cell counted as a certificate object
+(`SplitRefines`); the raw write index `qwi` in place of the dispatched
+item rows (`SplitRefines`); the last cell in place of cell `M + 1` as
+the terminal (`SplitRefines`); and the program ordinal not cut at
+`M + 1` (`SplitLaws`). Client: a yield row that initializes a reserved
+record cell with no listener (`SplitListener`). Controller: no
+controller obligation (`SplitTerminates`). Program: a program bound of
+`NItems` calls (`SplitTerminates`).
+
+With four calls, the call count of `FlightSurplusReturn.cfg` in B11,
+the safety properties and `SplitTerminates` each passed once on 40,589
+distinct states, the count of `FlightSurplusReturn` in B11, in about
+38 s each. Four calls reach a call inside a loop wake. These runs are
+not part of `pnpm check`. They used the committed module with a scratch
+configuration that differs from the committed ones only in `Calls`.
+
+**Limits of the checks.** As in B14: in `pnpm check`, one item and three
+calls give at most one surplus call, at most one extra and at most one
+turn of the close loop, and no call inside a loop wake. All runs have
+one record item and no text item. The checks are regressions
+of the proofs, not a premise of them.
+
+**Limits.** The claims cover `FlightSurplusReturn` for every admitted
+profile, the liveness claim with `Calls ≥ NItems + 1` under the four
+obligations. They are hand proofs, not TLAPS, and not a Q60 bound. The
+liveness claim gives `STerminates` on the image only. It gives no
+fairness of the certificate on the image and no completion of a surplus
+call or a `then` on a surplus site. That the server, the host and the
+program supply the four obligations is a premise. `FlightSurplusYield`
+and the demand model of LLP 0151 are not projected, because LLP 0151
+has no split certificate. EOF, rejection, a `then` with only a reject
+function and the development client are not covered. The link to the
+pinned client is the prose of B2–B7 and of LLP 0152 B4 and B11.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
@@ -2067,7 +2307,11 @@ an obligation for each owed call and `then`, that a finite owed
 program completes on the compositions, with each owed site settled.
 That is a hand proof of model states, not of callback delivery. B16
 gives the row word, transport progress and the same owed completion
-for the yield and plain-writer compositions, by hand proof.
+for the yield and plain-writer compositions, by hand proof. B17 maps
+the plain-writer composition to the split certificate of LLP 0152 B11
+for every admitted profile, and under the four obligations of B14 and
+`Calls ≥ NItems + 1` its image reaches `STerminates`. That is a hand
+proof of completion on the image only.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -2142,6 +2386,9 @@ completion of an owed program on the compositions.
 without the job clauses for any word. `FlightSurplusYieldOwed` and
 `FlightSurplusReturnOwed` check the relation of B16 and the owed
 completion on the yield and plain-writer compositions.
+`FlightSurplusReturnSplit` (B17) maps the plain-writer composition to
+the split certificate of LLP 0152 B11 and checks that projection and
+the completion of its image.
 
 ## Rulings
 
@@ -2160,7 +2407,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    projection, `Z` of B12, the B10 laws and LLP 0153 B14. The owed
    completion of B15, with K0–K3 of B14 and the B10 laws. The transfer
    of B16, with Lemma W, B12, B13, K0–K2 of B14, LLP 0153 B14 C0–C6 and
-   B15.
+   B15. The projection of B17, with B16, B13, K0, K1 and K3 of B14
+   and LLP 0152 B12–B14.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
@@ -2177,6 +2425,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusRecordOwed --only FlightSurplusTextOwed`),
    the transfer of B16 and its mutants
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
+   the projection of B17 and its mutants
+   (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
    and `pnpm check:quick`. No runtime, wire or boundary probe or
    callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.

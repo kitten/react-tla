@@ -459,11 +459,10 @@ Prose-only. Each of these stays open:
   reservations in the models, which stay bounded through `M + 1`
   (LLP 0151 B13), the split models of B11 included. LLP 0155 gives
   them in source prose;
-- a projection of the plain-writer composition of LLP 0155 B11
-  (`FlightSurplusReturn`) onto the split certificate of B11, the
-  analogue of LLP 0155 B14 for this family. LLP 0155 B16 gives its
-  refinement to the abstract client model and its owed completion
-  without that projection;
+- fairness of the certificate on the image of the plain-writer
+  composition of LLP 0155 B11 (`FlightSurplusReturn`). LLP 0155 B17
+  projects that composition onto the split certificate of B11, with
+  `STerminates` on the image, but gives no fairness of the image;
 - listener delivery order beyond LLP 0141 B9;
 - the other gaps of LLP 0145 B8 and LLP 0151 B10.
 
@@ -539,7 +538,11 @@ until a `then` (`SDoneCell`). Chunk `U` is initialized exactly when the
 terminal cell is (`SWriterReady`, which is `WriterReady` of B4).
 Every definition that a record cell reads is initialized
 (`SDefsReady`), and the record cell objects are distinct
-(`SCellIdentity`). The terminal value is `r` and no object.
+(`SCellIdentity`). `SCellIdentity` reads only the item cells. That the
+terminal value is `r` and no object is a fact of the actions, not an
+invariant: `SReadC` and `SAttachDone` keep `objs` and `bad`. So a model
+that refines `SSpec` (`RSRefines` of B13, `SplitRefines` of LLP 0155
+B17) makes no certificate object at the terminal cell.
 
 **Obligations.** As in LLP 0153 B11: transport, calls through ordinal
 `M + 1`, and a `then` on every called cell. `STerminates` is
@@ -588,10 +591,10 @@ B13 and B14 are listed there.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
 listener order are not modelled. Calls past `M + 1` are not modelled.
-No projection of the plain-writer composition of
-[LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B11 onto
-this certificate is proved (B10). The checks are finite. B12, B13 and
-B14 give the proofs.
+[LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B17
+projects the plain-writer composition of LLP 0155 B11 onto this
+certificate, with no fairness of the image (B10). The checks are
+finite. B12, B13 and B14 give the proofs.
 
 ### B12: Induction for the split certificate
 
@@ -916,9 +919,10 @@ of LLP 0153 B14 is not run again.
 - calls past `M + 1`, a development client and the gaps of B10;
 - the TLA+ semantics of `ENABLED` under `INSTANCE` beyond the two
   checkers of LLP 0153 B14;
-- a projection of the plain-writer composition of LLP 0155 B11 onto
-  the certificate of B11, and so an analogue of `SplitTerminates` of
-  LLP 0155 B14 for it.
+- fairness of the certificate on the image of the plain-writer
+  composition of LLP 0155 B11. LLP 0155 B17 gives the projection onto
+  the certificate of B11 and the analogue of `SplitTerminates` of
+  LLP 0155 B14 for it, but no fairness of the image.
 
 B14 gives no Q60 cutoff, no Q62 qualified pass and no Q66 claim.
 

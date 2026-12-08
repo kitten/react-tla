@@ -194,8 +194,9 @@ by LLP 0151 B4 for an item, LLP 0152–0154 B4 for the terminal and
 LLP 0155 B5 for a reserved extra. On a handle of items 2–4 an outcome
 can also hold nested records, dense arrays and text or binary leaves
 (LLP 0157 B1 item 1), which LLP 0151 B4 does not cover. A text or
-binary definition is installed before its first reader (LLP 0134 B8,
-as LLP 0161 B1 states), so such a parse reads it initialized and does
+binary definition precedes its first referring model (LLP 0107 B2),
+and the regular queue keeps that order under every cut (LLP 0134 B8).
+So such a parse reads it initialized and does
 not wait on it. A parse that ends `BLOCKED` on a
 Blob completes when the last missing row at a `b` is dispatched
 (LLP 0158 B6, B13 and B8). A fast-path chunk is `INITIALIZED` at the
@@ -270,7 +271,7 @@ A cell of LLPs 0150–0154 without Blob leaves is never deferred: its
 parse reads only initialized definitions or chunk `U` (LLP 0151 B4,
 LLP 0152–0154 B4). A cell of a handle of items 2 and 3 without Blob
 leaves is never deferred either: its text and binary definitions are
-installed before its parse (LLP 0134 B8, as in B3). A surplus cell reads no chunk (LLP 0155 B6) and is
+installed before its parse (LLP 0107 B2 and LLP 0134 B8, as in B3). A surplus cell reads no chunk (LLP 0155 B6) and is
 never deferred.
 
 **Summary.** The grant kind of `c` depends on whether a function was

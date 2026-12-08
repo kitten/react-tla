@@ -155,7 +155,8 @@ SWriterReady == WriterReady
 SDefsReady == DefsReady
 
 (* Each cell holds the item of its ordinal, and the record cell objects are
-   distinct, in every order of handlers. The terminal value is no object.
+   distinct, in every order of handlers. It reads only the item cells: that
+   the terminal value makes no object is the frame of SReadC and SAttachDone.
    @ref LLP 0152#b11 *)
 SCellIdentity == CellIdentity
 
