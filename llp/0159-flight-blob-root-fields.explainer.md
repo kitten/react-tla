@@ -38,12 +38,14 @@ directly by a root field. B18 lists the obligations for further
 nesting. B19 discharges them by one structural induction for
 successful finite fresh trees of records, dense arrays, Blobs, Maps
 with scalar keys, Sets and exact native Promises at any depth, with
-short scalar leaves and empty containers.
+short scalar leaves and empty containers. B20 adds long-text leaves at
+every position of those trees, Map keys and whole Promise results
+included.
 
 This is a source proof in prose for every finite number of such
-fields, iterator fields, readers, items, Blob leaves, containers,
-collections, Promises and windows under the premises of B1, B12–B15,
-B17 and B19. It
+fields, iterator fields, readers, items, Blob leaves, long texts,
+containers, collections, Promises and windows under the premises of
+B1, B12–B15, B17, B19 and B20. It
 advances Q62 coverage for this class only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 Q60 cutoff.
@@ -515,7 +517,9 @@ missing premise. The list is not complete.
   before they first suspend are covered for `MRF` of B19 by LLP 0156
   B16 (`MRFH`), under KH1–KH5, KR and EH of that section, and
   LLP 0162 B25 carries `MRFH` to the final tree for the container.
-  Other hint sites are as in the limits of LLP 0156 B16.
+  Other hint sites are as in the limits of LLP 0156 B16. Hints with
+  the long texts of B20 and Q61 for `MRL` are open, with their first
+  missing steps beyond B20.
 - **Rejection, aliases across outcomes, authored ledger use,
   outcome-dependent call programs and the excluded lanes.** As in
   LLP 0157 B10.
@@ -2426,8 +2430,10 @@ first missing premise.
   record field at revival (6515), and the client value of a chunk `q`
   whose result is `undefined`.
 - **A string of 1024 or more units at any position, also as a Promise
-  result.** The long-text slot token of the set `L` of LLP 0107 and the
-  order of its text row against its holder row (4332).
+  result.** B20 admits it when it has no lone surrogate and its UTF-8
+  length and the IDs are in the bounds of LLP 0107, with the slot
+  token, the order of its text row against its holder row and the
+  client decode under every cut.
 - **Negative zero, NaN, the infinities, BigInt and the other leaves of
   LLP 0107, and Dates.** The walk step of their encodings (4061) and
   their charges. This section proves the scalar step only for the
@@ -2449,20 +2455,369 @@ first missing premise.
 
 No model run checks `MRF`.
 
+### B20: Long-text leaves and whole long-text Promise results
+
+Prose-only. This section widens the leaves of B19 by one kind. A
+**long text** `ℓ` is a primitive string with these properties, which
+are items 1–3 of LLP 0148 B1 as LLP 0149 B1 item 2 reads them for a
+field:
+
+- it has 1024 or more UTF-16 units;
+- every unit sequence is a Unicode scalar value, so the string has no
+  lone surrogate;
+- its UTF-8 length `Lℓ` is at most `2^31 - 1`.
+
+Any first unit is allowed, `$` included, and the string can end with
+`Z`. Let `MRL` be `MRF` with these changes:
+
+1. **Grammar.** `V ::= s | ℓ | β | {…} | […] | Map⟨…⟩ | Set⟨…⟩ | Promise⟨W⟩`,
+   with the other forms as in B19. `W` is a `V` that is not a Promise,
+   so `W` can be a long text. Each Map key `ci` is a short scalar or a
+   long text. A long text is a **leaf**, not a node. It has no identity
+   in the walk.
+2. **Positions.** A long text can be at each position of B19 item 6:
+   a field of `R`, a record key, an array index, a Map value, a Set
+   member or the result of one Promise. It can also be a Map key. Two
+   positions can hold equal strings. They are two slots, and each one
+   counts.
+3. **Keys and members.** The keys of each Map are distinct by
+   SameValueZero, and the scalar members of each Set are distinct by
+   SameValueZero, as in every native Map and Set. For two strings this
+   is equality by value. So the string keys of a Map, short and long,
+   are distinct by value, and so are the string members of a Set.
+4. **Realm and host.** Items 1 and 4 of LLP 0149 B1: the taint
+   registry has no entry, the built-ins that the walk tests are
+   unmodified, and the host is one healthy Node writable in byte mode
+   with the host `Buffer.byteLength` and `TextEncoder`. The Node
+   config defines `byteLengthOfChunk`
+   (`Source packages/react-server/src/ReactServerStreamConfigNode.js:306@f732f2ad70f3`).
+   There is no tee. The allocation premise of LLP 0126 B3 covers each
+   long text, each header and each decoded string.
+5. **Bound.** Let `nT` be the number of slots that hold a long text,
+   over all trees. The ID bound of B5 and B19 becomes
+   `AT = AR + nT ≤ 2^31 - 1`. This is the admission test of LLP 0107
+   with the set `L` added. Each `Lℓ` is at most `2^31 - 1`, which is
+   the bound `H` of LLP 0107.
+
+Items 1–7 of B19 hold for the nodes of `MRL` with these changes. Each
+input of `MRF` is an input of `MRL` with `nT = 0`. So this section
+repeats the results of B19 as cases of one induction, with one more
+leaf step.
+
+**Server: the long-text step.** Take a visit of a long text `ℓ` by a
+walk of kind W1–W3, with a parent `c` and a slot key `k`. Here `c` is
+`R`, a record or array of the tree, a list `E` or a pair, and `c[k]`
+is an own data field that holds `ℓ`. `ℓ` is not an object, so the walk
+makes no lookup, writes no path entry and reads no `modelRoot`. The
+walk takes the string branch
+(`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`):
+
+1. The taint test finds no entry
+   (`Source packages/react-server/src/ReactFlightServer.js:776@f732f2ad70f3`).
+2. The walk adds `|ℓ|` to the row size. It reads the row size only to
+   defer an element or a lazy value (4811, 4894). The trees hold
+   neither, so the larger size changes no step.
+3. If `ℓ` ends with `Z`, the walk tests whether `c[k]` is a Date.
+   `c[k]` holds the string, and `Date` is unmodified (B19 item 5), so
+   the test is false and runs no authored code.
+4. `|ℓ| ≥ 1024` and `byteLengthOfChunk` is defined, so the walk calls
+   `serializeLargeTextString` (5265). It does not reach
+   `escapeStringValue`.
+5. `serializeLargeTextString` adds one pending unit and reserves the
+   ID `t = nextChunkId++`
+   (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`).
+   `emitTextChunk` adds one pending unit for the header. The content
+   chunk is `ℓ` itself, and its byte length is `Lℓ`. The header is `t`
+   in lowercase hex, `:T`, `Lℓ` in lowercase hex and `,`. One call of
+   `queueAtomicPair` pushes the sentinel, the header and the content
+   to the regular queue. There is no tee, so no tee call runs
+   (`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactServerStreamConfigNode.js:226@f732f2ad70f3`).
+6. The walk returns `"$"` followed by `t` in lowercase hex
+   (`Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`).
+   This reference string takes the place of `ℓ` in the row.
+
+The step makes no task, no unit object, no dedupe entry and no creator
+read. It reads no `currentUnit` and makes no ledger call. The pair
+counter of the tee that `queueAtomicPair` advances is read only by the
+tee path, `closeTeeIfComplete`, which returns at once with no tee
+(`Source packages/react-server/src/ReactFlightServer.js:1020@f732f2ad70f3`).
+
+Take the visit of a long-text result `W = ℓ` of a Promise task `q` by
+the first render W4. The render takes the same steps with the empty
+root as `c` and the empty key as `k`. For a string that ends with `Z`
+the Date test reads `undefined` (B19, W4) and is false. The render
+returns the reference string `"$t"`. The retry sets `modelRoot` to that
+string (7778). It is not an object, so the retry writes no entry,
+makes no second walk and queues the row at `q` with `stringify` of the
+reference string (7813, 6208). The row is `q:"$t"` and LF. Its first
+byte after the colon is `"`, so it is an untagged model row (B19, W4).
+A string left in `modelRoot` has no effect, as for a short scalar.
+
+The long-text step does not change `modelRoot` and makes no outline.
+So the walk lemma, the table of N1 and the creators of B19 hold for
+`MRL` as stated. The step reads only `c[k]`, the registry, the row
+size, the counters and the host byte length of `ℓ`.
+
+**Exact slot token.** The slot of `ℓ` is a key of the set `L` of the
+LLP 0107 charge table: a field or index slot of a container, or the
+result slot of a Promise. The containers here are `R`, the records and
+arrays of the tree, the list `E` of each Map or Set and each pair of
+a Map list. So a Map key is index 0 of its pair, a Map value is index 1
+of its pair, and a Set member is an index of `E`. Each slot is visited
+once: by B19 item 6 each container is walked once, and its walk visits
+each child slot once. The result slot of `q` is visited once, by W4,
+because a string result has no second walk. So each long-text slot
+consumes its own token once, and equal strings at two slots take two
+IDs. With B19,
+
+`AT = A0 + nP + nC + Σβ (1 + mβ + hβ) + nT`,
+
+and the lifetime pending count adds `2 nT` to the count of B19: two
+units for each pair.
+
+**IDs within a job.** Each job is synchronous. In one job the IDs that
+it reserves are consecutive, in the order of its reservations, because
+every reservation advances the one request counter (B5). In a walk this
+order is the visit order. A list frame is nested in its visit:
+`outlineModel` makes the list task, which reserves `L`, before the
+retry of `L` walks `E` (4216, 4226). So the IDs of the long texts of
+`E` follow `L` and precede the IDs that the outer walk reserves after
+the frame. A Blob and a Promise reserve `b` and `q` at their visits.
+The definitions of a Blob are reserved in its retry, and the long text
+of a Promise result in the retry of `q`, both in later jobs. No proof
+step uses which ID a role gets (B5). The steps use only that each ID is
+fresh, that the IDs are distinct, and the bound `AT`.
+
+**Debt.** The two units of a pair are in the first debt term of
+LLP 0158 B5, the units of the queued rows that no flush has written
+yet, from the push of the pair to the flush that writes it. The
+regular loop debits both units at the sentinel
+(`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
+lines 8154–8172). So at each job boundary `pendingChunks` is the sum of
+the debt terms, and the zero test at a flush end (8211) holds only
+after every pair is written. The response does not close before that.
+
+**P4: text pair before holder.** Extend the holder of B19 to slots.
+The holder of a slot is the root task 0, if the path from `R` to the
+slot passes through no chunk node; otherwise the task of the nearest
+chunk node above the slot. So the holder of the result slot of `q` is
+`q`. The pair of a long text is pushed in the walk of the holder job
+that visits its slot:
+
+- holder 0: in the root walk, before the root row, which is queued
+  after the walk (7812, 7685, 6208);
+- holder `L`: in the walk of `E` in the retry of `L`, before the row at
+  `L`, which is queued after that walk;
+- holder `q` with a record or array result: in the walk W2, before the
+  row at `q`;
+- holder `q` with a long-text result: in W4, before the row at `q`
+  (7813).
+
+So the pair of a slot precedes the row of its holder, and both are
+pushed in the same job. With P1 the order holds through nested
+outline frames: a pair of a slot of an inner list `L2` precedes the
+row at `L2`, which precedes the row of the outer list and then the
+row of its holder. In one job the regular queue holds the pairs at the
+visits of their slots and each list row at the end of its frame, which
+is the post-order of the frames. The reference `"$t"` occurs once, at
+the slot of `ℓ` in the row of its holder. So the pair precedes every
+row that names `t`.
+
+**The pair under cuts.** On the server the regular loop writes a pair
+in one step: at the sentinel it writes the header and then the
+content, and it tests backpressure only after the content (8148,
+lines 8154–8180). So a flush cut falls before the sentinel or after the
+content, never inside the pair. `Lℓ ≥ 1024`, so a pair is never an
+empty length row, and the empty-row case of B5 does not arise for it.
+Import, hint, ledger, debug and error
+entries are written in other phases of a flush and are single chunks.
+So no other row enters the bytes between the header and the content
+(LLP 0135 B4). The regular queue is FIFO under every flush cut
+(LLP 0135 B5). So on the wire the header is followed at once by the
+`Lℓ` bytes of `ℓ`, and the pair precedes the row of its holder.
+
+On the client every partition of the bytes gives the same rows. The
+row state reads the hex ID up to the colon, the tag `T`, which is a
+length tag, and the hex length up to the comma. It then reads exactly
+`Lℓ` bytes
+(`Source packages/react-client/src/ReactFlightClient.js:6209@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`).
+The client reads the ID and the length as hex with 32-bit shifts, and
+both are at most `2^31 - 1` (item 5). When the row continues in
+a later slice, the client keeps a view of the rest of the current
+slice
+(`Source packages/react-client/src/ReactFlightClient.js:6339@f732f2ad70f3`).
+At the end of the row it decodes the kept views and the last view in
+order with the stream decoder of the response
+(`Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`).
+The decoder joins a scalar value that a cut splits between slices
+(LLP 0126 B3, LLP 0148 B7). Under the full, stable in-order byte
+delivery of LLP 0126 B3 the views do not change before this decode.
+This is the same read that every newline row of the class takes. So
+the decoded row is `ℓ`, by the second property of a long text. The
+text is never parsed as JSON, so a leading `$` needs no escape.
+
+The row goes to `resolveText` for `t`
+(`Source packages/react-client/src/ReactFlightClient.js:6022@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+Only the row of the holder names `t`, and it comes later. So no chunk
+exists at `t`, and `resolveText` makes chunk `t` `INITIALIZED` with
+`ℓ` and a `null` reason
+(`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
+So each text definition of `MRL` is installed before its first
+reader, the fact that LLP 0161 B1 states for the text definitions of
+`MRF`.
+
+**Client: the text use.** The marker `"$t"` is read in the one parse
+of its holder row (U1 of B19). `reviveModel` sees a leading `$` and
+calls `parseModelString` (6515, 3045). The second character is a hex
+digit, and the switch has no case for `0`–`9` or `a`–`f` (LLP 0151
+B2). So the string is a reference
+(`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`).
+`getOutlinedModel` reads `t` as hex and finds chunk `t` `INITIALIZED`
+with an empty path, and `createModel` returns `ℓ`
+(`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+No handler is made, no dependency is added and no listener is added
+to any chunk. The value is a string, not `undefined`, so a record
+field keeps it. At an index of an array, a list or a pair the slot
+gets `ℓ`. After the elements of an array are revived, the client tests
+whether index 0 is the element tag
+(`Source packages/react-client/src/ReactFlightClient.js:6535@f732f2ad70f3`).
+A string is not that tag, so a long text at index 0, such as a Map
+key, does not make the array an element tuple. A row at `q` with a
+long-text result is parsed in the fill or at the first `then`, as
+every row at `q`. Its parse makes no handler, so chunk `q` completes
+in that parse with `ℓ`.
+
+**N1–N7 for `MRL`.** Each obligation of B18 holds as in B19, with
+these readings for the long-text slots:
+
+- **N1.** The long-text step makes no outline, so the sites and the
+  table of N1 are those of B19.
+- **N2.** A long text is not a Promise. The long-text result of a
+  Promise is reserved in the retry of `q`, after the holder job ends
+  (P2).
+- **N3.** `"$t"` is not a use in the sense of B15: it adds no
+  dependency and no listener, as `$@`. Chunk `t` is read once, in the
+  one parse of the holder, and it is never parsed. U1–U4 hold for the
+  uses of B19 with this marker added.
+- **N4.** The slot keys are those of B19. A reference `"$t"` is at the
+  empty key only in a row at `q` whose result is a long text, and it
+  revives to a string. Each holder value is still a record, an array,
+  a list, a Blob, a Map, a Set, a short scalar, a long text or the
+  placeholder, so the element arm of `fulfillReference` is not taken
+  (2083). No index 0 revives to the element tag.
+- **N5.** A long text is charged its one slot token of the set `L` and
+  reserves nothing else. It has no identity in the walk, so the
+  LLP 0117 same-row alias rules have no case for it.
+- **N6.** A long text adds no node, no edge and no listener. So the
+  joint graph of B19 and the rank induction of LLP 0134 B8 do not
+  change, and the cycle steps of 1232 and 785 do not run.
+- **N7.** A long-text slot is inline in the row of its holder. Its
+  marker reads an `INITIALIZED` definition, so it adds no dependency
+  to the group of its holder.
+
+**Groups and readiness.** The group lemma of B19 holds with one more
+case: each `"$t"` adds no dependency. P4, FIFO delivery and the row
+state above give chunk `t` `INITIALIZED` at every parse of its holder,
+for every partition of the bytes and every flush cut. So the counts
+of the root group, each list group and each Promise group are those of
+B19 for the same Blob and list uses. A row whose slots hold only short
+scalars, long texts and empty containers has a zero count, apart from
+the base dependencies of the root. A row at `q` with a long-text
+result completes in its parse.
+
+**Once-only reads and EOF.** Each chunk `t` is made once, by its row,
+and read once, by its holder parse. A string is a value, not an
+allocation, so B15 claim 7 and the once-only allocation of B19 do not
+change. At EOF each chunk `t` is `INITIALIZED` with a `null` reason.
+The EOF sweep acts only on a `PENDING` chunk, on a `PENDING_WEAK`
+chunk when the flag of weak thenables is on, and on an `INITIALIZED`
+chunk with a reason
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1553@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1557@f732f2ad70f3`).
+So it changes no chunk `t`. A parse after EOF, of a `q` at a late
+`then`, finds chunk `t`, because its pair precedes the row at `q`.
+
+**Observation.** A long text decodes to the same string, by the leaf
+rule of LLP 0107 for text and LLP 0148 B7. Equal strings at two slots
+decode to equal strings with two IDs, and strings compare by value. A
+string never equals an allocation. So the members of each decoded Set
+are distinct, with the authored members in the same order: the string
+members are distinct by value (item 3), and the node members are
+distinct allocations (B19). The keys of each decoded Map are the
+authored keys, distinct by value, in the same order. Each key is fixed
+when `createMap` runs, because chunk `t` is `INITIALIZED` before the
+list parse (P4). A string key needs no equality certificate, unlike a
+node key (B13). The observation of B19 holds for `MRL` with this
+leaf rule added, and it is a composition with no new observation.
+
+**Ledger flag.** B9 and the ledger flag paragraph of B19 hold. The
+long-text step makes no ledger call and reads no unit (above). On the
+client the `T` row and the reference `"$t"` take no ledger case: `T` is
+not a ledger tag, and `$` followed by a hex digit is not `$y`
+(LLP 0148 B2 item 9, LLP 0151 B2). Each step keeps `J1`–`J6` of
+LLP 0156 B12.
+
+**Isolation, service and the handles.** A string gets no dedupe entry
+and reads none. So the dedupe isolation of B19 holds with no new key,
+and no walk of the base input, a handle or another field reads a
+long-text slot. The IDs `t` are fresh (bound `AT`). A pair has no task,
+so it needs no service other than a flush, and the service of B8 and
+B19 writes every pair before close (debt above). The projection of B5
+removes every pair, because each pair is at a new ID. So the lemmas
+of LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6 hold.
+
+**Claim.** B2–B9 hold for `MRL`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7 and the additions of
+B12–B14, B17, B19 and this section. N1–N7 of B18 are discharged for
+`MRL`.
+
+**Beyond B20.** Each case is outside `MRL`. The second part names its
+first missing premise.
+
+- **A long string with a lone surrogate.** A decode fact for a content
+  chunk whose string is not all Unicode scalar values.
+- **A long string above the bounds of item 5.** The admission test of
+  LLP 0107.
+- **`undefined`, the other leaves of LLP 0107, Dates, Blob or node
+  keys, shared nodes, other keys, authored code, trees in handle
+  outcomes and the other cases beyond B19.** As in the list beyond
+  B19.
+- **Hints with long texts.** LLP 0156 B16 reads `MRF` only. The first
+  missing step is its step 3, the inventory, read for `MRL`: the text
+  pairs of the root walk and of each retry, with their IDs and units,
+  must be the same in the runs with and without hints. Steps 4 and 6
+  must then read each pair as one regular entry beside the hint rows.
+- **Q61 for `MRL`.** LLP 0161 B1 and the set `D` of LLP 0162 B1 take
+  inputs of `MRF` only. The first missing step is LLP 0161 B1–B7 read
+  for an input of `MRL`, with the plain `$` readiness edges of this
+  section, and then `MRL` in `D`. With hints, the hint inventory above
+  is missing first.
+
+No model run checks `MRL`.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
-of B14, `MRP` of B17 and `MRF` of B19, in the pinned build with the
-ledger flag on and no authored ledger use, and in the ledger-off
-profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
+of B14, `MRP` of B17, `MRF` of B19 and `MRL` of B20, in the pinned
+build with the ledger flag on and no authored ledger use, and in the
+ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
 `length`, every Promise is an exact native Promise, and every Promise
 fulfills. Its certified observation is that
 of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
-collection as a whole Promise result and of B19 for fresh trees.
-Every other input is open, as in LLP 0134 B7. B10, B12–B14, B17 and
-B19 name the first missing premise of the known open cases, and B18
+collection as a whole Promise result, of B19 for fresh trees and of
+B20 for long texts. Every long text has no lone surrogate and is in
+the bounds of B20 item 5. Every other input is open, as in LLP 0134
+B7. B10, B12–B14, B17, B19 and B20 name the first missing premise of
+the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
 ## Sources
@@ -2587,6 +2942,27 @@ the obligations for further nesting. The list is not complete.
   select the tagged rows, and
   `Source packages/react-client/src/ReactFlightClient.js:3045@f732f2ad70f3`
   removes the escape of a string (B19).
+- `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactServerStreamConfigNode.js:226@f732f2ad70f3`
+  reserve a text ID and queue the text pair behind a sentinel, and
+  `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`
+  writes the pair with no cut inside it (B20).
+- `Source packages/react-server/src/ReactFlightServer.js:1020@f732f2ad70f3`
+  returns from the tee close test with no tee (B20).
+- `Source packages/react-client/src/ReactFlightClient.js:6339@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:6022@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`
+  keep the views of a row, decode them at its end and make the text
+  chunk `INITIALIZED` (B20).
+- `Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6535@f732f2ad70f3`
+  read a plain `$` reference, return its model and test index 0 for
+  the element tag (B20).
 
 ## Invariants
 
@@ -2615,14 +2991,18 @@ its holder, and a list or a Promise is an independent chunk with its
 own group. Each new Blob, container, collection and Promise chunk is
 made once, in its own alias class. At the empty key a release sets the
 value of the handler before the chunk is initialized, so no listener
-receives a placeholder.
+receives a placeholder. The text pair of each long text precedes the
+row of its holder and is written as one unit under every flush cut.
+Its chunk is `INITIALIZED` before the parse of its holder, so a long
+text adds no dependency, and each long-text slot reserves one ID and
+two pending units.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP` or
-`MRF`.
+classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
+`MRF` or `MRL`.
 
 ## Rulings
 
@@ -2637,7 +3017,9 @@ B3 around such Blobs, with no new observation. B14 places such
 collections in the records and arrays of B12 and in a Promise result,
 and B17 as the whole result of a Promise, with no new observation.
 B19 composes these observations and the LLP 0107 observation of short
-scalars by induction over a fresh tree, with no new observation. B15,
+scalars by induction over a fresh tree, with no new observation. B20
+adds the LLP 0107 observation of long text, with no new observation.
+B15,
 B16 and B18 add no observation. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
@@ -2647,7 +3029,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12–B17 and B19 with the cited
+2. **Source correspondence.** B2–B9, B12–B17, B19 and B20 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
