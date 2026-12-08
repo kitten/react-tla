@@ -79,7 +79,11 @@ over the re-split of LLP 0156 B13 step 7. B21 carries the class `MH`
 of LLP 0156 B14, the mixed input `M` with such hints and with no `X`
 field and no Blob, to the container under `Π`, `ΠL` and `ΠN`, through
 a slice transfer `ST-M` over the re-split of LLP 0156 B14 step 6, with
-no claim that the input is in `D`.
+no claim that the input is in `D`. B22 carries the class `MXH` of
+LLP 0156 B14, the input `MX` of LLP 0157 with such hints and with no
+Blob, in the same way, through a slice transfer `ST-X` that adds the
+factory calls, the read index of each reader and the shared or
+fast-path cells of each `X` handle.
 
 The proof reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -101,8 +105,9 @@ and LLP 0160 B5. B18 also reuses LLP 0143 B1 and B6, LLP 0155 B1 and
 B4–B7 and LLP 0160 B5–B7. B19 also reuses LLP 0126 B1 and B4 and LLP 0156 B1–B7
 and B9. B20 also reuses LLP 0156 B13, LLP 0143 B1 and B6 and
 LLP 0144 B6. B21 also reuses LLP 0156 B10, B12 and B14, LLP 0133,
-LLP 0134 B5 and B8, LLP 0159 B6 and LLP 0161 B1–B7 and B11. B16–B21
-do not use the pairing of LLP 0160 B9 for their later callbacks. This
+LLP 0134 B5 and B8, LLP 0159 B6 and LLP 0161 B1–B7 and B11. B22
+also reuses LLP 0157 B1–B6 and B8, LLP 0130 B4 and B5 and LLP 0160 B1
+item 3. B16–B22 do not use the pairing of LLP 0160 B9 for their later callbacks. This
 LLP does not assume that the final tree is a
 function of the decoded observation. It derives that for this class
 from the component rules of B2.
@@ -803,8 +808,9 @@ container under HD, HN, CD, HL and HE, from B19 and the joint slice
 transfer `ST-J`. B21 gets them for the mixed inputs `MH` of
 LLP 0156 B14, for the container under the same host premises, from
 LLP 0156 B14, the slice transfer `ST-M` and the client lemmas of the
-route through `D`, read for the client run of the re-split. LLP 0111
-B5 is the
+route through `D`, read for the client run of the re-split. B22 gets
+them in the same way for the mixed inputs `MXH` with `X` readers, from
+the slice transfer `ST-X`. LLP 0111 B5 is the
 instance for the R-088 primary tree. For another row of the matrix,
 each item that this LLP does not prove stays open.
 
@@ -852,9 +858,9 @@ obligation.
   first suspension (`KH` of LLP 0156 B13) is carried for the
   container by B20, under HD, HN, CD, HL and HE. B21 carries the mixed
   roots with such hints `MH` of LLP 0156 B14 for the container, under
-  the same host premises, with no claim that they are in `D`. `MXH`
-  and `MBH` are not carried, and the limits of B21 name the first
-  missing obligation. The other
+  the same host premises, with no claim that they are in `D`. B22
+  carries `MXH` in the same way. `MBH` is not carried, and the limits
+  of B22 name the first missing obligation. The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
   of LLP 0130 (end of B15) and the programs outside `ΠN` (end of B16
   and B17, and the limits of B18 and B19) are not examined here.
@@ -874,10 +880,10 @@ obligation.
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
-  stay premises, and for `SRH`, `SUH`, `SWH`, `SJH` and `MH` also HD,
+  stay premises, and for `SRH`, `SUH`, `SWH`, `SJH`, `MH` and `MXH` also HD,
   HN, CD, HL and HE. For `SB` the premises of B14 also stay, and for `SX` those
   of B15. For `ΠN`, H1–H3 and `FA` stay host premises, also for the
-  direct programs of B18–B20 and the programs of B21. The search for
+  direct programs of B18–B20 and the programs of B21 and B22. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
   handlers or hydration, needs its own `RJ`. This LLP proves no React
@@ -4056,9 +4062,9 @@ decide whether Q61 or INV-WIRE includes host hint effects.
   observation for the mixed roots `MH`, `MXH` and `MBH`. `ST-J` covers
   only the `k` controllers of `SJ`. B21 carries `MH` with the slice
   transfer `ST-M`, which adds the chunks of the ordinary part, the
-  import rows and the route through `D` of B8 with hint rows. For
-  `MXH` and `MBH` the limits of B21 name the first missing
-  obligation. Blob root fields, the variants of LLP 0158 B12–B14 and a
+  import rows and the route through `D` of B8 with hint rows. B22
+  carries `MXH` with `ST-X`. For `MBH` the limits of B22 name the
+  first missing obligation. Blob root fields, the variants of LLP 0158 B12–B14 and a
   field `h` beside the handles: the hint inventory (limits of
   LLP 0156 B14).
 - **Other dispatchers and hosts.** `RJ` when HD, HN, CD, HL or HE
@@ -4077,8 +4083,8 @@ whose generators make admitted hint calls before they first suspend.
 It proves the slice transfer that the limits of B20 name as missing,
 for the program state of `MH`, over the re-split of LLP 0156 B14
 step 6. It then reads the route through `D` of B8, B16 and B17 for the
-client run of that re-split. `MXH` and `MBH` stay open (Limits). No
-model result is a premise: not the model of LLP 0156 B8, LLP 0143 B8,
+client run of that re-split. B22 carries `MXH`, and `MBH` stays open
+(limits of B22). No model result is a premise: not the model of LLP 0156 B8, LLP 0143 B8,
 the re-split model of LLP 0143 B6 or the cut reachability of
 LLP 0148 B6.
 
@@ -4174,7 +4180,8 @@ rows.
 with no registry symbol has none. An import row is the row that
 `emitSymbolChunk` queues
 (`Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`),
-the reference row of lines 4102–4104 of that file
+the reference row that `encodeReferenceRow` returns at line 4105 of
+that file
 (`Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`).
 On the client it is a model row whose JSON is a string, so its chunk is
 in the domain of LLP 0161 B1. Its fill makes or fills the chunk at its
@@ -4259,6 +4266,14 @@ reads through the Scheduler. The `load` and `error` tasks of the
 elements that the hints insert, and the host code that HE names, are
 **extra entries** of the host queue, as in B20. They are not in the
 paired sequence.
+
+**Correspondence of objects.** Two runs make distinct objects. Pair
+the objects that the same entry of the paired sequence makes, in the
+order in which it makes them: chunks, handlers, references, decoded
+values, iterators and result objects. "The same program state" means
+the same state under this pairing, with the identity relations among
+the objects that the program and React hold. The induction below
+carries this pairing.
 
 **Claim `ST-M` (mixed slice transfer).** Take a completed run of an
 input `BH` of `MH` under a program, and the re-split of its accepted
@@ -4392,6 +4407,28 @@ premise of LLP 0156 B12. The other premises hold for this run:
 - **The input-dependent step of `RJ`.** `w0` has no hint row, so the
   client calls no React DOM dispatcher.
 
+**Check of the reads.** Each lemma above reads only rows of `w0`,
+delivery and premises on the client, the program and the host:
+
+- LLP 0161 B3–B7 and B11 read A1–A7. A1 is the rank induction of
+  LLP 0134 B8 and the model order of LLP 0107, which the certificate
+  of `w0` gives (server inventory item 6). In A5 the read, ping and
+  batch service of LLP 0159 B8 and B19 is the service of the new work
+  of `MRF`, and `B` has zero new fields, so it is vacuous here. The
+  service of the base class enters only as the delivery of every row
+  of `w0`, which A5 and SV above give.
+- LLP 0159 B6 reads the start rows before the root (LLP 0156 B4) and
+  the rank composition of LLP 0134 B8, which are facts of `w0` by
+  server inventory items 3 and 6.
+- LLP 0160 B2–B7, LLP 0155 B4–B7 and LLP 0156 B6 read the projected
+  word of each handle (LLP 0156 B4), the rows at `si` and the calls of
+  the program.
+- LLP 0134 B5 reads the certificate of LLP 0134 B8 for the ordinary
+  part.
+
+None of them reads the execution premise of LLP 0156 B12, a ledger
+premise, a host write result or a server state other than the rows.
+
 So the client run of the re-split is a completed client run of a word
 with the facts of `B`, and these lemmas give it the root grant of
 LLP 0161 B5, delivery for each registration, the outcome of each call,
@@ -4473,10 +4510,9 @@ effects.
 
 **Limits.** Each names its first missing obligation.
 
-- **`MXH`.** `ST-M` for the program state of the `X` fields: the
-  factory calls, the cursor of each reader, and the designated cells
-  and wrappers that the readers share, with the surplus sharing of
-  LLP 0157 B4 and B5. The program state of B21 has no `X` reader.
+- **`MXH`.** B22 carries it, with `ST-X` for the factory calls, the
+  read index of each reader, and the designated and retained surplus
+  cells that the readers share or the fast-path chunks.
 - **`MBH`.** `ST-M` for the Blob chunks: the part and type
   definitions, the model at each `b` as a late ordinary writer, and
   the deferred grants of LLP 0158 B6 and LLP 0160 B4. The inputs of
@@ -4491,6 +4527,350 @@ effects.
   B14.
 - **Programs outside `ΠN`, other renderers and reads, the development
   profile.** As in B10.
+
+### B22: Mixed roots `MXH` with `X` readers and hints before the first suspension
+
+Prose-only. B21 carries `MH`, which has no `X` field. This section
+carries the class `MXH` of LLP 0156 B14 to the container: the input
+`MX` of LLP 0157 B1, with at least one `X` field beside another
+admitted successful field, any finite number of readers on each `X`
+field and no Blob, whose generators make admitted hint calls before
+they first suspend. The limits of B21 name the first missing
+obligation for `MXH`: `ST-M` for the program state of the `X` fields.
+B22 proves it as the claim `ST-X`, and then reads the route through
+`D` for the client run of the re-split, as B21 does. `MBH` stays open
+(Limits). No model result is a premise: not the models of LLP 0156 B8,
+LLP 0157 B9 or LLP 0143 B8, the re-split model of LLP 0143 B6 or the
+cut reachability of LLP 0148 B6.
+
+**Inputs.** An input `XH` of `MXH` has a base input `B` of `MX`
+(LLP 0156 B14). Take these premises:
+
+- the premises of `MX`: those of `M` that B21 lists, items 1–5 of
+  LLP 0157 B1, and the bounds of LLP 0157 B4 for the combined demand
+  of the readers of each `X` handle;
+- the premise of no authored ledger use of LLP 0156 B12 as item 6 of
+  LLP 0157 B1 applies it, also to the method function of each `Ii`,
+  with the first and third items of its execution premise and its host
+  premise, and EH of LLP 0156 B14 in place of the second item;
+- KH1–KH5 as LLP 0156 B14 reads them. By KH2 and EH the method
+  function of each `Ii` makes no hint. By KH5 the factory calls and
+  the `next()` calls are those of LLP 0157 B1 item 5;
+- the family premises of B1 for `B`: P1–P5 of LLP 0155 B1 for each
+  handle, with P2 replaced by the reader structure of LLP 0157 B4 for
+  an `X` handle, NS, SV, IN and H1–H3 of LLP 0160 B1 and A1–A7 of
+  LLP 0161 B1, which B22 reads for the client run of the re-split;
+- HD, HN, CD, HL and HE of B11.
+
+The profile, the client and the programs are those of B21, with `B` in
+place of the base input of `MH`. So a program of `MXH` is a program of
+`Π`, `ΠL` or `ΠN` for `B`. In `ΠL` and `ΠN` a factory call can come
+from any node, and a call on a reader can come from a node other than
+the node that made the reader (B16). A loop of `ΠN` is over a reader
+that only the loop and `f0` call (B17). With the premises of
+`MX`, `B` is an input of `MRF` of LLP 0159 B19 with zero new fields,
+so `B` is in `D` (B1).
+
+**Actual `MXH` and erased `MX`.** Items 1–4 of B21 hold with `XH` in
+place of `BH`, `MX` in place of `M`, and LLP 0157 B8 added to the
+bridges of item 1. So `XH` is not claimed to be in `D`, and the
+server facts of the run of `XH` come from LLP 0156 B14 only. The
+erased object is the word `w0` of a completed run of `XH` and the
+client run of its re-split. That client run is a virtual run: B22
+defines it from `w0` and EOF. It does not claim that a writable
+produces the re-split, that a run of `B` produces `w0`, or that a run
+of `B` has the same host write results. B22 reads the client lemmas
+for this virtual run and carries them to the run of `XH` only through
+`ST-X`.
+
+**The server inventory.** Items 1–7 of the server inventory of B21
+hold for `XH` as LLP 0156 B14 states them for `MX`. B22 uses the
+numbers of B21 and reads these items as follows:
+
+- **Item 1.** For an `X` field the root walk first calls the method
+  of `Ii` once and then takes the steps of a single-shot field for
+  `gi` (LLP 0157 B2, LLP 0156 B14 step 1). The method makes no hint.
+  So the hint calls are still the joined program in walk order.
+- **Item 2.** The bridge adds the steps of LLP 0157 B8 for the `X`
+  fields (LLP 0156 B14 step 2).
+- **Item 3.** The base facts include LLP 0157 B3: the start row of an
+  `X` field is `si:X`, the rows at `si` are the items of `gi` and
+  then `C`, and the bound `AM` holds. No reader and no call reaches
+  the server (LLP 0157 B3). So the rows of `w0` do not depend on the
+  factory calls, the `next()` calls or their steps.
+- **Item 5.** When the response closes, every handle, each `X`
+  handle included, has written its `C`.
+- **Item 6.** The certificate of `w0` is that of LLP 0134 B8 with
+  LLP 0157 B3. Each empty length row of an `X` handle has a later
+  nonempty regular row (LLP 0157 B3), so its successor in `w0`
+  exists.
+- **Item 7.** The certified observation of `B` is that of LLP 0157
+  B5 and B7, with LLP 0156 B6 for the single-shot handles and
+  LLP 0156 B10 with LLP 0134 B5 for the ordinary part. Service is
+  LLP 0157 B6, with LLP 0156 B14 step 5 for close.
+
+**Import rows and hint rows.** The paragraphs of B21 on import rows
+and on the hint rows on the client hold for `XH`. A hint row reads,
+writes and registers on no chunk (LLP 0156 B14 step 4). So it changes
+no `X` controller: no buffer, latch, write index, cell, reader or read
+index. It makes no factory call and no `next()` call, and it runs no
+function of the program (KH5).
+
+**The `X` controllers on the client.** These are the facts of the
+pinned client that `ST-X` reads. Each reads only the program state and
+the bytes of the row.
+
+1. **Start.** The row `si:X` calls `startAsyncIterable` with `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`).
+   The call makes one buffer, a `closed` latch that is false and a
+   write index `0`
+   (`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`),
+   and it installs the iterable, not an iterator, at `si`
+   (`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`).
+2. **Factory.** Each call of the method of the iterable makes a new
+   reader with its own read index `0`
+   (`Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   It reads no cell and writes no field of the controller.
+3. **`next()`.** A call of reader `ρ` with read index `dρ` returns
+   cell `dρ` and increments `dρ` when `dρ` is below the buffer length
+   `L`. When `dρ = L` and the latch is not set, it appends a new
+   pending cell, returns it and increments `dρ`. When `dρ = L` and the
+   latch is set, it returns a new `INITIALIZED` fast-path chunk with
+   the result `{done: true, value: undefined}` and does not change
+   `dρ`
+   (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+   So the result of a call depends only on `dρ`, `L`, the latch and
+   the cells.
+4. **Fill.** An item at `si` fills cell `w` in place when `w < L`: it
+   writes the cell, wakes its listeners and then increments `w`. When
+   `w = L` it appends an initialized or resolved cell
+   (`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`).
+   The state during the wake is the wake transient of LLP 0157 B4.
+5. **Close.** The row `si:C` sets the latch, writes or appends cell
+   `n` with the terminal and increments `w`. Then it resolves each
+   reserved surplus cell with done and `"$undefined"`, and it
+   increments `w` before each one
+   (`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`).
+   So `LC = max(t, maxρ mρ)`, with the counts at the latch (latch
+   lemma of LLP 0157 B4).
+6. **Reentry.** Row dispatch is not reentrant. A call from a listener
+   that a fill or the close loop wakes is an ordinary call of its
+   reader at that point (reentrant calls of LLP 0157 B4).
+
+**Program state.** The program state of B21, with the correspondence
+of objects of B21, and these parts for each `X` handle:
+
+- **The controller.** The buffer of cells, the `closed` latch and the
+  write index. Each cell is a chunk with its status, its value or
+  recipe, its reason and its resolve and reject arrays with their
+  entries: program functions and the React entries `noop`,
+  `onResolution` and `settle`. A designated cell can hold entries for
+  calls of several readers (relation 1 of LLP 0157 B5), and so can a
+  retained surplus cell (relation 3).
+- **The readers.** The readers that the factory calls made, each named
+  as in B16, with its read index `dρ` and its count of calls `mρ`, and
+  the bindings of the nodes that hold it.
+- **The fast-path chunks.** Each fast-path chunk that a call returned,
+  with its result object, and the bindings and positions of `C` that
+  hold it.
+
+Under the correspondence of objects, the state includes the identity
+relations among the chunks and result objects that the program and
+React hold: which positions of `C` and which bindings hold one shared
+designated cell, one retained surplus cell or two fast-path chunks.
+
+**Claim `ST-X` (slice transfer with `X` readers).** Take a completed
+run of an input `XH` of `MXH` under a program, and the re-split of its
+accepted bytes, with slices `1..q`. Run the client and the program on
+the re-split and then EOF, under the paired sequence of the run of
+`XH` as in `ST-M`. Then after each slice, each job and EOF the program
+state is the same in both runs. Each slice causes the same
+completions, fills, parses, reference fulfillments, listener calls,
+factory calls, `next()` calls, reservations, latches, surplus
+resolutions, grants, settlements and queued jobs, in the same order.
+Each job makes the same calls, parses, registrations and grants.
+
+*Proof.* By induction over the paired sequence. The steps of the proof
+of `ST-M` hold, with these additions for the `X` handles.
+
+1. **Base.** Before slice 1 no controller and no reader exists.
+2. **A slice.** The row `si:X` makes the controller of handle `i` by
+   fact 1. An item or the `C` row at `si` reaches only that controller
+   (LLP 0156 B6). It acts by facts 4 and 5 on the controller state and
+   the bytes of the row, and it calls the entries of the arrays of a
+   written cell in their order (L5 of LLP 0160 B2). A node that runs
+   there makes the factory calls and `next()` calls of its fixed list.
+   By facts 2 and 3 each call reads only `dρ`, `L`, the latch and the
+   cells, which are in the program state. So it returns the
+   corresponding cell or a new fast-path chunk in both runs, and it
+   changes the same read index and the same length. A nested call
+   inside the wake of a fill or of the close loop sees the wake
+   transient of LLP 0157 B4: the written cell is cell `w` and `w` is
+   not yet incremented, or, in the close loop, `w` is already past
+   the surplus cell. That state is a function of the state before the
+   completion and of the row. So a nested call selects the same cell
+   in both runs: the written cell for a reader at `w`, a surplus cell
+   that the loop has not reached, or, after the latch, a fast-path
+   chunk. So the latch step, `LC`, the set of retained surplus cells,
+   the calls that get each retained cell and the calls that get
+   fast-path chunks are the same in both runs. A hint row changes
+   none of this (paragraph above).
+3. **Empty length rows.** Step 3 of the proof of `ST-M` holds with `E`
+   an empty text item or an empty binary definition of an `X` handle,
+   with its successor from server inventory item 6. When a call
+   reserved cell `w`, the fill of `E` writes that cell and wakes its
+   listeners, and these calls are in slice `s` in both runs, at the
+   same place among the completions.
+4. **A job.** Step 4 of the proof of `ST-M` holds. A node in a J2,
+   and a loop step of `ΠN`, makes its factory calls and `next()` calls
+   by facts 2 and 3, with the same results. React makes no factory
+   call and no `next()` call and moves no read index (B3). A React
+   `then` on a cell or on a fast-path chunk is a call of the eager or
+   late kind of LLP 0160 B4, with the same effect for the same state.
+5. **EOF.** Every `C` precedes EOF (server inventory item 5). So at
+   EOF every `X` controller is latched in both runs. The close sweep
+   finds each latched controller and returns, its error routing is
+   inert after the latch
+   (`Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`),
+   and it discards no retained cell (LLP 0130 B5, LLP 0157 B6). A
+   call after EOF reads the retained buffer under the closed lemma of
+   LLP 0157 B4, by fact 3, in the same way in both runs.
+6. **Extra entries.** As in step 6 of the proof of `ST-M`. ∎
+
+So the choice between a retained surplus cell and a fast-path chunk
+(relation 3 of LLP 0157 B5) is the same in the run of `XH` and in the
+client run of the re-split under the same paired sequence. It can
+differ between two runs of `XH`. B22 compares two runs of `XH` only
+through `≈` of B5, which leaves relation 3 and the wrapper shape out
+(Claim below).
+
+**The client run of the re-split.** The paragraph of B21 holds for
+`XH`, with these client lemmas added for the `X` handles: LLP 0157 B4
+(the open, latch and closed lemmas, the wake transient, the site law
+and the reentrant calls), LLP 0157 B5 (the outcome law and the
+identity relations), LLP 0157 B6 with LLP 0130 B4 and B5 (service, the
+one stored result of a cell and the retained cells after EOF), and
+LLP 0160 B1 item 3 with B2–B7 for the site delivery on each `X`
+handle. The check of the reads of B21 holds for these lemmas:
+
+- LLP 0157 B4 reads the pinned client, the rows at `si` in the order
+  of the items and then `C` (LLP 0156 B4 with LLP 0157 B3), the call
+  program (LLP 0157 B1 item 5) and the bounds. Server inventory
+  items 3 and 6 give the rows for `w0`, KH5 gives the call program,
+  and the bounds are premises.
+- LLP 0157 B5 reads B4 and the parse of each item and of the done
+  JSON (LLP 0155 B5), which read only the bytes of the rows at `si`.
+- LLP 0157 B6 and LLP 0130 B5 read FIFO delivery of every row and EOF
+  after complete receipt, which A5 and SV of B21 give. The writer
+  service of LLP 0126 B4 and LLP 0110 that LLP 0157 B6 names acts on
+  the client, on rows that are in `w0`.
+- LLP 0160 B1 item 3 reads P1–P5 with the reader structure of
+  LLP 0157 B4, NS, SV, IN and H1–H3, with SV as LLP 0157 B6.
+
+None of them reads the execution premise of LLP 0156 B12, a ledger
+premise, a host write result or a server state other than the rows.
+So the client run of the re-split is a completed client run of a word
+with the facts of `B`, and these lemmas give it the site law and the
+outcome law for each reader, the identity relations, delivery for each
+registration on an `X` site and the retained cells after EOF.
+
+**The route through `D` for the run of `XH`.** By `ST-X` the run of
+`XH` has, after each slice, each job and EOF, the program state of the
+client run of the re-split under the same paired sequence. Items 1–6
+of the route of B21 hold, with these readings:
+
+1. **Nodes and counts.** Lemma N reads LLP 0160 B3 with B6 for a
+   registration on an `X` site, through LLP 0160 B1 item 3. Lemma O
+   holds for a reader that `f0` made: the `m`-th call of `f0` on it
+   has ordinal `m`, so each position (field, reader, `m`) of `C`
+   holds the chunk of that ordinal. For a loop of `ΠN` over an `X`
+   field, the loop makes one factory call (B17), which fact 2 covers,
+   and Lemma S of B17 reads the outcome law of LLP 0157 B5, with `M`
+   the number of items of the handle, so `M + 1 = t`.
+2. **L1.** Server inventory item 7 gives the certified observation of
+   `B` for every completed run of `XH`, with the outcome of each call
+   by field, reader and ordinal (LLP 0157 B5). `EX` of B3, B16 and
+   B17 holds. Its call step reads the site law of LLP 0157 B4 with the
+   wake transient for a call inside a wake. Its shared-array step
+   reads a designated cell or a retained surplus cell that holds
+   entries of several readers and React entries (item 2 of `EX` in
+   B16). These hold by `ST-X`.
+3. **L2.** A React registration on a designated cell that several
+   readers share gets one call with the one result object of the cell
+   (LLP 0160 B3, LLP 0130 B4). A React registration on a fast-path
+   chunk gets one call inside its `then` call (L1 of LLP 0160 B2).
+4. **L3.** The write sites of the cells are those of LLP 0160 B2–B4.
+   A shared designated cell is initialized once and keeps its one
+   stored result (LLP 0130 B4). The hint path writes no slot (`RJ-H`
+   item 2).
+5. **Render capture.** The render capture of B16 holds. A call of
+   another node returns a chunk that is in `C` only when it shares a
+   designated cell or a retained surplus cell with a call of `f0`.
+   That chunk is admitted through `C`, so the later call adds no chunk
+   to the reads. The other chunks of later calls are not admitted
+   chunks (B2 item 5).
+6. **EOF.** Step 5 of `ST-X` and item 6 of the route of B21. The
+   ledger step does nothing (hint row item 4 of B21).
+
+**Claim.** B5–B8 hold for `MXH` with a program of `Π`, `ΠL` or `ΠN`
+and `≈` of B5 for the base input, for the container only, under HD,
+HN, CD, HL and HE in addition to the premises above. Take an input
+`XH` of `MXH`, a program, code of `PB` with `T`, and two schedules
+that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then
+the two sampled host observations of the container are equal.
+
+*Proof.* `ST-X`, the client run of the re-split and the route above
+give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
+delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`:
+the declared reads of B21, with the outcome of each call of an `X`
+reader by its ordinal (LLP 0157 B5), as LLP 0156 B14 step 7 carries
+them to `XH`. The paragraph on sharing and surplus wrappers of B15
+holds for each `X` handle: B5 leaves wrapper shape, wrapper identity
+and relation 3 of LLP 0157 B5 out of `≈`, it declares no identity test
+and no own-key read of a result object, and `r.done` and `r.value` are
+congruent for both surplus shapes under IN. Each `use` position reads
+its own chunk in every render (B7 item 2), also when another position
+holds the same chunk. So the sharing of relation 3 does not reach the
+derived tree. This uses the statement of LLP 0157 B5 that the returned
+chunks and the result wrappers are not named allocations, as it
+stands, and adds no ruling. B6 and B7 hold as they are, with one
+`render` in `f0`. B8 then gives equal sampled host observations. The
+hint writes are outside the container (`RJ-H` item 3), the mutation
+tracking of the hint path changes no read of a render or a commit, the
+later React listeners are inert (`RL`), and HE covers the later host
+code. ∎
+
+**What B22 does not claim.** The paragraph of B21 holds with `XH` in
+place of `BH`. In addition, B22 does not claim that two runs of `XH`
+give the same retained surplus cells, the same fast-path chunks or the
+same wrapper shapes. If a ruling put the identity of a returned chunk
+or wrapper, or the own `value` member of a wrapper, into the Q63
+observation, the exact dependency of LLP 0157 B5 would apply, and the
+claim would need to exclude programs in which two readers of one `X`
+both make a call past `t`.
+
+**Limits.** Each names its first missing obligation.
+
+- **`MBH`.** `ST-X` covers the `X` controllers of `MBH`. The Blob
+  chunks are first missing: the part and type definitions, the model
+  at each `b` as a late ordinary writer, and the deferred grants of
+  LLP 0158 B6 and LLP 0160 B4. The inputs of LLP 0158 B12–B14 and of
+  LLP 0159 with hints first need the hint inventory (limits of
+  LLP 0156 B14).
+- **One `X` as the only root field with hints.** `MX1` of LLP 0157 B12
+  and the standalone roots of LLP 0130 are not in `MXH`, because `MX`
+  needs another field (LLP 0157 B1 item 2). The hint inventory of
+  LLP 0156 B14 for that base, with the bridge of LLP 0157 B12 item 5,
+  is first missing.
+- **A hint in the method function of an `X` field and the other hint
+  sites.** As in the limits of LLP 0156 B14.
+- **Rejecting `X`, Ordinary Rejecting `X`, the Q64 input and the Q65
+  pair.** L1, as in B10.
+- **Identity and shape reads of chunks and result objects.** L4, as
+  in B10.
+- **The other limits of B21.**
 
 ## Boundary contract
 
@@ -4565,7 +4945,13 @@ LLP 0156 B14 reads them, the family premises of B1 for the base
 input read for the client run of the re-split, HD, HN, CD, HL and HE
 of B11, a program of `Π`, `ΠL` or `ΠN`, with H1–H3 and `FA` for
 `ΠN`, and the same renderer, React and host premises. `MH` is not
-claimed to be in `D`.
+claimed to be in `D`. For B22, an input of `MXH` of LLP 0156 B14: a
+base input of `MX` with the premises of LLP 0157 B1 and the bounds of
+LLP 0157 B4, the premises of B21 with `MX` in place of `M`, P1–P5 of
+LLP 0155 B1 for each handle with P2 replaced by the reader structure
+of LLP 0157 B4 for an `X` handle, a program of `Π`, `ΠL` or `ΠN`, with
+H1–H3 and `FA` for `ΠN`, and the same renderer, React and host
+premises. `MXH` is not claimed to be in `D`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
@@ -4599,7 +4985,9 @@ premises of that LLP. B20 gives it for the container for the inputs
 `SJH` with admitted hints before the first suspension, with no claim
 on host effects. B21 gives it for the container for the mixed inputs
 `MH` with such hints, under `Π`, `ΠL` and `ΠN`, with no claim on host
-effects and no claim of membership in `D`. Completed decoded equality for `Π`, `ΠL` and
+effects and no claim of membership in `D`. B22 gives the same for the
+mixed inputs `MXH` with `X` readers, with relation 3 of LLP 0157 B5
+and the wrapper shape outside `≈`. Completed decoded equality for `Π`, `ΠL` and
 `ΠN` alone is the
 premise that the family LLPs prove. This LLP does not change it.
 
@@ -4842,13 +5230,30 @@ exclusions. The list is not complete.
   the fill, the revival order and the references of `ST-M`.
   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
   gives the sweep entry of B18 step 3.
+- LLP 0157 B1–B6 and B8, LLP 0130 B4 and B5, LLP 0156 B14 and
+  LLP 0160 B1 item 3 and B2–B7 give the inputs, the server inventory,
+  the controllers, the identity relations, the retained cells and the
+  site delivery of B22.
+  `Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4135@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:4176@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`
+  give the start, the factory, the `next()` call, the fills, the close
+  loop and the inert error routing of `ST-X`.
 
 ## Invariants
 
 Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
 of B11–B13 under a direct program of B18, an input of `SJ` under a
 direct program of B19, an input of `SJH` under a direct program of
-B20, or an input of `MH` under a program of B21, and code of `PB`,
+B20, or an input of `MH` or `MXH` under a program of B21 or B22, and
+code of `PB`,
 each `use` returns only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
@@ -4886,7 +5291,8 @@ Q66.
    cited lines and LLPs 0126, 0148, 0155, 0156 and 0160. B20 with
    B11, B18, B19 and LLPs 0143, 0144, 0156 and 0160. B21 with B3,
    B4, B8, B11, B16, B17, B20, the cited lines and LLPs 0133, 0134,
-   0143, 0155, 0156 and 0159–0161.
+   0143, 0155, 0156 and 0159–0161. B22 with B15–B17, B21, the cited
+   lines and LLPs 0130, 0134, 0155–0157, 0160 and 0161.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.

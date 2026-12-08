@@ -1243,7 +1243,7 @@ this for host read code.
    An import row is a newline row with a hex ID and a colon
    (`Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`,
    `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`,
-   which builds the row at line 4104 of that file),
+   which returns the row at line 4105 of that file),
    and the import loop runs before the hint loop
    (`Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
    So the accepted bytes are whole rows. Every hint row starts with an
@@ -1349,9 +1349,9 @@ this for host read code.
 **Host effects and Q61.** As in B13, this section makes no claim
 about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 carries `MH`
-to the final tree for the container, with no claim on host effects.
-It does not carry `MXH` or `MBH`, and its limits name the first
-missing obligation for them.
+to the final tree for the container, with no claim on host effects,
+and its B22 carries `MXH` in the same way. It does not carry `MBH`,
+and the limits of its B22 name the first missing obligation.
 
 **Limits.** Each names its first missing obligation.
 
