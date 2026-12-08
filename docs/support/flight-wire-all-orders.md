@@ -535,20 +535,27 @@ root waits only for the relevant dependencies that are missing at its
 parse: the base dependencies, and each direct Blob whose model at `b`
 has not arrived. It does not wait for a Promise result. With none
 missing, the root completes in its parse, in the fill of row 0 or in
-the call of the program at a lazy parse. Otherwise it completes in the
-dispatch of the final writer among the base writers and the Blob
-writers. A late root grant only removes schedules in which a call
-comes early, so the handle lemmas hold. Its B9 extends the ledger
-bridge. Its B12 admits fresh, singly held, acyclic, non-Proxy nested
-records and dense arrays with only Blob leaves below such a field or
-Promise result. The containers are inline in the holder row and
+the call of the program at a later subscription. Otherwise it
+completes in the dispatch of the final writer among the base writers
+and the Blob writers. A late root grant only removes schedules in
+which a call comes early, so the handle lemmas hold. Its B9 extends
+the ledger bridge. Its B12 admits fresh, singly held, acyclic,
+non-Proxy nested records and dense arrays with only Blob leaves below
+such a field or Promise result. The containers are inline in the holder row and
 reserve nothing. Each holder row is one dependency group at every
 depth, so the root waits also for each missing Blob of a nested
 field. Its B13 admits Blob values of a fresh Map and Blob members of a
 fresh Set held directly by a root field. The list outline is retried
 inside the root job and queued before the root row. A list waits on
 each missing `b`, and the root waits on each such list. Each
-collection is constructed once. Blob keys, collections in other
+collection is constructed once. Its B14 admits such collections at
+the end of fresh record and dense array paths below a root field, or
+below the result of a fresh Promise held directly by a root field. The
+list outline then runs inside the root job or the retry of the
+Promise, before its holder row. A collection at a nested slot adds one
+dependency to the group of its holder parse only while its list waits,
+and the list is an independent chunk with its own group. Blob keys, a
+collection as the whole result of a Promise, collections in other
 holders and Blobs in other nested slots stay open. It has no model
 and adds no gate result.
 

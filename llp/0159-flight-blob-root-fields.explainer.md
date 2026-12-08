@@ -26,13 +26,16 @@ flag bridge. B10 lists open cases and B11 separates proof, family
 lemmas and premises. B12 admits Blob leaves at the end of fresh nested
 record and dense array paths below a root field or a Promise result.
 B13 admits Blob values of a fresh Map and Blob members of a fresh Set
-held directly by a root field.
+held directly by a root field. B14 admits such collections at the end
+of fresh record and dense array paths below a root field or below the
+result of a fresh Promise held directly by a root field.
 
 This is a source proof in prose for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, containers,
-collections and windows under the premises of B1, B12 and B13. It advances Q62 coverage for
-this class only. The Q62 coverage requirement is still unmet. This
-LLP gives no qualified pass and no Q60 cutoff.
+collections and windows under the premises of B1 and B12–B14. It
+advances Q62 coverage for this class only. The Q62 coverage
+requirement is still unmet. This LLP gives no qualified pass and no
+Q60 cutoff.
 
 ## Behaviour
 
@@ -79,7 +82,8 @@ shared Blobs, failed or canceled reads and the other open cases of B10
 are outside the class. B12 admits Blobs below a root field or a Promise
 result in fresh nested records and dense arrays. B13 admits Blobs as
 values of a fresh Map or members of a fresh Set held directly by a
-root field.
+root field, and B14 admits such a collection at the end of a fresh
+record or array path below a root field or a Promise result.
 
 ### B2: The server work of a root Blob
 
@@ -123,10 +127,12 @@ writes is the entry of `p`, and the walk then sets the entry of `p` to
 the Promise reference
 (`Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
 The root row holds `$@` and `q`. The value reaction of `p` sets the
-task model to `β` and pings the task. The retry of task `q` sets
-`modelRoot` to `β` and walks it with the shared empty root as parent
-(`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
-`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+task model to `β` and pings the task. The retry of task `q`
+(`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`)
+sets `modelRoot` to `β`
+(`Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`)
+and walks it with the shared empty root as parent
+(`Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
 `β` has no entry, because no task was created with `β` as its model.
 The empty root has no entry. So the lookup misses, the walk writes no
 path entry and takes the Blob branch. This differs from a Blob that is
@@ -192,9 +198,16 @@ The new work touches it as follows.
    hit on it, and the Promise-result `β` has no entry at all. A walk of
    the new work meets no key of the base input.
 3. **The model root.** The root retry and each retry set `modelRoot`
-   before their walk. The retry of `q` leaves the marker string as its
-   value. Each later job reads it only after a hit at its own root, so
-   no job reads a value of another owner (LLP 0158 B4 item 3).
+   to the task model before the first render and to the rendered value
+   after it (7754,
+   `Source packages/react-server/src/ReactFlightServer.js:7778@f732f2ad70f3`).
+   A walk reads `modelRoot` only at a hit of an existing entry: of an
+   element, which the class excludes, of a thenable or of an object
+   (`Source packages/react-server/src/ReactFlightServer.js:5015@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5039@f732f2ad70f3`).
+   The retry of `q` leaves the marker string as its value. Each later
+   job reads it only after a hit at its own root, so no job reads a
+   value of another owner (LLP 0158 B4 item 3).
 4. **The row size.** It is read only for elements and lazy values,
    which the class excludes. Each retry frame restores it.
 5. **Task sets, the pinged list and the abort signal.** As in
@@ -331,6 +344,10 @@ the parse of the root has one of two forms:
    `Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
    Each other direct field adds one dependency.
 
+Call the first form the **fill form** and the second the
+**subscription form**. B12–B14 use the same two forms for each holder
+chunk.
+
 So the handler of the root counts the dependencies of the root parse
 of the base input and the direct fields whose model is missing at the
 parse. The base dependencies are those of the root in the base class:
@@ -348,9 +365,9 @@ of the program
 That wake runs in the dispatch of that row, and row dispatch is not
 reentrant. So no fill and no `close` of any controller is active, and
 the wake is at a step boundary of every controller. If the count is
-zero at the parse, the root completes in that parse. In the first
+zero at the parse, the root completes in that parse. In the fill
 form, this needs no direct field, and it is the root release of the
-base class, in the dispatch of row 0. In the second form, the root
+base class, in the dispatch of row 0. In the subscription form, the root
 completes in the call of the program. This is the release of
 LLP 0158 B13 with the root in place of the outline `u`. The order of
 the rows at the `b` changes which row completes the root, not the
@@ -457,8 +474,10 @@ missing premise. The list is not complete.
 - **Blobs in Map or Set lists.** B13 covers a Blob value of a fresh
   Map and a Blob member of a fresh Set held directly by a root field,
   with the client step for a list that waits on a later regular
-  writer. The other collection cases are listed in B13 with their
-  first missing premises.
+  writer. B14 covers such a collection at the end of a fresh record or
+  array path below a root field or a Promise result. The other
+  collection cases are listed in B13 and B14 with their first missing
+  premises.
 - **Blobs below a root field or a Promise result in containers
   outside the grammar of B12.** B12 lists these cases with their first
   missing premises.
@@ -485,13 +504,17 @@ Prose-only.
   effect on the handles, and the Promise-result release (B6), the
   observation and completed agreement (B7), service (B8) and the
   extension of the ledger bridge (B9). The nested walk with no hidden
-  writer, the dependency groups with their eager and lazy parses, the
+  writer, the dependency groups in the fill and subscription forms, the
   fill in place and the counts, order, observation, service and bridge
   of nested paths (B12). The outline frame of a collection with Blob
   values or members, its `modelRoot`, creators, paths, tokens, debt and
   queue order, the list group that waits on each missing `b`, the root
   that waits on the list, one construction per collection and the
-  observation, service and bridge of such collections (B13).
+  observation, service and bridge of such collections (B13). The same
+  collections at the end of record and array paths in the root job and
+  in the retry of a Promise, with both directions of isolation, the
+  nested retry inside each holder, the creators, the queue order, the
+  holder and list groups and the release at a nested slot (B14).
 - **Taken from family LLPs.** The Blob work, order facts, debt terms
   and ledger steps of LLP 0158 B2–B9 and B13, the Blob yields of
   LLP 0128 B2–B5, the mixed root of LLP 0156 B2–B7, B10 and B12, the
@@ -499,8 +522,9 @@ Prose-only.
   cut and the LLP 0134 B8 inductions.
 - **Assumed.** The premises of the base class, the host read premise
   of B1 item 4, the bounds of B1 item 5 and B5, the container premises
-  of B12, the collection premises of B13, and service of each read step, ping, fulfillment and batch.
-  They restrict the proof, not Q62's legal schedules.
+  of B12, the collection premises of B13, the tree premises of B14,
+  and service of each read step, ping, fulfillment and batch. They
+  restrict the proof, not Q62's legal schedules.
 
 ### B12: Nested record and array paths to Blob leaves
 
@@ -591,24 +615,25 @@ definitions of B5.
   entry below its parent.
 - **Nested Promise result.** The holder row is the row at `q`. The
   walk of `f` takes the default arm and creates the task `q`, as in B2.
-  The retry of `q` renders `T` from the shared empty root
+  The retry of `q` sets `modelRoot` to `T` and renders `T` from the
+  shared empty root
   (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  7754,
   `Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
   The entry at `q` is the entry of `p`, not of `T`
   (`Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
   So this first render misses, writes no path entry, because the empty
-  root has no entry, and returns `T` as above. Then the retry writes
-  the by-value entry of `T` at `q`
+  root has no entry, and returns `T` as above. It visits no field of
+  `T`. Then the retry sets `modelRoot` to `T` again (7778), writes the
+  by-value entry of `T` at `q`
   (`Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3`)
   and emits the row at `q` through a second walk of `T`
   (`Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`).
   That walk hits the own entry of `T` with the by-value ID of `q` and
-  clears `modelRoot`
-  (`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
-  Each lower container and each Blob then misses and gets a path entry
-  below its parent. So the row at `q` and the Blob tasks of `T` are
-  made in one retry.
+  clears `modelRoot` (5039). Each lower container and each Blob then
+  misses and gets a path entry below its parent. So the row at `q` and
+  the Blob tasks of `T` are made in one retry.
 
 **Dedupe and isolation.** The new keys are the containers of each `T`
 with their path entries, the top of each nested Promise result with
@@ -665,13 +690,14 @@ initialization does not add to or remove from the group of the holder.
   nested fields added: the base dependencies of the root parse, and
   each Blob of a direct or nested field whose model at `b` is missing
   at the parse. In the fill form of B6, every such model is missing
-  (B3). In the form of a later subscription, the count has only the
-  missing ones. A nested Promise result is not in the root group,
+  (B3). In the subscription form, the count has only the missing
+  ones. A nested Promise result is not in the root group,
   because `$@` adds no dependency
   (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
 - **A Promise group.** The row at `q` is parsed in its fill, if a
   `then` on chunk `q` ran before the row arrived (1014), and otherwise
-  at the first later `then` (325). The count is the number of Blobs of
+  at the first later `then` (325). These are the fill and subscription
+  forms of chunk `q`. The count is the number of Blobs of
   `T` whose model at `b` is missing at that parse. In the fill form, it
   is every Blob of `T`, because each input block follows the retry of
   `q` (B3).
@@ -762,11 +788,11 @@ names its first missing premise.
   array fields.** An inventory of authored code and changes in the
   root job or in the retry of `q`. An accessor runs authored code in
   the walk, which B1 item 6 does not cover.
-- **A Promise, a Map or Set, an element or another special value inside
-  a tree, or a tree in a Promise that is held elsewhere.** The premises
-  of B10 and B13 for that value. B1 item 1 and item 1 of this section
-  place each new Promise directly at a root field, and B13 places each
-  new collection directly at a root field.
+- **A Promise, an element or another special value inside a tree, or
+  a tree in a Promise that is held elsewhere.** The premises of B10
+  for that value. B1 item 1 and item 1 of this section place each new
+  Promise directly at a root field. B13 places a Map or Set directly at
+  a root field, and B14 at the end of a tree of this section.
 - **Shared Blobs, failed or canceled reads, abort, and the dirty or
   stopped lanes.** As in B10.
 
@@ -788,10 +814,19 @@ Prose-only. Let `MRC` be `MRN` with these additions:
 4. **Collections.** Each `μ` and `σ` is a fresh object that the
    realm's own `Map` or `Set` constructor made, not a Proxy and not an
    instance of a subclass, with no own property. Its prototype is the
-   unmodified `Map.prototype` or `Set.prototype`. `Array.from`, the
-   Map, Set and Array iterators, and the client `Map` and `Set`
-   constructors are unmodified. So the walk of a collection runs no
-   authored code and calls no getter.
+   unmodified `Map.prototype` or `Set.prototype`. On the server,
+   `Array`, `Array.from`, the `@@iterator` methods of `Map.prototype`
+   and `Set.prototype` and the `next` methods of the Map and Set
+   iterator prototypes are unmodified. `Array.from` reaches only
+   these, and the walk of the list reads each element by index (3660),
+   so the server uses no Array iterator. On the client, the global
+   `Map` and `Set`, their adders `Map.prototype.set` and
+   `Set.prototype.add`, `Array.prototype[@@iterator]` and the `next`
+   method of the Array iterator prototype are unmodified. `new Map` and
+   `new Set` iterate the decoded list with that Array iterator and call
+   the adder once per entry, and `new Map` reads index 0 and index 1 of
+   each decoded pair, which are own data fields. So neither side runs
+   authored code or calls a getter for a collection.
 5. **Leaves.** Each Blob of a collection satisfies B1 items 2, 4
    and 5.
 6. **Identity.** Each collection and each of its Blobs occurs once in
@@ -824,15 +859,15 @@ pending unit and the by-value entry of `E` at `L`. Then
 3454, 3490).
 
 **Nested retry and `modelRoot`.** The retry of `L` runs in the frame of
-the unit of `L` (7713). It sets `modelRoot` to `E` (7741). The first
+the unit of `L` (7713). It sets `modelRoot` to `E` (7754). The first
 render of `E` hits the entry of `E` with the by-value ID of `L`, takes
-the branch of the current root and sets `modelRoot` to `null` (5038).
+the branch of the current root and sets `modelRoot` to `null` (5039).
 `renderFragment` returns `E`, because the task has no key path (2656).
-The retry sets `modelRoot` to `E` again, writes the entry of `E` at `L`
-again and emits the row at `L` through `resolveModel` from the holder
-`{'': E}` (7800, 7562, 7666). The root visit of `E` hits its own entry
-again and sets `modelRoot` to `null`. Then the walk visits each element
-of `E` once (3660):
+The retry sets `modelRoot` to `E` again (7778), writes the entry of `E`
+at `L` again and emits the row at `L` through `resolveModel` from the
+holder `{'': E}` (7800, 7562, 7666). The root visit of `E` hits its
+own entry again and sets `modelRoot` to `null` (5039). Then the walk
+visits each element of `E` once (3660):
 
 - **Map.** Each pair is fresh, so it misses, gets a path entry below
   `E` with its index as key, and `renderFragment` returns it. Its
@@ -925,8 +960,7 @@ cases holds:
 In the fill form of B6 every Blob of each list is missing, by the
 queue order. So each collection field adds exactly one dependency to
 the root group, and the list group of `L` counts every Blob of `E`. In
-the form of a later subscription the counts include only the missing
-models.
+the subscription form the counts include only the missing models.
 
 **Release chain.** A later row at a missing `b` has the reference of
 the list as a listener, so its fill initializes its chunk at once
@@ -1036,9 +1070,11 @@ first missing premise.
 - **A Blob as a Map key.** An equality certificate for a key whose
   value is made after the list parse. The LLP 0117 key domain admits
   no Blob.
-- **A collection in a tree of B12, in a Promise result, in another
-  collection or in a handle outcome.** The order and creator facts of
-  that holder frame. This section derives them only for the root job.
+- **A collection in another collection, in a handle outcome, or as the
+  whole result of a Promise.** The order and creator facts of that
+  holder frame, or for a whole result the release of B14. This section
+  derives them only for the root job, and B14 adds a collection at the
+  end of a tree in the root job or in the retry of a Promise.
 - **A collection with entries that are not Blob values or Blob
   members, an empty collection beside these fields, or a Blob below a
   container inside a list.** A charge statement for those entries, as
@@ -1056,15 +1092,364 @@ first missing premise.
 
 No model run checks `MRC`.
 
+### B14: Collections at the end of record and array paths
+
+Prose-only. A **collection tree** is a value `U` of this grammar:
+
+`U ::= β | κ | {k1: U1, …, kn: Un} | [U1, …, Un]`, with `n ≥ 1`.
+
+Here `β` is a Blob, `κ` is a Map with Blob values or a Set with Blob
+members, and the records and arrays are as in B12. A **collection path
+tree** is a collection tree that is a record or an array and holds at
+least one `κ`. So each leaf is a Blob or a collection, and each
+container is on a path from the top to at least one leaf. Let `MRT` be
+`MRC` with these additions:
+
+1. **Tree fields.** Any finite number of new own fields of `R`. Each
+   holds one of two values:
+   - **Nested field.** A collection path tree `U`.
+   - **Promise result.** A native Promise `p` that fulfills with a
+     collection path tree `U`, with the premise of B1 item 1 for `p`.
+     So the walk takes the default arm.
+
+   The new keys satisfy B1 item 1.
+2. **Containers.** Each record and array of `U` satisfies items 2, 3
+   and 5 of B12.
+3. **Collections.** Each `κ` satisfies items 2–5 of B13.
+4. **Leaves.** Each Blob of `U`, also each Blob of each `κ`, satisfies
+   B1 items 2, 4 and 5.
+5. **Identity.** `U` is a tree. Each container, collection and Blob of
+   `U` occurs once in the input, at one slot of one parent, and each
+   Blob of a `κ` occurs once in that `κ`. The top of `U` occurs only at
+   its field or as the result of its `p`. No node of `U` is reachable
+   from another field, another tree, the base input, an outcome of a
+   handle, another Promise result, another collection or a key. Each
+   `p` is held only by its field, and only the root walk reaches it.
+   No authored code changes `U`, a collection of `U` or `p` after the
+   request starts. So each node of `U` is fresh, singly held and on no
+   cycle.
+6. **Ledger flag.** B1 item 6 holds.
+
+**Two kinds of position.** The proof keeps two kinds of position
+apart.
+
+- **A nested slot in the same parse.** A record or array of `U` is
+  inline in its holder row (B12). It has no task, ID, pending unit or
+  row of its own. On the client it is revived in place in the parse of
+  that row, so a wait at any slot below it goes to the handler of that
+  parse.
+- **An independent chunk.** A collection `κ` has its own list task
+  `L`, with its own ID, pending unit and row (B13). A Promise `p` has
+  its own task `q` and row (B2). On the client each such chunk has its
+  own parse and its own handler. The holder parse sees chunk `L` only
+  through the one reference at the slot of `κ`, and sees chunk `q`
+  only through `$@`, which adds no dependency (3082).
+
+The **holder row** of `U` is the root row for a nested field and the
+row at `q` for a Promise result. Its chunk, 0 or `q`, is the **holder
+chunk**, and the handler of its parse is the **holder group**. The
+handler of the parse of `L` is the **list group** of B13.
+
+**Server: the walk of a nested field.** The root walk reaches the
+containers of `U` as in B12, inline and with a path entry below each
+parent. At a collection `κ` with parent container `c` and key `k`, the
+walk takes the steps of B13 with `c` in place of `R`. `κ` is fresh, so
+the lookup misses (4998). `k` has no colon and `c` has an entry, so
+the walk writes the path entry of `κ` with the reference of `c`, a
+colon and `k` (5059). Then it takes the Map or Set branch (5098,
+5101), makes the list `E` and creates the list task `L`, and
+`outlineModel` retries `L` at once, inside the root job (4226). The
+walk writes `$Q` or `$W` with the hex ID `L` into slot `k` of the row
+form of `c`.
+
+**Server: the walk of a Promise result.** The root walk of the field
+takes the default arm and creates the task `q`, as in B2. The value
+reaction sets the task model to `U` and pings `q`. The retry of `q`
+takes the steps of B12 for a nested Promise result. It sets
+`modelRoot` to `U` (7754). The first render from the shared empty root
+misses, writes no path entry and returns `U`. It visits no field of
+`U`. The retry sets `modelRoot` to `U` again (7778), writes the
+by-value entry of `U` at `q` (7800) and walks `U` again from `{'': U}`
+(7666). That walk hits the own entry of `U` and clears `modelRoot`
+(5039). Each lower container and each collection then misses and gets
+a path entry below its parent. At each `κ` the walk takes the steps of
+the nested field above, inside the retry of `q`: it creates `L` and
+retries it at once (4226).
+
+**Nested retry and `modelRoot`.** In both holders the enclosing walk
+has `modelRoot` equal to `null` when it reaches `κ`. In the root walk
+it is `null` since the own-root hit of `R` (B2), and in the retry of
+`q` since the own-root hit of `U`. The retry of `L` then takes the
+steps of B13: `modelRoot` is `E` (7754), `null` after the first own-root
+hit of `E` (5039), `E` again (7778), and `null` after the second
+own-root hit. The retry does not save or restore `modelRoot`, but it
+ends with `null`, the value that the enclosing walk had. The enclosing
+walk reads `modelRoot` only at a hit (B4 item 3). A later visit of a
+node of `U` is a miss, so it does not read `modelRoot`. A later hit of
+the root walk in the base input reads `null`, the same value as
+without the outline, as for every collection outline of the base
+class. The retry of `q` has no later hit. The retry frame of `L` restores `currentUnit` (7713) and
+the row size, as in B13. So the outline is invisible to the rest of
+the enclosing walk, except for the ID `L` and the row at `L`.
+
+**Creators.** Each creator is the running unit when `createTask` runs
+(3482, 1189):
+
+| Task | Made in | Creator |
+|---|---|---|
+| `q` of a Promise result | the root job | the root unit |
+| `L` of a nested field | the root job | the root unit |
+| `L` in a Promise result | the retry of `q` | the unit of `q` |
+| `b` of a Blob of `E` | the retry of `L` | the unit of `L` |
+| `b` of a Blob of `U` outside a list | the root job or the retry of `q` | the root unit or the unit of `q` |
+
+Each retry sets `currentUnit` to its own unit inside `unitStorage.run`
+and restores it after (7713). So each creator is a unit of this
+request, as in LLP 0156 B12 item 3.
+
+**Paths and isolation in both directions.** The new keys are the
+containers of each `U` with their path entries, the top of each
+Promise result with its entry at `q`, each `p` with its Promise
+reference, each collection with its path entry below its parent, each
+list `E` with its entry at `L`, each pair with its path entry below
+`E`, each Blob with its path entry below its parent, pair or list, the
+task arrays and the windows. A path entry is a plain map write (4004)
+with the reference of the parent, a colon and the key. The record
+keys of item 2 have no colon, and every other slot key is a decimal
+index, so each node below an entry gets an entry. A Map key is a value
+at index 0 of its pair, not a slot key.
+
+- **The new work meets no other key.** By item 5 each walk of the new
+  work visits only nodes of its own `U`, its own lists and its own
+  task arrays. Each node is visited once. So each lookup misses,
+  except the own root of `U` in the second walk of `q`, the two own
+  roots of each `E` and the own root of each Blob retry. These hits
+  read only entries that the same retry or the task of the same node
+  wrote. No path entry is read, and no path reference is written.
+- **Other work meets no new key.** By item 5, B1 item 3, B12 item 6
+  and B13 item 6, the walks of the base input, of the handles and of
+  the other new fields reach no node of `U`. So they look up no new
+  key. The IDs `q`, `L` and `b` are fresh (B5), so no row of the base
+  input or of another field names them.
+- **The client.** The holder row names `L` only at the slot of `κ` and
+  `b` only at the slot of a Blob of `U`. The row at `L` names only the
+  `b` of its own Blobs. No new row names a chunk of the base input or
+  of a handle, and no other row names a new chunk. So each listener of
+  a new chunk comes from its own holder, and each new row affects only
+  new chunks and its holder chunk.
+
+So B4 holds with these keys added.
+
+**Tokens, IDs and debt.** Each `κ` spends one collection token of
+LLP 0134 B8, once, at its one visit, in the root job or in the retry
+of `q`. The identity table makes the first visit of any walk spend the
+token, and no second visit occurs. Each container, list and pair
+reserves nothing. Each Blob reserves as in B5. So the bound of B13
+holds,
+
+`AR = A0 + nP + nC + Σβ (1 + mβ + hβ)`,
+
+with `nP` counting every Promise field, also those of this section,
+`nC` every collection, also those in trees, and the sum over every new
+Blob. The lifetime pending count of B5 adds `nC` as in B13. The row at
+`L` is queued in the job that made `L`, the root job or the retry of
+`q`, so at each job boundary its unit is in the term of queued rows of
+LLP 0158 B5 until a flush writes it. Each Blob task holds one unit
+until its retry, so the response does not close while a Blob of a list
+is read.
+
+**Publication order.** The holder job queues the row at each `L` of
+`U` inside its walk, before its holder row, because the holder row is
+queued after the walk ends (7666, 6208). Several lists of one `U` are
+queued in the depth-first order of `U`.
+
+- **Nested field.** The root job queues each row at `L` and then the
+  root row at 0.
+- **Promise result.** The retry of `q` follows the root job and the
+  value reaction of `p` (B3). It queues each row at `L` and then the
+  row at `q`. So the root row precedes each row at `L` of a Promise
+  result, and each row at `L` precedes the row at `q`.
+
+The Blob tasks of `U` and of its lists are made in the holder job, so
+by O2 of LLP 0158 B3 their input blocks are queued in later batches,
+after the holder row. The blocks of different Blobs have any order
+that O1–O4 allow. So for each `κ` the regular queue has the row at
+`L`, then the holder row, then the input block of each Blob of `E`.
+
+**Client: the holder parse.** The holder chunk is parsed in its fill
+form or its subscription form (B6, B12). `reviveModel` walks the
+containers of `U` in place (6515). At the slot of `κ` it reads `$Q` or
+`$W` and calls `getOutlinedModel` with `createMap` or `createSet`, the
+container as parent and the key of the slot (3175, 3180, 2664). The
+reference has no colon, so it has no path. Only the holder row names
+`L`, and the row at `L` precedes it, so chunk `L` is a recipe (3738).
+`getOutlinedModel` initializes it inside the holder parse with its own
+handler, the list group, and then restores the holder group (1337).
+The list parse is that of B13. At its end one of two cases holds:
+
+- **List complete.** Chunk `L` completes in its parse (1232).
+  `getOutlinedModel` calls the mapper once and returns the collection.
+  `reviveModel` writes it into the slot of the container. The holder
+  group gets no dependency from `κ`.
+- **List waits on `b`.** Chunk `L` stays blocked, with one dependency
+  for each missing Blob. `getOutlinedModel` calls `waitForReference`
+  with the mapper, the container and the key of the slot. This adds
+  one dependency to the holder group and leaves the placeholder `null`
+  in the slot (2328).
+
+In the fill form every Blob of each list of `U` is missing, by the
+queue order. So each `κ` of `U` adds exactly one dependency to the
+holder group, and each list group counts every Blob of its list. In
+the subscription form the counts include only the missing models.
+
+**Release at a nested slot.** A later row at a missing `b` of a list
+fills its slot of the list and removes one dependency of the list
+group, as in B13 (2083). The row that removes the last dependency of
+the list group completes chunk `L` and wakes its one listener, the
+reference of the holder (2041, 2016). `fulfillReference` calls the
+mapper once and writes the collection into the slot of the container.
+That container is the object that the holder parse revived in place,
+so the write goes to the authored slot of the holder value. The key is
+not empty, so the write does not replace the value of the handler. It
+is not `__proto__`. Index 0 of an array of `U` holds a Blob, a
+collection, a container or the placeholder, never the element tag, so
+no parent is taken for an element tuple. Then `fulfillReference`
+removes one dependency of the holder group. If that was the last
+dependency, the holder chunk completes and wakes its listeners (2041).
+All these steps run in the dispatch of that row at `b`, at a step
+boundary of every controller, as in B6.
+
+**Holder readiness.** The two holder groups count these dependencies:
+
+- **The root group.** The base dependencies of the root parse, each
+  Blob of a direct or nested field whose model is missing at the
+  parse, and each collection, directly at a field (B13) or at the end
+  of a nested path, whose list has a missing Blob at the parse. It
+  counts no Promise result.
+- **A Promise group.** Each Blob of `U` outside a list whose model is
+  missing at the parse of `q`, and each collection of `U` whose list
+  has a missing Blob at that parse. It has no base dependency, because
+  `U` holds only containers, Blobs and collections.
+
+If the count is zero, the group completes in its parse: in the fill
+of its row or in the call of the program at a subscription. Otherwise
+it completes in the dispatch of the row that removes its last
+dependency. For the root group that row is the last missing row at
+some `b`, of a field, a tree or a list, or a late writer of the base
+input. For a Promise group it is the last missing row at some `b` of
+`U` or of its lists. The order of these rows changes which row
+completes a group, not its value.
+
+**One construction.** The marker of each `L` occurs once, at one slot
+of its holder row, and the holder row is parsed once. So
+`getOutlinedModel` runs once for `L`. It calls the mapper inline only
+when `L` is complete, and otherwise it adds one reference. Chunk `L`
+leaves the blocked state once (2041), so that reference is woken once.
+So each collection is constructed exactly once, and never with a
+placeholder. The row at `L` is parsed once, so each Blob of a list is
+made once. Each Blob of `U` outside a list is made once (B12).
+
+**Observation.** For a nested field `f`, the decoded root has `f` as an
+own field. Its value is a fresh client container with the shape of
+`U`, as in B12. Each Blob leaf is a native Blob with the fixed bytes
+and normalized type of its `β`. Each collection leaf is a fresh client
+Map or Set with the entries, order, keys and Blobs of B13. For a
+Promise result, the value at `f` is a thenable that fulfills with such
+a tree. Each container, collection and Blob is one allocation, in its
+own class of the alias partition. The lists, the pairs, the windows
+and the placeholders are not observed. The completed agreement of B7
+holds with these additions.
+
+**Rank.** Add slot edges from each field of `R` to the top of its tree,
+from each `p` to the top of its tree and from each container to each of
+its children, and for each `κ` the edges of B13. No new node has an
+edge to a handle, to a node of another tree, to the base input or to
+`R`. So the joint graph stays a finite DAG, and the rank induction
+of LLP 0134 B8 holds.
+
+**Effect on the handles.** As in B6, B12 and B13. A holder group can
+complete later, and a later grant only removes the schedules in which
+a call comes before it. So the lemmas of LLP 0156 B6, LLP 0157 B4 and
+LLP 0158 B6 hold.
+
+**Service.** B8 holds for each Blob of each tree and each list. After
+every missing `b` arrives, each list group completes, then the root
+group is granted, and each Promise group of a subscribed Promise is
+granted.
+
+**Ledger flag.** B9 holds with these additions, in the pinned build
+with the flag on and the premise of B1 item 6:
+
+1. **Creators.** As in the table above. Each creator read writes only
+   the creator field of the new unit (LLP 0156 B12, J3).
+2. **Frames.** The outline of `κ` is the collection frame of LLP 0156
+   B12 item 3, in the root job or nested in the retry frame of `q`.
+   Each frame sets `currentUnit` and the async store to its own unit
+   and restores both on exit (7713). The reader of each Blob of a list
+   starts inside the `unitStorage.run` frame of `L`, and its read steps
+   read no unit (LLP 0158 B9 item 3).
+3. **Hits.** The own root of `U` in the second walk of `q`, the two own
+   roots of each `E` and the own root of each Blob retry take the
+   branch of the current root with the by-value ID of the task. That
+   branch calls no `recordUnitReference` (5039). A miss and a path
+   entry make no ledger call (4004). No other hit occurs.
+4. **Client.** `$Q`, `$W`, `$B` and `$@` take their own cases. None is a
+   ledger tag or `$y`.
+
+Each step keeps `J1`–`J6` of LLP 0156 B12. So the flag adds no ID,
+pending unit, row, wait or service dependency, and the client gets the
+word of the ledger-off build.
+
+**Joint root and mixed base dependencies.** By item 5 each node of `U`
+is reached only by the root walk, the retry of its own `q` and the
+retry of its own list. So `U` is part of the ordinary part of LLP 0156
+B10 item 3, with no key that another walk meets. The outline is a
+frame of the root job or of a Promise retry of the ordinary part, as
+for every collection and Promise of LLP 0156 B10. The root group mixes
+the base dependencies with the new ones, and each base dependency is
+released by its own base writer, as in the base class. The new rows
+release only new dependencies. No step of the proof reads a row, key
+or controller of a handle.
+
+**Claim.** B2–B9 hold for `MRT`, in the pinned build with the ledger
+flag on and no authored ledger use, and in the ledger-off profile of
+LLP 0134, with the certified observation of B7 and the additions of
+B12, B13 and this section.
+
+**Beyond B14.** Each case is outside `MRT`. The second part names its
+first missing premise.
+
+- **A collection that is the whole result of a Promise.** A release
+  certificate for a list reference at the empty key of the Promise
+  parse. `fulfillReference` then also sets the value of the handler
+  (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+  This LLP derives a release at the empty key only for a Blob
+  (LLP 0128 B4). A tree of B12 or of this section has a container at
+  that key, so its parse waits only at nested slots.
+- **A Promise below a container, a tree inside a list, or a collection
+  in another collection or in a handle outcome.** The order and
+  creator facts of that frame. This section derives them only for a
+  list task made by the root job or by the retry of a Promise held
+  directly by a root field.
+- **A tree with other leaves, a collection with other entries, a Blob
+  key, a shared node or a second path, other keys, and other
+  containers or built-ins.** The first missing premises of B12 and
+  B13 for that case.
+- **A Promise that is held elsewhere or shared, shared Blobs, failed or
+  canceled reads, abort, and the dirty or stopped lanes.** As in B10.
+
+No model run checks `MRT`.
+
 ## Boundary contract
 
-The covered class is `MR` of B1, `MRN` of B12 and `MRC` of B13, in
-the pinned build with the ledger flag on and no authored ledger use,
-and in the ledger-off profile of LLP 0134. Every container and
-collection of the class is fresh and is not a Proxy. Its certified
-observation is that of B7, with the additions of B12 for nested paths
-and of B13 for collections. Every other input is open, as in LLP 0134
-B7. B10, B12 and B13 name the first missing premise of the known open
+The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13 and
+`MRT` of B14, in the pinned build with the ledger flag on and no
+authored ledger use, and in the ledger-off profile of LLP 0134. Every
+container and collection of the class is fresh and is not a Proxy.
+Its certified observation is that of B7, with the additions of B12
+for nested paths, of B13 for collections and of B14 for collections
+at the end of paths. Every other input is open, as in LLP 0134 B7.
+B10 and B12–B14 name the first missing premise of the known open
 cases. The list is not complete.
 
 ## Sources
@@ -1140,28 +1525,39 @@ cases. The list is not complete.
   and `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`
   keep an unread row as a recipe, revive `$W`, construct a Map or a
   Set and initialize a blocked chunk.
+- `Source packages/react-server/src/ReactFlightServer.js:7754@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7778@f732f2ad70f3`
+  set `modelRoot` before and after the first render of a retry.
+  `Source packages/react-server/src/ReactFlightServer.js:5015@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5039@f732f2ad70f3`
+  read it at a hit of a thenable or an object and clear it at the
+  current root.
 
 ## Invariants
 
 The holder row of each new Blob precedes its input block, and the row
-of each new list precedes the root row. Each Blob task holds one
-pending unit until its retry, so the response does not close while a
-Blob is read. The root group counts the base dependencies of the root
-parse, each Blob of a direct or nested field whose model is missing at
-the parse, and each collection whose list has a missing Blob at the
-parse. It counts no Promise result. With a zero count the root
-completes in its parse, in the fill of row 0 or in the call of the
-program at a later subscription. Otherwise it completes in the
-dispatch of the row that removes its last dependency, a row at some
-`b` or a late writer of the base input. Each holder row and each list
-is one dependency group, at every depth. Each new Blob, container and
+of each new list precedes its holder row, the root row or the row at
+`q`. Each Blob task holds one pending unit until its retry, so the
+response does not close while a Blob is read. The root group counts
+the base dependencies of the root parse, each Blob of a direct or
+nested field whose model is missing at the parse, and each collection,
+at a field or at the end of a nested path, whose list has a missing
+Blob at the parse. It counts no Promise result. A Promise group counts
+only the missing Blobs and the waiting lists of its own tree. With a
+zero count a group completes in its parse, in the fill of its row or
+in the call of the program at a subscription. Otherwise it completes
+in the dispatch of the row that removes its last dependency, a row at
+some `b` or, for the root, a late writer of the base input. Each
+holder row and each list is one dependency group, at every depth. A
+nested slot waits in the group of its holder, and a list is an
+independent chunk with its own group. Each new Blob, container and
 collection is made once, in its own alias class.
 
 ## Model
 
 Prose-only composition. No new finite model. The order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks `MR`, `MRN` or `MRC`.
+classes. No model run checks `MR`, `MRN`, `MRC` or `MRT`.
 
 ## Rulings
 
@@ -1172,15 +1568,19 @@ Promise result observation of LLP 0134 B1 item 5 to each
 Promise-result field, with no new observation. B12 adds the ordinary
 records and arrays of LLP 0107 around such Blobs, which is no new
 observation either. B13 adds the Map and Set observation of LLP 0117
-B3 around such Blobs, with no new observation. The [decision index](../docs/decisions.md) names
-the next question and the counted failures.
+B3 around such Blobs, with no new observation. B14 places such
+collections in the records and arrays of B12 and in a Promise result,
+with no new observation. The
+[decision index](../docs/decisions.md) names the next question and the
+counted failures.
 
 ## Verification and completion
 
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9, B12 and B13 with the cited source
-   lines and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
-   `pnpm check:pairing` on the exact committed archive.
+2. **Source correspondence.** B2–B9 and B12–B14 with the cited source
+   lines and family LLPs. No model run checks it. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

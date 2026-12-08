@@ -385,7 +385,8 @@ and ledger work, split routing and broader renderers require their own
 correspondence. [LLP 0159](0159-flight-blob-root-fields.explainer.md)
 B13 gives one for Blob values of a fresh Map and Blob members of a
 fresh Set held directly by a root field, where the list waits on
-later Blob rows. A missing certificate is not evidence of a failed
+later Blob rows, and its B14 for such collections at the end of fresh
+record and array paths, also in a Promise result. A missing certificate is not evidence of a failed
 round trip or completed-pair difference.
 
 `pnpm check` runs main and alt and the mutant in
