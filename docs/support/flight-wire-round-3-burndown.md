@@ -199,3 +199,20 @@ remains open: IDs cap distinct keys at three, forward padding is not
 proved, and a failed Quiet/Done implication lacks a witness reduction.
 The four-field mutant establishes its own witness size only.
 No coverage unit closes.
+
+### Root-wake proof tool blocker
+
+An offline proof-tool probe at `5a79ab2` confirmed that pinned
+`tla-ts 0.0.10` can check simple induction and temporal proof steps.
+It cannot check the live wake/scheduler chain: proof mode lacks the
+finite-set cardinality lemmas used by reference counts, and cannot
+load the scheduler's recursive `Perms` operator. No local `tlapm`
+binary was found. Independently, the decoder's fixed ID domain cannot
+represent an arbitrary number of distinct keys.
+
+The next general proof needs a compatible prover or a proof-oriented
+decomposition with a checked link to the live model, plus an open ID
+domain. An alternative is a sound Q60 projection that explicitly
+preserves release and terminal violations without the unproved padding
+step. Do not add fixed shapes as a substitute. The 35 producer rows
+and 76 iterator cells remain open, with two exact counted FAILs.
