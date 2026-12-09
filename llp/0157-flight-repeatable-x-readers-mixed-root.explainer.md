@@ -28,7 +28,9 @@ proof, family lemmas and premises. B12 shows that the proof does not
 use the other field, and gives the corollary for one `X` as the only
 root field, with any finite number of readers, in both ledger
 profiles. B13 transfers the case of one `X` field with two readers
-beside one single-shot field to development builds.
+beside one single-shot field to development builds. B14 extends that
+transfer to every finite positive number of readers of the `X` field,
+with one reader as a separate claim.
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -483,7 +485,8 @@ Prose-only.
   law and the three identity relations with retained reads after `C`
   (B5), service (B6), completed agreement (B7), the extension of the
   ledger bridge (B8), the corollary for one `X` as the only root
-  field (B12) and the development roots `MXD` and `MXD-P` (B13).
+  field (B12), the development roots `MXD` and `MXD-P` (B13) and
+  their extension to any positive reader count (B14).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
@@ -762,11 +765,12 @@ ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Other reader counts.** No step of B13 uses `r = 2`, but B13 claims
-  only `r = 2`. Other counts of readers stay open in development.
-- **Other field sets.** Several `X` fields, more than one single-shot
-  field, and `MX1` of B12 in development are not claimed. LLP 0130 B12
-  and B13 cover only its standalone root with two readers.
+- **Other reader counts.** B13 claims only `r = 2`. B14 covers every
+  finite `r ≥ 2` and, separately, `r = 1`. `r = 0` is not claimed.
+- **Other field sets.** Several `X` fields and more than one
+  single-shot field are not claimed. `MX1` of B12 in development is
+  covered for `r ≥ 1` by LLP 0130 B14 (`SXR`, `SXR-P`, `SXR1` and
+  `SXR1-P`), under DX and with no array return.
 - **Array returns.** The `_debugInfo` property that the move defines on
   a decoded array return (LLP 0126 B8). No ruling.
 - **Other families.** Promises, collections, Dates, symbols, Blobs,
@@ -782,6 +786,102 @@ ruling.
 - **Renderer lift.** No LLP 0162 lift to development and no Q61 claim.
   `RJ` of LLP 0162 B3 is the first missing fact.
 
+### B14: Development mixed roots for any positive reader count, `MXR`, `MXR-P`, `MXR1` and `MXR1-P`
+
+Prose-only. B14 extends B13 from two readers of the `X` field to every
+finite positive number of readers. It is a positive source proof in
+prose at the pin. It reads committed source with `git show`. It uses no
+build, probe, model or gate, and it adds no runtime evidence. No model
+checks it.
+
+**Inputs.**
+
+1. **`MXR` and `MXR-P`.** An input of `MXD` or `MXD-P` (B13), with
+   input item 1 of B13 changed: the `X` field has a fixed finite number
+   `r ≥ 2` of readers, with the call program of B1 item 5. The other
+   items of B13 stay: `k = 2`, one single-shot field with its one
+   reader, the ordinary part of LLP 0156 B27 items 1–3 with no alias,
+   no array return, DX and the two profiles.
+2. **`MXR1` and `MXR1-P`.** The same, with exactly `r = 1`. These
+   classes are separate claims below.
+
+The production base is `MX` of B1, whose item 5 admits any finite
+`ri ≥ 0`. `r = 0` is not in B14. `MXR` and `MXR1` are not proofs for
+the default bundle of the pin. `MXR-P` and `MXR1-P` are. With `r = 2`,
+`MXR` is `MXD` and `MXR-P` is `MXD-P`.
+
+**Server.** Server items 1–8 of B13 hold as they are. No step reads a
+reader. The readers and their calls reach no server state (B3). So the
+word, the IDs and `AM'`, the debt, `N` in `MXR-P` and the close are
+those of B13. The diagnostic bounds `P`, `S`,
+`Δ = 2P × (4S + 7)` and the debug units come only from the server
+walk, so they do not change with `r`.
+
+**Client.** Client items 1–3 and 7 of B13 hold as they are. Items 4–6
+are derived again for `r` readers. Items 1–6 of the client part of
+LLP 0130 B14 are facts about one `X` controller and its readers, so
+they apply to the `X` handle here:
+
+1. **Private cursor.** Each factory call makes its own `nextReadIndex`
+   (line 4200 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   The buffer, latch and write index are shared by all readers of the
+   handle. The single-shot handle has its own controller (B13 client
+   item 1).
+2. **Shared cells, one retain each.** A reserved cell of the `X` handle
+   comes only from `createPendingChunk` at line 4216 of
+   `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`.
+   It adds one to the pending count once
+   (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`),
+   whichever of the `r` readers reserves it. A reader below the buffer
+   length takes the cell that is there and adds none. So retention of
+   B13 client item 4 holds: the count is at least one from `getRoot` to
+   the last `C` of both handles.
+3. **Native wrapper closures.** Each `then` call of any reader of
+   either handle makes its own wrapper. The chunk keeps only the
+   closure, and the passed callback runs in a later job (lines 351–363
+   and 369–379 of
+   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   So every factory call and every `next()` call on either handle,
+   also a call from a listener of the other handle, comes at a step
+   boundary of both controllers. The open lemma of B4 holds there with
+   its pending clause. The wake transient and the reentrant calls of B4
+   do not occur for program calls. The close loop calls only closures,
+   which return, so it reaches every reserved cell.
+4. **Observed partition per reader.** Each passed resolve callback gets
+   exactly one call with the stored object, which has no `then`. So
+   each reader observes the outcome of B5 at each of its sites. The
+   listeners of all readers on one designated cell get the one stored
+   result object (B5 relation 1).
+5. **Guards.** `r` and each count of calls are finite (B1 item 5). The
+   bounds of B4 apply to the combined demand of all `r` readers, with
+   `L` the largest cursor or the write index. Neither bound is a Q60
+   cutoff.
+6. **Late service.** B13 client item 6 holds for each of the `r`
+   readers. A new reader after the last `C` or EOF reads only the
+   shared variables of the handle. A closed controller does not reach
+   `createPendingChunk` (line 4208).
+
+**Result for `MXR` and `MXR-P`.** Under these premises B2–B7 hold for
+`MXR` and B2–B8 for `MXR-P`, with the merged main word, bounds and debt
+of B13 server items 4, 5 and 8. No ID, debt unit, row, capture or debug
+entry depends on `r`. B7 gives the completed agreement on the certified
+observation of B5. The client metadata of B13 client item 8 is outside
+it. B14 makes no ruling on whether a comparison includes it.
+
+**One reader, `MXR1` and `MXR1-P`.** B1 item 5 admits `ri = 1`, so the
+production base exists. The client items above do not use `r ≥ 2`.
+With one reader, that reader reserves every reserved cell of the `X`
+handle. Relations 1 and 3 of B5 have no second reader, and no retained
+read after `C` occurs (B5). The development transfer does not need
+them. So the result above holds for `MXR1` and `MXR1-P`.
+
+**Limits.** The limits of B13 stay, except other reader counts.
+`r = 0` is not claimed. Several `X` fields, more than one single-shot
+field, the other families of `M`, Blob leaves, other iterables, array
+returns, Ordinary Rejecting `X`, other profiles and the renderer lift
+stay open, with the first missing facts of B13.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the
@@ -789,7 +889,9 @@ pinned build with the ledger flag on and no authored ledger use, and in
 the ledger-off profile of LLP 0134. B13 covers `MXD` in the
 conditional development profile of LLP 0126 B5 and `MXD-P` in the
 unpatched default `NODE_DEV` bundle, under the premises that B13
-names. Its certified observation is that of B5. Every other input
+names. B14 covers `MXR`, `MXR-P`, `MXR1` and `MXR1-P` in the same
+two profiles. LLP 0130 B14 covers `MX1` in development for `r ≥ 1`,
+under DX and with no array return. The certified observation is that of B5. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
@@ -828,7 +930,7 @@ outcome at its ordinal. Readers share the designated cells.
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
-the exact dependency. B13 makes no ruling. The [decision index](../docs/decisions.md) names
+the exact dependency. B13 and B14 make no ruling. The [decision index](../docs/decisions.md) names
 the next question and the counted failures.
 
 ## Verification and completion
@@ -841,8 +943,8 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12–B13 with the cited source
-   lines and family LLPs. No model run checks it. B13 reads committed
-   source only and has no runtime evidence. Run `pnpm check:llp-refs` and
+2. **Source correspondence.** B2–B8 and B12–B14 with the cited source
+   lines and family LLPs. No model run checks it. B13 and B14 read
+   committed source only and have no runtime evidence. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
