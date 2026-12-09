@@ -27,6 +27,8 @@ for the `NODE_PROD` bundles of the webpack Node server and client
 `Source scripts/rollup/bundles.js:504@f732f2ad70f3`). Those bundles set
 `__DEV__` to false (`Source scripts/rollup/build.js:438@f732f2ad70f3`).
 No model run, harness, runtime probe or gate is part of this LLP.
+B7 adds a separate source proof for the `NODE_DEV` bundles and the
+subclass `OSR-D`.
 
 ### The class `OSR`
 
@@ -162,6 +164,46 @@ and reader demand through done. Under those premises the word is
 complete before EOF, so the head wakes and close runs. EOF is not
 close and adds no effect (LLP 0094 B3).
 
+### B7: Development `OSR-D` enqueues in ordinal order, then closes
+
+Prose-only. `OSR-D` is the subclass of `OSR` in which each successor
+is a direct item. Ready items before the head can be direct items or
+ready models. The stream closes normally and the reader drains it
+through done under the B6 service premises.
+
+The profile is the `NODE_DEV` webpack Node server and client of the
+unpatched pinned source. That build sets `__DEV__` and `__PROFILE__`
+to true, so the profiler timer is on. The pinned source enables the
+component performance track, and `enableFlightLedgers` follows
+`__EXPERIMENTAL__`. The output is main only, with no debug channel.
+The client keeps its default, console replay off.
+
+The host and warning premises are those of
+[LLP 0113](0113-flight-ordinary-development.explainer.md) B1, except
+its profile. B7 does not inherit the LLP 0113 B1 premise that
+profiling and ledgers are off. It replaces that premise with two
+others. For profiling, any Promise of the enclosing request obeys the
+null lookup premise of
+[LLP 0114](0114-flight-ordinary-profiling.explainer.md) B1. `OSR-D`
+itself has no Promise and reaches neither lookup. For ledgers, the
+request has no authored ledger use, as defined in
+[LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B2. So
+no admitted row carries an authored ledger tag. From LLP 0113 B4, B7
+uses only the order rule and the reader with console replay off. It
+does not use the LLP 0113 B4 statement that no `D` entry targets an
+ordinary task. In `OSR-D`, a timing `D` row targets the Blob task.
+
+Then B1, B2 and B3 hold as in production, and the client enqueues
+`v1, ..., vn` in ordinal order, then closes. A full drain observes
+these values and then done. The Model section gives the proof.
+
+This is a source proof for the whole class. LLP 0101 B2 and its
+development harness runs are a separate instance: the head first, one
+direct successor, then C. The proof does not use that runtime
+evidence, and that evidence does not prove the class. B7 does not
+change the Q62 outcome. B7 does not cover a ready model after the
+head, console replay, a debug channel or split output.
+
 ## Boundary contract
 
 1. The producer premises are those of B1. The owner of an item is its
@@ -239,11 +281,57 @@ close and adds no effect (LLP 0094 B3).
   `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
   The wake calls the listeners in list order
   (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+- Development profile (B7). The `NODE_DEV` bundles
+  (`Source scripts/rollup/bundles.js:462@f732f2ad70f3`,
+  `Source scripts/rollup/bundles.js:504@f732f2ad70f3`) set `__DEV__`
+  and `__PROFILE__` to true
+  (`Source scripts/rollup/build.js:438@f732f2ad70f3`,
+  `Source scripts/rollup/build.js:439@f732f2ad70f3`). The flags are at
+  `Source packages/shared/ReactFeatureFlags.js:236@f732f2ad70f3`,
+  `Source packages/shared/ReactFeatureFlags.js:242@f732f2ad70f3` and
+  `Source packages/shared/ReactFeatureFlags.js:99@f732f2ad70f3`.
+  Console replay is off by default
+  (`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:118@f732f2ad70f3`).
+  The two async-sequence lookups are reached only from the thenable
+  paths
+  (`Source packages/react-server/src/ReactFlightServer.js:1707@f732f2ad70f3`,
+  line 1848), the lazy wakeable wrapper, the component render and
+  aborted or halted tasks. `OSR-D` has no thenable, lazy value or
+  component, and its request does not abort.
+- Development Blob timing (B7). A ping marks the Blob task timed
+  (`Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`).
+  The retry emits the end time before it emits the model
+  (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7544@f732f2ad70f3`).
+  With no debug destination, the time is one inline regular `D` row at
+  the task ID, with no new ID
+  (`Source packages/react-server/src/ReactFlightServer.js:7498@f732f2ad70f3`).
+- Development client (B7). `then` wraps each callback in a native
+  Promise reaction. It registers the reaction first, then calls or
+  appends the wrapper
+  (`Source packages/react-client/src/ReactFlightClient.js:344@f732f2ad70f3`).
+  A `D` row on a pending chunk attaches a debug chunk and initializes it
+  at once
+  (`Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:1117@f732f2ad70f3`).
+  A model row at an ID first adds stream debug information
+  (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:3699@f732f2ad70f3`).
+  A fulfilled reference copies debug information
+  (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+  A blocked chunk initializes and wakes its listeners in the same step
+  (`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+  The `R` row resolves the handle chunk after an inline debug
+  attachment
+  (`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`).
+  The `C` row decrements the development pending count before close
+  (`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
 
 ## Invariants
 
 No new checked invariants. B1–B6 are prose arguments over the pinned
 source and the committed LLPs 0093, 0094 and 0100–0103.
+B7 also uses LLPs 0113, 0114 and 0148.
 
 ## Model
 
@@ -326,6 +414,101 @@ reads depends on the host. The claim does not need to know which orders
 are reachable. The completed decode is the same in each order: the
 values `v1, ..., vn` in ordinal order, then done.
 
+### Development proof for `OSR-D`
+
+**Server rows.** The pump and the walks are the production ones. The
+stream task is never pinged, so it emits no time. The development
+checks of LLP 0113 B1 apply to each record of an item. The debug
+outline branches need a component, or an element, lazy value or
+array with a `_debugInfo` field. An `OSR` item has none of these. Any
+warning of LLP 0113 B2 uses fresh IDs on main and is not an occurrence
+of the handle. B7 uses LLP 0113 B4 only for order: debug priority
+keeps the relative order of the regular rows. The items have no
+Promise, so the two lookups of LLP 0114 B1 do not run for them. With
+no authored ledger use, the ledger steps are those of LLP 0148 B2, and
+no admitted row carries an authored ledger tag. Units and storage frames reserve no ID. Completion
+returns before it queues a row, because only the ledger data and total
+cases and the ledger APIs create declarations.
+
+The Blob task adds one row. Its ping sets `timed`.
+Its retry then queues one regular `D` row at the Blob ID, with a
+scalar time, before it emits the Blob input. So the `D` row follows the
+head row and precedes the Blob part pairs and the Blob input row. It
+is not a handle occurrence, and neither is the time origin row of
+LLP 0114 B2. So B1 and B2 hold, with these rows as unrelated rows.
+This is the unpatched pinned source. The repository's local feature
+patch turns the performance track off. With that patch,
+`emitTimingChunk` returns early and the `D` row is absent. The proof
+below holds with and without the `D` row. This LLP does not state
+which existing pin build includes the patch, and it does not use that
+build or a release build as evidence. A release build is a separate
+profile.
+
+**Handle rows.** The `R` row dispatch makes the controller and then
+resolves the handle chunk. In development it first attaches stream
+debug information to that chunk, inline and synchronously. No `D` row
+targets the handle, so the chunk has no debug chunk and gets no wait.
+The `C` row dispatch first decrements the development pending-chunk
+count, then calls close. Neither step enqueues, adds a listener or
+changes the tail, so neither changes the controller order.
+
+**Debug attachment.** The `D` row reaches a Blob chunk that the head
+parse made PENDING. It attaches a fresh debug chunk and initializes it
+at once to a scalar record. It does not resolve the Blob chunk or run
+its listeners. When the Blob input row arrives, `resolveModel` first
+adds stream debug information. If I/O has started, this registers a
+`then` on the PENDING Blob chunk after the head's reference. Its
+callback only adds debug information to the Blob value. The Blob
+chunk's initialization then sees an INITIALIZED debug chunk and adds
+no wait. Fulfilling the head's reference copies debug information to
+the head chunk. Each of these steps is synchronous. None of them calls
+the controller, adds a listener to the head chunk or changes the tail.
+The head and the item chunks have no ID, so no `D` row and no stream
+debug step reaches them. A model row at the handle ID can add debug
+information to the stream value or its chunk, synchronously.
+
+**Ready models.** A ready model before the head parses on the
+null-tail fast path. Its references name INITIALIZED text and binary
+definitions. Its chunk has no debug chunk, so its initialization adds
+no wait. It is INITIALIZED in the same step and is enqueued at once,
+as in production.
+
+**Controller.** In development, `then` on a chunk makes a fresh native
+Promise `W` and registers the real callback as a reaction on `W`. Only
+then does it read the status. On an INITIALIZED chunk it calls the
+wrapper at once. On a BLOCKED chunk it appends the wrapper to the
+listener list. A call of the wrapper resolves `W` with the chunk value
+and queues one reaction job. That job runs the real callback. The
+value is the head record: a client-built plain record with no callable
+`then`. So no extra thenable job precedes the reaction job.
+
+Before the head, the tail is null, and each ready item is enqueued
+synchronously. At the head row, the parse is BLOCKED (B1, B2). The
+controller registers the head enqueue through `then` and makes the
+head chunk the tail. Each later direct item sees the head as the tail
+and calls `then` on the head. No later item is a model, so the tail
+stays the head until `C`. Close clears the tail and calls `then` on
+the head. `C` is the last occurrence of the handle, so no row sees the
+null tail.
+
+So each effect after the head is a wrapper on the head chunk, in
+dispatch order, which is ordinal order (B2). The wake of the head is
+synchronous. It calls the wrappers that were appended before it, in
+list order, and so queues their jobs in that order. A wrapper
+registered after the wake is called at once, and its job goes after
+all earlier jobs. The native job queue is FIFO. So the jobs run as the
+head enqueue, the enqueues of the direct successors in ordinal order,
+then close. A dispatch between two jobs only adds a later job. Other
+jobs that run in between, such as the Blob debug callback, do not call
+the controller. With the ready items before the head, the enqueues are
+`v1, ..., vn`, and close runs last.
+
+This differs from the production cascade of B4. A ready model after
+the head would add a resolve callback that runs as a job. That job can
+clear the tail before the job of the model's own enqueue. A dispatch
+between these two jobs would then take the null-tail fast path. `OSR-D`
+excludes that case.
+
 ## Rulings
 
 Q1–Q65, R-087 and R-088 are unchanged, and the pin and its fidelity
@@ -343,5 +526,7 @@ module, config, mutant or harness belongs to this LLP.
 Remaining obligations include a second item that can wait (a
 retargeted tail), heads other than the LLP 0101 first item, successors
 with other roles, shared values or strings that are not well-formed,
-development profiles, byte streams, async iterators with the same
-items, and failing, aborted or cancelled streams.
+development profiles outside B7 (a ready model after the head, console
+replay, a debug channel or split output), byte streams, async
+iterators with the same items, and failing, aborted or cancelled
+streams.
