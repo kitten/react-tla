@@ -13,7 +13,8 @@ and [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) to one
 repeatable handle and two independent client readers. B1–B5 cover
 success; B6–B8 also cover the named ordinary rejecting X family. This is a source
 correspondence for one main response, not the byte/iterator product of
-[LLP 0129](0129-flight-byte-iterator-product.explainer.md).
+[LLP 0129](0129-flight-byte-iterator-product.explainer.md). B12 and B13
+transfer the successful case without Blob leaves to development builds.
 
 ## Behaviour
 
@@ -501,6 +502,266 @@ source premise beyond the stipulated fixed input and normal service
 of this abstract rule. It does not show that the pin implements the
 rule, that React should adopt it, or that the rest of Q62 is discharged.
 
+### B12: Development inputs `SXD`
+
+Prose-only. B12 is a conditional development source proof at the pin
+for the successful inputs `SXD` below. It reads committed source with
+`git show`. It uses no build, probe, model or gate, and it adds no
+runtime evidence. It is not a proof for the default Rollup `NODE_DEV`
+bundle of the pin. B13 gives a separate proof for that bundle.
+
+**Inputs.** An input of `SXD` is a successful input of B1 with these
+restrictions and additions:
+
+1. **No Blob leaf.** The yields and the return are outcomes of LLP 0126
+   B1, with no Blob leaf of LLPs 0127–0128. The return `r` is not an
+   array.
+2. **Profile.** The matching development builds of the webpack Node
+   server and client in the conditional profile of
+   [LLP 0126](0126-flight-iterator-producer.explainer.md) B5 item 1:
+   profiling and ledgers off, its fixed server and client options, the
+   host premises of LLP 0113 B1 and the stack bound `S`.
+3. **DN, AH and MS** of LLP 0126 B5 items 2–4. DN also covers the
+   method function of the iterable `I` and every job of the generator.
+4. **DX: no debug field on the iterable.** `I` is an ordinary object
+   with no own `_debugInfo` property. With default intrinsics,
+   `Object.prototype` gives none. B1 does not state this, because the
+   production path never reads that key.
+5. **Default intrinsics** of LLP 0126 B5. So a native async generator,
+   a decoded plain record and a client result object `{done, value}`
+   inherit no `_debugInfo` and no `then`.
+
+The two readers of B1, their calls, the storage premises of B3 and the
+service premises of B5 stay.
+
+**Server.**
+
+1. **Walk.** The walk of `sequence` makes only the `__proto__` key
+   check (line 4744 of
+   `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`).
+   It reaches the async branch at
+   `Source packages/react-server/src/ReactFlightServer.js:5185@f732f2ad70f3`
+   before the development plain-object checks at lines 5213–5243. So
+   `I` makes no capture. The root task has a null key path, so
+   `Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`
+   makes no fragment and calls the method once (line 2778), in both
+   modes.
+2. **The one added read.** In development, `serializeAsyncIterable`
+   reads `_debugInfo` of its iterable argument (lines 2019–2024 of
+   `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+   For `X` that argument is `I`, not the generator. This is the only
+   development step that an `X` field adds to LLP 0126 B6. By DX the
+   read gives `undefined` and runs no authored code, so nothing is
+   forwarded. The start tag is `X` (line 2029) in both modes.
+3. **Steps.** Each later step calls `next()` through
+   `Source packages/react-server/src/ReactFlightCallUserSpace.js:60@f732f2ad70f3`,
+   which runs `iterator.next().then(progress, error)` as production
+   does. LLP 0126 B6 items 1, 3 and 4 hold unchanged: the task fields,
+   no Promise forwarding and no read of the state of the hook, and the
+   item and return walks.
+4. **Captures, IDs and debt.** `P` counts the authored record
+   identities in the root, in the model items and in a non-undefined
+   `r`, as in LLP 0126 B6. `I` and the generator are not records of
+   that count (item 1). So there are at most `2P` captures, and
+   `Δ = 2P × (4S + 7)`. The ordinary charge is `A = 1 + R + D` of
+   LLP 0126 B3, which B2 keeps for `X`. The readers and their calls
+   allocate no server task, ID or unit (B2). So the main word is the
+   merge of LLP 0126 B6, and the IDs, lengths, successors, debt and
+   close of LLP 0126 B7 hold.
+
+**Client.**
+
+1. **Handle.** The `X` row calls `startAsyncIterable` with `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`).
+   So the chunk value is the client iterable, and the client does not
+   call its factory. The start row makes a new initialized stream
+   chunk (lines 3915–3921 of
+   `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`),
+   which adds one to the pending count
+   (`Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`).
+   After the IO-start timer, the start row and each model item row at
+   `s` add one entry
+   (`Source packages/react-client/src/ReactFlightClient.js:3699@f732f2ad70f3`).
+   The value has an async-iterator method, so
+   `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`
+   puts the entry on `_debugInfo` of the decoded iterable. The first
+   entry defines that property as non-enumerable, non-configurable and
+   writable. Whether it exists, and its length, depend on the schedule.
+   A direct item row enqueues before any debug call (lines 3771–3777
+   and 3797–3803 of
+   `Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`).
+   This is the handle fact of LLP 0126 B8, with the iterable in place
+   of the iterator.
+2. **Readers.** Each factory call makes an iterator with
+   `Source packages/react-client/src/ReactFlightClient.js:4082@f732f2ad70f3`.
+   That iterator is not a chunk value, so no debug call writes to it.
+   It has the production fields only. A reserved cell comes from
+   `createPendingChunk` (line 565 of
+   `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`),
+   which adds one to the pending count once per cell, whichever reader
+   reserves it. A model fill or a close-loop fill releases it (line 1027
+   of `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   A direct fill does not. A fast-path extra after the latch is an
+   initialized chunk that is not counted (lines 4207–4215 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   Each chunk, extras included, has the development fields of
+   `Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`.
+3. **Other values.** A cell value is a result object. It is not an
+   array and has no async-iterator method. So `addAsyncInfo`, the move
+   of `Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`
+   and the transfer of referenced entries
+   (`Source packages/react-client/src/ReactFlightClient.js:2622@f732f2ad70f3`)
+   write only fields of chunks. The entries of chunk 0 stay on that
+   chunk, because `R` is a record. A definition value is a string or a
+   binary view. The outline `u` holds `r`, which is not an array. So
+   no decoded item, return or record gets a `_debugInfo` property, and
+   the eager root of LLP 0126 B8 gives the production value.
+4. **Development `then`.** After the production initialization,
+   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
+   moves the callbacks to a fresh native wrapper Promise. The wrapper
+   resolves with the stored chunk value: the shared result object of a
+   cell, the fresh `{done: true, value: undefined}` of a fast-path
+   extra, or `R`. None has `then` (item 5 of the inputs). So under MS
+   each registered resolve function gets exactly one call, in a later
+   job, with that same object. The listeners of both readers on one
+   designated cell thus get the one stored result object, as in B4.
+   No listener runs inside a row step, an item fill or the close loop.
+   So each listener call of `next()` or of the factory comes at a step
+   boundary of the controller. This is a case of the B3 equations. The
+   close loop calls only the native resolve functions of wrappers,
+   which return, so it reaches every reserved entry. `trackUsedThenable`
+   writes nothing to these chunks, because each has an array
+   `_debugInfo` (LLP 0126 B8).
+5. **Retention and close.** The pending count is at least one from
+   `getRoot` to C. Chunk 0 counts until the root row. The stream counts
+   from the start row, which comes first, until `stopStream` (lines
+   4245–4252 of
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+   Reserved cells only add to the count. So every regular row through C
+   is processed with a strong reference to the response. After C, main
+   carries only diagnostic rows and EOF (LLP 0126 B6 and B7). They have
+   no reader. If the response was collected, the data entry drops them
+   and `close` returns early
+   (`Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`).
+   Otherwise
+   `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`
+   runs. Its development branch acts only on a debug channel, and
+   `SXD` has none. The sweep of
+   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+   does not visit the reserved cells, which are in the buffer, not in
+   the chunk map. Its call to the installed controller returns at the
+   closed latch, as in B5.
+6. **Late service.** Service after C or EOF reads no weak reference. A
+   closed controller does not reach `createPendingChunk` (line 4208). A
+   fast-path extra reads no response. A resolved cell initializes with
+   the response that its reason holds strongly (line 1033 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`
+   and line 1342 of
+   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   With no debug row, the development initialization of
+   `Source packages/react-client/src/ReactFlightClient.js:1117@f732f2ad70f3`
+   does nothing. So root observation, a new reader, a first
+   subscription and a resumed reader can be serviced after EOF, as in
+   B5.
+
+**Result.** Under these premises B2–B5 hold for `SXD`: the word of B2
+merged with the diagnostic rows by LLP 0126 B6, every byte partition,
+installation, one slot array with two cursors (B3), shared identity at
+designated ordinals (B4) and completion under service, independent of
+EOF (B5). The bounds are those of LLP 0126 B7 with `A` of B2. No
+decoded authored value differs from production. The differences are
+the debug fields of chunks, the wrappers and the `_debugInfo` property
+of the decoded iterable. They are outside the authored projection of
+B5, which holds, with each serviced extra done with `undefined`. B12
+makes no ruling on whether a comparison includes them.
+
+### B13: `SXD-P`, the default development bundle with profiling on
+
+Prose-only. B13 is a positive source proof at the pin for the
+successful inputs `SXD-P` below. It reads the unpatched source with
+`git show`. It uses no build, probe, model or gate.
+
+**Inputs.** An input of `SXD-P` is an input of `SXD` (B12) with LLP
+0126 B9 items 1–6 in place of B12 input item 2: the unpatched Rollup
+`NODE_DEV` bundles of the webpack Node server and client, the options
+of that item 2 with no `startTime` option, DN for every job from the
+creation of the request to the client close, AH, MS, `S` and finite
+clocks. The ledger premise of LLP 0126 B9 item 3 is the execution
+premise of [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
+B12 for `k = 1`, applied also to the method function of `I`
+([LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B1 item 6). DX, the absence of Blob leaves and a return that is not an
+array stay.
+
+**Proof.** Take the steps of LLP 0126 B9 for this input.
+
+- **Time origin `N`.** The constructor queues `N` before the root task.
+  `SXD-P` has no client reference and no hint, and the ledger queue
+  stays empty. So `N` is the first row on main.
+- **No timing `D` row.** The tasks are the root task, the stream task
+  and at most one return outline. Each is made with `timed` false. The
+  stream task is made at lines 2006–2017 of
+  `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`
+  and is never retried. No step reaches `pingTask`, `deferTask`, a
+  thenable path, the Blob path, a component render, an error or an
+  abort. `forwardDebugInfo` at line 2022 needs `_debugInfo` on `I`,
+  which DX excludes. The other call sites are those of LLP 0126 B9. The
+  readers touch no server state (B2). So no timing row is queued and no
+  regular unit is added.
+- **No forwarding.** No thenable forwarder runs, so no async-sequence
+  lookup is evaluated (LLP 0126 B9).
+- **Ledgers on.** The flag steps are those of LLP 0126 B9 and the three
+  added steps of an `X` field in LLP 0157 B8: the method call, the
+  dedupe entries of `I` and the start tag `X`. LLP 0157 B12 applies
+  them to one `X` as the only root field. They are the same code in
+  development. The two development reads of LLP 0126 B9 hold: the
+  `$$typeof` test of the debug serializer is false, and a warning runs
+  with `currentRequest` set.
+- **Word, order and close.** These are the merge, order and close of
+  B12 server item 4, with `N` first. `N` adds one debug unit, and close
+  waits for it.
+- **Client.** The `N` row only sets the time origin. Each chunk, every
+  cell and fast-path extra included, gets an own `_children` array, and
+  a reference parse pushes to the `_children` of the initializing chunk
+  (LLP 0126 B9). When the pending count falls to zero, which a fill of
+  a reserved cell can also cause, `releasePendingChunk` sets the 100 ms
+  initial-render timer, and a new reserved cell clears it (lines
+  557–560 and 588–591 of
+  `Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`).
+  The flush returns at its replay gate. These writes touch chunks and
+  the response, not decoded values. The timer can only extend the
+  retention of B12. The rest of the client is that of B12.
+- **Bounds.** The bounds of B12, with one more debug unit for `N`. `N`
+  and the absent timing rows reserve no ID.
+
+**Result.** Under these premises B2–B5 hold for `SXD-P`, with the main
+word of B12 and `N` first, and the authored projection of B5 holds. The
+client metadata of B12 and the bookkeeping above are outside that
+projection. B13 makes no ruling on whether a comparison includes them.
+
+**Limits of B12 and B13.** Each names its first missing fact where it
+is known.
+
+- **Array returns.** The `_debugInfo` property that the move defines on
+  a decoded array `r` (LLP 0126 B8). No ruling.
+- **Blob leaves.** B12 and B13 do not check the development steps of a
+  Blob task in an outcome.
+- **Ordinary Rejecting X.** B12 and B13 do not check the development
+  error path of B6–B8. Q64 stays a counted FAIL.
+- **Other reader counts.** No step of B12 or B13 uses the number of
+  readers, but they claim only the two readers of B1. `MX1` of LLP 0157
+  B12 in development is not claimed here.
+- **Other iterables.** An iterable outside DX: the development read of
+  `_debugInfo` can run authored code or forward debug data.
+- **Other profiles.** Replay, a debug channel, a `startTime` option,
+  the patched build, authored console calls, authored ledger use,
+  failure, abort and release builds, as in LLP 0126 B9.
+- **Renderer lift.** No LLP 0162 lift to development and no Q61 claim.
+  `RJ` of LLP 0162 B3 for the development reconciler and React DOM is
+  the first missing fact, as in LLP 0126 B8.
+
 ## Boundary contract
 
 The correspondence maps one successful or ordinarily rejecting producer enumeration to
@@ -508,7 +769,8 @@ one retained slot sequence, with two independent client
 projections. Complete receipt closes the writer-input universe
 for that sequence but neither implies observation nor needs EOF. The error
 latch additionally fixes a demand-dependent shared rejection frontier.
-There is no client-to-producer demand edge.
+There is no client-to-producer demand edge. In development, B12 and B13
+keep this correspondence for `SXD` and `SXD-P` only.
 
 ## Sources
 
@@ -541,6 +803,8 @@ There is no client-to-producer demand edge.
   `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`.
   The per-cell error assignment is at lines 917–925.
+- Development (B12–B13): the citations in those sections, read from the
+  committed pin with `git show`.
 
 ## Invariants
 
@@ -552,7 +816,7 @@ result cell, and each observed prefix is local to its reader.
 ## Model
 
 B9–B10 model only abstract pinned slot service. B11 is a separate
-paper assessment. Other failures and cancellation,
+paper assessment. No model checks B12 or B13. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.
@@ -563,6 +827,7 @@ Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
 audited pair as a pinned React bug and allow-lists only its gate failure.
 See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
+B12 and B13 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
 Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
 
@@ -594,3 +859,8 @@ The mutants make the closed growth control (in alt), the distinct
 surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
+
+B12 and B13 are a source proof in prose only. Run the LLP reference and
+pairing checks on the exact committed archive, and seal that archive,
+the scoped pinned React source and the check logs. No runtime, wire,
+boundary or model probe, build or gate is part of them.
