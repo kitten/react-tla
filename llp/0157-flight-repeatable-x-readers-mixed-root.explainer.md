@@ -43,7 +43,10 @@ ordinary part of `MX` (`MXET`) and to the root Blob fields of
 LLP 0159 B1 over that part (`MXRET`), with `k ≥ 2`. B21 gives separate
 claims for one `X` field beside a nonempty ordinary part of `MX`, with
 no root Blob field, with `r ≥ 1` readers (`MXE1T`) and with no reader
-(`MXE1T0`).
+(`MXE1T0`). B22 gives separate claims for one `X` field with the root
+Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
+(`MXRE1T` and `MXRE1T0`) and over `MX1` of B12 (`MX1RT` and
+`MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -506,7 +509,8 @@ Prose-only.
   with the root families of B17 (B19), and their production join with
   the ordinary part of `MX` and the root Blob fields of LLP 0159 B1
   (B20), and with one `X` field beside a nonempty ordinary part of
-  `MX` (B21).
+  `MX` (B21), and with one `X` field and root Blob fields over `MX` or
+  over `MX1` (B22).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
@@ -517,7 +521,9 @@ Prose-only.
   B16 and B17, and within B19 also LLP 0156 B36, and within B20
   LLP 0156 B37, the Date allocations of LLP 0133 B1 and B4 and the
   Blob steps of LLP 0159 B2–B9, and within B21 LLP 0156 B38,
-  LLP 0130 B16 and the Date allocations of LLP 0133 B1 and B4.
+  LLP 0130 B16 and the Date allocations of LLP 0133 B1 and B4, and
+  within B22 LLP 0156 B39, LLP 0130 B16, the Date allocations of
+  LLP 0133 B1 and B4 and the Blob steps of LLP 0159 B2–B9.
 - **Assumed.** The premises of LLP 0156 B11 and B12, the array bounds
   of B4, a call program that is fixed by the author (B1 item 5), and
   service of each reader's demand, subscription and observation. They
@@ -2261,11 +2267,14 @@ and no ruling.
 - **One iterator field.** B20 retains the `k ≥ 2` premise of B18, and
   `MXET` and `MXRET` do not include `k = 1`. B21 gives the separate
   classes `MXE1T` and `MXE1T0`: one `X` field beside a nonempty
-  ordinary part of `MX`, with no root Blob field.
+  ordinary part of `MX`, with no root Blob field. B22 gives the
+  separate classes `MXRE1T` and `MXRE1T0`: that base with root Blob
+  fields.
 - **The base `MX1` of LLP 0159 B1.** B20 takes only the base `MX`.
-  LLP 0159 B1 lists `MX1` of B12 as a separate base. The first missing
-  fact is a statement that B12 reads the root Blob fields of
-  LLP 0159 B1 as the other admitted field of B1 item 2.
+  LLP 0159 B1 lists `MX1` of B12 as a separate base, and B22 takes it
+  as that base (`MX1RT` and `MX1RT0`). A statement that B12 reads the
+  root Blob fields of LLP 0159 B1 as the other admitted field of B1
+  item 2 is not proved, and no class here uses it.
 - **The trees and leaves of LLP 0159 B12–B36, `MRQ` of LLP 0164, and
   Blob leaves in outcomes.** As in the limits of LLP 0156 B37.
 - **Development.** B19 gives the development classes. B20 does not
@@ -2469,11 +2478,9 @@ No new outcome shape and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Root Blob fields with one `X`.** `MR` of LLP 0159 B1 over `MX`
-  with `k = 1`, and over `MX1` of B12, is not attempted. The first
-  missing fact is the reading of LLP 0159 B4 item 2, B6 and B9 beside
-  the one handle, as for LLP 0156 B38, and for `MX1` also the
-  statement of the B20 limits.
+- **Root Blob fields with one `X`.** Not in `MXE1T` or `MXE1T0`. B22
+  gives the separate classes `MXRE1T`, `MXRE1T0`, `MX1RT` and
+  `MX1RT0`.
 - **Ordinary values outside the list of `ME1` item 2 of LLP 0156
   B38.** As in the limits of LLP 0156 B38.
 - **The trees and leaves of LLP 0159 B12–B36, `MRQ` of LLP 0164, and
@@ -2481,6 +2488,220 @@ No new outcome shape and no ruling.
   of LLP 0156 B37.
 - **Development.** B21 does not transfer `MXE1T` or `MXE1T0` to a
   development profile.
+- **Other placements and families.** As in B20.
+- **Byte claims.** The bytes of a Date text without DS and the flush
+  cuts are not claimed.
+
+### B22: Outcome Dates with one `X` field and root Blob fields, `MXRE1T`, `MXRE1T0`, `MX1RT` and `MX1RT0`
+
+Prose-only. B22 gives four separate claims on two bases. It does not
+widen B20, which keeps `k ≥ 2`, B21, which has no Blob, or B12. It uses
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B39 for
+the root Blob fields of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 beside one
+handle, B21 and B12 for the base, and
+[LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 as the
+local lemma for the one handle. It is a positive source proof in prose
+at the pin for every finite number of readers, ordinary nodes,
+Promises, collections, ordinary Dates, symbols, Blob fields, windows,
+items, outcome Dates and calls. It reads committed source with
+`git show`. It uses no build, probe, model or gate, and no model checks
+it. It uses no step of B13–B17 or B19: no development pending count,
+debug queue, wrapper, capture, timing row, DX or NL.
+
+**Production bases.**
+
+- **`MXRE1`.** An input of `MR` of LLP 0159 B1 whose base input is an
+  input of `MXE1` of B21, with at least one root Blob field. The other
+  admitted field of B1 item 2 is a field of the nonempty ordinary part
+  of `MXE1` (B21, base item 2). It is a field of LLP 0156 B10 item 3,
+  not a Blob field. So the base is in `MX`, and LLP 0159 B1 lists `MX`
+  as a base.
+- **`MX1R`.** An input of `MR` of LLP 0159 B1 whose base input is an
+  input of `MX1` of B12, with at least one root Blob field. LLP 0159
+  B1 lists `MX1` as a separate base, and its item 1 states that such a
+  base has the Blob fields beside its one iterator field and no other
+  ordinary part. So the own fields of `R` are `f1` and the Blob fields.
+  The return `ρ0` of `g1` is not an array, and no outcome holds a Blob
+  (B1 item 1).
+
+**`MX1R` and B1 item 2.** B22 does not read a root Blob field as the
+other admitted field of B1 item 2, and it does not claim that `MX1R`
+is in `MX`. LLP 0159 B1 item 3 states that LLP 0156 B10 item 3 holds
+with the Blob fields as part of the ordinary part. That is a
+disjointness fact, and B22 does not use it for B1 item 2. The base
+results for `MX1R` are those of B12, whose check shows that no step of
+B2–B8 uses B1 item 2, and LLP 0159 B2–B9 for the base `MX1`. The
+statement that the B20 limits name for `MX1` is not proved, and B22
+does not need it.
+
+LLP 0159 B2–B8 cover both bases with ledgers off, and LLP 0159 B9 with
+the flag on. No two of `MXRE1`, `MX1R`, `MXE1` of B21 and `MXRE` of
+B20 have a common input: `MXRE` has `k ≥ 2`, `MXE1` has no Blob field,
+and `MX1R` has no field other than `f1` and the Blob fields, while
+`MXRE1` has one.
+
+**Classes.** `MXRE1T` and `MXRE1T0` are `MXRE1` with outcome Dates,
+with `r ≥ 1` and `r = 0` readers. `MX1RT` and `MX1RT0` are `MX1R` with
+outcome Dates, with `r ≥ 1` and `r = 0` readers. They are separate
+production classes, in both ledger profiles. B22 has no development
+class.
+
+**Inputs.** An input of each class is an input of its base with valid
+native Dates added to the outcomes of `g1`, under input items 1–3 of
+LLP 0156 B38 with the changes of input items 1 and 2 of LLP 0156 B39.
+They are read with `g1` and `ρ0` in place of the generator and return
+there, and with `I1` added to the objects from which an outcome Date
+is disjoint. With each outcome Date replaced by `null` at its own slot,
+the input is an input of its base with the same `r`, Blob fields and
+call program. The single-field run of `g1` with its Dates is an input
+of `MX1T` (`r ≥ 1`) or `MX1T0` (`r = 0`) of LLP 0130 B16. In `MX1RT`
+and `MX1RT0` no field holds an ordinary Date. DS of LLP 0159 B26 is
+needed only for a claim that compares the bytes of a Date text. B22
+adds no other premise.
+
+**Server.** These facts hold for the four classes alike.
+
+1. **Reach.** The walk of `f1` calls the method of `I1` once, in the
+   root job, and passes `I1` and `g1` to the serializer, which compares
+   them only to choose the start tag (B2). The method call changes no
+   Flight state and reaches no outcome (B1 item 4). So server item 1 of
+   LLP 0156 B39 holds, with `I1` in place of `g1` as the handle key,
+   and `I1` and `g1` each held only by its holder (B1 item 3).
+2. **Shared state.** Server item 2 of LLP 0156 B39 holds. The keys of
+   the dedupe map are `R`, `I1`, in `MXRE1` the nodes of the ordinary
+   part with the Promises and the collections, the objects of the tree
+   of `ρ0` (B2, B12 item 1), and the keys of LLP 0159 B4 item 2. `g1`
+   is not a key, because no walk visits it. An outcome Date gets no
+   lookup and no entry. So the only hit of a job of the handle is its
+   own outline root. The rows that a job of the handle pushes, with the
+   IDs relative to the counter at its start, are those of the same job
+   in the single-field run of the inputs, and server items 1–6 of
+   LLP 0130 B16 hold for that run.
+3. **IDs, bound and `s1`.** The bound is `AR` of LLP 0159 B5, with
+   `A0 = AM` of LLP 0156 B10 item 2 for `k = 1` and the `X` cost of B3.
+   In `MX1R` the ordinary terms of `AM` are zero, so
+   `A0 = 1 + R1 + D1` (B12 item 2). Require `AR ≤ 2^31 - 1`. B12
+   item 2 gives `s1 = 1` for `MX1` with no Blob field. A Blob field
+   before `f1` in the walk order reserves its `b` or `q` before the
+   stream task, so `s1 = 1` need not hold here. B22 uses only the IDs
+   relative to the start of a job and the fact that all IDs are
+   distinct. An outcome Date adds no ID, pending unit, import row or
+   length field. No reader and no call reaches the server (B3), so no
+   fact depends on `r`, also for `r = 0`.
+4. **Order and close.** Server items 4 and 5 of LLP 0156 B39 hold:
+   every row that holds an outcome Date precedes `C` on main, the rows
+   at `q` and the input blocks follow O1–O4 of LLP 0159 B3, and EOF
+   comes after every row. This holds also with no reader, because the
+   server does not read the reader count (B3). B22 makes no claim that
+   the flush cuts are those of the input with each outcome Date
+   replaced by `null`.
+5. **Ledgers.** With the flag on, B8 holds for `MXE1`, B12 item 5 for
+   `MX1`, and LLP 0159 B9 for the Blob work. The three steps of an `X`
+   field in B8 add no Date step, and server item 6 of LLP 0156 B39
+   gives the other steps. So the flag adds no ID, pending unit or row.
+
+**Client.** These are production steps.
+
+1. **Routing.** The row `s1:X` calls `startAsyncIterable` with `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`),
+   which makes one buffer, one latch and one write index and installs
+   the iterable (B4). The rows at `s1` reach only this controller.
+   Client item 1 of LLP 0156 B39 gives the rest: a row of the ordinary
+   part, a symbol row, a row at `q` or `b` and a definition reach no
+   controller, and no cell parse reads such a chunk.
+2. **Root waits and grant.** Client item 2 of LLP 0156 B39 holds. The
+   base dependencies are those of LLP 0134 B8 for the ordinary part of
+   `MXRE1`, and there are none in `MX1R`. Each direct `b` that the
+   parse finds missing adds one. The program gets the iterable only
+   from the root value, so a factory call comes only after the grant.
+3. **The hand-off from `q` to `b`.** Client item 3 of LLP 0156 B39
+   holds. A listener of `q` can call a factory or `next()`. A factory
+   call parses nothing, and a `next()` call is a call of one reader.
+4. **Readers, in `MXRE1T` and `MX1RT`.** The client facts of LLP 0130
+   B16 hold: one parse per chunk, one client Date per Date slot of a
+   parsed outcome, and items 1–4 of its Date identity partition. These
+   facts are about one controller, its readers, its cells and `u`. The
+   parse count depends only on the status of a chunk, and no step of
+   the ordinary part, of `q`, of `b` or of a definition changes the
+   status of a cell. So these facts hold with any demand, from a
+   listener of any reader, of chunk 0, of a Promise chunk or of `q`.
+5. **No reader, in `MXRE1T0` and `MX1RT0`.** Client item 4 of B21
+   holds: the handle has no iterator and no reserved cell, no cell is
+   parsed, the terminal cell does not read `u`, and no client Date is
+   made for an outcome Date. B22 makes no claim on client Dates in
+   these classes and does not count them as observed. The root grant,
+   the Blob decode and the release of `q` parse chunk 0, the chunks of
+   the ordinary part, `q`, `b` and the definitions, and no cell (client
+   item 1). So the Blob fields add no decode of an outcome. The cells
+   have no listener, so their fills and `close` call no function of
+   the program.
+6. **Wake transients and readiness.** Client item 4 of LLP 0156 B39
+   holds. A factory call or a `next()` call in a listener parses
+   nothing by itself. Each parse of a cell is one call of
+   `initializeModelChunk`, and case `D` reads neither transient, makes
+   no dependency, and production has no pending count.
+7. **Late readers, EOF and strong references.** The handle is the
+   iterable of `startAsyncIterable`. Each factory call makes an
+   iterator with its own read index, whose `next` closes over the
+   buffer, the latch and the response (lines 4199 and 4217 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   Client item 5 of LLP 0156 B39 gives the rest: no weak reference is
+   in the path, EOF changes no cell, not `u`, no recipe at chunk 0, at
+   a Promise chunk, at `q` or at `b`, and no definition, and a root or
+   `q` recipe that is first parsed after EOF makes its Blob with no
+   dependency. So a reader that is made or served after `C` or EOF
+   reads the retained cells, and each cell is still parsed once. In
+   `MXRE1T0` and `MX1RT0` the cells stay in the buffer and are never
+   parsed, also after EOF.
+8. **The Date identity partition, in `MXRE1T` and `MX1RT`.** Client
+   item 8 of B21 holds, with the additions of client item 6 of
+   LLP 0156 B39: a Blob is not a Date site, the rows at `q` and `b` and
+   the definitions hold no `$D`, and each new Blob is one allocation
+   that is not equal to another value of the observation. In `MX1RT`
+   there is no ordinary allocation. So the client Dates at two outcome
+   sites are the same object exactly when the sites have the same
+   `(m, p)`, and by input disjointness that is exactly when the
+   authored Dates are the same object. The relation is the same in
+   every completed schedule. B22 makes no ruling on whether the
+   certified observation includes it. B7 holds either way. `MXRE1T0`
+   and `MX1RT0` have no outcome site.
+9. **Epoch and observation.** In `MXRE1T` and `MX1RT` each client Date
+   at an outcome site has the authored time value `t`, with no DS. The
+   observation of B5 is extended at each such site by a native Date of
+   the client realm with that time value, at the same own key or
+   index. In the four classes the ordinary part decodes as in the base,
+   and the Blob fields as in LLP 0159 B7.
+10. **Agreement and liveness.** B7 holds with the observation of
+    item 9, with LLP 0159 B7 for the Blob fields. In `MXRE1T0` and
+    `MX1RT0` the agreement is on the root, the handle, the ordinary
+    part and the Blob fields. Liveness is that of B6 and LLP 0159 B8.
+    An outcome Date adds no step that needs service, and EOF grants
+    nothing.
+
+**Result.** Under these premises B2–B8 and LLP 0159 B2–B9 hold for
+`MXRE1T`, and the results of B12 and LLP 0159 B2–B9 hold for `MX1RT`,
+in both ledger profiles. The Date steps are those of LLP 0126 B10 for
+the one handle, with the outcome law and relations 1–3 of B5, the
+observation extended by Date kind and epoch, and the partition of
+client item 8. The same results hold for `MXRE1T0` and `MX1RT0` with
+the server Date steps only, and the agreement is on the root, the
+handle, the ordinary part and the Blob fields. No ID, pending unit, row
+or dependency depends on `r` or on an outcome Date. No new outcome
+shape and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **A root Blob field as the other admitted field of B1 item 2.** Not
+  claimed. B22 reaches `MX1R` only through the base `MX1` of
+  LLP 0159 B1.
+- **The trees and leaves of LLP 0159 B12–B36, `MRQ` of LLP 0164, and
+  Blob leaves in outcomes.** As in the limits of LLP 0156 B37.
+- **Blobs outside LLP 0159 B1.** As in the limits of LLP 0156 B39.
+- **Ordinary values outside the list of `ME1` item 2 of LLP 0156
+  B38.** As in the limits of LLP 0156 B38.
+- **Development.** B22 does not transfer its classes to a development
+  profile.
 - **Other placements and families.** As in B20.
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
@@ -2511,7 +2732,15 @@ one `X` field with `r ≥ 1` or `r = 0` readers, a nonempty ordinary
 part in the families of LLP 0156 B38, no Blob and no array return,
 with the outcome Dates of B18, in both ledger profiles, with the Date
 identity partition of B21 for `MXE1T` and no client Date for
-`MXE1T0`. LLP 0130 B14 covers
+`MXE1T0`. B22 covers `MXRE1T`, `MXRE1T0`, `MX1RT` and `MX1RT0`,
+separate production classes: one `X` field with `r ≥ 1` or `r = 0`
+readers and one or more direct or Promise-result Blob fields of
+LLP 0159 B1, over `MX` with a nonempty ordinary part in the families
+of LLP 0156 B38, or over `MX1` of B12 with no other field, no Blob in
+an outcome and no array return, with the outcome Dates of B18, in both
+ledger profiles, with the Date identity partition of B22 for `r ≥ 1`
+and no client Date for `r = 0`. B22 does not read a Blob field as the
+other admitted field of B1 item 2. LLP 0130 B14 covers
 `MX1` in development for `r ≥ 1`, and LLP 0130 B15 for `r = 0`, under DX and with no array return. The
 certified observation is that of B5. Every other input is open, as in
 LLP 0134 B7. B10 names the first missing premise of the known open
@@ -2552,7 +2781,7 @@ outcome at its ordinal. Readers share the designated cells.
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
-the exact dependency. B13–B21 make no ruling. The
+the exact dependency. B13–B22 make no ruling. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -2566,8 +2795,8 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12–B21 with the cited source
-   lines and family LLPs. No model run checks it. B13–B21 read
+2. **Source correspondence.** B2–B8 and B12–B22 with the cited source
+   lines and family LLPs. No model run checks it. B13–B22 read
    committed source only and have no runtime evidence. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

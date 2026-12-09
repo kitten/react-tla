@@ -996,7 +996,10 @@ kind and epoch, and one client Date per Date slot.
   LLP 0159 B1 over them (`MET`, `MRET`, `MXET` and `MXRET`), with
   `k ≥ 2`. LLP 0156 B38 and LLP 0157 B21 give the separate classes
   `ME1T`, `MXE1T` and `MXE1T0`: one single-shot or `X` field beside a
-  nonempty ordinary part, with no root Blob field.
+  nonempty ordinary part, with no root Blob field. LLP 0156 B39 and
+  LLP 0157 B22 give the separate classes `MRE1T`, `MR1T`, `MXRE1T`,
+  `MXRE1T0`, `MX1RT` and `MX1RT0`: one single-shot or `X` field with
+  the root Blob fields of LLP 0159 B1.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,

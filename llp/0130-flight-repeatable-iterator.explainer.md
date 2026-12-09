@@ -1244,7 +1244,10 @@ agreement is on the root and the handle, as in B15.
   of `MX` and the root Blob fields of LLP 0159 B1 over it (`MXET` and
   `MXRET`), with `k ≥ 2`. LLP 0157 B21 joins this section, in
   production, with a nonempty ordinary part beside the one `X` field
-  and no root Blob field (`MXE1T` and `MXE1T0`).
+  and no root Blob field (`MXE1T` and `MXE1T0`). LLP 0157 B22 joins it,
+  in production, with the root Blob fields of LLP 0159 B1, beside such
+  an ordinary part (`MXRE1T` and `MXRE1T0`) or over `MX1` of LLP 0157
+  B12 (`MX1RT` and `MX1RT0`).
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other
