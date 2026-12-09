@@ -48,7 +48,11 @@ LLP 0159 B36. B27 transfers the development certificates of LLP 0126
 B5–B9 to the mixed roots `MD` and `MD-P`, with no alias, no array
 return and an ordinary part of records, dense arrays, scalars, text
 and binary leaves only. B28 adds the direct root Blob fields of
-LLP 0159 B1 to them (`MDB` and `MDB-P`).
+LLP 0159 B1 to them (`MDB` and `MDB-P`). B29 adds Promise-result Blob
+fields to `MD` and `MD-P`, with or without direct fields (`MDBQ` and
+`MDBQ-P`). B30 adds valid Dates at ordinary record fields and array
+indices of `MD` and `MD-P` (`MDD` and `MDD-P`). B29 and B30 are separate
+results.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -2888,7 +2892,13 @@ or gate, and it adds no runtime evidence. No model checks it.
    LLP 0107 records, dense arrays, scalars, text and native binary
    leaves, which is the domain of LLP 0113 B1. It holds no Promise,
    Map, Set, Date, registry symbol, Blob, thenable or hint call. So
-   there is no Promise retry and no collection outline.
+   there is no Promise retry and no collection outline. The leaves of
+   LLP 0107 include every JS number, so `-0`, `NaN` and `±Infinity`,
+   and also BigInt and `undefined`, with R-087 for own `undefined`
+   record fields. So these values are already in `MD` and `MD-P` at
+   each position where B27 admits an LLP 0107 leaf. Each is a
+   primitive, so the development conversion check of server item 2
+   skips it (it needs `typeof` `object`).
 2. **No alias.** The walks visit each authored identity once. So no
    node is shared inside the ordinary part either. This is stricter
    than `M`.
@@ -3083,7 +3093,8 @@ counters and queues. No new observation and no ruling.
   is no ruling.
 - **Other families in development.** Promises, collections, Dates,
   symbols, Blobs, hints and aliases in a development mixed root are
-  open. B27 does not check their development steps.
+  open. B27 does not check their development steps. B28 and B29 add
+  root Blob fields, and B30 adds valid Dates at ordinary slots.
 - **Other profiles.** Replay, a debug channel, a `startTime` option,
   the patched build, authored console calls, authored ledger use,
   failure and abort are open, as in LLP 0126 B9.
@@ -3316,8 +3327,15 @@ Each premise names a finite set of steps or values. None is a ruling.
      profile). The same release,
      and initialization at once. The reference is fulfilled
      with `createBlob`, fills its field, removes one dependency of the
-     root and copies debug entries to chunk 0
-     (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+     root and calls the transfer of debug entries into chunk 0
+     (line 2266 of
+     `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+     The transfer finds no entries. `resolveModelChunk` initializes
+     chunk `b` (line 1038) before it wakes the listeners (line 1040).
+     No listener is queued on chunk `b` during its parse, so
+     `initializeBlockedChunk` takes its no-listener branch and moves
+     the entries of `b` onto the internal array first (line 2034 of
+     `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
      The last dependency completes the root and wakes its listeners
      (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
 
@@ -3397,8 +3415,8 @@ Each premise names a finite set of steps or values. None is a ruling.
    each new field a native Blob with the fixed bytes and the normalized
    type of `β`, one allocation each (LLP 0159 B7). These are outside
    the authored projection: the timing entry and the async entries on
-   chunk `b` or on its internal array, the entries that are copied to
-   chunk 0 and its `_receivedDebugInfo` set, the `_debugChunk` of
+   chunk `b` or on its internal array, the `_receivedDebugInfo` set of
+   chunk 0 while it is BLOCKED, the `_debugChunk` of
    chunk `b`, `_children` in `MDB-P`, the `_debugInfo` of each
    development wrapper Promise (line 354 of the client) and the
    timers. B28 makes no ruling on whether a comparison includes them.
@@ -3434,21 +3452,26 @@ no ruling.
 
 Prose-only. B29 adds the Promise-result fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
-`MDB` and `MDB-P` of B28. It is a source proof in prose at the pin for
+`MD` and `MD-P` of B27, with or without the direct root Blob fields of
+B28. It is a source proof in prose at the pin for
 every finite number of handles, Blob fields, Promise fields, windows,
 items, calls and ordinary nodes. It reads committed source only. It
 uses no build, probe, model or gate, and it adds no runtime evidence.
 No model checks it.
 
-**Inputs.** An input of `MDBQ` is an input of `MDB`, and an input of
-`MDBQ-P` is an input of `MDB-P`, with `nP ≥ 1` more own fields of `R`
-under these terms:
+**Inputs.** An input of `MDBQ` is an input of `MD` with `n ≥ 0`
+direct Blob fields under B28 input items 1–5, and an input of
+`MDBQ-P` is the same over `MD-P`, with B28 input items 1–5 read for
+`MDB-P`. With `n ≥ 1` the base is an input of `MDB` or `MDB-P`. With
+`n = 0` it is an input of `MD` or `MD-P`. The input has `nP ≥ 1` more
+own fields of `R` under these terms:
 
 1. **Promise-result fields.** Each new field holds one native Promise
    `p`, and `p` fulfills with one Blob `β`: the Promise result case of
    LLP 0159 B1 item 1. So `p` is exact, has no own property before its
-   discovery and is held only by its field. The direct fields of `MDB`
-   stay. No Promise and no Blob is anywhere else in the input, and
+   discovery and is held only by its field. The `n` direct fields
+   stay, if there are any. No Promise and no Blob is anywhere else in
+   the input, and
    B27 input item 1 holds for the ordinary part. The new keys satisfy
    the key restrictions of LLP 0107 and take any positions in the walk
    order of `R`.
@@ -3462,8 +3485,8 @@ under these terms:
    function reads no `then` from `β` and fulfills `p` with `β`. No
    job adopts a thenable. So there is no assimilation step.
 4. **DI: no debug info on `p`.** When the value reaction of `p` reads
-   `p._debugInfo` (line 7425 of
-   `Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3`),
+   `p._debugInfo` (line 7425 of `forwardDebugInfoFromCurrentContext`,
+   `Source packages/react-server/src/ReactFlightServer.js:7417@f732f2ad70f3`),
    the value is `undefined` or `null`. The exactness of `p` fixes its
    state only before its discovery, so DI is a separate premise.
 5. **DN for the Promise jobs.** In `MDBQ`, DN of B27 input item 4 also
@@ -3698,18 +3721,25 @@ Each premise names a finite set of steps or values. None is a ruling.
    the debug step leave the entries on chunk `q`
    (`Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`).
-   The entries of `b` stay on its chunk until initialization moves
-   them onto the internal array (lines 675 and 739). If a waiting
-   reference in `q` is fulfilled by the wake of `b`, it copies the
-   entries before that move (lines 2266 and 2622–2658). If `q` finds
-   `b` already initialized or initializes its recipe during the
-   reference read, the transfer at line 2832 takes place after the
-   move and finds no entries to copy.
+   The entries of `b` stay on its chunk until `b` initializes. Each
+   initialization of `b` runs `initializeModelChunk`. No listener is
+   queued on chunk `b` during its parse, so the parse ends in the
+   no-listener branch of `initializeBlockedChunk`, which moves the
+   entries onto the internal array (line 2034 of
+   `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`,
+   line 675). In the dispatch of the model at `b`, `resolveModelChunk`
+   does this initialization (line 1038) before it wakes the listeners
+   (line 1040). So when the wake fulfills a waiting reference in `q`,
+   the transfer at line 2266 finds no entries on chunk `b`. If `q`
+   finds `b` already initialized or initializes its recipe during the
+   reference read, the transfer at line 2832 also takes place after
+   the move. So no entry of `b` reaches chunk `q`. Later async entries
+   for `b` go to the internal array (line 3670).
    `createBlob` copies only the indices
    (`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
    So the Blob gets no `_debugInfo`. The exposed chunk `q` carries
-   its own debug fields and may also carry the entries copied from
-   `b`. The debug fields of both chunks and of the internal array
+   only its own debug fields. The debug fields of both chunks and of
+   the internal array
    are outside the authored projection, as in B28 client item 7.
    B29 makes no ruling on whether a comparison includes them.
 8. **Registrations and service.** The development `then` of chunk `q`
@@ -3735,7 +3765,19 @@ Each premise names a finite set of steps or values. None is a ruling.
      path to chunk `q`. The row is processed if the program holds
      chunk 0 while chunk 0 is a recipe (B28 client item 5). If it does
      not, the program can observe nothing of `q`.
-   - **PENDING.** Its retain counts, so the response is held.
+   - **PENDING.** Its retain counts, so the response is held. At the
+     model at `q`, `resolveModelChunk` first releases that retain
+     (line 1027). If the count becomes zero, the weak response drops
+     its strong reference and starts the 100 ms timer (lines 578–592).
+     If chunk `q` has a listener, the same call initializes it
+     (line 1038), and the parse of the marker makes chunk `b`, which
+     is absent (client item 5), PENDING with a retain. That retain
+     sets the strong reference again and clears the timer (lines
+     552–563). The handoff from the retain of `q` to the retain of
+     `b` is in one synchronous step, and the dispatch holds the
+     response throughout, so the response is not collected between
+     them. If chunk `q` has no listener, it becomes a recipe, which is
+     the case below.
    - **BLOCKED.** Chunk `b` is PENDING with its retain, so the response
      is held until the model at `b`.
    - **A recipe.** Its reason names the response (line 1033 of
@@ -3760,18 +3802,67 @@ Each premise names a finite set of steps or values. None is a ruling.
     subscribed chunk `q` is granted (LLP 0159 B8). B28 client item 8
     gives the rest.
 
+**No direct field (`n = 0`).** The items above use B28 only for the
+direct fields. With `n = 0` they read as follows. Each premise of B28
+and B29 (DI, DN, SB, FT and, in `MDBQ-P`, NL) applies unchanged to the
+Promise fields.
+
+1. **Counts and bounds.** The direct sum of B28 server item 4 is
+   empty, so `AMB = AM'` and `AMBQ = AM' + Σp (2 + mβ + hβ)`. The
+   regular units are those of B27 plus the per-field units of server
+   item 6. The debug units are those of B27. In `MDBQ-P` the only
+   timing rows are the `D` rows at each `q` and each `b` of server
+   item 5.
+2. **FIFO and the last `C`.** The bound of server item 8 for a direct
+   `b` is empty. The block of each `q` follows the root row, and the
+   block of each `b` follows the block of its `q`. The last regular
+   row is the last `C`, the model at some `q` or the model at some
+   `b`. `N` is first on main in `MDBQ-P` (server item 9). The ledger
+   bridge is that of server item 9 alone.
+3. **No readiness edge of the root.** The root parse reads the `k`
+   handles, the ordinary part and one `$@` marker per Promise field.
+   Each marker returns chunk `q` itself and adds no dependency to the
+   root (client item 2). There is no `$B` marker in the root. So the
+   new fields add no wait to chunk 0.
+4. **Fill form.** At row 0 every chunk `q` is absent, because each
+   block of `q` follows the root row. `resolveModelChunk` releases the
+   retain of chunk 0. The count is at least `k ≥ 2` before that
+   release (B28 client item 5), so the release does not make it zero.
+   The parse makes each chunk `q` PENDING
+   with a retain, and chunk 0 initializes at once and wakes its
+   listeners. So the root is granted in the dispatch of row 0.
+5. **Subscription form.** Row 0 keeps chunk 0 as a recipe, and its
+   reason holds the response (line 1033). While the program holds
+   chunk 0, the response is held, and each later row is processed.
+   If the program does not hold chunk 0, it can observe nothing more
+   of the root, as in B28 client item 5. The first `then` parses the
+   root. It finds each chunk `q` absent (then PENDING with a retain),
+   PENDING, a recipe, BLOCKED or INITIALIZED, and it reads none of
+   them. So chunk 0 initializes in that call, and the root is granted
+   there.
+6. **Retention after the last `C`.** No root field holds a PENDING
+   `b`. Each regular row of a Promise field after the last `C` is
+   covered by client item 9, including the handoff from the retain of
+   `q` to the retain of `b` in one synchronous step.
+7. **Metadata.** The root references no Blob chunk, so no transfer
+   into chunk 0 runs for a Blob. The entries of `q` stay on chunk `q`,
+   and the entries of `b` reach only the internal array (client
+   item 7). In `MDBQ-P`, `_children` of chunk 0 holds each chunk `q`.
+   No ruling on metadata.
+
 **Result.** Under these premises, B2–B7 hold for `MDBQ` and `MDBQ-P`
-with the direct and Promise-result fields of LLP 0159 B1: the per-field
-counts of server item 6, the bound of server item 7, the blocks and
-FIFO bounds of server item 8 (`N` first in `MDBQ-P`), the debt and
-close of server item 10, and the routing, exposure, registration
-service, retention and agreement of the client. No new observation and
-no ruling.
+with `n ≥ 0` direct and `nP ≥ 1` Promise-result fields of LLP 0159 B1:
+the per-field counts of server item 6, the bound of server item 7, the
+blocks and FIFO bounds of server item 8 (`N` first in `MDBQ-P`), the
+debt and close of server item 10, and the routing, exposure,
+registration service, retention and agreement of the client. With
+`n = 0` the root is granted at row 0 in the fill form and in the first
+`then` in the subscription form. No new observation and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Promise fields with no direct field.** Such an input is not an
-  input of `MDBQ`, because B29 extends `MDB`, which has `n ≥ 1`.
+- **Dates.** B29 admits no Date. B30 adds Dates to `MD` and `MD-P`
+  only. B29 and B30 make no claim about an input with both.
 - **Non-null lookups and debug info on `p`.** NL and DI are premises.
   A non-null lookup is the open branch of LLP 0114 B4.
 - **Other Promises.** Shared, non-exact or rejected Promises, a Promise
@@ -3781,6 +3872,138 @@ no ruling.
   hints, the other families and the other profiles.** As in B28.
 - **Renderer lift.** No LLP 0162 lift. `RJ` of LLP 0162 B3 is the
   first missing fact.
+
+### B30: Development mixed roots with valid Date leaves, `MDD` and `MDD-P`
+
+Prose-only. B30 adds valid Dates at the ordinary record fields and
+array indices of the roots `MD` and `MD-P` of B27. It is a source proof
+in prose at the pin for every finite number of handles, Dates, items,
+calls and ordinary nodes. It reads committed source only. It uses no
+build, probe, model or gate, and it adds no runtime evidence. No model
+checks it. B30 is separate from B28 and B29. It makes no claim about
+an input with both Dates and Blob fields.
+
+**Inputs.** An input of `MDD` is an input of `MD`, and an input of
+`MDD-P` is an input of `MD-P`, with one change to B27 input item 1:
+the ordinary part can also hold valid Dates under these terms.
+
+1. **Placement.** Each new Date is the value of an own field of `R`
+   or of a record of the ordinary part, or the element at an own index
+   of a dense array of the ordinary part. It is not `R`, an item, a
+   return `ri` or a node of an item or return tree. B27 admits no Map,
+   Set or Promise, so a Date is also not a Map key or value, a Set
+   member or a Promise result. If each new Date is replaced by `null`
+   at its own slot, the result is an input of `MD` or `MD-P`.
+2. **Singly held.** Each new Date occurs once in the input and is
+   held by its one slot only (B27 input item 2). No outcome of a
+   handle reaches it (B10 item 3).
+3. **Date premises.** The Date premises of LLP 0159 B26 hold for each
+   new Date: an exact, non-proxy Date of the request realm with the
+   ordinary `[[DateValue]]` slot, a finite time value `t`, unmodified
+   `%Date.prototype%` and no own properties. The time value and the
+   shape do not change. The producer uses the unmodified Date
+   constructor, `@@toPrimitive`, `valueOf`, `toJSON` and `toISOString`
+   and the inherited built-ins that LLP 0159 B26 names. No new Date
+   is registered or tainted, and its ISO text is not tainted. On the
+   client the global Date, `Date.parse`, `%Date.prototype%`, its
+   prototype chain and string `slice` are unmodified. This is the
+   Date part of B10 item 1 in exact form.
+4. **DS.** DS of LLP 0159 B26 is needed only for a claim that compares
+   the bytes of the Date text across walks or runs. The other results
+   of B30, the epoch of each decoded Date included, do not need DS.
+
+There is no new development premise. DN, AH, MS and S of B27 are
+unchanged. B30 adds no registry symbol and no other leaf. Special
+numbers, BigInt and `undefined` are already in `MD` and `MD-P`
+(B27 input item 1).
+
+**Server.**
+
+1. **Walk.** For a slot with Date `d` and key `k`, `resolveModel`
+   reads `toJSON` from `%Date.prototype%` and calls `d.toJSON(k)` once
+   (lines 3572–3581 of
+   `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`).
+   The registered-reference test is false by item 3. The destructive
+   render gets the ISO string. The string has a trailing `Z`, and the
+   parent slot still holds `d`, which passes `instanceof Date`, so the
+   result is `$D` and the ISO string
+   (`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`).
+   These steps are the same in both profiles. There is no dedupe
+   lookup or write for `d` and no visit inside it (LLP 0159 B26,
+   "Nested walk"). So B12 item 4 holds, and no walk reaches a ledger
+   arm for `d`.
+2. **Warning exemption.** The development block of `resolveModel`
+   reads the slot value, which is `d` (lines 3584–3631 of
+   `ReactFlightServer.js`). It calls the warning path only when the
+   value is an object, differs from the value after `toJSON`, and is
+   not a Date (line 3590). The first two tests are true and the third
+   is false. So the block calls no `callWithDebugContextInDEV` and
+   makes no capture. `d` never reaches the object branch of the
+   destructive render, which gets the string, so the Date arm and the
+   record checks (lines 5197–5240) do not run for `d`. The record
+   checks of the parent read its prototype, its property descriptors
+   and its symbol keys, not the field values. A Date field is an own
+   enumerable data property. So the count `P` of B27 server item 2 is
+   unchanged, and `Δ = 2P × (4S + 7)` is unchanged.
+3. **IDs, debt and rows.** The marker is inline in the model row of
+   its parent. A Date reserves no ID, adds no pending unit, makes no
+   task, gets no dedupe entry, adds no ledger reference and adds no
+   row and no length field. So `AM'` and the bounds of B27 server
+   item 3, the debt of B27 server item 7 and the queue order of B27
+   server item 4 are unchanged. Only the text of the model row
+   changes. The size charge of a nested slot is the key and the ISO
+   text. Its limit tests are in the element and lazy branches, which
+   the input does not reach (LLP 0159 B26, "Charges and service").
+4. **`MD-P`.** A Date makes no task, no timing row, no forwarder call,
+   no import row and no debug row. So `N` is first on main as in B27
+   server item 5, and B27 server item 6 holds.
+
+**Client.**
+
+1. **Decode.** Case `D` returns `new Date(Date.parse(value.slice(2)))`
+   (`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+   The case has no development branch. It reads no chunk and makes no
+   handler, readiness edge or listener (LLP 0159 B26, "Revival and
+   induction"). The revival keeps the own record field or array index
+   (`Source packages/react-client/src/ReactFlightClient.js:6548@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6530@f732f2ad70f3`).
+2. **Debug writes.** A Date is never a chunk value. It is not an
+   array, has no async-iterator method and has no `$$typeof`. So the
+   move of chunk entries and `addAsyncInfo` never write to it, and
+   B27 client item 2 is unchanged.
+3. **Root, retention and callbacks.** The parse of the root reads no
+   chunk for `$D`, and a Date adds no chunk and no retain. So B27
+   client items 3–5 are unchanged.
+4. **Projection.** Each new Date decodes to a fresh client Date with
+   the time value `t`, one allocation per slot. It is not the
+   authored object (LLP 0159 B26, LLP 0133 B1). The decode is the
+   same in both profiles, so no decoded authored value differs from
+   production. B30 adds no metadata, and B27 client items 6–7 are
+   unchanged.
+
+**Result.** Under these premises, B2–B7 hold for `MDD` and `MDD-P`,
+with the word, bounds, debt, routing, retention and agreement of B27
+and one decoded Date per new slot. A Date adds no ID, debt unit,
+capture, row, metadata or readiness edge. No new observation and no
+ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Dates in item and return trees, or as a whole item or return.**
+  Open. The production outcome domain of B1 is that of LLP 0107, which
+  has no Date. A production certificate for a Date outcome is the
+  first missing fact.
+- **Shared and invalid Dates.** Open. A shared Date breaks B27 input
+  item 2. An invalid Date has the observation rule of LLP 0159 B27,
+  not a positive transfer.
+- **Registry symbols.** Open. In `MD-P` a symbol queues an import row,
+  and the flush writes import rows before debug rows (lines 6203 and
+  8050 of `ReactFlightServer.js`). So `N` first on main (B27 server
+  item 5) is the first missing fact.
+- **Blob fields, the other families, the other profiles and the
+  renderer lift.** As in B27. B30 makes no claim with the fields of
+  B28 or B29.
 
 ## Boundary contract
 
@@ -3821,8 +4044,12 @@ B27 covers the development roots `MD` (conditional profile, profiling
 and ledgers off) and `MD-P` (unpatched default `NODE_DEV` bundle),
 under the premises that B27 names. B28 covers `MDB` and `MDB-P`, the
 same roots with direct root Blob fields, under the premises that B28
-names. B29 covers `MDBQ` and `MDBQ-P`, the roots of B28 with
-Promise-result Blob fields, under the premises that B29 names.
+names. B29 covers `MDBQ` and `MDBQ-P`, the roots of B27 with
+Promise-result Blob fields and zero or more direct root Blob fields,
+under the premises that B29 names. B30 covers `MDD` and `MDD-P`, the
+roots of B27 with valid singly held Dates at ordinary record fields
+and array indices, under the premises that B30 names. No result covers
+an input with both Dates and Blob fields.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -3948,7 +4175,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B29 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B30 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
