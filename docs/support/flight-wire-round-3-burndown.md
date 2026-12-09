@@ -123,3 +123,12 @@ before grading. Earlier-round findings can overlap producer rows and
 must not be added to the 35 producer rows or the 78 iterator cells.
 No Q62 coverage was closed by the sweep. The two exact counted FAILs
 are unchanged. This is an inventory, not exit sign-off.
+
+### Scalar induction follow-up
+
+The first step-check audit found that the invariant allowed a delivered
+ID to equal the next allocation. The revised scalar model records that
+delivered and reserved IDs are below that counter and varies delivered
+imports in allocation-step initial states. The repaired abstract lift
+awaits re-review. Source transfer, row/cell closure counts, and the two
+counted FAILs are unchanged.

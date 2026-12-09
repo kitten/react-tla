@@ -32,21 +32,27 @@ Cont == 1 .. NC
 NullV == [k |-> "null", c |-> 0]
 Vals == {NullV} \cup {[k |-> k, c |-> c] : k \in CK, c \in Cont}
 
+\* A content that the collapse, peek and dropone controls single out.
+Key0 == CHOOSE c \in Cont : TRUE
+
 \* Generators of the group of per-kind content permutations: one swap and
 \* one cycle per kind. The identity is also checked. A property kept by every
 \* generator is kept by every composition, so by every permutation.
+\* A renaming carries one content map per kind. LLP 0165 B6 checks every
+\* per-kind permutation in one step instead.
 Id == [c \in Cont |-> c]
 Swap == [c \in Cont |-> CASE c = 1 -> 2 [] c = 2 -> 1 [] OTHER -> c]
 Cycle == [c \in Cont |-> (c % NC) + 1]
 Gens == {Id} \cup (IF NC >= 2 THEN {Swap} ELSE {}) \cup (IF NC >= 3 THEN {Cycle} ELSE {})
 \* The collapse control admits a renaming that merges every content.
-Merge == [c \in Cont |-> 1]
+Merge == [c \in Cont |-> Key0]
+One(k, g) == [p |-> [x \in CK |-> IF x = k THEN g ELSE Id]]
 Renamings ==
-  {[k |-> "none", p |-> Id]}
-  \cup {[k |-> k, p |-> g] : k \in CK, g \in Gens}
-  \cup (IF Fault = "collapse" THEN {[k |-> k, p |-> Merge] : k \in CK} ELSE {})
+  {One(k, g) : k \in CK, g \in Gens}
+  \cup (IF Fault = "collapse" THEN {One(k, Merge) : k \in CK} ELSE {})
 
-RenV(r, v) == IF v.k = r.k THEN [v EXCEPT !.c = r.p[v.c]] ELSE v
+RenC(r, k, c) == IF k \in CK THEN r.p[k][c] ELSE c
+RenV(r, v) == [v EXCEPT !.c = RenC(r, v.k, @)]
 RenIn(r, in) == [s \in Slots |-> RenV(r, in[s])]
 
 \* Rows and tokens use one record shape each. A model row carries a set of
@@ -68,30 +74,16 @@ Expect(in) == [s \in Slots |-> IF in[s].k = "date" THEN Dec("date", in[s].c, s)
 \* import row. Other kinds encode inline and reserve nothing.
 KeyId(wr, c) == CHOOSE e \in wr : e[1] = c
 Written(wr, c) == \E e \in wr : e[1] = c
-
-\* Root walk in field order. Promise fields reserve one ID each, a new symbol
-\* key reserves one ID, and a repeated key reuses the ID of its first field.
-Pos == 1 .. NF + NP
-FirstSym(in, k) ==
-  /\ Order[k][1] = "f" /\ in[Order[k]].k = "sym"
-  /\ ~\E k2 \in 1 .. (k - 1) : Order[k2][1] = "f" /\ in[Order[k2]] = in[Order[k]]
-Reserving(in, k) == Order[k][1] = "p" \/ FirstSym(in, k)
-RId(in, k) == 1 + Cardinality({k2 \in 1 .. (k - 1) : Reserving(in, k2)})
-SymId(in, k) ==
-  RId(in, CHOOSE k2 \in Pos : FirstSym(in, k2) /\ in[Order[k2]] = in[Order[k]])
-RootTok(in, k) ==
-  CASE Order[k][1] = "p" -> Tok("prom", "none", 0, RId(in, k))
-    [] in[Order[k]].k = "sym" -> Tok("ref", "sym", 0, SymId(in, k))
-    [] OTHER -> Tok("val", in[Order[k]].k, in[Order[k]].c, 0)
-RootWalk(in) ==
-  LET news == {k \in Pos : FirstSym(in, k)}
-      n == Cardinality(news)
-      nth(m) == CHOOSE k \in news : Cardinality({k2 \in news : k2 < k}) = m - 1
-  IN [next |-> 1 + Cardinality({k \in Pos : Reserving(in, k)}),
-      wr |-> {<<in[Order[k]].c, RId(in, k)>> : k \in news},
-      imps |-> [m \in 1 .. n |-> Row("imp", RId(in, nth(m)), {}, in[Order[nth(m)]].c)],
-      toks |-> {<<Order[k], RootTok(in, k)>> : k \in Pos},
-      pid |-> [s \in PSlots |-> RId(in, Rank(s))]]
+VisitTok(st, v) ==
+  IF v.k = "sym"
+  THEN Tok("ref", "sym", 0, IF Written(st.wr, v.c) THEN KeyId(st.wr, v.c)[2] ELSE st.next)
+  ELSE Tok("val", v.k, v.c, 0)
+Fresh(st, v) == v.k = "sym" /\ ~Written(st.wr, v.c)
+Reserve(st, v) ==
+  IF Fresh(st, v)
+  THEN [st EXCEPT !.next = @ + 1, !.wr = @ \cup {<<v.c, st.next>>},
+                  !.impQ = Append(@, Row("imp", st.next, {}, v.c))]
+  ELSE st
 
 \* The keyorder control queues the root's new definitions by key instead of
 \* by field order.
@@ -100,37 +92,41 @@ ByKey(q) ==
       pos(i) == Cardinality({j \in 1 .. n : q[j].key < q[i].key \/ (q[j].key = q[i].key /\ j < i)})
   IN [m \in 1 .. n |-> q[CHOOSE i \in 1 .. n : pos(i) = m - 1]]
 
-Init0(in) ==
-  LET w == RootWalk(in)
-  IN [next |-> w.next, wr |-> w.wr, pid |-> w.pid, settled |-> {},
-      regQ |-> <<Row("model", 0, w.toks, 0)>>,
-      impQ |-> IF Fault = "keyorder" THEN ByKey(w.imps) ELSE w.imps,
-      imps |-> {}, dec |-> [s \in Slots |-> Unread], waits |-> {}]
+\* The root row is queued first and filled by the root walk. Nothing else
+\* runs until the walk ends.
+Init0 ==
+  [cur |-> 1, walked |-> FALSE, next |-> 1, wr |-> {}, pid |-> [s \in PSlots |-> 0],
+   settled |-> {}, regQ |-> <<Row("model", 0, {}, 0)>>, impQ |-> <<>>, imps |-> {},
+   dec |-> [s \in Slots |-> Unread], waits |-> {}]
+
+\* One root walk step in field order. A Promise field reserves one ID, a new
+\* symbol key reserves one ID, and a repeated key reuses the ID of its first
+\* field. The last step ends the walk.
+Walk(st, in) ==
+  IF st.cur > NF + NP
+  THEN [st EXCEPT !.walked = TRUE, !.impQ = IF Fault = "keyorder" THEN ByKey(@) ELSE @]
+  ELSE LET s == Order[st.cur]
+           add(x, t) == [x EXCEPT !.cur = @ + 1, !.regQ[1].toks = @ \cup {<<s, t>>}]
+       IN IF s[1] = "p"
+          THEN [add(st, Tok("prom", "none", 0, st.next)) EXCEPT !.next = @ + 1, !.pid[s] = st.next]
+          ELSE add(Reserve(st, in[s]), VisitTok(st, in[s]))
 
 \* Schedule labels carry no content.
-Labels == {<<"settle", j>> : j \in 1 .. NP} \cup {<<"imp", 0>>, <<"reg", 0>>}
+Labels == {<<"walk", 0>>, <<"imp", 0>>, <<"reg", 0>>} \cup {<<"settle", j>> : j \in 1 .. NP}
 
 Guard(st, in, l) ==
-  CASE l[1] = "settle" -> l[2] \notin st.settled
-    [] l[1] = "imp" -> /\ st.impQ # <<>>
+  CASE l[1] = "walk" -> ~st.walked
+    [] l[1] = "settle" -> st.walked /\ l[2] \notin st.settled
+    [] l[1] = "imp" -> /\ st.walked /\ st.impQ # <<>>
                        \* The peek control lets one key wait for the regular queue.
-                       /\ Fault = "peek" => Head(st.impQ).key # 1 \/ st.regQ = <<>>
-    [] OTHER -> st.regQ # <<>>
+                       /\ Fault = "peek" => Head(st.impQ).key # Key0 \/ st.regQ = <<>>
+    [] OTHER -> st.walked /\ st.regQ # <<>>
 
 \* A Promise retry: the whole result is encoded at the Promise ID.
 Settle(st, in, j) ==
   LET s == <<"p", j>>
-      v == in[s]
-      hit == v.k = "sym" /\ Written(st.wr, v.c)
-      fresh == v.k = "sym" /\ ~hit
-      tok == CASE hit -> Tok("ref", "sym", 0, KeyId(st.wr, v.c)[2])
-               [] fresh -> Tok("ref", "sym", 0, st.next)
-               [] OTHER -> Tok("val", v.k, v.c, 0)
-  IN [st EXCEPT !.settled = @ \cup {j},
-                !.next = IF fresh THEN @ + 1 ELSE @,
-                !.wr = IF fresh THEN @ \cup {<<v.c, st.next>>} ELSE @,
-                !.impQ = IF fresh THEN Append(@, Row("imp", st.next, {}, v.c)) ELSE @,
-                !.regQ = Append(@, Row("model", st.pid[s], {<<s, tok>>}, 0))]
+  IN [Reserve(st, in[s]) EXCEPT !.settled = @ \cup {j},
+        !.regQ = Append(@, Row("model", st.pid[s], {<<s, VisitTok(st, in[s])>>}, 0))]
 
 \* An import row installs its key and fills each waiting placeholder.
 DeliverImp(st) ==
@@ -144,7 +140,7 @@ DeliverImp(st) ==
 
 DecodeTok(st, in, s, t) ==
   CASE t.t = "val" /\ t.k = "date" -> Dec("date", t.c, DateAlloc(in, s))
-    [] t.t = "val" /\ Fault = "dropone" /\ t.c = 1 -> Dec(t.k, 0, NoA)
+    [] t.t = "val" /\ Fault = "dropone" /\ t.c = Key0 -> Dec(t.k, 0, NoA)
     [] t.t = "val" -> Dec(t.k, t.c, NoA)
     [] t.t = "ref" /\ \E e \in st.imps : e[1] = t.id ->
          Dec("sym", (CHOOSE e \in st.imps : e[1] = t.id)[2], NoA)
@@ -162,7 +158,8 @@ DeliverReg(st, in) ==
                 !.dec = [s \in Slots |-> IF s \in own THEN DecodeTok(st, in, s, tk(s)) ELSE @[s]]]
 
 Step(st, in, l) ==
-  CASE l[1] = "settle" -> Settle(st, in, l[2])
+  CASE l[1] = "walk" -> Walk(st, in)
+    [] l[1] = "settle" -> Settle(st, in, l[2])
     [] l[1] = "imp" -> DeliverImp(st)
     [] OTHER -> DeliverReg(st, in)
 
@@ -171,7 +168,6 @@ Done(st) == st.settled = 1 .. NP /\ st.regQ = <<>> /\ st.impQ = <<>> /\ st.waits
 \* Content renaming of a whole copy state: tokens, rows, the written map,
 \* installed definitions and decoded values. IDs, slots and queues keep
 \* their shape.
-RenC(r, k, c) == IF k = r.k THEN r.p[c] ELSE c
 RenTok(r, t) == [t EXCEPT !.c = IF t.t = "val" THEN RenC(r, t.k, @) ELSE @]
 RenRow(r, w) == [w EXCEPT !.toks = {<<e[1], RenTok(r, e[2])>> : e \in @},
                           !.key = IF w.kind = "imp" THEN RenC(r, "sym", @) ELSE @]
@@ -187,8 +183,8 @@ Init ==
   /\ In1 \in [Slots -> Vals]
   /\ h \in Renamings
   /\ In2 = RenIn(h, In1)
-  /\ st1 = Init0(In1)
-  /\ st2 = Init0(In2)
+  /\ st1 = Init0
+  /\ st2 = Init0
 
 \* Both copies take the same content-free label.
 Next ==
@@ -214,6 +210,26 @@ DistinguishPreserved == \A s, t \in Slots : In1[s] # In1[t] => In2[s] # In2[t]
 ViolationPreserved ==
   /\ Done(st1) <=> Done(st2)
   /\ (Done(st1) /\ st1.dec # Expect(In1)) <=> (Done(st2) /\ st2.dec # Expect(In2))
+
+\* The CHOOSE expressions of the steps have unique witnesses: the written
+\* map and installed definitions are functional, row tokens are functional
+\* on slots, and fresh IDs are unused. Content-free.
+Range(q) == {q[i] : i \in DOMAIN q}
+Functional(S) == \A e, f \in S : e[1] = f[1] => e = f
+WellFormedSt(st) ==
+  /\ Functional(st.wr) /\ Functional(st.imps)
+  /\ \A e \in st.wr : e[2] < st.next
+  /\ \A e \in st.imps : e[1] < st.next
+  /\ \A r \in Range(st.regQ) : Functional(r.toks)
+  /\ \A i, j \in DOMAIN st.impQ : i # j => st.impQ[i].id # st.impQ[j].id
+  /\ \A i \in DOMAIN st.impQ :
+       st.impQ[i].id < st.next /\ ~\E e \in st.imps : e[1] = st.impQ[i].id
+  /\ ~st.walked =>
+       /\ st.cur \in 1 .. NF + NP + 1 /\ st.regQ # <<>>
+       /\ \A e \in st.regQ[1].toks : \E k \in 1 .. st.cur - 1 : e[1] = Order[k]
+
+\* @ref LLP 0165#b6
+WellFormed == WellFormedSt(st1) /\ WellFormedSt(st2)
 
 \* @ref LLP 0165#b5
 CompletedAgrees == Done(st1) => st1.dec = Expect(In1)

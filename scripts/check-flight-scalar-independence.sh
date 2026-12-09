@@ -1,6 +1,7 @@
 #!/bin/sh
-# LLP 0165: main, alt and wide profiles, witnesses, fault controls and
-# reduction controls of FlightScalarIndependence. Abstract model only.
+# LLP 0165: main, alt and wide profiles, the inductive step, witnesses,
+# fault controls and reduction controls of FlightScalarIndependence.
+# Abstract model only.
 # Usage: check-flight-scalar-independence.sh <new report dir>
 set -eu
 test "$#" = 1
@@ -9,7 +10,7 @@ reports=$(cd "$1" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 model=$root/tree/l4/flight-wire/FlightScalarIndependence
 cli=$root/node_modules/tla-ts/dist/cli.js
-cp "$model.tla" "$reports/"
+cp "$model.tla" "$model"Step.tla "$model"Step.cfg "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
 cp "$root/scripts/FlightScalarIndependence.wide.cfg" "$reports/wide.cfg"
@@ -17,7 +18,8 @@ cd "$reports"
 
 run() {
   label=$1 expected=$2 status=0
-  node "$cli" -workers 4 -config "$label.cfg" FlightScalarIndependence.tla >"$label.log" 2>&1 || status=$?
+  module=${3:-FlightScalarIndependence}
+  node "$cli" -workers 4 -config "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
     pass)
@@ -42,6 +44,8 @@ only() { # label base fault invariant...
 run main pass
 run alt pass
 run wide pass
+cp FlightScalarIndependenceStep.cfg step.cfg
+run step pass FlightScalarIndependenceStep
 
 # Witnesses: a symbol placeholder, a repeated key that reuses one definition,
 # and a completed run under a renaming that moves an input content.
@@ -69,3 +73,21 @@ for fault in epochalias lateplaceholder; do
 done
 only blind-peek main peek CompletedAgrees; run blind-peek pass
 only blind-keyorder alt keyorder CompletedAgrees; run blind-keyorder pass
+
+# A benign unplanted action mutant: one key's import row goes first. The
+# lockstep and the step check catch it; the convergence check alone does not.
+mkdir front
+node -e '
+const fs = require("fs");
+const [from, to] = process.argv.slice(1);
+const find = "!.impQ = Append(@, Row(\"imp\", st.next, {}, v.c))]";
+const text = fs.readFileSync(from, "utf8");
+if (text.split(find).length !== 2) process.exit(1);
+fs.writeFileSync(to, text.replace(find, () =>
+  "!.impQ = IF v.c = Key0 THEN <<Row(\"imp\", st.next, {}, v.c)>> \\o @ ELSE " + find.slice(9)));
+' FlightScalarIndependence.tla front/FlightScalarIndependence.tla
+cp FlightScalarIndependenceStep.tla front/
+cd front
+only front-main ../main none Lockstep; run front-main Lockstep
+only front-step ../step none StepLockstep; run front-step StepLockstep FlightScalarIndependenceStep
+only blind-front ../main none WellFormed CompletedAgrees; run blind-front pass
