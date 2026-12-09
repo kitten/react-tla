@@ -16,7 +16,7 @@ correspondence for one main response, not the byte/iterator product of
 [LLP 0129](0129-flight-byte-iterator-product.explainer.md). B12 and B13
 transfer the successful case without Blob leaves to development builds.
 B14 extends that transfer to every finite positive number of readers,
-with one reader as a separate claim.
+with one reader as a separate claim. B15 adds zero readers.
 
 ## Behaviour
 
@@ -759,7 +759,7 @@ is known.
   error path of B6–B8. Q64 stays a counted FAIL.
 - **Other reader counts.** B12 and B13 claim only the two readers of
   B1. B14 covers every finite number `r ≥ 2` of readers and,
-  separately, one reader. Zero readers are not claimed.
+  separately, one reader. B15 covers zero readers.
 - **Other iterables.** An iterable outside DX: the development read of
   `_debugInfo` can run authored code or forward debug data.
 - **Other profiles.** Replay, a debug channel, a `startTime` option,
@@ -798,9 +798,10 @@ For `r = 2` and ledgers off, `MX1` is inside B1 (LLP 0157 B12).
 3. **`SXR1` and `SXR1-P`.** The same as items 1 and 2, with exactly
    `r = 1`. These classes are separate claims below.
 
-`r = 0` is in `MX1` but not in B14. `SXR` and `SXR1` are not proofs
-for the default bundle of the pin. `SXR-P` and `SXR1-P` are. With
-`r = 2`, `SXR` is inside `SXD` and `SXR-P` is inside `SXD-P`.
+`r = 0` is in `MX1` but not in B14. B15 covers it. `SXR` and `SXR1`
+are not proofs for the default bundle of the pin. `SXR-P` and `SXR1-P`
+are. With `r = 2`, `SXR` is inside `SXD` and `SXR-P` is inside
+`SXD-P`.
 
 **Server.** Server items 1–4 of B12 and the steps of B13 hold as they
 are. No step reads a reader. The readers and their calls allocate no
@@ -894,8 +895,138 @@ them. So the result above holds for `SXR1` and `SXR1-P`. These inputs
 are not inside B1, which has two readers.
 
 **Limits.** The limits of B12 and B13 stay, except other reader
-counts. `r = 0` is not claimed. Blob leaves are outside `MX1`.
+counts. `r = 0` is in B15. Blob leaves are outside `MX1`.
 Ordinary Rejecting X is not checked, and Q64 stays a counted FAIL.
+
+### B15: Development root with no reader, `SXR0` and `SXR0-P`
+
+Prose-only. B15 extends B14 to an `X` field with no reader. It is a
+positive source proof at the pin. It reads committed source with
+`git show`. It uses no build, probe, model or gate, and it adds no
+runtime evidence. No model checks it.
+
+**Inputs.** An input of `SXR0` or `SXR0-P` is an input of `SXR` or
+`SXR-P` (B14) with exactly `r = 0`. The program makes no call of the
+factory of the decoded iterable, so it makes no `next()` call on the
+handle. It can observe the root and the handle at any time, also after
+`C` or EOF. It can read the own members of the handle, but it does not
+call the factory. The other items of B14 stay: the production base
+`MX1`, DX, default intrinsics, no Blob leaf, a return that is not an
+array, and the profile of B12 or of B13.
+
+`MX1` of LLP 0157 B12 admits `r = 0`, so the production base exists.
+With no reader, LLP 0157 B4 gives `L = w` before the latch and
+`LC = t`. `SXR0` is not a proof for the default bundle of the pin.
+`SXR0-P` is.
+
+**Server.** Server items 1–4 of B12 and the steps of B13 hold as they
+are. No step reads a reader. The method of `I` is still called once in
+the root walk (line 2778 of
+`Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`), and the generator still gets exactly
+`n + 1` calls (B2). The stream task still reads `_debugInfo` of `I`
+(lines 2019–2024 of
+`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`), so DX is still necessary. The word,
+`N` in `SXR0-P`, the IDs, `Δ`, the debt and the close are those of B14
+for every `r`.
+
+**Client.**
+
+1. **No factory call.** The client calls the factory of an iterable
+   only at line 4228 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`, and only when `iterator` is true,
+   that is for `x`. The `X` row passes `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`). Other client code reads the
+   `Symbol.asyncIterator` member of a decoded value only in `typeof`
+   tests (line 687 of
+   `Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`, line 3676 of
+   `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3` and line 5612 of
+   `Source packages/react-client/src/ReactFlightClient.js:5556@f732f2ad70f3`). For the decoded iterable these
+   tests read the own data property that line 4199 defines, and they
+   call nothing. The program calls nothing either. So no iterator of
+   `Source packages/react-client/src/ReactFlightClient.js:4082@f732f2ad70f3` is made for this handle, and no
+   `nextReadIndex` exists.
+2. **No program-reserved cell.** A cell is reserved only at line 4216
+   of `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`, inside a `next()` call of a
+   factory-made iterator. No such call runs. So `w = L` at every point
+   before the latch. Each item takes the append branch of
+   `enqueueValue` or `enqueueModel` (lines 4108 and 4137 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`). A text or binary item makes an
+   initialized result chunk (lines 960–967 of `ReactFlightClient.js`).
+   A model item makes a resolved model chunk whose reason holds the
+   response strongly
+   (`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`). Neither changes the pending count.
+   No cell has a listener, so no fill wakes a listener, and the wake
+   transient of LLP 0157 B4 does not occur.
+3. **Normal close.** At `C`, `stopStream` subtracts one from the
+   pending count before it calls `close` (lines 4245–4252 of
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`). `close` sets the latch and, because
+   `w = L`, appends the terminal as a resolved model chunk (line 4158).
+   It increments `w` to `t`. The loop at line 4176 makes no iteration,
+   because `w = L = t`. So `LC = t`, the buffer holds exactly `t` cells,
+   and no close-loop fill or release runs for this handle. The input is
+   successful, so `error` is not reached.
+4. **Retained cells, no decoded outcome.** No call returns a cell, so
+   no `then` and no read reaches one. A resolved model cell is parsed
+   only by such a read
+   (`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`). So the items and the return are
+   never decoded on the client. The outline of a non-undefined return
+   is a resolved chunk in the chunk map with no retain (line 928 of
+   `ReactFlightClient.js`,
+   `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`), and no parse reads it. The buffer
+   keeps the `t` cells while the controller or the iterable is
+   reachable. The close sweep does not visit the buffer, and its call
+   to the controller returns at the closed latch (B12 client item 5).
+5. **Debug writes and retention.** Client items 1, 3 and 5 of B12 hold.
+   The entries of the handle go to `_debugInfo` of the decoded iterable
+   (`Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`). This decoded handle metadata
+   stays on the iterable, and it depends on the schedule. The pending
+   count is at least one from `getRoot` to `C`, from chunk 0 and the
+   stream. No reserved cell adds to it. At `C` the count can fall to
+   zero in `stopStream`, which drops the strong reference and sets no
+   timer.
+6. **Callbacks and late service.** The program calls `then` only on
+   the root. Client item 4 of B12 applies to it: one call in a later
+   job with `R`, which has no `then`. Root observation and handle
+   observation after `C` or EOF read the initialized chunk 0 and the
+   handle. They read no weak reference and no cell.
+7. **`SXR0-P` bookkeeping.** The client step of B13 holds. The handle
+   has no reserved cell, so it calls `releasePendingChunk` for no cell,
+   and no cell of it clears or sets the initial-render timer. These
+   writes touch chunks and the response, not decoded values.
+
+**Liveness, agreement and reachability.** These are separate claims.
+
+1. **Liveness.** The only program obligation is root observation.
+   Under its service (B5, LLP 0157 B6) the root settles with `R`, which
+   holds the handle. No call on the handle exists, so the handle has
+   no open obligation. Under producer and transport service every row
+   reaches the controller and `C` latches it. That is a fact about the
+   controller, not an obligation of the program.
+2. **Agreement.** Two completed schedules agree on the certified
+   observation of LLP 0157 B5. With `r = 0` it is the root and the
+   handle, with the alias partition of the named allocations. The
+   outcome law and relations 1–3 of LLP 0157 B5 are vacuous. The
+   `_debugInfo` of the handle, the retained cells and the client
+   bookkeeping are outside it.
+3. **Reachability.** B15 claims no concrete run beyond the cited source
+   steps. No program site reaches a cell of this handle, so B15 makes
+   no claim on its outcomes. A program that calls the factory is in
+   `SXR1` or `SXR` (B14), not in B15.
+
+**Result.** Under these premises LLP 0157 B2–B7 hold for `SXR0`, and
+B2–B8 for `SXR0-P`, through LLP 0157 B12. The main word is that of B12
+(`N` first in `SXR0-P`), with the bounds of B12 and the debt of B13.
+No ID, debt unit, row, capture or debug entry depends on `r`. B15 makes
+no ruling on whether a comparison includes the client metadata.
+
+An input of `SXR1` whose one reader makes no `next()` call differs from
+an input of `SXR0` only by that factory call. That call reads no cell
+and writes no shared variable (B14 client item 1). B15 does not use
+this. It derives the client steps above from the source.
+
+**Limits.** The limits of B12 and B13 stay, except other reader
+counts. Blob leaves are outside `MX1`. Ordinary Rejecting X is not
+checked, and Q64 stays a counted FAIL.
 
 ## Boundary contract
 
@@ -907,7 +1038,7 @@ latch additionally fixes a demand-dependent shared rejection frontier.
 There is no client-to-producer demand edge. In development, B12 and B13
 keep this correspondence for `SXD` and `SXD-P` only. B14 keeps the
 certified observation of LLP 0157 B5 for `SXR`, `SXR-P`, `SXR1` and
-`SXR1-P` only.
+`SXR1-P` only, and B15 for `SXR0` and `SXR0-P` only.
 
 ## Sources
 
@@ -940,7 +1071,7 @@ certified observation of LLP 0157 B5 for `SXR`, `SXR-P`, `SXR1` and
   `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`.
   The per-cell error assignment is at lines 917–925.
-- Development (B12–B14): the citations in those sections, read from the
+- Development (B12–B15): the citations in those sections, read from the
   committed pin with `git show`.
 
 ## Invariants
@@ -953,7 +1084,7 @@ result cell, and each observed prefix is local to its reader.
 ## Model
 
 B9–B10 model only abstract pinned slot service. B11 is a separate
-paper assessment. No model checks B12–B14. Other failures and cancellation,
+paper assessment. No model checks B12–B15. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.
@@ -964,7 +1095,7 @@ Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
 audited pair as a pinned React bug and allow-lists only its gate failure.
 See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
-B12–B14 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
+B12–B15 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
 Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
 
@@ -997,7 +1128,7 @@ surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
 
-B12–B14 are a source proof in prose only. Run the LLP reference and
+B12–B15 are a source proof in prose only. Run the LLP reference and
 pairing checks on the exact committed archive, and seal that archive,
 the scoped pinned React source and the check logs. No runtime, wire,
 boundary or model probe, build or gate is part of them.
