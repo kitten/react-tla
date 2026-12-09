@@ -170,3 +170,11 @@ and ten detected mutants. The model checks the root and retry phases
 locally. The arbitrary-size embedding, caller-state join and liveness
 transfer are open. Removing the snapshot also breaks the B5 later-job
 condition in the checked profile. No coverage unit closes.
+
+LLP 0173 joins caller, schedule and decoder models in one fixed scalar
+profile, with 14 independently reproduced mutant detections. This is
+F evidence. The profile never reaches a pending symbol reference. A
+two-import witness and a wait-to-undelivered-row invariant are the
+next join obligations, alongside the transport and demand premises.
+The audit's focused run triggered an automatic dependency download.
+No coverage unit closes.
