@@ -56,8 +56,9 @@ the formal count.
 
 Start with scalar data independence, per-leaf composition, and
 DEV/production noninterference. Source correspondence for composition
-(B33–B34 at `84657b6`) is pending independent review and remains open
-under Q67 regardless of the review verdict. For each subsequent batch
+(B33–B34 at `84657b6`) is independently reviewed as source correspondence at `c098e39`. It
+remains open under Q67 because no checked formal evidence or mutants
+carry the guarantee. This batch closed zero formal units. For each subsequent batch
 record the commit, scope, checked evidence, mutants, newly closed units
 and outstanding obligations. Keep Q64 and Q65 as the two exact counted
 FAILs. Round 3 landing still requires the Q62 all-order criterion, not
