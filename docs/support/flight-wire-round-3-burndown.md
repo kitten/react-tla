@@ -106,3 +106,20 @@ LLPs remain guidance and justification. A guarantee needs a TLA property
 checked at a Q60-justified bound or a checked Q59 TLAPS proof. Record
 open findings from all three rounds separately from the round 3 baseline
 counts above. Do not reopen decided questions.
+
+### Initial sweep at `8a2d4f6`
+
+| Round | Open evidence | Reuse candidates | Optional lifts |
+| --- | --- | --- | --- |
+| 1, server (LLP 0091) | B1 and the boundary contract are prose. B2–B5 cite fixed-size checks without a recorded cutoff. Replay has a trace control, with no named mutant found. | Separate payload renaming from slot count and retry depth. | None identified. |
+| 2, client (LLP 0092) | All five B sections cite finite checks. No justified bound was found for slots, fragments or events. Replay has controls, with no named mutant found. | Fragment-split independence, value renaming and slot symmetry. | None identified. The held-timer harness does not cover the DEV idle path. |
+| 3, wire | The scan found 692 B sections, of which 180 cite TLA and 512 do not. The latter include limits and rulings as well as open evidence. The Date–Blob step check has a scoped abstract bound, with source refinement open. No checked TLAPS proof was found. | Replace repeated scalar placement, DEV profile, outcome/Promise and alias arguments with checked rules. Reuse the Q61 base rule rather than repeating per-family instantiations. | LLP 0162 B30–B46 are prose renderer read-syntax lifts. Keep them frozen. |
+
+The round 3 section counts are navigation aids, not a count of distinct
+guarantees. The initial matcher found 49 cited properties without a
+directly named mutant. This is an audit queue, not a verified absence of
+mutation coverage. Check each against indirect mutants and exact configs
+before grading. Earlier-round findings can overlap producer rows and
+must not be added to the 35 producer rows or the 78 iterator cells.
+No Q62 coverage was closed by the sweep. The two exact counted FAILs
+are unchanged. This is an inventory, not exit sign-off.
