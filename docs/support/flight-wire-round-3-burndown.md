@@ -164,3 +164,9 @@ LLP 0172 adds audited scalar import/regular decoder step checks, with
 14 reproduced mutant detections. The checked universe is local.
 Transport, listener preservation, readiness at Done and the general
 producer/client invariant remain open. No coverage unit closes.
+
+LLP 0171 adds two independently reproduced scalar scheduling profiles
+and ten detected mutants. The model checks the root and retry phases
+locally. The arbitrary-size embedding, caller-state join and liveness
+transfer are open. Removing the snapshot also breaks the B5 later-job
+condition in the checked profile. No coverage unit closes.

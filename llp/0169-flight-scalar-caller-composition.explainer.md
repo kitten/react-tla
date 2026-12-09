@@ -106,6 +106,8 @@ Prose-only. These premises are not checked.
   The model fixes the appropriate root phase, existing retry task and
   empty regular queue during the walk in its initial states. It does
   not establish these scheduler and queue conditions.
+  [LLP 0171](0171-flight-scalar-schedule-refinement.explainer.md)
+  checks them against the request schedule. Atomicity stays a premise.
 - **C4. Inline scalars.** Text and singleton values encode inline. They
   allocate no ID and queue no row. The token is an injective function of
   kind and content (LLP 0165 B1–B2). Long text, which is outlined at
