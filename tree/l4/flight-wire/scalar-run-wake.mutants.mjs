@@ -1,6 +1,7 @@
 const file = 'FlightScalarRunWake.tla';
 const module = file;
 const config = 'FlightScalarRunWake.cfg';
+const alt = 'FlightScalarRunWake.alt.cfg';
 export default [
   // Commit points: the mappings read a caller step before it returns.
   { name: 'wake-caller-commit-reads-live', file, property: 'JoinRefines',
@@ -37,6 +38,21 @@ export default [
   // The wake keeps the list of the delivered symbol.
   { name: 'wake-keeps-list', file, property: 'WaitCovered',
     find: "/\\ refs' = [refs EXCEPT ![drid] = <<>>]", replace: "/\\ refs' = refs" },
+  // B11 controls at NF = 4. Each passes at NF = 2 (hand probe, LLP 0173 B11).
+  // Last wait: each reference resets the root count, so the first wake of
+  // two awaited symbols releases the root.
+  { name: 'wake-ref-resets-count', file, config: alt, property: 'ReleaseExact',
+    find: "hdeps' = [hdeps EXCEPT ![own] = IF hcur THEN @ + 1 ELSE 1]",
+    replace: "hdeps' = [hdeps EXCEPT ![own] = 1]" },
+  // Repeated keys: the wake takes only the first reference of the list.
+  { name: 'wake-list-first-ref-only', file, config: alt, property: 'WakeExact',
+    find: "ri' = 0 /\\ wl' = refs[drid]",
+    replace: "ri' = 0 /\\ wl' = SubSeq(refs[drid], 1, IF refs[drid] = <<>> THEN 0 ELSE 1)" },
+  // Repeated keys before the last wait: a wake that does not release the
+  // root fills only its first listed field. It also passes at NF = 3.
+  { name: 'wake-unreleased-fills-first', file, config: alt, property: 'ReleaseExact',
+    find: 'wl[j].h = Root /\\ wl[j].s = s /\\ wfill[j] = D!R!Sym',
+    replace: 'wl[j].h = Root /\\ wl[j].s = s /\\ wfill[j] = D!R!Sym /\\ (j = 1 \\/ wost[Root] = "init")' },
   // The live texts of LLPs 0165, 0168, 0170, 0171 and 0172.
   { name: 'wake-live-0171-flush-keeps-pending', file: 'FlightScalarSchedule.tla', module, config,
     property: 'SchedRefines',

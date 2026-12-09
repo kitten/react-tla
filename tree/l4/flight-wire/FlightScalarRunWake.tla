@@ -1,15 +1,20 @@
 ----------------------- MODULE FlightScalarRunWake -----------------------
-\* LLP 0173 B9: one run-level join at React f732f2ad70f3 for the fixed
-\* profile H: a root object with two registry symbol fields and no
-\* Promise (NF = 2, NP = 0). It is not a Q60 bound. The schedule is the
-\* LLP 0171 text, the root walk is the LLP 0169 text with the LLP 0168
-\* branch, and the client uses the LLP 0172 statements with the LLP 0170
-\* wake, each through INSTANCE. Four client statements read the shape of
-\* the root row; this module states them for two fields (LLP 0173 B9).
-\* The flush writes follow the Node capacity latch.
+\* LLP 0173 B9 and B11: one run-level join at React f732f2ad70f3 for the
+\* family H: a root object with NF registry symbol fields, equal or
+\* distinct, and no Promise (NP = 0). The schedule is the LLP 0171 text,
+\* the root walk is the LLP 0169 text with the LLP 0168 branch, and the
+\* client uses the LLP 0172 statements with the LLP 0170 wake, each
+\* through INSTANCE. Five client statements read the shape of the root
+\* row; this module states them for NF fields (LLP 0173 B9). The flush
+\* writes follow the Node capacity latch. LLP 0173 B11 reduces a
+\* violation of WaitCovered, WakeExact, ReleaseExact or RunAgrees at any
+\* NF to one at NF = 4 with three keys (a hand Q60 argument).
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
-CONSTANT Pool  \* registry symbol keys
+CONSTANTS Pool, \* registry symbol keys
+          NF    \* root fields
+\* LLP 0172 has the chunk IDs 0 .. 3, so at most three symbol IDs.
+ASSUME NF \in Nat \ {0} /\ Cardinality(Pool) <= 3
 
 VARIABLES
   \* LLP 0169 caller and LLP 0168 branch
@@ -46,9 +51,9 @@ vars == <<callerV, schedV, clientV, joinV, ghostV>>
 
 \* ---- The live texts ----
 A == INSTANCE FlightScalarIndependence
-       WITH NF <- 2, NP <- 0, NC <- 1, Fault <- "none",
+       WITH NF <- NF, NP <- 0, NC <- 1, Fault <- "none",
             In1 <- 0, In2 <- 0, h <- 0, st1 <- 0, st2 <- 0
-C == INSTANCE FlightScalarCallerCompose WITH NF <- 2, NP <- 0
+C == INSTANCE FlightScalarCallerCompose WITH NF <- NF, NP <- 0
 \* The LLP 0172 statements that do not read the root shape, and the LLP
 \* 0170 wake through D!R.
 D == INSTANCE FlightScalarDecodeCompose
@@ -56,9 +61,8 @@ D == INSTANCE FlightScalarDecodeCompose
 
 Undef == C!Undef
 Root == D!Root
-SymH == {1, 2}   \* the symbol IDs of the two fields
-S1 == A!Order[1]
-S2 == A!Order[2]
+SymH == D!Ids \ {Root}   \* the symbol IDs of the fields
+NoneV == [k \in 1 .. NF |-> D!None]
 
 \* ---- Commit points (LLP 0173 B3) ----
 Snap == [rcur |-> rcur, rtoks |-> rtoks, rid |-> rid, rdone |-> rdone, ptask |-> ptask,
@@ -68,7 +72,7 @@ SnapC == [cs |-> cs, crow |-> crow, cval |-> cval, obj |-> obj, refs |-> refs, h
 KC(x, f) == IF dpc = "idle" THEN x ELSE ckc[f]
 
 CK == INSTANCE FlightScalarCallerCompose
-        WITH NF <- 2, NP <- 0, rcur <- K(rcur, "rcur"), rtoks <- K(rtoks, "rtoks"),
+        WITH NF <- NF, NP <- 0, rcur <- K(rcur, "rcur"), rtoks <- K(rtoks, "rtoks"),
              rid <- K(rid, "rid"), rdone <- K(rdone, "rdone"), ptask <- K(ptask, "ptask"),
              done <- K(done, "done"), reg <- K(reg, "reg"), ws <- K(ws, "ws"),
              nci <- K(nci, "nci"), pend <- K(pend, "pend"), imp <- K(imp, "imp")
@@ -79,7 +83,7 @@ SI == Len(K(imp, "imp"))
 SR == LET q == K(reg, "reg") IN [i \in 1 .. Len(q) |-> IF q[i].obj THEN 0 ELSE 1]
 SS == Cardinality(DOMAIN K(ws, "ws"))
 S == INSTANCE FlightScalarSchedule
-       WITH NF <- 2, NP <- 0, Univ <- FALSE, imp <- SI, reg <- SR, nci <- K(nci, "nci"),
+       WITH NF <- NF, NP <- 0, Univ <- FALSE, imp <- SI, reg <- SR, nci <- K(nci, "nci"),
             pend <- K(pend, "pend"), syms <- SS, cur <- K(rcur, "rcur"),
             ts <- [j \in {} |-> "none"], ok <- TRUE, fired <- FALSE
 
@@ -91,10 +95,10 @@ JTok(t) == CASE t[1] = "$" -> <<"$", t[2]>>
              [] t[1] = "v" /\ t[2] = "text" -> <<"s", t[3]>>
              [] OTHER -> <<"null", 0>>
 \* The producer text of the root row: keys in slot order (C1).
-RegJ(r) == [k \in 1 .. 2 |-> <<A!Order[k], JTok(TokIn(r.toks, A!Order[k]))>>]
+RegJ(r) == [k \in 1 .. NF |-> <<A!Order[k], JTok(TokIn(r.toks, A!Order[k]))>>]
 ImpJ(r) == <<<<"", r.ref>>>>
-\* The client text of an abstract row, as LLP 0172 EncRow for two fields.
-EncRowH(r) == [k \in 1 .. 2 |-> <<A!Order[k], D!Enc(D!TokAt(r, A!Order[k]))>>]
+\* The client text of an abstract row, as LLP 0172 EncRow for NF fields.
+EncRowH(r) == [k \in 1 .. NF |-> <<A!Order[k], D!Enc(D!TokAt(r, A!Order[k]))>>]
 RowH == IF dlab = "imp" THEN D!SymRowJ(Head(iq).key) ELSE EncRowH(Head(rq))
 
 \* ---- Refinement mapping to LLP 0165 ----
@@ -131,10 +135,10 @@ AbsJ ==
        !.waits = WaitsH]
 
 AR == INSTANCE FlightScalarIndependence
-        WITH NF <- 2, NP <- 0, NC <- 1, Fault <- "none",
+        WITH NF <- NF, NP <- 0, NC <- 1, Fault <- "none",
              In1 <- in, In2 <- in, h <- 0, st1 <- AbsJ, st2 <- AbsJ
 
-\* ---- Profile H: both fields hold registry symbols, equal or distinct ----
+\* ---- Family H: every field holds a registry symbol, equal or distinct ----
 InputsH == [A!Slots -> C!SymVals]
 ObjNone == [s \in A!Slots |-> D!None]
 
@@ -155,7 +159,7 @@ Init ==
   /\ cval = [i \in D!Ids |-> D!None] /\ obj = ObjNone /\ refs = [i \in D!Ids |-> <<>>]
   /\ fn = [i \in D!Ids |-> FALSE] /\ hval = [i \in D!Ids |-> "obj"] /\ hdeps = [i \in D!Ids |-> 0]
   /\ iq = <<>> /\ rq = <<>>
-  /\ drid = 0 /\ own = 0 /\ prow = <<>> /\ cap = FALSE /\ pi = 1 /\ pv = <<D!None, D!None>>
+  /\ drid = 0 /\ own = 0 /\ prow = <<>> /\ cap = FALSE /\ pi = 1 /\ pv = NoneV
   /\ hcur = FALSE /\ after = "none" /\ da0 = 0
   /\ rpc = "idle" /\ rsst = "none" /\ ri = 0 /\ wl = <<>>
   /\ okind = [h \in D!Ids |-> "obj"] /\ oext = [h \in D!Ids |-> 0]
@@ -202,7 +206,7 @@ EndWalk ==
   /\ cpc' = "idle"
   /\ UNCHANGED <<lab, in, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
                  pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
-  /\ IF ck.rcur > 2 THEN rs' = "done" /\ ph' = "retry" ELSE UNCHANGED <<rs, ph>>
+  /\ IF ck.rcur > NF THEN rs' = "done" /\ ph' = "retry" ELSE UNCHANGED <<rs, ph>>
   /\ UNCHANGED <<st, dest, piped, job, fd, batch, pinged, firstQ, openQ, wMic, wMac,
                  resQ, model, mode, resd, ncap>>
   /\ UNCHANGED <<clientV, joinV, ghostV>>
@@ -248,8 +252,8 @@ FlushReg ==
   /\ UNCHANGED <<dlab, dpc, dstate, dlocals, dwake, ck, ckc, chead, craw, dem0,
                  skip, seen, flowBy, drainW, held>>
 
-\* ---- Client: the four LLP 0172 statements that read the root shape ----
-\* :3745 the row entry, as D!E3745 with the two-field row text.
+\* ---- Client: the five LLP 0172 statements that read the root shape ----
+\* :3745 the row entry, as D!E3745 with the NF-field row text.
 E3745 ==
   /\ dpc = "start" /\ dlab \in {"imp", "reg"}
   /\ iq' = IF dlab = "imp" THEN Tail(iq) ELSE iq
@@ -272,6 +276,14 @@ E3745 ==
           /\ UNCHANGED <<cs, crow, dwake>>
   /\ UNCHANGED <<dlab, fe, cval, obj, refs, fn, hval, hdeps, drid, own, cap, pi, pv,
                  hcur, after, da0>>
+\* :1344 beginChunkInitialization, as D!P1344 with NF parsed fields.
+P1344 ==
+  /\ dpc = "P1344"
+  /\ cs' = [cs EXCEPT ![own] = "blocked"] /\ crow' = [crow EXCEPT ![own] = <<>>]
+  /\ hcur' = FALSE /\ pi' = 1 /\ pv' = NoneV
+  /\ dpc' = "P6542"
+  /\ UNCHANGED <<dlab, fe, cval, obj, refs, fn, hval, hdeps, iq, rq, drid, own, prow, cap,
+                 after, da0, dwake>>
 \* :2357-2396 waitForReference, as D!P2357. The reference also records
 \* its parent key (:2378), which is the slot of field pi.
 P2357 ==
@@ -318,7 +330,7 @@ WakeRet ==
 
 \* ---- Client: the head of the wire, or a consumer read ----
 ResetLocals ==
-  /\ own' = 0 /\ prow' = <<>> /\ cap' = FALSE /\ pi' = 1 /\ pv' = <<D!None, D!None>>
+  /\ own' = 0 /\ prow' = <<>> /\ cap' = FALSE /\ pi' = 1 /\ pv' = NoneV
   /\ hcur' = FALSE /\ after' = "none" /\ da0' = 0
   /\ rpc' = "idle" /\ rsst' = "none" /\ ri' = 0 /\ wl' = <<>>
   /\ okind' = [h \in D!Ids |-> "obj"] /\ oext' = [h \in D!Ids |-> 0]
@@ -343,7 +355,7 @@ BeginRead ==
 ClientStep ==
   /\ dpc \notin {"idle", "ret"}
   /\ \/ E3745 \/ D!WakeStep \/ WakeRet \/ D!D1019 \/ D!D1028 \/ D!D1040
-     \/ D!T325 \/ D!T370 \/ D!P1344 \/ D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821
+     \/ D!T325 \/ D!T370 \/ P1344 \/ D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821
      \/ P2357 \/ P1237
   /\ UNCHANGED <<callerV, schedV, joinV, ghostV>>
 EndClient ==
@@ -384,7 +396,7 @@ StepPremises ==
 \* @ref LLP 0173#b9
 WireAgrees == dpc = "start" /\ dlab \in {"imp", "reg"} => RowH = craw
 
-\* @ref LLP 0173#b9
+\* @ref LLP 0173#b9 @ref LLP 0173#b11
 RunAgrees ==
   /\ A!Done(AbsJ) => AbsJ.dec = A!Expect(in)
   /\ Quiet =>
@@ -402,7 +414,7 @@ NodeCapacity ==
   \A i, j \in DOMAIN wres :
     i < j /\ ~wres[i][2] => ~wres[j][2] /\ (wres[i][1] = "imp" => wres[j][1] = "reg" /\ j = i + 1)
 
-\* @ref LLP 0173#b9
+\* @ref LLP 0173#b9 @ref LLP 0173#b11
 WaitCovered == \A w \in AbsJ.waits : \E k \in DOMAIN AbsJ.impQ : AbsJ.impQ[k].id = w[2]
 
 WakeStart == dpc = "wake" /\ rpc = "L1019"
@@ -412,7 +424,7 @@ ReadSlots(j, i) == {j[k][1] : k \in {x \in DOMAIN j : j[x][2] = <<"$", i>>}}
 \* the blocked root whose delivered text reads the symbol, and no other.
 \* The mapped waits for the symbol are those fields and the fields of an
 \* unparsed root row that read it.
-\* @ref LLP 0173#b9
+\* @ref LLP 0173#b9 @ref LLP 0173#b11
 WakeExact ==
   WakeStart =>
     /\ WakeOwners = {h \in {Root} : cs[h] = "blocked" /\ ReadSlots(seen[h], drid) # {}}
@@ -421,6 +433,12 @@ WakeExact ==
     /\ {w[1] : w \in {x \in AbsJ.waits : x[2] = drid}}
          = {wl[k].s : k \in DOMAIN wl}
            \cup (IF cs[Root] = "resolved" THEN ReadSlots(crow[Root], drid) ELSE {})
+
+\* Value release: once the committed root chunk is initialized, which is
+\* when the consumer's listener is called, every field holds its authored
+\* value. So the root is not released before its last awaited symbol.
+\* @ref LLP 0173#b11
+ReleaseExact == Kcs[Root] = "init" => \A s \in A!Slots : DecOf(Kobj[s]) = A!Expect(in)[s]
 
 \* The witness, at the end of the wake and before it returns: an import
 \* write reported backpressure with this import still queued, the first

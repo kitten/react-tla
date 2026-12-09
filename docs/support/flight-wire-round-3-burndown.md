@@ -192,3 +192,10 @@ capacity trace and reproduced 15 H mutant detections. The trace needs
 the destination to report backpressure and FIFO delivery. The witness
 does not check host capacity, bytes, listener execution or a Q60
 bound. No coverage unit closes.
+
+LLP 0173 adds a four-field H configuration and ReleaseExact. The
+audit reproduced both H profiles and 18 mutant detections. The lift
+remains open: IDs cap distinct keys at three, forward padding is not
+proved, and a failed Quiet/Done implication lacks a witness reduction.
+The four-field mutant establishes its own witness size only.
+No coverage unit closes.
