@@ -5745,8 +5745,11 @@ flush cuts can differ. No new outcome shape and no ruling.
   LLP 0158 B20 gives `MB1+T`: one field with these placements beside a
   nonempty ordinary part of the form of B27. LLP 0158 B21 gives
   `MBSDT` and `MB1+SDT`: `MBT` and `MB1+T` with singly held valid Dates
-  and registry symbols at ordinary field and index slots. The other
-  cases stay open with the first missing facts of LLP 0158 B15–B21.
+  and registry symbols at ordinary field and index slots. LLP 0158 B23
+  gives `MBTP`: `MBT` with root fields that each hold a fresh unshared
+  exact native Promise with a fresh disjoint record or dense array as
+  its result. The other cases stay open with the first missing facts of
+  LLP 0158 B15–B23.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part

@@ -1893,7 +1893,9 @@ development premise.
   outcome Blob leaves beside these Dates for one `X` field as the only
   root field. LLP 0158 B19 gives them, in production, for `MXT` with
   the placements of LLP 0158 B15–B18 in each handle (`MBT`), not for
-  the development classes of this section.
+  the development classes of this section. LLP 0158 B23 gives `MBTP`:
+  `MBT` with root fields that each hold a fresh unshared exact native
+  Promise with a fresh disjoint record or dense array as its result.
 
 ### B19: Outcome Dates beside the root families of B17, `MXSBT`, `MXSBQT`, `MXSDT` and their `-P` classes
 
