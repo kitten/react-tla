@@ -64,6 +64,11 @@ and outstanding obligations. Keep Q64 and Q65 as the two exact counted
 FAILs. Round 3 landing still requires the Q62 all-order criterion, not
 just closure of a scoped lemma.
 
+The scalar data-independence candidate (LLP 0165) has independently
+reproduced finite lockstep and mutant checks. It remains F evidence:
+the arbitrary-size parametric lift and pinned-source transfer are open.
+No producer row or iterator cell closes in this batch.
+
 ## ETA
 
 No formal units have closed in this baseline, so there is no observed
