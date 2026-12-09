@@ -1,7 +1,8 @@
 ----------------------- MODULE FlightScalarRunJoin -----------------------
 \* LLP 0173: one run-level join of the audited scalar steps at React
-\* f732f2ad70f3, for the fixed profile NF = 1, NP = 1 with exactly one
-\* registry symbol slot. The request schedule is the LLP 0171 text, the
+\* f732f2ad70f3, for the fixed profiles F (NF = 1, NP = 1, exactly one
+\* registry symbol slot) and G (the same shape, both slots registry
+\* symbols). Neither is a Q60 bound. The request schedule is the LLP 0171 text, the
 \* caller statements are the LLP 0169 text (with the LLP 0168 branch), and
 \* the client statements are the LLP 0172 text (with the LLP 0170 wake),
 \* each used through INSTANCE. The join adds only the transport (a FIFO
@@ -23,7 +24,10 @@ VARIABLES
   own, prow, cap, pi, pv, hcur, after, da0,
   rpc, rsst, ri, wl, okind, oext, wfill, wost, woval, wrelAt, wrelOK, wnrel,
   \* join: commit snapshots, the wire and the demand
-  ck, ckc, chead, wire, craw, dem0, demP
+  ck, ckc, chead, wire, craw, dem0, demP,
+  \* join ghosts: the skipped imports of the current flush, the imports
+  \* that a regular row of that flush reads, and the delivered row texts
+  skip, early, seen
 
 callerV == <<lab, in, cpc, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
              pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
@@ -34,7 +38,8 @@ dlocals == <<drid, own, prow, cap, pi, pv, hcur, after, da0>>
 dwake == <<rpc, rsst, ri, wl, okind, oext, wfill, wost, woval, wrelAt, wrelOK, wnrel>>
 clientV == <<dlab, dpc, dstate, iq, rq, dlocals, dwake>>
 joinV == <<ck, ckc, chead, wire, craw, dem0, demP>>
-vars == <<callerV, schedV, clientV, joinV>>
+ghostV == <<skip, early, seen>>
+vars == <<callerV, schedV, clientV, joinV, ghostV>>
 
 \* ---- The live texts ----
 \* The abstract response of LLP 0165, for its operators.
@@ -124,9 +129,14 @@ AR == INSTANCE FlightScalarIndependence
         WITH NF <- 1, NP <- 1, NC <- 1, Fault <- "none",
              In1 <- in, In2 <- in, h <- 0, st1 <- AbsJ, st2 <- AbsJ
 
-\* ---- The family: exactly one symbol slot, the other inline ----
-Inputs == {f \in {[s \in A!Slots |-> IF s = F THEN x ELSE y] : x, y \in C!AVals} :
-             Cardinality({s \in A!Slots : f[s].k = "sym"}) = 1}
+\* ---- The profiles ----
+\* F: exactly one symbol slot, the other inline. G: both slots hold
+\* registry symbols, with equal or distinct keys.
+SymSlots(f) == {s \in A!Slots : f[s].k = "sym"}
+AllInputs == {[s \in A!Slots |-> IF s = F THEN x ELSE y] : x, y \in C!AVals}
+InputsF == {f \in AllInputs : Cardinality(SymSlots(f)) = 1}
+InputsG == {f \in AllInputs : SymSlots(f) = A!Slots}
+Inputs == InputsF \cup InputsG
 
 Init ==
   /\ in \in Inputs
@@ -154,14 +164,17 @@ Init ==
   /\ wrelAt = [h \in D!Ids |-> 0] /\ wrelOK = [h \in D!Ids |-> TRUE] /\ wnrel = [h \in D!Ids |-> 0]
   /\ ckc = SnapC /\ chead = A!Row("none", 0, {}, 0) /\ wire = <<>> /\ craw = <<>>
   /\ dem0 = FALSE /\ demP = FALSE
+  /\ skip = {} /\ early = {} /\ seen = [i \in D!Ids |-> <<>>]
 
 \* ---- Producer: the LLP 0171 actions that move no row content ----
 Sched ==
   /\ cpc = "idle"
-  /\ UNCHANGED <<callerV, clientV, joinV>>
+  /\ UNCHANGED <<callerV, clientV, joinV, early, seen>>
   /\ \/ S!RunFirst \/ S!RunWorkMic \/ S!RunWorkMac \/ S!RunOpen \/ S!RunRes(1)
      \/ S!Resolve(1) \/ S!Pipe \/ S!Drain \/ S!RetryRoot \/ S!EndRetry
      \/ S!ImpDone \/ S!RegDone \/ S!FlushEnd
+  \* Ghost: skip is empty outside a flush and at its start (:8044).
+  /\ skip' = IF ph' # ph /\ ph' \in {"imp", "idle"} THEN {} ELSE skip
 
 \* ---- Producer: the LLP 0169 caller steps in place of WalkField, ----
 \* ---- WalkEnd and RetryPromise ----
@@ -169,7 +182,7 @@ Begin(l, start) ==
   /\ lab' = l /\ cpc' = start /\ ck' = Snap /\ a0' = C!AbsC /\ p0' = pend
   /\ UNCHANGED <<in, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
                  pc, ws, nci, pend, imp, v, eid, sid, name, ret>>
-  /\ UNCHANGED <<clientV, ckc, chead, wire, craw, dem0, demP>>
+  /\ UNCHANGED <<clientV, ckc, chead, wire, craw, dem0, demP, ghostV>>
 \* :7763 the root task enters the key loop; one key per caller step.
 BeginWalk == /\ cpc = "idle" /\ ph = "walk" /\ Begin("walk", "R3668") /\ UNCHANGED schedV
 \* :7907 retryTask of the Promise task in the snapshot.
@@ -178,7 +191,7 @@ BeginSettle == /\ cpc = "idle" /\ ph = "retry" /\ job \in {"first", "work"} /\ 1
 \* The frame comes first: the fairness check reads this action as a
 \* predicate of other steps, and LLP 0168 compares ret' with a tuple.
 CallerStep ==
-  /\ UNCHANGED <<schedV, clientV, joinV>>
+  /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
   /\ cpc \notin {"idle", "ret"}
   /\ \/ C!C3468 \/ C!C3504 \/ C!R3668 \/ C!T3468 \/ C!T3504 \/ C!T5031 \/ C!R3686
      \/ C!E7687 \/ C!E7821 \/ C!T7733 \/ C!T7763 \/ C!T7817 \/ C!T7821
@@ -202,7 +215,7 @@ EndWalk ==
           /\ UNCHANGED <<rs, ph>>
        [] OTHER -> UNCHANGED <<model, pinged, wMic, wMac, resQ, rs, ph>>
   /\ UNCHANGED <<st, dest, piped, job, fd, batch, firstQ, openQ, mode, resd>>
-  /\ UNCHANGED <<clientV, joinV>>
+  /\ UNCHANGED <<clientV, joinV, ghostV>>
 EndSettle ==
   /\ cpc = "ret" /\ lab = "settle"
   /\ cpc' = "idle" /\ batch' = batch \ {1}
@@ -210,11 +223,15 @@ EndSettle ==
                  pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
   /\ UNCHANGED <<st, dest, piped, job, ph, fd, pinged, firstQ, openQ, wMic, wMac,
                  resQ, rs, model, mode, resd>>
-  /\ UNCHANGED <<clientV, joinV>>
+  /\ UNCHANGED <<clientV, joinV, ghostV>>
 
 \* ---- Transport: one flush write puts one whole row on the wire ----
 \* :8050-8060 an import row, :8148-8186 a regular row, each with
 \* pendingChunks-- and a write that can report backpressure.
+\* Ghost: an import write that reports backpressure skips the imports left
+\* in its queue for this flush. A regular row of the same flush that reads
+\* a skipped import by '$' + hex puts that producer ID in early.
+Reads(r) == {e[2][2] : e \in {x \in r.toks : x[2][1] = "$"}}
 Write(tag, r, ar, j) ==
   /\ wire' = Append(wire, [tag |-> tag, json |-> j])
   /\ IF tag = "imp" THEN iq' = Append(iq, RenRow(ar)) /\ UNCHANGED rq
@@ -223,21 +240,25 @@ Write(tag, r, ar, j) ==
 FlushImp ==
   /\ cpc = "idle" /\ ph = "imp" /\ fd /\ imp # <<>>
   /\ imp' = Tail(imp) /\ Write("imp", Head(imp), ImpRow(Head(imp)), ImpJ(Head(imp)))
-  /\ \E keep \in BOOLEAN : IF keep THEN UNCHANGED <<dest, ph>> ELSE dest' = FALSE /\ ph' = "reg"
+  /\ \E keep \in BOOLEAN :
+       /\ IF keep THEN UNCHANGED <<dest, ph>> ELSE dest' = FALSE /\ ph' = "reg"
+       /\ skip' = IF keep THEN skip ELSE {Tail(imp)[k].id : k \in DOMAIN Tail(imp)}
   /\ UNCHANGED <<lab, in, cpc, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
                  pc, ws, nci, v, eid, sid, name, ret, a0, p0>>
   /\ UNCHANGED <<st, piped, job, fd, batch, pinged, firstQ, openQ, wMic, wMac,
                  resQ, rs, model, mode, resd>>
-  /\ UNCHANGED <<dlab, dpc, dstate, dlocals, dwake, ck, ckc, chead, craw, dem0, demP>>
+  /\ UNCHANGED <<dlab, dpc, dstate, dlocals, dwake, ck, ckc, chead, craw, dem0, demP, early, seen>>
 FlushReg ==
   /\ cpc = "idle" /\ ph = "reg" /\ fd /\ reg # <<>>
   /\ reg' = Tail(reg) /\ Write("reg", Head(reg), C!AbsRow(Head(reg)), RegJ(Head(reg)))
-  /\ \E keep \in BOOLEAN : IF keep THEN UNCHANGED <<dest, ph>> ELSE dest' = FALSE /\ ph' = "end"
+  /\ \E keep \in BOOLEAN :
+       /\ IF keep THEN UNCHANGED <<dest, ph>> ELSE dest' = FALSE /\ ph' = "end"
+  /\ early' = early \cup (Reads(Head(reg)) \cap skip)
   /\ UNCHANGED <<lab, in, cpc, rcur, rtoks, rid, rdone, ptask, done, imp, tid, tok,
                  pc, ws, nci, v, eid, sid, name, ret, a0, p0>>
   /\ UNCHANGED <<st, piped, job, fd, batch, pinged, firstQ, openQ, wMic, wMac,
                  resQ, rs, model, mode, resd>>
-  /\ UNCHANGED <<dlab, dpc, dstate, dlocals, dwake, ck, ckc, chead, craw, dem0, demP>>
+  /\ UNCHANGED <<dlab, dpc, dstate, dlocals, dwake, ck, ckc, chead, craw, dem0, demP, skip, seen>>
 
 \* ---- Client: the head of the wire, or a consumer read ----
 ResetLocals ==
@@ -254,8 +275,10 @@ BeginRow ==
   /\ chead' = IF Head(wire).tag = "imp" THEN Head(iq) ELSE Head(rq)
   /\ drid' = chead'.id
   /\ dpc' = "start" /\ ckc' = SnapC
+  \* Ghost: the text of each regular row that the client took, by chunk ID.
+  /\ seen' = IF Head(wire).tag = "reg" THEN [seen EXCEPT ![drid'] = craw'] ELSE seen
   /\ UNCHANGED <<callerV, schedV, dstate, iq, rq, own, prow, cap, pi, pv, hcur, after, da0,
-                 dwake, ck, dem0, demP>>
+                 dwake, ck, dem0, demP, skip, early>>
 \* Demand (premise J3): getRoot and then on the root, and then on the
 \* Promise field once the root value is held.
 BeginRead ==
@@ -265,17 +288,17 @@ BeginRead ==
         /\ dlab' = "readP" /\ drid' = D!Pid /\ demP' = TRUE /\ UNCHANGED dem0
   /\ dpc' = "start" /\ ckc' = SnapC
   /\ UNCHANGED <<callerV, schedV, dstate, iq, rq, own, prow, cap, pi, pv, hcur, after, da0,
-                 dwake, ck, chead, wire, craw>>
+                 dwake, ck, chead, wire, craw, ghostV>>
 ClientStep ==
   /\ dpc \notin {"idle", "ret"}
   /\ \/ D!E3745 \/ D!WakeStep \/ D!WakeRet \/ D!D1019 \/ D!D1028 \/ D!D1040
      \/ D!T325 \/ D!T370 \/ D!P1344 \/ D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821
      \/ D!P2357 \/ D!P1237
-  /\ UNCHANGED <<callerV, schedV, joinV>>
+  /\ UNCHANGED <<callerV, schedV, joinV, ghostV>>
 EndClient ==
   /\ dpc = "ret" /\ dpc' = "idle" /\ dlab' = "none" /\ drid' = 0
   /\ ResetLocals
-  /\ UNCHANGED <<callerV, schedV, dstate, iq, rq, joinV>>
+  /\ UNCHANGED <<callerV, schedV, dstate, iq, rq, joinV, ghostV>>
 
 \* Everything has run, and the consumer has read both values.
 Quiet == /\ cpc = "idle" /\ dpc = "idle" /\ wire = <<>> /\ dem0 /\ demP
@@ -340,7 +363,44 @@ RunAgrees ==
 \* @ref LLP 0173#b6
 EventuallyServed == <>Quiet
 
-\* Observation of this profile: no reference waits for a symbol row.
+\* Observation of profile F: no reference waits for a symbol row.
 \* @ref LLP 0173#b7
-NoPlaceholder == AbsJ.waits = {} /\ \A i \in D!Ids : refs[i] = <<>>
+NoPlaceholder == in \in InputsF => (AbsJ.waits = {} /\ \A i \in D!Ids : refs[i] = <<>>)
+
+\* ---- Profile G: two imports in one flush (LLP 0173 B8) ----
+\* Every wait on the client is for a symbol whose import row is queued at
+\* the producer, on the wire, or taken by a client step that has not
+\* returned.
+\* @ref LLP 0173#b8
+WaitCovered == \A w \in AbsJ.waits : \E k \in DOMAIN AbsJ.impQ : AbsJ.impQ[k].id = w[2]
+
+\* The client starts the LLP 0170 wake of the symbol chunk drid.
+WakeStart == dpc = "wake" /\ rpc = "L1019"
+WakeOwners == {wl[k].h : k \in DOMAIN wl}
+RowReads(j, i) == \E k \in DOMAIN j : j[k][2] = <<"$", i>>
+\* At the start of a wake, the list holds each owner once, and its owners
+\* are exactly the blocked chunks whose delivered row reads the symbol.
+\* The slots that wait for it in the mapping are those owners and the
+\* owners whose row is stored unparsed and reads the symbol.
+Unparsed(i) == {h \in {D!Root, D!Pid} : cs[h] = "resolved" /\ RowReads(crow[h], i)}
+\* @ref LLP 0173#b8
+WakeExact ==
+  WakeStart =>
+    /\ WakeOwners = {h \in {D!Root, D!Pid} : cs[h] = "blocked" /\ RowReads(seen[h], drid)}
+    /\ \A h \in WakeOwners : D!R!Cnt(wl, h) = 1
+    /\ {w[1] : w \in {x \in AbsJ.waits : x[2] = Rho(drid)}}
+         = {D!OwnSlot(h) : h \in WakeOwners \cup Unparsed(drid)}
+
+\* The witness: an import write reported backpressure with this import
+\* still queued, a regular row of the same flush read this import, and
+\* its wake finds an owner that is blocked with the consumer's listener.
+WakeSeen ==
+  /\ WakeStart /\ in \in InputsG
+  /\ Rho(drid) \in early
+  /\ \E k \in DOMAIN wl : LET h == wl[k].h IN cs[h] = "blocked" /\ fn[h] /\ hdeps[h] > 0
+\* Positive reachability control: the witness mutant sets WakeProbe to TRUE
+\* and expects a violation, which shows that WakeSeen is reachable.
+WakeProbe == FALSE
+\* @ref LLP 0173#b8
+WakeWitness == WakeProbe => ~WakeSeen
 =============================================================================

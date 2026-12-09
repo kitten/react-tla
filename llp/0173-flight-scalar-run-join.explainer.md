@@ -11,15 +11,19 @@ LLPs [0169](0169-flight-scalar-caller-composition.explainer.md),
 [0172](0172-flight-scalar-decode-composition.explainer.md) each check
 one step kind from the states of a universe. Their boundary contracts
 leave the join along one run open. This LLP builds that join at React
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` for one fixed profile **F**:
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` for two fixed profiles.
+Both have:
 
 - a plain root object with one scalar field and one Promise field
   (`NF = 1`, `NP = 1`);
-- exactly one of the two slots holds a registry symbol, and the other
-  holds an inline scalar (text or null);
-- the Promise is fulfilled early, or it has no status and resolves
+- a Promise that is fulfilled early, or that has no status and resolves
   before or after the walk (LLP 0171 B1);
 - production, no abort, no tee, no debug channel.
+
+In profile **F**, exactly one of the two slots holds a registry symbol,
+and the other holds an inline scalar (text or null). In profile **G**,
+both slots hold registry symbols, with equal or distinct keys. One
+model checks both profiles.
 
 The join runs the live module texts through `INSTANCE`: the LLP 0171
 schedule actions, the LLP 0169 caller statements with the
@@ -28,9 +32,9 @@ and the LLP 0172 client statements with the
 [LLP 0170](0170-flight-reference-release-lemma.explainer.md) wake. It
 adds only a transport, a demand and the commit points of the steps.
 
-Keep four results apart:
+Keep these results apart:
 
-- **Checked run refinement in F (B4–B6).** Every run of the join maps
+- **Checked run refinement in F and G (B4–B6).** Every run of the join maps
   to a run of the [LLP 0165](0165-flight-scalar-data-independence.explainer.md)
   response and to a run of the LLP 0171 schedule. Every run state meets
   the premises of the step checks. A completed run decodes each slot to
@@ -39,13 +43,15 @@ Keep four results apart:
   explicit premises. Only the row text agreement is checked.
 - **Observation in F (B7).** No reference waits for a symbol row. The
   LLP 0170 wake is not reached in F.
-- **Gap (B8).** The run where a reader row comes before its symbol row
-  needs a second symbol in one flush. The live LLP 0169 and LLP 0172
-  texts fix one scalar field, so this run is outside the join.
+- **Checked wake in the overapproximate G model (B8).** The witness
+  uses two regular writes after import backpressure. Pinned Node
+  permits only one, so the trace and its wake mutants do not show a
+  source-reached wake.
 
-F is a fixed profile. This LLP gives no Q60 bound for the number of
-fields, Promises or symbols. It does not close a coverage unit, a
-producer row, an iterator cell or Q62. Status is Draft.
+F and G are fixed profiles. G is not a step toward a Q60 bound: this LLP
+gives no Q60 bound for the number of fields, Promises or symbols. It
+does not close a coverage unit, a producer row, an iterator cell or
+Q62. Status is Draft.
 
 ## Behaviour
 
@@ -72,6 +78,12 @@ symbols and the Promise task state.
 The initial state is the request after its constructor. This is the end
 state of the LLP 0169 `create` step, which LLP 0169 B3 checks. The join
 starts the schedule with the LLP 0171 `Start` text.
+
+Three ghost fields record the run for B8 and change no other field:
+`skip`, the producer IDs that an import write with backpressure left in
+the import queue of the current flush; `early`, the skipped IDs that a
+regular row of the same flush reads by `'$' + hex`; and `seen`, the
+text of each regular row that the client has taken, by chunk ID.
 
 ### B2: Transport contract
 
@@ -168,7 +180,9 @@ At every state of every run:
   are met along the run, not fixed by a universe.
 - Between client steps, `ClientWF` of LLP 0172 holds. This checks the
   LLP 0172 B4 induction for producer steps in F.
-- `WakeAdmitted` holds vacuously in F: no symbol-reference wake is reached.
+- `WakeAdmitted` of LLP 0172 holds at the start of each wake and
+  `RefReleaseLemma` of LLP 0170 at each wake step. In F no wake is
+  reached, so this conjunct is vacuous there. In G it is reached (B8).
 - The LLP 0171 inductive invariant `Inv` holds on the projection.
 - `WellFormedSt` of LLP 0165 holds on `AbsJ`.
 
@@ -200,42 +214,97 @@ the LLP 0170 wake are not reached in F.
 A probe confirms that the observation depends on this order. When
 `FlushReg` may also run in the import phase, `NoPlaceholder` fails (the
 mutant `join-flush-regular-first`). With the same change,
-`JoinRefines`, `StepPremises`, `WireAgrees` and `RunAgrees` still pass.
+`JoinRefines`, `StepPremises`, `WireAgrees`, `RunAgrees`, `WaitCovered`
+and `WakeExact` still pass.
 `SchedRefines` is left out, because the LLP 0171 text forbids that
-order. Only the mutant is in the gate. The probe was run by hand.
+order. Only the mutant is in the gate. The probe was run by hand. B8
+reaches the wake without this order.
 
-### B8: Gap and the next invariant
+### B8: Two imports in one flush in G
 
-Prose-only. A reader row comes before its symbol row only when one
-flush holds two or more import rows and the first write reports
-backpressure: the loop breaks, and the local destination can still
-write the first regular row (LLP 0171 B1). In this family that needs
-two new symbols in one job. Two symbol fields in the root walk are
-one way to get this. Two Promise retries in the same work snapshot can
-also queue two imports in the wider family. F excludes both.
-LLP 0169 and LLP 0172 fix one scalar field, so the join cannot reach
-that run.
+TLA tree/l4/flight-wire/FlightScalarRunJoin.tla#WaitCovered
+TLA tree/l4/flight-wire/FlightScalarRunJoin.tla#WakeExact
+TLA tree/l4/flight-wire/FlightScalarRunJoin.tla#WakeWitness
 
-The next obligation is a caller and decoder projection with `NF = 2`.
-Its run invariant is: after each flush, every wait on the client is for
-a symbol whose row is queued at the producer or on the wire, and at
-the wake of that row the waiting owners are exactly those of its list
-(the LLP 0170 `Admitted` condition). The B7 probe gives evidence that
-the join composes the wake with these texts, but at `NF = 1` it uses an
-order that the source does not make.
+A late pipe can accumulate two imports in G. The root job queues
+symbol ID 1 and the root row, which references ID 1 and Promise ID 2.
+The later retry queues symbol ID 3 and the Promise row that reads it.
+Neither flush writes without a destination.
 
-### B9: Limits
+At pipe, if the write of import 1 reports backpressure, import 3 stays
+queued. The pinned Node capacity latch remains false for the flush.
+The regular loop writes the root row and stops. On drain, import 3
+precedes the Promise row. Thus the G shape does not exercise a pending
+symbol reference in pinned Node.
+
+The LLP 0171 schedule overapproximates this case. Its regular loop can
+write both the root and Promise rows before import 3. In that model
+trace the consumer subscribes after getting the root, the Promise
+blocks on ID 3, and a drain delivers the symbol and wakes the Promise.
+The source-faithful probe forced the regular write to stop after the
+first row whenever import backpressure had already set the destination
+to null. It passed the existing checks plus no-wait and no-wake
+invariants. This is a finite probe, not a checked source refinement.
+
+The join checks three properties on every run of F and G:
+
+- **`WaitCovered`.** Every wait in `AbsJ` is for a producer ID whose
+  import row is in `AbsJ.impQ`: queued at the producer, on the wire, or
+  taken by a client step that has not returned. This is the run
+  invariant that the earlier draft named for `NF = 2`, checked here at
+  `NF = 1`.
+- **`WakeExact`.** At the start of each wake, the list holds each owner
+  once. Its owners are exactly the blocked chunks whose delivered row
+  text reads the symbol by `'$' + hex`. The slots that wait for the
+  symbol in `AbsJ` are exactly the slots of these owners and of the
+  chunks whose row is stored unparsed and reads the symbol. An unparsed
+  row has no listener; its parse later finds the symbol installed. This
+  is the precise list admission. The
+  LLP 0170 `Admitted` condition is checked in `StepPremises` (B5).
+- **`WakeWitness`.** A positive reachability control. `WakeSeen` is a
+  wake start in G where an import write with backpressure skipped this
+  import, a regular row of the same flush read it, and an owner in the
+  list is blocked, has a dependency and holds the consumer's function
+  listener. `WakeWitness` is `WakeProbe => ~WakeSeen` with `WakeProbe`
+  false, so the gate check is vacuous. The mutant
+  `join-wake-witness-probe` sets `WakeProbe` to true and is caught, so
+  `WakeSeen` is reachable only in the overapproximate model.
+
+A run with one import in a flush cannot give the order. A pipe before
+the first job flushes import 1 in that job. If that write reports
+backpressure, the Promise job has no destination, and the drain
+flushes import 3 before the Promise row. In G with equal keys, the
+Promise retry reuses ID 1 and queues no import.
+
+The transport premises of B2 and the limitation on witness
+reachability stay explicit.
+J2 renames the Promise ID 2 to client ID 1, so the client sees the
+symbols at IDs 2 and 3, as LLP 0172 D1 assumes.
+
+### B9: Gap
+
+Prose-only. A source-legal wake needs a first regular row that reads
+a skipped import. Two
+symbol fields in the root walk are one way to get them. Two Promise
+retries in the same work snapshot are another, in the wider family.
+LLP 0169 and LLP 0172 fix one scalar field and one Promise, so the join
+cannot reach those runs. Their obligation is a caller and decoder
+projection with `NF = 2` or `NP = 2`, with `WaitCovered` and
+`WakeExact` as its run invariants.
+
+### B10: Limits
 
 Prose-only. The join does not give these results:
 
-- **Sizes.** F is a fixed profile. No bound relates F to more fields,
+- **Sizes.** F and G are fixed profiles. No bound relates F to more fields,
   more Promises, repeated keys, or a root with no Promise. The live LLP
   0172 text always parses a Promise field.
 - **Contents.** The contents are the model values of
   `Pool = {c1, c2}`. The join text copies contents and tests them only
   for equality, as in LLP 0165 B6 item 1. Each input of F has at most
-  two contents, of different kinds. This is a hand reading for the
-  content dimension in F.
+  two contents, of different kinds. Each input of G has two symbol keys,
+  equal or distinct, and the pool covers both cases. This is a hand
+  reading for the content dimension in F and G.
 - **Premises.** T1, T2, T3, J2, J3, J4 and J5, and the premises of LLPs
   0168–0172 that this LLP does not discharge, stay open: LLP 0168
   P1–P5, LLP 0169 C1, C2, C4–C6, LLP 0172 D1, P7 and P8.
@@ -244,10 +313,11 @@ Prose-only. The join does not give these results:
 
 ## Boundary contract
 
-For inputs of F, a later result can use B4 to replace a run of the
-pinned source, under B2, B3 and B9, by a run of the LLP 0165 response.
-B6 gives `CompletedAgrees` for those runs. This is not a transfer of
-Q62 coverage. It does not hold for any input outside F.
+For inputs of F and G, a later result can use B4 to replace a run of
+the pinned source, under B2, B3 and B10, by a run of the LLP 0165
+response. B6 gives `CompletedAgrees` for those runs. B8 gives
+`WaitCovered` and `WakeExact` for the runs of G. This is not a transfer
+of Q62 coverage. It does not hold for any input outside F and G.
 
 ## Sources
 
@@ -259,6 +329,8 @@ Q62 coverage. It does not hold for any input outside F.
   destination after backpressure.
 - `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`
   retries a snapshot of the pinged tasks, then flushes.
+- `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`
+  attaches the destination at `pipe` and flushes the queued rows.
 - `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`
   stores or resolves a model row.
 - `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`
@@ -268,7 +340,7 @@ Q62 coverage. It does not hold for any input outside F.
 
 ## Invariants
 
-None. B4–B6 are a run refinement in F for Q62 work, not a pass of the
+None. B4–B6 and B8 are run checks in F and G for Q62 work, not a pass of the
 round-trip invariant.
 
 ## Model
@@ -286,15 +358,20 @@ caller fields and on the committed caller fields,
 client fields and on the committed client fields, and
 `FlightScalarSchedule` (LLP 0171) with its counters read from the
 committed caller fields. The join text is the transport, the demand,
-the commit points and the schedule effects at the end of a walk or
-retry step.
+the commit points, the schedule effects at the end of a walk or retry
+step, and the B1 ghost fields.
 
-The configuration takes every input of F with `Pool = {c1, c2}`, every
-Promise mode and resolve state, both key flags of the root field, every
-backpressure result and every interleaving: 72 initial states. The
-tla-ts TLC of `pnpm check` reports 351,120 distinct states, with the
-temporal properties. The B7 probe, with the safety properties of B4–B6
-and without `SchedRefines`, reports 839,196 distinct states.
+The configuration takes every input of F and G with `Pool = {c1, c2}`,
+every Promise mode and resolve state, both key flags of the root field,
+every backpressure result and every interleaving: 96 initial states.
+The tla-ts TLC of `pnpm check` reports 534,408 distinct states at depth
+113, with the temporal properties. The B7 probe, with the safety
+properties of B4–B6, `WaitCovered` and `WakeExact`, and without
+`SchedRefines`, reports 1,435,432 distinct states at depth 115 and
+passes; `NoPlaceholder` alone fails in it. An earlier form of
+`WakeExact` compared the mapped waits with the list only. The probe
+found an unparsed Promise row that waits in the mapping and correctly
+has no listener, so B8 counts unparsed rows.
 
 Mutants, each caught by the property named:
 
@@ -309,6 +386,10 @@ Mutants, each caught by the property named:
   the root.
 - `NoPlaceholder`: the flush writes a regular row before the import
   rows.
+- `WakeWitness`: the probe is on (positive control, B8).
+- `WakeExact`: the LLP 0172 wake starts with an empty list.
+- `WaitCovered`: the LLP 0172 wake keeps the list of the delivered
+  symbol.
 - `EventuallyServed`: the client is not fair.
 - Live texts: the LLP 0171 `FlushImp` keeps `pendingChunks`
   (`SchedRefines`); the LLP 0169 Promise token names the next ID
@@ -330,6 +411,6 @@ pnpm check:llp-refs
 pnpm check:pairing
 ```
 
-The first command runs the module and its 14 mutants. B4–B7 are
-checked in F. B2 and B3 are premises except the checked row text. B8
-and B9 stay open. No coverage unit closes.
+The first command runs the module and its 17 mutants. B4–B6 and B8 are
+checked in F and G, and B7 in F. B2 and B3 are premises except the
+checked row text. B9 and B10 stay open. No coverage unit closes.

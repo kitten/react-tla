@@ -36,6 +36,17 @@ export default [
   { name: 'join-client-unfair', file, property: 'EventuallyServed',
     find: 'Fair == /\\ WF_fv(Producer) /\\ WF_fv(Client) /\\ WF_fv(BeginRead)',
     replace: 'Fair == /\\ WF_fv(Producer) /\\ WF_fv(BeginRead)' },
+  // Profile G: positive control. The witness wake of B8 is reachable.
+  { name: 'join-wake-witness-probe', file, property: 'WakeWitness',
+    find: 'WakeProbe == FALSE', replace: 'WakeProbe == TRUE' },
+  // Profile G: the LLP 0172 wake starts with an empty list.
+  { name: 'join-live-0172-wake-empty-list', file: 'FlightScalarDecodeCompose.tla', module, config,
+    property: 'WakeExact',
+    find: "wl' = refs[rid]", replace: "wl' = <<>>" },
+  // Profile G: the LLP 0172 wake keeps the list of the delivered symbol.
+  { name: 'join-live-0172-wake-keeps-list', file: 'FlightScalarDecodeCompose.tla', module, config,
+    property: 'WaitCovered',
+    find: "refs' = [refs EXCEPT ![rid] = <<>>]", replace: "refs' = refs" },
   // The join binds the live texts of LLPs 0165, 0169, 0171 and 0172.
   { name: 'join-live-0171-flush-keeps-pending', file: 'FlightScalarSchedule.tla', module, config,
     property: 'SchedRefines',

@@ -178,3 +178,10 @@ two-import witness and a wait-to-undelivered-row invariant are the
 next join obligations, alongside the transport and demand premises.
 The audit's focused run triggered an automatic dependency download.
 No coverage unit closes.
+
+LLP 0173 now exercises the wake in an overapproximate two-symbol
+profile, with 17 reproduced mutant detections. The audit ruled out
+its wake trace in pinned Node: only the root row can follow import
+backpressure before the skipped import. A source-legal witness needs
+the first regular row to reference the skipped import. Coverage counts
+are unchanged.
