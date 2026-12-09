@@ -148,3 +148,8 @@ reservation, with one finite configuration and seven detected mutants.
 Its Q60 argument is conditional on the modeled statement sequence and
 registry-only map. Caller refinement, shared ID allocation, flush and
 client correspondence remain open. No coverage unit closes in this batch.
+
+LLP 0170 records an audited reference-only wake lemma, with six
+detected mutants and a bound retaining a possible middle-slot witness.
+Source composition, nested owner wakes and program callbacks remain
+open. No coverage unit closes in this batch.
