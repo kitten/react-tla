@@ -1899,7 +1899,8 @@ development premise.
   LLP 0158 B24 gives `MBSDTP`: `MBSDT` of LLP 0158 B21 with these
   Promise fields. LLP 0158 B26 gives `MBTPD` and `MBSDTPD`: `MBTP` and
   `MBSDTP` with valid singly held Dates at field and index slots of the
-  results.
+  results. LLP 0158 B29 gives `MBTPS` and `MBTPDS`: `MBTP` and `MBTPD`
+  with registry symbols at field and index slots of the results.
 
 ### B19: Outcome Dates beside the root families of B17, `MXSBT`, `MXSBQT`, `MXSDT` and their `-P` classes
 

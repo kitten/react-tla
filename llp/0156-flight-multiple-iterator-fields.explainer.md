@@ -5754,8 +5754,9 @@ flush cuts can differ. No new outcome shape and no ruling.
   valid singly held Dates at field and index slots of the results.
   LLP 0158 B27 gives `MB1+TPS`: `MB1+TP` with registry symbols at field
   and index slots of the results, and LLP 0158 B28 gives `MB1+TPDS`:
-  `MB1+TP` with both. The other cases stay open with the first missing
-  facts of LLP 0158 B15–B28.
+  `MB1+TP` with both. LLP 0158 B29 gives `MBTPS` and `MBTPDS`: `MBTP`
+  and `MBTPD` with these result symbols. The other cases stay open with
+  the first missing facts of LLP 0158 B15–B29.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
