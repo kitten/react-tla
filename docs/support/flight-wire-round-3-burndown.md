@@ -309,6 +309,11 @@ counted FAILs.
 
 ### Check runtime rule
 
+Target well under a minute per model-checking case, ideally seconds,
+and a few minutes for each whole check script. Treat a case taking
+more than about a minute as a model or configuration problem to fix
+without cutting checks. Ten minutes is the hard ceiling, not a target.
+
 Diagnose one slow case at a time with probes of at most two to three
 minutes. Record TLC statistics, whether the cost is safety or liveness,
 and which state dimensions drive it. Fix the cause in the model or
