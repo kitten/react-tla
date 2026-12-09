@@ -2490,7 +2490,9 @@ No new outcome shape and no ruling.
   B38.** As in the limits of LLP 0156 B38.
 - **The trees and leaves of LLP 0159 B12–B36, `MRQ` of LLP 0164, and
   Blob leaves in outcomes** (`MB1+` of LLP 0158 B14). As in the limits
-  of LLP 0156 B37.
+  of LLP 0156 B37. LLP 0158 B20 gives Blob leaves in outcomes as the
+  separate class `MB1+T`, also with no reader, only with an ordinary
+  part of the form of LLP 0156 B27 items 1–2.
 - **Development.** B21 does not transfer `MXE1T` or `MXE1T0` to a
   development profile.
 - **Other placements and families.** As in B20.
