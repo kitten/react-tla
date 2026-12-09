@@ -9391,16 +9391,16 @@ item 7):
    the input of its owner, on the counter at its start and, for an `S`
    leaf, on the set of keys in `writtenSymbols` at its start. It changes
    `pendingChunks` only by its own units (FT2). Each other shared
-   location that it reads is a location of FT8–FT10, whose reads change
-   no branch.
-2. **F2, totals.** The counts of IDs, pending units and rows by role
-   and owner do not depend on the order. With `S` leaves, the number of
-   import rows is the number of distinct keys, although the step that
-   charges a key can change.
+   location that it reads to decide which rows to push is covered by
+   FT8–FT10. FT5 and FT7 may change when those rows are flushed.
+2. **F2, totals.** Counts of non-import IDs, pending units and rows are fixed by
+   role and owner. Import IDs, units and rows are fixed only in total,
+   one of each per distinct key. The charging owner can vary with
+   the schedule (FT6).
 3. **F3, client values.** The decoded value at each site depends only
    on the rows of its owner, on the rows at the `b` of its own Blob
-   leaves and, for an `S` leaf, on the key. The order of rows of
-   different owners changes only when a wait ends.
+   leaves and, for an `S` leaf, on the key. Interleaving rows of different owners can change when
+   a dependency is discharged, without changing its certified value.
 4. **F4, wakes.** A wake changes only the state of the owners that
    FT13 names.
 
@@ -9419,13 +9419,15 @@ all three of these hold:
 2. Its base projections are in proved classes. Lemma F does not supply
    this admission. It comes from the family LLPs, as in B25–B32.
 3. For each shared location of Table 4 that two owner kinds of `C'`
-   meet at, some proved class has the same owner kinds and derives that
-   meet.
+   meet at, a proved class derives that meet for the same owner kinds and
+   multiplicities, or the new class must discharge the changed case.
+   In particular, B34 checks the one-handle premise against every
+   handle of the multi-handle base.
 
 When item 3 fails, the first missing fact is the derivation of that
 meet.
 
-**B25–B32 as grouped examples.** The proofs stay in their sections.
+**B25–B32 and B34 as grouped examples.** The proofs stay in their sections.
 
 - **Corollaries of one cell and one base.** `MBTPD` of B26 is the
   `D`-at-`PS` row of B25 (server items 1–4, client items 2–3) over
@@ -9434,7 +9436,7 @@ meet.
   `MB1+SDTPD` of B26 are the same row over B24, with one meet: a `D`
   leaf takes no symbol branch, so the import rows are only those of the
   root job (FT6). `MBTPWD` of B34 is the `D`-at-`PW` row of B31 over
-  `MBTP`.
+  `MBT`, after checking the changed handle multiplicity.
 - **Sections that derive a cell row.** B25 for `D` at `PS`, B27 for
   `S` at `PS`, B31 for `D` at `PW` with the residual string of FT9, and
   B32 for `S` at `PW` with the update of `handler.value` before the
@@ -9474,7 +9476,7 @@ Dates and calls. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and no model checks it. It takes the steps
 inside each handle, the Blob work and the outcome Dates from B19, the
 steps of each Promise field before its retry from B23, and the retry and
-the parse of each `qj` from B31. It derives no new meet. Each meet that
+the parse of each `qj` from B31. It checks the existing meet for each handle. Each meet that
 it uses is one that B26 derives for `MBTPD` or that B31 derives for
 `MB1+TPWD`.
 
@@ -9914,7 +9916,10 @@ classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
 `MB1+SDTP` of B24, `MB1+TPD` of B25, `MBTPD`, `MBSDTPD` and
 `MB1+SDTPD` of B26, `MB1+TPS` of B27, `MB1+TPDS` of B28, `MBTPS`
 and `MBTPDS` of B29, `MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and
-`MB1+SDTPDS` of B30, `MB1+TPWD` of B31 or `MB1+TPWS` of B32.
+`MB1+SDTPDS` of B30, `MB1+TPWD` of B31, `MB1+TPWS` of B32,
+or `MBTPWD` of B34. The B33 footprint index is source correspondence
+only. B33 and B34 remain open under Q67 pending checked formal
+evidence and mutants.
 
 ## Rulings
 
@@ -9940,8 +9945,8 @@ they stand, and makes no ruling. B31 applies the observations that
 B22 applies and the Date observation of LLP 0133 B1 for a bare result,
 as they stand, and makes no ruling. B32 applies the observations that
 B22 applies and the symbol observation of LLP 0133 B4 for a bare
-result, as they stand, and makes no ruling. The
-[decision index](../docs/decisions.md) names the next question and the
+result, as they stand, and makes no ruling. B33 and B34 make no
+ruling. The [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -9949,7 +9954,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 and B12–B32 with the cited source lines
+2. **Source correspondence.** B2–B9 and B12–B34 with the cited source lines
    and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
