@@ -1009,6 +1009,8 @@ kind and epoch, and one client Date per Date slot.
   of this section beside Blob leaves in the record return of one
   single-shot field as the only root field, with no Date and no Blob
   leaf in the yields, with the outline handler of LLP 0158 B13.
+  LLP 0158 B17 gives the separate class `MB1YUT`: both placements
+  together in one single-shot field as the only root field.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,
