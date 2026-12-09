@@ -159,3 +159,8 @@ mutant detections. The lifted argument assumes unique Promise task IDs
 and the root-phase and queue conditions of C3. Those scheduler facts,
 the chain across caller steps, transport and decoder correspondence are
 open. No coverage unit closes in this batch.
+
+LLP 0172 adds audited scalar import/regular decoder step checks, with
+14 reproduced mutant detections. The checked universe is local.
+Transport, listener preservation, readiness at Done and the general
+producer/client invariant remain open. No coverage unit closes.
