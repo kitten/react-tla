@@ -3556,9 +3556,9 @@ Each premise names a finite set of steps or values. None is a ruling.
    abort path (line 7967). The input has no component, no failure and
    no abort. DI excludes `forwardDebugInfo` in the value reaction. NL
    excludes `emitAsyncSequence` there, and its other callers are the
-   forwarders of the fulfilled and rejected arms and of an aborted
-   task, which the input does not reach. So each `q` and each `b` has exactly one timing row, at its
-   own ID. The written timestamp is the clock read `t` at line 7796
+   forwarders of the fulfilled, rejected and weak-settle arms and
+   of an aborted task, which the input does not reach. So each `q`
+   and each `b` has exactly one timing row, at its own ID. The written timestamp is the clock read `t` at line 7796
    when `t` is larger than the task time, and otherwise the task time
    (lines 7554–7558). So the value is `max(t, T0) - T0` at `q`, which
    is `0` when `t ≤ T0`, and `max(t, tb) - T0` at `b`, with `tb` the
@@ -3698,17 +3698,20 @@ Each premise names a finite set of steps or values. None is a ruling.
    the debug step leave the entries on chunk `q`
    (`Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`).
-   The reference and the parse copy the entries of chunk `b` to chunk
-   `q` and its `_receivedDebugInfo` set (lines 2622–2658 and 2832).
+   The entries of `b` stay on its chunk until initialization moves
+   them onto the internal array (lines 675 and 739). If a waiting
+   reference in `q` is fulfilled by the wake of `b`, it copies the
+   entries before that move (lines 2266 and 2622–2658). If `q` finds
+   `b` already initialized or initializes its recipe during the
+   reference read, the transfer at line 2832 takes place after the
+   move and finds no entries to copy.
    `createBlob` copies only the indices
    (`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
    So the Blob gets no `_debugInfo`. The exposed chunk `q` carries
-   these development fields: `_debugInfo` with the timing entries of
-   `q` and `b` in `MDBQ-P` and the async entries after the IO-start
-   timer, `_receivedDebugInfo`, `_debugChunk` and, in `MDBQ-P`,
-   `_children`. They are outside the authored projection, as in B28
-   client item 7. B29 makes no ruling on whether a comparison includes
-   them.
+   its own debug fields and may also carry the entries copied from
+   `b`. The debug fields of both chunks and of the internal array
+   are outside the authored projection, as in B28 client item 7.
+   B29 makes no ruling on whether a comparison includes them.
 8. **Registrations and service.** The development `then` of chunk `q`
    initializes a recipe and moves each registration to a fresh native
    wrapper Promise
