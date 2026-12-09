@@ -246,3 +246,11 @@ mutant detections. Its modeled invariants are reusable for successful
 ordinary outlined text and binary definitions. The source
 transcription, FIFO and other definition roles remain open.
 No producer row or iterator cell closes.
+
+LLP 0176 adds the audited, word-conditional FlightSurplusClient to
+FlightSurplusNext refinement. The pinned tla-ts checker proves 1,397
+obligations and rejects each of 13 named proof mutants. The runner
+pins the row-word premise and its helpers; a changed HasK is rejected.
+The linked producer word, pinned-source transfer and liveness remain
+open. Instantiation of the surplus laws on the image is by hand.
+No iterator cell closes.

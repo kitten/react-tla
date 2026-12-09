@@ -195,7 +195,8 @@ Rd(cel) ==
 SBuf == [i \in 1 .. Len(qbuf) |->
            [st |-> qbuf[i].st, pay |-> Pay(qbuf[i].row), lis |-> qbuf[i].lis,
             by |-> qbuf[i].by, rd |-> Rd(qbuf[i]), obj |-> qbuf[i].obj, wr |-> qbuf[i].wr]]
-SRows == Len(SelectSeq(drows, LAMBDA r : r.k \in {"V", "Y"}))
+IsItemRow(r) == r.k \in {"V", "Y"}
+SRows == Len(SelectSeq(drows, IsItemRow))
 SUSt == IF Ret = "none" THEN "none" ELSE qwst
 
 SN == INSTANCE FlightSurplusNext WITH

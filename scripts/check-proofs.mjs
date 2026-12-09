@@ -64,12 +64,17 @@ function stage(folder, label, files, edit) {
   return dir;
 }
 
-function checkModule(file, expectedExtends, expectedAssumption) {
+// A dependency may instance only the modules it names, and those must be
+// staged beside it (LLP 0176 B3).
+function checkModule(file, expectedExtends, expectedAssumption, instances = []) {
   const source = read(file);
   const code = source.replace(/\(\*[\s\S]*?\*\)/g, '').replace(/\\\*[^\n]*/g, '');
   const imports = code.match(/^\s*EXTENDS[^\n]*/gm)?.map((line) => line.trim()) ?? [];
+  const instanced = [...code.matchAll(/\bINSTANCE\b(?:\s+(\w+))?/g)].map((match) => match[1]);
   if (imports.length !== 1 || imports[0] !== expectedExtends
-      || /\bINSTANCE\b/.test(code)) throw new Error(`${file}: unexpected proof dependency`);
+      || instanced.some((name) => !instances.includes(name))) {
+    throw new Error(`${file}: unexpected proof dependency`);
+  }
   const assumptions = code.match(/^\s*(?:ASSUME|ASSUMPTION|AXIOM)\b[^\n]*/gm)?.map((line) => line.trim()) ?? [];
   if (assumptions.length !== (expectedAssumption ? 1 : 0)
       || (expectedAssumption && assumptions[0] !== expectedAssumption)) {
@@ -104,7 +109,17 @@ try {
     const module = basename(proofFile, '.tla');
     const source = checkModule(proofFile, entry.extends);
     const files = [entry.module, ...entry.deps.map(({ file }) => file)];
-    for (const dep of entry.deps) checkModule(resolve(folder, dep.file), dep.extends, dep.assumption);
+    for (const dep of entry.deps) {
+      if (dep.instances?.some((name) => !files.includes(`${name}.tla`))) {
+        throw new Error(`${dep.file}: an instanced module is not staged`);
+      }
+      checkModule(resolve(folder, dep.file), dep.extends, dep.assumption, dep.instances);
+    }
+    for (const { file, text } of entry.premises ?? []) {
+      if (!files.includes(file) || read(resolve(folder, file)).split(text).length !== 2) {
+        throw new Error(`${module}: proof premise changed in ${file}`);
+      }
+    }
     const goal = source.split('\n').filter((line) => line === entry.goal);
     if (goal.length !== 1 || source.split(entry.laws).length !== 2
         || !source.split(entry.laws)[1].trimStart().startsWith('THEOREM ')) {
