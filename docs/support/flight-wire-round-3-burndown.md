@@ -279,3 +279,30 @@ proof controls. The runner now pins the producer spec bodies and
 rejects a vacuous initializer; the documented command rechecks the
 dependency proofs. The live producer layout and read-order links are
 still open, as is pinned-source transfer. No iterator cell closes.
+
+### Root-wake disposition for end review (Q59)
+
+Keep the root-wake reduction open. The driver-first candidate
+`2404833` fixes the silent loss of unmatched transitions in its
+configured products. The audit reproduced four link checks and 20
+mutant detections, including the forced-capacity branch that the old
+product missed. Its progress counter is a finite watchdog, not Q60.
+
+No justified all-size reduction was established. The retained root
+count must not reach zero while removed references remain, or the
+reduced root can release while the driver is still blocked. The reduced
+request may close earlier after the root row, so its pending count
+needs a separate argument, not the same zero-test relation. The proof
+also needs the retained import latch outcomes and ID-to-key relation,
+and witnesses with three or four retained fields are outside the
+configured deletion product. Neither link carries WakeExact, and
+padding does not check WaitCovered.
+
+The pinned tla-ts proof mode cannot load the live chain (finite-set
+cardinality theory and recursive scheduler operators). No tlapm
+binary was found on PATH or in the local Nix store. Nothing was
+installed. Leave the candidate as finite evidence, unmerged, for
+Phil's end review under Q59. This disposition changes no decided
+question and does not halt the independent producer or iterator work.
+The 35 producer rows and 76 iterator cells remain open, with two
+counted FAILs.
