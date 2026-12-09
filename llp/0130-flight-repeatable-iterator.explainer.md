@@ -1254,6 +1254,11 @@ agreement is on the root and the handle, as in B15.
   iterables, hints, failure, abort, malformed input and the renderer
   lift of [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay
   open, as in LLP 0126 B10 and LLP 0157 B10.
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) B18 adds,
+  in production, Blob leaves beside these Dates for one `X` field as
+  the only root field, in the yields, in a record return that is not an
+  array, or in both (`MB1XYT`, `MB1XUT`, `MB1XYUT` and their
+  zero-reader classes). A Blob as the whole return stays open.
 
 ### B17: Development inputs with Dates, `SXRT`, `SXR1T`, `SXR0T` and their `-P` classes
 
