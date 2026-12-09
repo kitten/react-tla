@@ -9,6 +9,9 @@
 EXTENDS Integers, Sequences, TLC
 
 CONSTANT Pool  \* contents: registry symbol keys and text values
+\* The root shape. The configuration and Init take NF = 1, NP = 1; the
+\* LLP 0173 B9 join instantiates NF = 2, NP = 0.
+CONSTANTS NF, NP
 
 VARIABLES lab, in, cpc, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
           pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0
@@ -16,9 +19,9 @@ callerVars == <<lab, in, cpc, rcur, rtoks, rid, rdone, ptask, done, reg, tid, to
 symVars == <<pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
 vars == <<callerVars, symVars>>
 
-\* The abstract producer with one scalar field and one Promise field.
+\* The abstract producer with NF scalar fields and NP Promise fields.
 A == INSTANCE FlightScalarIndependence
-       WITH NF <- 1, NP <- 1, NC <- 1, Fault <- "none",
+       WITH NC <- 1, Fault <- "none",
             In1 <- 0, In2 <- 0, h <- 0, st1 <- 0, st2 <- 0
 \* The audited symbol branch of LLP 0168. Its variables are the request
 \* fields ws, nci, pend and imp and the branch locals of this module.
@@ -65,7 +68,7 @@ AbsC ==
         !.cur = rcur, !.walked = rdone,
         !.next = b.next, !.wr = b.wr, !.impQ = b.impQ,
         !.pid = [s \in A!PSlots |-> IF ptask[s] = Undef THEN 0 ELSE ptask[s]],
-        !.settled = {j \in 1 .. 1 : done[<<"p", j>>]},
+        !.settled = {j \in 1 .. NP : done[<<"p", j>>]},
         !.regQ = (IF rdone THEN <<>> ELSE <<A!Row("model", rid, AbsToks(rtoks), 0)>>)
                  \o [i \in 1 .. Len(reg) |-> AbsRow(reg[i])]]
 
@@ -138,7 +141,7 @@ C3504 == /\ cpc = "C3504"
 \* inline scalar (premise C4). After the last key the loop ends (:3690).
 R3668 ==
   /\ cpc = "R3668"
-  /\ IF rcur > 2
+  /\ IF rcur > NF + NP
      THEN /\ cpc' = "E7687"
           /\ UNCHANGED <<pc, v, eid, sid, name, ret, tok>>
      ELSE LET s == A!Order[rcur]

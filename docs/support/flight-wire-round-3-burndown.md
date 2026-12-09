@@ -185,3 +185,10 @@ its wake trace in pinned Node: only the root row can follow import
 backpressure before the skipped import. A source-legal witness needs
 the first regular row to reference the skipped import. Coverage counts
 are unchanged.
+
+LLP 0173 profile H checks a first-row wake with two distinct root
+symbols and no Promise. The audit confirmed the hand-derived sticky
+capacity trace and reproduced 15 H mutant detections. The trace needs
+the destination to report backpressure and FIFO delivery. The witness
+does not check host capacity, bytes, listener execution or a Q60
+bound. No coverage unit closes.

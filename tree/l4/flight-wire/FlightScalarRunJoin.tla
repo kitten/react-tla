@@ -47,7 +47,7 @@ A == INSTANCE FlightScalarIndependence
        WITH NF <- 1, NP <- 1, NC <- 1, Fault <- "none",
             In1 <- 0, In2 <- 0, h <- 0, st1 <- 0, st2 <- 0
 \* The LLP 0169 caller with the LLP 0168 branch, on the live fields.
-C == INSTANCE FlightScalarCallerCompose
+C == INSTANCE FlightScalarCallerCompose WITH NF <- 1, NP <- 1
 \* The LLP 0172 client with the LLP 0170 wake, on the live fields.
 D == INSTANCE FlightScalarDecodeCompose
        WITH lab <- dlab, cpc <- dpc, rid <- drid, a0 <- da0
@@ -67,7 +67,7 @@ KC(x, f) == IF dpc = "idle" THEN x ELSE ckc[f]
 
 \* The committed producer and client, for the mappings only.
 CK == INSTANCE FlightScalarCallerCompose
-        WITH rcur <- K(rcur, "rcur"), rtoks <- K(rtoks, "rtoks"), rid <- K(rid, "rid"),
+        WITH NF <- 1, NP <- 1, rcur <- K(rcur, "rcur"), rtoks <- K(rtoks, "rtoks"), rid <- K(rid, "rid"),
              rdone <- K(rdone, "rdone"), ptask <- K(ptask, "ptask"), done <- K(done, "done"),
              reg <- K(reg, "reg"), ws <- K(ws, "ws"), nci <- K(nci, "nci"),
              pend <- K(pend, "pend"), imp <- K(imp, "imp")

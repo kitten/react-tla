@@ -11,7 +11,7 @@ EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS NF, NP, Univ
 
-ASSUME NF \in Nat /\ NP \in Nat \ {0} /\ Univ \in BOOLEAN
+ASSUME NF \in Nat /\ NP \in Nat /\ Univ \in BOOLEAN
 
 VARIABLES st, dest, piped, job, ph, fd, batch, pinged, firstQ, openQ, wMic,
           wMac, resQ, rs, cur, ts, model, mode, resd, imp, reg, nci, pend,
