@@ -5753,8 +5753,9 @@ flush cuts can differ. No new outcome shape and no ruling.
   `MB1+TPD`, `MBTPD`, `MBSDTPD` and `MB1+SDTPD`: these classes with
   valid singly held Dates at field and index slots of the results.
   LLP 0158 B27 gives `MB1+TPS`: `MB1+TP` with registry symbols at field
-  and index slots of the results. The other cases stay open with the
-  first missing facts of LLP 0158 B15–B27.
+  and index slots of the results, and LLP 0158 B28 gives `MB1+TPDS`:
+  `MB1+TP` with both. The other cases stay open with the first missing
+  facts of LLP 0158 B15–B28.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
@@ -6119,7 +6120,7 @@ and the flush cuts can differ. No new outcome shape and no ruling.
   `MB1+TPD` and B26 gives `MB1+SDTPD`: these classes with valid singly
   held Dates at field and index slots of the results. LLP 0158 B27
   gives `MB1+TPS`: `MB1+TP` with registry symbols at field and index
-  slots of the results.
+  slots of the results, and B28 gives `MB1+TPDS`: `MB1+TP` with both.
 - **Ordinary values outside the list of `ME1` item 2.** Not in
   `ME1T`. For the element sentinel the first missing fact is the
   special element behavior that LLP 0133 names. For Dates or symbols
