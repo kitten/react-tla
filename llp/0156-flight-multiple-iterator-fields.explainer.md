@@ -62,7 +62,8 @@ together to `MD` and `MD-P`, with no Blob field (`MDSD` and `MDSD-P`).
 B35 adds valid Dates to the item and return trees of the production
 subclass `MO` of `M` that underlies `MD` (`MT`), and to `MD` and
 `MD-P` (`MDT` and `MDT-P`). It restates B10 item 3 and B2 with these
-Date slots.
+Date slots. B36 adds those Dates to the development roots of B28–B34
+(`MDBT` to `MDSDT` and their `-P` classes).
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -491,7 +492,8 @@ this class only when its jobs touch that state in the same way.
      Promise, a collection, a Date, a symbol or an outcome object of
      another handle. Each generator is held only by its field `fi`.
      B35 restates this item, and B2, for valid Dates in the item and
-     return trees of a handle.
+     return trees of a handle. B36 reads that restatement on the
+     development roots of B28–B34.
 
   Two kinds of identity must be kept apart here. An outcome object is
   **fresh**: its generator allocates it, and no other authored value
@@ -583,7 +585,8 @@ Prose-only.
   roots, and the development transfer of B27, its Blob fields in
   B28 and B29, its Dates in B30 and B31 and its registry symbols in
   B32–B34, and the Dates in outcomes of B35 with the restated B10
-  item 3 and B2.
+  item 3 and B2, and their join with the root families of B28–B34 in
+  B36.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
@@ -597,7 +600,8 @@ Prose-only.
   the symbol steps of LLP 0133 B2–B4 and the flush cut of LLP 0135 B2
   within B32–B34, and the Date steps of LLP 0159 B26 within B34, and
   the Date steps of LLP 0126 B10 and B11, the language facts of
-  LLP 0159 B26 and the parse count of LLP 0130 B16 within B35.
+  LLP 0159 B26 and the parse count of LLP 0130 B16 within B35 and
+  B36.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
@@ -618,7 +622,10 @@ Prose-only.
   B30 and B32, DS only for byte claims, and the bound on
   `AM' + |S| + Δ`. For B35 also the Date premises of LLP 0159 B26 for
   each outcome Date, DS only for byte claims, and in `MDT` and `MDT-P`
-  the premises of B27. They restrict the proof,
+  the premises of B27. For B36 also the premises of its class of
+  B28–B34 and of B35, one occurrence for each Date of the request, NL
+  as a premise only, and DS only for byte claims. They restrict the
+  proof,
   not Q62's legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -4040,9 +4047,9 @@ ruling.
   no Date. [LLP 0126](0126-flight-iterator-producer.explainer.md) B10
   and B11 give the certificate for nested Dates in the item trees and
   record returns of one single-shot field. B35 gives it for `MT`,
-  `MDT` and `MDT-P`, whose ordinary part has no Date. Dates in
-  outcomes beside the Dates of B30 are not attempted (B35 limits). A
-  Date as a whole item or return stays open.
+  `MDT` and `MDT-P`, whose ordinary part has no Date. B36 gives it
+  beside the Dates of B30 and the other root families of B28–B34, in
+  development only. A Date as a whole item or return stays open.
 - **Shared and invalid Dates.** Open. A shared Date breaks B27 input
   item 2. An invalid Date has the observation rule of LLP 0159 B27,
   not a positive transfer.
@@ -4158,8 +4165,10 @@ differ. No new observation and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Dates elsewhere.** Dates in item or return trees, shared Dates and
-  invalid Dates are open, as in B30.
+- **Dates elsewhere.** Shared Dates and invalid Dates are open, as in
+  B30. B36 adds nested Dates in item trees and record returns
+  (`MDBDT`, `MDBQDT` and their `-P` classes). Whole-item and
+  whole-return Dates stay open.
 - **Registry symbols.** B31 admits no symbol. B33 adds the symbols of
   B32 to these roots.
 - **Blob, Promise and other families, profiles and the renderer
@@ -4660,8 +4669,9 @@ one client Date per Date slot. No new observation and no ruling.
 - **Symbols beside Dates with no Blob field.** B33 needs a direct or
   Promise Blob field. B34 covers these inputs.
 - **Symbols and Dates elsewhere.** Symbols in item or return trees,
-  the element sentinel key, Dates in item or return trees, and shared
-  or invalid Dates are open, as in B30 and B32.
+  the element sentinel key, whole-item or whole-return Dates, and
+  shared or invalid Dates are open, as in B30 and B32. B36 adds nested
+  Dates in item trees and record returns to these roots.
 - **NL.** B33 does not show that a Node run reaches the null lookup
   of B29 input item 8.
 - **Byte claims.** The bytes of the timing values, and the bytes of
@@ -4856,8 +4866,9 @@ slot. No new observation and no ruling.
 **Limits.** Each names its first missing fact where it is known.
 
 - **Symbols and Dates elsewhere.** Symbols in item or return trees,
-  the element sentinel key, Dates in item or return trees, and shared
-  or invalid Dates are open, as in B30 and B32.
+  the element sentinel key, whole-item or whole-return Dates, and
+  shared or invalid Dates are open, as in B30 and B32. B36 adds nested
+  Dates in item trees and record returns to these roots.
 - **Byte claims.** The bytes of the Date text without DS, and the
   value of `m`, are not claimed.
 - **Blob and Promise fields.** B34 has none. B33 covers symbols beside
@@ -5123,17 +5134,272 @@ development premise.
 
 - **Repeatable `X` fields.** LLP 0157 B18 adds them, with this section
   as a lemma.
-- **Root enrichment.** Dates, registry symbols, Blob fields or
-  Promises in the ordinary part beside Dates in outcomes (the roots of
-  B28–B34 with these Dates) are not attempted. The first missing step
-  is the join of the server and client items of B28–B34 with the Date
-  steps of this section.
+- **Root enrichment.** B36 adds the Dates of this section to the
+  development roots of B28–B34. Production roots with Dates, registry
+  symbols, Blob fields or Promises in the ordinary part beside Dates
+  in outcomes are not attempted. The first missing fact is this
+  section on the ordinary part of `M` of B10 in place of that of
+  `MO`.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, aliases, Blob leaves in outcomes, hints, failure,
   abort, malformed input and the renderer lift of
   [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay open, as
   in LLP 0126 B10 and B27.
+
+### B36: Outcome Dates beside the root families of B28–B34, the `T` classes of `MDB` to `MDSD`
+
+Prose-only. B36 joins the Date steps of B35 with the root families of
+B28–B34. It is a positive source proof in prose at the pin for every
+finite number of handles, Blob fields, Promise fields, root Dates,
+symbols, keys, windows, items, outcome Dates and calls. It reads
+committed source with `git show`. It uses no build, probe, model or
+gate, and no model checks it. It is a development result only.
+
+**Classes.** Let `E` be one of the classes `MDB`, `MDBQ`, `MDD`,
+`MDBD`, `MDBQD`, `MDS`, `MDSB`, `MDSBQ` and `MDSD` of B28–B34, or its
+`-P` class. The class `ET` is `E` with the outcome Dates of `MDT`
+(B35): `MDBT`, `MDBQT`, `MDDT`, `MDBDT`, `MDBQDT`, `MDST`, `MDSBT`,
+`MDSBQT`, `MDSDT` and their `-P` classes. Only these eighteen classes
+are in B36. B36 makes no other combination of root families. The
+classes without `-P` are conditional and are not proofs for the
+default bundle of the pin. The `-P` classes are. No class of B36 is a
+production class.
+
+**Inputs.** An input of `ET` is an input of `E` with valid native
+Dates added to the outcomes of its generators, under these terms:
+
+1. **Placement.** Input item 1 of B35 holds for each outcome Date: an
+   own record field or a dense array index of a node of a model item
+   tree of some `gi`, or of `ri` when `ri` is a record. No outcome Date
+   is a whole item, a whole return, `R`, a field of `R` or a node of
+   the ordinary part. The ordinary part, the Blob and Promise fields,
+   the root Dates and the symbols are those of `E`. They are not in an
+   outcome (B28 and B29 input item 1, B30 input item 1, B32 input
+   item 1).
+2. **One occurrence for each Date of the request.** Each Date of the
+   input, at a root slot of `E` or at an outcome slot, is held by its
+   one slot only, and no two slots hold the same Date. For a root Date
+   this is B30 input item 2. For an outcome Date it is B35 input
+   item 2, read on the ordinary part of `E`: the Date is disjoint from
+   `R`, every generator, every node of the ordinary part, every Blob,
+   every Promise, every other Date and every other node of every
+   outcome. The Date premises of LLP 0159 B26 hold for each Date.
+3. **Base.** With each outcome Date replaced by `null` at its own slot,
+   the input is an input of `E`. With the root families of `E` also
+   removed as in B28–B34, it is an input of `MDT` or `MDT-P`.
+4. **Premises.** The premises of `E` hold unchanged: HD, SB and FT
+   (`-P`) for each `β`; direct fulfillment, DI, DN for the Promise
+   jobs, SB and FT (`-P`) for each `q`; NL in `MDBQT-P` and
+   `MDSBQT-P` as a host premise only; the symbol host premise of B32
+   input item 3; and DN, AH, MS and S of B27. B36 does not show that a
+   Node run reaches NL. DS of LLP 0159 B26 is needed only for a claim
+   that compares the bytes of a Date text.
+
+B36 adds no premise.
+
+**Server.**
+
+1. **Two disjoint sets of steps.** The steps of the root families are
+   the root walk at a Blob, Promise, root Date or symbol slot, the
+   value reactions of each `p`, the retry of each `q`, which walks only
+   its Blob, and each Blob retry, which walks only the array that
+   `serializeBlob` made (B28 server items 1–2, B29 server items 1–4,
+   B30 server item 1, B32 server items 1–2). None of them reaches an
+   outcome, because no outcome node is in `R`, in the ordinary part, in
+   a Blob or in a Promise result (input items 1–2). The outcome Date
+   steps are steps of an item or done job of one handle. By the
+   restated item 3 of B10 in B35, read on the ordinary part of `E`,
+   such a job reaches no `R`, no node of the ordinary part, no Blob, no
+   Promise, no root Date and no symbol, and the walk does not enter a
+   Date.
+2. **The Date steps touch no shared state.** At an outcome Date the
+   job takes the steps of B35 ("B2 with Date slots"): one native
+   `toJSON` call that reads no clock, the string arm and the `$D`
+   marker, and a row-size charge that the frame of its job restores.
+   These steps reserve no ID, add no pending unit and make no task,
+   row, dedupe lookup or entry, `writtenSymbols` read, `modelRoot`
+   read, abort listener, ping or `timed` write. They push nothing on
+   the import, hint, ledger, debug or regular queue. In development
+   they also make no capture, W row, debug unit or diagnostic ID
+   (B35 development item 1). So the state that the steps of B28–B34
+   read and write is the same after an outcome Date step as before it.
+3. **The root families touch no Date step.** Each dedupe key that a
+   step of `E` adds is `R`, a node of the ordinary part, a Promise `p`
+   (lines 3512 and 5034 of `ReactFlightServer.js`, B29 server item 9),
+   a Blob or an object that the Blob path makes. The symbol IDs are in
+   `writtenSymbols`. An outcome walk can hit a key only at the same
+   object, and by input item 2 it meets none of these objects. It
+   meets no symbol. So the keys that an outcome walk can hit are those
+   of B35, and the rows of a job of handle `i`, with the IDs relative
+   to the counter at its start, are those of the same job in the `SUT`
+   run of `gi` with its Dates (B35). Only the absolute IDs differ:
+   symbol IDs, `q`, `b` and the Blob definitions take the one counter
+   between the other reservations, so `si = i` need not hold (B33
+   server item 2, B34 server item 2).
+4. **Counts and bound.** An outcome Date adds no ID, pending unit,
+   capture, debug unit, diagnostic ID, task, timing row, import row or
+   length field. So the IDs, the regular and debug units, the per-Blob
+   and per-field tables, `P`, `Δ = 2P × (4S + 7)` and the bound of
+   `E` are unchanged: `AMBQ + |S| + Δ ≤ 2^31 - 1`, with the empty sums
+   and `|S| = 0` of the classes that have no Blob, Promise or symbol.
+   The main length bound and `H` are those of `E`.
+5. **Order.** The import queue holds the `|S|` symbol rows, all queued
+   in the root walk. The regular queue holds the word of `E` with the
+   Blob and `q` blocks and their FIFO bounds. In the `-P` classes the
+   debug queue holds `N` first, and there is exactly one `D` row at
+   each `q` and each `b`, none at an `si`, a symbol ID or a Date slot
+   of either kind. These are the queue facts of `E` (B27 server item 5,
+   B28 server item 5,
+   B29 server items 5 and 8, B32 server item 6, B33 server items 4–5,
+   B34 server items 4–5). An outcome Date changes only the text of the
+   model row of its holder: an item row at `si` or the row at the
+   outline `u`.
+6. **`N`, flush cuts and timing values.** In the `-P` classes `N` is
+   first on main when `E` has no symbol (B28 server item 6, B29 server
+   item 9, B30 server item 4). With symbols, the lemma of B32 server
+   item 7 holds as B33 server item 6 and B34 server item 6 state it:
+   main is `imp_1 … imp_m`, then `N`, then the other rows. An outcome
+   Date step runs only the native `toJSON`, which calls no `pipe`, and
+   it queues no row. So the cases (A) and (B) of the lemma are
+   unchanged. The write results of LLP 0135 B2 are free
+   inputs, and an outcome Date changes the bytes of a row. So B36 makes
+   no claim that the flush cuts, the value of `m` or the merge of the
+   queues on main are the same as for the input with each outcome Date
+   replaced by `null`. The value `x` of each `D` row is a difference of
+   host clock reads. B36 makes no claim on these values. FT keeps each
+   value finite.
+7. **Outcome rows before `C`.** The done job queues the outline `u`
+   before `C`: `outlineModel` retries the outline task at once
+   (line 4245 of
+   `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`),
+   and the `C` row is queued after it (lines 2050 and 2061 of
+   `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+   Each item row of handle `i` is queued in an earlier job. The regular
+   queue is FIFO (LLP 0135 B5). So every row that holds an outcome Date
+   precedes the `C` of its handle on main.
+8. **Ledgers in the `-P` classes.** The bridge of `E` holds (B28
+   server item 6, B29 server item 9, B32 server item 4, B33 server
+   item 5, B34 server item 4). An outcome Date is not a dedupe key and
+   its marker is not `$y` (B35, "Ledgers"). So every dirty reference
+   stays `null`, and the ledger queue stays empty.
+9. **Debt and close.** The debt and close of `E` hold (B28 server
+   item 7, B29 server item 10, B32 server item 5, B33 server item 7,
+   B34 server item 3). EOF follows every row.
+
+**Client.**
+
+1. **Routing.** The rows of each handle reach only its controller
+   (B35 client item 1). A Blob, `q`, `b`, symbol or `D` row has no ID
+   0 or `si`, so it reaches no controller and not chunk 0 by its ID
+   (B28 client item 1, B29 client item 1, B32 client item 1). The parse
+   of a cell or of `u` reads only the rows of its handle (B35 client
+   item 2). An outcome has no `$B`, `$@` or symbol marker (input
+   item 1). So no cell parse reads a Blob, `q`, `b` or symbol chunk.
+2. **Root waits and grant.** Outcome Dates are not in the root row.
+   So the dependencies of chunk 0 are those of `E`: one for each direct
+   `b` and one for each symbol slot that the parse finds absent or
+   PENDING, and none for a `$@` marker or a root Date slot (B28 client
+   item 4, B30 client item 3, B29 "No direct field" item 3, B31 client item 2, B32 client
+   item 5, B33 client item 2, B34 client item 2). The root is granted
+   at the same step as in `E`. A wake fills only its own Blob, `q` or
+   symbol slot (B31 client item 3), so no wake reads or writes a Date
+   slot of either kind.
+3. **One parse for each chunk.** Chunk 0 is parsed once (B32 client
+   item 5, B33 client item 2), and its parse makes one client Date for
+   each root Date slot (B30 client item 4, B31 client item 5). Each
+   cell and each outline `u` is parsed at most once, and each parse
+   makes one client Date for each outcome Date slot (B35 client items
+   2–3). The parse count of a cell depends only on the status of that
+   cell, and no step of a root family changes the status of a cell.
+4. **Readiness and retain.** Case `D` makes no lookup, chunk,
+   dependency, listener or wait, and it adds no retain (B35 client
+   item 4, B35 development item 3). So the pending count of `E`, its
+   PENDING chunks at symbol IDs, `b` and `q`, and the units of cells
+   that a direct fill leaves in the count (B27 client item 4) are
+   unchanged.
+5. **Retention.** From `getRoot` to the last `C` the count is at least
+   one (B27 client item 4, B28 client item 5). So every row that holds
+   an outcome Date is processed with a strong reference to the
+   response (server item 7). A regular or import row after the last
+   `C` is a symbol row, a direct `b` block, or a `q` or `b` block of a
+   Promise field. Its retention is that of `E` (B28 client item 5,
+   B29 client item 9 with the hand-off from the retain of `q` to the
+   retain of `b` in one synchronous step, B32 client item 6, B33 client
+   item 3, B34 client item 3). These steps read no cell and no `u`, and
+   an outcome Date adds no chunk to them. A read after `C` or EOF reads
+   a retained cell and parses it at that read, once (B35 client
+   item 5). The program gets a handle only from the root value, so it
+   can make such a read only after the grant of item 2.
+6. **The Date identity partition.** Take as Date sites the root Date
+   slots of `E` and the outcome sites `(i, m, p)` of B35 client
+   item 5. The client Date of a root slot is made by the one parse of
+   chunk 0. The client Date of an outcome site is made by the one parse
+   of its cell or of `u`. Different sites are different `new Date`
+   steps: of different parses, or of different slots of one parse. So
+   the client Dates at two sites are the same object exactly when the
+   sites are the same. By input item 2 the authored Dates at two sites
+   are the same object exactly when the sites are the same. The
+   relation is the same in every completed schedule. B36 makes no
+   ruling on whether the certified observation includes it. The
+   agreement holds either way.
+7. **Epoch and observation.** Each client Date has the authored time
+   value `t`, with no DS (LLP 0159 B26). The observation of `E` is
+   extended at each outcome site by a native Date of the client realm
+   with that time value, at the same own key or index. Root Date slots
+   and symbol slots decode as in `E`.
+8. **Development steps.** Case `D` has no development branch and
+   makes no `getOutlinedModel` call. So an outcome Date makes no
+   transfer of debug entries, no `_receivedDebugInfo` write and, in a
+   `-P` class, no `_children` push. No Date is a chunk value. The
+   development `then` resolves each wrapper with the stored result
+   object, so a listener gets the same client Dates as the parse made
+   (B35 development item 3). In the `-P` classes the `N` row sets
+   `_timeOrigin`, and case `D` does not read it.
+9. **Metadata scope.** The debug fields that `E` names are outside the
+   observation: the `_debugInfo`, `_receivedDebugInfo` and `_children`
+   of chunk 0, of each `q` and of each symbol chunk, the entries on
+   the internal array of each `b`, the timing entries on the debug
+   chunks of `q` and `b`, and the `_debugInfo` of each handle and of
+   each wrapper. The cells and outlines have the debug fields of B27.
+   B36 does not restate or complete the lists of `E` or of B27. It
+   claims only that an outcome Date adds no entry, push or transfer to
+   any of them, and that no decoded Date gets `_debugInfo` or another
+   own property. No ruling on metadata.
+10. **Agreement and liveness.** Completed runs agree on the
+    observation of `E` extended by item 7, by the agreement of `E` and
+    B35. Liveness is that of `E`, under SB, the service of each `p`,
+    MS and the drain service. An outcome Date adds no step that needs
+    service.
+
+**Result.** Under these premises the results of `E` hold for `ET`,
+with the Date steps, the observation and the Date identity partition
+of `MDT` for the outcomes, extended to the root Dates of `E`. Against
+the input with each outcome Date replaced by `null`, the counts of
+IDs, pending units, captures, debug units, diagnostic IDs, rows, timing
+rows, import rows, dependencies and retains are the same. The row text,
+the flush cuts, `m` and the timing values can differ. No new
+observation and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Production.** B36 has no production class. The production base
+  `MO` of B35 has no root enrichment. A production join needs B35 on
+  the ordinary part of `M` of B10, which can hold Promises,
+  collections and nodes that are shared across families. That
+  restatement is the first missing fact.
+- **Other combinations.** Only the eighteen classes above are in B36.
+  Root families or combinations that B28–B34 do not admit stay open.
+- **Repeatable `X` fields.** LLP 0157 B19 adds them, with this section
+  as a lemma.
+- **Other placements and families.** As in B35 and in the limits of
+  `E`: whole-item or whole-return Dates, array returns, Maps and Sets,
+  shared and invalid Dates, aliases, Blobs, Promises and symbols in
+  outcomes, the element sentinel key, hints, failure, abort,
+  malformed input and the renderer lift of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Byte claims.** The bytes of a Date text without DS, the timing
+  values, `m` and the flush cuts are not claimed.
 
 ## Boundary contract
 
@@ -5191,7 +5457,10 @@ Dates of B30 and no Blob field, under the premises that B34 names. B35
 covers `MT`, the production subclass `MO` of `M` with valid singly held
 Dates in the item trees and record returns of its handles, in both
 ledger profiles, and `MDT` and `MDT-P`, the roots of B27 with those
-Dates, under the premises that B35 names.
+Dates, under the premises that B35 names. B36 covers `MDBT`, `MDBQT`,
+`MDDT`, `MDBDT`, `MDBQDT`, `MDST`, `MDSBT`, `MDSBQT`, `MDSDT` and their
+`-P` classes, the roots of B28–B34 with the outcome Dates of B35, under
+the premises that B36 names, with the Date identity partition of B36.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -5317,7 +5586,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B35 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B36 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

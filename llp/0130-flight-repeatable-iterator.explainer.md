@@ -1238,9 +1238,10 @@ agreement is on the root and the handle, as in B15.
   their `-P` classes, with B16 and B17 as local lemmas for each `X`
   handle and
   [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35 for
-  the restated LLP 0156 B10 item 3 and B2. An ordinary part with Dates,
-  symbols or Blob fields beside these Dates stays open, as LLP 0157
-  B18 states.
+  the restated LLP 0156 B10 item 3 and B2. LLP 0157 B19 adds the root
+  Blob fields, Dates and symbols of LLP 0157 B17 beside these Dates, in
+  development only. A production ordinary part with them stays open, as
+  LLP 0157 B18 states.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other

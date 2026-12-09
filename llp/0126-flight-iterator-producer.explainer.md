@@ -988,11 +988,12 @@ kind and epoch, and one client Date per Date slot.
   with these Date slots in outcomes, and gives the result for the
   mixed roots `MT`, `MDT` and `MDT-P` with several single-shot fields.
   LLP 0157 B18 gives it for `MXT`, `MXFT`, `MXZT` and their `-P`
-  classes, with `X` fields. Both use B10 and B11 as local lemmas. An
+  classes, with `X` fields. Both use B10 and B11 as local lemmas.
+  LLP 0156 B36 and LLP 0157 B19 join these Dates with the development
+  root families of LLP 0156 B28–B34 and LLP 0157 B17. A production
   ordinary part with Dates, symbols, Blob fields or Promises beside
-  these Dates is not attempted. The first missing step is the join of
-  those root families (LLP 0156 B28–B34, LLP 0157 B17) with the Date
-  steps of LLP 0156 B35.
+  these Dates is not attempted. The first missing fact is LLP 0156 B35
+  on the ordinary part of `M` of LLP 0156 B10.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,

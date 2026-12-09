@@ -4258,7 +4258,9 @@ transfer.
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B18 give it for several handles in mixed roots whose ordinary part has
 no Date, symbol or Blob field, with the restated LLP 0156 B10 item 3
-and B2 and their development transfers.
+and B2 and their development transfers. LLP 0156 B36 and LLP 0157 B19
+give it in development beside the root Dates, symbols and Blob or
+Promise fields of LLP 0156 B28–B34 and LLP 0157 B17.
 Local-time or locale reads need an appropriate host premise and a
 declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
 hint inventory, delivery and bounded renderer lift, respectively.
