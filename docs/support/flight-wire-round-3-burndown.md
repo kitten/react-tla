@@ -239,3 +239,10 @@ catches a length-branch-specific fold mutant. Both configurations and
 all 13 mutants passed offline. The JS transcription, transport,
 revival and definition-before-use obligations remain open. No
 producer row or iterator cell closes.
+
+LLP 0177 adds an audited three-ID step reduction for own-slot
+definition publication and install-before-lookup, with five reproduced
+mutant detections. Its modeled invariants are reusable for successful
+ordinary outlined text and binary definitions. The source
+transcription, FIFO and other definition roles remain open.
+No producer row or iterator cell closes.
