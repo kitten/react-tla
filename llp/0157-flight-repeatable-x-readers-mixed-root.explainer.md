@@ -1626,6 +1626,10 @@ observation and no ruling.
   item or return trees, nested or in collections, shared or invalid
   Dates, the element sentinel key and other Promises are open, as in
   LLP 0156 B33 and B34 and B1 item 1.
+  [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 and B11
+  cover valid singly held Dates in item trees and record returns only
+  for the root `{sequence: g}` with one single-shot field. B10 names
+  the first missing fact for an `X` field and for these mixed roots.
 - **Exact values.** The bytes of the timing values, the bytes of the
   Date text without DS, the value of `m`, the entries of the debug
   arrays and the value of the pending count after the last `C` are not

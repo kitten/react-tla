@@ -4247,6 +4247,9 @@ certificate. Identity reads need an explicit alias observation and
 renderer rule, not epoch equality. A Date outside these value
 positions, including a handle outcome or a bare request root of
 this family, needs a family and delivery argument for that site.
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B10 gives
+that argument for nested slots of the item trees and record returns
+of one single-shot handle, and B11 its development transfer.
 Local-time or locale reads need an appropriate host premise and a
 declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
 hint inventory, delivery and bounded renderer lift, respectively.
