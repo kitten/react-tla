@@ -44,7 +44,10 @@ of LLP 0159 B25. B23 and B24 read B22 for the valid and invalid Date
 values of `MRD` and `MRDN` of LLP 0159 B26 and B27. B25 reads B23
 for the shared valid Dates of `MRDS` of LLP 0159 B28. B26 reads B23
 for the shared nodes, shared Promises and leaves of `MRAMQXD` of
-LLP 0159 B36.
+LLP 0159 B36. B27 transfers the development certificates of LLP 0126
+B5–B9 to the mixed roots `MD` and `MD-P`, with no alias, no array
+return and an ordinary part of records, dense arrays, scalars, text
+and binary leaves only.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -559,21 +562,25 @@ Prose-only.
   per-handle routing and cross-handle calls of B6, the projection used
   in B9, the composition argument of B10 with ledgers off, the
   ledger flag bridge of B12 for the mixed input, the hint steps of
-  B13, and the relaxed bridge and hint steps of B14 for the mixed
-  roots.
+  B13, the relaxed bridge and hint steps of B14 for the mixed
+  roots, and the development transfer of B27.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
   B9, the LLP 0134 B8 inductions within B10, the Date and symbol
   steps of LLP 0133 within B10 and B12, and the hint certificate,
-  framing, priority, re-split and close of LLPs 0142–0144 within B13.
+  framing, priority, re-split and close of LLPs 0142–0144 within B13,
+  and the development certificates of LLP 0126 B5–B9 and LLP 0113
+  B1–B2 within B27.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
   B10 and B12 also native Promises, valid native Dates, the bound on
   `AM` and synchronous Node request storage with no external async
   hook. For B13 also KH1–KH5. For B14 also the premises of its base
-  class, KH1–KH5 as B14 reads them and EH. They restrict the proof,
+  class, KH1–KH5 as B14 reads them and EH. For B27 also DN, AH, MS,
+  the stack bound S, finite clocks in `MD-P` and the bound on
+  `AM' + Δ`. They restrict the proof,
   not Q62's legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -2850,13 +2857,217 @@ and the lift stays deferred. No new observation and no ruling.
 - **Inputs outside `MRAMQXD`.** As in the list of LLP 0159 B36:
   cross-holder positions with a list holder, first homes in a Promise
   row, lists that can be `BLOCKED` at a first-home marker, shared
-  Blobs, shared Promises as whole results, and the Dates of B27 and
-  B28 and Date keys and members.
+  Blobs, shared Promises as whole results, and the Dates of LLP 0159
+  B27 and B28 and Date keys and members.
 - **Other hint sites.** As in the limits of B16. A hint after a
   suspension needs P-ALS of LLP 0144 B6.
 - **Authored ledger use.** It can write the declarations, so a hint
   completion can pass 6106 and run `emitLedgerDeltas`. The bridge of
   step 2 is then the first missing premise.
+
+### B27: Development mixed roots `MD` and `MD-P`
+
+Prose-only. B27 transfers LLP 0126 B5–B9 to a narrow subclass of the
+mixed input `M` of B10 with `k ≥ 2`. It is a source proof in prose at
+the pin for every finite number of fields, items, calls and ordinary
+nodes. It reads committed source only. It uses no build, probe, model
+or gate, and it adds no runtime evidence. No model checks it.
+
+**Inputs.** An input of `MD` or `MD-P` is an input `M` of B10 with
+`k ≥ 2` fields that satisfy B1 items 1–5, with these restrictions:
+
+1. **Ordinary part.** The ordinary part of B10 item 3 holds only
+   LLP 0107 records, dense arrays, scalars, text and native binary
+   leaves, which is the domain of LLP 0113 B1. It holds no Promise,
+   Map, Set, Date, registry symbol, Blob, thenable or hint call. So
+   there is no Promise retry and no collection outline.
+2. **No alias.** The walks visit each authored identity once. So no
+   node is shared inside the ordinary part either. This is stricter
+   than `M`.
+3. **Returns.** No return `ri` is an array.
+4. **`MD`.** The conditional development profile of LLP 0126 B5
+   item 1, with profiling and ledgers off and the fixed server and
+   client options of that item, under DN, AH, MS and S of LLP 0126
+   B5. DN covers the root task and every job of every handle.
+5. **`MD-P`.** The unpatched default `NODE_DEV` bundles of the
+   webpack Node server and client, under LLP 0126 B9 items 1–6. Item 3
+   is read as the execution premise of B12 for this `k`, and item 4
+   covers every job of every handle.
+
+`MD` is not a proof for the default bundle of the pin. `MD-P` is. A
+build with the repository patch is neither profile.
+
+**Server.**
+
+1. **Jobs.** The shared state of B2 applies. Development adds the
+   debug queue, the debug pending counter, `canEmitDebugInfo`, the
+   console wrapper and the map of the async hook. A retry frame saves
+   and restores `canEmitDebugInfo` (lines 7742 and 7866 of
+   `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`),
+   and so does a stream frame (lines 7879 and 7891 of
+   `Source packages/react-server/src/ReactFlightServer.js:7885@f732f2ad70f3`).
+   Only the component render, an array fragment with `_debugInfo` and
+   the element and lazy arms read it (lines 2416, 2717, 4819 and 4922
+   of `ReactFlightServer.js`). The input reaches none of them. Flight
+   reads no state of the hook (LLP 0126 B6 item 3, LLP 0126 B9 "No
+   forwarding"). So B2 holds for each handle, and each stream task
+   takes the steps of LLP 0126 B6 items 1–4 for its own field.
+2. **Captures.** Let `P` count the authored record identities in
+   `R`, in the ordinary part, in the model items of all handles and in
+   every non-undefined `ri`. By LLP 0113 B1 a record reaches the
+   development checks at most twice, so there are at most `2P`
+   captures. LLP 0113 B2 gives `Δ = 2P × (4S + 7)`, as in LLP 0126 B7.
+   The checks pass for admitted records. The count keeps the warning
+   branches anyway, as LLP 0126 B6 does.
+3. **IDs and lengths.** The root walk reserves the stream IDs in field
+   order, so `si` increases with `i`. Ordinary definitions and
+   diagnostic IDs can come between them, so `si = i` holds only when
+   no such reservation precedes field `fi`. The increasing map of B3
+   holds for each handle. Let `AM'` be `k + Σi (Ri + Di)` plus the
+   number of text and binary definitions of the ordinary part. The
+   largest reserved ID is at most `AM' + Δ`. For `MD-P`, `N` and the
+   absent timing rows reserve none (T = G = 0). Require
+   `AM' + Δ ≤ 2^31 - 1`. The main length bound is that of LLP 0126 B7,
+   with `H` the largest length of a text or binary definition of the
+   ordinary part or of a handle. Require it to be at most
+   `2^31 - 1`. Diagnostic rows add no empty length frame (LLP 0126
+   B7). An empty binary definition of the ordinary part precedes the
+   root model, which refers to it.
+4. **Word and order.** The regular queue holds the word of B4, with
+   the ordinary rows of the root task before the root model. The
+   debug queue holds `N` (`MD-P` only) and then the diagnostic rows in
+   push order. Captures of different handles can alternate. Main is
+   the merge of LLP 0126 B6 under LLP 0135. A capture of the root task
+   is queued before every `C`. A capture of a job of handle `i` is
+   queued before the done job of handle `i` queues `C_i`. It precedes
+   `C_i` on main unless an in-loop write returns `false`. It can
+   follow the `C` of another handle, and after a `false` write it can
+   follow the last `C`. No diagnostic row names 0, an `si`, an
+   ordinary definition ID or a return definition ID in a model.
+5. **`MD-P`: `N`, timing and forwarding.** The request has one `N`
+   row, not one per handle. It is the first entry of the debug queue,
+   and the import, hint and ledger queues are empty (no symbol, no
+   hint, J2 of B12). So `N` is the first row on main, as in LLP 0126
+   B9. The tasks are the root task, `k` stream tasks and at most `k`
+   return outlines. Each is made with `timed` false. A stream task is
+   never retried, and each outline is retried synchronously. Text and
+   binary definitions of the ordinary part and of the handles make no
+   task. No step reaches `pingTask`, `deferTask`, a thenable path, the
+   Blob path, a component render, `forwardDebugInfo`, an error or an
+   abort. So, as in LLP 0126 B9, no timing `D` row is queued and no
+   regular unit is added. With default intrinsics no generator, record
+   or dense array of the input has `_debugInfo` (LLP 0126 B5). So
+   nothing is forwarded and no async-sequence lookup runs.
+6. **`MD-P`: ledgers.** B12 applies to the input with this `k`: items
+   1–6 and the invariant `J`. With no alias, no walk reaches an arm of
+   B12 item 4. The only hits are `R` and each return root at its own
+   ID, which take the current-root branch with no call. So every dirty
+   reference stays `null` and the dirty list stays empty. The two
+   development reads of LLP 0126 B9 also hold. The debug serializer
+   test of `$$typeof` is false. A warning runs in a retry or stream
+   frame, which sets `currentRequest`
+   (`Source packages/react-server/src/ReactFlightServer.js:1146@f732f2ad70f3`),
+   so `resolveRequest` returns at line 1130. A call by the hook only
+   reads the store.
+7. **Debt and close.** The regular units are the lifetime count of B5
+   plus the units of the ordinary definitions. The debug units are
+   those of the captures, plus one for `N` in `MD-P`. The root task
+   queues the ordinary rows and the root model before any done job
+   runs, and no row of a handle follows its `C`. So the last regular
+   row is the last `C`, and no capture is queued after it. The
+   development branch at lines 8239–8245 keeps main open while debug
+   units are pending
+   (`Source packages/react-server/src/ReactFlightServer.js:8231@f732f2ad70f3`).
+   The drain service of LLP 0135 B6 ends the debug debt, and EOF
+   follows every diagnostic row (LLP 0126 B7).
+
+**Client.**
+
+1. **Routing.** B6 is unchanged. In `MD-P` the `N` row only sets the
+   time origin
+   (`Source packages/react-client/src/ReactFlightClient.js:6026@f732f2ad70f3`).
+   A W row returns before its payload is parsed, because replay is off
+   (`Source packages/react-client/src/ReactFlightClient.js:5327@f732f2ad70f3`).
+   No `D` or `J` row arrives.
+2. **Debug writes on values.** `addAsyncInfo` and the move of chunk
+   entries write `_debugInfo` of a value only when the value is an
+   array, has an async-iterator method, or is an element or a lazy
+   value
+   (`Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`).
+   The chunk values here are the record `R` at 0, the handle at each
+   `si`, a result object `{done, value}` at each cell, a string or a
+   binary view at each definition, and `ri` at each return outline,
+   which is not an array. Records have no `$$typeof` key and no
+   symbol key (LLP 0107). So the entries stay on the chunks, except
+   the entries of each handle. These go to `_debugInfo` of the handle,
+   and their number depends on the schedule. Inline dense arrays of
+   the ordinary part and of the items are never a chunk value, so
+   nothing is written to them. No decoded authored value differs from
+   production.
+3. **Eager root.** If the root row arrives after the IO-start timer,
+   chunk 0 initializes at its row (LLP 0126 B8). Its parse reads only
+   the `k` installed handles and the definitions installed before it
+   (B4 item 1). There is no Promise and no alias outline. So the value
+   is the production value.
+4. **Retention.** The client keeps a count of pending chunks
+   (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+   `getRoot` adds one for chunk 0. Each start row adds one. The root
+   row removes one, after all `k` start rows (B4). Each `C` removes
+   one in `stopStream`, which sets no timer. A reserved cell adds one,
+   and a model fill or a close-loop fill of it removes one. A direct
+   fill removes none (LLP 0126 B8). So the count is at least one from
+   `getRoot` to the last `C`, and every regular row of every handle is
+   processed with a strong reference to the response. After the last
+   `C`, main carries only diagnostic rows and EOF (server item 7). A
+   diagnostic row has no reader, so dropping it after a collection
+   changes no authored value. In `MD-P`, the 100 ms timer of LLP 0126
+   B9 changes only debug data.
+5. **Callbacks.** The development `then` moves each listener to a
+   fresh native wrapper Promise
+   (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   The wrapper value is a result object or `R`. Neither has `then`
+   (LLP 0107). Under MS each resolve function gets one call, in a
+   later job. So a listener of handle `j` that calls `next()` on
+   handle `i` runs outside every row step, at a step boundary of every
+   controller. This is a case of the cross-handle calls of B6. Call
+   `m` of reader `i` gets item `m` for `m ≤ ni`, `ri` at `ti`, and
+   done with `undefined` after `ti`.
+6. **Completed agreement.** The projection of B4 item 3 holds for
+   each handle on the regular rows. The outcomes of each reader are
+   fixed by the author and the program. So two completed runs agree on
+   the authored projection of B6. The `_debugInfo` of each handle, the
+   debug fields of chunks, `_children`, `_timeOrigin`,
+   `_pendingInitialRender` and the timers are outside that projection.
+   B27 makes no ruling on whether a comparison includes them.
+7. **Liveness.** B7 holds with MS and the drain service of LLP 0135 B6
+   for the debug residue. The timers change only debug data, so the
+   outcome does not depend on them. This is apart from item 6, which
+   is about completed runs only.
+
+**Result.** Under these premises, B2–B7 hold for `MD` and `MD-P`, with
+the merged main word of server item 4 (`N` first in `MD-P`), the
+bounds of server item 3, the debt of server item 7, and the routing,
+retention and agreement of each handle. No ID, debt unit or row of a
+handle depends on another handle, except by the order of the shared
+counters and queues. No new observation and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Array returns.** A dense-array `ri` gets a `_debugInfo` property
+  (LLP 0126 B8). That property is the first missing fact, and there
+  is no ruling.
+- **Other families in development.** Promises, collections, Dates,
+  symbols, Blobs, hints and aliases in a development mixed root are
+  open. B27 does not check their development steps.
+- **Other profiles.** Replay, a debug channel, a `startTime` option,
+  the patched build, authored console calls, authored ledger use,
+  failure and abort are open, as in LLP 0126 B9.
+- **Renderer lift.** No LLP 0162 lift to development. `RJ` of LLP 0162
+  B3 is the first missing fact.
 
 ## Boundary contract
 
@@ -2893,6 +3104,9 @@ valid Dates and DN for the observation of an invalid whole result.
 B25 covers `MRDSH` over `MRDS` of LLP 0159 B28, with DS per slot.
 B26 covers `MRAMQXDH` over `MRAMQXD` of LLP 0159 B36, with DS per
 Date slot, and the hint classes of its subclasses that B26 names.
+B27 covers the development roots `MD` (conditional profile, profiling
+and ledgers off) and `MD-P` (unpatched default `NODE_DEV` bundle),
+under the premises that B27 names.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -3018,7 +3232,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B26 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B27 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
