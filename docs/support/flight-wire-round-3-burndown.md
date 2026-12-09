@@ -132,3 +132,8 @@ delivered and reserved IDs are below that counter and varies delivered
 imports in allocation-step initial states. The repaired abstract lift
 awaits re-review. Source transfer, row/cell closure counts, and the two
 counted FAILs are unchanged.
+The re-review confirmed the ID repair and found two additional gaps in
+the finite universe. The updated check admits already-resolved reference
+reads and keeps a second import row to exercise head/tail overlap.
+New mutants cover both gaps and the original delivered-ID invariant.
+The abstract lift still awaits re-review and closes no coverage unit.

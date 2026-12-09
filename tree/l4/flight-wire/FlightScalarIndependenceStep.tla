@@ -30,6 +30,7 @@ ImpsU == {AsSet(f) : f \in Partial(Ids, Cont)}
 DecU(s) == {Unread, Dec("null", 0, NoA)} \cup {Dec(k, c, NoA) : k \in {"text", "sym"}, c \in Cont}
            \cup {Dec("date", c, s) : c \in Cont}
 ImpQU == {<<>>} \cup {<<Row("imp", i, {}, c)>> : i \in Ids, c \in Cont}
+ImpDeliveryQU == {q \o t : q \in ImpQU \ {<<>>}, t \in ImpQU}
 RegQU == {<<>>} \cup {<<Row("model", 1, t, 0)>> : t \in Toks({<<"f", 1>>})}
 Walked == [S0 EXCEPT !.cur = End, !.walked = TRUE, !.regQ = <<>>]
 Before(k) == {Order[j] : j \in 1 .. k - 1}
@@ -50,12 +51,12 @@ Dom(l) ==
                            !.regQ = g]>> :
             v \in Vals, n \in 1 .. 3, w \in WrU, q \in ImpQU, m \in ImpsU, g \in RegQU}
     [] l[1] = "imp" ->
-         {<<NullIn, [Walked EXCEPT !.next = 3, !.impQ = <<Row("imp", i, {}, c)>>, !.imps = m,
+         {<<NullIn, [Walked EXCEPT !.next = 3, !.impQ = q, !.imps = m,
                                    !.waits = x, !.dec[<<"f", 1>>] = d]>> :
-            i \in Ids, c \in Cont, m \in ImpsU, x \in SUBSET ({<<"f", 1>>} \X Ids),
+            q \in ImpDeliveryQU, m \in ImpsU, x \in SUBSET ({<<"f", 1>>} \X Ids),
             d \in DecU(<<"f", 1>>)}
     [] l[1] = "reg" ->
-         {<<NullIn, [Walked EXCEPT !.regQ = <<Row("model", 0, t, 0)>>, !.imps = m, !.waits = x,
+         {<<NullIn, [Walked EXCEPT !.next = 3, !.regQ = <<Row("model", 0, t, 0)>>, !.imps = m, !.waits = x,
                                    !.dec[<<"f", 1>>] = d]>> :
             t \in Toks(Slots), m \in ImpsU, x \in SUBSET ({<<"f", 1>>} \X Ids),
             d \in DecU(<<"f", 1>>)}

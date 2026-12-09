@@ -230,15 +230,19 @@ The following maps keep the violation in the universe:
    waits are content-free. They are copied, incremented and compared
    for equality. Both copies hold the same IDs. A step compares one head
    or token ID with the entries of one set, so two IDs below `next ≤ 3`
-   give each outcome.
+   give each outcome. For delivery, projecting next to 3 preserves
+   the below-next test because all retained reserved and delivered IDs
+   are mapped below 3.
 5. **Sets.** Each conjunct of `WellFormedSt` quantifies over at most two
    entries, and a step adds at most one entry to a set. `Lockstep`
    compares sets entry by entry. So a violation needs at most the new
    entry and one old entry.
 6. **Sequences.** `impQ` and `regQ` are used only by `Head`, `Tail`,
-   `Append` and the test for empty. A length of at most one covers the
-   head and one entry before an appended row. The benign mutant of the
-   Model section needs that earlier entry.
+   `Append` and the test for empty. For append, keep one existing row
+   as a witness against the appended row. For import delivery, keep the
+   head and one tail row. This preserves a possible collision between
+   the newly delivered ID and an ID still queued, which a head-only
+   universe cannot test.
 
 Each map keeps the label, the kinds and the equality pattern that the
 step reads. So a violation at any size gives one in the universe, which

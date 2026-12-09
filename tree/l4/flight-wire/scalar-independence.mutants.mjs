@@ -38,4 +38,15 @@ export default [
   { name: 'scalar-step-keeps-decoded-dates', file, config: step,
     find: 'RenDec(r, d) == [d EXCEPT !.c = IF d.k \\in CK', replace: 'RenDec(r, d) == [d EXCEPT !.c = IF d.k = "sym"',
     property: 'StepViolationPreserved' },
+  { name: 'scalar-step-allows-delivered-next-id', file, config: step,
+    find: '/\\ \\A e \\in st.imps : e[1] < st.next', replace: '/\\ TRUE',
+    property: 'StepWellFormed' },
+  { name: 'scalar-step-allows-duplicate-queued-ids', file, config: step,
+    find: '/\\ \\A i, j \\in DOMAIN st.impQ : i # j => st.impQ[i].id # st.impQ[j].id',
+    replace: '/\\ TRUE', property: 'StepWellFormed' },
+  { name: 'scalar-step-drops-one-resolved-symbol', file, config: step,
+    find: 'Dec("sym", (CHOOSE e \\in st.imps : e[1] = t.id)[2], NoA)',
+    replace: 'LET c == (CHOOSE e \\in st.imps : e[1] = t.id)[2] IN ' +
+      'IF c = Key0 THEN Dec("null", 0, NoA) ELSE Dec("sym", c, NoA)',
+    property: 'StepLockstep' },
 ];
