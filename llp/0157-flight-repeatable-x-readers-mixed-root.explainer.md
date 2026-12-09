@@ -27,7 +27,8 @@ is a finite abstract model. B10 lists the open cases and B11 separates
 proof, family lemmas and premises. B12 shows that the proof does not
 use the other field, and gives the corollary for one `X` as the only
 root field, with any finite number of readers, in both ledger
-profiles.
+profiles. B13 transfers the case of one `X` field with two readers
+beside one single-shot field to development builds.
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -481,8 +482,8 @@ Prose-only.
   lemmas and the site law for any number of readers (B4), the outcome
   law and the three identity relations with retained reads after `C`
   (B5), service (B6), completed agreement (B7), the extension of the
-  ledger bridge (B8) and the corollary for one `X` as the only root
-  field (B12).
+  ledger bridge (B8), the corollary for one `X` as the only root
+  field (B12) and the development roots `MXD` and `MXD-P` (B13).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
@@ -539,11 +540,256 @@ Ordinary Rejecting `X` or the Q64 input, which stay as LLP 0130 and
 LLP 0134 B7 state them. The `FlightRepeatableReaders` profiles all
 have a second handle, so no model run checks `MX1`.
 
+### B13: Development mixed roots with one `X` field, `MXD` and `MXD-P`
+
+Prose-only. B13 transfers the development proofs of LLP 0156 B27 and
+LLP 0130 B12–B13 to a narrow subclass of `MX`. It is a source proof in
+prose at the pin for every finite number of items, calls and ordinary
+nodes. It reads committed source with `git show`. It uses no build,
+probe, model or gate, and it adds no runtime evidence. No model checks
+it.
+
+**Inputs.** An input of `MXD` or `MXD-P` is an input of `MX` (B1) with
+these restrictions:
+
+1. **Two fields.** `k = 2`. One field is an `X` field of B1 item 1 with
+   exactly `r = 2` readers, with the call program of B1 item 5. The
+   other field is a single-shot field of LLP 0156 B1 items 1–5, with
+   its one reader.
+2. **Ordinary part, no alias and returns.** Items 1–3 of the inputs of
+   LLP 0156 B27. So the ordinary part holds only LLP 0107 records,
+   dense arrays, scalars, text and native binary leaves, with no
+   Promise, Map, Set, Date, registry symbol, Blob, thenable or hint
+   call. The walks visit each authored identity once, and no return is
+   an array. The outcomes have no Blob leaf (B1 item 1).
+3. **DX.** The iterable `I` of the `X` field has no own `_debugInfo`
+   property, as in input item 4 of LLP 0130 B12. With the default
+   intrinsics of LLP 0126 B5, `Object.prototype` gives none, so a read
+   of that key on `I` gives `undefined` and runs no authored code.
+4. **`MXD`.** The profile of LLP 0156 B27 input item 4: the conditional
+   development profile of LLP 0126 B5 item 1, profiling and ledgers off,
+   under DN, AH, MS and S. DN covers the root task, the method function
+   of `I` and every job of both handles.
+5. **`MXD-P`.** The profile of LLP 0156 B27 input item 5: the unpatched
+   default `NODE_DEV` bundles under LLP 0126 B9 items 1–6. Item 3 is
+   read as the execution premise of LLP 0156 B12 for `k = 2`, applied
+   also to the method function of `I` (B1 item 6). Item 4 covers every
+   job of both handles.
+
+`MXD` is not a proof for the default bundle of the pin. `MXD-P` is. A
+build with the repository patch is neither profile.
+
+**Server.**
+
+1. **Jobs.** Server item 1 of LLP 0156 B27 applies. The method call of
+   `I` runs in the root job and changes no Flight state (B2). So B2
+   holds for each handle, and each stream task takes the steps of
+   LLP 0126 B6 items 1–4 for its own field. Each later step of either
+   handle calls `next()` through line 70 of
+   `Source packages/react-server/src/ReactFlightCallUserSpace.js:60@f732f2ad70f3`.
+2. **Walk of `I` and captures.** The walk of `I` makes the `__proto__`
+   key check (line 4744 of
+   `Source packages/react-server/src/ReactFlightServer.js:4732@f732f2ad70f3`)
+   and reaches the async branch at
+   `Source packages/react-server/src/ReactFlightServer.js:5185@f732f2ad70f3`
+   before the development plain-object checks at lines 5213–5243. So
+   `I` makes no capture (LLP 0130 B12 server item 1). The generators
+   are never walked (B2). Let `P` count the authored record identities
+   in `R`, in the ordinary part, in the model items of both handles and
+   in every non-undefined return, as in LLP 0156 B27 server item 2. So
+   there are at most `2P` captures, and `Δ = 2P × (4S + 7)`.
+3. **The read of `_debugInfo`.** In development,
+   `serializeAsyncIterable` reads `_debugInfo` of its iterable argument
+   (lines 2019–2024 of
+   `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+   For the `X` field that argument is `I`, and DX makes the read give
+   `undefined`. For the single-shot field it is the generator, which
+   has none by the default intrinsics (LLP 0156 B27 server item 5). So
+   `forwardDebugInfo` at line 2022 is called for neither field. This
+   read is the only development step that the `X` field adds to the
+   steps of a single-shot field. The start tags are `X` and `x`
+   (line 2029).
+4. **IDs, counter and lengths.** Server item 3 of LLP 0156 B27 holds
+   with `k = 2`: the root walk reserves the two stream IDs in field
+   order from the one counter. The `X` tag costs as `x` (B3), so `A`
+   of LLP 0130 B2 is the charge of the `X` handle. The readers and
+   their calls reserve no ID (B3). `AM'` is
+   `2 + Σi (Ri + Di)` plus the number of text and binary definitions of
+   the ordinary part. The largest reserved ID is at most `AM' + Δ`.
+   Require `AM' + Δ ≤ 2^31 - 1` and the main length bound of that
+   item.
+5. **Word, order and pressure.** Server item 4 of LLP 0156 B27 holds.
+   The regular queue holds the word of B3, with the start row `si:X`
+   for the `X` field. A capture of a job of handle `i` precedes `Ci`
+   on main unless an in-loop write returns `false`. After a `false`
+   write it can follow the `C` of the other handle or the last `C`.
+   The readers change no row and no flush (B3).
+6. **`MXD-P`: `N`, timing and no forwarding.** The request has one `N`
+   row. The import, hint and ledger queues are empty, so `N` is the
+   first row on main (LLP 0156 B27 server item 5). The tasks are the
+   root task, the two stream tasks and at most two return outlines.
+   Each is made with `timed` false. A stream task is never retried.
+   No step reaches `pingTask`, `deferTask`, a thenable path, the Blob
+   path, a component render, an error or an abort. `forwardDebugInfo`
+   is not called (item 3). The no-forwarding step of LLP 0156 B27
+   server item 5 thus covers the authored iterable `I` by DX, besides
+   the generators, records and dense arrays of the input by the default
+   intrinsics. So no timing `D` row is queued, no regular unit is
+   added, nothing is forwarded and no async-sequence lookup runs.
+7. **`MXD-P`: ledgers.** LLP 0156 B12 applies with `k = 2` (LLP 0156
+   B27 server item 6), with the three added steps of an `X` field of
+   B8. No later walk meets `I`, and with no alias no walk reaches an
+   alias arm. So every dirty reference stays `null`. The two
+   development reads of LLP 0126 B9 hold.
+8. **Debt and close.** Server item 7 of LLP 0156 B27 holds: the last
+   regular row is the last `C`, no capture is queued after it, close
+   waits for the debug units, and EOF follows every diagnostic row. In
+   `MXD-P`, `N` adds one debug unit, and `N` reserves no ID.
+
+**Client.**
+
+1. **Routing.** Client item 1 of LLP 0156 B27 holds. The row `si:X`
+   calls `startAsyncIterable` with `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`),
+   and the row of the single-shot field calls it with `true`
+   (`Source packages/react-client/src/ReactFlightClient.js:6079@f732f2ad70f3`).
+   Each start row makes a new initialized stream chunk (lines 3915–3921
+   of `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`),
+   which adds one to the pending count
+   (`Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`).
+2. **Debug writes on values.** The chunk value at the `X` start row is
+   the client iterable. The chunk value at the single-shot start row is
+   an iterator of
+   `Source packages/react-client/src/ReactFlightClient.js:4082@f732f2ad70f3`.
+   Each has an async-iterator method, so
+   `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`
+   puts the entries of the handle on its `_debugInfo`. Whether that
+   property exists, and its length, depend on the schedule. The two
+   readers of the `X` field get iterators from factory calls
+   (`Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   These are not chunk values, so no debug call writes to them. The
+   other chunk values are those of LLP 0156 B27 client item 2, and the
+   entries of their chunks stay on the chunks. So no decoded authored
+   value differs from production.
+3. **Eager root.** Client item 3 of LLP 0156 B27 holds. The parse of
+   chunk 0 reads the two installed handles and the definitions
+   installed before it.
+4. **Retention.** Client item 4 of LLP 0156 B27 holds with `k = 2`. A
+   reserved cell of the `X` handle comes only from `createPendingChunk`
+   at line 4216 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`,
+   and a reader at an index below the buffer length takes the cell
+   that is there (B4). So a cell adds one to the pending count
+   (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`)
+   once, whichever of the two readers reserves it. A model fill or a
+   close-loop fill removes one (line 1027 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`),
+   and a direct fill removes none. A fast-path extra is not counted. So
+   the count is at least one from `getRoot` to the last `C` of both
+   handles, and every regular row is processed with a strong reference
+   to the response.
+5. **Callbacks.** The development `then`
+   (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`)
+   attaches the passed callbacks to a fresh native wrapper Promise
+   (line 363), and only the wrapper closures (lines 351–362) go to the
+   listener list of the chunk. The resolve closure sets `_debugInfo` of
+   the wrapper to the array of the chunk and resolves the wrapper with
+   the stored chunk value: a result object of a cell, the fresh
+   `{done: true, value: undefined}` of a fast-path extra, or `R`. None
+   has `then` (LLP 0107, LLP 0126 B5). So under MS each passed resolve
+   callback gets exactly one call, in a later job, with that object.
+   No function of the program runs inside a row step, a fill, a wake or
+   the close loop. So every factory call and every `next()` call on
+   either handle, also a call from a listener of the other handle,
+   comes at a step boundary of both controllers. There the open lemma
+   of B4 holds with its pending clause. The wake transient and the
+   reentrant calls of B4 do not occur for program calls in `MXD` and
+   `MXD-P`. The listeners of both readers on one designated cell get
+   the one stored result object (B5 relation 1). The close loop calls
+   only wrapper closures, which return, so it reaches every reserved
+   cell. `trackUsedThenable` writes nothing to these chunks, because
+   each has an array `_debugInfo` (LLP 0126 B8).
+6. **Late service.** Service after the last `C` or EOF reads no weak
+   reference, for each handle as in LLP 0130 B12 client item 6. A
+   closed controller does not reach `createPendingChunk` (line 4208 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   A fast-path extra reads no response. A resolved cell initializes
+   with the response that its reason holds strongly (line 1033 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`
+   and line 1342 of
+   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   No `D` row arrives (LLP 0156 B27 client item 1), so no chunk has a
+   debug chunk and
+   `Source packages/react-client/src/ReactFlightClient.js:1117@f732f2ad70f3`
+   does nothing. If the response was collected, the data entry drops
+   the remaining diagnostic rows and `close` returns early
+   (`Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`).
+   Otherwise the sweep of
+   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+   does not visit the cells in the buffers, and its calls to the two
+   controllers return at their closed latches (B6). So root
+   observation, a new reader of the `X` field, a first subscription and
+   a resumed reader of either handle can be serviced after EOF.
+7. **`MXD-P` bookkeeping.** The `N` row only sets the time origin. Each
+   chunk, every cell and fast-path extra included, gets an own
+   `_children` array (line 314 of
+   `Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`).
+   When the pending count falls to zero, `releasePendingChunk` sets the
+   100 ms initial-render timer (lines 588–591 of
+   `Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`),
+   and a new reserved cell clears it (lines 557–560 of
+   `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
+   These writes touch chunks and the response, not decoded values, and
+   the timer only extends retention.
+8. **Agreement and liveness.** Call `k` of either reader of the `X`
+   field settles with the outcome of B5 at `k`, and the single-shot
+   reader with that of LLP 0156 B6. B7 gives the completed agreement on
+   the certified observation of B5, and B6 gives completion under the
+   service of LLP 0156 B27 client item 7. The `_debugInfo` of each
+   handle, the debug fields of chunks, the wrappers, `_children`,
+   `_timeOrigin`, `_pendingInitialRender` and the timers are outside
+   that observation. B13 makes no ruling on whether a comparison
+   includes them.
+
+**Result.** Under these premises B2–B7 hold for `MXD` and B2–B8 for
+`MXD-P`, with the merged main word of server item 5 (`N` first in
+`MXD-P`), the bounds of server item 4, the debt of server item 8, and
+the retention, callbacks and late service of the client items. No ID,
+debt unit or row depends on the readers. No new observation and no
+ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Other reader counts.** No step of B13 uses `r = 2`, but B13 claims
+  only `r = 2`. Other counts of readers stay open in development.
+- **Other field sets.** Several `X` fields, more than one single-shot
+  field, and `MX1` of B12 in development are not claimed. LLP 0130 B12
+  and B13 cover only its standalone root with two readers.
+- **Array returns.** The `_debugInfo` property that the move defines on
+  a decoded array return (LLP 0126 B8). No ruling.
+- **Other families.** Promises, collections, Dates, symbols, Blobs,
+  hints and aliases beside an `X` field in development. B13 does not
+  check their development steps.
+- **Ordinary Rejecting `X`.** B13 does not check the development error
+  path. Q64 stays a counted FAIL.
+- **Other iterables.** An iterable outside DX: the read of item 3 can
+  run authored code or forward debug data.
+- **Other profiles.** Replay, a debug channel, a `startTime` option,
+  the patched build, authored console calls, authored ledger use,
+  failure, abort and release builds, as in LLP 0126 B9.
+- **Renderer lift.** No LLP 0162 lift to development and no Q61 claim.
+  `RJ` of LLP 0162 B3 is the first missing fact.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the
 pinned build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. Its certified observation is that of B5. Every other input
+the ledger-off profile of LLP 0134. B13 covers `MXD` in the
+conditional development profile of LLP 0126 B5 and `MXD-P` in the
+unpatched default `NODE_DEV` bundle, under the premises that B13
+names. Its certified observation is that of B5. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
@@ -582,7 +828,7 @@ outcome at its ordinal. Readers share the designated cells.
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
-the exact dependency. The [decision index](../docs/decisions.md) names
+the exact dependency. B13 makes no ruling. The [decision index](../docs/decisions.md) names
 the next question and the counted failures.
 
 ## Verification and completion
@@ -595,7 +841,8 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12 with the cited source lines and
-   family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
+2. **Source correspondence.** B2–B8 and B12–B13 with the cited source
+   lines and family LLPs. No model run checks it. B13 reads committed
+   source only and has no runtime evidence. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
