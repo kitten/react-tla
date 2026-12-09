@@ -5729,8 +5729,11 @@ flush cuts can differ. No new outcome shape and no ruling.
   and B14. The first missing fact is a Date certificate for an item
   job that makes Blob tasks. LLP 0126 B10 has no Blob leaf. LLP 0158
   B15 gives it only for `MB1YT`: Dates and Blob leaves in the yields
-  of one single-shot field of `MB1`. The other cases stay open with
-  the first missing facts of LLP 0158 B15.
+  of one single-shot field of `MB1`. LLP 0158 B16 gives the Date steps
+  of the outline retry that makes Blob tasks only for `MB1UT`: Dates
+  and Blob leaves in the record return of one single-shot field of
+  `MB1`, with none in the yields. The other cases stay open with the
+  first missing facts of LLP 0158 B15 and B16.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part

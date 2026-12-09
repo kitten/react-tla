@@ -1005,7 +1005,10 @@ kind and epoch, and one client Date per Date slot.
   gives the separate class `MB1YT`: Dates of this section beside Blob
   leaves in the yields of one single-shot field as the only root
   field, with the local rank of LLP 0158 B6 in place of the readiness
-  facts of B4.
+  facts of B4. LLP 0158 B16 gives the separate class `MB1UT`: Dates
+  of this section beside Blob leaves in the record return of one
+  single-shot field as the only root field, with no Date and no Blob
+  leaf in the yields, with the outline handler of LLP 0158 B13.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,
