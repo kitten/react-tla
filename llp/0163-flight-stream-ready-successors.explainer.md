@@ -295,7 +295,8 @@ head, console replay, a debug channel or split output.
   The two async-sequence lookups are reached only from the thenable
   paths
   (`Source packages/react-server/src/ReactFlightServer.js:1707@f732f2ad70f3`,
-  line 1848), the lazy wakeable wrapper, the component render and
+  the forwarder call at line 1848, not the value store at line 1849),
+  the lazy wakeable wrapper, the component render and
   aborted or halted tasks. `OSR-D` has no thenable, lazy value or
   component, and its request does not abort.
 - Development Blob timing (B7). A ping marks the Blob task timed
@@ -321,9 +322,10 @@ head, console replay, a debug channel or split output.
   (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
   A blocked chunk initializes and wakes its listeners in the same step
   (`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
-  The `R` row resolves the handle chunk after an inline debug
-  attachment
-  (`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`).
+  The first `R` row at its ID makes a new initialized handle chunk and
+  attaches debug information to it inline, with no listener
+  (`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`,
+  lines 3915–3921).
   The `C` row decrements the development pending count before close
   (`Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
 
@@ -444,10 +446,12 @@ which existing pin build includes the patch, and it does not use that
 build or a release build as evidence. A release build is a separate
 profile.
 
-**Handle rows.** The `R` row dispatch makes the controller and then
-resolves the handle chunk. In development it first attaches stream
-debug information to that chunk, inline and synchronously. No `D` row
-targets the handle, so the chunk has no debug chunk and gets no wait.
+**Handle rows.** The `R` row is the first row at its fresh ID, and it
+precedes every reference to the handle (B1, B2). So its dispatch makes
+the controller and a new INITIALIZED handle chunk. In development it
+then attaches stream debug information to that chunk, inline and
+synchronously. The chunk is neither PENDING nor BLOCKED, so this step
+registers no `then` and adds no listener. No `D` row targets the handle, so the chunk has no debug chunk and gets no wait.
 The `C` row dispatch first decrements the development pending-chunk
 count, then calls close. Neither step enqueues, adds a listener or
 changes the tail, so neither changes the controller order.

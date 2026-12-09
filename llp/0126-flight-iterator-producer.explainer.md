@@ -297,6 +297,264 @@ complete receipt or normal EOF.
 certificate to fresh Blob leaves in yielded models without applying
 the decreasing-append-rank argument to their late input writers.
 
+### B5: Admit the development inputs `SUD`
+
+Prose-only. B5–B8 are a conditional development source certificate.
+They are not a proof for the default Rollup `NODE_DEV` bundle of the
+pin, which turns on the profiler timer and the experimental Flight
+flags ([LLP 0114](0114-flight-ordinary-profiling.explainer.md)).
+
+An input of `SUD` is a root `U = {sequence: g}` of B1, read with
+these changes and additions:
+
+1. **Profile.** Use the matching development builds of the Node
+   server and client with the conditional profile of
+   [LLP 0113](0113-flight-ordinary-development.explainer.md) B1:
+   profiling off, Flight ledgers off, no debug channel, no tee, no
+   temporary references, the default constant environment name, the
+   default stack filter and no external request-context work. The
+   server keeps no deferred debug store. The client gets no
+   `debugChannel`, no `replayConsoleLogs: true`, no end time and no
+   partial-stream option. The host premises of LLP 0113 B1 also hold,
+   with a finite upper bound `S` on the captured frames per warning.
+2. **DN: no console call by authored code.** No code that runs under
+   the request calls a console method. This includes the body of `g`
+   and code that makes its outcomes. In development the server wraps
+   the console methods. The wrapper records a W entry for any call
+   while a request resolves and has a pending task (lines 441–480 of
+   `Source packages/react-server/src/ReactFlightServer.js:441@f732f2ad70f3`).
+   The first `next()` call runs inside the root walk, where the
+   current request is set (line 1146 of the same source). The root
+   task runs in the request context that `startWork` captures
+   (lines 8276–8286). So each later step runs in a reaction job that
+   carries the request store, and with ledgers off `resolveRequest`
+   reads the request from `requestStorage` (line 1139). So DN
+   applies to every step, not only to the first. An authored console
+   call can add diagnostic work with authored arguments. LLP 0113 B2
+   does not bound that work, so DN excludes it.
+3. **AH: the async hook returns.** The development server module
+   installs an `async_hooks` hook at load (line 432 of the same
+   source,
+   `Source packages/react-server/src/ReactFlightServerConfigDebugNode.js:62@f732f2ad70f3`).
+   Its callbacks run for each async resource of the process. AH is
+   the host premise that each callback returns normally. The proof
+   does not use the state of the hook: see B6 item 3.
+4. **MS: microtask service.** The host runs each queued native
+   Promise reaction job. B8 needs this for the development `then`.
+
+B1's freshness, outcome domain, LLP 0107 leaf restrictions and
+default intrinsics stay. With default intrinsics a native async
+generator, a decoded plain record and a client result object
+`{done, value}` inherit no `_debugInfo` and no `then`.
+
+### B6: The development producer adds only LLP 0113 diagnostics
+
+Prose-only. Compare the development server path with the B2 path:
+
+1. **Tasks.** The development part of task creation copies the null
+   owner, stack and console task of the root task and calls the
+   constant environment name (line 3549 of
+   `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
+   The return outline passes null debug fields (lines 4241–4243 of
+   `Source packages/react-server/src/ReactFlightServer.js:4231@f732f2ad70f3`).
+   A retry emits an environment entry only when the name changes
+   (line 7785). The name is constant, so there is no such entry.
+2. **Root and handle.** The walk of `sequence` makes only the
+   `__proto__` key check (line 4744) and the `$$typeof` switch before
+   the async-fragment branch. Neither applies to `g`.
+   `serializeAsyncIterable` forwards `iterable._debugInfo` only when
+   it is present (lines 2019–2024). With default intrinsics it is
+   `undefined`. Development calls `next()` through
+   `Source packages/react-server/src/ReactFlightCallUserSpace.js:60@f732f2ad70f3`,
+   which runs `iterator.next().then(progress, error)` as production
+   does. The bound helper changes only a stack frame name.
+3. **No Promise forwarding.** The `next()` results go straight to
+   `then(progress, error)`. No admitted path reaches the thenable
+   forwarders. In those forwarders and in the abort path, each
+   async-sequence lookup is under `enableProfilerTimer`
+   (`Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3`,
+   lines 7409–7410 and 7430–7431, and in the abort path the gate at
+   line 7453 with the lookup at line 7464). Among the callers of the
+   forwarders, the Promise path calls one at line 1707 and, in its
+   fulfilment callback, one at line 1848. Line 1849 only stores the
+   value. The root task marker only deletes
+   an entry of the hook
+   (`Source packages/react-server/src/ReactFlightServerConfigDebugNode.js:343@f732f2ad70f3`).
+   So with profiling off Flight reads no state of the hook. There is
+   no timing row, no J row, no D row and no readiness debt from
+   forwarding. This is the case that LLP 0114 B4 leaves open only
+   when profiling is on.
+4. **Item and return walks.** A stream step sets `canEmitDebugInfo`
+   to false (line 7883). There is no debug information to emit. A
+   model item walks through `resolveModel`. Its development conversion
+   warning needs a `toJSON` method, which B1 excludes. The record
+   checks of lines 5213–5240 are the LLP 0113 B1 seeds. They pass for
+   admitted records, and the count keeps them anyway. The array scan
+   of LLP 0113 B1 does nothing for dense plain arrays. Direct items
+   have no development check.
+
+Let `P` count the authored record identities in the root, in the
+model items and in a non-undefined return. The root and the return
+can reach the checks twice: in the task-root pass and in the row walk.
+A record in a model item reaches them once, in the row walk. Thus
+there are at most `2P` captures, and LLP 0113 B2 bounds the closure
+of each. The capture, the owner outline and the W row are synchronous
+(`Source packages/react-server/src/ReactFlightServer.js:7246@f732f2ad70f3`).
+
+Each capture happens while a task is pending and before C is queued.
+The return outline completes before `queueRegularRow` of C. The
+stream task leaves the abortable set after it. No authored code runs
+between these steps. Each flush pass writes the debug queue before
+the regular queue
+(`Source packages/react-server/src/ReactFlightServer.js:8107@f732f2ad70f3`).
+So the main word is the regular word of B2 with diagnostic rows
+inserted. The relative order of the regular rows does not change, and
+every diagnostic row precedes C. A diagnostic row is a W row with the
+implicit zero header, or a row at a fresh diagnostic ID. No diagnostic
+row names 0 in a model, `s`, `u` or an ordinary definition ID.
+
+### B7: Resources through LLP 0109
+
+Prose-only. Apply [LLP 0109](0109-flight-development-resources.explainer.md)
+to `SUD`:
+
+- **IDs.** The ordinary charge is `A = 1 + R + D` of B3. The
+  diagnostic charge is `Δ = 2P × (4S + 7)`, which is LLP 0113 B2 with
+  `P` for its R. Profiling and ledgers are off, so T = G = 0. The
+  largest reserved ID is at most `A + Δ`. The count is at allocation,
+  also for a capture whose payload uses the fallback.
+- **Lengths.** All rows go to main. The main bound is
+  `max(H, 3,000,000)` when `P > 0` and `H` otherwise. `H` is the
+  largest field value of B3. If `A + Δ` and this bound are at most
+  `2^31 - 1`, the range lemma of LLP 0100 applies.
+- **Successors.** The ordinary empty frames keep their later
+  successors on main (B3). Diagnostic rows add no empty length frame,
+  because a debug text outline has at least 1024 UTF-16 units.
+- **Debt.** The regular units are those of B3. The diagnostic units
+  use the separate debug counter, and each capture adds a finite
+  number. The pass that writes C writes the debug queue first, and no
+  capture follows C (B6). The block for zero pending regular chunks
+  starts at line 8211
+  (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
+  Inside it, the development branch at lines 8239–8245 keeps main
+  open while debug units are pending and there is no debug
+  destination (lines 8241–8243). With LLP 0113 B3's drain, that branch
+  is not taken after the last regular row.
+
+### B8: The development client, `then` and debug information
+
+Prose-only. The client takes the B5 options
+(`Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:94@f732f2ad70f3`).
+A W row returns before it parses its payload, because replay is off
+(`Source packages/react-client/src/ReactFlightClient.js:5327@f732f2ad70f3`).
+Diagnostic models and texts stay at fresh IDs with no reader. No D row
+arrives, so `_debugChunk` stays null on each chunk.
+
+**Development writes on the ordinary path.** Each chunk gets
+`_debugChunk`, `_debugInfo = []` and `_receivedDebugInfo`
+(`Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`).
+A counter of pending chunks controls a strong reference to the
+response (`Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`).
+The response starts a zero-delay timer that sets `_debugIOStarted`
+(`Source packages/react-client/src/ReactFlightClient.js:3502@f732f2ad70f3`).
+After that timer, `resolveModel`, `resolveText`, `resolveBuffer` and
+`resolveStream` call
+`Source packages/react-client/src/ReactFlightClient.js:3699@f732f2ad70f3`
+for their chunk. This adds one async-information entry. On a pending
+or blocked chunk it registers `then`. Otherwise
+`Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`
+adds the entry to `_debugInfo` of the value when the value is an array
+or has an async-iterator method, and to the chunk otherwise. When a
+chunk initializes, and in `resolveStream` only for a pending chunk,
+`processChunkDebugInfo` (line 714) runs. With no end time its filter
+does nothing.
+`Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`
+then moves the entries of the chunk to an array or async-iterable
+value. If the value has no `_debugInfo` array, it defines one as a
+non-enumerable, non-configurable, writable own property.
+
+**Effect on each chunk of `SUD`:**
+
+- **Chunk 0.** If the root row arrives after the timer, the debug
+  registration precedes `resolveModelChunk`, so the root initializes
+  eagerly at its row. Claim A of LLP 0162 B12 gives the same value,
+  because the root parse reads only the installed handle. The entry
+  stays on the chunk, because the value is a record.
+- **Chunk `s`.** The start row makes a new initialized stream chunk
+  (B4), so the move does not run. After the timer, the start row and
+  each later model item row at `s` add one entry to `_debugInfo` of
+  the handle. The number of entries depends on the schedule. A direct
+  item row reaches `enqueueValue` before the debug call
+  (lines 3771–3777 and 3797–3803), and `stopStream` makes no debug
+  call.
+- **Cells.** The value of a cell is a result object `{done, value}`.
+  It is not an array and has no async-iterator method, so nothing
+  moves to it. No decoded item gets a `_debugInfo` property.
+- **Definitions.** The value is a string or a binary view. Entries
+  stay on the chunk.
+- **Outline `u`.** An entry from its row, if any, stays on the chunk
+  until the terminal parse initializes `u` with no listeners. If the
+  decoded `r` is a dense array, the move defines `_debugInfo` on `r`
+  with zero or one entries. The number depends on the schedule. For
+  every other admitted `r`, nothing is written to `r`.
+
+**Development `then`.**
+`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
+first initializes as production does. In development it then replaces
+the callbacks with the functions of a fresh native wrapper Promise,
+and registers the original callbacks on that wrapper. The chunk logic
+is the same as in production, apart from the writes above. Thus a
+replaced function gets the calls that production gives the original
+function. The wrapper settles once. Its value is a result object or
+the root record, which have no `then` (B5). So under MS each
+registered resolve function gets exactly one call, with that value,
+in a later job. It is not a synchronous call inside the row step or
+the fill. The debug registration on chunk 0 writes only `_debugInfo`
+of chunk 0.
+
+`trackUsedThenable` writes `_debugInfo` and registers `then` only
+when `thenable._debugInfo` is `undefined` (lines 176–199 of
+`Source packages/react-reconciler/src/ReactFiberThenable.js:122@f732f2ad70f3`).
+Every chunk of `SUD`, including a fast-path extra (line 4210 of the
+client), is a ReactPromise whose `_debugInfo` is an array. So that
+write does not occur for these chunks.
+
+**Reachability, observation and liveness.** In development the data,
+end and close entries return early when the response was collected
+(`Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`,
+lines 6193, 6358 and 6575). For `SUD` the count of pending chunks is
+at least one from `getRoot` to C. Chunk 0 counts until the root row,
+and the stream counts from the start row, which comes first, until
+`stopStream`. So the client processes each regular row through C with
+a strong reference, whatever the GC does and whatever the program
+holds. A direct fill of a reserved cell does not decrease the count,
+so the reference can last longer. Only EOF follows C on main (B6).
+If the response is collected after C, `close` returns early. The B4
+EOF sweep changes no entry for this family, so the outcome is the
+same. The initial-render timer calls a function that does nothing
+with profiling off (line 5845). The IO-start timer changes only
+debug entries.
+
+**Result.** Under the premises of B1–B5, B2–B4 hold for `SUD`:
+the regular word with inserted diagnostic rows (B6), every byte
+partition, installation, readiness, one fixed value per owner and the
+observed prefix. The resource bounds are those of B7. The decoded
+values are those of production, with these differences: debug fields
+on chunks, wrappers and the handle, and the `_debugInfo` property of
+a dense-array return. When `r` is not a dense array, no decoded
+authored value differs, and the authored projection of B4 holds.
+When `r` is a dense array, the property is the first missing fact.
+This LLP does not decide whether the comparison includes the property
+or ignores it.
+
+Not covered: the default `NODE_DEV` bundle, profiling or ledgers on,
+a debug channel, replay on, authored console calls, failure, abort
+and release builds. B5–B8 do not lift LLP 0162 B12 to development.
+They give the Flight facts above. For that lift with `r` not a dense
+array, the first missing fact is `RJ` of LLP 0162 B3 for the
+development reconciler and React DOM. Its proof, and the `RW` and
+`WS` searches, read production source only.
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:
@@ -328,6 +586,8 @@ the decreasing-append-rank argument to their late input writers.
   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`,
   `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`.
+- Development (B5–B8): the citations in those sections, read from the
+  committed pin with `git show`.
 
 ## Invariants
 
@@ -340,8 +600,9 @@ ordinal belongs to the return even with zero items or concurrent extras.
 
 Prose-only refinement to LLPs 0100 and 0110. No new finite model.
 No producer proof here for sharing across items, late dependencies,
-nested handles, custom serializers, development output, failure,
-cancellation, release parity, or broader renderer observations.
+nested handles, custom serializers, failure, cancellation, release
+parity, or broader renderer observations. Development output has only
+the conditional proof of B5–B8.
 Schedules not covered by the slot storage premises remain open Q62
 coverage. The premises are not contract changes or a Q60 cutoff,
 and neither proof makes a claim about out-of-range execution.
