@@ -2494,7 +2494,10 @@ No new outcome shape and no ruling.
   separate class `MB1+T`, also with no reader, only with an ordinary
   part of the form of LLP 0156 B27 items 1–2, and LLP 0158 B21 as
   `MB1+SDT`, with that ordinary part and singly held valid Dates and
-  registry symbols at its field and index slots.
+  registry symbols at its field and index slots. LLP 0158 B22 gives
+  `MB1+TP`: `MB1+T` with root fields that each hold a fresh unshared
+  exact native Promise with a fresh disjoint record or dense array as
+  its result.
 - **Development.** B21 does not transfer `MXE1T` or `MXE1T0` to a
   development profile.
 - **Other placements and families.** As in B20.

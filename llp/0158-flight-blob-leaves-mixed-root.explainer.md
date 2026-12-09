@@ -38,7 +38,10 @@ narrow class `MB1+T`: the same Dates and placements for one iterator
 field beside a nonempty ordinary part of that form. B21 gives the
 separate narrow classes `MBSDT` and `MB1+SDT`: `MBT` and `MB1+T` with
 singly held valid Dates and registry symbols other than the element
-sentinel added at ordinary field and index slots.
+sentinel added at ordinary field and index slots. B22 gives the
+separate narrow class `MB1+TP`: `MB1+T` with root fields that each
+hold a fresh unshared exact native Promise, which fulfills with a fresh
+disjoint record or dense array of the LLP 0107 domain.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
@@ -3346,7 +3349,10 @@ No new outcome shape and no ruling.
   and 6, and the independence of the waits of a Promise chunk from the
   rows at a `b` or `bj`, in the form of client item 6. LLP 0156 B38
   and LLP 0157 B21 give the Promise retries only without outcome Blob
-  leaves.
+  leaves. B22 gives fresh unshared exact native Promises at root fields
+  that fulfill with fresh disjoint records or dense arrays of the
+  LLP 0107 domain as the separate class `MB1+TP`. Other Promise fields
+  stay open with the first missing facts of the limits of B22.
 - **Shared nodes and aliases in the ordinary part.** Not in `MB1+T`.
   The first missing fact is the isolation of the alias hits, which
   read `modelRoot` and can call `recordUnitReference`, from the Blob
@@ -3831,7 +3837,8 @@ absolute IDs are not claimed. No new outcome shape and no ruling.
 - **Promise fields, collections, shared nodes and aliases in the
   ordinary part.** Not in B21, with the first missing facts of the
   limits of B19 and B20. A symbol or a Date as a Promise result also
-  needs the Promise retries beside the Blob retries.
+  needs the Promise retries beside the Blob retries. B22 gives these
+  retries only for `MB1+TP`, with no ordinary Date and no symbol.
 - **The element sentinel.** Not in B21. Its key has the element
   behaviour of the Boundary contract of LLP 0133.
 - **Other leaves.** Local and well-known symbols, invalid Dates and
@@ -3851,22 +3858,576 @@ absolute IDs are not claimed. No new outcome shape and no ruling.
 - **Byte claims.** The bytes of a Date text without DS, equal row
   bytes, equal flush cuts and the absolute IDs are not claimed.
 
+### B22: Promise root fields with fresh trees beside the outcome Dates and Blob leaves of `MB1+T`, `MB1+TP`
+
+Prose-only. B22 is a separate narrow claim for the inputs of `MB1+T`
+of B20 with root fields that hold Promises. It does not widen B1–B21,
+and it does not widen LLP 0107,
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B38,
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
+It is a production claim, in both ledger profiles. It is a positive
+source proof in prose at the pin for every finite number of readers,
+ordinary nodes, Promise fields, result nodes, items, Blob leaves,
+windows, outcome Dates and calls. It reads committed source with
+`git show`. It uses no build, probe, model or gate, and no model checks
+it. It takes the steps inside the handle, the Blob work, the outcome
+Dates and the ordinary part from B20. It derives again from the source
+each step where a Promise field meets them: the discovery in the root
+job, the two reactions, the ping and the batch, the creator of the
+Promise task, the retry frame and its scratch state, the dedupe keys,
+the IDs, the definitions and the debt, close, the `$@` parse, the
+state of the result chunk, the synchronous boundaries of its parse and
+its callbacks, EOF and a late demand. This is the first missing fact
+that the B20 limits name for Promise fields, for this narrow form only.
+
+**Inputs.** An input of `MB1+TP` is an input of `MB1+T` of B20 with
+`nP ≥ 1` new own fields `e1`, …, `enP` of `R`. Field `ej` holds a
+Promise `pj`, under these conditions:
+
+1. **Exact native Promise.** `pj` is a native Promise of the request
+   realm whose prototype is the unmodified `Promise.prototype`. It is
+   not a Proxy and not an instance of a subclass. It has no own
+   property before its discovery, so no own `then`, `status`, `value`
+   or `reason`. The built-ins are unmodified. This is the exact Promise
+   of LLP 0159 B1 item 1, so the premise of LLP 0156 B10 item 1 holds.
+2. **Fresh and unshared.** `pj` is held only by `ej`. It is not
+   reachable from another field, an outcome, an iterable, a generator,
+   a node of the ordinary part, another result or a key. The `pj` are
+   distinct.
+3. **Direct fulfillment with a fresh tree.** `pj` fulfills, and it
+   does not reject. Its value `Tj` is a record or a dense array that
+   is not a thenable. `Tj` and every node that it reaches satisfy
+   base item 2 of B20: LLP 0107 records, dense arrays, scalars, text
+   and native binary leaves only, with the key restrictions of
+   LLP 0107, and no shared node. So `Tj` holds no Blob, Date, registry
+   symbol, Promise, other thenable, Map, Set or alias. `pj` can settle
+   before or after its discovery.
+4. **Disjointness.** Each node of `Tj` is disjoint from `R`, `I1`,
+   `g1`, every `pi`, every node of the ordinary part, every node of
+   every `Ti` with `i ≠ j`, every outcome node, every outcome Date,
+   every Blob leaf and every window view of B1 item 5.
+5. **Bases.** Two runs are inputs of classes that are already proved:
+   - **(a) The `MB1+T` run.** With each `pj` replaced by `null` at
+     `ej`, the input is an input of `MB1+T` of B20 with the same
+     ordinary part, reader count, Blob leaves, windows, outcome Dates,
+     outcomes and call program.
+   - **(b) The no-Blob run.** With each Blob leaf replaced by `null` at
+     its own slot, the input is an input of `ME1T` of LLP 0156 B38 for
+     a single-shot field, and of `MXE1T` (`N ≥ 1`) or `MXE1T0`
+     (`N = 0`) of LLP 0157 B21 for an `X` field. Its ordinary part is
+     in the list of item 2 of `ME1`: each `pj` is a successful native
+     Promise at a field slot, fulfilled with a value of that list that
+     is not a thenable.
+6. **Profiles.** Input item 4 of B20. The profile of LLP 0156 B1
+   item 5 holds: no tee, no debug destination and no temporary
+   references.
+
+B22 adds no other premise. It keeps every other guard of B20: no
+Promise, Map, Set, Date, symbol, alias or shared node in the rest of
+the ordinary part, no root Blob field, no hint, no development step, no
+renderer lift and no new outcome placement.
+
+**Server.**
+
+1. **Discovery in the root job.** Only the root job visits `pj`, once
+   (input item 2). The lookup of `pj` in the dedupe map misses, and
+   `then` of `pj` is the function of `Promise.prototype`, so the walk
+   takes the thenable branch with no entry and calls `serializeThenable`
+   (lines 5000, 5005 and 5029 of
+   `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`).
+   `pj` has no `status`, so the switch takes the default arm (line 1704
+   of
+   `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
+   The arm takes these steps in this order, in the root job:
+   - **Task.** `createThenableTask` calls `createTask` with the model
+     `pj` and the key path and implicit slot of the root task
+     (`Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`),
+     which are `null` and false
+     (`Source packages/react-server/src/ReactFlightServer.js:951@f732f2ad70f3`).
+     `createTask` takes the next ID `qj` and the creator unit
+     (`Source packages/react-server/src/ReactFlightServer.js:3454@f732f2ad70f3`).
+     `createTaskWithID` adds one pending unit, writes the entry of `pj`
+     with the by-value ID of `qj`, makes the unit of the task when the
+     flag is on and adds the task to the abortable set (lines 3504,
+     3512, 3522 and 3554 of
+     `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`).
+   - **No abort.** The request status is not `ABORTING`, because the
+     class has no abort (line 1809).
+   - **Instrumentation.** `typeof pj.status` is not `'string'`, so the
+     arm writes the own field `status` of `pj` and adds a first native
+     reaction pair, which writes only `status` and `value` or `reason`
+     of `pj` (lines 1822–1845).
+   - **Value reaction.** The arm adds a second native reaction pair
+     (lines 1846–1866) and returns `qj` (line 1867).
+
+   Back in the walk, the arm returns `$@` and the hex ID `qj`, and the
+   walk sets the entry of `pj` to that reference (lines 5030–5035). The
+   thenable branch returns before the path-entry branch (line 5059 of
+   `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`),
+   so `pj` gets no path entry below `R`. The root job reads no node of
+   `Tj` and pings no task. A native reaction never runs inside the
+   `then` call that adds it. So the root row holds `$@qj` at `ej` in
+   place of the `null` of run (a), and the root job makes the stream
+   task and the `nP` Promise tasks, and no other task.
+2. **The reactions.** Each reaction is a native Promise job. It runs
+   after the root job ends, and no job, batch or read step runs inside
+   it. `pj` fulfills, so only the two value reactions run, each once.
+   The first writes `status` and `value` of `pj`, which no later step
+   reads, because no later walk visits `pj` (item 1). The second calls
+   `forwardDebugInfoFromCurrentContext`, which acts only under
+   `__DEV__` and `enableProfilerTimer`
+   (`Source packages/react-server/src/ReactFlightServer.js:7417@f732f2ad70f3`).
+   Both are off in this profile: `enableProfilerTimer` is `__PROFILE__`
+   (`Source packages/shared/ReactFeatureFlags.js:236@f732f2ad70f3`).
+   Then it sets the model of task `qj` to `Tj` and calls `pingTask`
+   (lines 1847–1851 of
+   `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
+   The reaction reads no unit, pushes no row, reserves no ID and adds
+   no pending unit.
+3. **Ping and batch order.** `pingTask` appends `qj` to the pinged
+   list. If the list was empty, it sets `flushScheduled` from the
+   destination and schedules one work batch in the request context: a microtask while the request
+   status is `OPENING`, and otherwise an immediate (lines 3438–3451 of
+   `Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:8311@f732f2ad70f3`).
+   The status changes from `OPENING` to `OPEN` in an immediate that
+   `startWork` schedules after the microtask of the first pass
+   (`Source packages/react-server/src/ReactFlightServer.js:8273@f732f2ad70f3`).
+   The source does not fix when `pj` settles, so it does not fix which
+   of the two forms the batch of `qj` takes, and B22 assumes neither. A
+   batch takes the whole pinged list, retries each task in list order,
+   then completes the work and flushes
+   (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`).
+   So a batch can hold Promise tasks `qj` beside Blob tasks of the
+   handle, in ping order, as B3 item 4 allows. The only order facts for
+   `qj` are these: its batch runs after the root job and after the value
+   reaction of `pj`. No order is claimed between that batch and an
+   iterator job, a read step, another batch, a `C` or another Promise
+   task, other than O1 and O4 of B3.
+4. **Retry frame.** With the flag on, `retryTask` sets `currentUnit` to
+   the unit of `qj` and runs the retry inside `unitStorage.run` with
+   that unit. It restores `currentUnit` in a `finally` block (lines
+   7714–7726 of
+   `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+   With the flag off it runs the retry with no frame (line 7729). The
+   task is pending, so `retryTaskWithRequest` runs
+   (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+   It saves `serializedSize` (line 7746), sets `modelRoot` to `Tj`
+   (line 7754) and renders `Tj` with the shared empty root as parent
+   (lines 7763–7769,
+   `Source packages/react-server/src/ReactFlightServer.js:7711@f732f2ad70f3`).
+   `Tj` has no entry, because no task was made with `Tj` as its model,
+   and the empty root has no entry (LLP 0159 B2). So this pass has no
+   hit and writes no path entry for `Tj`. Then the retry sets
+   `modelRoot` to the rendered `Tj` (line 7778), writes the entry of
+   `Tj` with the by-value ID of `qj` (lines 7800–7808) and emits the
+   row (line 7812). `Tj` is not a string, not a registered reference
+   and not a binary view, so `emitChunk` goes past its text, reference
+   and binary arms (lines 7574, 7581 and 7593–7656 of
+   `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`).
+   With no tee it renders the row walk with the parent `{'': Tj}` and
+   pushes one model row at `qj` (lines 7685–7688 of
+   `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`).
+   The row walk hits `Tj` at its own root. The reference is the
+   by-value ID of `qj`, so the walk clears `modelRoot` and calls no
+   `recordUnitReference` (lines 5039–5050 of
+   `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
+   Every other node of `Tj` misses and gets a path entry below its
+   parent (line 5059). Each long text and each binary leaf reserves one
+   definition and queues its row before the model row at `qj`
+   (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`).
+   `Tj` holds no thenable, element or lazy value, so the retry does not
+   suspend. It makes no task. It sets the task completed, removes it
+   from the abortable set (lines 7821–7823) and restores
+   `serializedSize` (line 7868). So one retry pushes the whole **block**
+   of `qj`: the definition rows of `Tj` and then the model row at `qj`.
+   These are the steps of the same retry in run (b), with the IDs
+   relative to the counter at its start.
+5. **State shared with the handle and the Blob work.** For each
+   location that a Promise step writes, no step of the handle, of a
+   Blob leaf or of the root job reads it, other than as in run (a) or
+   run (b):
+   - **`serializedSize`.** The retry frame saves and restores it (item
+     4). Its only reads are the limit tests of the element and lazy arms
+     (B20 server item 2), which no walk of the class reaches.
+   - **`task.model`.** The value reaction writes the model of task `qj`
+     only. Each visit of the retry writes the model of task `qj` only
+     (`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`).
+     No other step reads it.
+   - **`modelRoot`.** The retry sets it before each of its two passes,
+     and it reads it only at its one hit, after it set it (item 4). It
+     leaves `null`. Each other job and each other retry reads it only
+     after a hit at its own root, which it sets first (B20 server
+     item 2). So each pass reads only the value that it set.
+   - **The dedupe map.** The new keys are each `pj`, written in the root
+     job, and `Tj` with its records, arrays and binary leaves, written
+     in the retry of `qj`. By input items 2–4 they are disjoint from
+     the keys of the root job of run (a), of the outcome walks, of the
+     Blob leaves and of every other `pi` and `Ti`. The root walk meets
+     `pj` once, so it has no hit on it. No other walk reaches a key of
+     `pj` or `Tj`, and the retry of `qj` meets no key of another owner.
+     So the only new hit is `Tj` at its own root.
+   - **`currentUnit` and the async store.** The reactions read and set
+     neither. The retry sets both only inside its frame, which ends
+     with the retry (item 4, LLP 0156 B12 item 3). So each job of the
+     handle and each other retry starts with `currentUnit` `null` and
+     sees the store of run (a).
+   - **Counters, task sets and the pinged list.** The root job reserves
+     `qj`, one pending unit and one task for each `j`. The retry
+     reserves only the definitions of `Tj`. Each `qj` is pinged once.
+   - **The abort signal.** The Promise path adds no abort listener.
+6. **IDs.** Each job and each retry takes its IDs from the one counter
+   in its own synchronous order. The induction of LLP 0156 B3 gives
+   distinct IDs in every order of jobs and retries. Against run (a)
+   the root job reserves one more ID for each `j`, and the retry of
+   `qj` reserves the definitions of `Tj`. The bound is `AB` of B5 with
+   `AM` of LLP 0156 B10 item 2 for the ordinary part of run (b), which
+   counts the Promise tokens and the definitions of the results
+   (LLP 0134 B8). Require that bound to be at most `2^31 - 1`, with the
+   length bounds of LLP 0134 B8 for the definitions of each `Tj`. So
+   LLP 0100 frames every row. B22 does not claim that a run and run
+   (a) or run (b) have the same order or the same absolute IDs.
+7. **Ledger units and creators.** With the flag on, `createTask` reads
+   the creator once for each `qj`, in the root job, through
+   `resolveCreatorUnit` and `currentUnitForRequest`
+   (`Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`).
+   There `currentUnit` is the root unit, which the first pass and the
+   retry of the root task set
+   (`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`,
+   line 7720 of
+   `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
+   So `resolveRunningUnit` returns the root unit from `currentUnit` and
+   reads no async store (lines 1176–1178 of
+   `Source packages/react-server/src/ReactFlightServer.js:1175@f732f2ad70f3`),
+   and the root unit is the creator of each `qj`. The retry of `qj`
+   makes no task and has no hit other than its own root, so it calls
+   neither `resolveCreatorUnit` nor `resolveRunningUnit`. The reactions
+   call neither. With the flag off `resolveCreatorUnit` returns `null`
+   before it reads a unit, and no task has a unit (line 3484). The
+   creators of the Blob tasks, of `u` and of the stream task are those
+   of B20 server item 4, because no Promise step changes a value that
+   their reads see (item 5).
+8. **Batches.** A batch holds Blob tasks of the handle and Promise
+   tasks in ping order. Each retry runs in the unit frame of its own
+   task, renders only its own model and pushes its whole block: the
+   input block of its leaf (B2) or the block of `qj` (item 4). Neither
+   reads a value that the other wrote (item 5). So a Blob retry pushes
+   the rows of the same retry in run (a), and a Promise retry pushes
+   the rows of the same retry in run (b), relative to the counter at
+   its start.
+9. **Debt and normal close.** At each job boundary `pendingChunks` is
+   the sum of the terms of B5. The term of the pending Promise tasks
+   is now the number of `qj` whose retry has not run. When the retry
+   queues the block, its units move to the term of the queued rows. So
+   the response closes only at a flush end with zero units
+   (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`),
+   after `C` is queued, every Blob task and every `qj` is retried and
+   every row, also each block of a `qj`, is written. Each `pj` fulfills
+   (input item 3), so no error row is made and each `qj` completes by
+   its retry. The close is the normal close at zero pending units: the
+   cache signal is aborted, which no Promise step listens to, and the
+   destination is closed. The lifetime pending count adds one unit for
+   each `qj` and the units of the definitions of `Tj` to that of run
+   (a).
+10. **Order.** O1–O4 of B3 hold, with the block of each `qj` as one
+    more block. O1 makes it contiguous. It follows the root job and the
+    value reaction of `pj`. There is no other order fact for it.
+11. **Ledgers.** With the flag on, B20 server item 8 holds for run (a),
+    and the Promise steps are those of LLP 0156 B12 item 3: the
+    creator read of item 7, the value reaction and the ping, which read
+    no unit, and the retry in its own frame. The only new hit is `Tj`
+    at its own root, which takes the branch of the current root and
+    calls no `recordUnitReference`. No walk takes the Promise arm with
+    an entry (lines 5005–5025 of
+    `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`),
+    because `pj` is visited once. `$@` is not the ledger case `$y`.
+    So `J1`–`J6` of LLP 0156 B12 hold after each step, the flag adds no
+    ID, pending unit, row or wait, and the client gets the word of the
+    ledger-off build.
+12. **Counts.** Against run (a), the request has for each `j` one more
+    ID, pending unit and model row at `qj`, and the IDs, pending units
+    and definition rows of `Tj`. The counts of the handle, of the Blob
+    leaves and of the import rows are those of run (a). The row texts,
+    the bytes, the flush cuts and the absolute IDs are not claimed.
+
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–12 do not depend on `N`, also for `N = 0`.
+
+**Client.** These are production steps.
+
+1. **Routing.** All IDs are distinct (server item 6), so the rows at
+   `qj` and the definition rows of `Tj` route by ID to the chunk map,
+   and no row of the handle has such an ID. No outcome and no Blob
+   model holds `$@` (B20 base item 2 and input item 1). The only
+   marker of `qj` is `$@qj` in the root row. The row at `qj` reaches no
+   controller: it finds its chunk absent or pending, never initialized,
+   because only that one row resolves it (item 3).
+2. **No root wait on `$@`.** The parse of chunk 0 revives `$@qj` by
+   case `@`, which calls `getChunk` and returns the chunk itself
+   (lines 3084–3094 of
+   `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
+   The branch at lines 3086–3093 acts only when `enableProfilerTimer`
+   is on, and it is off. `getChunk` returns the chunk of `qj` if the
+   map has it, and otherwise makes a pending chunk
+   (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+   Case `@` calls no `waitForReference`, adds no dependency to the
+   handler of chunk 0 and does not parse chunk `qj`. So the
+   dependencies of chunk 0, its fill, its subscription and its grant are
+   those of run (a) (B20 client item 3). The root does not wait for any
+   `pj`.
+3. **Row of `qj`.** `resolveModel` at the row of `qj` makes a recipe
+   chunk if the map has no chunk at `qj`, and otherwise resolves the
+   pending chunk
+   (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+   `resolveModelChunk` makes it a recipe with the response in its
+   `reason`. If it has resolve listeners, it parses it at once and then
+   wakes them (lines 1031–1041 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   Each such listener is a function of the program, because no parse
+   waits on `qj`: case `@` adds no reference (item 2), and no other row
+   names `qj` (item 1).
+4. **The parse of `qj`.** It is one call of `initializeModelChunk`,
+   which saves `initializingHandler` and `initializingChunk` and
+   restores both in its `finally` block (lines 1338, 1339, 1354 and
+   1356 of
+   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   `beginChunkInitialization` sets the handler to `null` and the chunk
+   to blocked with no listener
+   (`Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`).
+   The JSON of `qj` refers to no chunk other than the definitions of
+   `Tj`, and it has no path reference, because `Tj` has no shared node
+   (server item 4). Each
+   definition row precedes the row at `qj` (server item 4, O4), so the
+   parse finds each definition installed and adds no dependency
+   (LLP 0107 B2, LLP 0156 B38). So the handler stays `null`, no
+   listener is added to `qj` during the parse, and
+   `completeChunkInitialization` initializes `qj` with a `null` reason
+   and wakes no listener (lines 1237–1263 and 1328–1334 of
+   `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+   The parse calls no function of the program and no controller step.
+   It reads and writes no buffer, latch, write index, cell, handler,
+   slot or Date of the handle, no Blob chunk and no chunk of the root.
+   Chunk `qj` is parsed at most once, because only a recipe is parsed,
+   and the parse leaves it initialized. Rank: `qj` has edges only to the
+   definitions of `Tj`, so it has rank at most one. No chunk of the
+   root or of the handle has an edge to `qj`, and `qj` has no edge to
+   them. So the rank of B20 client item 4 holds with these chunks
+   added.
+5. **Row wake and inline `then`.** A callback of the program on `qj`
+   runs in one of two ways, and B22 keeps them apart:
+   - **Row wake.** The program called `then` on `qj` before its row.
+     The callback is queued (lines 372–380 of
+     `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`)
+     and runs in the dispatch of the row at `qj`, after the parse of
+     item 4 (item 3). The row at `qj` belongs to no controller, and row
+     dispatch is not reentrant. So at this wake no fill and no `close`
+     of the controller is active.
+   - **Inline `then`.** The program calls `then` on `qj` after its row.
+     If `qj` is a recipe, `then` parses it inline (lines 333–336) and
+     then calls the callback in the same call, because the parse leaves
+     it initialized (lines 366–371). If `qj` is initialized, `then`
+     calls the callback at once. The program can make this call from
+     any of its functions, also from a callback of a reader on a cell.
+     That callback can run in the wake of the cell inside
+     `enqueueModel` or `close` of the controller, before the write
+     index advances: `resolveIteratorResultChunk` calls
+     `resolveModelChunk`
+     (`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`,
+     lines 4143–4150 and 4164–4179 of
+     `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+     So the parse of `qj` and the callback can run inline inside a
+     controller step. B22 does not claim that every parse of `qj` or
+     every Promise callback runs outside the steps of the controller.
+
+   In both ways the parse of `qj` is that of item 4, which changes no
+   state of the controller and calls no function of the program. The
+   callback is a function of the program, and a call on the handle from
+   it is a call of the program, under the lemmas that B20 client item 7
+   names for the callbacks of a reader. So `qj` adds no step to the
+   controller and no call between its steps that the program could not
+   make from a callback of a reader.
+6. **Independent wakes.** The parse of `qj` has no handler (item 4).
+   The row at `qj` wakes only the function listeners of `qj` (item 3).
+   The rows at a `b` and at a `bj` wake only the reference of their
+   own marker, and the rows of the root job wake only references of the
+   parse of chunk 0 (B20 client item 6). None of them is a listener of
+   `qj`, and no listener of `qj` is a reference. So the wake of `qj`
+   changes no handler, slot, cell, client Date or client Blob of the
+   handle and no slot of chunk 0, and no other wake changes `qj`.
+7. **Close, EOF and a late demand.** The server closes only after every
+   row, also each block of a `qj` (server item 9). So under the
+   complete FIFO delivery of B8 the row at `qj` comes before EOF. At
+   EOF chunk `qj` is a recipe, or it is initialized with a `null`
+   reason (item 4). It is not pending and not blocked. So
+   `settleChunkOnClose` acts on neither form (lines 1548, 1553 and 1557
+   of
+   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`).
+   The definitions of `Tj` are as each definition of the ordinary part
+   at EOF (B20 client item 8). So EOF changes no chunk at `qj` and no
+   definition of `Tj`, and B20 client item 8 holds with these chunks
+   added. A late demand finds the chunk:
+   - **Root parse after EOF.** `getChunk` makes an error chunk only for
+     an ID with no chunk (lines 1968–1983 of
+     `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+     The row at `qj` has put a chunk at `qj` before EOF. So case `@`
+     returns that chunk, also when the root is first parsed after EOF.
+   - **`then` after EOF.** It is the inline `then` of item 5. The parse
+     finds each definition of `Tj` installed, so the callback gets the
+     decoded `Tj` in the same call.
+
+   In production the response is held strongly, and no client call
+   deletes an entry of its chunk map (lines 473 and 487 of
+   `Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`).
+8. **Sites and identity.** The sites of B20 client item 9 are
+   unchanged, and B22 adds for each `j` the result of `pj`.
+   1. **One result object.** The one parse of `qj` makes the decoded
+      `Tj`, and each `then` on `qj` gets that one object (item 4,
+      lines 366–371 of
+      `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   2. **Distinct nodes.** `Tj` has no shared node, and the JSON of
+      `qj` has no path reference (item 4). So each node of the decoded
+      `Tj` is a different object.
+   3. **Against every other value.** The decoded `Tj` is made only by
+      the parse of `qj`, and that parse reads only the definitions of
+      `Tj`. So each of its nodes is different from every decoded node of
+      the root, of the ordinary part, of every `Ti` with `i ≠ j`, of
+      every outcome, from every client Date and from every client Blob.
+      The parses of chunk 0, of the cells, of `u`, of each `b` and of
+      each `bj` read no chunk of `qj` other than through case `@` in
+      chunk 0, which returns the chunk and not its value (item 2).
+
+   The authored nodes are fresh and disjoint (input items 3 and 4). So
+   the partition of decoded nodes agrees with that of the authored
+   nodes, and it does not depend on the schedule.
+9. **Zero readers and cells that no call demands.** B20 client item 10
+   holds. The results of the `pj` are decoded from the chunks `qj`, not
+   from a cell. So an `X` field with no reader still has no client Date
+   and no client Blob of its handle. B22 makes no claim for a cell that
+   no call takes. A chunk `qj` on which the program calls no `then` can
+   stay a recipe that no step parses, and B22 does not count its result
+   as observed.
+10. **Observation, agreement and liveness.** The observation of B20
+    client item 11 is extended at each field `ej` by a thenable, the
+    chunk `qj`, that fulfills on demand with the decoded `Tj`: a value
+    of the LLP 0107 result of `pj`, with its own fields and their order,
+    its dense indices and its leaves, and the partition of item 8.
+    Completed runs agree on it: by B20 for run (a), by run (b) for each
+    result (LLP 0134 B5 with ledgers off, LLP 0156 B12 with the flag on,
+    LLP 0107 B3), and by the schedule-independent relation of item 8.
+    Liveness is that of B8 under service of the demand of each reader,
+    with, for each `j`, the fulfillment of `pj`, its value reaction, its
+    ping and its batch. Each list is finite, so each `qj` is retried and
+    its block is written before close (server item 9). A demand on `qj`
+    after its row or after EOF is served inline (item 7). EOF grants
+    nothing.
+
+**Result.** Under these premises B2–B9, with the widening of B13 when
+`p1 ≥ 2`, hold for `MB1+TP` in the ledger-off profile of LLP 0134 and
+in the pinned build with the flag on and no authored ledger use. The
+steps inside the handle, the Blob work and the outcome Dates are those
+of B20. Server items 1–12 show that each Promise field is discovered
+once in the root job by the default arm, that its task has the root
+unit as creator with the flag on, that its value reaction and its ping
+read no unit, that its retry runs in its own frame with its own scratch
+state and key set, and that it shares no value that a step of the
+handle or of the Blob work writes. Client items 1–7 show that the root
+does not wait on `$@`, that the parse of `qj` adds no dependency and
+changes no state of the controller, also when it runs inline inside a
+controller step, and that EOF leaves each `qj` for a late demand. The
+observation is extended by the decoded result of each `pj`, with the
+partition of client item 8. Against run (a), the request has for each
+`j` one more ID, pending unit and model row and the definitions of
+`Tj`. The row texts, the bytes, the flush cuts and the absolute IDs are
+not claimed. No new outcome shape and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Several iterator fields.** `MBT` of B19 with Promise fields. Not in
+  `MB1+TP`. The first missing fact is the check of server items 5–8
+  and client items 5–6 against the jobs, batches and cells of several
+  handles.
+- **Ordinary Dates and registry symbols beside Promise fields.**
+  `MB1+SDT` of B21 with Promise fields. Not in `MB1+TP`. The first
+  missing fact is the check of B21 with the root job that also makes
+  the Promise tasks, and of the import rows beside the blocks of the
+  `qj`.
+- **Other Promises.** A rejected Promise, a Promise that never settles,
+  a Promise with an own property or a `status` before its discovery, a
+  subclass, a Proxy, another thenable and a weak thenable. Not in
+  `MB1+TP`. For a rejection the first missing fact is the error row and
+  its debt in the reject reaction of the default arm (lines 1852–1865
+  of
+  `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`)
+  beside the Blob work and the handle. For a set `status` it is the
+  other arms of `serializeThenable` (lines 1705–1806 of
+  `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`).
+  For a thenable it is the execution of authored `then` code under the
+  request.
+- **Shared Promises and shared or aliased results.** A Promise held by
+  two slots, or a result node shared with the root, the ordinary part,
+  an outcome or another result. Not in `MB1+TP`. The first missing fact
+  is the isolation of the alias hits, which read `modelRoot` and call
+  `recordUnitReference`
+  (`Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`),
+  from the Blob retries and the retry of `u`, in the form of server
+  items 5 and 11.
+- **Other results.** A result or a result node that is a Blob, a Date,
+  a registry symbol, a Promise, a Map or a Set. Not in `MB1+TP`. For a
+  Blob the first missing fact is the root Blob work beside outcome Blob
+  leaves, as in the limits of B20. For a Date it is the Date partition
+  of LLP 0133 B1 by result owner beside the outcome Dates. For a symbol
+  it is the wait of `qj` on an import row, which makes `qj` blocked and
+  its wake a reference wake. For a Promise or a collection it is the
+  task or the outline frame that the retry of `qj` makes, with the unit
+  of `qj` as creator.
+- **A whole result that is not a record or an array.** A scalar, a
+  text or a binary leaf as the whole result. Not in `MB1+TP`. The first
+  missing fact is the text or binary row at `qj` (lines 7574–7656 of
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`)
+  or the string row of the retry (lines 7813–7818 of
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`)
+  in place of a model row, and its client routing.
+- **Promises in other places.** A Promise at a field of a nested record
+  or at an index of an array of the ordinary part, or in an outcome.
+  Not in `MB1+TP`. The first missing fact is the key path and the dedupe
+  entry of the walk that discovers it.
+- **Collections, shared nodes and aliases in the rest of the ordinary
+  part, hints and root Blob fields.** Not in `MB1+TP`, with the first
+  missing facts of the limits of B20.
+- **Results that no `then` demands and cells that no call demands.** No
+  claim (client item 9).
+- **Development and the renderer lift.** B22 does not transfer
+  `MB1+TP` to a development profile or to the renderers of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Order and byte claims.** An order between the block of a `qj` and a
+  row of the handle, an input block, a `C` or another block, equal row
+  bytes, equal flush cuts and the absolute IDs are not claimed.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
 widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MB1XYT`, `MB1XUT`, `MB1XYUT` and their zero-reader classes of B18,
-`MBT` of B19, `MB1+T` of B20 and `MBSDT` and `MB1+SDT` of B21, in the
-pinned build with the ledger flag on and no authored ledger use, and in
+`MBT` of B19, `MB1+T` of B20, `MBSDT` and `MB1+SDT` of B21 and
+`MB1+TP` of B22, in the pinned build with the ledger flag on and no authored ledger use, and in
 the ledger-off profile of LLP 0134. Its certified
 observation is that of B7, extended for `MB1YT`, `MB1UT`, `MB1YUT`,
 with at least one reader the `X` classes of B18, `MBT`, `MB1+T`,
-`MBSDT` and `MB1+SDT` by Date kind and epoch at each Date site
-(B15–B21), and for `MBSDT` and `MB1+SDT` also by Date kind and epoch at
-each ordinary Date slot and by the registry symbol of its key at each
-symbol slot (B21). The zero-reader classes of B18 and the `X` handles
-of `MBT`, `MB1+T`, `MBSDT` and `MB1+SDT` with no reader claim no client
-Date and no client Blob of the handle. Every other input
+`MBSDT`, `MB1+SDT` and `MB1+TP` by Date kind and epoch at each Date
+site (B15–B22), for `MBSDT` and `MB1+SDT` also by Date kind and epoch
+at each ordinary Date slot and by the registry symbol of its key at
+each symbol slot (B21), and for `MB1+TP` also by the decoded result of
+each Promise field that the program demands (B22). The zero-reader
+classes of B18 and the `X` handles of `MBT`, `MB1+T`, `MBSDT`,
+`MB1+SDT` and `MB1+TP` with no reader claim no client Date and no
+client Blob of the handle. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
@@ -3963,7 +4524,26 @@ known open cases. The list is not complete.
   its chunk pending (B21).
 - `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
   parses a recipe chunk inline in `then` and calls the callback in the
-  same call when the parse adds no dependency (B20, B21).
+  same call when the parse adds no dependency (B20, B21, B22).
+- `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`
+  take the default arm for a Promise with no `status`, make its task
+  and add its two reaction pairs (B22).
+- `Source packages/react-server/src/ReactFlightServer.js:7417@f732f2ad70f3`
+  and `Source packages/shared/ReactFeatureFlags.js:236@f732f2ad70f3`
+  forward debug information only under `__DEV__` and the profiling
+  flag (B22).
+- `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`
+  emit a record or array result as one model row at the task ID (B22).
+- `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`
+  return the chunk of a `$@` reference with no wait, and make or
+  resolve that chunk at its row (B22).
+- `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`
+  resolves an iterator cell through `resolveModelChunk`, so a callback
+  of a reader can run inside a fill or `close` of the controller (B22).
 
 ## Invariants
 
@@ -3979,8 +4559,8 @@ Prose-only composition. No new finite model. The order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
 No model run checks `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
-classes of B18, `MBT` of B19, `MB1+T` of B20 or `MBSDT` and
-`MB1+SDT` of B21.
+classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
+`MB1+SDT` of B21 or `MB1+TP` of B22.
 
 ## Rulings
 
@@ -3990,7 +4570,9 @@ applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. B15–B20 apply the
 Date observation of LLP 0126 B10 as it stands and make no ruling. B21
 applies it and the Date and symbol observation of LLP 0133 as they
-stand and makes no ruling. The
+stand and makes no ruling. B22 applies the observation of
+Promise results of LLP 0107 and the Date observation of LLP 0126 B10
+as they stand and makes no ruling. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -3999,7 +4581,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 and B12–B21 with the cited source lines
+2. **Source correspondence.** B2–B9 and B12–B22 with the cited source lines
    and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
