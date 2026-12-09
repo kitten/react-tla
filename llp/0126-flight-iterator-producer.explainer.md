@@ -646,9 +646,10 @@ Only `advanceTaskTime` and `markOperationEndTime` call it
 (`Source packages/react-server/src/ReactFlightServer.js:7544@f732f2ad70f3`,
 lines 7524–7542). Their callers are the component render (line 2458),
 the async-sequence visit and its emitter (lines 3315, 3329, 3424 and
-3429), `forwardDebugInfo` (line 7325), `erroredTask` (line 7694), the
-retry end time (lines 7795–7797) and the aborted-task end time
-(lines 7966–7967). For the three tasks of `SUD-P`:
+3429), `forwardDebugInfo` (line 7325), the aborted-task forwarder
+(line 7486), `erroredTask` (line 7694), the retry end time
+(lines 7795–7797) and the aborted-task end time (lines 7966–7967).
+For the three tasks of `SUD-P`:
 
 - **Root task.** It is made with `timed` false (lines 3544–3547 of
   `Source packages/react-server/src/ReactFlightServer.js:3490@f732f2ad70f3`)
@@ -675,10 +676,11 @@ Blob, and a successful walk of `SUD-P` throws nothing. The component
 render needs a component. `forwardDebugInfo` needs `_debugInfo` on an
 iterable, an array fragment, an element or a thenable (lines 2019–2024,
 2725, 4825, 4930, 7406, 7427 and 7450), which default intrinsics do
-not give (B5). `erroredTask` and the aborted-task path need failure or
-abort. So no timing row is queued and no regular unit is added. The
-regular queue and the regular debt are those of B6 and B3. The `time`
-field of each task is stored but not emitted.
+not give (B5). `erroredTask`, the aborted-task forwarder and the
+aborted-task path need failure, abort or halt. So no timing row is
+queued and no regular unit is added. The regular queue and the
+regular debt are those of B6 and B3. The `time` field of each task is
+stored but not emitted.
 
 **No forwarding.** The two async-sequence lookups are called only in
 the three thenable forwarders, at lines 7410, 7431 and 7464
@@ -853,8 +855,9 @@ and the counted failures.
 ## Verification and completion
 
 Run LLP reference and pairing checks on the exact committed archive.
-Seal that archive, the scoped pinned React source, check logs and the
-verified preceding LLP 0126 evidence manifest, whose SHA256SUMS digest is
-`41f311c7ee8782f79bfcdf0fac6caed39528e84551de9dc6fee298efa06e1662`.
+Seal that archive, the scoped pinned React source and the check logs.
+The preceding LLP 0126 evidence manifest is verified separately and is
+not bundled. Its SHA256SUMS digest is
+`77fc310f127677152a47fd7eef06665763f615a3568d17e668409d0c635c58a2`.
 No runtime or wire probes, builds, models or gates are part of this
 proof.

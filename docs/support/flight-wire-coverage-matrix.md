@@ -193,8 +193,13 @@ The next proof work, in dependency order rather than proposed exclusions:
    warnings with profiling, ledgers and replay off. LLP 0114 adds inline
    timing when both Node async-sequence lookups are absent. LLPs 0115 and
    0116 cover scalar-warning replay without and with that timing,
-   respectively, under their host premises. Next account for forwarded
-   async sequences and their task-readiness dependencies, broader
+   respectively, under their host premises. LLP 0114 B5 derives the
+   LLP 0118 visitation premises for one selected I/O descriptor with
+   exactly one long string, no value, a private acyclic prefix and replay,
+   ledgers, tee and split off, under explicit host premises. It reuses the
+   committed LLP 0118 alternate configuration without a new run, and it
+   makes no claim that Node reaches that graph. Next account for other
+   forwarded async sequences and their task-readiness dependencies, broader
    diagnostics, ledgers and split endpoint service. This is missing
    correspondence, not a policy decision.
 2. **Extend authored roles and logical writers.** Start with locally

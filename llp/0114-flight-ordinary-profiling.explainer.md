@@ -129,7 +129,158 @@ No general numerical bound or noninterference and joint service theorem
 is claimed for this branch. [LLP 0118](0118-flight-ordinary-async-diagnostic.explainer.md)
 proves a separate one-descriptor main-only case. It needs a uniform host graph and payload
 inventory independent of the generated word and a concrete
-producer/decoder proof for those dependencies.
+producer/decoder proof for those dependencies. B5 derives its
+visitation premises for one narrow case from stated host facts.
+
+### B5: Derive one value-less forwarded descriptor from host facts
+
+Prose-only. B5 is a conditional positive case of B4 at the pin. It
+reads committed source with `git show`. It does not use a build, a
+probe, a model run or a gate.
+
+**Profile.** Use the B1 profile with main only, replay off, ledgers
+off, no tee, no split, a null deferred store and a request that is
+not aborting. Keep the LLP 0113 seed: each task starts with a null
+`debugOwner` and `debugStack`, and there are no warnings.
+
+**Host premises.** These are assumptions. B5 does not derive them.
+
+- H1. Exactly one lookup in the compared render is non-null: the
+  fulfilled fast path (line 1707) or the reaction (line 1848). Every
+  other lookup is null.
+- H2. The graph reached through `previous` and `awaited` is finite and
+  fits the host stack for the recursive `awaited` visit. Each node not
+  made by Flight's own `then` calls (lines 1828 and 1846) was
+  initialized with `resolveOwner()` null and `resolveRequest()` null.
+- H3. Each node made by Flight's own `then` calls is an await node,
+  and `isAwaitInUserspace` is false for its captured stack.
+- H4. Neither the authored thenable nor a tracked Promise that the
+  visit dereferences has a string `displayName` or a non-null
+  `_debugInfo`.
+- H5. If the visit returns an I/O node N, then
+  0 ≤ `timeOrigin` < N.end.
+- H6. N's filtered stack has F ≤ 1 frames. Among the string fields of
+  J (name, environment and frame strings) and of D (environment),
+  exactly one occurrence has length 1024 or more. It is in J, and its
+  length is at most 1,000,000 UTF-16 units.
+- H7. The environment name, the clocks and the stack filter are fixed
+  and do not throw. Call sites have the V8 shape, and no foreign
+  `Error.prepareStackTrace` is set during a capture of the hook.
+- H8. The sink premise of LLP 0118 B3 (continuing capacity through
+  the origin and the J prefix in their flushes), complete main
+  service and the service premises of LLP 0118 B5.
+
+**Hook nodes.** See lines 65–204 and 272–332 of
+`Source packages/react-server/src/ReactFlightServerConfigDebugNode.js:62@f732f2ad70f3`.
+By H2 and H3 every Promise node has a null owner, so its stack is
+null (line 133). An await node gets the empty-stack marker
+only when its trigger is an await with a non-null stack (lines 86–93).
+Otherwise its stack is null when the request is null (lines 103–105)
+or the userspace test fails (lines 107–113). By H2, H3 and induction
+on creation order, every await node has a null stack. The fork in
+`promiseResolve` copies that null stack (lines 312–321). An I/O node
+has a null `promise` when made (lines 177 and 194) and in its clones
+(line 228), and no other hook writes it. By H2 an I/O node has a null
+owner, so it gets a private capture (lines 174 and 191). By H7 that
+capture is a non-null array (lines 52–118 and 156–172 of
+`Source packages/react-server/src/ReactFlightStackConfigV8.js:58@f732f2ad70f3`).
+
+**Visit.** See lines 3079–3358 of
+`Source packages/react-server/src/ReactFlightServer.js:3360@f732f2ad70f3`.
+A Promise node is its own match only with an unfiltered own stack or
+a string `displayName` (lines 3192–3204). H2 and H4 exclude both.
+Line 3186 needs an inner Promise match, which does not occur by
+induction. An await node with a null stack takes neither serializing
+branch (lines 3265–3279 and 3281–3335), so it passes the I/O node
+through. H4 excludes the forwards at lines 3234 and 3346, and at
+lines 7404 and 7425 of
+`Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3`.
+The request is not aborting, so no branch returns `undefined`. Only
+the five hook tags occur, so line 3354 does not throw. The visit
+queues nothing. It returns null or an I/O node N. With null the
+emitter queues nothing and B1–B3 apply.
+
+**Emit.** The fallback (lines 3379–3430) calls `serializeIONode` with
+N's null `promise`
+(`Source packages/react-server/src/ReactFlightServer.js:6436@f732f2ad70f3`).
+N is fresh, because nothing else serializes a descriptor in this
+render. The value stays undefined, so J has no value field
+(line 6385). The owner is null, so there is no owner outline. The
+stack is a fresh filtered array
+(`Source packages/react-server/src/ReactFlightServer.js:308@f732f2ad70f3`)
+and is set on J (line 6377). The seed gives D only `awaited` and the
+environment (lines 3388–3406). D writes `awaited` as J's reference,
+which line 6514 records
+(`Source packages/react-server/src/ReactFlightServer.js:6682@f732f2ad70f3`).
+Thus H1–H7 imply the LLP 0118 B1 visitation premises with no
+descriptor value: one fresh resolved I/O match, no other serialized
+descriptor, no forwarded debug information, and no owner or callsite
+stack. B5 derives these. It does not assume them.
+
+**Reservations and wire units.** These counts are exact for B5.
+
+- IDs: three per admitted render. J is reserved at line 6501, before
+  its fields are serialized. The stack outline is reserved during J
+  (`Source packages/react-server/src/ReactFlightServer.js:7227@f732f2ad70f3`,
+  line 7240). The text is reserved at line 4341
+  (`Source packages/react-server/src/ReactFlightServer.js:4339@f732f2ad70f3`).
+  There is no Promise, binary, owner, deferred, warning or ledger ID.
+  With no debug channel, origin, timing and D reserve no ID
+  (`Source packages/react-server/src/ReactFlightServer.js:6233@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7498@f732f2ad70f3`).
+- Object units: J has a limit of 10 + F (line 6361). It uses one unit
+  for its record, one for the stack array (line 6755), one per frame
+  tuple and one for the long string (line 7021 of
+  `Source packages/react-server/src/ReactFlightServer.js:7026@f732f2ad70f3`).
+  The total is 3 + F ≤ 4, so nothing is deferred. The stack is
+  outlined (lines 6726–6737), and its tuple uses the path `:0` of that
+  outline (line 6725). D uses one unit of its 500.
+- Debug queue: one length pair and two newline rows, in this order.
+  The text is a length pair: a header `<id>:T<hex byte length>,` and
+  a body, with no LF, as two chunks behind the atomic marker
+  (`Source packages/react-server/src/ReactFlightServer.js:6576@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:5602@f732f2ad70f3`).
+  Then the stack row and the J row follow, each ended by LF. The text
+  comes first whether the long string is J's name or a frame string.
+- Debug debt: +4, from J (line 6500), the stack (line 7241) and two
+  for the text (lines 4340 and 6590). The drain removes 2 for the pair
+  and 1 for each newline row (lines 8119 and 8133).
+- Regular queue: zero or one leading timing row, then D, then one
+  trailing timing row (lines 3424 and 3429, lines 7524–7560 of
+  `Source packages/react-server/src/ReactFlightServer.js:7544@f732f2ad70f3`).
+  The leading row occurs only if the task was not timed. Each is a
+  newline `D` row with no length field. Regular debt: +1 for D
+  (line 3382) and +1 for each timing row (line 7506), so +2 or +3.
+- Length fields: exactly one, the text body. H6 keeps the string out
+  of the omission at line 7003. The body is at most 3,000,000 bytes,
+  three bytes per UTF-16 unit at most. The main length bound is
+  max(H, 3,000,000).
+
+The LLP 0109 inputs are those of B2 plus three IDs per admitted
+render, with zero added warning and ledger charges. Pending counts
+are drain bookkeeping, not ID charges.
+
+**Client and model.** LLP 0118 B2–B5 apply with no descriptor value
+and replay off. The by-value prefix is the text and the stack model,
+so its size is two. The prefix is private and acyclic. J refers to
+the stack and maybe the text. The stack refers to the text only when
+the long string is a frame string. No prefix row reads an ordinary
+model. The committed `FlightAsyncDiagnostic.alt.cfg` contains this
+instance: a forwarded sequence, replay off, an absent result and
+`Prefix = 2`. B5 did not run TLC again. That configuration covers
+only this prefix size and shape. No committed configuration has
+`Prefix = 1` with an absent result, so a case with no long string is
+outside B5.
+
+**Not covered.** B5 does not show that Node makes such a graph. Open
+host facts are the hook's init order and trigger IDs for native
+awaits, the async ID read at the fast path, storage-context
+propagation for H2, the executing ID of the reaction at line 1848, and
+captures under a foreign `Error.prepareStackTrace`. B5 also does not
+cover more than one non-null lookup or descriptor, a descriptor value,
+owners, F > 1, zero or several long strings, a string over 1,000,000
+units, replay, ledgers, a tee, a split or debug channel, or abort,
+halt and failure paths.
 
 ## Boundary contract
 
@@ -184,7 +335,9 @@ length and successor invariants.
 
 No new model. B1–B3 instantiate LLP 0109 without any fresh profiling
 reservations and LLP 0112 without any new application prerequisite.
-B4 does not instantiate either composition.
+B4 does not instantiate either composition. B5 uses the committed
+LLP 0118 alternate configuration for its one instance and did not
+run it again.
 
 ## Rulings
 
@@ -202,3 +355,8 @@ on an isolated committed snapshot. These checks do not execute React,
 infer Node hook behavior from traces or establish general runtime
 correspondence. The prior LLP 0113 evidence manifest SHA-256 is
 `c164940003e99928fa94de818743954d702d72f1e52afe845f6a11bcdb21390e`.
+For B5, run the reference and pairing checks on the exact committed
+archive and seal it with the check logs. The preceding LLP 0126
+evidence manifest is verified separately and not bundled. Its
+SHA256SUMS digest is
+`77fc310f127677152a47fd7eef06665763f615a3568d17e668409d0c635c58a2`.
