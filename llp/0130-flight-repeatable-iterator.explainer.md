@@ -553,7 +553,7 @@ service premises of B5 stay.
    development step that an `X` field adds to LLP 0126 B6. By DX the
    read gives `undefined` and runs no authored code, so nothing is
    forwarded. The start tag is `X` (line 2029) in both modes.
-3. **Steps.** Each later step calls `next()` through
+3. **Steps.** Each later step calls `next()` through line 70 of
    `Source packages/react-server/src/ReactFlightCallUserSpace.js:60@f732f2ad70f3`,
    which runs `iterator.next().then(progress, error)` as production
    does. LLP 0126 B6 items 1, 3 and 4 hold unchanged: the task fields,
@@ -618,20 +618,24 @@ service premises of B5 stay.
    the eager root of LLP 0126 B8 gives the production value.
 4. **Development `then`.** After the production initialization,
    `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
-   moves the callbacks to a fresh native wrapper Promise. The wrapper
-   resolves with the stored chunk value: the shared result object of a
-   cell, the fresh `{done: true, value: undefined}` of a fast-path
-   extra, or `R`. None has `then` (item 5 of the inputs). So under MS
-   each registered resolve function gets exactly one call, in a later
-   job, with that same object. The listeners of both readers on one
-   designated cell thus get the one stored result object, as in B4.
-   No listener runs inside a row step, an item fill or the close loop.
-   So each listener call of `next()` or of the factory comes at a step
-   boundary of the controller. This is a case of the B3 equations. The
-   close loop calls only the native resolve functions of wrappers,
-   which return, so it reaches every reserved entry. `trackUsedThenable`
-   writes nothing to these chunks, because each has an array
-   `_debugInfo` (LLP 0126 B8).
+   makes a fresh native wrapper Promise and attaches the passed
+   callbacks to it (line 363). In their place it keeps two closures
+   over the wrapper (lines 351–362), and only these closures go to the
+   listener list of the chunk. The resolve closure sets `_debugInfo` of
+   the wrapper to the array of the chunk and calls the native resolve
+   function of the wrapper. That resolves the wrapper with the stored
+   chunk value: the shared result object of a cell, the fresh
+   `{done: true, value: undefined}` of a fast-path extra, or `R`. None
+   has `then` (item 5 of the inputs). So under MS each passed resolve
+   callback gets exactly one call, in a later job, with that same
+   object. The listeners of both readers on one designated cell thus get
+   the one stored result object, as in B4. No listener runs inside a row
+   step, an item fill or the close loop. So each listener call of
+   `next()` or of the factory comes at a step boundary of the
+   controller. This is a case of the B3 equations. The close loop calls
+   only resolve closures of wrappers, which return, so it reaches every
+   reserved entry. `trackUsedThenable` writes nothing to these chunks,
+   because each has an array `_debugInfo` (LLP 0126 B8).
 5. **Retention and close.** The pending count is at least one from
    `getRoot` to C. Chunk 0 counts until the root row. The stream counts
    from the start row, which comes first, until `stopStream` (lines
@@ -727,9 +731,10 @@ array stay.
   a reference parse pushes to the `_children` of the initializing chunk
   (LLP 0126 B9). When the pending count falls to zero, which a fill of
   a reserved cell can also cause, `releasePendingChunk` sets the 100 ms
-  initial-render timer, and a new reserved cell clears it (lines
-  557–560 and 588–591 of
-  `Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`).
+  initial-render timer (lines 588–591 of
+  `Source packages/react-client/src/ReactFlightClient.js:578@f732f2ad70f3`),
+  and a new reserved cell clears it (lines 557–560 of
+  `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
   The flush returns at its replay gate. These writes touch chunks and
   the response, not decoded values. The timer can only extend the
   retention of B12. The rest of the client is that of B12.
