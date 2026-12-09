@@ -1240,8 +1240,9 @@ agreement is on the root and the handle, as in B15.
   [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35 for
   the restated LLP 0156 B10 item 3 and B2. LLP 0157 B19 adds the root
   Blob fields, Dates and symbols of LLP 0157 B17 beside these Dates, in
-  development only. A production ordinary part with them stays open, as
-  LLP 0157 B18 states.
+  development only. LLP 0157 B20 adds, in production, the ordinary part
+  of `MX` and the root Blob fields of LLP 0159 B1 over it (`MXET` and
+  `MXRET`).
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other
