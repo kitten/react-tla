@@ -1890,8 +1890,10 @@ development premise.
   [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay open, as
   in B10, LLP 0126 B10 and LLP 0130 B16.
   [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) B18 gives
-  outcome Blob leaves beside these Dates only for one `X` field as the
-  only root field, not for the mixed roots of this section.
+  outcome Blob leaves beside these Dates for one `X` field as the only
+  root field. LLP 0158 B19 gives them, in production, for `MXT` with
+  the placements of LLP 0158 B15–B18 in each handle (`MBT`), not for
+  the development classes of this section.
 
 ### B19: Outcome Dates beside the root families of B17, `MXSBT`, `MXSBQT`, `MXSDT` and their `-P` classes
 

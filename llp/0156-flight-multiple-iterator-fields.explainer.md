@@ -5166,6 +5166,9 @@ development premise.
   abort, malformed input and the renderer lift of
   [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay open, as
   in LLP 0126 B10 and B27.
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) B19 gives
+  outcome Blob leaves beside the Dates of `MT`, in production, with the
+  placements of LLP 0158 B15–B17 in each handle (`MBT`).
 
 ### B36: Outcome Dates beside the root families of B28–B34, the `T` classes of `MDB` to `MDSD`
 
@@ -5734,8 +5737,13 @@ flush cuts can differ. No new outcome shape and no ruling.
   and Blob leaves in the record return of one single-shot field of
   `MB1`, with none in the yields. LLP 0158 B17 gives both together
   only for `MB1YUT`: Dates and Blob leaves in the yields and in the
-  record return of one single-shot field of `MB1`. The other cases
-  stay open with the first missing facts of LLP 0158 B15–B17.
+  record return of one single-shot field of `MB1`. LLP 0158 B18 gives
+  the `X` versions of B15–B17 for one `X` field of `MB1`, also with no
+  reader. LLP 0158 B19 gives `MBT`: `k ≥ 2` fields with these
+  placements in each handle, beside an empty ordinary part or one of
+  the form of B27, not the ordinary part of `M` of this section. The
+  other cases stay open with the first missing facts of LLP 0158
+  B15–B19.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
