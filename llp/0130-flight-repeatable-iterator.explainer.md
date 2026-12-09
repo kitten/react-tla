@@ -16,7 +16,11 @@ correspondence for one main response, not the byte/iterator product of
 [LLP 0129](0129-flight-byte-iterator-product.explainer.md). B12 and B13
 transfer the successful case without Blob leaves to development builds.
 B14 extends that transfer to every finite positive number of readers,
-with one reader as a separate claim. B15 adds zero readers.
+with one reader as a separate claim. B15 adds zero readers. B16 adds
+valid singly held Dates in the item trees and record returns of one
+`X` as the only root field, with any finite number of readers, in
+production, and B17 transfers them to the development classes of B14
+and B15.
 
 ## Behaviour
 
@@ -1028,6 +1032,278 @@ this. It derives the client steps above from the source.
 counts. Blob leaves are outside `MX1`. Ordinary Rejecting X is not
 checked, and Q64 stays a counted FAIL.
 
+### B16: Valid Dates in the outcomes of one `X`, `MX1T` and `MX1T0`
+
+Prose-only. B16 extends
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B10 from one
+single-shot field to one `X` as the only root field. It is a positive
+source proof in prose at the pin for every finite number of items,
+nodes, Dates, readers and calls. It reads committed source with
+`git show`. It uses no build, probe, model or gate, and no model checks
+it.
+
+**Production base.** `MX1` of
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B12: one `X` field with any finite number `r ≥ 0` of readers and the
+call program of LLP 0157 B1 item 5, no Blob leaf, in the ledger-off
+profile of LLP 0134 and in the pinned build with the flag on and no
+authored ledger use (LLP 0157 B1 item 6).
+
+**Inputs.** An input of `MX1T` is an input of `MX1` with `r ≥ 1` and
+with valid native Dates added to the outcomes of its generator `g`
+under input items 1–3 of LLP 0126 B10, read with `g` in place of the
+generator of LLP 0126 B1:
+
+1. **Placement.** Each Date is the value of an own field of a record,
+   or the element at an own index of a dense array, and that record or
+   array is a node of the tree of a model item of `g`, or of the tree
+   of the return `ρ0` of `g` when `ρ0` is a record that is not an
+   array. No Date is a whole item, the whole return, the root `R` or
+   its field, a node of an array return, a Map key or value or a Set
+   member.
+2. **Date premises.** The premises of LLP 0159 B26, as LLP 0126 B10
+   input item 2 states them. Each Date is held by its one slot only and
+   is disjoint from `R`, the iterable `I`, `g`, every other Date and
+   every other node of every outcome. So shared and invalid Dates are
+   not in `MX1T`.
+3. **Base.** With each Date replaced by `null` at its own slot, the
+   input is an input of `MX1` with the same `r` and the same call
+   program. DS of LLP 0159 B26 is needed only for a claim that compares
+   the bytes of the Date text.
+
+An input of `MX1T0` is such an input with `r = 0`. It is a separate
+claim below. `ρ0` names the return here, because `r` is the reader
+count.
+
+**Server.** LLP 0157 B2 shows that the walk of the field calls the
+method of `I` once and passes `I` and `g` to the serializer of
+single-shot fields, which compares the two objects only to choose the
+start tag
+(`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+Each later step of the stream task, the item emission and the return
+outline is the code of LLP 0126 B2. So server items 1–6 of LLP 0126
+B10 hold as they are, with `I` in place of the generator as the handle
+key:
+
+1. Each Date of an item is converted once, by the `resolveModel` walk
+   of the model row of that item, to a `$D` marker before the
+   long-text test.
+2. The task-root pass of the return outline `u` reads no field, and
+   the row walk of `u` converts each Date of `ρ0` once.
+3. `D`, `A`, the pending units, the length fields and the branches do
+   not change. No Date gets an ID, a task, a row, a dedupe or path
+   entry or a ledger reference. The keys of the dedupe map are those of
+   LLP 0157 B12 item 1: `R`, `I` and the objects of the return tree.
+4. The authored slot keeps its Date.
+5. With the flag on, the steps are those of LLP 0126 B10 item 5 and
+   the three steps of an `X` field in LLP 0157 B8. A Date adds none.
+6. The word is that of LLP 0157 B12 item 2. A Date changes only the
+   text of the model row of its holder.
+
+The readers and their calls touch no server state (LLP 0157 B3). So
+these facts do not depend on `r`, also for `r = 0`.
+
+**Client: one parse per chunk.** The `X` row installs the controller
+of LLP 0157 B4
+(`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+An item model row at `s` fills or appends a cell with the text
+`{"done":false,"value":` and the row and `}`. `C` fills or appends the
+terminal cell with `{"done":true,"value":` and the reference to `u`
+(`Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
+A resolved cell or the chunk `u` is parsed only by
+`initializeModelChunk`
+(`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+Each call site that this input reaches runs it only when the status is
+`RESOLVED_MODEL`: the `then` of a chunk (line 335 of
+`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`),
+the eager parse of a fill with listeners (line 1038 of
+`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`)
+and `getOutlinedModel` (line 2697 of
+`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+Before it parses, `initializeModelChunk` sets the status to `BLOCKED`
+(lines 1201–1213 of `ReactFlightClient.js`). The only write of
+`RESOLVED_MODEL` to an existing chunk is in `resolveModelChunk`, and it
+runs only on a pending chunk (lines 1019–1031 of that same source). So
+each cell and `u` is parsed at most once. A blocked cell later settles
+with the value of that one parse, in place (LLP 0130 B4). The close
+sweep does not parse a resolved chunk
+(`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+
+**Client: the Dates of one chunk.** The parse of a cell or of `u`
+revives each `$D` marker at its own key or index, by case `D`, which
+returns `new Date(Date.parse(value.slice(2)))`
+(`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`),
+as in LLP 0126 B10 client item 2. Each such step allocates a new Date.
+So the one parse of a chunk gives exactly one client Date per Date slot
+of its outcome, and the Dates of two different slots are different
+objects. The terminal cell reaches `ρ0` through the default case of
+`parseModelString` (line 3370 of `ReactFlightClient.js`), which calls
+`getOutlinedModel` with `createModel`. For the key `value`,
+`createModel` returns the model itself
+(`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
+So the terminal cell holds the one decoded `ρ0` of `u`. By LLP 0157
+B2 the only dedupe hit of the handle is its return outline root at its
+own ID, so the reference in `C` is the only wire reference to `u`, and
+no other parse reads `u`. A Date is not a
+chunk value, and no reference targets, writes or traverses a Date
+(LLP 0159 B26, "Revival and induction").
+
+**The Date identity partition.** Take as Date sites the triples
+`(ρ, k, p)`, where reader `ρ` makes call `k ≤ t` and `p` is the path
+of a Date slot in the outcome of ordinal `k`. Its **authored Date** is
+the Date at `p` in item `k` of `g` for `k ≤ n`, and in `ρ0` for
+`k = t`. Its **client Date** is the value at `p` in the outcome that
+the call settles with. By the site law of LLP 0157 B4, call `k ≤ t` of
+any reader returns cell `k - 1`. So:
+
+1. **Same designated cell across readers.** Two sites `(ρ, k, p)` and
+   `(ρ', k, p)` with `ρ ≠ ρ'` have the same authored Date. Both calls
+   return the same cell, in every schedule (LLP 0157 B5 relation 1).
+   That cell is parsed once, and the listeners of every reader get its
+   one stored result object (LLP 0130 B4). So both sites have the same
+   client Date. This holds for a reader that is made or served after
+   `C` or EOF, because the cells stay retained and a closed controller
+   returns the stored cell below `LC` (LLP 0157 B4 closed lemma,
+   LLP 0130 B5). It also holds at `k = t`, where every reader gets the
+   one decoded `ρ0`.
+2. **Distinct cells or slots.** Two sites with different `k`, or with
+   the same `k` and different `p`, have different authored Dates,
+   because each Date is singly held and disjoint from the others (input
+   item 2). Different `k` give different cells, each parsed once, and
+   the terminal cell reads `u` only once. Different `p` in one outcome
+   are different `new Date` steps of one parse. So the client Dates are
+   different objects. A client Date is also different from every other
+   decoded node and from the authored Date. Equal epochs are not an
+   alias test.
+3. **One reader.** One reader never repeats a site (LLP 0157 B5
+   relation 2), so it sees each client Date once.
+4. **No Date past `t`.** A reserved surplus cell parses its done JSON,
+   and a fast-path chunk holds `{done: true, value: undefined}`
+   (LLP 0157 B5). Neither holds a Date. So relation 3 of LLP 0157 B5
+   adds no Date site, and its schedule dependence does not touch a
+   Date.
+
+So the client Dates are equal objects at two sites exactly when the
+authored Dates are equal objects. The relation is the same in every
+completed schedule. It is derived here from the source. It is not
+assumed from the alias partition of LLP 0157 B5, which names the
+allocations of LLP 0126 B1 and adds no Date, and LLP 0159 B26 adds no
+identity observation. B16 makes no ruling on whether the certified
+observation includes this relation. B7 of LLP 0157 holds either way,
+because the relation does not depend on the schedule.
+
+**Epoch and observation.** By the language facts of LLP 0159 B26 each
+client Date has the authored time value `t` of its Date, with no DS.
+The observation of LLP 0157 B5 is extended at each Date site by a
+native Date of the client realm with that time value, at the same own
+key or index. Key order, presence and sizes are those of the base.
+
+**Result for `MX1T`.** Under these premises B2–B8 of LLP 0157 hold for
+`MX1T` through LLP 0157 B12, in both ledger profiles, with the Date
+steps of LLP 0126 B10, the outcome law and relations 1–3 of LLP 0157
+B5, the observation extended by Date kind and epoch, and the Date
+identity partition above.
+
+**Zero readers, `MX1T0`.** The server facts above hold for `r = 0`.
+On the client no factory call is made, so no cell is reserved or
+returned, no cell is parsed and `u` is not parsed. B15 client items
+1–4 derive this for development. The steps they use to place, close
+and retain cells are not development branches (lines 4096–4231 and
+6074 of `ReactFlightClient.js`, with the parse and the resolved chunk
+of `u` at lines 988, 1337 and 3738). The only factory call of the
+client is at line 4228, for `x`, and the other reads that B15 client
+item 1 names are `typeof` tests that call nothing. So these items hold
+in production too.
+So no client Date is allocated for any Date of `g`. B16 makes no claim
+on client Dates for `MX1T0`, and it does not count a Date that no
+reader reaches as observed. For `MX1T0`, B2–B8 of LLP 0157 hold through
+LLP 0157 B12 with the Date steps of the server only, and the
+agreement is on the root and the handle, as in B15.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Mixed roots.** `MX` with Dates beside other fields is not attempted.
+  The first missing fact is that of LLP 0126 B10: a restatement of
+  LLP 0156 B10 item 3 and of the job isolation of LLP 0156 B2 with Date
+  slots in outcomes.
+- **Other placements and families.** A Date as a whole item or the
+  whole return, a Date in an array return, in a Map or a Set, shared
+  and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other
+  iterables, hints, failure, abort, malformed input and the renderer
+  lift of [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay
+  open, as in LLP 0126 B10 and LLP 0157 B10.
+
+### B17: Development inputs with Dates, `SXRT`, `SXR1T`, `SXR0T` and their `-P` classes
+
+Prose-only. B17 transfers B16 to the development classes of B14 and
+B15. It reads committed source with `git show`. It uses no build,
+probe, model or gate, and it adds no runtime evidence. No model checks
+it.
+
+**Inputs.**
+
+1. **`SXRT` and `SXRT-P`.** An input of `SXR` or `SXR-P` (B14), with
+   `r ≥ 2`, and with the Dates of B16 input items 1–3. So it is an
+   input of `MX1T` with the development profile of B12 or B13, DX,
+   default intrinsics and a return that is not an array.
+2. **`SXR1T` and `SXR1T-P`.** The same with exactly `r = 1`, from
+   `SXR1` or `SXR1-P` (B14). These are separate claims.
+3. **`SXR0T` and `SXR0T-P`.** The same with exactly `r = 0`, from
+   `SXR0` or `SXR0-P` (B15). So each is an input of `MX1T0`. These are
+   separate claims.
+
+The classes without `-P` are conditional and are not proofs for the
+default bundle of the pin. The `-P` classes are.
+
+**Server.** The development steps that a Date meets are those of
+LLP 0126 B11 server items 1–4: the conversion warning of `resolveModel`
+does not fire at a Date slot, because the value there is a Date
+(lines 3584–3590 of
+`Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`).
+The Date reaches no record check and makes no capture. The development
+loop of `renderFragment` writes nothing for a Date element. `P`, `Δ`
+and the bounds do not change. A Date adds no W row, debug unit or
+diagnostic ID. In a `-P` class a Date makes no task, ping, thenable or
+forwarding call, so no timing `D` row is queued and `N` stays first on
+main. These steps are steps of the item and return walks, which an
+`X` field shares with a single-shot field (B16 server). The one
+development step that an `X` field adds, the read of `_debugInfo` of
+`I` (B12 server item 2), reads no outcome. So the server results of
+B14 and B15 hold for these inputs, with the Date steps of B16.
+
+**Client.** Case `D` has no development branch. The revival of a Date
+makes no `getOutlinedModel` call, so it makes no transfer of debug
+entries, no `_receivedDebugInfo` write and in a `-P` class no
+`_children` push (LLP 0126 B11 client). The chunk values of this input
+are the root `R`, the decoded iterable, the result objects of the
+cells, the fast-path results and the return `ρ0` at `u`. No Date is a
+chunk value (B16 input item 1). B12 client items 1, 3 and 4 write
+`_debugInfo` only to chunks, to wrappers and to the decoded
+iterable. So no decoded
+Date gets `_debugInfo` or another own property. The development `then`
+resolves each wrapper with the stored chunk value (B12 client item 4,
+B14 client item 4). So every listener of every reader of one cell gets
+the one stored result object, and with it the same client Dates. The
+late service of B12 client item 6 and B14 client item 6 parses a
+retained cell once, with no debug row. A Date adds no chunk, no
+pending unit and no retain, so the pending count, the retention and
+the timer of B13 do not change.
+
+**Result.** Under these premises the results of B14 hold for `SXRT`,
+`SXRT-P`, `SXR1T` and `SXR1T-P`, with the Date steps, the observation
+and the Date identity partition of B16. With one reader, item 1 of
+that partition has no second reader, and items 2–4 hold. The
+results of B15 hold for `SXR0T` and `SXR0T-P`, with the server Date
+steps of B16 and no client Date, as for `MX1T0`. No decoded authored
+value differs from production. The client metadata of B12 and the
+bookkeeping of B13 are outside the observation, with no ruling.
+
+**Limits.** The limits of B12–B16 stay. A two-reader input of B1 with
+Dates is an input of `SXRT` with `r = 2`. B17 does not restate
+`SXD` and `SXD-P` separately.
+
 ## Boundary contract
 
 The correspondence maps one successful or ordinarily rejecting producer enumeration to
@@ -1038,7 +1314,10 @@ latch additionally fixes a demand-dependent shared rejection frontier.
 There is no client-to-producer demand edge. In development, B12 and B13
 keep this correspondence for `SXD` and `SXD-P` only. B14 keeps the
 certified observation of LLP 0157 B5 for `SXR`, `SXR-P`, `SXR1` and
-`SXR1-P` only, and B15 for `SXR0` and `SXR0-P` only.
+`SXR1-P` only, and B15 for `SXR0` and `SXR0-P` only. B16 and B17 add
+the Date steps and the Date identity partition of B16 for `MX1T` and
+its development classes, and the server Date steps only for zero
+readers.
 
 ## Sources
 
@@ -1071,8 +1350,8 @@ certified observation of LLP 0157 B5 for `SXR`, `SXR-P`, `SXR1` and
   `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`.
   The per-cell error assignment is at lines 917–925.
-- Development (B12–B15): the citations in those sections, read from the
-  committed pin with `git show`.
+- Development (B12–B15) and Dates (B16–B17): the citations in those
+  sections, read from the committed pin with `git show`.
 
 ## Invariants
 
@@ -1084,7 +1363,7 @@ result cell, and each observed prefix is local to its reader.
 ## Model
 
 B9–B10 model only abstract pinned slot service. B11 is a separate
-paper assessment. No model checks B12–B15. Other failures and cancellation,
+paper assessment. No model checks B12–B17. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.
@@ -1095,7 +1374,7 @@ Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
 audited pair as a pinned React bug and allow-lists only its gate failure.
 See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
-B12–B15 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
+B12–B17 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
 Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
 
@@ -1128,7 +1407,7 @@ surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
 
-B12–B15 are a source proof in prose only. Run the LLP reference and
+B12–B17 are a source proof in prose only. Run the LLP reference and
 pairing checks on the exact committed archive, and seal that archive,
 the scoped pinned React source and the check logs. No runtime, wire,
 boundary or model probe, build or gate is part of them.

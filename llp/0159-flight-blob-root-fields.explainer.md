@@ -4250,6 +4250,10 @@ this family, needs a family and delivery argument for that site.
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 gives
 that argument for nested slots of the item trees and record returns
 of one single-shot handle, and B11 its development transfer.
+[LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 gives it
+for one `X` as the only root field, with an identity partition
+derived for the readers of that handle, and B17 its development
+transfer.
 Local-time or locale reads need an appropriate host premise and a
 declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
 hint inventory, delivery and bounded renderer lift, respectively.

@@ -971,14 +971,17 @@ kind and epoch, and one client Date per Date slot.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Repeatable `X`.** Not attempted. The readers of a designated cell
-  share its decoded objects
+- **Repeatable `X`.** Not attempted here. The readers of a designated
+  cell share its decoded objects
   ([LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-  B5 relation 1), so they would share each client Date. LLP 0157 B5
+  B5 relation 1), so they share each client Date. LLP 0157 B5
   certifies the alias partition of the named allocations, and
-  LLP 0159 B26 adds no identity observation for a Date. No LLP states
-  whether a shared client Date is in that partition. That is the first
-  missing fact.
+  LLP 0159 B26 adds no identity observation for a Date.
+  [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 derives
+  the Date identity partition from the source for one `X` as the only
+  root field, in production, and B17 transfers it to development. An
+  `X` field in a mixed root stays open with the fact of the next
+  item.
 - **Mixed roots.** Not attempted. LLP 0156 B10 item 3 and LLP 0157
   B17 input item 4 state that no outcome reaches a Date. The first
   missing step is a restatement of that item, and of the job isolation
