@@ -69,6 +69,11 @@ reproduced finite lockstep and mutant checks. It remains F evidence:
 the arbitrary-size parametric lift and pinned-source transfer are open.
 No producer row or iterator cell closes in this batch.
 
+LLP 0166 records an independently audited Q60 reduction for three
+abstract Date–Blob composition safety properties. All 17 mutants were
+caught in the focused rerun. The MB1YT source refinement and base
+agreement remain open. Producer and iterator closure counts are unchanged.
+
 ## ETA
 
 No formal units have closed in this baseline, so there is no observed
