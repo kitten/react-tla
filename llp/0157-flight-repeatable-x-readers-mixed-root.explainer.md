@@ -2506,7 +2506,8 @@ No new outcome shape and no ruling.
   its result, and LLP 0158 B24 gives `MB1+SDTP`: `MB1+SDT` with these
   Promise fields. LLP 0158 B25 gives `MB1+TPD` and B26 gives
   `MB1+SDTPD`: these classes with valid singly held Dates at field and
-  index slots of the results.
+  index slots of the results. LLP 0158 B27 gives `MB1+TPS`: `MB1+TP`
+  with registry symbols at field and index slots of the results.
 - **Development.** B21 does not transfer `MXE1T` or `MXE1T0` to a
   development profile.
 - **Other placements and families.** As in B20.

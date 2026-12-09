@@ -5751,9 +5751,10 @@ flush cuts can differ. No new outcome shape and no ruling.
   its result. LLP 0158 B24 gives `MBSDTP` and `MB1+SDTP`: `MBSDT` and
   `MB1+SDT` with these Promise fields. LLP 0158 B25 and B26 give
   `MB1+TPD`, `MBTPD`, `MBSDTPD` and `MB1+SDTPD`: these classes with
-  valid singly held Dates at field and index slots of the results. The
-  other cases stay open with the first missing facts of LLP 0158
-  B15–B26.
+  valid singly held Dates at field and index slots of the results.
+  LLP 0158 B27 gives `MB1+TPS`: `MB1+TP` with registry symbols at field
+  and index slots of the results. The other cases stay open with the
+  first missing facts of LLP 0158 B15–B27.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
@@ -6116,7 +6117,9 @@ and the flush cuts can differ. No new outcome shape and no ruling.
   record or dense array as its result, and LLP 0158 B24 gives
   `MB1+SDTP`: `MB1+SDT` with these Promise fields. LLP 0158 B25 gives
   `MB1+TPD` and B26 gives `MB1+SDTPD`: these classes with valid singly
-  held Dates at field and index slots of the results.
+  held Dates at field and index slots of the results. LLP 0158 B27
+  gives `MB1+TPS`: `MB1+TP` with registry symbols at field and index
+  slots of the results.
 - **Ordinary values outside the list of `ME1` item 2.** Not in
   `ME1T`. For the element sentinel the first missing fact is the
   special element behavior that LLP 0133 names. For Dates or symbols
