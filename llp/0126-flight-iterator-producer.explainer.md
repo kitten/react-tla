@@ -993,7 +993,10 @@ kind and epoch, and one client Date per Date slot.
   root families of LLP 0156 B28–B34 and LLP 0157 B17. LLP 0156 B37 and
   LLP 0157 B20 join them in production with the ordinary part of `M`
   of LLP 0156 B10 and of `MX`, and with the root Blob fields of
-  LLP 0159 B1 over them (`MET`, `MRET`, `MXET` and `MXRET`).
+  LLP 0159 B1 over them (`MET`, `MRET`, `MXET` and `MXRET`), with
+  `k ≥ 2`. LLP 0156 B38 and LLP 0157 B21 give the separate classes
+  `ME1T`, `MXE1T` and `MXE1T0`: one single-shot or `X` field beside a
+  nonempty ordinary part, with no root Blob field.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,

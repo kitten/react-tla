@@ -65,7 +65,9 @@ subclass `MO` of `M` that underlies `MD` (`MT`), and to `MD` and
 Date slots. B36 adds those Dates to the development roots of B28–B34
 (`MDBT` to `MDSDT` and their `-P` classes). B37 adds them in
 production to the ordinary part of `M` of B10 (`MET`) and to the root
-Blob fields of LLP 0159 B1 over that part (`MRET`).
+Blob fields of LLP 0159 B1 over that part (`MRET`), with `k ≥ 2`. B38
+is a separate claim for one single-shot field beside a nonempty
+ordinary part of `M`, with no root Blob field (`ME1T`).
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -496,7 +498,8 @@ this class only when its jobs touch that state in the same way.
      B35 restates this item, and B2, for valid Dates in the item and
      return trees of a handle. B36 reads that restatement on the
      development roots of B28–B34, and B37 on the ordinary part of `M`
-     and the root Blob fields of LLP 0159 B1.
+     and the root Blob fields of LLP 0159 B1. B38 reads it with `k = 1`
+     beside a nonempty ordinary part and no root Blob field.
 
   Two kinds of identity must be kept apart here. An outcome object is
   **fresh**: its generator allocates it, and no other authored value
@@ -590,7 +593,8 @@ Prose-only.
   B32–B34, and the Dates in outcomes of B35 with the restated B10
   item 3 and B2, and their join with the root families of B28–B34 in
   B36, and in production with the ordinary part of `M` and the root
-  Blob fields of LLP 0159 B1 in B37.
+  Blob fields of LLP 0159 B1 in B37, and with one single-shot field
+  beside a nonempty ordinary part of `M` in B38.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
@@ -604,9 +608,10 @@ Prose-only.
   the symbol steps of LLP 0133 B2–B4 and the flush cut of LLP 0135 B2
   within B32–B34, and the Date steps of LLP 0159 B26 within B34, and
   the Date steps of LLP 0126 B10 and B11, the language facts of
-  LLP 0159 B26 and the parse count of LLP 0130 B16 within B35–B37,
-  and the Date allocations of LLP 0133 B1 and B4 and the Blob steps of
-  LLP 0159 B2–B9 within B37.
+  LLP 0159 B26 and the parse count of LLP 0130 B16 within B35–B38,
+  and the Date allocations of LLP 0133 B1 and B4 within B37 and B38,
+  the Blob steps of LLP 0159 B2–B9 within B37, and the joint domain
+  and agreement of LLP 0134 within B38.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
@@ -632,7 +637,9 @@ Prose-only.
   as a premise only, and DS only for byte claims. For B37 also the
   premises of `ME` or `MRE`, the Date premises of LLP 0159 B26 for
   each outcome Date with one slot each, and DS only for byte claims.
-  They restrict the proof, not Q62's legal schedules.
+  For B38 also the premises of `ME1`, the Date premises of LLP 0159
+  B26 for each outcome Date with one slot each, and DS only for byte
+  claims. They restrict the proof, not Q62's legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
 
@@ -5711,8 +5718,10 @@ flush cuts can differ. No new outcome shape and no ruling.
 - **Blob leaves in outcomes,** the bases `MB`, `MB1` and `MB1+` of
   LLP 0159 B1. The first missing fact is a Date certificate for an
   item job that makes Blob tasks. LLP 0126 B10 has no Blob leaf.
-- **One field.** B1 and B35 need `k ≥ 2`. B37 does not attempt an
-  input of `M` with `k = 1` beside an ordinary part.
+- **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
+  `MET` and `MRET` do not include `k = 1`. B38 gives the separate
+  class `ME1T`: one single-shot field beside a nonempty ordinary part
+  of `M`, with no root Blob field.
 - **Development.** B36 gives the development classes. B37 does not
   transfer `MET` or `MRET` to a development profile.
 - **Other placements and families.** As in B35: whole-item or
@@ -5720,6 +5729,361 @@ flush cuts can differ. No new outcome shape and no ruling.
   and invalid outcome Dates, aliases across outcomes, symbols in
   outcomes, the element sentinel key, hints, failure, abort, malformed
   input and the renderer lift of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Byte claims.** The bytes of a Date text without DS and the flush
+  cuts are not claimed.
+
+### B38: Outcome Dates beside an ordinary part with one single-shot field, `ME1T`
+
+Prose-only. B38 is a separate claim. It does not widen B35 or B37,
+which keep `k ≥ 2`. B38 takes the steps of B37 for `ME` and checks
+each of them again with one single-shot field beside a nonempty
+ordinary part of `M` of B10, with no root Blob field. It uses
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B10 as the
+local lemma for the one handle. It is a positive source proof in prose
+at the pin for every finite number of ordinary nodes, Promises,
+collections, ordinary Dates, symbols, items, outcome Dates and calls.
+It reads committed source with `git show`. It uses no build, probe,
+model or gate, and no model checks it. It uses no step of B27–B34 or
+B36.
+
+**Production base `ME1`.** An input of `M` of B10 with `k = 1`, which
+B10 admits, under these terms:
+
+1. **One field.** `R` has one iterator field `f1`. It holds a fresh
+   native async generator `g1` that satisfies LLP 0126 B1 and B1
+   items 1–5 read for one field. So its outcome trees are fresh, in
+   the LLP 0107 record, dense array and native binary leaf domain, and
+   hold no `R`, generator, Promise or handle. Its outcome list is fixed
+   by the author, and its code makes no cross-field, hint, `react-dom`
+   or Flight call. It has one reader with a fixed finite number `c1`
+   of no-argument `next()` calls, and the profile and bounds of B1
+   item 5 hold. The return `r1` is not an array.
+2. **Nonempty ordinary part.** `R` has at least one own field other
+   than `f1`. Each such field, with all that it reaches, is in the
+   joint covered domain of
+   [LLP 0134](0134-flight-producer-word-certificate.explainer.md)
+   outside its iterator field. That domain is a finite acyclic
+   combination of these families only:
+   - LLP 0107 addressable plain records and dense arrays, with the key
+     restrictions of LLP 0107, and the LLP 0107 leaves: `null`,
+     booleans, JS numbers, BigInt, `undefined`, ordinary text and the
+     native binary types of LLP 0097;
+   - successful native Promises at the slots that LLP 0107 and
+     LLP 0117 admit, each fulfilled with a value of this list that is
+     not a thenable (LLP 0107);
+   - valid native Dates with no added properties, and registry symbols
+     other than the element sentinel `Symbol.for('react.transitional.element')`,
+     at ordinary field, index or result slots, as LLP 0133 admits them;
+   - the closed-outline Maps and Sets of LLP 0117, with the direct keys
+     and members that LLP 0117 admits, and with no Date or symbol
+     reachable through their lists (LLP 0134).
+
+   The sharing inside the ordinary part is the sharing that LLP 0134
+   B8 admits. B10 items 1–3 hold: native Promises with no `status`
+   field before discovery, native Dates with the native `toJSON`, the
+   bound `AM` with `k = 1`, and disjointness in both directions.
+3. **No Blob.** The input has no root Blob field of
+   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1, no Blob
+   in the ordinary part and no Blob leaf in an outcome. The families
+   of item 2 and the outcome domain of item 1 hold no Blob.
+
+`ME1` is in the joint covered domain of LLP 0134, which admits one
+root field that holds a returning LLP 0126 generator with fresh,
+disjoint outcome trees free of symbols. LLP 0134 B5 covers it in the
+ledger-off profile, under the premises of B10. B12 covers it in the
+pinned build with the flag on and no authored ledger use, because B12
+is stated for `M` of B10, and B10 admits `k ≥ 1`. LLP 0157 B12 item 5
+and LLP 0158 B14 use the same reading. `ME1` and `ME` of B37 have no
+common input, because `ME` has `k ≥ 2`. With an empty ordinary part
+the root is the root of LLP 0126 B10 with its own key. That case is
+not in `ME1`.
+
+**Class.** `ME1T` is `ME1` with outcome Dates. It is a production
+class, in both ledger profiles. B38 has no development class.
+
+**Inputs.** An input of `ME1T` is an input of `ME1` with valid native
+Dates added to the outcomes of `g1`, under these terms:
+
+1. **Placement.** Each outcome Date is the value of an own field of a
+   record, or the element at an own index of a dense array, and that
+   record or array is a node of the tree of a model item of `g1`, or
+   of the tree of `r1` when `r1` is a record. No outcome Date is a
+   whole item, the whole return, `R`, a field of `R`, a node of the
+   ordinary part, a Promise result or a value in a collection list.
+2. **Outcome Dates.** Each outcome Date satisfies the premises of
+   LLP 0159 B26, as LLP 0126 B10 input item 2 states them. Each one is
+   held by its one slot only. It is disjoint from `R`, `g1`, every node
+   of the ordinary part, every Promise and its result, every Map, Set
+   and collection list, every Date of the ordinary part, every other
+   outcome Date and every other node of every outcome.
+3. **Ordinary Dates.** The Dates of the ordinary part keep the
+   premises of item 2 of `ME1`. B38 does not require that such a Date
+   is held by one slot. LLP 0133 B1 decodes one Date for each
+   materialized slot, and B38 keeps that relation.
+4. **Base.** With each outcome Date replaced by `null` at its own
+   slot, the input is an input of `ME1` with the same outcomes and
+   call program. The single-field run of `g1` with its Dates is an
+   input of `SUT` of LLP 0126 B10. DS of LLP 0159 B26 is needed only
+   for a claim that compares the bytes of a Date text.
+
+B38 adds no other premise.
+
+**Server.**
+
+1. **Reach.** Item 3 of B10 holds with outcome Dates, in this form for
+   one field:
+   - No walk of the ordinary part reaches `g1`, an outcome object or an
+     outcome Date. These walks are the root walk outside `f1`, every
+     Promise retry and every collection outline frame (B10). At `f1`
+     the root walk enters `serializeAsyncIterable`
+     (`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`),
+     which makes the stream task, queues the start row and makes the
+     first `next()` call
+     (`Source packages/react-server/src/ReactFlightServer.js:2134@f732f2ad70f3`).
+     It walks no outcome. B10 item 3 for the base states the rest, and
+     an outcome Date is the value of a slot of an outcome node only
+     (input item 1).
+   - An item or done job of the handle reaches no `R`, no node of the
+     ordinary part, no Promise, no collection, no ordinary Date, no
+     symbol slot and no generator. The Dates that it reaches are its
+     own outcome Dates, each at its one slot. *Proof.* An item job
+     walks its wrapper `{'': v}` and the tree of `v`. A done job makes
+     the outline `u` of `r1`. Its task-root pass reads no field, and
+     its row walk visits the tree of `r1` (LLP 0126 B10 server
+     item 2). These trees are disjoint from the ordinary part (B10
+     item 3 for the base), and the outcome Dates also (input item 2).
+     The walk does not enter a Date (LLP 0159 B26, "Nested walk"). ∎
+   - `g1` is held only by `f1`.
+
+   No clause about another handle is needed, because there is none.
+2. **Shared state.** At an outcome Date the job takes the steps of
+   B37 ("B2 with outcome Dates"): one native `toJSON` call that reads
+   no clock
+   (`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`),
+   then the string arm and the `$D` marker
+   (`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+   The shared state that B2 names is the same for one job of one
+   handle, so B37 items 1–5 hold with `k = 1`:
+   - **Counters and queues.** No ID, pending unit, task or row. No
+     import row and no read or write of `writtenSymbols`, because the
+     string arm returns before the symbol branch.
+   - **The dedupe map.** Its keys are `R`, `g1`, the nodes of the
+     ordinary part with the Promises and the collections, and the
+     objects of the tree of `r1`. An outcome Date gets no lookup and no
+     entry. An outcome walk meets no key of the ordinary part (item 1).
+     So the only hit of a job of the handle is its own outline root,
+     whose retry sets `modelRoot` first (B2 items 2–3).
+   - **The model root.** A Promise retry leaves a value of its own
+     task in `modelRoot`, and a collection outline leaves `null`
+     (B10). A job of the handle reads `modelRoot` only at its one hit.
+     A Date step reads no `modelRoot`.
+   - **The row size.** A Date adds its key length and its text length.
+     The frame of its job restores the counter (B2 item 4).
+   - **Task sets and the abort signal.** A Date makes no task and no
+     abort listener.
+
+   So the rows that a job of the handle pushes, with the IDs relative
+   to the counter at the start of the job, are those of the same job
+   in the `SUT` run of `g1` with its Dates. The reservations of the
+   ordinary part take the one counter between them, so only the
+   absolute IDs differ.
+3. **Counts and bound.** An outcome Date adds no ID, pending unit,
+   import row or length field. So the bound `AM` of B10 item 2 with
+   `k = 1`, the lifetime count of pending units, the debt and the
+   close of `ME1` do not change.
+4. **Word and order.** The word of `ME1` changes only in the text of
+   the model row of the holder of an outcome Date: an item row at
+   `s1` or the row at `u`. The marker is 28 or 31 ASCII bytes with no
+   escape and no LF (LLP 0126 B10 server item 3), so the LLP 0100
+   frame facts and the empty-row successors hold. The done job queues
+   `u` before `C`: `outlineModel` retries the outline task at once
+   (line 4245 of
+   `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`),
+   and the `C` row is queued after it (lines 2050 and 2061 of
+   `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+   Each item row is queued in an earlier job, and the regular queue is
+   FIFO (LLP 0135 B5). So every row that holds an outcome Date
+   precedes `C` on main. An outcome Date queues nothing. B38 makes no
+   claim that the flush cuts are those of the input with each outcome
+   Date replaced by `null`.
+5. **Ledgers.** With the flag on, B12 holds for `ME1`. Its alias arms
+   (B12 item 4) run only in the ordinary part, and an outcome walk
+   meets none of their keys (item 1). An outcome Date is not a dedupe
+   key, and the marker `$D` is not the ledger case `$y`. So `J1`–`J6`
+   of B12 hold, the flag adds no ID, pending unit or row, and the
+   client gets the word of the ledger-off build.
+
+**Client.** These are production steps.
+
+1. **Routing.** The row `s1:x` calls `startAsyncIterable`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+   line 6079), which makes one buffer, one latch and one write index
+   (lines 4102–4104 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   The rows at `s1` reach only this controller. All IDs are distinct
+   (B10 item 2). So a row of the ordinary part and a symbol row reach
+   a chunk of the response by their own ID, and no controller. The
+   only dedupe hit of the handle is its own outline root (server
+   item 2), and no walk of the ordinary part reaches an outcome object
+   (server item 1). So the only wire reference to `u` is in `C`. An
+   outcome has no `$@`, `$Q`, `$W` or symbol marker (input item 1,
+   B10 item 3). So no cell parse reads a chunk of the ordinary part.
+2. **Root waits and grant.** No outcome Date is in the root row, in a
+   Promise or collection row or in a symbol row. So the dependencies of
+   chunk 0 and of each Promise chunk are those of `ME1` (LLP 0134 B8).
+   The root is granted at the same step as in `ME1`. A wake fills only
+   its own slot, so no wake reads or writes an outcome Date slot. The
+   program gets the handle only from the root value, so it reads a
+   cell only after the grant.
+3. **One parse for each chunk.** Each cell and `u` is parsed at most
+   once. The argument of
+   [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16
+   ("Client: one parse per chunk") is about the status of one chunk
+   and the call sites of `initializeModelChunk`. It does not use the
+   start tag. The one reader gets each cell from one call
+   (LLP 0126 B4), and the terminal cell reads `u` through
+   `getOutlinedModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   No other parse reads `u` (item 1). No step of the ordinary part
+   changes the status of a cell, so the count holds with any demand
+   from a listener of chunk 0 or of a Promise chunk. Each parse of a
+   cell or of `u` revives each `$D` marker by case `D`, which returns
+   `new Date(Date.parse(value.slice(2)))`
+   (`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+   So it makes one client Date for each outcome Date slot. The Dates of
+   the ordinary part decode as in LLP 0133 B1.
+4. **Wake transients.** A cell can be parsed inside a wake, and the
+   fill of a reserved cell parses it in the dispatch of its row
+   (line 1038 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   Each such parse is one call of `initializeModelChunk`, which saves
+   `initializingHandler` and `initializingChunk` and restores both in
+   its `finally` block (lines 1338, 1339, 1354 and 1356 of
+   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   Case `D` reads neither variable and makes no handler. So an outcome
+   Date adds no read or write of these two transients.
+5. **Readiness and retain.** Case `D` makes no lookup, chunk,
+   dependency, listener or wait (LLP 0126 B10 client item 2).
+   Production has no pending count: `retainPendingChunk` and
+   `releasePendingChunk` act only under `__DEV__` (lines 553 and 579
+   of
+   `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
+   So an outcome Date adds no readiness edge and no retain.
+6. **Strong reachability after `C` and EOF.** In production
+   `hasGCedResponse` is false and `unwrapWeakResponse` returns the
+   response itself (lines 473 and 487 of
+   `Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`).
+   The handle is the iterator that line 4228 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
+   makes. Its `next` closes over the buffer, the latch and the response
+   (lines 4102, 4199 and 4217 of that source). A resolved cell holds
+   the response in its `reason` (line 998 of
+   `Source packages/react-client/src/ReactFlightClient.js:988@f732f2ad70f3`,
+   line 1033 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`),
+   and `initializeModelChunk` reads it there (line 1342 of
+   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   So each cell that the reader can still read is strongly reachable,
+   with the response, through ordinary references. EOF settles only
+   the chunks in the map of the response
+   (`Source packages/react-client/src/ReactFlightClient.js:6569@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`).
+   The cells are in the buffer, not in that map. For the stream chunk
+   `settleChunkOnClose` calls `error` or `close` of the controller
+   (`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`),
+   and both return at once after `C`, because the latch is set (lines
+   4153 and 4183 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   The chunk `u` is resolved and not yet parsed, or initialized with
+   its `reason` set to `null` (line 1261 of
+   `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`),
+   so `settleChunkOnClose` changes it in neither case. `C` precedes EOF
+   (server item 4). So EOF changes no cell and not `u`. A call after
+   `C` or EOF reads its retained cell and parses it once, at that
+   read.
+7. **The Date identity partition.** Take as Date sites the Date
+   allocations of the ordinary part (LLP 0133 B1: by result owner, or
+   by container and own slot) and the outcome sites `(m, p)`, where
+   the reader makes call `m ≤ t1 = n1 + 1` and `p` is the path of a
+   Date slot in the outcome of ordinal `m`. The authored Date of
+   `(m, p)` is the Date at `p` in item `m` of `g1` for `m ≤ n1`, and
+   in `r1` for `m = t1`. Its client Date is the value at `p` in the
+   outcome that the call settles with.
+   - **One call for each site.** The handle has one reader, and it
+     makes call `m` once. So a site has one call and one client Date,
+     also for a call after `C` or EOF (client item 6).
+   - **Two outcome sites, different cells or slots.** Different `m`
+     give different cells, each parsed once, and the terminal cell
+     reads `u` once. Different `p` in one outcome are different
+     `new Date` steps of one parse. So the client Dates are different
+     objects. The authored Dates are also different (input item 2).
+   - **No Date past `t1`.** A reserved extra parses its done JSON, and
+     a fast-path chunk holds `{done: true, value: undefined}`
+     (LLP 0155 B5). Neither holds a Date.
+   - **An outcome site and an ordinary allocation.** The client Date
+     of an outcome site is made by the parse of a cell or of `u`. The
+     client Date of an ordinary allocation is made by the parse of
+     chunk 0 or of a Promise chunk (LLP 0133 B1). A collection list
+     holds no Date (LLP 0134). So the client Dates come from different
+     parses and are different objects. The authored Dates are also
+     different (input item 2).
+   - **Two ordinary allocations.** The relation of LLP 0133 B1 and B4
+     holds unchanged. It is not the authored identity, and B38 does
+     not claim that it is.
+
+   So two outcome sites have the same client Date exactly when they
+   are the same site, and by input item 2 that is exactly when the
+   authored Dates are the same object. The relation is the same in
+   every completed schedule. B38 makes no ruling on whether the
+   certified observation includes it. The agreement holds either way.
+8. **Epoch and observation.** Each client Date at an outcome site has
+   the authored time value `t`, with no DS (LLP 0159 B26). The
+   observation of `ME1` is extended at each outcome site by a native
+   Date of the client realm with that time value, at the same own key
+   or index. Ordinary Dates, symbols, Promise results and collections
+   decode as in `ME1`.
+9. **Agreement and liveness.** Completed runs agree on the observation
+   of `ME1` extended by item 8: by LLP 0134 B5 with ledgers off, by B12
+   with the flag on, and by the schedule-independent relation of
+   item 7. Liveness is that of `ME1`: LLP 0134 B6 and the service of
+   LLP 0126 B4 for the one handle. An outcome Date adds no step that
+   needs service, and EOF grants nothing.
+
+**Result.** Under these premises the results of LLP 0134 B5 and of
+B10 and B12 for `M` with `k = 1` hold for `ME1T`, in both ledger
+profiles. The Date steps are those of LLP 0126 B10 for the one
+handle. The observation is extended by Date kind and epoch at each
+outcome site, with the partition of client item 7. Against the input
+with each outcome Date replaced by `null`, the counts of IDs, pending
+units, rows, import rows and dependencies are the same. The row text
+and the flush cuts can differ. No new outcome shape and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Root Blob fields with one field.** `MR` of LLP 0159 B1 over `M`
+  with `k = 1` is not attempted. The first missing fact is the reading
+  of LLP 0159 B4 item 2, B6 and B9 for the Blob keys, rows and ledger
+  steps beside the one handle of B38, as B37 reads them for `MRE`.
+- **One `X` field.** LLP 0157 B21 gives `MXE1T` and `MXE1T0`, with
+  this section as a lemma.
+- **The trees and leaves of LLP 0159 B12–B36, `MRQ` of LLP 0164, and
+  Blob leaves in outcomes** (`MB1+` of LLP 0158 B14). As in the limits
+  of B37.
+- **Ordinary values outside the list of `ME1` item 2.** Not in
+  `ME1T`. For the element sentinel the first missing fact is the
+  special element behavior that LLP 0133 names. For Dates or symbols
+  in collection lists it is the walk and token proof of the LLP 0134
+  open roles. Local and well-known symbols, invalid Dates and Dates
+  with added properties in the ordinary part, and every other family
+  that LLP 0134 does not admit, stay open as LLP 0134 B7 states.
+- **Development.** B38 does not transfer `ME1T` to a development
+  profile.
+- **Other placements and families.** As in B37: whole-item or
+  whole-return Dates, array returns, Maps and Sets in outcomes, shared
+  and invalid outcome Dates, symbols in outcomes, hints, failure,
+  abort, malformed input and the renderer lift of
   [LLP 0162](0162-flight-final-tree-lift.explainer.md).
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
@@ -5788,7 +6152,12 @@ B37 covers `MET` and `MRET`, the production roots `M` of B10 with
 `k ≥ 2` fields and no array return, and those roots with the root Blob
 fields of LLP 0159 B1, with the outcome Dates of B35, in both ledger
 profiles, under the premises that B37 names, with the outcome Date
-identity partition of B37.
+identity partition of B37. B38 covers `ME1T`, a separate production
+class: the roots `M` of B10 with one single-shot field, a nonempty
+ordinary part in the families that B38 lists, no Blob and no array
+return, with the outcome Dates of B35, in both ledger profiles, under
+the premises that B38 names, with the outcome Date identity partition
+of B38.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -5914,7 +6283,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B37 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B38 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

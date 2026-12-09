@@ -1242,7 +1242,9 @@ agreement is on the root and the handle, as in B15.
   Blob fields, Dates and symbols of LLP 0157 B17 beside these Dates, in
   development only. LLP 0157 B20 adds, in production, the ordinary part
   of `MX` and the root Blob fields of LLP 0159 B1 over it (`MXET` and
-  `MXRET`).
+  `MXRET`), with `k ≥ 2`. LLP 0157 B21 joins this section, in
+  production, with a nonempty ordinary part beside the one `X` field
+  and no root Blob field (`MXE1T` and `MXE1T0`).
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other
