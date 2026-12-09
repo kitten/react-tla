@@ -1000,6 +1000,12 @@ kind and epoch, and one client Date per Date slot.
   LLP 0157 B22 give the separate classes `MRE1T`, `MR1T`, `MXRE1T`,
   `MXRE1T0`, `MX1RT` and `MX1RT0`: one single-shot or `X` field with
   the root Blob fields of LLP 0159 B1.
+- **Blob leaves in outcomes.**
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) B15
+  gives the separate class `MB1YT`: Dates of this section beside Blob
+  leaves in the yields of one single-shot field as the only root
+  field, with the local rank of LLP 0158 B6 in place of the readiness
+  facts of B4.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,

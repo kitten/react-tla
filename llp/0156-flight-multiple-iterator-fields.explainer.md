@@ -5725,8 +5725,12 @@ flush cuts can differ. No new outcome shape and no ruling.
   the outcome walks and the cell parses, in the form of LLP 0159 B4
   item 2 and B6 that item 3 and client item 1 use here for B1–B9.
 - **Blob leaves in outcomes,** the bases `MB`, `MB1` and `MB1+` of
-  LLP 0159 B1. The first missing fact is a Date certificate for an
-  item job that makes Blob tasks. LLP 0126 B10 has no Blob leaf.
+  [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) B1, B12
+  and B14. The first missing fact is a Date certificate for an item
+  job that makes Blob tasks. LLP 0126 B10 has no Blob leaf. LLP 0158
+  B15 gives it only for `MB1YT`: Dates and Blob leaves in the yields
+  of one single-shot field of `MB1`. The other cases stay open with
+  the first missing facts of LLP 0158 B15.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
