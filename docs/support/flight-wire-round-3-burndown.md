@@ -74,6 +74,12 @@ abstract Date–Blob composition safety properties. All 17 mutants were
 caught in the focused rerun. The MB1YT source refinement and base
 agreement remain open. Producer and iterator closure counts are unchanged.
 
+LLP 0167 records audited finite DEV/production checks (three profiles,
+21 detected mutants). Source transfer is open: DEV defers callbacks
+that production can run synchronously, and reentrant registration can
+change callback order. The arbitrary-size reduction is incomplete.
+Closure counts are unchanged.
+
 ## ETA
 
 No formal units have closed in this baseline, so there is no observed
