@@ -1,7 +1,7 @@
 # Flight scalar data independence in successful main-only production
 
 **Type:** Explainer
-**Status:** Draft (Q60 lift pending re-review)
+**Status:** Draft
 **Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
@@ -183,8 +183,8 @@ Every content read of `Fault = "none"` and its universe:
 | `walk`, Promise field | none | none | none | the earlier root tokens |
 | `walk`, end | none | none | none | `impQ` of length at most 1 |
 | `settle` | `in[<<"p", j>>]`, as for a scalar field | as for a scalar field | `KeyId` | the read value, `next`, `wr`, `impQ` and `regQ` of length at most 1 |
-| `imp` | the head key, copied into `imps` and each filled slot | none; IDs are compared | none | the head ID and key, `imps`, waits and the decoded value at one slot |
-| `reg` | token contents and installed keys, copied into decoded values | none; IDs and slots are compared | the token of a slot, unique by `Functional(toks)`; the installed key of an ID, unique by `Functional(imps)` | tokens at both slots, `imps`, waits and the decoded value at one slot |
+| `imp` | the head key, copied into `imps` and each filled slot | none; IDs are compared | none | the head ID and key, zero or one tail row, `imps`, waits and the decoded value at one slot |
+| `reg` | token contents and installed keys, copied into decoded values | none; IDs and slots are compared | the token of a slot, unique by `Functional(toks)`; the installed key of an ID, unique by `Functional(imps)` | tokens at both slots, `imps` with `next = 3` to admit resolved refs, waits and the decoded value at one slot |
 | guards, `Done` | none | none | none | as for the label |
 | `Expect`, `ViolationPreserved` | a copy per slot | decoded value against expected value, per slot | none | a completed state with one varied slot |
 
@@ -225,14 +225,16 @@ The following maps keep the violation in the universe:
    `imp` and `reg` act slot by slot. Only `walk` and `settle` read the
    kind of a slot, and a Date allocation copies the slot name. So a
    violation is at one slot, which maps to `<<"f", 1>>` or
-   `<<"p", 1>>`.
+   `<<"p", 1>>`. Allocation fields are content-free and are not
+   renamed, so they cannot distinguish the two copies.
 4. **IDs.** `next`, row IDs, `pid` and the IDs in `wr`, `imps` and
    waits are content-free. They are copied, incremented and compared
    for equality. Both copies hold the same IDs. A step compares one head
    or token ID with the entries of one set, so two IDs below `next ≤ 3`
    give each outcome. For delivery, projecting next to 3 preserves
-   the below-next test because all retained reserved and delivered IDs
-   are mapped below 3.
+   the below-next test because the at most two witness IDs from item 5
+   are mapped injectively into {1, 2}. The regular-row action itself
+   does not read next.
 5. **Sets.** Each conjunct of `WellFormedSt` quantifies over at most two
    entries, and a step adds at most one entry to a set. `Lockstep`
    compares sets entry by entry. So a violation needs at most the new
@@ -242,7 +244,9 @@ The following maps keep the violation in the universe:
    as a witness against the appended row. For import delivery, keep the
    head and one tail row. This preserves a possible collision between
    the newly delivered ID and an ID still queued, which a head-only
-   universe cannot test.
+   universe cannot test. Regular delivery removes only the head. The
+   remaining regular rows are unchanged, so their functional token sets
+   remain valid.
 
 Each map keeps the label, the kinds and the equality pattern that the
 step reads. So a violation at any size gives one in the universe, which

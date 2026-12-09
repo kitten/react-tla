@@ -136,4 +136,9 @@ The re-review confirmed the ID repair and found two additional gaps in
 the finite universe. The updated check admits already-resolved reference
 reads and keeps a second import row to exercise head/tail overlap.
 New mutants cover both gaps and the original delivered-ID invariant.
-The abstract lift still awaits re-review and closes no coverage unit.
+The independent re-review of `ef2f377` accepted the B6 abstract Q60
+argument and reproduced all 16 mutant detections. B6 combines a checked
+step with explicit hand arguments about witnesses and renaming. Neither
+pinned-source refinement nor all-size CompletedAgrees is established.
+The coverage-unit counts remain unchanged, so there is still no observed
+closure rate from which to project a Q62 ETA.
