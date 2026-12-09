@@ -856,8 +856,8 @@ and the counted failures.
 
 Run LLP reference and pairing checks on the exact committed archive.
 Seal that archive, the scoped pinned React source and the check logs.
-The preceding LLP 0126 evidence manifest is verified separately and is
-not bundled. Its SHA256SUMS digest is
-`77fc310f127677152a47fd7eef06665763f615a3568d17e668409d0c635c58a2`.
+The LLP 0126 evidence manifest preceding B9 was verified separately
+and is not bundled with B9. Its SHA256SUMS digest is
+`41f311c7ee8782f79bfcdf0fac6caed39528e84551de9dc6fee298efa06e1662`.
 No runtime or wire probes, builds, models or gates are part of this
 proof.

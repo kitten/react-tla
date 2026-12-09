@@ -140,7 +140,8 @@ probe, a model run or a gate.
 
 **Profile.** Use the B1 profile with main only, replay off, ledgers
 off, no tee, no split, a null deferred store and a request that is
-not aborting. Keep the LLP 0113 seed: each task starts with a null
+not aborting. The selected ordinary task has an existing strong slot
+and a scalar result, as required by LLP 0118 B1. Keep the LLP 0113 seed: each task starts with a null
 `debugOwner` and `debugStack`, and there are no warnings.
 
 **Host premises.** These are assumptions. B5 does not derive them.
@@ -155,8 +156,8 @@ not aborting. Keep the LLP 0113 seed: each task starts with a null
 - H3. Each node made by Flight's own `then` calls is an await node,
   and `isAwaitInUserspace` is false for its captured stack.
 - H4. Neither the authored thenable nor a tracked Promise that the
-  visit dereferences has a string `displayName` or a non-null
-  `_debugInfo`.
+  visit dereferences has a string `displayName`. Each has null or
+  undefined `_debugInfo`.
 - H5. If the visit returns an I/O node N, then
   0 ≤ `timeOrigin` < N.end.
 - H6. N's filtered stack has F ≤ 1 frames. Among the string fields of

@@ -194,8 +194,9 @@ The next proof work, in dependency order rather than proposed exclusions:
    timing when both Node async-sequence lookups are absent. LLPs 0115 and
    0116 cover scalar-warning replay without and with that timing,
    respectively, under their host premises. LLP 0114 B5 derives the
-   LLP 0118 visitation premises for one selected I/O descriptor with
-   exactly one long string, no value, a private acyclic prefix and replay,
+   LLP 0118 visitation premises for one selected I/O descriptor on an
+   ordinary task with a strong slot and scalar result. The descriptor
+   has exactly one long string, no value and a private acyclic prefix, with replay,
    ledgers, tee and split off, under explicit host premises. It reuses the
    committed LLP 0118 alternate configuration without a new run, and it
    makes no claim that Node reaches that graph. Next account for other
