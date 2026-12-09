@@ -306,3 +306,14 @@ Phil's end review under Q59. This disposition changes no decided
 question and does not halt the independent producer or iterator work.
 The 35 producer rows and 76 iterator cells remain open, with two
 counted FAILs.
+
+### Check runtime rule
+
+For every Plan 9 child, profile commands expected to exceed about ten
+minutes before running them. Scope by affected configuration, use
+parallel execution and TLC workers where appropriate, and reduce a
+state space only with a justified Q60 argument. Keep all checks,
+invariants, witnesses and mutants. Put deep runs in a separate tier.
+Do not wait more than 30 minutes on one command. If a check cannot be
+made faster, record the command, timing and obstruction, and continue
+independent obligations. All pnpm commands remain offline.
