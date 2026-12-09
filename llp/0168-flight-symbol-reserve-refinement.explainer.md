@@ -44,9 +44,9 @@ branch at `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70
 | `L5353` | `:5353-5355`, a hit returns `serializeByValueID(existingId)` | the token is `<<"$", id>>` |
 | `L5357` | `:5357`, `value.description` | `name` is the key |
 | `L5359` | `:5359-5367`, the non-registry throw | `SymFor(k)` is the registry symbol of `k` |
-| `L5369` | `:5369`, `pendingChunks++` | `pend` |
-| `L5370` | `:5370`, `nextChunkId++` | `nci` |
-| `L5371` | `:5371`, `emitSymbolChunk` | appends `<<id, "$S", key>>` to `imp` |
+| `L5369` | `:5370`, `pendingChunks++` | `pend` |
+| `L5370` | `:5371`, `nextChunkId++` | `nci` |
+| `L5371` | `:5372`, `emitSymbolChunk` | appends `<<id, "$S", key>>` to `imp` |
 | `L5373` | `:5373`, `writtenSymbols.set(value, symbolId)` | extends `ws` |
 | `L5374` | `:5374`, return `serializeByValueID(symbolId)` | the token |
 

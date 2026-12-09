@@ -153,3 +153,9 @@ LLP 0170 records an audited reference-only wake lemma, with six
 detected mutants and a bound retaining a possible middle-slot witness.
 Source composition, nested owner wakes and program callbacks remain
 open. No coverage unit closes in this batch.
+
+LLP 0169 adds a checked scalar caller projection with 12 reproduced
+mutant detections. The lifted argument assumes unique Promise task IDs
+and the root-phase and queue conditions of C3. Those scheduler facts,
+the chain across caller steps, transport and decoder correspondence are
+open. No coverage unit closes in this batch.
