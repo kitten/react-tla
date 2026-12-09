@@ -565,7 +565,7 @@ Prose-only.
   ledger flag bridge of B12 for the mixed input, the hint steps of
   B13, the relaxed bridge and hint steps of B14 for the mixed
   roots, and the development transfer of B27 and its Blob fields in
-  B28.
+  B28 and B29.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
@@ -573,8 +573,9 @@ Prose-only.
   steps of LLP 0133 within B10 and B12, and the hint certificate,
   framing, priority, re-split and close of LLPs 0142–0144 within B13,
   and the development certificates of LLP 0126 B5–B9 and LLP 0113
-  B1–B2 within B27 and B28, and the Blob steps of LLP 0158 B2–B9,
-  LLP 0159 B2–B9 and the timing row of LLP 0163 B7 within B28.
+  B1–B2 within B27–B29, and the Blob steps of LLP 0158 B2–B9,
+  LLP 0159 B2–B9 and the timing row of LLP 0163 B7 within B28 and
+  B29.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
@@ -584,7 +585,10 @@ Prose-only.
   class, KH1–KH5 as B14 reads them and EH. For B27 also DN, AH, MS,
   the stack bound S, finite clocks in `MD-P` and the bound on
   `AM' + Δ`. For B28 also the Blob premises of LLP 0159 B1, HD, SB,
-  FT in `MDB-P` and the bound on `AMB + Δ`. They restrict the proof,
+  FT in `MDB-P` and the bound on `AMB + Δ`. For B29 also the premises
+  of B28, direct fulfillment, DI, DN for the Promise jobs, SB for the
+  Promises, FT for each `q` and NL in `MDBQ-P`, and the bound on
+  `AMBQ + Δ`. They restrict the proof,
   not Q62's legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -3121,10 +3125,13 @@ under these terms:
    item 5). Each read step, each ping and each work batch of each Blob
    task runs, as LLP 0159 B8 assumes.
 5. **FT: finite timing, `MDB-P` only.** For each Blob task, the value
-   `t - timeOrigin` that `emitTimingChunk` writes is a finite number.
-   Item 6 of LLP 0126 B9 makes each clock read finite. A difference of
-   two finite numbers can still be outside the finite range, so FT is
-   a separate prerequisite.
+   `timestamp - timeOrigin` that `emitTimingChunk` writes is a finite
+   number. `markOperationEndTime` passes as `timestamp` the clock read
+   at line 7796 when it is larger than the task time, and otherwise
+   the task time, which `serializeBlob` initializes with a clock read
+   (lines 7554–7558 and 4506). Item 6 of LLP 0126 B9 makes each clock
+   read finite. A difference of two finite numbers can still be
+   outside the finite range, so FT is a separate prerequisite.
 
 Each premise names a finite set of steps or values. None is a ruling.
 
@@ -3172,9 +3179,13 @@ Each premise names a finite set of steps or values. None is a ruling.
      `Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`).
      The retry marks the end time at line 7796
      (`Source packages/react-server/src/ReactFlightServer.js:7794@f732f2ad70f3`),
-     before `emitChunk` at line 7812. With no debug destination,
-     `emitTimingChunk` adds one regular unit and queues one regular
-     `D` row at `b`, with no new ID
+     before `emitChunk` at line 7812. `emitTimingChunk` returns at
+     once unless the profiler timer and the performance track are on
+     (line 7503). Both are on in this bundle (B27 input item 5,
+     LLP 0126 B9 item 1,
+     `Source packages/shared/ReactFeatureFlags.js:242@f732f2ad70f3`).
+     With no debug destination, `emitTimingChunk` adds one regular
+     unit and queues one regular `D` row at `b`, with no new ID
      (`Source packages/react-server/src/ReactFlightServer.js:7498@f732f2ad70f3`).
      So the queued block is the `D` row at `b`, the optional type
      definition, the window definitions and the model at `b`. This is
@@ -3271,8 +3282,9 @@ Each premise names a finite set of steps or values. None is a ruling.
    makes a PENDING chunk and retains the response
    (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
-   If it is PENDING, the root parse of the fill form made it
-   (client item 4). The row then attaches a fresh debug chunk, which
+   If it is PENDING, a parse of the root made it: in the fill form at
+   row 0, or in the subscription form at the first `then` (client
+   item 4). The row then attaches a fresh debug chunk, which
    retains nothing, and initializes it at once
    (`Source packages/react-client/src/ReactFlightClient.js:1117@f732f2ad70f3`).
    By FT the JSON is a record with one number and no reference, so the
@@ -3300,7 +3312,8 @@ Each premise names a finite set of steps or values. None is a ruling.
      With that listener it initializes chunk `b` at once. Before the
      timer the chunk stays a recipe.
    - **PENDING with the reference of the root** (the fill form, or a
-     subscription parse that ran after the `D` row). The same release,
+     subscription parse that ran before this model row, in either
+     profile). The same release,
      and initialization at once. The reference is fulfilled
      with `createBlob`, fills its field, removes one dependency of the
      root and copies debug entries to chunk 0
@@ -3355,11 +3368,13 @@ Each premise names a finite set of steps or values. None is a ruling.
      (`Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`,
      line 6193). Before the first `then` the program has no value
      from the root, no handle and no Blob. It can observe them only by
-     a `then` on chunk 0. If the program holds chunk 0, chunk 0 holds
-     the response through its reason, so the response is not collected
-     and each later row is processed. If it does not, the program can
-     observe nothing more of the root, and no handle has a row after
-     its `C`. So no row that is dropped changes an observation.
+     a `then` on chunk 0. While chunk 0 is a recipe, it holds the
+     response through its reason. So while the program holds chunk 0,
+     the response is not collected and each later row is processed.
+     B28 claims the processing of a later row only under this
+     condition. If the program does not hold chunk 0, it can observe
+     nothing more of the root, and no handle has a row after its `C`.
+     So no row that is dropped changes an observation.
    - **Subscription form, after the first `then`.** Each missing `b`
      then has a retained PENDING chunk, from the parse or from its `D`
      row, until its model row. So the count is at least one until the
@@ -3405,12 +3420,362 @@ no ruling.
 
 - **Promise-result Blob fields.** The development Promise path calls
   the thenable forwarders (line 1707 and, in its fulfilment callback,
-  line 1848 of `ReactFlightServer.js`). B28 does not check them.
+  line 1848 of `ReactFlightServer.js`). B28 does not check them. B29
+  covers the default arm under DI and, in `MDBQ-P`, NL.
 - **Shared Blobs, Blobs in outcomes and nested or collection Blobs.**
   LLP 0158 and LLP 0159 B12–B36 in development are open. B28 does not
   check their development steps.
 - **Hints and the other families.** As in B27.
 - **Other profiles.** As in B27, and failed or canceled reads.
+- **Renderer lift.** No LLP 0162 lift. `RJ` of LLP 0162 B3 is the
+  first missing fact.
+
+### B29: Development mixed roots with Promise-result Blob fields, `MDBQ` and `MDBQ-P`
+
+Prose-only. B29 adds the Promise-result fields of
+[LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
+`MDB` and `MDB-P` of B28. It is a source proof in prose at the pin for
+every finite number of handles, Blob fields, Promise fields, windows,
+items, calls and ordinary nodes. It reads committed source only. It
+uses no build, probe, model or gate, and it adds no runtime evidence.
+No model checks it.
+
+**Inputs.** An input of `MDBQ` is an input of `MDB`, and an input of
+`MDBQ-P` is an input of `MDB-P`, with `nP ≥ 1` more own fields of `R`
+under these terms:
+
+1. **Promise-result fields.** Each new field holds one native Promise
+   `p`, and `p` fulfills with one Blob `β`: the Promise result case of
+   LLP 0159 B1 item 1. So `p` is exact, has no own property before its
+   discovery and is held only by its field. The direct fields of `MDB`
+   stay. No Promise and no Blob is anywhere else in the input, and
+   B27 input item 1 holds for the ordinary part. The new keys satisfy
+   the key restrictions of LLP 0107 and take any positions in the walk
+   order of `R`.
+2. **Blob premises.** Items 2–5 of LLP 0159 B1 hold for each `β` of a
+   new field, also against the Blobs of the direct fields. In
+   `MDBQ-P` item 6 of LLP 0159 B1 also holds. HD of B28 holds for the
+   read steps of each `β`.
+3. **Direct fulfillment.** Authored code resolves `p` with `β` itself,
+   not with another thenable. `β` has no own property, and the `Blob`
+   prototype is unmodified (LLP 0158 B1 item 3), so the resolve
+   function reads no `then` from `β` and fulfills `p` with `β`. No
+   job adopts a thenable. So there is no assimilation step.
+4. **DI: no debug info on `p`.** When the value reaction of `p` reads
+   `p._debugInfo` (line 7425 of
+   `Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3`),
+   the value is `undefined` or `null`. The exactness of `p` fixes its
+   state only before its discovery, so DI is a separate premise.
+5. **DN for the Promise jobs.** In `MDBQ`, DN of B27 input item 4 also
+   covers the authored code that resolves each `p`, every job that this
+   code schedules up to the fulfillment, and the two reaction jobs that
+   Flight adds to `p`. In `MDBQ-P`, item 4 of LLP 0126 B9 already
+   covers every job. AH covers the async resources of `p` and of its
+   reactions.
+6. **SB: service.** SB of B28 holds for each `β`. Also, each `p`
+   fulfills, its two reaction jobs run, and the ping, the batch and
+   the retry of `q` run, as LLP 0159 B8 assumes.
+7. **FT: finite timing, `MDBQ-P` only.** FT of B28 holds for each task `b`, and also for each task `q`.
+8. **NL: null lookup, `MDBQ-P` only.** The async-sequence lookup at
+   line 7431 of the value reaction of each `p` returns `null`. NL is a
+   premise only. LLP 0114 B1 names one sufficient host setup. B29 does
+   not show that a Node host meets NL in this input, and it makes no
+   claim about which async-hook entries a Node host can reach.
+
+Each premise names a finite set of steps or values. None is a ruling.
+
+**Server.**
+
+1. **Root walk at `p`.** `resolveModel` reads `toJSON` of `p` from the
+   unmodified prototypes. There is none, so the conversion check
+   compares `p` with itself and does nothing (lines 3584–3631 of
+   `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`).
+   `p` takes the thenable branch
+   (`Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`)
+   before the record checks, and it misses the dedupe map because it
+   is fresh. `p` has no `status`, so `serializeThenable` takes the
+   default arm
+   (`Source packages/react-server/src/ReactFlightServer.js:1807@f732f2ad70f3`).
+   `createThenableTask` copies the context of the root task
+   (`Source packages/react-server/src/ReactFlightServer.js:1680@f732f2ad70f3`):
+   key path `null`, implicit slot false, null debug fields (lines
+   959–961) and, in `MDBQ-P`, the time origin `T0` as the task time
+   (line 958). The new task `q` has the constant environment name
+   (line 3549) and `timed` false (line 3545). The arm writes the own
+   `status` of `p` and adds two native reactions (lines 1822–1866).
+   The default arm calls no forwarder. So the root walk adds no
+   capture, no row and no debug unit for `p`. The root row holds `$@`
+   and `q`.
+2. **Value reactions.** The first reaction writes the `status` and
+   `value` of `p` (lines 1829–1835). The second reaction
+   (`Source packages/react-server/src/ReactFlightServer.js:1846@f732f2ad70f3`)
+   calls `forwardDebugInfoFromCurrentContext` (line 1848). By DI it
+   forwards nothing. In `MDBQ` the profiler timer is off, so it makes
+   no lookup. In `MDBQ-P` it makes the lookup at line 7431, and by NL
+   it emits no async sequence. The reaction then sets the task model
+   to `β` and calls `pingTask`. In `MDBQ-P` the ping sets `timed`
+   (line 3436 of
+   `Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`).
+   So the reactions add no row and no unit.
+3. **Retry of `q`.** The retry frame
+   (`Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`)
+   sets `canEmitDebugInfo` and restores it. It calls
+   `renderModelDestructive` on `β` with the empty root as parent, not
+   `resolveModel`, so no conversion check runs at the root of the
+   retry. The walk misses the dedupe map and takes the Blob branch, as
+   in LLP 0159 B2. `serializeBlob` makes the task `b` with null debug
+   fields, as in B28 server item 1. In `MDBQ-P` the task time of `b` is
+   a clock read (line 4506). The resolved model is the marker string.
+   The environment check (line 7786) finds the constant name. Then:
+   - **`MDBQ`.** No timing row. The retry queues the model at `q`
+     with the JSON string of the marker (line 7818).
+   - **`MDBQ-P`.** `timed` is true, so the retry calls
+     `markOperationEndTime` at line 7796
+     (`Source packages/react-server/src/ReactFlightServer.js:7544@f732f2ad70f3`).
+     That function always calls `emitTimingChunk` when the request is
+     not aborting. The performance track is on, as in B28 server
+     item 2. With no debug destination, `emitTimingChunk` adds
+     one regular unit and queues one regular `D` row at `q`, with no
+     new ID
+     (`Source packages/react-server/src/ReactFlightServer.js:7498@f732f2ad70f3`).
+     Then the retry queues the model at `q`.
+
+   No other row is queued in this retry, so the **block of `q`** is
+   contiguous in the regular queue: the model at `q` in `MDBQ`, and
+   the `D` row at `q` and then the model at `q` in `MDBQ-P`.
+4. **Retry of `b`.** The Blob retry is that of B28 server item 2. The
+   block of `b` is the optional type definition, the window
+   definitions and the model at `b`, and in `MDBQ-P` first the `D` row
+   at `b`.
+5. **Timing count and values.** In `MDBQ` there is no timing row. In
+   `MDBQ-P` the callers of `emitTimingChunk` are the retry
+   (line 7796), the component render (line 2458), `visitAsyncNode`
+   (lines 3315 and 3329) and `emitAsyncSequence` (lines 3424 and 3429),
+   which runs the visitor (line 3375), `forwardDebugInfo` (line 7325), the
+   aborted forwarder (line 7486), `erroredTask` (line 7694) and the
+   abort path (line 7967). The input has no component, no failure and
+   no abort. DI excludes `forwardDebugInfo` in the value reaction. NL
+   excludes `emitAsyncSequence` there, and its other callers are the
+   forwarders of the fulfilled and rejected arms and of an aborted
+   task, which the input does not reach. So each `q` and each `b` has exactly one timing row, at its
+   own ID. The written timestamp is the clock read `t` at line 7796
+   when `t` is larger than the task time, and otherwise the task time
+   (lines 7554–7558). So the value is `max(t, T0) - T0` at `q`, which
+   is `0` when `t ≤ T0`, and `max(t, tb) - T0` at `b`, with `tb` the
+   clock read at line 4506. By FT each value is finite, so the payload
+   is `{"time":x}` with a finite `x`: ASCII, no LF and no length field.
+6. **Per-field counts.** For a Promise field with Blob `β`, with `mβ`
+   and `hβ` of B28 server item 3:
+
+   | Quantity | `MDBQ` | `MDBQ-P` |
+   | --- | --- | --- |
+   | New IDs | `2 + mβ + hβ` | `2 + mβ + hβ` |
+   | Regular units over the lifetime | `2 + 2(mβ + hβ)` | `4 + 2(mβ + hβ)` |
+   | Debug units | 0 | 0 |
+   | Captures | 0 | 0 |
+   | Timing rows | 0 | one `D` row at `q` and one at `b` |
+   | Length fields | one per window and per long type | the same; the `D` rows have none |
+
+   These are the counts of LLP 0159 B5, plus the two timing rows in
+   `MDBQ-P`. The flush writes each timing row as one entry and removes
+   its unit (line 8174 of
+   `Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
+7. **IDs and lengths.** Let `AMBQ = AMB + Σp (2 + mβ + hβ)`, with
+   `AMB` of B28 server item 4. The largest reserved ID is at most
+   `AMBQ + Δ`, with `Δ` of B27. Require `AMBQ + Δ ≤ 2^31 - 1`. The main
+   length bound and the length bounds of B28 server item 4 hold, with
+   `H` also over the windows and long types of the new Blobs.
+8. **Queued blocks and FIFO bounds.** By LLP 0159 B3 and the FIFO
+   regular queue (LLP 0135 B5), these bounds hold in the regular queue,
+   and no others:
+   - The block of `q` follows the root job, and so the root row,
+     because the value reactions of `p` run after the root job.
+   - The block of `b` of a Promise field follows the block of its `q`,
+     because the retry of `q` makes the task `b` and the reads of `β`
+     start after that retry ends. A Blob retry never runs in the retry
+     that made its task.
+   - The block of `b` of a direct field follows the root job (B28
+     server item 5).
+
+   A block of a `q` or of a `b` can come before or after any block of
+   any handle, any other Promise or Blob block and any `C`. So the
+   last regular row is the last `C`, the model at some `q` or the model
+   at some `b`. Main is the merge of LLP 0135. The regular rows of each
+   block keep their order on main, so in `MDBQ-P` each `D` row
+   precedes the model at its ID, and each block of `q` precedes the
+   block of its `b`. Diagnostic rows can come between them. Every
+   capture is queued before the last `C` is queued (B27 server
+   item 4). After a write that returns `false`, the debug residue can
+   follow the last `C` and the last regular row on main. B29 makes no
+   claim that a diagnostic row precedes either of them on main.
+9. **`MDBQ-P`: `N`, forwarding and ledgers.** The Promise and Blob
+   work queues no import, hint or ledger row, so `N` is first on main
+   as in B27 server item 5. No forwarder writes a row (server item 2).
+   For the ledger flag, B12 applies with items 1–5 of LLP 0159 B9 for
+   the new fields. The root unit is the creator of each task `q`, and
+   the unit of `q` is the creator of its task `b`. The value reaction
+   runs with `currentUnit` `null`, and `pingTask` reads no unit
+   (LLP 0156 B12 item 3). The dedupe writes for `p` at task creation
+   and after `serializeThenable` (lines 3512 and 5034) are map writes
+   only. The walk of `β` in the retry of `q` misses. The only hit of
+   the new work is the own root of each Blob retry, which takes the
+   current-root branch with no call of `recordUnitReference`
+   (`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`).
+   So every dirty reference stays `null`, the dirty list stays empty,
+   no ledger row is queued, and the ledger loop of each flush runs over
+   an empty queue. The two development reads of B27 server item 6
+   stay.
+10. **Debt and close.** The regular units are those of B28 plus the
+    per-field units of item 6. The debug units are those of B27. Task
+    `q` holds its unit until its model row is queued, and each Blob
+    task holds its unit while it is read (LLP 0159 B5). So the cache
+    signal is not aborted when `serializeBlob` runs, and each abort
+    listener is removed by its own done step. The development close
+    branch and the drain service end the debug debt as in B28 server
+    item 7. So EOF follows every row.
+
+**Client.**
+
+1. **Routing.** The `D` row at `q` reaches `resolveDebugModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3`),
+   and the model at `q` reaches `resolveModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+   The rows of the block of `b` route as in B28 client item 1. No ID
+   `q` or `b` is 0 or an `si` (LLP 0159 B5), so no new row reaches a
+   controller or chunk 0 by its ID.
+2. **Chunk exposure.** The parse of the root reads `$@` and `q` and
+   returns chunk `q` itself, with no dependency of the root
+   (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`).
+   So chunk 0 and each chunk `q` are exposed to the program: chunk `q`
+   is the value of its field. Each chunk `b`, its definitions and every
+   debug chunk are internal. In `MDBQ-P` the parse also pushes chunk
+   `q` to `_children` of chunk 0 (line 3091).
+3. **The `D` row at `q`.** It precedes the model at `q` on main (server
+   item 8), and only that model resolves chunk `q`. So at its dispatch
+   chunk `q` is absent or PENDING. If it is PENDING, a parse of the
+   root made it: in the fill form at row 0, or in the subscription
+   form at the first `then`. The step is then that of B28 client
+   item 2 with `q` in place of `b`: an absent chunk becomes PENDING with
+   a retain, the row attaches an initialized debug chunk with the
+   timing entry, and it resolves no chunk, adds no listener and calls
+   no controller.
+4. **The model at `q`.** `resolveModel` first runs the stream debug
+   step
+   (`Source packages/react-client/src/ReactFlightClient.js:3699@f732f2ad70f3`).
+   The cases are those of B28 client item 3 with `q` in place of `b`:
+   absent (`MDBQ` only), a new recipe with no retain; PENDING with no
+   listener, a release that leaves a recipe before the IO-start timer
+   and an initialization after it; PENDING with listeners, a release
+   and an initialization at once. The listeners of chunk `q` are the
+   resolve functions of the program and of the debug step. The root
+   adds none.
+5. **The parse of chunk `q`.** It parses the marker of `b`
+   (`Source packages/react-client/src/ReactFlightClient.js:3185@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   If it runs in the dispatch of the model at `q`, chunk `b` is absent,
+   because the block of `b` follows (server item 8). Then `getChunk`
+   makes a PENDING chunk `b` with a retain, and chunk `q` is BLOCKED
+   with one dependency. If it runs later, from a `then` of the program,
+   it finds chunk `b` absent, PENDING from its `D` row, a recipe, or
+   INITIALIZED, as the root parse does in B28 client item 4. With a
+   recipe or INITIALIZED chunk `b` it makes the Blob at once. In
+   `MDBQ-P` the parse pushes chunk `b` to `_children` of chunk `q`
+   (line 2692).
+6. **The block of `b`.** The `D` row at `b` is that of B28 client
+   item 2. If chunk `b` is PENDING, the parse of chunk `q` made it.
+   The model at `b` is that of B28 client item 3, with the reference
+   of chunk `q` in place of the reference of the root. The reference
+   is fulfilled with `createBlob`, removes the one dependency of chunk
+   `q` and initializes it
+   (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+   This is the Promise-result release of LLP 0159 B6. The root does
+   not wait for it.
+7. **Metadata and the Blob value.** The value of chunk `q` is the Blob,
+   and the value of chunk `b` is the internal array of the type and
+   the views. A Blob is not an array, has no async-iterator method and
+   is not an element or a lazy value. So the move of chunk entries and
+   the debug step leave the entries on chunk `q`
+   (`Source packages/react-client/src/ReactFlightClient.js:675@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`).
+   The reference and the parse copy the entries of chunk `b` to chunk
+   `q` and its `_receivedDebugInfo` set (lines 2622–2658 and 2832).
+   `createBlob` copies only the indices
+   (`Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`).
+   So the Blob gets no `_debugInfo`. The exposed chunk `q` carries
+   these development fields: `_debugInfo` with the timing entries of
+   `q` and `b` in `MDBQ-P` and the async entries after the IO-start
+   timer, `_receivedDebugInfo`, `_debugChunk` and, in `MDBQ-P`,
+   `_children`. They are outside the authored projection, as in B28
+   client item 7. B29 makes no ruling on whether a comparison includes
+   them.
+8. **Registrations and service.** The development `then` of chunk `q`
+   initializes a recipe and moves each registration to a fresh native
+   wrapper Promise
+   (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   When chunk `q` initializes, the wake calls the listeners in array
+   order (line 729). A registration after that resolves its wrapper
+   at once (line 369). Each wrapper is resolved with the Blob. With
+   default intrinsics the client Blob has no `then`, so the wrapper is
+   fulfilled with the Blob, with no assimilation. Under MS each resolve
+   function of the program gets one call with the Blob, in a later
+   job, and the calls run in the order of the registrations. The debug
+   registrations write only `_debugInfo` of chunk `q`. So each call of
+   the program on a handle from such a callback is at a step boundary
+   of every controller, as in B28 client item 6. Each Blob is made
+   once (LLP 0159 B7).
+9. **Retention.** B28 client item 5 holds for chunk 0, the handles and
+   the direct fields. For each Promise field, take a regular row of its
+   `q` or `b` that is dispatched after the last `C`, and the state of
+   chunk `q` at that row:
+   - **Absent.** No parse of the root ran, so the program has no
+     path to chunk `q`. The row is processed if the program holds
+     chunk 0 while chunk 0 is a recipe (B28 client item 5). If it does
+     not, the program can observe nothing of `q`.
+   - **PENDING.** Its retain counts, so the response is held.
+   - **BLOCKED.** Chunk `b` is PENDING with its retain, so the response
+     is held until the model at `b`.
+   - **A recipe.** Its reason names the response (line 1033 of
+     `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+     So if the program holds chunk `q`, the response is held and each
+     later row of `q` and `b` is processed. The program gets chunk `q`
+     only from the root value. If it holds no path to chunk `q`, it can
+     observe nothing of `q` or `b`.
+   - **INITIALIZED.** The model at `b` was processed, so no regular row
+     of `q` or `b` follows.
+
+   So a regular row of a Promise field that the client drops changes no
+   observation. After the last regular row, main carries only
+   diagnostic rows and EOF, as in B28 client item 5.
+10. **Agreement and liveness.** The decoded root is that of B28, with
+    each new field the exposed chunk `q`, a thenable that fulfills with
+    a native Blob with the fixed bytes and type of `β`, one allocation
+    (LLP 0159 B7). Completed runs agree on the projection of B28
+    client item 7 with item 7 here. Under SB, MS and the drain service,
+    each `p` fulfills, each task `q` and `b` is retried and written,
+    the response does not close before that (server item 10), and each
+    subscribed chunk `q` is granted (LLP 0159 B8). B28 client item 8
+    gives the rest.
+
+**Result.** Under these premises, B2–B7 hold for `MDBQ` and `MDBQ-P`
+with the direct and Promise-result fields of LLP 0159 B1: the per-field
+counts of server item 6, the bound of server item 7, the blocks and
+FIFO bounds of server item 8 (`N` first in `MDBQ-P`), the debt and
+close of server item 10, and the routing, exposure, registration
+service, retention and agreement of the client. No new observation and
+no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Promise fields with no direct field.** Such an input is not an
+  input of `MDBQ`, because B29 extends `MDB`, which has `n ≥ 1`.
+- **Non-null lookups and debug info on `p`.** NL and DI are premises.
+  A non-null lookup is the open branch of LLP 0114 B4.
+- **Other Promises.** Shared, non-exact or rejected Promises, a Promise
+  resolved with another thenable, and Promise results that are not a
+  single Blob are open, as in LLP 0159 B10.
+- **Shared Blobs, Blobs in outcomes and nested or collection Blobs,
+  hints, the other families and the other profiles.** As in B28.
 - **Renderer lift.** No LLP 0162 lift. `RJ` of LLP 0162 B3 is the
   first missing fact.
 
@@ -3453,7 +3818,8 @@ B27 covers the development roots `MD` (conditional profile, profiling
 and ledgers off) and `MD-P` (unpatched default `NODE_DEV` bundle),
 under the premises that B27 names. B28 covers `MDB` and `MDB-P`, the
 same roots with direct root Blob fields, under the premises that B28
-names.
+names. B29 covers `MDBQ` and `MDBQ-P`, the roots of B28 with
+Promise-result Blob fields, under the premises that B29 names.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -3579,7 +3945,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B28 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B29 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
