@@ -43,6 +43,8 @@ separate narrow class `MB1+TP`: `MB1+T` with root fields that each
 hold a fresh unshared exact native Promise, which fulfills with a fresh
 disjoint record or dense array of the LLP 0107 domain. B23 gives the
 separate narrow class `MBTP`: `MBT` with the Promise fields of B22.
+B24 gives the separate narrow classes `MBSDTP` and `MB1+SDTP`: `MBSDT`
+and `MB1+SDT` of B21 with the Promise fields of B22 and B23.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
@@ -3839,8 +3841,10 @@ absolute IDs are not claimed. No new outcome shape and no ruling.
 - **Promise fields, collections, shared nodes and aliases in the
   ordinary part.** Not in B21, with the first missing facts of the
   limits of B19 and B20. A symbol or a Date as a Promise result also
-  needs the Promise retries beside the Blob retries. B22 gives these
-  retries only for `MB1+TP`, with no ordinary Date and no symbol.
+  needs the Promise retries beside the Blob retries. B22 and B23 give
+  these retries for `MB1+TP` and `MBTP`, with no ordinary Date and no
+  symbol. B24 adds the Promise fields of B22 and B23 to `MBSDT` and
+  `MB1+SDT`, with no Date and no symbol in a result.
 - **The element sentinel.** Not in B21. Its key has the element
   behaviour of the Boundary contract of LLP 0133.
 - **Other leaves.** Local and well-known symbols, invalid Dates and
@@ -4364,10 +4368,8 @@ not claimed. No new outcome shape and no ruling.
   `MB1+TP`. B23 gives the separate class `MBTP`, with the Promise
   fields of B22 beside `k ≥ 2` handles.
 - **Ordinary Dates and registry symbols beside Promise fields.**
-  `MB1+SDT` of B21 with Promise fields. Not in `MB1+TP`. The first
-  missing fact is the check of B21 with the root job that also makes
-  the Promise tasks, and of the import rows beside the blocks of the
-  `qj`.
+  `MB1+SDT` of B21 with Promise fields. Not in `MB1+TP`. B24 gives the
+  separate class `MB1+SDTP`.
 - **Other Promises.** A rejected Promise, a Promise that never settles,
   a Promise with an own property or a `status` before its discovery, a
   subclass, a Proxy, another thenable and a weak thenable. Not in
@@ -4435,9 +4437,11 @@ readers, ordinary nodes, Promise fields, result nodes, items, Blob
 leaves, windows, outcome Dates and calls. It reads committed source
 with `git show`. It uses no build, probe, model or gate, and no model
 checks it. It takes the steps inside each handle, the Blob work and
-the outcome Dates from B19. It takes from B22 only the steps of one
-Promise field that name no handle: server items 1, 2 and 4 and client
-items 3 and 4. It derives again from the source each step where a
+the outcome Dates from B19. It takes from B22 unchanged only the steps
+of one Promise field that name no handle: server items 1, 2 and 4 and
+client items 3 and 4. Where it cites another item of B22, it reads
+that item for every handle and checks again each step that names the
+handle. It derives again from the source each step where a
 Promise field meets several handles: the batches, the creators and the
 ledgers, the state of each handle, the debt and the normal close, the
 root grant against the readiness of the results, the reentrant calls
@@ -4539,9 +4543,12 @@ one-field run of B19 is a lemma for the steps inside `h` only.
    The batch that takes the list calls `completeWork` and then
    `flushCompletedChunks` (lines 7909–7910 of
    `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`).
-   So
-   the rows that such a job queued are written by that batch, and the
-   pressure facts of B5 hold with that batch as one more flush point.
+   So that flush or a later flush writes the rows that such a job
+   queued, and the pressure facts of B5 hold with that batch as one
+   more flush point. B23 claims no particular rows for a particular
+   flush: a flush with no destination writes no row
+   (`Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3`),
+   and a false write ends the loop of its queue.
    The only order facts for the block of `qj` are those of B22 server
    item 3.
 4. **Retry frame.** Server item 4 of B22 holds for each `qj`. The retry
@@ -4666,9 +4673,10 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
    root has no edge to a cell, a `uh`, a `b` or a `bj` (B19 client
    item 3, B6). The readiness of chunk 0 and of each `qj` are
    independent:
-   - The root can be granted while a `qj` is absent, pending or a
-     recipe. At the grant the field `ej` holds the chunk `qj` in that
-     state, and no step of the grant reads its value.
+   - The root can be granted while a `qj` is pending or a recipe. It
+     is not absent, because case `@` in the parse of chunk 0 has put a
+     chunk at `qj`. At the grant the field `ej` holds the chunk `qj` in
+     that state, and no step of the grant reads its value.
    - Chunk `qj` has edges only to the definitions of `Tj` (B22 client
      item 4). So its row and its parse do not wait on chunk 0, on a
      stream chunk, on a cell, on a `uh`, on a `b` or on a `bj`.
@@ -4805,9 +4813,7 @@ the absolute IDs are not claimed. No new outcome shape and no ruling.
 
 - **Ordinary Dates and registry symbols beside Promise fields.**
   `MBSDT` and `MB1+SDT` of B21 with Promise fields. Not in `MBTP` or
-  `MB1+TP`. The first missing fact is the check of B21 with the root
-  job that also makes the Promise tasks, and of the import rows beside
-  the blocks of the `qj`.
+  `MB1+TP`. B24 gives the separate classes `MBSDTP` and `MB1+SDTP`.
 - **Other Promises, shared Promises, aliased results and other
   results.** Not in `MBTP`, with the first missing facts of the limits
   of B22, read for every handle.
@@ -4827,23 +4833,464 @@ the absolute IDs are not claimed. No new outcome shape and no ruling.
   row of a handle, an input block, a `Ch` or another block, equal row
   bytes, equal flush cuts and the absolute IDs are not claimed.
 
+### B24: Ordinary Dates, registry symbols and Promise root fields beside the outcome Dates and Blob leaves of `MBT` and `MB1+T`, `MBSDTP` and `MB1+SDTP`
+
+Prose-only. B24 is a separate narrow claim for the inputs of B21 with
+the Promise fields of B22 and B23 added. It does not widen B1–B23, and
+it does not widen LLP 0107, LLP 0133,
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B37–B38,
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B20–B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md)
+B1–B9. It is a production claim, in both ledger profiles. It is a
+positive source proof in prose at the pin for every finite number of
+fields, readers, ordinary nodes, ordinary Dates, symbol slots, keys,
+Promise fields, result nodes, items, Blob leaves, windows, outcome
+Dates and calls. It reads committed source with `git show`. It uses no
+build, probe, model or gate, and no model checks it. It takes the
+steps inside each handle, the Blob work and the outcome Dates from B19
+for `MBSDTP` and from B20 for `MB1+SDTP`, the steps of the ordinary
+Dates and the symbols from B21, and the steps of one Promise field from
+B22 and, across several handles, from B23. It derives again from the
+source each step where a Date or symbol step meets a Promise step: the
+one root job that makes the import rows and the Promise tasks, the
+counter, the debt and the ledgers, the scratch state and the frames,
+the two queues beside the blocks of the `qj`, the waits of chunk 0
+beside `$@`, the grant of chunk 0 with a `then` on a `qj` inside it,
+EOF, and the identity and zero-reader facts. This is the first missing
+fact that the B22 and B23 limits name for ordinary Dates and registry
+symbols beside Promise fields, for this narrow form only.
+
+**Inputs.** An input of `MBSDTP` is an input of `MBT` of B19, and an
+input of `MB1+SDTP` is an input of `MB1+T` of B20, with both of these
+additions:
+
+1. **Ordinary Dates and symbols.** At least one valid native Date or
+   registry symbol is added to the ordinary part under input items 1–3
+   of B21: the placement, the singly held Dates and the registry keys
+   other than the element sentinel. In item 1 of B21, "the ordinary
+   part" does not include a Promise field or its result. So a new value
+   is not at a field `ej` of item 2 and not a node or slot of a `Tj`.
+2. **Promise fields.** `nP ≥ 1` new own fields `e1`, …, `enP` of `R`,
+   each with a Promise `pj` under input items 1–4 of B22 for
+   `MB1+SDTP` and input items 1–2 of B23 for `MBSDTP`. So `Tj` is a
+   fresh record or dense array of the LLP 0107 domain, and it holds no
+   Blob, Date, registry symbol, Promise, other thenable, Map, Set, alias
+   or shared node. In the disjointness item of B22 or B23, "every node
+   of the ordinary part" includes every new Date of item 1.
+3. **Handles.** The guards of B19 or B20 hold for each handle,
+   unchanged. No outcome holds a Promise or a symbol.
+4. **Bases.** Three projections are inputs of classes that are
+   already proved:
+   - **(a) The Promise projection.** With each `pj` replaced by `null`
+     at `ej`, the input is an input of `MBSDT` or `MB1+SDT` of B21
+     with the same fields, reader counts, ordinary Dates, symbols, Blob
+     leaves, windows, outcome Dates, outcomes and call program.
+   - **(b) The Date and symbol projection.** With each new Date and
+     each new symbol of item 1 replaced by `null` at its own slot, the
+     input is an input of `MBTP` of B23 when `k ≥ 2` and of `MB1+TP`
+     of B22 when `k = 1`, with the same Promise fields and results.
+   - **(c) The no-Blob projection.** With each Blob leaf replaced by
+     `null` at its own slot, the input is an input of `MET` of
+     LLP 0156 B37 or `MXET` of LLP 0157 B20 when `k ≥ 2`, and of
+     `ME1T` of LLP 0156 B38, `MXE1T` or `MXE1T0` of LLP 0157 B21 when
+     `k = 1`. Its ordinary part is an ordinary part of `M` of
+     LLP 0156 B10, the LLP 0134 joint domain, which admits fulfilled
+     native Promises at field slots with LLP 0107 values that are not
+     thenables, valid Dates and registry symbols other than the
+     sentinel in one root.
+5. **Profiles.** Input item 5 of B21. The profile of LLP 0156 B1
+   item 5 holds: no tee, no debug destination and no temporary
+   references.
+
+B24 adds no other premise. It keeps every other guard of B19–B23: no
+Promise other than at a field `ej`, no Map, Set, alias, shared node or
+shared Date, no element sentinel, no Date or symbol in a result or an
+outcome other than the outcome Dates of B19 and B20, no root Blob
+field, no hint, no development step, no renderer lift and no new
+outcome placement.
+
+*Exact base intersection.* `MBSDTP` and `MB1+SDTP` are the sets of
+inputs that satisfy items 1–3 and 5 and whose projections (a), (b) and
+(c) are in the classes of item 4. `MBSDTP` has `k ≥ 2` iterator fields
+and `MB1+SDTP` has one, so they are disjoint. Each is disjoint from
+`MBSDT` and `MB1+SDT` of B21, because `nP ≥ 1`, and from `MBTP` of B23
+and `MB1+TP` of B22, because it has at least one ordinary Date or
+symbol. With the substitutions of (a) and (b) together the input is an
+input of `MBT` or `MB1+T`. Projection (a) has import rows and Blob
+tasks and no Promise task. Projection (b) has Promise tasks and Blob
+tasks and no import row. Projection (c) has import rows and Promise
+tasks and no Blob task. So no lemma run has all three in one request,
+and each step where they meet is derived below.
+
+**Server.**
+
+1. **The root job.** The first pass retries the root task, and one
+   walk visits `R` once (B21 server item 1). At each field `fh` it
+   takes the async route of B19 or B20 server item 1. At each field
+   `ej` it takes the default arm of `serializeThenable` (B22 server
+   item 1). At each Date slot and each symbol slot it takes the steps
+   of B21 server item 1. The order of these steps is the order of the
+   walk, and B24 claims no order of their IDs. The steps write these
+   locations:
+   - **The counter and `pendingChunks`.** The first slot of a key
+     reserves one ID and adds one unit (lines 5370–5371 of
+     `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`).
+     The discovery of `pj` reserves `qj` and adds one unit (B22 server
+     item 1). A Date step reserves none. No step of the root job reads
+     the two values other than to increment them.
+   - **The scratch model of the root task.** Each visit writes it
+     (`Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`).
+     The setup of a handle reads the value of its own visit (B23
+     server item 1). A Date step, a symbol step and the discovery of a
+     `pj` read no model that another visit wrote.
+   - **`serializedSize`.** Each key and each Date text adds its length
+     (`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
+     line 5254 of
+     `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+     The discovery of `pj` adds nothing other than its key. The root
+     frame restores the value at its end (line 7868 of
+     `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+     Its only reads are the limit tests of the element and lazy arms,
+     which no walk of the class reaches.
+   - **`writtenSymbols` and the import queue.** Only the symbol branch
+     reads or writes them. The discovery of `pj` touches neither.
+   - **The dedupe map and the abortable set.** Only the discovery of
+     `pj` writes them: the entry of `pj` and task `qj`. A Date step and
+     a symbol step make no entry and no task.
+   - **`currentUnit`.** It is the root unit in the whole root job. The
+     creator read for each `qj` and each stream task reads it (B22
+     server item 7, B23 server item 7). A Date step and a symbol step
+     read no unit and set none (B21 server item 4).
+
+   So a Date or symbol step and a Promise discovery read no value that
+   the other wrote, other than the counter and `pendingChunks`. The root
+   row holds the by-value marker of a key at each symbol slot, `$D` at
+   each Date slot and `$@qj` at each `ej`. The root job makes the
+   stream tasks and the `nP` Promise tasks and no other task, and it
+   queues the `|S|` import rows of B21 server item 1 and no other
+   import row.
+2. **Reactions and Promise retries.** B22 server items 2 and 4, and
+   B23 server items 2 and 4, hold for each `pj`. The value reaction
+   writes only `status` and `value` of `pj` and the model of task `qj`.
+   The retry of `qj` renders only `Tj`, which holds no symbol and no
+   Date (input item 2). So the retry does not take the symbol branch,
+   reads and writes no `writtenSymbols` and pushes no import row. It
+   runs in its own unit frame and restores `serializedSize` (lines
+   7746 and 7868). So the import rows of the request are exactly those
+   of the root job, as in projection (a).
+3. **Handles and the Blob work.** B21 server item 2 holds for the Date
+   and symbol steps, and B22 server item 5 or B23 server item 5 holds
+   for the Promise steps. No step of a handle, a Blob read or a Blob
+   retry reaches a symbol slot, a Date slot of the ordinary part, a
+   `pj` or a node of a `Tj` (input items 1–3). The root job ends before
+   every job of a handle, every reaction and every batch. So the steps
+   inside each handle and of the Blob work are those of projection (a)
+   and projection (b), relative to the counter at their start.
+4. **IDs and bound.** Each job and each retry takes its IDs from the
+   one counter in its own synchronous order. The induction of LLP 0156
+   B3 gives distinct IDs across all handles, Blob leaves, symbol keys
+   and `qj` in every order of jobs and retries. The bound is `AB` of B5
+   with `AM` of LLP 0156 B10 item 2 for the ordinary part of projection
+   (c), which counts the term `|S|`, the Promise tokens and the
+   definitions of the results. Require that bound to be at most
+   `2^31 - 1`, with the length bounds of LLP 0134 B8 for the
+   definitions of each `Tj`. So LLP 0100 frames every row. B24 does
+   not claim the order or the absolute IDs of a projection.
+5. **Ledgers.** With the flag on, the root job runs with `currentUnit`
+   set to the root unit. A Date step and a symbol step read no unit and
+   call no ledger code (B21 server item 4). The root unit is the
+   creator of each `qj` and each stream task (item 1). The retry of
+   `qj` runs in its own frame, and its only hit is `Tj` at its own
+   root, which calls no `recordUnitReference` (B22 server item 11).
+   The ledger queue is empty, so the ledger loop of each flush writes
+   nothing and does not return (B21 server item 4). So `J1`–`J6` of
+   LLP 0156 B12 hold after each step, the flag adds no ID, pending
+   unit, row or wait, and the client gets the word of the ledger-off
+   build.
+6. **Debt and normal close.** At each job boundary `pendingChunks` is
+   the sum of the terms of B19 or B20 server item 6, with the import
+   rows that no flush has written in the term of the queued rows (B21
+   server item 5), and one term for the Promise tasks: the number of
+   `qj` whose retry has not run (B22 server item 9). The import loop
+   and the regular loop each remove one unit for each row that they
+   write (line 8053 and lines 8148–8186 of
+   `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
+   The response closes only at a flush end with zero units
+   (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
+   So it closes only after every import row, every block of a `qj`,
+   every other regular row, every `C` and every Blob task. Each `pj`
+   fulfills, so no error row is made, and the close is the normal close
+   of B22 server item 9 and B23 server item 9. The lifetime pending
+   count is that of projection (a) plus one unit for each `qj` and the
+   units of the definitions of each `Tj`.
+7. **The two queues and the flushes.** The import rows are on the
+   import queue. The block of each `qj`, its definition rows and its
+   model row, is on the regular queue, contiguous (B22 server item 10,
+   O1). A batch that retries a `qj` calls `flushCompletedChunks`
+   (lines 7909–7910 of
+   `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`),
+   which runs the import loop before the regular loop. But a flush with
+   no destination writes no row
+   (`Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3`),
+   and a false write in the import loop clears `request.destination`
+   and keeps the local destination for the later loops of that flush
+   (B21 server item 6). So B24 claims no particular rows for a
+   particular flush. It claims no order between an import row and a
+   block of a `qj`, and none between an import row and any other
+   regular row. It claims only FIFO inside each queue, O1–O4 of B3 for
+   the regular rows with each block of a `qj` as one more block, and
+   that every import row and every block precedes close (item 6).
+8. **Counts.** Against projection (a), the request has for each `j` one
+   more ID, pending unit and model row at `qj`, and the IDs, pending
+   units and definition rows of `Tj`. Against projection (b), it has
+   `|S|` more IDs, pending units and import rows. The rows of each
+   handle and of the Blob leaves by role and owner are those of both
+   projections. The row texts, the bytes, the flush cuts and the
+   absolute IDs are not claimed.
+
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–8 do not depend on the reader counts, also with no reader.
+
+**Client.** These are production steps.
+
+1. **Routing.** All IDs are distinct (server item 4). An import row
+   routes to its symbol ID, and the row at `qj` and the definition rows
+   of `Tj` route to their IDs (B21 client item 1, B22 client item 1).
+   No row of a handle has such an ID. No outcome and no Blob model
+   holds `$@` or a symbol marker (input item 3). Each symbol ID and
+   each `qj` occurs only in the root row.
+2. **Waits of chunk 0.** Chunk 0 is parsed at most once (lines
+   1205–1213 of
+   `Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`).
+   In that parse each symbol slot takes one of the three cases of B21
+   client item 3, and each field `ej` takes case `@`, which calls
+   `getChunk` and returns the chunk with no wait (lines 3084–3094 of
+   `Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`,
+   B22 client item 2). So each symbol slot that finds its chunk
+   pending adds one dependency and one reference, also when another
+   slot of the same key waits on the same chunk, and no `$@` adds a
+   dependency. The dependencies of chunk 0 wait only on symbol chunks,
+   not on a `qj`, a definition of a `Tj`, a cell, a `uh`, a `b` or a
+   `bj`. Their number depends on the schedule, and B24 claims no equal
+   count across schedules or against a projection.
+3. **Symbol wakes.** B21 client item 4 holds. Each reference on a
+   symbol chunk belongs to the handler of chunk 0. A symbol wake writes
+   only its own slot of chunk 0 and reads or writes no `qj`, no
+   definition of a `Tj` and no state of a controller.
+4. **The grant of chunk 0 and the state of each `qj`.** The grant is
+   one of the cases (a), (b) and (c) of B21 client item 5: the dispatch
+   of row 0, the dispatch of the import row that removes the last
+   dependency, or a `then` of the program on a recipe chunk 0. It needs
+   no row at a `qj` and no definition of a `Tj`. At the grant each
+   chunk `qj` is pending or a recipe. It is not absent, because case
+   `@` in the parse of chunk 0 has put a chunk at `qj`
+   (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+   It is not initialized, because only a `then` of the program parses
+   it (B22 client item 3), and the program gets `qj` only from the root
+   value (B23 client item 2). So the readiness of chunk 0 and of each
+   `qj` are independent, as in B23 client item 2.
+5. **A `then` on a `qj` inside an import-row grant.** In case (b), the
+   listener of chunk 0 runs inside these calls, in this order: the
+   dispatch of the import row, `resolveModel` at its ID
+   (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`),
+   `resolveModelChunk` of the symbol chunk, which parses it and then
+   calls `wakeChunkIfInitialized` (lines 1038 and 1040 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+   `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`),
+   `wakeChunk` of the symbol chunk
+   (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`),
+   `fulfillReference` of the last reference, which writes its slot and
+   removes the last dependency (lines 2273–2274 of
+   `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`),
+   `initializeChunkIfUnblocked`
+   (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`),
+   and `initializeBlockedChunk`, which sets chunk 0 to `INITIALIZED`
+   and calls `wakeChunk` with the listeners of chunk 0 (lines
+   2028–2032 of
+   `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+   This reference is the last listener of the symbol chunk: each
+   listener of a symbol chunk is a reference of the handler of chunk 0
+   (item 3), each counts one dependency, and the count is zero only
+   when every reference is fulfilled.
+
+   The listener can call `then` on a `qj`
+   (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`):
+   - **`qj` pending.** The callback is queued (lines 372–380). It runs
+     later in the row wake of `qj` (B22 client item 5).
+   - **`qj` a recipe.** `then` parses `qj` inline (lines 333–336) and
+     then calls the callback in the same call (lines 366–371). The
+     parse is one call of `initializeModelChunk`, which saves and
+     restores `initializingHandler` and `initializingChunk` (lines
+     1338, 1339, 1354 and 1356 of
+     `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`),
+     starts with no handler, adds no dependency and leaves `qj`
+     initialized (B22 client item 4). It reads and writes no slot or
+     handler of chunk 0, no symbol chunk and no listener list other
+     than that of `qj`.
+
+   After the callback returns, the remaining steps of these calls are
+   the calls of the other listeners of chunk 0, which are calls of the
+   program, the returns of `initializeBlockedChunk`,
+   `initializeChunkIfUnblocked` and `fulfillReference`, the end of the
+   loop of the symbol chunk, which has no listener left, and the end of
+   the dispatch. Other than those calls of the program, these steps
+   read only the two listener lists that `wakeChunk` took. A `then` on the
+   initialized chunk 0 calls its callback at once and adds no listener
+   (lines 366–371), and the program holds no symbol chunk. So no
+   remaining step reads a value that the parse of `qj` or the callback
+   wrote. The import row is not a row at a stream ID, and row dispatch
+   is not reentrant, so no fill and no `close` of a controller is
+   active (B21 client item 5). A call on a handle from the callback is
+   a call of the program at that point, under B19 client item 6 or B20
+   client item 7, as from the listener of chunk 0. In cases (a) and (c)
+   of the grant, and for a `then` on a `qj` from a reader callback
+   inside a step of a controller, B22 client item 5 and B23 client item
+   5 hold unchanged, because no symbol chunk takes part.
+6. **Independent wakes.** There are three kinds of wake, and each kind
+   acts on its own chunks. An import row wakes only references of
+   chunk 0 (item 3). The row at `qj` wakes only function listeners of
+   `qj` (B22 client items 3 and 6). A row of a handle wakes only
+   references of the parses of that handle (B21 client item 6, B19
+   client item 5 or B20 client item 6). No reference listens on a `qj`,
+   and no listener of a `qj` is a reference. So no wake of one kind
+   changes a handler, slot, cell, client Date, client Blob or chunk of
+   another kind.
+7. **One parse per chunk and local ranks.** Chunk 0 is parsed once,
+   each symbol chunk and each `qj` at most once, because only a recipe
+   is parsed and a parse leaves it initialized. The cells and the `uh`
+   are as in B19 client item 4 or B20 client item 5. Symbol chunks have
+   rank zero (B21 client item 2), and each `qj` has rank at most one
+   with edges only to the definitions of `Tj` (B22 client item 4).
+   Case `@` gives chunk 0 no edge to a `qj`. So chunk 0 has rank at
+   most one, the local ranks of B19 client item 3 or B20 client
+   item 4 hold with these chunks added, and the reaches of chunk 0, of
+   each `qj` and of the cells stay disjoint.
+8. **Close, EOF and a late demand.** The server closes only after every
+   import row, every block of a `qj` and every row of every handle
+   (server item 6). So under the complete FIFO delivery of B8, EOF comes
+   after every row. At EOF chunk 0 is a recipe or `INITIALIZED`, not
+   `BLOCKED` (B21 client item 7). Each symbol chunk and each `qj` is a
+   recipe or initialized with a `null` reason (B21 client item 7, B22
+   client item 7). So `settleChunkOnClose` acts on none of them (lines
+   1548, 1553 and 1557 of
+   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+   The handles are as in B19 client item 7 or B20 client item 8. Every
+   symbol ID and every `qj` has a chunk before EOF, so a root parse
+   after EOF makes no error chunk for them (lines 1968–1983 of
+   `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+   A first demand of the root after EOF parses chunk 0 with no
+   dependency and grants it in that `then` (case (c)). A `then` on a
+   `qj` after EOF decodes `Tj` inline. In production the response is
+   held strongly, and no client call deletes an entry of its chunk map
+   (lines 473 and 487 of
+   `Source packages/react-client/src/ReactFlightClient.js:472@f732f2ad70f3`).
+9. **Sites and identity.** The sites are those of B21 client item 8
+   and of B22 or B23 client item 8, together:
+   - **Ordinary Dates.** One client Date for each source slot, made by
+     the one parse of chunk 0.
+   - **Outcome Dates and Blobs.** By handle, designated cell and path,
+     as B19 client item 8 or B20 client item 9 states.
+   - **Symbols.** `Symbol.for` of its key at each symbol slot, so two
+     slots hold the same value exactly when their keys are equal.
+   - **Results.** One decoded `Tj` for each `j`, made by the one parse
+     of `qj`, with distinct nodes.
+
+   A node of a decoded `Tj` is different from each ordinary client Date,
+   because the parse of `qj` reads only the definitions of `Tj`, and
+   the parse of chunk 0 reads no chunk of `qj` other than through case
+   `@`, which returns the chunk and not its value. It is also different
+   from each outcome client Date, each client Blob and each other
+   decoded node (B22 or B23 client item 8). The authored values are
+   fresh, singly held and disjoint (input items 1–2). So the partition
+   of decoded values agrees with that of the authored values, and it
+   does not depend on the schedule.
+10. **Zero readers and values that no call demands.** B19 client item 9
+    or B20 client item 10 holds. The ordinary Dates and the symbols are
+    decoded from chunk 0 and the symbol chunks, and the results from
+    the chunks `qj`, not from a cell. So an `X` handle with no reader
+    still has no reserved, returned or parsed cell, no client Date and
+    no client Blob, also when the program calls `then` on every `qj`.
+    B24 makes no claim for a cell that no call takes or for a `qj` on
+    which the program calls no `then`.
+11. **Observation, agreement and liveness.** The observation of B19
+    client item 10 or B20 client item 11 is extended at each ordinary
+    Date slot and each symbol slot as B21 client item 10 states, and at
+    each field `ej` as B22 or B23 client item 10 states. Completed runs
+    agree on it: by B21 for projection (a), by B22 or B23 for
+    projection (b), by LLP 0133 B4 and LLP 0107 B3 for the symbols and
+    the results, and by the relation of item 9. Liveness is that of B8
+    under service of the demand of the root and of each reader, with,
+    for each `j`, the fulfillment of `pj`, its value reaction, its ping
+    and its batch. The root needs only the import rows and row 0, which
+    the server writes before close. EOF grants nothing.
+
+**Result.** Under these premises B2–B9, with the widening of B13 for
+each handle with `ph ≥ 2`, hold for `MBSDTP` and `MB1+SDTP` in the
+ledger-off profile of LLP 0134 and in the pinned build with the flag
+on and no authored ledger use. The steps inside the handles, the Blob
+work and the outcome Dates are those of B19 and B20. One root job
+reserves the IDs and units of the symbol keys and of the `qj`, and its
+Date, symbol and Promise steps share only the counter and
+`pendingChunks`. The retries of the `qj` push no import row. The
+ledgers, the scratch state and the frames are independent. Each
+distinct key costs one ID, one pending unit and one import row, and
+each `j` costs one ID, one pending unit, one model row and the
+definitions of `Tj`. No order between an import row and a regular row,
+also a block of a `qj`, is claimed, and no flush is claimed to write a
+particular row. Chunk 0 waits once for each pending symbol slot and
+never on `$@`. At the grant each `qj` is pending or a recipe. A `then`
+on a `qj` inside an import-row grant parses `qj` and runs its callback
+with no controller step active and no effect on the remaining steps of
+that dispatch. Each chunk is parsed at most once, EOF leaves chunk 0,
+each symbol chunk and each `qj` for a late demand, and the observation
+is extended by the ordinary Dates, the symbols and the decoded results
+with the partition of client item 9. The dependency counts, the row
+texts, the bytes, the flush cuts and the absolute IDs are not claimed.
+No new outcome shape and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Dates and symbols in results.** A Date or a registry symbol in a
+  `Tj`. Not in B24. As in the limits of B22: for a Date the Date
+  partition of LLP 0133 B1 by result owner beside the outcome Dates,
+  and for a symbol the wait of `qj` on an import row, which makes `qj`
+  blocked and its wake a reference wake.
+- **Other Promises, shared Promises, aliased results, other results
+  and Promises in other places.** Not in B24, with the first missing
+  facts of the limits of B22 and B23.
+- **Shared ordinary Dates, the element sentinel and other leaves.** Not
+  in B24, with the first missing facts of the limits of B21.
+- **Collections, shared nodes and aliases in the ordinary part, hints
+  and root Blob fields.** Not in B24, with the first missing facts of
+  the limits of B19 and B20.
+- **Values that no call demands.** No claim (client item 10).
+- **Development and the renderer lift.** B24 does not transfer
+  `MBSDTP` or `MB1+SDTP` to a development profile or to the renderers
+  of [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Order, flush and count claims.** An order between an import row and
+  a regular row, also a block of a `qj`, an order between blocks, the
+  rows that a particular flush writes, and equal dependency counts
+  across schedules are not claimed.
+- **Byte claims.** The bytes of a Date text without DS, equal row
+  bytes, equal flush cuts and the absolute IDs are not claimed.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
 widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MB1XYT`, `MB1XUT`, `MB1XYUT` and their zero-reader classes of B18,
 `MBT` of B19, `MB1+T` of B20, `MBSDT` and `MB1+SDT` of B21,
-`MB1+TP` of B22 and `MBTP` of B23, in the pinned build with the ledger flag on and no authored ledger use, and in
+`MB1+TP` of B22, `MBTP` of B23 and `MBSDTP` and `MB1+SDTP` of B24, in the pinned build with the ledger flag on and no authored ledger use, and in
 the ledger-off profile of LLP 0134. Its certified
 observation is that of B7, extended for `MB1YT`, `MB1UT`, `MB1YUT`,
 with at least one reader the `X` classes of B18, `MBT`, `MB1+T`,
-`MBSDT`, `MB1+SDT`, `MB1+TP` and `MBTP` by Date kind and epoch at each
-Date site (B15–B23), for `MBSDT` and `MB1+SDT` also by Date kind and epoch
+`MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP` and `MB1+SDTP` by Date kind and epoch at each
+Date site (B15–B24), for `MBSDT`, `MB1+SDT`, `MBSDTP` and `MB1+SDTP` also by Date kind and epoch
 at each ordinary Date slot and by the registry symbol of its key at
-each symbol slot (B21), and for `MB1+TP` and `MBTP` also by the
-decoded result of each Promise field that the program demands (B22,
-B23). The zero-reader classes of B18 and the `X` handles of `MBT`,
-`MB1+T`, `MBSDT`, `MB1+SDT`, `MB1+TP` and `MBTP` with no reader claim no client Date and no
+each symbol slot (B21, B24), and for `MB1+TP`, `MBTP`, `MBSDTP` and `MB1+SDTP` also by the
+decoded result of each Promise field that the program demands (B22–B24).
+The zero-reader classes of B18 and the `X` handles of `MBT`,
+`MB1+T`, `MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP` and `MB1+SDTP` with no reader claim no client Date and no
 client Blob of the handle. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
@@ -4966,6 +5413,13 @@ known open cases. The list is not complete.
   schedules no flush while a task is pinged, and
   `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`
   flushes at the end of the batch (B23).
+- `Source packages/react-server/src/ReactFlightServer.js:8044@f732f2ad70f3`
+  writes no row in a flush with no destination (B23, B24).
+- `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`
+  wake the listeners of a parsed chunk and release the blocked root at
+  its last dependency, so a listener of chunk 0 can run inside the
+  dispatch of an import row (B24).
 
 ## Invariants
 
@@ -4982,7 +5436,8 @@ are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
 No model run checks `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
 classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
-`MB1+SDT` of B21, `MB1+TP` of B22 or `MBTP` of B23.
+`MB1+SDT` of B21, `MB1+TP` of B22, `MBTP` of B23 or `MBSDTP` and
+`MB1+SDTP` of B24.
 
 ## Rulings
 
@@ -4994,7 +5449,9 @@ Date observation of LLP 0126 B10 as it stands and make no ruling. B21
 applies it and the Date and symbol observation of LLP 0133 as they
 stand and makes no ruling. B22 applies the observation of
 Promise results of LLP 0107 and the Date observation of LLP 0126 B10
-as they stand and makes no ruling, and B23 does the same. The
+as they stand and makes no ruling, and B23 does the same. B24 applies
+the observations that B21–B23 apply, as they stand, and makes no
+ruling. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -5003,7 +5460,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 and B12–B23 with the cited source lines
+2. **Source correspondence.** B2–B9 and B12–B24 with the cited source lines
    and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

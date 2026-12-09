@@ -5748,8 +5748,9 @@ flush cuts can differ. No new outcome shape and no ruling.
   and registry symbols at ordinary field and index slots. LLP 0158 B23
   gives `MBTP`: `MBT` with root fields that each hold a fresh unshared
   exact native Promise with a fresh disjoint record or dense array as
-  its result. The other cases stay open with the first missing facts of
-  LLP 0158 B15–B23.
+  its result. LLP 0158 B24 gives `MBSDTP` and `MB1+SDTP`: `MBSDT` and
+  `MB1+SDT` with these Promise fields. The other cases stay open with
+  the first missing facts of LLP 0158 B15–B24.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
@@ -6109,7 +6110,8 @@ and the flush cuts can differ. No new outcome shape and no ruling.
   singly held valid Dates and registry symbols at its field and index
   slots. LLP 0158 B22 gives `MB1+TP`: `MB1+T` with root fields that
   each hold a fresh unshared exact native Promise with a fresh disjoint
-  record or dense array as its result.
+  record or dense array as its result, and LLP 0158 B24 gives
+  `MB1+SDTP`: `MB1+SDT` with these Promise fields.
 - **Ordinary values outside the list of `ME1` item 2.** Not in
   `ME1T`. For the element sentinel the first missing fact is the
   special element behavior that LLP 0133 names. For Dates or symbols

@@ -1896,6 +1896,8 @@ development premise.
   the development classes of this section. LLP 0158 B23 gives `MBTP`:
   `MBT` with root fields that each hold a fresh unshared exact native
   Promise with a fresh disjoint record or dense array as its result.
+  LLP 0158 B24 gives `MBSDTP`: `MBSDT` of LLP 0158 B21 with these
+  Promise fields.
 
 ### B19: Outcome Dates beside the root families of B17, `MXSBT`, `MXSBQT`, `MXSDT` and their `-P` classes
 
@@ -2499,7 +2501,8 @@ No new outcome shape and no ruling.
   registry symbols at its field and index slots. LLP 0158 B22 gives
   `MB1+TP`: `MB1+T` with root fields that each hold a fresh unshared
   exact native Promise with a fresh disjoint record or dense array as
-  its result.
+  its result, and LLP 0158 B24 gives `MB1+SDTP`: `MB1+SDT` with these
+  Promise fields.
 - **Development.** B21 does not transfer `MXE1T` or `MXE1T0` to a
   development profile.
 - **Other placements and families.** As in B20.
