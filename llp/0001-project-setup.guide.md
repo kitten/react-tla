@@ -50,6 +50,7 @@ pnpm generate:trace-types
 pnpm check:llp-refs
 pnpm check:pairing
 pnpm check
+pnpm check:proofs
 pnpm check:gate --mode both --host both
 pnpm test
 pnpm conformance --strict --mode both --host both

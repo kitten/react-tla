@@ -8,7 +8,7 @@
 \* is the listener run of a controller write. The controller step finishes
 \* when the wake ends, as in the pinned source; no program code runs between
 \* the microsteps of close outside a wake. Indexes are 0-based; cell c is
-\* buf[c + 1]. A pass covers only the finite profiles.
+\* buf[c + 1]. A TLC pass covers only its configured profiles.
 EXTENDS Integers, Sequences
 
 CONSTANTS
@@ -17,7 +17,7 @@ CONSTANTS
   Ret,         \* "none" (LLPs 0150-0151), "plain" (0152), "ref" (0153), "text" (0154)
   K,           \* bound on the next() calls of the program
   WitnessKind  \* "off", or the witness that ExcludeWitness excludes
-ASSUME M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat
+ASSUME SurplusConsts == M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat
 
 VARIABLES
   buf,    \* cells: [st, pay, lis, by, rd, obj, wr]

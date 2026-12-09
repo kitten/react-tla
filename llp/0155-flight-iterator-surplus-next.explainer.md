@@ -33,7 +33,7 @@ to the B10 model with calls past `M + 1`. B12 adds the text writer of
 LLP 0154 as its own writer kind and composition, and proves by
 induction on the composition, for every admitted profile, that the
 record and text compositions refine the B10 model. B13 proves the
-safety laws of the B10 model by hand induction for every size, and
+safety laws of the B10 model by checked induction for every size, and
 carries them through that refinement to the record compositions with
 `p ≥ 1` and the text compositions. The demand and split models of
 LLPs 0151 and 0153 stay bounded through `M + 1` (B9). B14 projects the
@@ -1001,10 +1001,10 @@ order, EOF, a Q60 cutoff or a Q62 qualified pass.
 TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SurplusInd
 TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SafetyLaws
 
-This section has three parts: a hand induction on `FlightSurplusNext`,
-the results that the refinement of B12 carries to the compositions, and
-a bounded step check. The induction is not TLAPS. The step check is not
-a premise of the induction.
+This section gives an induction on `FlightSurplusNext`, a checked
+TLAPS version of its abstract safety result, and a separate bounded
+step check. The transfer to the B12 compositions remains a hand proof.
+The step check is not a premise of the induction.
 
 **Claim.** Fix constants that meet the `ASSUME` of `FlightSurplusNext`:
 any `M ∈ Nat`, any `Recs ⊆ 1 .. M`, any writer kind and any `K ∈ Nat`.
@@ -1241,12 +1241,51 @@ clause for calls `k ≥ M + 2` (`SafetyLaws`, through `SurplusSplit`),
 and **free extra tag** drops the J3 tag clause past `M` (`SafetyLaws`,
 alternate profile).
 
-**Limits.** The induction holds for every size of the abstract model.
-The step check covers the two small profiles only and is not a Q60
-bound. The transfer covers the record and text compositions of B12,
-and by B16 the yield and plain-writer compositions. The finite
+**Bound review.** The finite step checks do not justify a cutoff.
+Deleting cells can change cursor position, the close latch boundary
+and whether a wake is current or already advanced. No projection was
+established that retains those relations and preserves both object and
+ordinal witnesses. The proof below instead checks the invariant at
+arbitrary size using the pinned tla-ts TLAPS checker.
+
+**Checked proof.** `FlightSurplusNextProof` states the induction as a
+TLAPS proof over the live module `FlightSurplusNext`, for every
+constant that meets its named assumption `SurplusConsts`: any
+`M ∈ Nat`, any `Recs ⊆ 1 .. M`, each of the four writer kinds and any
+`K ∈ Nat`. Its invariant `SurplusIndP` is `J` without the count clause
+of J6. The objects stay distinct and at most `objs`, and no law reads
+the count. The proof has one theorem for `Init` and one for each action
+of `Next`, with a case for each branch: `RowJ`, `URowJ`, `CloseJ`,
+`LoopJ`, `EndWakeJ`, `CallJ` (fast path, reservation and read) and
+`ThenJ` (eager and lazy attachment), and `StutterJ`. `LawsJ` derives
+the ten laws, and `SafetyAlways` proves `Spec ⇒ □ProvedLaws` by PTL.
+`pnpm check:proofs` runs the prover of the pinned tla-ts on a copy of
+the folder. It needs every obligation proved and a summary with no
+missing or omitted proof, since tlapm accepts a theorem with no proof.
+The proof module adds no assumption. All
+1236 obligations are proved.
+
+**Proof mutants.** `surplus-next.proofs.mjs` applies each of the ten
+fault edits of B10 to the live module and names the step theorem that
+must fail. All ten fail there: advance after latch, append after
+latch, fast path reuses an object and call between close steps break
+`CallJ`; terminal past reservations and record writer makes no object
+break `CloseJ`; overwrite terminal, payload in extra and loop rewrites
+break `LoopJ`; wake unready breaks `RowJ`. A failed proof shows only
+that the proof needs the edited text. The same edits are B10 mutants,
+and there each one breaks its law in a reachable state.
+
+**Limits.** The induction holds for every size of the abstract model,
+and the checked proof covers every admitted constant of it. The prover
+is the in-process port of tla-ts 0.0.10, not a tlapm install. The step
+check covers the two small profiles only and is not a Q60 bound. The
+transfer to the record and text compositions (B12) and to the yield
+and plain-writer compositions (B16) is still a hand proof. The finite
 profiles of B10–B12 are regressions, and no finite profile stands in
-for the induction.
+for the induction. `FlightSurplusClient` uses no recursive operator
+and no cardinality, so the client refinement of B12 can be checked in
+the same way. The producer models of LLPs 0151–0154 use both, which
+the prover does not support.
 
 ### B14: A projection of the record and text compositions onto the split certificate
 
@@ -2382,7 +2421,8 @@ of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`.
 LLP 0154. `FlightSurplusRecordRelation` states the relation of the
 induction of B12. `FlightSurplusNextInduction` (B13) states the
 strengthened invariant of the B10 laws and checks one step from it at
-two small profiles. The demand and split models of LLPs 0151 and 0153
+two small profiles. `FlightSurplusNextProof` (B13) proves the B10 laws
+on `FlightSurplusNext` for every admitted constant with TLAPS. The demand and split models of LLPs 0151 and 0153
 stay bounded through `M + 1` (B9), and no refinement links their
 clients to `FlightSurplusNext`. `FlightSurplusSplitProjection` (B14)
 maps the record and text compositions to the split certificate of
@@ -2435,6 +2475,7 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
-   and `pnpm check:quick`. No runtime, wire or boundary probe or
-   callback fixture is part of this LLP.
+   and `pnpm check:quick`. Run `pnpm check:proofs` for the checked
+   proof of B13 and its ten proof mutants. No runtime, wire or boundary
+   probe or callback fixture is part of this LLP.
 3. **Gate grading.** Unchanged.

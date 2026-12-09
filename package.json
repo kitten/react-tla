@@ -14,6 +14,7 @@
     "check:quick": "node scripts/check.mjs --quick --jobs 16 --workers 1",
     "check:llp-refs": "node scripts/check-llp-refs.mjs",
     "check:pairing": "node scripts/check-pairing.mjs",
+    "check:proofs": "node scripts/check-proofs.mjs",
     "check:gate": "node kit/gate.mjs",
     "conformance": "node kit/cli.mjs",
     "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",

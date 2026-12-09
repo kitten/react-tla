@@ -216,3 +216,15 @@ domain. An alternative is a sound Q60 projection that explicitly
 preserves release and terminal violations without the unproved padding
 step. Do not add fixed shapes as a substitute. The 35 producer rows
 and 76 iterator cells remain open, with two exact counted FAILs.
+
+### Independent surplus-client induction
+
+LLP 0155 B13 now has a checked TLAPS proof on the live surplus client
+using the pinned tla-ts checker. It proves the ten B10 safety laws
+for every admitted constant, with 1,236 proved obligations and ten
+proof mutants backed by finite law violations. Audited in `090fbe4`.
+The runner checks the goal, law list and local dependency assumptions;
+an injected assumption in the live dependency is rejected. No Q60
+cutoff for the surplus laws is established. The source refinement
+and the producer-composition transfer in B12/B16 are still open.
+This closes no iterator cell and leaves the two counted FAILs unchanged.
