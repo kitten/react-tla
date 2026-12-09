@@ -34,7 +34,10 @@ with one reader as a separate claim. B15 extends it to several `X`
 fields and single-shot fields in one development root. B16 adds `X`
 fields with no reader to those roots. B17 adds the root Blob fields,
 Dates and registry symbols of LLP 0156 B33 and B34 to the roots of B15
-and B16.
+and B16. B18 adds valid Dates to the item and return trees of the
+production subclass `MXO` of `MX` that underlies B15 and B16 (`MXT`),
+and to the roots of B15 and B16 (`MXFT`, `MXZT` and their `-P`
+classes).
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -491,14 +494,17 @@ Prose-only.
   ledger bridge (B8), the corollary for one `X` as the only root
   field (B12), the development roots `MXD` and `MXD-P` (B13), their
   extension to any positive reader count (B14), to several fields
-  (B15), to `X` fields with no reader (B16) and to root Blob fields,
-  Dates and registry symbols beside them (B17).
+  (B15), to `X` fields with no reader (B16), to root Blob fields,
+  Dates and registry symbols beside them (B17), and the Dates in
+  outcomes of `MXT` and its development classes (B18).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
   wake order of LLP 0155 B5, the shared-cell identity of LLP 0130 B4,
   the retention of LLP 0130 B5, LLP 0100 framing, the LLP 0135 flush
-  cut and the LLP 0134 B8 inductions.
+  cut and the LLP 0134 B8 inductions, and within B18 the Date steps of
+  LLP 0126 B10 and B11, LLP 0156 B35 and the Date facts of LLP 0130
+  B16 and B17.
 - **Assumed.** The premises of LLP 0156 B11 and B12, the array bounds
   of B4, a call program that is fixed by the author (B1 item 5), and
   service of each reader's demand, subscription and observation. They
@@ -1630,8 +1636,10 @@ observation and no ruling.
   cover valid singly held Dates in item trees and record returns only
   for the root `{sequence: g}` with one single-shot field.
   [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 and B17
-  cover them for one `X` as the only root field (`MX1` of B12). B10
-  names the first missing fact for these mixed roots.
+  cover them for one `X` as the only root field (`MX1` of B12). B18
+  covers them in the roots of B15 and B16 and in their production
+  base `MXO`, with no Date, symbol or Blob field in the ordinary part.
+  With the new fields of B17 they are not attempted (B18 limits).
 - **Exact values.** The bytes of the timing values, the bytes of the
   Date text without DS, the value of `m`, the entries of the debug
   arrays and the value of the pending count after the last `C` are not
@@ -1640,6 +1648,228 @@ observation and no ruling.
   returns, Ordinary Rejecting `X`, hints, aliases, other profiles,
   failure, abort, malformed input and the renderer lift stay open,
   with the first missing facts of B13.
+
+### B18: Valid Dates in the outcomes of mixed roots with `X` fields, `MXT`, `MXFT`, `MXZT` and their `-P` classes
+
+Prose-only. B18 puts the Dates of
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B10 in the
+outcomes of the mixed roots of B15 and B16. It restates item 3 of
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and
+the job isolation of LLP 0156 B2 with Date slots in outcomes. It uses
+LLP 0126 B10 and B11, LLP 0156 B35 and
+[LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 and B17
+as local lemmas. It is a positive source proof in prose at the pin for
+every finite number of fields, readers, items, nodes, Dates and calls.
+It reads committed source with `git show`. It uses no build, probe,
+model or gate, and no model checks it.
+
+**Production base `MXO`.** An input of `MX` (B1) with input items 1
+and 3 of B15 and input item 1 of B16: `k ≥ 2` iterator fields, of
+which `x ≥ 1` are `X` fields and `k − x ≥ 0` are single-shot fields
+with one reader each. Each `X` field `fi` has a fixed finite number
+`ri ≥ 0` of readers, with the call program of B1 item 5. The ordinary
+part satisfies items 1–3 of the inputs of LLP 0156 B27: LLP 0107
+records, dense arrays, scalars, text and native binary leaves only, no
+alias and no array return. The outcomes have no Blob leaf (B1 item 1).
+`MXO` is a subclass of `MX`, so B2–B8 cover it in both ledger
+profiles. With DX and the profile of B15 input item 5 or 6, the union
+of `MXF` and `MXZ` is `MXO` (B16).
+
+**Inputs.** An input of `MXT` is an input of `MXO` with valid native
+Dates added to the outcomes of every generator `gi`, of an `X` field
+or of a single-shot field, under input items 1–3 of LLP 0156 B35. In
+the disjointness of LLP 0156 B35 input item 2, each Date is also
+disjoint from every iterable `Ii`. With each Date replaced by `null` at
+its own slot, the input is an input of `MXO` with the same fields,
+reader counts and call program. DS of LLP 0159 B26 is needed only for
+a claim that compares the bytes of the Date text. The ordinary part is
+that of `MXO` (no root enrichment).
+
+**Server.** The walk of an `X` field calls the method of `Ii` once, in
+the root job, and passes `Ii` and `gi` to the serializer, which
+compares them only to choose the start tag (B2). The method call is
+authored code that changes no Flight state and reaches no outcome of
+another handle (B1 item 4). So the restated item 3 and the isolation
+of LLP 0156 B35 hold for `MXT`, with `Ii` in place of `gi` as the
+handle key:
+
+1. **Reach.** No walk of the ordinary part reaches an iterable, a
+   generator, an outcome object or a Date of a handle. An item or done
+   job of handle `i` reaches only the outcome objects and Dates of its
+   own outcome. The walk does not enter a Date.
+2. **Shared state.** At a Date slot each job takes the steps of
+   LLP 0126 B10 server item 1. These steps touch the counters, queues,
+   dedupe map, `modelRoot`, task sets and abort signal of LLP 0156 B2
+   in the way of LLP 0156 B35 ("B2 with Date slots"). The keys of the
+   dedupe map are still those of B2: `R`, the iterables, the
+   generators of single-shot fields and the objects of the return
+   trees. The added row-size charge stays in the frame of its job.
+3. **Per handle.** So the rows that a job of handle `i` pushes, and
+   the IDs relative to the counter at its start, are those of the same
+   job in the single-field run with the Dates of that handle. For an
+   `X` field that run is an input of `MX1T` or `MX1T0` of LLP 0130
+   B16, whose server items 1–6 hold. For a single-shot field it is an
+   input of `SUT` of LLP 0126 B10.
+4. **Totals.** B3 holds. A Date adds no ID, pending unit, row or
+   length field, so the bound `AM`, the debt and the word of B3 do not
+   change, except the text of the model row of the holder of a Date.
+   No reader and no call reaches the server (B3), so none of these
+   facts depends on any `ri`, also for `ri = 0`.
+5. **Ledgers.** With the flag on, B8 holds. Its three steps of an `X`
+   field add no Date step, and LLP 0156 B35 ("Ledgers") gives the
+   other steps. So the flag adds no ID, pending unit or row.
+
+**Client.** The steps below are production steps. None of them is a
+development branch.
+
+1. **Disjoint controllers.** Each start row calls `startAsyncIterable`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`,
+   line 6079), which makes its own buffer, latch and write index
+   (lines 4102–4104 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   A cell of one buffer is made by its controller or by a reader of
+   that handle only (lines 4108, 4137, 4158 and 4217 of that source).
+   These lines have no `__DEV__` branch. So no cell, fast-path chunk or
+   result object is shared across handles. Each outline `u` of handle
+   `i` is referenced only by `C_i`, because the only dedupe hit of a
+   handle is its own outline root (B2) and no row refers to a row of
+   another handle (LLP 0156 B4 item 1).
+2. **`X` handles with readers.** For an `X` handle with `ri ≥ 1`, the
+   client facts of LLP 0130 B16 hold: one parse per chunk, one client
+   Date per Date slot of a parsed outcome, and items 1–4 of its Date
+   identity partition. These facts are about one controller, its
+   readers, its cells and its outline. They read no other field, as B12
+   item 3 states for the lemmas of B4–B5. A call from a listener of
+   another handle is an ordinary call of its reader (B4, LLP 0156 B6),
+   and the parse count depends only on the status of the chunk. So
+   these facts hold with any reentrant demand.
+3. **Single-shot handles.** Client items 1–6 of LLP 0156 B35 hold for
+   each single-shot handle.
+4. **`X` handles with no reader.** For an `X` handle with `ri = 0`,
+   the cell facts of LLP 0130 B15 client items 1–4 hold, as LLP 0130
+   B16 states for `MX1T0`, without their statements on the pending
+   count. That count exists only in development (lines 553 and 579 of
+   `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`,
+   line 4245 of
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+   The client calls a factory only for `x` (line 4228 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`),
+   so the handle has no iterator and no reserved cell, and no call
+   returns one of its cells. A resolved cell is parsed only by a read
+   (`Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`).
+   So no cell of the handle is parsed, the terminal cell does not read
+   `u`, and no parse reads `u`. No client Date is allocated for a Date
+   of its outcomes. B18 makes no claim on client Dates for this handle,
+   and it does not count such a Date as observed. Root and handle
+   observation, also after the last `C` or EOF, read chunk 0 and the
+   handle, not a cell. The cells of the handle have no listener, so its
+   fills and its `close` call no function of the program.
+5. **Readiness and retain.** Case `D` makes no lookup, chunk,
+   dependency, listener or wait (LLP 0126 B10 client item 2), and
+   production has no pending count (item 4). So a Date adds no
+   readiness edge and no retain on any handle.
+6. **The Date identity partition.** Take as Date sites the quadruples
+   `(i, ρ, k, p)`, where reader `ρ` of handle `i` makes call `k ≤ ti`
+   and `p` is the path of a Date slot in the outcome of ordinal `k`.
+   For a single-shot handle `ρ` is its one reader. Authored and client
+   Dates are as in LLP 0130 B16.
+   - **Same designated cell across readers.** For an `X` handle, the
+     sites `(i, ρ, k, p)` and `(i, ρ', k, p)` have the same authored
+     Date and the same client Date (LLP 0130 B16 item 1). This holds
+     for a reader that is made or served after `C` or EOF, and at
+     `k = ti`.
+   - **Single-shot.** A single-shot site has one call and one client
+     Date (LLP 0156 B35 client item 5).
+   - **Distinct ordinals or slots of one handle.** Different client
+     Dates (LLP 0130 B16 item 2, LLP 0156 B35 client item 5).
+   - **Distinct handles.** Different chunks (item 1), so different
+     parses and different client Dates.
+   - **One reader** never repeats a site (B5 relation 2).
+   - **No Date past `ti`.** Surplus cells and fast-path chunks hold no
+     Date (LLP 0130 B16 item 4). So relation 3 of B5 adds no Date
+     site, and its schedule dependence does not touch a Date.
+   - **No reader.** An `X` handle with `ri = 0` has no Date site.
+
+   The authored Dates of sites with different `(i, k, p)` are
+   different objects (input disjointness). So the client Dates at two
+   sites are the same object exactly when the sites have the same
+   `(i, k, p)`, and that is exactly when the authored Dates are the
+   same object. The relation is the same in every completed schedule.
+   It is derived here from the source, not assumed from B5. B18 makes
+   no ruling on whether the certified observation includes it. B7
+   holds either way.
+7. **Epoch and observation.** Each client Date has the authored time
+   value `t`, with no DS (LLP 0159 B26). The observation of B5 is
+   extended at each Date site by a native Date of the client realm
+   with that time value, at the same own key or index.
+
+**Result for `MXT`.** Under these premises B2–B8 hold for `MXT`, in
+both ledger profiles, with the Date steps of LLP 0126 B10 for each
+handle, the outcome law and relations 1–3 of B5, the observation
+extended by Date kind and epoch, and the Date identity partition of
+client item 6. For an `X` handle with no reader only the server Date
+steps apply.
+
+**Development.** An input of `MXFT` or `MXFT-P` is an input of `MXF`
+or `MXF-P` (B15), and an input of `MXZT` or `MXZT-P` is an input of
+`MXZ` or `MXZ-P` (B16), with the Dates of `MXT`. So each is an input
+of `MXT` with DX and the profile of B15 input item 5 or 6. The
+classes without `-P` are conditional and are not proofs for the
+default bundle of the pin. The `-P` classes are. B18 adds no
+development premise.
+
+1. **Server, per job.** The development steps that a Date meets are
+   those of LLP 0126 B11 server items 1–4, as LLP 0156 B35
+   development item 1 states for each job: no conversion warning, no
+   capture, no record check, no write by the development loop of
+   `renderFragment`, no W row, debug unit or diagnostic ID. The one
+   development step that an `X` field adds, the read of `_debugInfo`
+   of `Ii` (B15 server item 3), reads no outcome. So `P`,
+   `Δ = 2P × (4S + 7)`, the captures and the debug units of each job
+   are those of `MXF` or `MXZ`.
+2. **Server, totals.** B15 server items 4–8 hold: the bound
+   `AM' + Δ`, the word, `N` first on main in the `-P` classes, the
+   ledger facts and the debt. A Date makes no task, ping, thenable or
+   forwarding call and no clock read, so no timing `D` row is queued.
+   No ID, debt unit, row, capture or debug entry depends on a reader
+   count or on a Date.
+3. **Client.** Case `D` has no development branch, and the revival of
+   a Date makes no `getOutlinedModel` call. So it makes no transfer of
+   debug entries, no `_receivedDebugInfo` write and in a `-P` class no
+   `_children` push. The chunk values are `R`, the handles, the result
+   objects of the cells, the fast-path results, the text and binary
+   definitions and the return at each `u`. No Date is a chunk value.
+   The development writes of `_debugInfo` go only to chunks, to
+   wrappers and to the handles (B15 client item 3, LLP 0130 B17
+   client). So no decoded Date gets `_debugInfo` or another own
+   property. The development `then` resolves each wrapper with the
+   stored result object (B15 client item 6), so every listener of
+   every reader of one cell gets the same client Dates. A Date adds no
+   chunk, no reserved cell and no retain. So the shared pending count
+   of B15 client item 5 and B16 client item 2, the retention and the
+   timer do not change. The late service of B15 client item 8 parses a
+   retained cell once. For an `X` handle with no reader, B16 client
+   items 1–6 hold, and no cell is parsed.
+4. **Result.** Under these premises the results of B15 hold for `MXFT`
+   and `MXFT-P`, and those of B16 for `MXZT` and `MXZT-P`, with the
+   Date steps, the observation and the Date identity partition of
+   `MXT`. No decoded authored value differs from production. The
+   client metadata of B13 client item 8 is outside the observation,
+   with no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Root enrichment.** The Blob fields, Dates and registry symbols of
+  B17 beside Dates in outcomes are not attempted. The first missing
+  step is the join of the server and client items of B17 with the
+  Date steps of this section.
+- **Other placements and families.** A Date as a whole item or the
+  whole return, a Date in an array return, in a Map or a Set, shared
+  and invalid Dates, aliases, Blob leaves in outcomes, Ordinary
+  Rejecting `X`, other iterables, hints, failure, abort, malformed
+  input and the renderer lift of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay open, as
+  in B10, LLP 0126 B10 and LLP 0130 B16.
 
 ## Boundary contract
 
@@ -1651,7 +1881,10 @@ unpatched default `NODE_DEV` bundle, under the premises that B13
 names. B14 covers `MXR`, `MXR-P`, `MXR1` and `MXR1-P`, B15 covers
 `MXF` and `MXF-P`, B16 covers `MXZ` and `MXZ-P`, and B17 covers
 `MXSB`, `MXSB-P`, `MXSBQ`, `MXSBQ-P`, `MXSD` and `MXSD-P`, in the same
-two profiles. LLP 0130 B14 covers `MX1` in development for `r ≥ 1`, and
+two profiles. B18 covers `MXT` in both ledger profiles, and `MXFT`,
+`MXFT-P`, `MXZT` and `MXZT-P` in the two development profiles, with
+the Date identity partition of B18 and no client Date for an `X`
+field with no reader. LLP 0130 B14 covers `MX1` in development for `r ≥ 1`, and
 LLP 0130 B15 for `r = 0`, under DX and with no array return. The
 certified observation is that of B5. Every other input is open, as in
 LLP 0134 B7. B10 names the first missing premise of the known open
@@ -1692,7 +1925,7 @@ outcome at its ordinal. Readers share the designated cells.
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
-the exact dependency. B13–B17 make no ruling. The
+the exact dependency. B13–B18 make no ruling. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -1706,8 +1939,8 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12–B17 with the cited source
-   lines and family LLPs. No model run checks it. B13–B17 read
+2. **Source correspondence.** B2–B8 and B12–B18 with the cited source
+   lines and family LLPs. No model run checks it. B13–B18 read
    committed source only and have no runtime evidence. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.

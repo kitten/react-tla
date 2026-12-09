@@ -4254,6 +4254,11 @@ of one single-shot handle, and B11 its development transfer.
 for one `X` as the only root field, with an identity partition
 derived for the readers of that handle, and B17 its development
 transfer.
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35 and
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B18 give it for several handles in mixed roots whose ordinary part has
+no Date, symbol or Blob field, with the restated LLP 0156 B10 item 3
+and B2 and their development transfers.
 Local-time or locale reads need an appropriate host premise and a
 declared read. LLP 0156 B23, LLP 0161 B19 and LLP 0162 B47 give the
 hint inventory, delivery and bounded renderer lift, respectively.

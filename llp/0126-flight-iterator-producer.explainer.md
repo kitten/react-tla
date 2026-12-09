@@ -979,13 +979,20 @@ kind and epoch, and one client Date per Date slot.
   LLP 0159 B26 adds no identity observation for a Date.
   [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 derives
   the Date identity partition from the source for one `X` as the only
-  root field, in production, and B17 transfers it to development. An
-  `X` field in a mixed root stays open with the fact of the next
-  item.
-- **Mixed roots.** Not attempted. LLP 0156 B10 item 3 and LLP 0157
-  B17 input item 4 state that no outcome reaches a Date. The first
-  missing step is a restatement of that item, and of the job isolation
-  of LLP 0156 B2, with Date slots in outcomes.
+  root field, in production, and B17 transfers it to development.
+  LLP 0157 B18 derives it for `X` fields in the mixed roots of the
+  next item.
+- **Mixed roots.** Not attempted here.
+  [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35
+  restates LLP 0156 B10 item 3 and the job isolation of LLP 0156 B2
+  with these Date slots in outcomes, and gives the result for the
+  mixed roots `MT`, `MDT` and `MDT-P` with several single-shot fields.
+  LLP 0157 B18 gives it for `MXT`, `MXFT`, `MXZT` and their `-P`
+  classes, with `X` fields. Both use B10 and B11 as local lemmas. An
+  ordinary part with Dates, symbols, Blob fields or Promises beside
+  these Dates is not attempted. The first missing step is the join of
+  those root families (LLP 0156 B28–B34, LLP 0157 B17) with the Date
+  steps of LLP 0156 B35.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, other families in outcomes, hints, failure,

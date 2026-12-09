@@ -20,7 +20,8 @@ with one reader as a separate claim. B15 adds zero readers. B16 adds
 valid singly held Dates in the item trees and record returns of one
 `X` as the only root field, with any finite number of readers, in
 production, and B17 transfers them to the development classes of B14
-and B15.
+and B15. LLP 0157 B18 uses B16 and B17 for `X` fields in mixed
+roots.
 
 ## Behaviour
 
@@ -1122,8 +1123,10 @@ the eager parse of a fill with listeners (line 1038 of
 `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`)
 and `getOutlinedModel` (line 2697 of
 `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
-Before it parses, `initializeModelChunk` sets the status to `BLOCKED`
-(lines 1201–1213 of `ReactFlightClient.js`). The only write of
+Before it parses, `initializeModelChunk` calls
+`beginChunkInitialization` (line 1344 of `ReactFlightClient.js`), and
+that function sets the status to `BLOCKED` (line 1211, in lines
+1201–1227 of that source). The only write of
 `RESOLVED_MODEL` to an existing chunk is in `resolveModelChunk`, and it
 runs only on a pending chunk (lines 1019–1031 of that same source). So
 each cell and `u` is parsed at most once. A blocked cell later settles
@@ -1214,8 +1217,13 @@ and retain cells are not development branches (lines 4096–4231 and
 6074 of `ReactFlightClient.js`, with the parse and the resolved chunk
 of `u` at lines 988, 1337 and 3738). The only factory call of the
 client is at line 4228, for `x`, and the other reads that B15 client
-item 1 names are `typeof` tests that call nothing. So these items hold
-in production too.
+item 1 names are `typeof` tests that call nothing. So the cell facts
+of these items hold in production too. Their statements on the pending
+count do not. That count exists only in development:
+`retainPendingChunk`, `releasePendingChunk` and the subtraction in
+`stopStream` act only under `__DEV__` (lines 553, 579 and 4245 of
+`ReactFlightClient.js`). So production has no pending count, and B16
+uses no statement on it for `MX1T0`.
 So no client Date is allocated for any Date of `g`. B16 makes no claim
 on client Dates for `MX1T0`, and it does not count a Date that no
 reader reaches as observed. For `MX1T0`, B2–B8 of LLP 0157 hold through
@@ -1224,10 +1232,15 @@ agreement is on the root and the handle, as in B15.
 
 **Limits.** Each names its first missing fact where it is known.
 
-- **Mixed roots.** `MX` with Dates beside other fields is not attempted.
-  The first missing fact is that of LLP 0126 B10: a restatement of
-  LLP 0156 B10 item 3 and of the job isolation of LLP 0156 B2 with Date
-  slots in outcomes.
+- **Mixed roots.** Not attempted here.
+  [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+  B18 gives these Dates in the mixed roots `MXT`, `MXFT`, `MXZT` and
+  their `-P` classes, with B16 and B17 as local lemmas for each `X`
+  handle and
+  [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35 for
+  the restated LLP 0156 B10 item 3 and B2. An ordinary part with Dates,
+  symbols or Blob fields beside these Dates stays open, as LLP 0157
+  B18 states.
 - **Other placements and families.** A Date as a whole item or the
   whole return, a Date in an array return, in a Map or a Set, shared
   and invalid Dates, Blob leaves, Ordinary Rejecting `X`, other

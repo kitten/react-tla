@@ -59,6 +59,10 @@ with no Blob field and no Date. B33 adds those symbols to the roots of
 B28 and B29, with or without the Dates of B31 (`MDSB`, `MDSB-P`,
 `MDSBQ` and `MDSBQ-P`). B34 adds those symbols and the Dates of B30
 together to `MD` and `MD-P`, with no Blob field (`MDSD` and `MDSD-P`).
+B35 adds valid Dates to the item and return trees of the production
+subclass `MO` of `M` that underlies `MD` (`MT`), and to `MD` and
+`MD-P` (`MDT` and `MDT-P`). It restates B10 item 3 and B2 with these
+Date slots.
 
 This is a source proof in prose for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
@@ -486,6 +490,8 @@ this class only when its jobs touch that state in the same way.
      of a handle reaches `R`, an object of the ordinary part, a
      Promise, a collection, a Date, a symbol or an outcome object of
      another handle. Each generator is held only by its field `fi`.
+     B35 restates this item, and B2, for valid Dates in the item and
+     return trees of a handle.
 
   Two kinds of identity must be kept apart here. An outcome object is
   **fresh**: its generator allocates it, and no other authored value
@@ -576,7 +582,8 @@ Prose-only.
   B13, the relaxed bridge and hint steps of B14 for the mixed
   roots, and the development transfer of B27, its Blob fields in
   B28 and B29, its Dates in B30 and B31 and its registry symbols in
-  B32–B34.
+  B32–B34, and the Dates in outcomes of B35 with the restated B10
+  item 3 and B2.
 - **Taken from family LLPs.** The single-field certificate of LLP 0126
   B2–B4, the frame lemmas of LLP 0100, the flush cut of LLP 0135, the
   ledger steps of LLP 0148 B2, the family steps of LLPs 0151–0155 within
@@ -588,7 +595,9 @@ Prose-only.
   LLP 0159 B2–B9 and the timing row of LLP 0163 B7 within B28,
   B29 and B31, the Date steps of LLP 0159 B26 within B30 and B31, and
   the symbol steps of LLP 0133 B2–B4 and the flush cut of LLP 0135 B2
-  within B32–B34, and the Date steps of LLP 0159 B26 within B34.
+  within B32–B34, and the Date steps of LLP 0159 B26 within B34, and
+  the Date steps of LLP 0126 B10 and B11, the language facts of
+  LLP 0159 B26 and the parse count of LLP 0130 B16 within B35.
 - **Assumed.** Successful allocation, stable storage and
   representable IDs and lengths, the healthy writable of LLP 0135,
   complete FIFO delivery, and service of demand, grants and calls. For
@@ -607,7 +616,9 @@ Prose-only.
   premises of B28, B29, B31 and B32, NL in `MDSBQ-P` as a premise only,
   and the bound on `AMBQ + |S| + Δ`. For B34 also the premises of
   B30 and B32, DS only for byte claims, and the bound on
-  `AM' + |S| + Δ`. They restrict the proof,
+  `AM' + |S| + Δ`. For B35 also the Date premises of LLP 0159 B26 for
+  each outcome Date, DS only for byte claims, and in `MDT` and `MDT-P`
+  the premises of B27. They restrict the proof,
   not Q62's legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -4025,9 +4036,13 @@ ruling.
 **Limits.** Each names its first missing fact where it is known.
 
 - **Dates in item and return trees, or as a whole item or return.**
-  Open. The production outcome domain of B1 is that of LLP 0107, which
-  has no Date. A production certificate for a Date outcome is the
-  first missing fact.
+  The production outcome domain of B1 is that of LLP 0107, which has
+  no Date. [LLP 0126](0126-flight-iterator-producer.explainer.md) B10
+  and B11 give the certificate for nested Dates in the item trees and
+  record returns of one single-shot field. B35 gives it for `MT`,
+  `MDT` and `MDT-P`, whose ordinary part has no Date. Dates in
+  outcomes beside the Dates of B30 are not attempted (B35 limits). A
+  Date as a whole item or return stays open.
 - **Shared and invalid Dates.** Open. A shared Date breaks B27 input
   item 2. An invalid Date has the observation rule of LLP 0159 B27,
   not a positive transfer.
@@ -4852,6 +4867,274 @@ slot. No new observation and no ruling.
   malformed input and the renderer lift are open, as in B27, B30 and
   B32.
 
+### B35: Valid Dates in the outcomes of several single-shot fields, `MT`, `MDT` and `MDT-P`
+
+Prose-only. B35 extends
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B10 and B11
+from the root `{sequence: g}` to the mixed roots of B27 with `k ≥ 2`
+single-shot fields. It restates B10 item 3 and the job isolation of B2
+with Date slots in outcomes, and uses LLP 0126 B10 and B11 as local
+lemmas for each handle. It is a positive source proof in prose at the
+pin for every finite number of fields, items, nodes, Dates and calls.
+It reads committed source with `git show`. It uses no build, probe,
+model or gate, and no model checks it.
+
+**Production base `MO`.** An input `M` of B10 with `k ≥ 2` fields
+that satisfy B1 items 1–5, and with items 1–3 of the inputs of B27:
+the ordinary part holds only LLP 0107 records, dense arrays, scalars,
+text and native binary leaves, no node is shared, and no return `ri`
+is an array. `MO` is a subclass of `M`. So B10 covers it in the
+ledger-off profile of LLP 0134, and B12 in the pinned build with the
+flag on and no authored ledger use. The development classes `MD` and
+`MD-P` of B27 are `MO` with a development profile.
+
+**Inputs.** An input of `MT` is an input of `MO` with valid native
+Dates added to the outcomes of its generators, under input items 1–3
+of LLP 0126 B10, read for each `gi` with its return `ri`:
+
+1. **Placement.** Each Date is the value of an own field of a record,
+   or the element at an own index of a dense array, and that record or
+   array is a node of the tree of a model item of some `gi`, or of the
+   tree of `ri` when `ri` is a record. No Date is a whole item, a
+   whole return, `R`, a field of `R` or a node of the ordinary part.
+   The ordinary part is that of `MO` (no root enrichment). No Date is
+   in a Map or a Set, because `MO` has none.
+2. **Date premises.** The premises of LLP 0159 B26, as LLP 0126 B10
+   input item 2 states them. Each Date is held by its one slot only.
+   It is disjoint from `R`, every generator, every node of the
+   ordinary part, every other Date and every other node of every
+   outcome of every handle. So shared and invalid Dates are not in
+   `MT`.
+3. **Base.** With each Date replaced by `null` at its own slot, the
+   input is an input of `MO` with the same `k`, outcomes and call
+   program. DS of LLP 0159 B26 is needed only for a claim that
+   compares the bytes of the Date text.
+
+**Item 3 of B10 with Date slots.** B10 item 3 says that no item or
+done job of a handle reaches a Date. For `MT` it holds in this form:
+
+- No walk of the ordinary part reaches a generator, an outcome object
+  or a Date of a handle.
+- An item or done job of handle `i` reaches no `R`, no node of the
+  ordinary part, no generator and no outcome object or Date of another
+  handle. The Dates that it reaches are the Dates of its own outcome,
+  each at its one slot.
+- Each generator is held only by its field.
+
+*Proof.* By input item 2 a Date is held by one slot of one outcome
+tree of one `gi`. The root walk visits `R`, the ordinary part and the
+fields. At field `fi` it reaches the async-fragment route and visits
+no outcome (B2 item 2). The ordinary part has no Date (input item 1).
+An item job of handle `i` walks its wrapper `{'': v}` and the tree of
+`v`. A done job of handle `i` makes the outline `u` of `ri`. Its
+task-root pass reads no field, and its row walk visits the tree of
+`ri` (LLP 0126 B10 server item 2). The walk does not enter a Date
+(LLP 0159 B26, "Nested walk"), so no walk goes from a Date to another
+node. The trees of different handles are disjoint (B1 item 1, input
+item 2). ∎
+
+**B2 with Date slots.** At a Date `d` in slot `k` of a job of handle
+`i`, the walk takes the steps of LLP 0126 B10 server item 1. It calls
+`d.toJSON(k)` once
+(`Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+That is the unmodified built-in, so it runs no authored code. By the
+language facts of LLP 0159 B26 it reads the time value of `d`, not a
+host clock, and returns a new string. Then `renderModel` takes the
+string arm, which returns the `$D` marker
+(`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
+These are the effects on the shared state of B2:
+
+1. **Counters and queues.** A Date reserves no ID, adds no pending
+   unit, makes no task and pushes no row (LLP 0126 B10 server item 3).
+   So it does not touch `nextChunkId`, `pendingChunks`, the regular
+   queue or `flushScheduled`.
+2. **The dedupe map.** The string arm comes before the object branch
+   of the destructive render, so a Date gets no lookup and no entry.
+   A nested record or array of `ri` can get a path entry below `u`,
+   and a Date gets none (LLP 0126 B10 server item 2). So the keys of
+   the map are still `R`, the generators and the objects of the return
+   trees, and the hit facts of B2 item 2 hold.
+3. **The model root.** The string arm reads no `modelRoot`. A walk
+   reads it only after a dedupe hit
+   (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
+   and a Date has no lookup. So B2 item 3 holds.
+4. **The row size.** A Date adds `k.length` and the length of its text
+   to `serializedSize` (LLP 0159 B26, "Charges and service"). The task
+   and stream frames restore the counter on exit, and its limit is
+   read only for elements and lazy values (B2 item 4). So the charge
+   stays in the frame of its job and changes no branch.
+5. **Task sets and the abort signal.** A Date makes no task and no
+   abort listener. B2 item 5 holds.
+
+So the rows that a job of handle `i` pushes, and the IDs relative to
+the counter at the start of the job, are those of the same job in the
+single-field run of `gi` with its Dates. That run is an input of `SUT`
+of LLP 0126 B10, because `ri` is not an array. Only the absolute IDs
+differ.
+
+**Server results.** B3–B5 hold with Date slots. A Date adds no ID, so
+`A = k + Σi (Ri + Di)` and the bound `AM` of B10 item 2 do not change.
+It adds no pending unit, so the lifetime count of B5 does not change.
+The word of B4 changes only in the text of the model row of an item at
+`si` or of an outline `u`. The marker is 28 or 31 ASCII bytes with no
+escape and no LF (LLP 0126 B10 server item 3), so the frame facts and
+the empty-row successors of B5 hold. The projection of B4 item 3 for
+handle `i` is the word of the `SUT` run of `gi` without its root model.
+The authored slot keeps its Date (LLP 0126 B10 server item 4).
+
+**Ledgers.** With the flag on, B12 holds for `MT`. A Date is never a
+dedupe key, so no walk hits it and no arm of B12 item 4 runs for it.
+With no alias, the only hits are `R` and each return root at its own
+ID, which take the current-root branch with no call, as B27 server
+item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. So `J1`–`J6`
+hold, the flag adds no ID, pending unit or row, and the client gets
+the word of the ledger-off build.
+
+**Client.**
+
+1. **Routing.** B6 holds. The controller of handle `i` gets only the
+   rows of the projection of handle `i`. Its cells are made by that
+   controller or by its one reader only (lines 4108, 4137, 4158 and
+   4217 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   No cell is in the buffer of two handles.
+2. **One parse per chunk.** Each cell and each outline `u` is parsed
+   at most once. The argument of
+   [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16
+   ("Client: one parse per chunk") is about the status of one chunk
+   and the call sites of `initializeModelChunk`. It does not use the
+   start tag. The one reader of handle `i` gets each cell from one
+   call (LLP 0126 B4). The terminal cell reads `u` through
+   `getOutlinedModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   The only wire reference to `u` is in `C_i`. The only dedupe hit of
+   handle `i` is its own outline root (B2 item 2), the root model
+   refers only to the `si` and the ordinary definitions, and no row
+   refers to a row of another handle (B4 item 1). So no other parse
+   reads `u`.
+3. **The Dates of one chunk.** The parse of a cell or of `u` revives
+   each `$D` marker by case `D`, which returns
+   `new Date(Date.parse(value.slice(2)))`
+   (`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+   Each such step allocates a new Date at the same own key or index.
+   `new Date` with an argument reads no clock (LLP 0159 B26). So one
+   parse gives one client Date per Date slot of its outcome. The parse
+   of chunk 0 meets no Date, because the ordinary part has none.
+4. **Readiness and retain.** Case `D` makes no lookup, chunk,
+   dependency, listener or wait (LLP 0126 B10 client item 2). In
+   production there is no pending count: `retainPendingChunk` and
+   `releasePendingChunk` act only under `__DEV__` (lines 553 and 579
+   of
+   `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
+   So a Date adds no readiness edge and no retain, and the readiness
+   facts of LLP 0126 B4 hold for each handle.
+5. **The Date identity partition.** Take as Date sites the triples
+   `(i, m, p)`, where the reader of handle `i` makes call `m ≤ ti` and
+   `p` is the path of a Date slot in the outcome of ordinal `m`. Its
+   authored Date is the Date at `p` in item `m` of `gi` for `m ≤ ni`,
+   and in `ri` for `m = ti`. Its client Date is the value at `p` in
+   the outcome that the call settles with (B6).
+   - **Single-shot.** Each handle has one reader, and it makes call
+     `m` once. So a site has one call and one client Date. A call
+     after `C` or EOF reads its retained cell and parses it at that
+     read, also once.
+   - **Distinct ordinals or slots of one handle.** Different `m` give
+     different cells, each parsed once, and the terminal cell reads
+     `u` once. Different `p` in one outcome are different `new Date`
+     steps of one parse. So the client Dates are different objects.
+   - **Distinct handles.** The cells of different handles are
+     different chunks (item 1), and the outlines have different IDs.
+     So the client Dates come from different parses and are different
+     objects.
+   - **No Date past `ti`.** A reserved extra parses its done JSON, and
+     a fast-path chunk holds `{done: true, value: undefined}`
+     (LLP 0155 B5). Neither holds a Date.
+
+   The authored Dates of two different sites are different objects
+   (input item 2). So the client Dates at two sites are the same
+   object exactly when the sites are the same, and that is exactly
+   when the authored Dates are the same object. The relation is the
+   same in every completed schedule. Each client Date is also
+   different from the authored Date and from every other decoded node.
+   Equal epochs are not an alias test. B35 makes no ruling on whether
+   the certified observation includes this relation. The agreement of
+   B6 holds either way, because the relation does not depend on the
+   schedule.
+6. **Epoch and observation.** By the language facts of LLP 0159 B26
+   each client Date has the authored time value `t`, with no DS. The
+   observation of B6 is extended at each Date site by a native Date of
+   the client realm with that time value, at the same own key or
+   index. Key order, presence and sizes are those of `MO`.
+
+**Result for `MT`.** Under these premises B2–B7 hold for `MT` in the
+ledger-off profile of LLP 0134, and with B12 in the pinned build with
+the flag on and no authored ledger use. The Date steps are those of
+LLP 0126 B10 for each handle. The observation is extended by Date
+kind and epoch, with the Date identity partition of client item 5. No
+ID, pending unit, row, readiness edge or retain depends on a Date.
+
+**Development, `MDT` and `MDT-P`.** An input of `MDT` is an input of
+`MD` (B27), and an input of `MDT-P` is an input of `MD-P`, with the
+Dates of `MT` input items 1–3. So each is an input of `MT` with the
+profile of B27 input item 4 or 5. `MDT` is conditional and is not a
+proof for the default bundle of the pin. `MDT-P` is. B35 adds no
+development premise.
+
+1. **Server, per job.** The development steps that a Date meets are
+   those of LLP 0126 B11 server items 1–4. The conversion warning of
+   `resolveModel` does not fire at a Date slot, because the value there
+   is a Date (lines 3584–3590 of
+   `Source packages/react-server/src/ReactFlightServer.js:3558@f732f2ad70f3`).
+   So `callWithDebugContextInDEV` is not called, and no capture is
+   made. The Date reaches no record check. The development loop of
+   `renderFragment` writes nothing for a Date element. These are steps
+   of the item and return walks of one job of one handle. So the
+   captures and debug units of each job are those of `MD`, `P` and
+   `Δ = 2P × (4S + 7)` of B27 server item 2 do not change, and a Date
+   adds no W row, debug unit or diagnostic ID. The shared development
+   state of B27 server item 1 is the debug queue, the debug pending
+   counter, `canEmitDebugInfo`, the console wrapper and the map of the
+   async hook. A Date step touches none of them.
+2. **Server, totals.** B27 server items 3–7 hold: the bound
+   `AM' + Δ`, the word and order, `N` first on main in `MDT-P`, the
+   ledger facts and the debt. In `MDT-P` a Date makes no task, ping,
+   thenable or forwarding call and no clock read, so no timing `D` row
+   is queued.
+3. **Client.** Case `D` has no development branch. The revival of a
+   Date makes no `getOutlinedModel` call, so it makes no transfer of
+   debug entries, no `_receivedDebugInfo` write and, in `MDT-P`, no
+   `_children` push (LLP 0126 B11 client). The chunk values are those
+   of B27 client item 2: `R`, the handles, the result objects of the
+   cells, the text and binary definitions and each `ri`. No Date is a
+   chunk value (input item 1). So no decoded Date gets `_debugInfo` or
+   another own property. The development `then` resolves each wrapper
+   with the stored result object (B27 client item 5), so the listener
+   gets the same client Dates as in production. A Date adds no chunk,
+   no reserved cell and no retain. So the pending count, the retention
+   of B27 client item 4 and the timer of `MD-P` do not change.
+4. **Result.** Under these premises the results of B27 hold for `MDT`
+   and `MDT-P`, with the Date steps, the observation and the Date
+   identity partition of `MT`. No decoded authored value differs from
+   production. The client metadata of B27 client item 6 is outside the
+   observation, with no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Repeatable `X` fields.** LLP 0157 B18 adds them, with this section
+  as a lemma.
+- **Root enrichment.** Dates, registry symbols, Blob fields or
+  Promises in the ordinary part beside Dates in outcomes (the roots of
+  B28–B34 with these Dates) are not attempted. The first missing step
+  is the join of the server and client items of B28–B34 with the Date
+  steps of this section.
+- **Other placements and families.** A Date as a whole item or the
+  whole return, a Date in an array return, in a Map or a Set, shared
+  and invalid Dates, aliases, Blob leaves in outcomes, hints, failure,
+  abort, malformed input and the renderer lift of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md) stay open, as
+  in LLP 0126 B10 and B27.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
@@ -4904,7 +5187,11 @@ the premises that B32 names. B33 covers `MDSB`, `MDSB-P`, `MDSBQ` and
 `MDSBQ-P`, the roots of B28 and B29, with or without the Dates of B31,
 with the symbols of B32, under the premises that B33 names. B34 covers
 `MDSD` and `MDSD-P`, the roots of B27 with the symbols of B32 and the
-Dates of B30 and no Blob field, under the premises that B34 names.
+Dates of B30 and no Blob field, under the premises that B34 names. B35
+covers `MT`, the production subclass `MO` of `M` with valid singly held
+Dates in the item trees and record returns of its handles, in both
+ledger profiles, and `MDT` and `MDT-P`, the roots of B27 with those
+Dates, under the premises that B35 names.
 Every other input is open, as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
@@ -5030,7 +5317,7 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B34 with the cited
+2. **Source correspondence.** B2–B7, B9–B10 and B12–B35 with the cited
    source lines and family LLPs. No model run checks it. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
