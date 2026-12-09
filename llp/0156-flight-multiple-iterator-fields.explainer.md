@@ -5762,8 +5762,10 @@ flush cuts can differ. No new outcome shape and no ruling.
   LLP 0158 B22, each fulfilled with a distinct valid Date as the whole
   result. LLP 0158 B32 gives `MB1+TPWS`: `MB1+T` with such Promise
   fields, each fulfilled with a registry symbol as the whole result.
-  The other cases stay open with the first missing facts of LLP 0158
-  B15–B32.
+  LLP 0158 B34 gives `MBTPWD`: `MBT` with the Promise fields of
+  LLP 0158 B31. LLP 0158 B33 indexes the footprints of these leaves
+  and adds no class. The other cases stay open with the first missing
+  facts of LLP 0158 B15–B34.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part

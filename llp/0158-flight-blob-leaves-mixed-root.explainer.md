@@ -62,7 +62,12 @@ fields of the form of B22 that each fulfill directly with a distinct
 valid Date as the whole result. B32 gives the separate narrow class
 `MB1+TPWS`: `MB1+T` with Promise fields of the form of B22 that each
 fulfill directly with a registry symbol other than the element sentinel
-as the whole result, with repeated keys allowed.
+as the whole result, with repeated keys allowed. B33 gives a footprint
+table of Date, symbol and Blob leaves across the proved positions, with
+the meet rules of shared locations and B25–B32 as grouped examples. It
+proves no new class. B34 gives the separate narrow class `MBTPWD`:
+`MBT` with Promise fields of the form of B22 that each fulfill directly
+with a distinct valid Date as the whole result.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
@@ -8513,7 +8518,8 @@ under DS are not claimed. No new outcome shape and no ruling.
   `MBTP` of B23 and `MBSDTP` and `MB1+SDTP` of B24 with whole Date
   results, and the classes of B25–B30 with them. Not in `MB1+TPWD`,
   with the first missing facts of the limits of B22–B24, read for a
-  whole Date result.
+  whole Date result. B34 gives `MBT` with these Promise fields and no
+  other Promise as `MBTPWD`.
 - **A shared whole Date result.** One Date as the result of two `pj`,
   or as a result and at another slot. Not in `MB1+TPWD`. The first
   missing fact is the partition of LLP 0133 B1 by result owner beside
@@ -9200,6 +9206,463 @@ IDs are not claimed. No new outcome shape and no ruling.
   schedules, equal IDs against a projection, equal row bytes, equal
   flush cuts and the absolute IDs are not claimed.
 
+### B33: Footprint table of Date, symbol and Blob leaves across the proved positions
+
+Prose-only. B33 is an index lemma for source correspondence under the
+Q62 coverage requirement. It proves no new class and adds no step to
+B1–B32. For three leaf kinds and five positions it restates the
+footprint that B1–B32 derive from the source at the pin, and it names
+the rule by which the steps of two owners meet at each shared location.
+Its scope is that of B1–B32: the pinned webpack Node main transport and
+client in production, main-only, with no tee, no debug destination and
+no temporary references (LLP 0156 B1 item 5), in the ledger-off profile
+of LLP 0134 and in the pinned build with the flag on and no authored
+ledger use. It has no failure, abort, malformed input, alias, hint,
+development step or renderer lift. It uses no build, probe, model or
+gate. It gives no Q60 bound, no claim for all orders and no qualified
+pass. The Q62 coverage requirement is still unmet.
+
+**Kinds.**
+
+- **`D`.** A valid native Date of the request realm with the native
+  `toJSON` and no own property, held by its one slot only (LLP 0159
+  B26, LLP 0133).
+- **`S`.** `Symbol.for(k)` for a key `k` other than
+  `'react.transitional.element'` (LLP 0133 B2). Two slots can have the
+  same key.
+- **`B`.** A fresh benign public Blob of B1 items 3–5, which occurs
+  once.
+
+**Positions.**
+
+- **`RS`.** An own field of `R` that is not an iterator field or a
+  Promise field, or an own field or index of a node of the ordinary
+  part (B21 input item 1).
+- **`PS`.** An own field or index of a node of the result tree `Tj` of
+  a Promise field (B25, B27).
+- **`PW`.** The whole result of a Promise field `pj` (B31, B32).
+- **`Y`.** A slot of the tree of a yield, and for `B` also the whole
+  yield (B1 item 2, B15).
+- **`UR`.** A slot below the root of a return that is a record and not
+  an array, and for one `B` also the whole return (B1 item 2, B13,
+  B16).
+
+**Table 1: cells.** A cell names the sections and classes that prove
+it. A cell holds only inside those classes, with their exact premises.
+`U` marks a cell that this LLP does not cover, with the first missing
+fact where a section names it.
+
+| Kind | `RS` | `PS` | `PW` | `Y` | `UR` |
+|---|---|---|---|---|---|
+| `D` | B21, B24, B26, B30 | B25 (`k = 1`), B26, B28–B30 | B31 (`k = 1`), B34 (`k ≥ 2`). `U` beside a Promise with a record or array result (B31 limits) | B15, B17–B20 | B16–B20 |
+| `S` | B21, B24, B30 | B27 (`k = 1`), B28, B29 (`k ≥ 2`), B30 | B32 (`k = 1`). `U` for `k ≥ 2` and beside other Promise kinds (B32 limits) | `U`. No class admits a symbol in an outcome. No first missing fact is named | `U`, as for `Y` |
+| `B` | `U` (B10, first item) | `U` (B10, first item) | `U` (B10, first item) | B1, B12, B14, B15, B17–B20 | B1, B12–B14, B16–B20 |
+
+**Table 2: server footprint of one leaf.** Each row gives what one leaf
+adds to its owner step, against the input with that leaf replaced by
+`null` at its slot. For `PW` the base is the input with `pj` replaced
+by `null` at `ej`, so the row adds the Promise field too.
+
+| Leaf | Owner step | IDs and pending units | Rows | Dedupe keys | `writtenSymbols` | `modelRoot` | `serializedSize` | Derived in |
+|---|---|---|---|---|---|---|---|---|
+| `D` at `RS`, `PS`, `Y`, `UR` | The walk of the owner: the root job, the row walk of the retry of `qj`, an item job or an outline retry | None | None. A `$D` text in the row of the owner | None | Not read | Not read | Added inside the owner frame, which restores it | B21, B25 server items 2–4, B15, B16 |
+| `D` at `PW` | The first pass of the retry of `qj` | One ID and one unit for `qj`, in the root job | One untagged model row at `qj` | None. The lookup misses and writes no entry | Not read | Left as the marker string | Nothing added | B31 server items 1–10 |
+| `S` at `RS`, `PS` | The walk of the owner | One ID and one unit at a miss | One import row at a miss. The marker in the row of the owner | None | Read. Written at a miss | Not read | Nothing added | B21, B27 server items 2–3, LLP 0133 B2 |
+| `S` at `PW` | The first pass of the retry of `qj` | For `qj` in the root job, and one ID and one unit at a miss | One untagged model row at `qj`, and one import row at a miss | None | Read. Written at a miss | Left as the marker string | Nothing added | B32 server items 1–9 |
+| `B` at `Y`, `UR` | The walk of the owner makes the task. Its own read steps and its own retry follow | `1 + mβ + hβ` IDs and `1 + 2(mβ + hβ)` units | One input block, pushed by the Blob retry | The Blob, with a path entry under a parent with an entry, its task array and its windows, all fresh | Not read | Set by the Blob retry and cleared at its own root | Restored by the retry frame | B2, B4, B5 |
+
+A `B` leaf also adds one task in the abortable set, one abort listener,
+one ping and, with the flag on, one ledger unit with the creator of B9
+item 1. A `D` or `S` leaf adds none of them.
+
+**Table 3: client footprint of one leaf.**
+
+| Leaf | Parse | Readiness | Wake source | Identity |
+|---|---|---|---|---|
+| `D` at `RS`, `PS`, `Y`, `UR` | The parse of the owner chunk (chunk 0, `qj`, a cell or `u`), case `D` at the slot | No edge | None | One new Date for each site. Equal epochs are not an alias test (B21, B25 client items 2–3, B15 client item 6) |
+| `D` at `PW` | The parse of `qj` at the empty parser key, case `D` | No edge. `qj` has rank zero | None | One Date for each `qj` (B31 client items 3–4) |
+| `S` at `RS`, `PS` | The parse of the owner chunk. The default case calls `getOutlinedModel` on the chunk of `k` | Inline when that chunk is a recipe or initialized. Otherwise one dependency on the handler of that parse | The import row of `k` | `Symbol.for(k)`, equal exactly when the keys are equal (B21, B27 client items 2–5) |
+| `S` at `PW` | As for `PS`, at the empty parser key | As for `PS`. `handler.value` is updated before the release | The import row of `k` | As for `PS` (B32 client items 2–4 and 9) |
+| `B` at `Y`, `UR` | The parse of a cell or `u`. `$B` calls `getOutlinedModel` with `createBlob` on the chunk `b` | One dependency when `b` is missing. Edges stay inside the handle | The row at `b` wakes only the reference of its own marker | One Blob for each leaf, shared by the readers of a designated `X` cell (B6, B7, B13) |
+
+**Table 4: shared locations and meet rules.** A location is owner-local
+when only the steps of one owner read or write it. B33 does not assume
+that the counters or queues are disjoint across owners, or that steps of
+different owners commute. Each rule below is the fact that the cited
+sections derive, and nothing more.
+
+- **FT1, the ID counter. Shared.** Each reservation takes the current
+  value in the synchronous order of its step, so IDs are distinct in
+  every order (LLP 0156 B3). A run and a projection are compared by
+  role and count, with IDs relative to the counter at the start of each
+  step. Absolute IDs are not claimed (B5, B19 server item 3, B23 server
+  item 6).
+- **FT2, `pendingChunks`. Shared.** At each job boundary it is the sum
+  of the terms of each owner: the queued rows that no flush has written,
+  import rows included, one for each handle whose `C` is not queued, one
+  for each Blob task not retried, and one for each `qj` not retried. The
+  zero test is only at a flush end
+  (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`,
+  B5, B23 server item 9, B32 server item 9).
+- **FT3, the regular queue. Shared.** It is FIFO under every flush cut
+  (LLP 0135 B5). Each job or retry pushes one contiguous block (O1).
+  O2 and O3 order some blocks of one owner. The block of a `qj` follows
+  the root job and the value reaction of `pj`. No other order between
+  blocks of different owners follows from the source (B3, B23 server
+  item 10).
+- **FT4, the import queue. Shared.** It is FIFO. Each flush runs the
+  import loop first. A false write there clears `request.destination`
+  and keeps the local destination for the later loops of that flush.
+  So no order between an import row and a regular row is claimed, and
+  every import row precedes close (B21 server item 6, B32 server
+  item 10, LLP 0133 B2).
+- **FT5, pressure.** An iterator job schedules no flush while tasks are
+  pinged
+  (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`),
+  and each batch flushes at its end. A false write stops the loop of its
+  queue, and the drain resumes it (LLP 0135). So the written word of
+  each queue is its queue word for every cut, pressure and drain (B5,
+  B23 server item 3).
+- **FT6, `writtenSymbols`. Shared, one map of the request.** A step
+  charges `k` exactly when `k` is not in the map at that step, with one
+  ID, one unit and one import row. The set of keys at the end is fixed
+  by the input, so the total charge is fixed. Which step charges a key,
+  its ID and the marker text depend on the order. The root job charges
+  every root key before every retry
+  (`Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`,
+  B21, B27, B29, B30, B32 server item 6).
+- **FT7, the pinged list and the batches. Shared.** One batch holds the
+  pinged tasks of any owners in ping order. The first ping schedules it
+  (`Source packages/react-server/src/ReactFlightServer.js:3433@f732f2ad70f3`).
+  Each retry in it pushes its whole block (B3 item 4, B23 server
+  items 3 and 8, B31 server item 3).
+- **FT8, the dedupe map. Shared map, owner-local keys.** Under the
+  disjointness premises of each class, each key belongs to one owner. A
+  `D` or `S` leaf adds no key. A hit is only at the own root of a task
+  (B4 item 2, B23 server item 5).
+- **FT9, `modelRoot`. Shared scratch, restored by no frame.** Each retry
+  sets it before its walk and sets it to its result after the walk
+  (lines 7754 and 7778 of
+  `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+  The variable is declared at
+  `Source packages/react-server/src/ReactFlightServer.js:4619@f732f2ad70f3`.
+  The source reads it only at lines 4776, 5015 and 5039, each time as
+  `modelRoot === value` with an object `value`, and clears it only after
+  such a hit (B31 server item 8). Item jobs do not set it. So the string
+  that a `PW` retry leaves can make no hit. A later iterator job reads a value left by another step only
+  after a hit, and an item job has no hit (B4 item 3, B23 server item 5,
+  B32 server item 5).
+- **FT10, `serializedSize`. Shared scratch, restored by each frame.**
+  Each retry and stream frame saves and restores it. Its only reads are
+  the limit tests of the element and lazy arms, which no walk of these
+  classes reaches (B4 item 4, B20 server item 2, B25 server item 4).
+- **FT11, owner-local server state.** The scratch model of each task,
+  each abort listener of a Blob, and `currentUnit`, which only the frame
+  of a retry sets and restores (B9 item 1, B19 server item 4, B23 server
+  item 7).
+- **FT12, the client chunk map. Shared map.** IDs are distinct, so each
+  chunk has one owner, except a symbol chunk. Every owner whose leaf has
+  key `k` reads the one chunk of `k`. A handler belongs to one parse,
+  which saves and restores it (B6, B32 client item 2).
+- **FT13, wake exposure.** A row at a `b` wakes only the reference of
+  its own marker. A row at a `qj` wakes only the function listeners of
+  `qj`. An import row of `k` wakes every reference on the chunk of `k`,
+  in the order that the waits added them
+  (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
+  `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+  This is the one shared wake. Its proved configurations are the
+  references of the parses of the `qj` only (B27 client items 5–7, B29,
+  B32 client items 4–5), the references of chunk 0 only (B21), and
+  both in one dispatch, where chunk 0 waits only on root keys and each
+  `qj` only on keys that only results hold (B30). No class has a
+  reference of a cell or of a `u` on a symbol chunk (Table 1).
+- **FT14, controller state.** No parse of a `qj` or of a symbol chunk
+  reads or writes a buffer, latch, write index or cell. An inline `then`
+  inside a controller step keeps the write index and the latch (B22
+  client item 5, B23 client items 4–5, B32 client items 1–2). A row at a
+  `b` can complete a blocked cell, under the wake cases of B6.
+
+**Lemma F, local correspondence.** Fix a class `C` of Table 1 and an
+input of `C`, under the premises of `C`. The section of `C` derives
+these facts for its steps (for example B23 server item 8, B32 server
+item 7):
+
+1. **F1, blocks.** The rows that one job or retry pushes depend only on
+   the input of its owner, on the counter at its start and, for an `S`
+   leaf, on the set of keys in `writtenSymbols` at its start. It changes
+   `pendingChunks` only by its own units (FT2). Each other shared
+   location that it reads is a location of FT8–FT10, whose reads change
+   no branch.
+2. **F2, totals.** The counts of IDs, pending units and rows by role
+   and owner do not depend on the order. With `S` leaves, the number of
+   import rows is the number of distinct keys, although the step that
+   charges a key can change.
+3. **F3, client values.** The decoded value at each site depends only
+   on the rows of its owner, on the rows at the `b` of its own Blob
+   leaves and, for an `S` leaf, on the key. The order of rows of
+   different owners changes only when a wait ends.
+4. **F4, wakes.** A wake changes only the state of the owners that
+   FT13 names.
+
+So two completed schedules of one input of `C` can differ in the
+absolute IDs, the step that charges a key, the marker texts, the flush
+cuts, the dependency counts and the wake times, and in nothing that the
+certified observation of `C` reads. Lemma F does not state that each
+interleaving of steps is realizable, and it does not swap steps of
+different owners.
+
+**Use for a new class.** A new class `C'` follows from Lemma F only when
+all three of these hold:
+
+1. Each leaf of `C'` is in a proved cell, with the premises of the
+   section of that cell.
+2. Its base projections are in proved classes. Lemma F does not supply
+   this admission. It comes from the family LLPs, as in B25–B32.
+3. For each shared location of Table 4 that two owner kinds of `C'`
+   meet at, some proved class has the same owner kinds and derives that
+   meet.
+
+When item 3 fails, the first missing fact is the derivation of that
+meet.
+
+**B25–B32 as grouped examples.** The proofs stay in their sections.
+
+- **Corollaries of one cell and one base.** `MBTPD` of B26 is the
+  `D`-at-`PS` row of B25 (server items 1–4, client items 2–3) over
+  `MBTP` of B23. B26 takes only these items from B25, and it adds the
+  identity of the kinds of client Date. `MBSDTPD` and
+  `MB1+SDTPD` of B26 are the same row over B24, with one meet: a `D`
+  leaf takes no symbol branch, so the import rows are only those of the
+  root job (FT6). `MBTPWD` of B34 is the `D`-at-`PW` row of B31 over
+  `MBTP`.
+- **Sections that derive a cell row.** B25 for `D` at `PS`, B27 for
+  `S` at `PS`, B31 for `D` at `PW` with the residual string of FT9, and
+  B32 for `S` at `PW` with the update of `handler.value` before the
+  release at the empty parser key.
+- **Sections that derive a new meet.** B28 for `D` and `S` in one
+  owner: the client Dates of a `BLOCKED` `qj` in `handler.value` until
+  an import-row wake. B29 for FT6 and FT13 beside `k ≥ 2` handles, with
+  nested calls on every handle. B30 for FT6 with the root keys first,
+  and for FT13 with chunk 0 and the `qj` in one dispatch.
+
+**Meets that no class derives.** Each is outside Lemma F:
+
+- `D` or `S` at `PW` beside a Promise with a record or array result.
+  First missing fact: a base projection with both kinds of Promise field
+  (B31 and B32 limits).
+- `D` at `PW` beside `S` at `PW`. First missing fact: the derivation of
+  both kinds of retry in one request (B32 limits).
+- `S` at `PW` with `k ≥ 2`. First missing fact: the import-row wake of
+  a whole-result `qj` and its nested `then` calls beside `k ≥ 2`
+  handles (B32 limits). B29 derives that wake for `S` at `PS`. B33 does
+  not claim that it transfers.
+- `S` at `Y` or `UR`, and `B` at `RS`, `PS` or `PW` beside outcome Blob
+  leaves. Not admitted (Table 1).
+
+### B34: Distinct valid Dates as the whole results of Promise fields beside `MBT`, `MBTPWD`
+
+Prose-only. B34 is a separate narrow claim. It is the one new class that
+B33 tries under its rule. It does not widen B1–B33, and it does not
+widen LLP 0107, LLP 0133,
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B37,
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B20 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9 and
+B26. It is a production claim, in both ledger profiles. It is a
+positive source proof in prose at the pin for every finite number of
+fields, readers, Promise fields, items, Blob leaves, windows, outcome
+Dates and calls. It reads committed source with `git show`. It uses no
+build, probe, model or gate, and no model checks it. It takes the steps
+inside each handle, the Blob work and the outcome Dates from B19, the
+steps of each Promise field before its retry from B23, and the retry and
+the parse of each `qj` from B31. It derives no new meet. Each meet that
+it uses is one that B26 derives for `MBTPD` or that B31 derives for
+`MB1+TPWD`.
+
+**Inputs.** An input of `MBTPWD` is an input of `MBT` of B19 with
+`nP ≥ 1` new own fields `e1`, …, `enP` of `R`. Field `ej` holds a
+Promise `pj`. These items hold:
+
+1. **Promise fields.** Input items 1–2 of B22. In input item 2 of B22,
+   "another field, an outcome, an iterable, a generator" is read for
+   every handle, as in B23 input item 1.
+2. **Whole Date results.** Input items 1–2 of B31, with `Ih`, `gh` and
+   the outcome nodes and outcome Dates of every handle `h` in place of
+   `I1`, `g1` and the outcome nodes and outcome Dates.
+3. **Handles and profiles.** Input items 3 and 5 of B23.
+4. **Bases.**
+   - **(a) The Promise projection.** With each `pj` replaced by `null`
+     at `ej`, the input is an input of `MBT` of B19 with the same
+     fields, reader counts, Blob leaves, windows, outcome Dates,
+     outcomes and call program. This is run (a) of B23.
+   - **(b) The no-Blob projection.** With each Blob leaf replaced by
+     `null` at its own slot, the input is an input of `MET` of
+     LLP 0156 B37 when `x = 0`, and of `MXET` of LLP 0157 B20 when
+     `x ≥ 1`.
+
+*Admission of projection (b).* B34 does not assume it. The handles, the
+outcome Dates and the rest of the ordinary part are those of run (b) of
+B23, which is in these classes. Only the Promise results change. `ME`
+of LLP 0156 B37 and `MXE` of LLP 0157 B20 take any ordinary part of `M`
+of LLP 0156 B10, which admits valid Dates at result slots as LLP 0133
+admits them (B26, admission of the no-Blob projections). The Boundary
+contract of LLP 0133 includes bare result values, and its B1 traces a
+Date as the whole result of a strong Promise task. `Dj` has no `then`,
+so it is not a thenable. This is the reading of B31 for `ME1`, here for
+`ME` and `MXE`. B10 items 1–3 of LLP 0156 hold as in B31. Input item 2
+of `MET` and of `MXET` holds, because each outcome Date of every handle
+is disjoint from every `pj` and every `Dj` (item 2). So the admission is
+exact, and B34 needs no narrower class.
+
+B34 adds no other premise. It keeps every other guard of B19, B22 and
+B31: no Date, symbol, Promise, Map, Set, alias or shared node in the
+rest of the ordinary part, no Promise with a record or array result, no
+shared, invalid or extended Date result, no other result, no root Blob
+field, no hint, no development step, no renderer lift and no new
+outcome placement.
+
+*Exact base intersection.* `MBTPWD` is the set of inputs that satisfy
+items 1–3 and whose projections (a) and (b) are in the classes of
+item 4. It is disjoint from `MB1+TPWD` of B31, because it has `k ≥ 2`
+iterator fields, from `MBT`, because `nP ≥ 1`, and from `MBTP` and each
+class of B22–B30 and B32, because no Promise of `MBTPWD` fulfills with a
+record, an array or a symbol. With both substitutions the input is an
+input of `MT` of LLP 0156 B35 or of `MXT` of LLP 0157 B18. Projection
+(a) has Blob tasks and no Promise task. Projection (b) has Promise tasks
+with whole Date results and no Blob task. So no lemma run has a Blob
+task and a whole Date result in one request.
+
+**The retry and the parse of `qj`.** B23 takes server items 1, 2 and 4
+and client items 3 and 4 of B22 unchanged, because they name no handle.
+For a whole Date result, B31 server items 1, 2 and 4–8 and client items
+1–4 replace them. These items also name no handle, other than the
+clause "the handle" in B31 server item 8 and client items 1 and 3. That
+clause holds for every handle: the guard of FT9 is a fact of the source
+lines, and case `D` reads no chunk. They keep each fact of those items
+that B23 reads, with these changes:
+
+- **Server.** The retry of `qj` runs in its own unit frame, renders only
+  `Dj`, makes no task, does not suspend and pushes one untagged model
+  row. It reserves no ID, adds no pending unit and writes no dedupe
+  entry. It adds nothing to `serializedSize`. It reads `modelRoot` at
+  none of the lines of FT9, and it leaves the marker string there.
+- **Client.** The parse of `qj` is one parse at the empty parser key by
+  case `D`, with no handler, dependency, reference or listener. It
+  leaves `qj` initialized with rank zero. It calls no function of the
+  program, and it reads and writes no state of any controller, no chunk
+  of the root and no chunk of any handle.
+
+**Server.** B23 server items 1–12 hold, with these readings:
+
+1. **Items 1–3.** Unchanged. The root job reads no `Dj` (B31 server
+   item 1). The reactions write only `pj` and the model of `qj`, and
+   each `qj` is pinged once (B31 server items 2–3).
+2. **Item 4.** The retry renders only `Dj` (B31 server items 4–7).
+3. **Item 5.** `serializedSize` and `task.model` as in B31 server
+   item 9. `modelRoot`: each other retry, of an outline or a Blob task
+   of any handle or of another `qi`, sets it before its first read, and
+   an item job of any handle reads it only after a hit, which it does
+   not have. So
+   the residual string changes no branch (FT9, B31 server item 8). The
+   dedupe map gets the `pj` only. The retry reserves nothing.
+4. **Items 6 and 9.** The bound is `AB` of B5 over the leaves of all
+   handles, with `AM` of LLP 0156 B10 item 2 for the ordinary part of
+   projection (b), in which a Date adds no term (LLP 0133 B2). Require
+   it to be at most `2^31 - 1`. The debt has one term for each `qj` whose
+   retry has not run, and no term for a definition of a result (FT1,
+   FT2). The response closes only at a flush end with zero units, after
+   every `Ch`, every Blob task, every `qj` and every row.
+5. **Items 7, 8 and 11.** Unchanged for the creators. The retry has no
+   hit and makes no task, so it calls no `resolveCreatorUnit`,
+   `resolveRunningUnit` or `recordUnitReference` (B31 server item 12).
+   A Promise retry pushes the row of the same retry in projection (b).
+6. **Item 10.** The block of `qj` is one row. It follows the root job
+   and the value reaction of `pj`, and no other order follows (FT3,
+   B31 server item 11).
+7. **Item 12.** Against projection (a), the request has for each `j`
+   one more ID, pending unit and model row at `qj`, and no definition.
+
+The readers and their calls touch no server state (LLP 0157 B3), so
+these items do not depend on any `Nh`, also for `Nh = 0`.
+
+**Client.** B23 client items 1–10 hold, with these readings:
+
+1. **Items 1 and 3.** The row at `qj` takes the default arm as a model
+   row (B31 client items 1–2). No row of any handle has the ID `qj`.
+2. **Items 2 and 4.** Case `@` adds no dependency to chunk 0. Chunk
+   `qj` has no edge, so the root grant and the readiness of each `qj`
+   are independent, and the ranks of B19 client item 3 hold with these
+   chunks added.
+3. **Items 5 and 6.** The parse of `qj` changes no state of any
+   controller, so an inline `then` inside a fill or `close` of any
+   controller keeps the write index and the latch of B23 client item 5.
+   The row at `qj` wakes only function listeners of `qj`.
+4. **Item 7.** B31 client item 6 for each `qj`, and B19 client item 7
+   for the handles.
+5. **Item 8.** The sites are those of B19 client item 8 and, for each
+   `j`, the result of `pj`. Each `qj` is parsed at most once, so each
+   `then` on `qj` gets one client Date (B31 client item 4). An outcome
+   client Date is made by the parse of a cell or of a `uh` of some
+   handle, and a result client Date by the parse of `qj`. So they are
+   different objects. Different `qj` give different client Dates, also
+   for equal time values. The ordinary part holds no Date. Each client
+   Date is also different from each client Blob and from each decoded
+   node. The authored `Dj` are distinct and disjoint (item 2). So the
+   decoded partition agrees with the authored one, and it does not
+   depend on the schedule. Each client Date has the authored time
+   value, with no DS.
+6. **Item 9.** An `X` handle with `Nh = 0` still has no client Date and
+   no client Blob, also when the program calls `then` on every `qj`.
+7. **Item 10.** The observation of B19 client item 10 is extended at
+   each field `ej` by a thenable, the chunk `qj`, that fulfills on
+   demand with a native Date of the client realm with the authored time
+   value. It is the same object for each `then` on `qj`. Completed runs
+   agree on it: by B19 for projection (a), by projection (b) for the
+   decode of each result (LLP 0133 B1 and B4 with ledgers off,
+   LLP 0156 B12 with the flag on), and by the relation of item 5.
+   Liveness is that of B23 client item 10. EOF grants nothing.
+
+**Meets used.** FT1–FT3, FT7–FT10, FT13 and FT14. The `qj` of B34 meet
+the handles at the same locations as the `qj` of `MBTPD` in B26, and
+one `qj` meets the handle and the Blob work at the same locations as in
+B31. No `S` leaf is present, so FT4 and FT6 add nothing. So item 3 of
+the rule of B33 holds.
+
+**Result.** Under these premises B2–B9, with the widening of B13 for
+each handle with `ph ≥ 2`, hold for `MBTPWD` in the ledger-off profile
+of LLP 0134 and in the pinned build with the flag on and no authored
+ledger use. The steps inside each handle, the Blob work and the outcome
+Dates are those of B19, the steps of each Promise field before its
+retry are those of B23, and the retry and the parse of each `qj` are
+those of B31. The residual marker string in `modelRoot` changes no
+branch of any handle. The parse of `qj` changes no state of any
+controller. Each `then` on `qj` gets one client Date, and different
+result owners and outcomes of every handle get different Dates.
+Against projection (a), the request has for each `j` one more ID,
+pending unit and model row. The IDs, the flush cuts and the bytes other
+than the Date text under DS are not claimed. No new outcome shape and
+no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Whole Date results beside Promises with record or array results.**
+  `MBTP` of B23 and the classes of B26 and B29 with some `pj` fulfilled
+  with a whole Date. Not in `MBTPWD`. The first missing fact is a base
+  projection with both kinds of Promise field, as in the limits of B31.
+- **Ordinary Dates and registry symbols in the root.** `MBSDTP` of B24
+  with whole Date results. Not in `MBTPWD`. B34 does not try it. B31
+  limits name the first missing facts of B22–B24, read for a whole Date
+  result.
+- **Whole symbol results.** Not in `MBTPWD`, with the first missing
+  fact of the B32 limits for `k ≥ 2`.
+- **Shared, invalid or extended whole Date results, and other
+  Promises.** As in the limits of B31.
+- **Values that no call demands.** No claim (client item 6).
+- **Development and the renderer lift.** B34 does not transfer
+  `MBTPWD` to a development profile or to the renderers of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Order, count and byte claims.** As in the limits of B31, with every
+  handle.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
@@ -9209,28 +9672,30 @@ widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MB1+TP` of B22, `MBTP` of B23, `MBSDTP` and `MB1+SDTP` of B24,
 `MB1+TPD` of B25, `MBTPD`, `MBSDTPD` and `MB1+SDTPD` of B26,
 `MB1+TPS` of B27, `MB1+TPDS` of B28, `MBTPS` and `MBTPDS` of B29 and
-`MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and `MB1+SDTPDS` of B30, `MB1+TPWD` of B31 and `MB1+TPWS` of B32, in the pinned build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. Its certified
+`MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and `MB1+SDTPDS` of B30,
+`MB1+TPWD` of B31, `MB1+TPWS` of B32 and `MBTPWD` of B34, in the pinned
+build with the ledger flag on and no authored ledger use, and in
+the ledger-off profile of LLP 0134. B33 adds no class. Its certified
 observation is that of B7, extended for `MB1YT`, `MB1UT`, `MB1YUT`,
 with at least one reader the `X` classes of B18, `MBT`, `MB1+T`,
 `MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP`, `MB1+SDTP` and the
-classes of B25–B26, `MB1+TPDS`, `MBTPDS`, the classes of B30 and `MB1+TPWD` by
-Date kind and epoch at each Date site (B15–B26, B28–B31), for `MBSDT`,
+classes of B25–B32 and `MBTPWD` by
+Date kind and epoch at each Date site (B15–B32, B34), for `MBSDT`,
 `MB1+SDT`, `MBSDTP`, `MB1+SDTP`, `MBSDTPD`, `MB1+SDTPD` and the
 classes of B30 also by Date kind and epoch
 at each ordinary Date slot and by the registry symbol of its key at
 each symbol slot (B21, B24, B26, B30), and for `MB1+TP`, `MBTP`, `MBSDTP`,
-`MB1+SDTP` and the classes of B25–B32 also by the decoded result of
+`MB1+SDTP`, the classes of B25–B32 and `MBTPWD` also by the decoded result of
 each Promise field that the program demands, with Date kind and epoch
-at each result Date site (B22–B26, B28–B30), for `MB1+TPWD` by a client
-Date with the authored epoch as the whole result, one object for each
-result owner (B31), and, for `MB1+TPS`,
+at each result Date site (B22–B26, B28–B30), for `MB1+TPWD` and
+`MBTPWD` by a client Date with the authored epoch as the whole result,
+one object for each result owner (B31, B34), and, for `MB1+TPS`,
 `MB1+TPDS`, `MBTPS`, `MBTPDS` and the classes of B30, the registry
 symbol of its key at each result symbol site (B27–B30), and for
 `MB1+TPWS` the registry symbol of its key as the whole result (B32).
 The zero-reader classes of B18 and the `X` handles of `MBT`,
-`MB1+T`, `MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP`, `MB1+SDTP` and
-the classes of B25–B32 with no reader claim no client Date and no
+`MB1+T`, `MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP`, `MB1+SDTP`,
+the classes of B25–B32 and `MBTPWD` with no reader claim no client Date and no
 client Blob of the handle. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
