@@ -2086,7 +2086,7 @@ capture, timing row, DX or NL.
 **Production bases.**
 
 - **`MXE`.** An input of `MX` (B1) with no return `ri` that is an
-  array. It has `k ≥ 1` iterator fields, of which `x ≥ 1` are `X`
+  array. It has `k ≥ 2` iterator fields, of which `x ≥ 1` are `X`
   fields, each with a fixed finite number `ri ≥ 0` of readers and the
   call program of B1 item 5, and at least one other admitted field
   (B1 item 2). Its ordinary part is any ordinary part of `M` of
@@ -2253,6 +2253,9 @@ and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
+- **One iterator field.** B20 retains the `k ≥ 2` premise of B18.
+  It does not join the standalone Date result of LLP 0130 B16 with
+  an enriched ordinary part or root Blob fields.
 - **The base `MX1` of LLP 0159 B1.** B20 takes only the base `MX`.
   LLP 0159 B1 lists `MX1` of B12 as a separate base. The first missing
   fact is a statement that B12 reads the root Blob fields of
@@ -2287,7 +2290,7 @@ field with no reader. B19 covers `MXSBT`, `MXSBQT`, `MXSDT` and their
 `-P` classes, the roots of B17 with the outcome Dates of B18, in the
 two development profiles, with the Date identity partition of B19 and
 no client Date for an `X` field with no reader. B20 covers `MXET` and
-`MXRET`, the production roots `MX` with no array return and those
+`MXRET`, the production roots `MX` with `k ≥ 2` and no array return and those
 roots with the root Blob fields of LLP 0159 B1, with the outcome Dates
 of B18, in both ledger profiles, with the Date identity partition of
 B20 and no client Date for an `X` field with no reader. LLP 0130 B14 covers
