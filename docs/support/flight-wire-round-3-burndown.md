@@ -142,3 +142,9 @@ step with explicit hand arguments about witnesses and renaming. Neither
 pinned-source refinement nor all-size CompletedAgrees is established.
 The coverage-unit counts remain unchanged, so there is still no observed
 closure rate from which to project a Q62 ETA.
+
+LLP 0168 adds an audited branch-level check for registry-symbol
+reservation, with one finite configuration and seven detected mutants.
+Its Q60 argument is conditional on the modeled statement sequence and
+registry-only map. Caller refinement, shared ID allocation, flush and
+client correspondence remain open. No coverage unit closes in this batch.
