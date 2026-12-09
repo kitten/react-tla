@@ -254,3 +254,21 @@ pins the row-word premise and its helpers; a changed HasK is rejected.
 The linked producer word, pinned-source transfer and liveness remain
 open. Instantiation of the surplus laws on the image is by hand.
 No iterator cell closes.
+
+### Root-wake reduction follow-up
+
+Candidate `9e35192` opens the join's ID domain and checks agreement
+on finite padding and deletion products. The audit did not find a
+concrete release or completion violation lost by padding. It found a
+gap in the forward simulation check: synchronized actions can discard
+an unmatched driver transition. Forcing the follower's capacity result
+to true discards driver backpressure branches, yet both PadAgrees and
+the deadlock check pass. This is evidence against the checking method,
+not a counterexample to the intended invariant.
+
+The candidate remains unmerged. First check that every driver step
+has a match, with deletion pruning made explicit. Then preserve the
+release and terminal witnesses through that link, including the
+ID-to-key correspondence and Quiet/Done. No all-size deletion bound
+or WakeExact reduction is established. This is not a lane-wide
+blocker; independent Plan 9 obligations continue.
