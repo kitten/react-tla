@@ -272,3 +272,10 @@ release and terminal witnesses through that link, including the
 ID-to-key correspondence and Quiet/Done. No all-size deletion bound
 or WakeExact reduction is established. This is not a lane-wide
 blocker; independent Plan 9 obligations continue.
+
+LLP 0178 checks the abstract producer-to-client word contract for all
+four writer kinds. The audit reproduced 259 proof obligations and 16
+proof controls. The runner now pins the producer spec bodies and
+rejects a vacuous initializer; the documented command rechecks the
+dependency proofs. The live producer layout and read-order links are
+still open, as is pinned-source transfer. No iterator cell closes.
