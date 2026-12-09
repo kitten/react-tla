@@ -35,7 +35,10 @@ valid Dates beside Blob leaves in the outcomes of `k ≥ 2` single-shot
 and `X` fields, with the placements of B15–B18 in each handle and an
 ordinary part of the form of LLP 0156 B27. B20 gives the separate
 narrow class `MB1+T`: the same Dates and placements for one iterator
-field beside a nonempty ordinary part of that form.
+field beside a nonempty ordinary part of that form. B21 gives the
+separate narrow classes `MBSDT` and `MB1+SDT`: `MBT` and `MB1+T` with
+singly held valid Dates and registry symbols other than the element
+sentinel added at ordinary field and index slots.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
@@ -2843,7 +2846,9 @@ the absolute IDs can differ. No new outcome shape and no ruling.
   retries from the Promise retries and the alias hits of the ordinary
   part, which share the batches and the dedupe map, in the form of
   server items 2, 5 and 8. LLP 0156 B37 and LLP 0157 B20 give it only
-  without outcome Blob leaves.
+  without outcome Blob leaves. B21 gives singly held valid Dates and
+  registry symbols at ordinary field and index slots as the separate
+  class `MBSDT`.
 - **Other placements in one handle.** A Blob as the whole return, an
   array return, a Date as the whole return or as a whole item, and a
   return with no Blob leaf but with Dates beside item Blob leaves. Not
@@ -3204,8 +3209,14 @@ items 1–9 do not depend on `N`, also for `N = 0`.
    are functions of the program. A call to the handle from either of
    them is a call of the program, under the lemmas of B15–B18 for the
    one handle, of LLP 0156 B6 for a single-shot reader and of
-   LLP 0157 B4 for an `X` reader. The grant runs in the dispatch of a
-   row, and row dispatch is not reentrant, so at the grant no fill or
+   LLP 0157 B4 for an `X` reader. The grant runs in the dispatch of
+   row 0 when the program subscribed before it, and otherwise inline
+   in the first `then` of the program on the recipe of chunk 0 (lines
+   334–335 and 366–371 of
+   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   Before the grant the program has no handle and no callback on a
+   chunk other than chunk 0, so that `then` runs outside every row
+   dispatch. Row dispatch is not reentrant. So at the grant no fill or
    `close` of the controller is active (B6 case 2). A read of the root
    value in a callback reads the initialized chunk 0 and its decoded
    ordinary part. It parses no cell, and it changes no designated
@@ -3345,12 +3356,11 @@ No new outcome shape and no ruling.
   outline frames, which write `modelRoot` and take IDs in the root
   job, in the form of server items 1–3, and of the list chunks in the
   rank of client item 4.
-- **Ordinary Dates and registry symbols.** Not in `MB1+T`. For Dates
-  the first missing fact is the Date partition of client item 9 with
-  the allocations of LLP 0133 B1, which LLP 0156 B38 client item 7
-  gives only without outcome Blob leaves. For symbols it is the import
-  rows and `writtenSymbols` beside the Blob work, in the form of server
-  items 2 and 9.
+- **Ordinary Dates and registry symbols.** Not in `MB1+T`. B21 gives
+  singly held valid Dates and registry symbols other than the element
+  sentinel, at ordinary field and index slots, as the separate class
+  `MB1+SDT`. Shared ordinary Dates stay open with the first missing
+  fact of the limits of B21.
 - **Other placements in the handle.** A Blob as the whole return, an
   array return, a Date as the whole return or as a whole item, and a
   return with no Blob leaf but with Dates beside item Blob leaves. Not
@@ -3368,18 +3378,495 @@ No new outcome shape and no ruling.
 - **Byte claims.** The bytes of a Date text without DS, equal row
   bytes, equal flush cuts and the absolute IDs are not claimed.
 
+### B21: Ordinary Dates and registry symbols beside the outcome Dates and Blob leaves of `MBT` and `MB1+T`, `MBSDT` and `MB1+SDT`
+
+Prose-only. B21 is a separate narrow claim for the inputs of `MBT` of
+B19 and of `MB1+T` of B20 whose ordinary part also holds valid Dates
+and registry symbols. It does not widen B1–B20, and it does not widen
+LLP 0133, [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
+B37–B38 or [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B20–B21. It is a positive source proof in prose at the pin for every
+finite number of fields, readers, ordinary nodes, ordinary Dates,
+symbol slots, keys, items, Blob leaves, windows, outcome Dates and
+calls. It reads committed source with `git show`. It uses no build,
+probe, model or gate, and no model checks it. It takes the steps
+inside each handle, the Blob work and the outcome Dates from B19 for
+`MBSDT` and from B20 for `MB1+SDT`. It derives again from the source
+each step where an ordinary Date or a registry symbol meets them: the
+root frame, the IDs, units and import rows of each key, the import
+queue beside the regular queue, close and EOF, the waits of chunk 0
+for each slot, the fill and the subscription of chunk 0, the grant,
+the wakes of the symbol chunks and the Date identity by source slot.
+
+**Inputs.** An input of `MBSDT` is an input of `MBT` of B19, and an
+input of `MB1+SDT` is an input of `MB1+T` of B20, with valid native
+Dates and registry symbols added to the ordinary part under these
+conditions:
+
+1. **Placement.** Each new value is the value of an own field of `R`
+   other than an iterator field, the value of an own field of a record
+   of the ordinary part, or the element at an own index of a dense
+   array of the ordinary part. All other nodes of the ordinary part
+   keep base item 2 of B19 or of B20: no Promise, Map, Set, Blob, alias
+   or shared node. So a new value is not a Promise result, a
+   collection member, a whole root, or a node or slot of an outcome, an
+   iterable or a generator. The outcomes keep the placements of B19 or
+   B20, so they hold no symbol.
+2. **Ordinary Dates.** Each new Date is a valid native Date of the
+   realm with the native `toJSON` and no added properties, as
+   LLP 0156 B10 item 1 and LLP 0133 admit it. Each one is held by its
+   one slot only. It is disjoint from `R`, every iterable, every
+   generator, every other node of the ordinary part, every other Date,
+   also every outcome Date, every Blob leaf, every window view of B1
+   item 5 and every node of every outcome.
+3. **Registry symbols.** Each new symbol is `Symbol.for(key)` for a
+   string `key` other than `'react.transitional.element'`, which gives
+   the element sentinel of the pin (LLP 0133, Boundary contract). Keys
+   can repeat, so several slots can hold one symbol. A symbol is a
+   primitive, so a repeat is not a shared node. Let `S` be the set of
+   distinct keys. On the server `Symbol.for` and the `description`
+   getter of `%Symbol.prototype%` are unmodified. On the client
+   `Symbol.for` and string `slice` are unmodified.
+4. **Bases.** Three runs are inputs of classes that are already
+   proved:
+   - **(a) The Blob run.** With each new Date and each new symbol
+     replaced by `null` at its own slot, the input is an input of
+     `MBT` or `MB1+T` with the same fields, reader counts, Blob leaves,
+     windows, outcome Dates, outcomes and call program.
+   - **(b) The no-Blob run.** With each Blob leaf replaced by `null` at
+     its own slot, the input is an input of `MET` of LLP 0156 B37 when
+     `k ≥ 2` and every field is single-shot, of `MXET` of LLP 0157 B20
+     when `k ≥ 2` and some field is an `X` field, of `ME1T` of
+     LLP 0156 B38 for one single-shot field, and of `MXE1T` (`N ≥ 1`)
+     or `MXE1T0` (`N = 0`) of LLP 0157 B21 for one `X` field. The
+     ordinary part of these classes is an ordinary part of `M` of
+     LLP 0156 B10, which admits valid Dates and registry symbols other
+     than the sentinel at ordinary field and index slots (LLP 0133).
+   - **(c) The class with no outcome Date.** With each outcome Date
+     replaced by `null` at its own slot, the input is an input of `MB`
+     of B1 when `k ≥ 2` and of `MB1+` of B14 when `k = 1`, whose
+     ordinary part is that of `M` of LLP 0156 B10. So B2–B9 hold for it
+     in both profiles, with the widening of B13 for each `ph ≥ 2`.
+
+   DS of LLP 0159 B26 is needed only for a claim that compares the
+   bytes of a Date text.
+5. **Profiles.** The ledger-off profile of LLP 0134, and the pinned
+   build with the flag on and the premise of B1 item 7. The profile of
+   LLP 0156 B1 item 5 holds: no tee, no debug destination and no
+   temporary references.
+
+B21 adds no other premise. It keeps every guard of B19 and B20: no
+Promise, Map, Set, alias or shared node in the ordinary part, no root
+Blob field, no hint, no development step, no renderer lift and no
+outcome placement other than those of B19 and B20.
+
+B21 uses run (a) for the steps inside the handles, the Blob work and
+the outcome Dates, run (b) for the decode of the ordinary Dates and
+symbols (LLP 0133 B1–B4), and run (c) for B2–B9. It does not join
+these runs as black boxes. Each step where they meet is checked below.
+
+**Server.**
+
+1. **The root job.** The first pass retries the root task
+   (lines 7905–7907 of
+   `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`),
+   and `retryTaskWithRequest` saves `serializedSize` at its start and
+   restores it at its end (lines 7746 and 7868 of
+   `Source packages/react-server/src/ReactFlightServer.js:7741@f732f2ad70f3`).
+   The walk of `R` visits each own slot of the ordinary part once,
+   because the ordinary part has no shared node. At each iterator field
+   it takes the async route and visits no outcome (B19 server item 1,
+   B20 server item 1). No outcome walk, no retry of a `u` and no Blob
+   retry reaches the ordinary part, and the ordinary part has no
+   Promise and no outline. So the root walk is the only walk that
+   visits a new Date or a symbol slot.
+   - **A Date slot.** `resolveModel` calls the native `toJSON` (lines
+     3572–3582 of
+     `Source packages/react-server/src/ReactFlightServer.js:3572@f732f2ad70f3`).
+     The string arm adds the length of the text to `serializedSize`
+     and returns the `$D` marker (lines 5254–5261 of
+     `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:4089@f732f2ad70f3`).
+     It takes no ID, pending unit or row, makes no dedupe lookup or
+     entry, and reads no `writtenSymbols`, `modelRoot` or unit.
+   - **A symbol slot.** A symbol is not an object, so `resolveModel`
+     calls no `toJSON` (line 3574 of the same source). The sentinel test is false by input
+     item 3 (line 4756 of
+     `Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`).
+     The symbol branch reads `writtenSymbols`
+     (`Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`).
+     At a later slot of a key it finds the ID and returns its by-value
+     marker only (lines 5352–5354,
+     `Source packages/react-server/src/ReactFlightServer.js:4015@f732f2ad70f3`).
+     At the first slot of a key the registry test passes by input
+     item 3 (line 5359). The branch then adds one pending unit
+     (line 5370), reserves one ID (line 5371), calls `emitSymbolChunk`
+     and records the ID (line 5373). `emitSymbolChunk` encodes the row
+     as the hex ID, a colon, the JSON string of `$S` and the key, and
+     LF, and queues it with `queueImportRow`
+     (`Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`,
+     `Source packages/react-server/src/ReactFlightServer.js:4103@f732f2ad70f3`).
+     `queueImportRow` pushes the row on the import queue and calls
+     `teeWireRow` (lines 5580–5583 of the same file), which writes
+     nothing without a tee
+     (`Source packages/react-server/src/ReactFlightServer.js:1000@f732f2ad70f3`).
+     The branch reads no unit, calls no ledger code, adds nothing to
+     `serializedSize`, makes no task and queues no regular row.
+
+   So each distinct key costs exactly one ID, one pending unit and one
+   import row, at its first slot in the order of the root walk, and a
+   repeated slot costs none. The root row holds one by-value marker for
+   each symbol slot and one `$D` marker for each Date slot.
+2. **State shared with the handles and the Blob work.** For each
+   location that a step of item 1 writes, no step of a handle, of a
+   Blob read or of a Blob retry reads a value that differs from run (a):
+   - **`serializedSize`.** The root frame restores it at its end
+     (item 1). Its only reads are the limit tests of the element and
+     lazy arms (B19 server item 2), which no walk of the class reaches.
+   - **`writtenSymbols` and the import queue.** Only the symbol branch
+     reads or writes `writtenSymbols`, and only the symbol branch
+     pushes on the import queue. No walk of a handle, a `u` or a Blob
+     retry reaches a symbol (input item 1), so none runs the branch.
+     The flush reads the import queue (item 6).
+   - **The counter and `pendingChunks`.** Items 3 and 5.
+   - **The dedupe map, `modelRoot`, `task.model`, `currentUnit`, the
+     task sets and the pinged list.** A Date step and a symbol step of
+     item 1 write none of them, other than the scratch `task.model` of
+     the root task in each visit, which B19 and B20 server item 2
+     already treat.
+
+   The root job ends before every job of every handle, because the
+   first `next()` of each generator gives its result through a Promise
+   reaction (LLP 0156 B2), and before every batch, because each Blob
+   read starts in a job of a handle (B2, B3 item 1). So no root step
+   reads a value that a step of a handle wrote. The steps of B19 and
+   B20 server items 1–8 inside the handles are those of run (a).
+3. **IDs and bound.** The root job reserves the ID of each key between
+   its other reservations, in the order of the first slots. Each job of
+   a handle and each Blob retry takes its IDs from the one counter in
+   its own synchronous order, so they are those of run (a), relative to
+   the counter at its start. The induction of LLP 0156 B3 gives
+   distinct IDs in every order of jobs and retries. The bound is `AB`
+   of B5, whose `AX` takes the term `|S|` from `AM` of LLP 0156 B10
+   item 2, with one term for each distinct key. A Date adds no term.
+   B21 does not claim the order or the absolute IDs of run (a).
+4. **Ledgers.** With the flag on, the root job runs in the first pass
+   with `currentUnit` set to the root unit
+   (`Source packages/react-server/src/ReactFlightServer.js:8294@f732f2ad70f3`).
+   A Date step and a symbol step read no unit, call no
+   `recordUnitReference` and write no ledger field (item 1). A hit in
+   `writtenSymbols` calls no ledger code (LLP 0156 B12 item 4), and the
+   first slot of a key calls none either (item 1). The root job makes
+   no task for a Date or a symbol, so the creators of the ledger units
+   are those of B19 or B20 server item 4. So `J1`–`J6` of LLP 0156 B12
+   hold after each step, and B9 holds for run (c). The flush of the
+   flag-on build has a ledger loop between the hint loop and the
+   regular loop, which returns early on a false write (lines 8078–8103
+   of
+   `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
+   The ledger queue is empty (J2), so it writes nothing and does not
+   return. So the flag adds no ID, pending unit, row or wait, and the
+   client gets the word of the ledger-off build.
+5. **Debt and close.** At each job boundary `pendingChunks` is the sum
+   of B19 or B20 server item 6. An import row that no flush has written
+   counts in the first term, the units of the queued rows. The import
+   loop removes one unit for each row that it takes (line 8053 of
+   `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`).
+   The response closes only at a flush end with zero units
+   (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
+   So it closes only after every import row is written, also after
+   every regular row, every `C` and every Blob retry. The lifetime
+   pending count is that of run (a) plus `|S|`.
+6. **The two queues.** The root job queues all `|S|` import rows, in
+   the order of item 1, and the regular rows of run (a) in the same
+   order. A Date or a symbol queues no regular row. Each flush runs the
+   import loop first (lines 8050–8062), then the hint loop, the ledger
+   loop of item 4 and the regular loop (lines 8148–8186). A false write
+   in the import loop clears `request.destination` and keeps the local
+   destination, so the regular loop of the same flush can still write
+   (LLP 0133 B2, LLP 0135 B2). So B21 claims no order between an import
+   row and a regular row. An import row can come before or after the
+   root row, a start row, an item row, the row at a `u`, a `C` or an
+   input block. B21 claims only FIFO inside each queue, the regular
+   order of B19 or B20 server item 7, and that every import row
+   precedes close (item 5). It uses no bound on the number of regular
+   rows that precede an import row.
+7. **Counts, bytes and cuts.** Against run (a), the request has `|S|`
+   more IDs, pending units and import rows. The regular rows by role
+   and owner are those of run (a). The text of the root row differs.
+   The row texts, their lengths, the flush cuts, the Node staging, the
+   points of a false write and the absolute IDs are not claimed. The
+   dependencies are in client item 3, with no claim of equal counts.
+
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–7 do not depend on the reader counts, also with no reader.
+
+**Client.** These are production steps.
+
+1. **Symbol and Date chunks.** An import row has no tag, so it reaches
+   `resolveModel` at its ID
+   (`Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`).
+   If the ID has no chunk, the row installs a recipe (lines 3746–3754).
+   If a parse of chunk 0 has made the chunk, it is pending
+   (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`),
+   and `resolveModelChunk` makes it a recipe, parses it at once when it
+   has listeners and wakes them (lines 1031–1040 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   Each symbol ID gets one row (server item 1), so lines 1019–1025,
+   which give a second row at a resolved ID to a stream controller,
+   never run for a symbol ID. The parse of the row gives case `S`,
+   which returns `Symbol.for` of the key and reads no chunk
+   (`Source packages/react-client/src/ReactFlightClient.js:3113@f732f2ad70f3`).
+   Each symbol ID occurs only in the root row (server item 1), so only
+   the parse of chunk 0 reads it. A `$D` of the root row is revived by
+   case `D` in the parse of chunk 0, with no lookup, chunk, dependency
+   or wait
+   (`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
+2. **Reach and rank.** A symbol chunk has no edge, so it has rank zero.
+   The parse of chunk 0 reaches the definitions of the ordinary part,
+   the stream chunks and the symbol chunks, all of rank zero. So chunk
+   0 has rank at most one, and the ranks of B19 client item 3 and B20
+   client item 4 hold. No cell, `u`, `b` or `bj` has an edge to a
+   symbol chunk, because no outcome holds a symbol and a Blob model
+   holds none (input item 1, B2). So the reach of chunk 0 and the
+   reaches of the cells stay disjoint.
+3. **Waits of chunk 0, one for each slot.** Chunk 0 is parsed at most
+   once: `initializeModelChunk` makes it `BLOCKED` before the parse
+   (lines 1205–1213 of
+   `Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`),
+   and no step makes it a recipe again. In that parse each symbol slot
+   takes the default case of `parseModelString`
+   (`Source packages/react-client/src/ReactFlightClient.js:3367@f732f2ad70f3`),
+   which calls `getOutlinedModel`
+   (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
+   At that moment the chunk of the key is in one of these states:
+   - **A recipe.** The row has arrived. `getOutlinedModel` parses it
+     inline (lines 2696–2697) and returns the symbol. No dependency.
+   - **Initialized.** An earlier slot of the same key, in the same
+     parse, has parsed it. The symbol is returned at once. No
+     dependency.
+   - **Pending.** The row has not arrived. `waitForReference` adds one
+     dependency to the handler of the parse of chunk 0 and one
+     reference to the chunk of the key, and the slot holds `null`
+     (lines 2358–2396 of
+     `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`).
+
+   So each pending slot adds one dependency, also when another slot of
+   the same key waits on the same chunk. A key with several pending
+   slots gives several dependencies and several references on its one
+   chunk. Each reference on a symbol chunk belongs to the handler of
+   chunk 0. The other slots of chunk 0 reach the definitions and the
+   stream chunks as in run (a), and a Date slot adds no dependency. The
+   number of dependencies depends on which import rows are dispatched
+   before the parse, so on the flush cuts, the false writes and the
+   time of the subscription. B21 claims no equal count of dependencies
+   across schedules, and none against run (a) or run (b).
+4. **The wake of a symbol row.** When the row of a key arrives after a
+   pending read, `resolveModelChunk` parses the chunk to the symbol,
+   with no handler, and wakes its references in order
+   (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+   Each `fulfillReference` maps the value with `createModel`, which
+   returns the symbol
+   (`Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`),
+   writes the one slot of its reference in the parsed root and removes
+   one dependency of the handler of chunk 0 (lines 2215–2221 and 2273
+   of
+   `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
+   `initializeChunkIfUnblocked` acts only on chunk 0
+   (`Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
+   These steps call no method of a controller, make or parse no cell
+   and no `u`, and read or write no `b`, `bj`, Date or Blob. So the
+   references of a repeated key wake one by one, one dependency each,
+   and no controller step runs. When the last dependency goes,
+   `initializeBlockedChunk` sets chunk 0 to `INITIALIZED` with the
+   parsed object and calls its listeners
+   (`Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
+   That is grant (b) of item 5.
+5. **Fill and subscription of chunk 0.** These are separate steps.
+   - **Fill.** Row 0 arrives. If chunk 0 has no listener, the row
+     installs a recipe and nothing is parsed (lines 3746–3754 of
+     `Source packages/react-client/src/ReactFlightClient.js:3738@f732f2ad70f3`,
+     line 1034 of
+     `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+     If the program subscribed before row 0, `resolveModelChunk`
+     parses chunk 0 in the dispatch of row 0 (line 1038).
+   - **Subscription.** The program calls `then` on chunk 0
+     (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+     On a recipe, `then` parses chunk 0 inline (lines 334–335). If that
+     parse adds no dependency, chunk 0 is `INITIALIZED`, and `then`
+     calls the callback in the same call (lines 366–371). Otherwise,
+     and on a pending or `BLOCKED` chunk 0, `then` queues the callback
+     (lines 372–380). On an `INITIALIZED` chunk 0 it calls the callback
+     at once.
+
+   So the grant is one of these steps: (a) the dispatch of row 0, when
+   its parse adds no dependency; (b) the dispatch of the import row
+   that removes the last dependency (item 4); (c) a `then` of the
+   program that parses a recipe chunk 0 with no dependency. The parse
+   reads every symbol ID, and the grant needs zero dependencies, so
+   every import row is dispatched before the grant or is the row of
+   (b). Case (c) occurs in particular for a first demand of the root
+   after the last required row, after the last `C` or after EOF.
+
+   At the grant no fill or `close` of a controller is active. Cases
+   (a) and (b) run in the dispatch of row 0 or of an import row, which
+   is not a row at a stream ID, and row dispatch is not reentrant. For
+   case (c): before the grant the program has no handle, and its only
+   callbacks on a chunk are on chunk 0, which run only at the grant. So
+   no program code runs inside a row dispatch before the grant, and the
+   `then` of case (c) runs outside every row dispatch. A listener that
+   the grant calls is a call of the program under B19 client item 6
+   or B20 client item 7.
+6. **Independent wakes.** Client item 5 of B19 and client item 6 of
+   B20 hold with the symbol chunks on the side of the root. A reference
+   on a symbol chunk is a dependency of chunk 0 (item 3), and a
+   dependency of a cell or of a `u` waits on a chunk of its handle or a
+   definition of its scope. So an import row wakes only references of
+   chunk 0, and a row of a handle wakes no reference on a symbol chunk.
+   The wake of one changes no cell, handler, slot, Date or Blob of the
+   other.
+7. **EOF and service after `C` or EOF.** Client item 7 of B19 and
+   client item 8 of B20 hold, with these additions. EOF comes after
+   every import row (server item 5). Under the complete FIFO delivery
+   of B8, chunk 0 is a recipe if no `then` parsed it, or `INITIALIZED`
+   with a `null` reason. It is not `BLOCKED`, because each of its
+   dependencies waits on a symbol chunk whose row precedes EOF
+   (items 3–5). Each symbol chunk is a recipe or `INITIALIZED` with a
+   `null` reason (line 1334 of
+   `Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`).
+   So `settleChunkOnClose` acts on neither (lines 1548, 1553 and 1557
+   of
+   `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
+   Every symbol ID is in the chunk map before EOF, so a parse of chunk
+   0 after EOF makes no error chunk for it (lines 1968–1983 of
+   `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
+   So a first demand of the root after the last `C` or after EOF parses
+   chunk 0 with no dependency and grants it in that `then` (item 5,
+   case (c)). The handles are then served from the retained cells
+   under the closed lemma, as B19 client item 7 and B20 client item 8
+   state, also for a reader made after EOF. The fills of the cells and
+   the subscriptions of the readers are those of run (a), because no
+   cell reads a symbol chunk or an ordinary Date (items 1–2).
+8. **Sites and identity.**
+   - **Ordinary Date sites.** A site is a source slot `σ`: an own field
+     of `R` or of a record of the ordinary part, or an own index of a
+     dense array of the ordinary part. Case `D` in the one parse of
+     chunk 0 makes one client Date for each `σ` (items 1 and 3). Every
+     read of the root value reads that object: a listener at any grant
+     of item 5, a later `then`, which reads the value of the
+     initialized chunk (lines 366–371), and a read after EOF. A symbol
+     wake writes only its own slot. So different slots have different
+     client Dates, and one slot has one client Date. Each Date is
+     singly held (input item 2), so two ordinary client Dates are the
+     same object exactly when their authored Dates are the same object.
+     Here the relation of LLP 0133 B1, one Date for each materialized
+     slot, is the authored relation, because no slot is materialized
+     twice and no Date is held twice.
+   - **Outcome Date sites.** The sites `(h, ρ, m, q)` of B19 client
+     item 8, and `(ρ, m, q)` of B20 client item 9, keep their
+     partition. For an `X` field the reader `ρ` does not separate two
+     sites: their value comes from the one parse of the designated
+     cell `m - 1`, or of `uh` at `m = th`. So for an `X` field the
+     client Date of a site is given by the handle, the ordinal and the
+     path. A single-shot site has one call.
+   - **Across the two kinds.** An ordinary client Date is made by the
+     parse of chunk 0, and an outcome client Date by the parse of a
+     cell or of a `u`. So they are different objects. The authored
+     Dates are also different (input item 2). Each client Date is
+     different from each client Blob, from each authored Date and from
+     every other decoded node.
+   - **Symbols.** Each symbol slot holds `Symbol.for` of its key after
+     the grant, whether its chunk was parsed inline (item 3) or woke
+     the slot (item 4). So two symbol slots hold the same value exactly
+     when their keys are equal (LLP 0133 B4).
+
+   The relation does not depend on the schedule. Equal epochs are not
+   an alias test. Each client Date has the authored time value, with
+   no DS (LLP 0133 B1, LLP 0159 B26).
+9. **Zero readers and cells that no call demands.** B19 client item 9
+   and B20 client item 10 hold. The ordinary Dates and the symbols are
+   decoded at the grant from chunk 0 and the symbol chunks, not from a
+   cell. So an `X` field with no reader still has no client Date and no
+   client Blob of its handle, and B21 makes no claim for a cell that no
+   call takes.
+10. **Observation, agreement and liveness.** The observation of B19
+    client item 10 or B20 client item 11 is extended at each ordinary
+    Date slot by a native Date of the client realm with the authored
+    time value, and at each symbol slot by the registry symbol of its
+    key, at the same own key or index. A pending symbol slot holds
+    `null` until its wake writes it in place, so the parsed record keeps
+    its own fields and their order, and an array keeps its index
+    (LLP 0133 B3). The program reads chunk 0 only after the grant, when
+    every slot is written. Completed runs agree on the observation: by
+    B19 or B20 for run (a), by LLP 0133 B4 for the symbols and by the
+    relation of item 8. Liveness is that of B8 under service of the
+    demand of the root and of each reader. The root needs only rows
+    that the server writes before close (server item 5). A Date adds
+    no step that needs service, and EOF grants nothing.
+
+**Result.** Under these premises B2–B9, with the widening of B13 for
+each handle with `ph ≥ 2`, hold for `MBSDT` and `MB1+SDT` in the
+ledger-off profile of LLP 0134 and in the pinned build with the flag on
+and no authored ledger use. The steps inside the handles are those of
+B19 and B20. Each distinct key costs one ID, one pending unit and one
+import row, and a repeated slot costs none. No order between the import
+rows and the regular rows is claimed, other than that each import row
+precedes close. Chunk 0 waits once for each pending symbol slot, the
+wakes of a symbol row run no controller step, and the grant is in the
+dispatch of row 0, in the dispatch of an import row or inline in a
+`then` of the program, also after the last `C` or EOF. The observation
+is extended by an ordinary client Date at each source slot and by a
+registry symbol at each symbol slot, with the partition of client
+item 8. Against run (a), the request has `|S|` more IDs, pending units
+and import rows, and the same regular rows by role and owner. The
+dependency counts, the row texts, the bytes, the flush cuts and the
+absolute IDs are not claimed. No new outcome shape and no ruling.
+
+**Limits.** Each names its first missing fact where it is known.
+
+- **Shared ordinary Dates.** A Date held by two slots, or a Date in a
+  shared node. Not in B21. The first missing fact is the partition of
+  LLP 0133 B1 beside the Blob work, which needs the alias hits that the
+  limits of B19 and B20 name.
+- **Promise fields, collections, shared nodes and aliases in the
+  ordinary part.** Not in B21, with the first missing facts of the
+  limits of B19 and B20. A symbol or a Date as a Promise result also
+  needs the Promise retries beside the Blob retries.
+- **The element sentinel.** Not in B21. Its key has the element
+  behaviour of the Boundary contract of LLP 0133.
+- **Other leaves.** Local and well-known symbols, invalid Dates and
+  Dates with added properties. Not in B21, as LLP 0134 B7 states.
+- **Symbols and Dates in other places.** Symbols in outcomes, and
+  outcome Dates outside the placements of B19 and B20. As in the limits
+  of B19 and B20.
+- **Hints and root Blob fields.** Not in B21, as in the limits of B19
+  and B20.
+- **Cells that no call demands.** No claim (client item 9).
+- **Development and the renderer lift.** B21 does not transfer
+  `MBSDT` or `MB1+SDT` to a development profile or to the renderers of
+  [LLP 0162](0162-flight-final-tree-lift.explainer.md).
+- **Order and count claims.** An order between an import row and a
+  regular row, a bound on that order, and equal dependency counts
+  across schedules are not claimed.
+- **Byte claims.** The bytes of a Date text without DS, equal row
+  bytes, equal flush cuts and the absolute IDs are not claimed.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
 widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MB1XYT`, `MB1XUT`, `MB1XYUT` and their zero-reader classes of B18,
-`MBT` of B19 and `MB1+T` of B20, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of LLP 0134. Its certified
+`MBT` of B19, `MB1+T` of B20 and `MBSDT` and `MB1+SDT` of B21, in the
+pinned build with the ledger flag on and no authored ledger use, and in
+the ledger-off profile of LLP 0134. Its certified
 observation is that of B7, extended for `MB1YT`, `MB1UT`, `MB1YUT`,
-with at least one reader the `X` classes of B18, `MBT` and `MB1+T` by
-Date kind and epoch at each Date site (B15–B20). The zero-reader
-classes of B18 and the `X` handles of `MBT` and `MB1+T` with no reader
-claim no client Date and no client Blob. Every other input
+with at least one reader the `X` classes of B18, `MBT`, `MB1+T`,
+`MBSDT` and `MB1+SDT` by Date kind and epoch at each Date site
+(B15–B21), and for `MBSDT` and `MB1+SDT` also by Date kind and epoch at
+each ordinary Date slot and by the registry symbol of its key at each
+symbol slot (B21). The zero-reader classes of B18 and the `X` handles
+of `MBT`, `MB1+T`, `MBSDT` and `MB1+SDT` with no reader claim no client
+Date and no client Blob of the handle. Every other input
 is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
@@ -3462,6 +3949,21 @@ known open cases. The list is not complete.
   and `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
   reserve one definition for each long text and each binary value, and
   return its ID once (B19).
+- `Source packages/react-server/src/ReactFlightServer.js:5350@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6203@f732f2ad70f3`
+  reserve one ID, one pending unit and one import row at the first
+  slot of a registry key, and return the same marker at a later slot
+  (B21).
+- `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`
+  writes the import queue first in each flush and removes one unit for
+  each import row (B21).
+- `Source packages/react-client/src/ReactFlightClient.js:3113@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
+  revive a symbol row and add one dependency for each slot that finds
+  its chunk pending (B21).
+- `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
+  parses a recipe chunk inline in `then` and calls the callback in the
+  same call when the parse adds no dependency (B20, B21).
 
 ## Invariants
 
@@ -3477,7 +3979,8 @@ Prose-only composition. No new finite model. The order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
 No model run checks `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
-classes of B18, `MBT` of B19 or `MB1+T` of B20.
+classes of B18, `MBT` of B19, `MB1+T` of B20 or `MBSDT` and
+`MB1+SDT` of B21.
 
 ## Rulings
 
@@ -3485,7 +3988,9 @@ Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
 applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. B15–B20 apply the
-Date observation of LLP 0126 B10 as it stands and make no ruling. The
+Date observation of LLP 0126 B10 as it stands and make no ruling. B21
+applies it and the Date and symbol observation of LLP 0133 as they
+stand and makes no ruling. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -3494,7 +3999,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
-2. **Source correspondence.** B2–B9 and B12–B20 with the cited source lines
+2. **Source correspondence.** B2–B9 and B12–B21 with the cited source lines
    and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

@@ -5743,8 +5743,10 @@ flush cuts can differ. No new outcome shape and no ruling.
   placements in each handle, beside an empty ordinary part or one of
   the form of B27, not the ordinary part of `M` of this section.
   LLP 0158 B20 gives `MB1+T`: one field with these placements beside a
-  nonempty ordinary part of the form of B27. The other cases stay open
-  with the first missing facts of LLP 0158 B15–B20.
+  nonempty ordinary part of the form of B27. LLP 0158 B21 gives
+  `MBSDT` and `MB1+SDT`: `MBT` and `MB1+T` with singly held valid Dates
+  and registry symbols at ordinary field and index slots. The other
+  cases stay open with the first missing facts of LLP 0158 B15–B21.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
@@ -6100,7 +6102,9 @@ and the flush cuts can differ. No new outcome shape and no ruling.
   Blob leaves in outcomes** (`MB1+` of LLP 0158 B14). As in the limits
   of B37. LLP 0158 B20 gives Blob leaves in outcomes as the separate
   class `MB1+T`, only with an ordinary part of the form of B27 items
-  1–2.
+  1–2, and LLP 0158 B21 as `MB1+SDT`, with that ordinary part and
+  singly held valid Dates and registry symbols at its field and index
+  slots.
 - **Ordinary values outside the list of `ME1` item 2.** Not in
   `ME1T`. For the element sentinel the first missing fact is the
   special element behavior that LLP 0133 names. For Dates or symbols
