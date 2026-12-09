@@ -309,11 +309,14 @@ counted FAILs.
 
 ### Check runtime rule
 
-For every Plan 9 child, profile commands expected to exceed about ten
-minutes before running them. Scope by affected configuration, use
-parallel execution and TLC workers where appropriate, and reduce a
-state space only with a justified Q60 argument. Keep all checks,
-invariants, witnesses and mutants. Put deep runs in a separate tier.
-Do not wait more than 30 minutes on one command. If a check cannot be
-made faster, record the command, timing and obstruction, and continue
+Diagnose one slow case at a time with probes of at most two to three
+minutes. Record TLC statistics, whether the cost is safety or liveness,
+and which state dimensions drive it. Fix the cause in the model or
+configuration. Options include symmetry, VIEW, removing unused history,
+separate safety and liveness checks, and a Q60-justified smaller bound.
+Keep every check, invariant, witness and mutant. Parallel execution or
+a quick/deep split alone does not fix a slow case.
+
+No single command may exceed ten minutes. After two failed attempts,
+record the case, timings and cause as a named obstruction and continue
 independent obligations. All pnpm commands remain offline.
