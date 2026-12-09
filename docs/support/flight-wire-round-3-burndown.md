@@ -76,8 +76,9 @@ measured rate.
 
 ## Q68 exit review
 
-Before requesting exit review, sweep the entire repository and report
-findings per plan, including plans before Plan 9.
+Before requesting exit review, sweep Plan 9 rounds 1–3, including their
+LLPs and modules. Report findings by round. Earlier plans are outside
+this sweep and remain for the full-repository reviews in Plans 12 and 14.
 
 - Count guarantees backed only by LLP prose or audited prose as open.
 - Replace per-cell cross-product enumeration with reusable checked
@@ -86,6 +87,6 @@ findings per plan, including plans before Plan 9.
 - Identify optional or speculative lifts that add no checked guarantee.
 
 LLPs remain guidance and justification. A guarantee needs a TLA property
-checked at a Q60-justified bound or a checked Q59 TLAPS proof. Fixes can
-reopen earlier design choices without reopening decided questions.
-This exit sweep is separate from the Plan 9 baseline counts above.
+checked at a Q60-justified bound or a checked Q59 TLAPS proof. Record
+open findings from all three rounds separately from the round 3 baseline
+counts above. Do not reopen decided questions.
