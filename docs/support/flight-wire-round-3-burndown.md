@@ -73,3 +73,19 @@ checked, mutant-backed reusable lemma and its verified family
 instantiations. Re-estimate each batch from scope and count reductions;
 keep unbounded proof and refinement gaps separate from work with a
 measured rate.
+
+## Q68 exit review
+
+Before requesting exit review, sweep the entire repository and report
+findings per plan, including plans before Plan 9.
+
+- Count guarantees backed only by LLP prose or audited prose as open.
+- Replace per-cell cross-product enumeration with reusable checked
+  properties and mutants where data independence, composition,
+  noninterference or symmetry applies.
+- Identify optional or speculative lifts that add no checked guarantee.
+
+LLPs remain guidance and justification. A guarantee needs a TLA property
+checked at a Q60-justified bound or a checked Q59 TLAPS proof. Fixes can
+reopen earlier design choices without reopening decided questions.
+This exit sweep is separate from the Plan 9 baseline counts above.
