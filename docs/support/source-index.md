@@ -617,6 +617,9 @@
 
 - `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L3567)
 - `Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4083)
+- `Source packages/react-server/src/ReactFlightServer.js:4089@f732f2ad70f3` — [Serialize a Date from its JSON text](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L4089)
+- `Source packages/react-server/src/ReactFlightServer.js:7091@f732f2ad70f3` — [Serialize a symbol in debug data](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7091)
+- `Source packages/react-client/src/ReactFlightClient.js:2622@f732f2ad70f3` — [Transfer referenced debug info](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-client/src/ReactFlightClient.js#L2622)
 - `Source packages/react-server/src/ReactFlightServer.js:5197@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5197)
 - `Source packages/react-server/src/ReactFlightServer.js:5257@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L5257)
 - `Source packages/react-server/src/ReactFlightServer.js:7800@f732f2ad70f3` — [Pinned source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightServer.js#L7800)
