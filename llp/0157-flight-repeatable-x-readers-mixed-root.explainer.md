@@ -1901,6 +1901,8 @@ development premise.
   `MBSDTP` with valid singly held Dates at field and index slots of the
   results. LLP 0158 B29 gives `MBTPS` and `MBTPDS`: `MBTP` and `MBTPD`
   with registry symbols at field and index slots of the results.
+  LLP 0158 B30 gives `MBSDTPS` and `MBSDTPDS`: `MBSDTP` and `MBSDTPD`
+  with these result symbols.
 
 ### B19: Outcome Dates beside the root families of B17, `MXSBT`, `MXSBQT`, `MXSDT` and their `-P` classes
 
