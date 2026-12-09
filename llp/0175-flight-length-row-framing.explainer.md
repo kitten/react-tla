@@ -1,0 +1,274 @@
+# Flight length-row framing is independent of the byte partition
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Plan 9 round 3, pinned webpack Node client byte parser (Q18)
+
+## Intent and status
+
+The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+row for native ArrayBuffer, typed views and DataView gives **W for
+framing**. The outlined plain text row uses the same framer. Until this
+LLP, the framing part of these rows had only the threshold model of
+[LLP 0100](0100-flight-row-completion.explainer.md) B1. That model
+checks fixed dispatch points, not the parser loop.
+
+This LLP transcribes the length-row path of the client parser loop at
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea` into TLA. It checks one
+loop pass from every state of a local universe against a reference
+framer that comes from the row grammar and the pinned dispatch timing (B2). B3 gives the Q60
+argument that maps a step violation at any size into that universe.
+B4 composes the step along a run. The result is a framing lemma for
+every word of benign length rows, every representable row length, all payload
+contents and every partition into nonempty slices.
+
+Keep these results apart:
+
+- **Checked step (B2).** `StepSquare` holds on all the enumerated states of the
+  universe. Ten direct benign mutants of the live operators fail it.
+- **Q60 lift (B3).** A hand argument about the operator text. It uses
+  locality, an affine argument for digit folds and payload endpoints,
+  and data independence for payload bytes.
+- **Run composition (B4).** A hand induction over passes and slices.
+  `RunFramed` and `RunComplete` check it at four fixed two-row words.
+  That check is finite regression, with two mutants.
+- **Open (B5).** The source correspondence of the transcription,
+  definition-before-use, transport and revival. No producer row and no
+  iterator cell closes.
+
+## Behaviour
+
+### B1: The transcription follows the pinned parser loop
+
+`Iter` in `FlightLengthFrame.tla` is one pass of the `while` loop of
+`processBinaryChunk`. It keeps the five row states, the hexadecimal ID
+and length folds, the tag classification, the length end index
+`i + rowLength`, the stash of the rest of a slice, the dispatch of the
+buffered slices with the last view, and the reset. A stash leaves `i`
+and breaks the loop. A length-row dispatch does not skip the next byte.
+A newline-row dispatch does. The newline and byte-stream (`b`) branches
+are transcribed but are not in the claim.
+
+A byte is a record of its code and a witness. Payload codes include
+`:`, `,` and newline, so a parser that reads payload as header fails.
+`Fold(x, b)` writes `(x << 4) | digit` as `16x + digit`. That is exact
+for a representable ID or length by the prefix argument in LLP 0100
+(Framing and routing refinement). The transcription omits the GC
+check, debug accounting and view offsets. The decode and revival of
+a dispatched row are outside this step (B5).
+
+This rule is prose-only. No run relates the JavaScript text to `Iter`.
+
+### B2: One pass agrees with the row grammar
+
+A benign length row is one or more ID digits, `:`, a tag, one or more
+length digits, `,` and that many payload bytes. The tag is `T` or a
+typed array or DataView tag (LLP 0097), not `b`. `Ideal(r, base, q, fl)`
+is the parser state after `q` bytes of row `r`, defined from the
+grammar with an independent digit table. At the comma of a zero-length
+row, `Ideal` stays pending until a later byte (`fl`).
+
+Take a state that matches `Ideal` at `q`. The buffered slices may split
+the pending payload in any way. Take a slice whose unparsed part starts
+at row byte `q + 1`. Then one pass of `Iter`:
+
+- consumes `K` bytes, with `K = 0` only for a pending zero-length row;
+- does not consume past the end of the row;
+- reaches a state that matches `Ideal` at `q + K`;
+- emits the row exactly when `q + K` completes it, with its ID, its
+  tag and its payload as the concatenation of the passed slices;
+- emits nothing otherwise.
+
+`Matches` compares the buffer by concatenation only. Binary merge
+(LLP 0097) and streaming UTF-8 decode (LLP 0100) supply that quotient.
+
+TLA tree/l4/flight-wire/FlightLengthFrameStep.tla#StepSquare
+
+### B3: A step violation at any size maps into the universe
+
+The universe has three row families. Family I has every hexadecimal ID
+digit and the ID `f1`. Family T has every grammar tag. Family N has the
+lengths 0 to 4, `00` and `03`, with tags `T` and `A`. For each row it
+takes every state before completion, every split of the pending payload,
+0 to 2 parsed bytes before the row and 1 to 5 available bytes. The
+bytes after the row are the start of a next row.
+
+A violation of B2 at any size maps to a state of this universe:
+
+1. **Locality.** `Iter` reads `c[i + 1]` only in a header state, and
+   that byte is in the row. In a payload state it reads only `Len(c)`,
+   `i` and `rowLength`, and copies the bytes from `i + 1` up to the
+   end index. These are in the row, or are the rest of the slice in a
+   stash. Bytes before `i` enter only through the index, and bytes
+   after the row only through `Len(c)`. Remove parsed bytes so that
+   at most two stay, and remove bytes after the row so that at most
+   one stays past the row end. Every index and comparison moves by
+   the same amount, so the case and the violation do not change.
+2. **Header states.** The pass reads the state, the accumulator `x` and
+   one byte. The colon, tag and comma steps copy `x`. A digit step
+   gives `16x + Hex(b)`. `Ideal` gives `16x + DigitVal(b)` by the
+   definition of `HexVal`. Both sides are affine in `x` with the same
+   slope for every `b`. The universe has `x = 0` with all 16 digits
+   and a nonzero ID prefix. The length branch separately tests all
+   digits with prefixes 0 and 1. Both branches use the same Fold. The 14 tags are all in
+   family T.
+3. **Payload states.** The pass branches only on the order of the
+   remaining length `m`, the available count `a` and zero:
+   flush (`m = 0`), dispatch (`1 ≤ m ≤ a`) or stash (`m > a`). No
+   branch reads a payload code. By data independence, any payload
+   maps to the universe payload, and the witnesses keep positions
+   distinct. The ID and tag fields are only copied. In each branch, the consumed count, the new length and
+   the passed bytes are row positions whose interval ends are affine
+   in the parsed count, the buffered count, `m` and `a`. The buffer
+   split enters only through concatenation, and the universe has all
+   splits of up to three bytes. Each branch region of the universe
+   contains a spanning set after translating the absolute offsets
+   to the slice index. In coordinates (pre, m, a), dispatch uses
+   (0,1,1), (0,1,2), (0,2,2), (1,1,1). Stash uses (0,2,1),
+   (0,3,1), (0,3,2), (1,2,1). Buffered count can vary independently
+   by one while keeping (pre, m, a) fixed, checking the fourth
+   direction. At zero length the pending row has no payload or stash,
+   and the immediate emission consumes zero bytes for any available
+   count. Agreement of affine forms on a spanning set gives agreement
+   on its affine hull.
+
+The argument depends on the text of `Iter`. A changed operator needs a
+new argument. This rule is prose-only.
+
+### B4: Every partition of a word frames the same rows
+
+Let a word be the concatenation of benign length rows. Feed it to the
+parser as nonempty slices in order. Induct on passes and slices with
+this invariant. After `a` parsed bytes, the emitted rows are the rows
+before row `j + 1`, and the state matches `Ideal` of row `j + 1` at
+`a` minus the start of that row. `Reset` is `Ideal` at 0. B2 and B3
+give the step, with the rest of the slice as the following bytes. A
+completed row with a nonzero length ends at the start of the next row,
+where `Ideal` is `Reset`. A slice boundary keeps the state, and the new
+slice starts at `i = 0`. The loop ends because each pass consumes a
+byte, breaks, or is a flush that a consuming pass follows.
+
+At the end of the word, every row is emitted except a final zero-length
+row. That row stays pending at its comma until later input, as LLP 0100
+B1 states. The emitted ID, tag and payload of each row, and the final
+state up to the buffer split, do not depend on the partition. The run
+model checks this invariant and the end count for four two-row words
+over every partition with slices of 1 to 3 bytes.
+
+TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunFramed
+TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunComplete
+
+### B5: What stays open for the producer rows
+
+The checked part is the framing of complete benign words of length
+rows. These parts of the native binary and outlined text rows still
+depend on source or transport:
+
+- **Source correspondence.** B1 is a hand transcription. The bit fold,
+  `Uint8Array` views and offsets, and the aligned or copied `b` slice
+  are not checked against the JavaScript.
+- **Definition before use.** The row's first missing premise is an
+  inventory of the routes that can name or reserve a definition before
+  its install. Framing does not reach it. It depends on the server
+  emission order and on install before lookup (LLP 0100, Installation).
+- **Transport.** W needs FIFO delivery of the produced word in
+  nonempty slices, stable receipt of each slice, and a normal end. The
+  lemma assumes these premises.
+- **Revival.** Type, window, alias and text decode after dispatch use
+  LLPs 0097, 0099 and 0100. Their own evidence status does not change.
+- **Out of scope.** Newline rows, byte-stream rows, string chunks,
+  unrepresentable IDs or lengths, malformed words, and errors.
+
+This rule is prose-only. No producer row closes. Q62 is unchanged.
+
+## Boundary contract
+
+| Boundary | Input | Output or premise |
+| --- | --- | --- |
+| Transport | A produced word of benign length rows | Nonempty slices in order, each stable until parsed. Premise, not checked |
+| Framer | Saved row state and one slice | One pass at a time agrees with `Ideal` (B2, B3) |
+| Revival | Row ID, tag and concatenated payload | LLP 0097 and LLP 0100 consume the row. Not checked here |
+
+## Sources
+
+- `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
+  starts the parser. `Source packages/react-client/src/ReactFlightClient.js:6206@f732f2ad70f3`
+  runs the loop only while the slice has bytes.
+- `Source packages/react-client/src/ReactFlightClient.js:6209@f732f2ad70f3`
+  reads a hexadecimal row ID, and
+  `Source packages/react-client/src/ReactFlightClient.js:6211@f732f2ad70f3`
+  ends it at the colon.
+  `Source packages/react-client/src/ReactFlightClient.js:6222@f732f2ad70f3`
+  selects a length row, and
+  `Source packages/react-client/src/ReactFlightClient.js:6241@f732f2ad70f3`
+  selects newline rows.
+- `Source packages/react-client/src/ReactFlightClient.js:6272@f732f2ad70f3`
+  ends a length row after its byte count.
+  `Source packages/react-client/src/ReactFlightClient.js:6274@f732f2ad70f3`
+  ends a length row with no bytes left at the current byte.
+  `Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`
+  takes the last part as a view of the input slice.
+- `Source packages/react-client/src/ReactFlightClient.js:6311@f732f2ad70f3`
+  resets the row state, and
+  `Source packages/react-client/src/ReactFlightClient.js:6312@f732f2ad70f3`
+  does not consume the next byte after a length row.
+- `Source packages/react-client/src/ReactFlightClient.js:6322@f732f2ad70f3`
+  buffers the rest of a row for a later slice, and
+  `Source packages/react-client/src/ReactFlightClient.js:6339@f732f2ad70f3`
+  stashes the view until the row completes.
+- `Source packages/react-client/src/ReactFlightClient.js:5461@f732f2ad70f3`
+  concatenates binary slices in order, and
+  `Source packages/react-client/src/ReactFlightClient.js:5992@f732f2ad70f3`
+  decodes the kept views of a text row.
+
+## Invariants
+
+None. B2 and B4 check framing for Q62 work. They are not a pass of the
+round-trip invariant.
+
+## Model
+
+`FlightLengthFrame.tla` holds the live operators (`Iter`, `Finish`,
+`Fold`, `Hex`, `LengthTagged`), the grammar (`MkRow`, `Bytes`,
+`HexVal`, `Ideal`, `GrammarTags`) and the run model. The grammar does
+not use the source operators. `FlightLengthFrameStep.tla` extends it
+and adds only the universe and `StepSquare`. Its initial states are
+not reachable states. They are every state of the universe that
+matches `Ideal`. The run variables of the base module stay fixed.
+
+The mutants in `tree/l4/flight-wire/length-frame.mutants.mjs` change
+only the live operators:
+
+| Mutant | Fault | Property |
+| --- | --- | --- |
+| `fold-no-shift` | The digit fold drops the shift | `StepSquare` |
+| `hex-a-decimal` | `a` decodes on the decimal branch | `StepSquare` |
+| `v-tag-by-newline` | `V` selects a newline row | `StepSquare` |
+| `stash-at-slice-end` | A row that ends the slice is stashed | `StepSquare` |
+| `end-ignores-index` | The end index omits `i` | `StepSquare` |
+| `skip-after-length-row` | A length row skips the next byte | `StepSquare` |
+| `stash-keeps-length` | A stash keeps the remaining length | `StepSquare` |
+| `stash-prepends` | A stash puts the new slice first | `StepSquare` |
+| `reset-keeps-buffer` | The reset keeps the buffered bytes | `StepSquare` |
+| `empty-at-comma` | A zero-length row dispatches at its comma | `StepSquare` |
+| `run-empty-at-comma` | The same, on the run | `RunComplete` |
+| `run-stash-no-break` | A stash does not break the loop | `RunFramed` |
+
+## Rulings
+
+Q1–Q68 are unchanged. Q60 governs B3. Q59 is not used. No Q61 lift is
+made. Q64 and Q65 stay the two counted failures.
+
+## Verification and completion
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg
+pnpm --config.verify-deps-before-run=false --offline check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline check:pairing
+```
+
+The first command runs both models and the 13 mutants. It is a partial
+check, not a `pnpm check` pass. Completion of the framing part of the
+rows needs a checked link from the JavaScript to `Iter`. Completion of
+the rows also needs definition-before-use, transport and revival
+evidence.

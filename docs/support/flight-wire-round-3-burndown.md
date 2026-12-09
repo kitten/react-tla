@@ -228,3 +228,14 @@ an injected assumption in the live dependency is rejected. No Q60
 cutoff for the surplus laws is established. The source refinement
 and the producer-composition transfer in B12/B16 are still open.
 This closes no iterator cell and leaves the two counted FAILs unchanged.
+
+### Independent length-row framing
+
+LLP 0175 records an audited local framing step and its Q60 argument
+for valid representable length rows. The checked model compares
+each step with an independent digit table and the pinned dispatch
+timing. The integration adds nonzero length-prefix witnesses and
+catches a length-branch-specific fold mutant. Both configurations and
+all 13 mutants passed offline. The JS transcription, transport,
+revival and definition-before-use obligations remain open. No
+producer row or iterator cell closes.
