@@ -5757,8 +5757,10 @@ flush cuts can differ. No new outcome shape and no ruling.
   `MB1+TP` with both. LLP 0158 B29 gives `MBTPS` and `MBTPDS`: `MBTP`
   and `MBTPD` with these result symbols. LLP 0158 B30 gives `MBSDTPS`,
   `MB1+SDTPS`, `MBSDTPDS` and `MB1+SDTPDS`: `MBSDTP`, `MB1+SDTP`,
-  `MBSDTPD` and `MB1+SDTPD` with these result symbols. The other cases
-  stay open with the first missing facts of LLP 0158 B15–B30.
+  `MBSDTPD` and `MB1+SDTPD` with these result symbols. LLP 0158 B31
+  gives `MB1+TPWD`: `MB1+TP` with every Promise field fulfilled with a
+  distinct valid Date as the whole result. The other cases stay open
+  with the first missing facts of LLP 0158 B15–B31.
 - **One field.** B37 keeps the premise `k ≥ 2` of B1 and B35, and
   `MET` and `MRET` do not include `k = 1`. B38 gives the separate
   class `ME1T`: one single-shot field beside a nonempty ordinary part
