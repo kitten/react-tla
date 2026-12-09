@@ -30,7 +30,8 @@ root field, with any finite number of readers, in both ledger
 profiles. B13 transfers the case of one `X` field with two readers
 beside one single-shot field to development builds. B14 extends that
 transfer to every finite positive number of readers of the `X` field,
-with one reader as a separate claim.
+with one reader as a separate claim. B15 extends it to several `X`
+fields and single-shot fields in one development root.
 
 This is a source proof in prose for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
@@ -485,8 +486,9 @@ Prose-only.
   law and the three identity relations with retained reads after `C`
   (B5), service (B6), completed agreement (B7), the extension of the
   ledger bridge (B8), the corollary for one `X` as the only root
-  field (B12), the development roots `MXD` and `MXD-P` (B13) and
-  their extension to any positive reader count (B14).
+  field (B12), the development roots `MXD` and `MXD-P` (B13), their
+  extension to any positive reader count (B14) and to several fields
+  (B15).
 - **Taken from family LLPs.** The plain iterable walk of LLP 0130 B2,
   the per-handle certificate of LLP 0126 B2–B4, the single-shot and
   mixed results of LLP 0156 B2–B7, B10 and B12, the surplus parse and
@@ -768,7 +770,8 @@ ruling.
 - **Other reader counts.** B13 claims only `r = 2`. B14 covers every
   finite `r ≥ 2` and, separately, `r = 1`. `r = 0` is not claimed.
 - **Other field sets.** Several `X` fields and more than one
-  single-shot field are not claimed. `MX1` of B12 in development is
+  single-shot field are not claimed in B13. B15 covers them for
+  `ri ≥ 1`. `MX1` of B12 in development is
   covered for `r ≥ 1` by LLP 0130 B14 (`SXR`, `SXR-P`, `SXR1` and
   `SXR1-P`), under DX and with no array return.
 - **Array returns.** The `_debugInfo` property that the move defines on
@@ -817,10 +820,13 @@ those of B13. The diagnostic bounds `P`, `S`,
 `Δ = 2P × (4S + 7)` and the debug units come only from the server
 walk, so they do not change with `r`.
 
-**Client.** Client items 1–3 and 7 of B13 hold as they are. Items 4–6
-are derived again for `r` readers. Items 1–6 of the client part of
-LLP 0130 B14 are facts about one `X` controller and its readers, so
-they apply to the `X` handle here:
+**Client.** Client items 1, 3 and 7 of B13 hold as they are. Client
+item 2 holds with each of the `r` readers in place of the two readers:
+each reader gets its iterator from its own factory call, which is not a
+chunk value. Items 4–6 and 8 of B13 are derived again for `r` readers,
+as items 2–7 below. Items 1–6 of the client part of LLP 0130 B14 are
+facts about one `X` controller and its readers, so they apply to the
+`X` handle here:
 
 1. **Private cursor.** Each factory call makes its own `nextReadIndex`
    (line 4200 of
@@ -861,6 +867,11 @@ they apply to the `X` handle here:
    readers. A new reader after the last `C` or EOF reads only the
    shared variables of the handle. A closed controller does not reach
    `createPendingChunk` (line 4208).
+7. **Agreement and liveness.** B13 client item 8 holds with any of the
+   `r` readers in place of either reader: call `k` of each reader of
+   the `X` field settles with the outcome of B5 at `k`, and the
+   single-shot reader with that of LLP 0156 B6. The client metadata of
+   B13 client item 8 stays outside the observation of B5.
 
 **Result for `MXR` and `MXR-P`.** Under these premises B2–B7 hold for
 `MXR` and B2–B8 for `MXR-P`, with the merged main word, bounds and debt
@@ -877,10 +888,221 @@ read after `C` occurs (B5). The development transfer does not need
 them. So the result above holds for `MXR1` and `MXR1-P`.
 
 **Limits.** The limits of B13 stay, except other reader counts.
-`r = 0` is not claimed. Several `X` fields, more than one single-shot
-field, the other families of `M`, Blob leaves, other iterables, array
-returns, Ordinary Rejecting `X`, other profiles and the renderer lift
-stay open, with the first missing facts of B13.
+`r = 0` is not claimed. Several `X` fields and more than one
+single-shot field are not in B14. B15 covers them. The other families
+of `M`, Blob leaves, other iterables, array returns, Ordinary Rejecting
+`X`, other profiles and the renderer lift stay open, with the first
+missing facts of B13.
+
+### B15: Development mixed roots with several fields, `MXF` and `MXF-P`
+
+Prose-only. B15 extends B14 from one `X` field and one single-shot
+field to several of each kind in one development root. It is a positive
+source proof in prose at the pin for every finite number of fields,
+readers, items, calls and ordinary nodes. It reads committed source
+with `git show`. It uses no build, probe, model or gate, and it adds no
+runtime evidence. No model checks it.
+
+**Inputs.** An input of `MXF` or `MXF-P` is an input of `MX` (B1) with
+these restrictions:
+
+1. **Fields.** The root has `k ≥ 2` iterator fields. Of these, `x ≥ 1`
+   are `X` fields of B1 item 1 and `k − x ≥ 0` are single-shot fields of
+   LLP 0156 B1 items 1–5, each with its one reader. So the root has at
+   least two handles.
+2. **Readers.** Each `X` field `fi` has a fixed finite number `ri ≥ 1`
+   of readers, with the call program of B1 item 5. A factory call or a
+   `next()` call on one handle can come from a listener of any reader
+   of any handle.
+3. **Ordinary part, no alias and returns.** Items 1–3 of the inputs of
+   LLP 0156 B27, as in B13 input item 2. The walks visit each authored
+   identity once, also across handles. No return is an array.
+4. **DX.** Every iterable `Ii` of an `X` field has no own `_debugInfo`
+   property, as in B13 input item 3.
+5. **`MXF`.** The profile of B13 input item 4. DN covers the root task,
+   the method function of each `Ii` and every job of every handle.
+6. **`MXF-P`.** The profile of B13 input item 5. LLP 0126 B9 item 3 is
+   read as the execution premise of LLP 0156 B12 for this `k`, applied
+   also to the method function of each `Ii` (B1 item 6). Item 4 covers
+   every job of every handle.
+
+The production base is `MX` of B1. Its item 2 admits one or more `X`
+fields beside other fields, and its item 5 admits any finite `ri ≥ 0`.
+An `X` field with `ri = 0` is not in B15. With `k = 2` and `x = 1`,
+`MXF` is `MXR` or `MXR1` and `MXF-P` is `MXR-P` or `MXR1-P` (B14).
+`MXF` is not a proof for the default bundle of the pin. `MXF-P` is. A
+build with the repository patch is neither profile.
+
+**Server.** Server items 1–8 of B13 hold with `k` fields in place of
+two. Each step below is stated for every `k` in LLP 0156 B27, or is a
+step of one `X` field in B13:
+
+1. **Jobs and root order.** Server item 1 of LLP 0156 B27 holds for `k`
+   handles. The root walk visits the fields in order. For each `X`
+   field it calls the method of `Ii` once and runs it to its end before
+   the serializer starts (B2). So the method calls run in field order
+   in the root job, and each changes no Flight state (B1 item 4). The
+   root walk queues the `k` start rows and the ordinary rows before the
+   root model (B3). Each later step of a handle calls `next()` of its
+   own generator through line 70 of
+   `Source packages/react-server/src/ReactFlightCallUserSpace.js:60@f732f2ad70f3`.
+2. **Walks and captures.** B13 server item 2 holds for each `Ii`: the
+   walk reaches the async branch before the development plain-object
+   checks, so no `Ii` makes a capture. No generator is walked (B2).
+   `P` counts the authored record identities in `R`, in the ordinary
+   part, in the model items of all handles and in every non-undefined
+   return, as in LLP 0156 B27 server item 2. So there are at most `2P`
+   captures, and `Δ = 2P × (4S + 7)`.
+3. **The reads of `_debugInfo`.** Each stream task makes one read of
+   `_debugInfo` of its iterable argument (lines 2019–2024 of
+   `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
+   For each `X` field that argument is `Ii`, and DX makes the read give
+   `undefined`. For each single-shot field it is the generator, which
+   has none by the default intrinsics. So `forwardDebugInfo` is called
+   for no field. The start tag of each handle is `X` or `x` by its own
+   comparison (line 2003).
+4. **IDs, counter and lengths.** Server item 3 of LLP 0156 B27 holds
+   for this `k`. The root walk reserves the `k` stream IDs in field
+   order from the one counter, so `si` increases with `i`. Ordinary
+   definitions can come between them. Each `X` handle has the charge
+   `A` of LLP 0130 B2, as `x` (B3). The readers and their calls reserve
+   no ID (B3). `AM'` is `k + Σi (Ri + Di)` plus the number of text and
+   binary definitions of the ordinary part. Require `AM' + Δ ≤ 2^31 - 1`
+   and the main length bound of that item.
+5. **Word, order and pressure.** Server item 4 of LLP 0156 B27 holds
+   for this `k`, with the start row `si:X` for each `X` field. A
+   capture of a job of handle `i` precedes `Ci` on main unless an
+   in-loop write returns `false`. It can follow the `C` of another
+   handle, and after a `false` write it can follow the last `C`. The
+   readers change no row and no flush (B3).
+6. **`MXF-P`: `N`, timing and no forwarding.** The request has one `N`
+   row, not one per handle, and it is the first row on main (LLP 0156
+   B27 server item 5). The tasks are the root task, `k` stream tasks
+   and at most `k` return outlines. Each is made with `timed` false. A
+   stream task is never retried. No step reaches `pingTask`,
+   `deferTask`, a thenable path, the Blob path, a component render, an
+   error or an abort, and `forwardDebugInfo` is not called (item 3). So
+   no timing `D` row is queued, no regular unit is added, nothing is
+   forwarded and no async-sequence lookup runs.
+7. **`MXF-P`: ledgers.** LLP 0156 B12 applies for this `k` (LLP 0156
+   B27 server item 6), with the three added steps of B8 for each `X`
+   field. No later walk meets an `Ii`, and with no alias no walk reaches
+   an alias arm. So every dirty reference stays `null`. The two
+   development reads of LLP 0126 B9 hold.
+8. **Debt and close.** Server item 7 of LLP 0156 B27 holds for this
+   `k`: the last regular row is the last `C`, no capture is queued after
+   it, close waits for the debug units, and EOF follows every
+   diagnostic row. In `MXF-P`, `N` adds one debug unit and reserves no
+   ID.
+
+No ID, debt unit, row, capture or debug entry depends on a reader
+count `ri`. The diagnostic bounds `P`, `S` and `Δ` and the debug units
+come only from the server walk.
+
+**Client.**
+
+1. **Routing and disjoint controllers.** Client item 1 of LLP 0156 B27
+   holds for this `k`. Each row `si:X` calls `startAsyncIterable` with
+   `false`
+   (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`),
+   and each single-shot start row calls it with `true` (line 6079).
+   Each call makes its own buffer, closed latch and write index
+   (lines 4102–4104 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`),
+   its own controller and, for an `X` field, its own iterable with its
+   own factory (line 4199). `resolveStream` stores the controller in
+   the reason of a new stream chunk at `si` (lines 3915–3921 of
+   `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`).
+   Item and `C` rows at `si` reach only that controller (LLP 0156 B6,
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
+   So no two handles share a buffer, a latch, a write index or a
+   cursor, and the lemmas of B4 hold for each `X` handle by itself.
+2. **Cell identities.** A cell of one buffer is made by the controller
+   or by a reader of that handle only: a direct or resolved cell of an
+   item or the terminal (lines 4108, 4137 and 4158), or a reserved cell
+   (`createPendingChunk` at lines 4216–4217 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`).
+   Each is a new chunk, and no other buffer holds it. So the designated
+   cells of B5 relation 1 are shared by the readers of one `X` handle
+   only. No cell, fast-path chunk or result object is shared across
+   handles. With no alias (input item 3), no decoded authored object is
+   shared across handles either.
+3. **Debug writes on values.** B13 client item 2 holds for each handle:
+   each start row value has an async-iterator method, so the entries of
+   that handle go to its own `_debugInfo`. Each reader gets its
+   iterator from its own factory call, which is not a chunk value, so
+   no debug call writes to it. No decoded authored value differs from
+   production.
+4. **Eager root.** Client item 3 of LLP 0156 B27 holds. The parse of
+   chunk 0 reads the `k` installed handles and the definitions
+   installed before it.
+5. **Retains and the shared count.** The pending count is one count
+   for the response, shared by all handles. Each start row adds one
+   (`Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`).
+   Each reserved cell of an `X` handle adds one once
+   (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`),
+   whichever of its `ri` readers reserves it (B14 client item 2). A
+   model fill or a close-loop fill removes one (line 1027 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`),
+   and a direct fill removes none. Each `C` removes one for its own
+   handle in `stopStream` (lines 4245–4252 of
+   `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`),
+   before its controller closes. After the root row, which follows the
+   `k` start rows (B3), the count is at least the number of handles
+   whose `C` has not yet arrived. So client item 4 of LLP 0156 B27
+   holds: the count is at least one from `getRoot` to the last `C` of
+   all handles, and every regular row of every handle is processed
+   with a strong reference to the response. A `C` of one handle before
+   the others does not release it.
+6. **Cross-handle deferred callbacks.** B14 client items 3 and 4 hold
+   for every reader of every handle. Each `then` call makes its own
+   native wrapper, the chunk keeps only the wrapper closure, and the
+   passed callback runs in a later job (lines 351–363 and 369–379 of
+   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   So a listener of any reader of handle `j` that makes a factory call
+   or a `next()` call on handle `i` runs outside every row step, fill,
+   wake and close loop. It comes at a step boundary of every
+   controller, where the open lemma of B4 holds with its pending
+   clause. The wake transient and the reentrant calls of B4 do not
+   occur for program calls. Each close loop calls only closures, which
+   return, so it reaches every reserved cell of its own handle. These
+   are the cross-handle calls of LLP 0156 B6.
+7. **Guards.** Each `ri` and each count of calls are finite (B1
+   item 5). The bounds of B4 apply to each `X` handle for the combined
+   demand of its own readers. Neither bound is a Q60 cutoff.
+8. **Late service.** B13 client item 6 holds for each handle and each
+   reader. A closed controller does not reach `createPendingChunk`
+   (line 4208), a fast-path extra reads no response, and a resolved
+   cell initializes with the response that its reason holds strongly.
+   So root observation, a new reader of any `X` field, a first
+   subscription and a resumed reader of any handle can be serviced
+   after the last `C` or EOF.
+9. **`MXF-P` bookkeeping.** B13 client item 7 holds: `N` only sets the
+   time origin, each chunk gets an own `_children` array, and the
+   100 ms timer only extends retention.
+10. **Agreement and liveness.** Call `m` of each reader of each `X`
+    field settles with the outcome of B5 at ordinal `m` for its own
+    handle, and each single-shot reader with that of LLP 0156 B6. B7,
+    which is stated for `MX` with any number of `X` fields, gives the
+    completed agreement on the certified observation of B5. B6 gives
+    completion under the service of LLP 0156 B27 client item 7. The
+    client metadata of B13 client item 8 is outside that observation.
+    B15 makes no ruling on whether a comparison includes it.
+
+**Result.** Under these premises B2–B7 hold for `MXF` and B2–B8 for
+`MXF-P`, with the merged main word of server item 5 (`N` first in
+`MXF-P`), the bounds of server item 4, the debt of server item 8, and
+the disjoint controllers, retention, callbacks and late service of the
+client items. Each `X` handle with `ri = 1` takes the one-reader
+argument of B14. No ID, debt unit or row depends on a reader count, and
+no handle depends on another except by the order of the shared counter
+and queues. No new observation and no ruling.
+
+**Limits.** The limits of B13 stay, except other reader counts and
+other field sets. An `X` field with no reader is not claimed. The
+other families of `M`, Blob leaves, other iterables, array returns,
+Ordinary Rejecting `X`, other profiles and the renderer lift stay open,
+with the first missing facts of B13.
 
 ## Boundary contract
 
@@ -889,11 +1111,12 @@ pinned build with the ledger flag on and no authored ledger use, and in
 the ledger-off profile of LLP 0134. B13 covers `MXD` in the
 conditional development profile of LLP 0126 B5 and `MXD-P` in the
 unpatched default `NODE_DEV` bundle, under the premises that B13
-names. B14 covers `MXR`, `MXR-P`, `MXR1` and `MXR1-P` in the same
-two profiles. LLP 0130 B14 covers `MX1` in development for `r ≥ 1`,
-under DX and with no array return. The certified observation is that of B5. Every other input
-is open, as in LLP 0134 B7. B10 names the first missing premise of the
-known open cases. The list is not complete.
+names. B14 covers `MXR`, `MXR-P`, `MXR1` and `MXR1-P`, and B15 covers
+`MXF` and `MXF-P`, in the same two profiles. LLP 0130 B14 covers `MX1`
+in development for `r ≥ 1`, under DX and with no array return. The
+certified observation is that of B5. Every other input is open, as in
+LLP 0134 B7. B10 names the first missing premise of the known open
+cases. The list is not complete.
 
 ## Sources
 
@@ -930,8 +1153,9 @@ outcome at its ordinal. Readers share the designated cells.
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
-the exact dependency. B13 and B14 make no ruling. The [decision index](../docs/decisions.md) names
-the next question and the counted failures.
+the exact dependency. B13–B15 make no ruling. The
+[decision index](../docs/decisions.md) names the next question and the
+counted failures.
 
 ## Verification and completion
 
@@ -943,8 +1167,9 @@ Keep three results apart.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
    only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12–B14 with the cited source
-   lines and family LLPs. No model run checks it. B13 and B14 read
-   committed source only and have no runtime evidence. Run `pnpm check:llp-refs` and
-   `pnpm check:pairing` on the exact committed archive.
+2. **Source correspondence.** B2–B8 and B12–B15 with the cited source
+   lines and family LLPs. No model run checks it. B13–B15 read
+   committed source only and have no runtime evidence. Run
+   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
