@@ -1434,17 +1434,29 @@ position: then G holds by item 1. So `MRQXD` is a subclass of
 shared record, array, Map or Set (item 4 of B12), so no structural
 alias of B29–B35 is in the same input.
 
-**Reduction.** Let `ρ(I)` be the input of `MRD` that has a short string
-at each later position of each shared Promise of an input `I` of
-`MRQXDE`, of either kind. Choose each string so that it is not equal to
-any short scalar of `I`, and so that the strings of two later positions
-differ. Such strings exist, because `I` is finite. A native Set holds
+**Reduction.** For the structural and accounting comparison, let
+`ρ(I)` replace each later position of each shared Promise of either
+kind by a short string. This is a comparison of slots and counts, not
+a claim of successful allocation or execution of replacement rows.
+
+**Distinctness count (also for B12).** Choose replacement strings
+globally distinct and different from the short strings in the fresh
+trees. There are at most `2^31` rows that hold these slots, by the
+B19/B20 ID bound, including row 0. Each serialized model row has at
+most `2^53 - 1` UTF-16 units by the representable-string premise
+(LLP 0128 B3). Each short string slot and each later Promise position
+contributes at least one unit in its holder's row, in disjoint spans.
+So the number of forbidden strings plus the number needed is less
+than `2^84`. Six-unit strings drawn from U+4E00 through U+8DFF alone
+give `(2^14)^6 = 2^84` candidates. These are well-formed short strings
+and none starts with a dollar sign. Thus the replacements can be
+chosen without collisions. A native Set holds
 `P` at most once, a leaf of `MRD` is not a short string, and a node is
 not a string. So each Set of `ρ(I)` keeps its size and order, and its
 scalar members stay distinct by value (B19 item 3). Each leaf of `I` is
 at the same slot in `ρ(I)`, and each Promise of `ρ(I)` is at its first
-home. So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
-The proof reads each step of `I` as the step of `ρ(I)` at the same
+home. So the comparison preserves the structural and leaf premises
+of B19 and B20–B26. The proof reads each step of `I` as the step of `ρ(I)` at the same
 slot, plus the later visits below.
 
 **Server: first visit and creator.** Kind S is as in B12. For kind XE:
