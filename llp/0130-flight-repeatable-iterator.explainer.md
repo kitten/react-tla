@@ -15,6 +15,8 @@ success; B6–B8 also cover the named ordinary rejecting X family. This is a sou
 correspondence for one main response, not the byte/iterator product of
 [LLP 0129](0129-flight-byte-iterator-product.explainer.md). B12 and B13
 transfer the successful case without Blob leaves to development builds.
+B14 extends that transfer to every finite positive number of readers,
+with one reader as a separate claim.
 
 ## Behaviour
 
@@ -755,9 +757,9 @@ is known.
   Blob task in an outcome.
 - **Ordinary Rejecting X.** B12 and B13 do not check the development
   error path of B6–B8. Q64 stays a counted FAIL.
-- **Other reader counts.** No step of B12 or B13 uses the number of
-  readers, but they claim only the two readers of B1. `MX1` of LLP 0157
-  B12 in development is not claimed here.
+- **Other reader counts.** B12 and B13 claim only the two readers of
+  B1. B14 covers every finite number `r ≥ 2` of readers and,
+  separately, one reader. Zero readers are not claimed.
 - **Other iterables.** An iterable outside DX: the development read of
   `_debugInfo` can run authored code or forward debug data.
 - **Other profiles.** Replay, a debug channel, a `startTime` option,
@@ -767,6 +769,134 @@ is known.
   `RJ` of LLP 0162 B3 for the development reconciler and React DOM is
   the first missing fact, as in LLP 0126 B8.
 
+### B14: Development readers for any positive count, `SXR`, `SXR-P`, `SXR1` and `SXR1-P`
+
+Prose-only. B14 extends B12 and B13 from two readers to every finite
+positive number of readers. It is a positive source proof at the pin.
+It reads committed source with `git show`. It uses no build, probe,
+model or gate, and it adds no runtime evidence. No model checks it.
+
+**Production base.** B1 has exactly two readers, so B3–B5 do not give
+other counts. The production base of B14 is `MX1` of
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+B12. That corollary admits any finite number `r ≥ 0` of readers of one
+`X` as the only root field, with no Blob leaf, in the ledger-off
+profile of LLP 0134 and in the pinned build with the flag on and no
+authored ledger use. Its certified observation is that of LLP 0157 B5.
+For `r = 2` and ledgers off, `MX1` is inside B1 (LLP 0157 B12).
+
+**Inputs.**
+
+1. **`SXR`.** An input of `MX1` whose `X` field has a fixed finite
+   number `r ≥ 2` of readers, with the call program of LLP 0157 B1
+   item 5, and with input items 2–5 of B12: the conditional
+   development profile, DN, AH, MS and `S`, DX and default intrinsics.
+   The return is not an array.
+2. **`SXR-P`.** An input of `SXR` with the profile of B13: LLP 0126 B9
+   items 1–6, with the execution premise of LLP 0156 B12 for `k = 1`
+   applied also to the method function of `I` (LLP 0157 B1 item 6).
+3. **`SXR1` and `SXR1-P`.** The same as items 1 and 2, with exactly
+   `r = 1`. These classes are separate claims below.
+
+`r = 0` is in `MX1` but not in B14. `SXR` and `SXR1` are not proofs
+for the default bundle of the pin. `SXR-P` and `SXR1-P` are. With
+`r = 2`, `SXR` is inside `SXD` and `SXR-P` is inside `SXD-P`.
+
+**Server.** Server items 1–4 of B12 and the steps of B13 hold as they
+are. No step reads a reader. The readers and their calls allocate no
+server task, ID or unit (LLP 0157 B3). So the word, `N` in `SXR-P`,
+the IDs, the debt and the close are those of B12 and B13. The
+diagnostic bounds also do not change. `P`, the stack bound `S`,
+`Δ = 2P × (4S + 7)` and the debug units of B13 come only from the
+server walk. No timing `D` row is queued and nothing is forwarded, for
+any `r`.
+
+**Client.** Client items 1, 3 and 5 of B12 and the client step of B13
+hold as they are. Items 2, 4 and 6 are derived again here for `r`
+readers.
+
+1. **Private cursor.** Each factory call runs line 4200 of
+   `Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`
+   in a new closure. So each reader has its own `nextReadIndex`,
+   initially `0`. Only that reader's `next()` reads or writes it. The
+   buffer, the latch and the write index are variables of the one
+   `startAsyncIterable` call (lines 4102–4104 of
+   `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
+   All readers share them. The new iterator comes from
+   `Source packages/react-client/src/ReactFlightClient.js:4082@f732f2ad70f3`.
+   It is not a chunk value, so no debug call writes to it.
+2. **Shared cells, one retain each.** A call appends only when its own
+   index equals the buffer length, and then only through
+   `createPendingChunk` (lines 4207 and 4216 of
+   `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+   Otherwise it returns the cell that is there (line 4219) and adds no
+   retain. So each reserved cell adds one to the pending count once
+   (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`),
+   whichever of the `r` readers reserves it. A model fill or a
+   close-loop fill releases it once (line 1027 of
+   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+   A direct fill and a fast-path extra do not change the count. So
+   the number of retains is at most the buffer length, not a count per
+   reader.
+3. **Native wrapper closures.** Each `then` call of any reader makes
+   its own wrapper (line 351 of
+   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+   The chunk keeps only the closure of that wrapper (line 379), or
+   calls it at once if the chunk is initialized (line 369). The passed
+   callback is attached to the wrapper (line 363), so it runs in a
+   later job. A wake calls each closure in list order
+   (`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+   The closure writes `_debugInfo` of its wrapper, resolves the
+   wrapper and returns. So with any number of listeners from any
+   number of readers, no function of the program runs inside a row
+   step, a fill, a wake or the close loop. Every factory call and
+   every `next()` call comes at a step boundary. There the open lemma
+   of LLP 0157 B4 holds with its pending clause, and the wake
+   transient of LLP 0157 B4 does not occur for program calls. The
+   close loop reaches every reserved cell.
+4. **Observed partition per reader.** The stored value of a cell, a
+   fast-path extra or `R` has no `then` (B12 input item 5). So each
+   passed resolve callback of reader `ρ` gets exactly one call, with
+   the stored object. Each reader observes the production outcome at
+   each of its sites. The alias partition that each reader observes,
+   and the shared cells across readers at designated ordinals, are
+   those of the outcome law and relations 1–3 of LLP 0157 B5.
+5. **Guards.** `r` and each count of calls are finite (LLP 0157 B1
+   item 5). The bounds of LLP 0157 B4 apply: `t ≤ 2^32 - 1` and
+   `L + 1 ≤ 2^32 - 1` at every append before the latch. `L` is the
+   largest cursor or the write index, not the sum of the cursors. So
+   each index that a reader selects is an array index below `L`, and
+   each reservation is a new array index. Neither bound is a Q60
+   cutoff.
+6. **Late service.** A new reader after `C` or EOF reads only the
+   shared variables of item 1. A call below the fixed length reads a
+   stored cell, and a call at it takes the fast path. A closed
+   controller does not reach `createPendingChunk` (line 4208). A
+   resolved cell initializes with the response that its reason holds
+   strongly, as in B12 client item 6. So root observation, a new
+   reader, a first subscription and a resumed reader of any of the
+   `r` readers can be serviced after EOF.
+
+**Result for `SXR` and `SXR-P`.** Under these premises LLP 0157
+B2–B7 hold for `SXR`, and B2–B8 for `SXR-P`, through LLP 0157 B12, with
+the main word of B12 (`N` first in `SXR-P`), the bounds of B12 and the
+debt of B13. No ID, debt unit, row, capture or debug entry depends on
+`r`. The certified observation of LLP 0157 B5 holds. The client
+metadata of B12 and the bookkeeping of B13 are outside it. B14 makes
+no ruling on whether a comparison includes them.
+
+**One reader, `SXR1` and `SXR1-P`.** LLP 0157 B12 admits `r = 1`, so
+the production base exists. Client items 1–6 do not use `r ≥ 2`. With
+one reader, that reader reserves every reserved cell. Relations 1 and
+3 of LLP 0157 B5 have no second reader, and no retained read after
+`C` occurs (LLP 0157 B5). The development transfer does not need
+them. So the result above holds for `SXR1` and `SXR1-P`. These inputs
+are not inside B1, which has two readers.
+
+**Limits.** The limits of B12 and B13 stay, except other reader
+counts. `r = 0` is not claimed. Blob leaves are outside `MX1`.
+Ordinary Rejecting X is not checked, and Q64 stays a counted FAIL.
+
 ## Boundary contract
 
 The correspondence maps one successful or ordinarily rejecting producer enumeration to
@@ -775,7 +905,9 @@ projections. Complete receipt closes the writer-input universe
 for that sequence but neither implies observation nor needs EOF. The error
 latch additionally fixes a demand-dependent shared rejection frontier.
 There is no client-to-producer demand edge. In development, B12 and B13
-keep this correspondence for `SXD` and `SXD-P` only.
+keep this correspondence for `SXD` and `SXD-P` only. B14 keeps the
+certified observation of LLP 0157 B5 for `SXR`, `SXR-P`, `SXR1` and
+`SXR1-P` only.
 
 ## Sources
 
@@ -808,7 +940,7 @@ keep this correspondence for `SXD` and `SXD-P` only.
   `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:4182@f732f2ad70f3`.
   The per-cell error assignment is at lines 917–925.
-- Development (B12–B13): the citations in those sections, read from the
+- Development (B12–B14): the citations in those sections, read from the
   committed pin with `git show`.
 
 ## Invariants
@@ -821,7 +953,7 @@ result cell, and each observed prefix is local to its reader.
 ## Model
 
 B9–B10 model only abstract pinned slot service. B11 is a separate
-paper assessment. No model checks B12 or B13. Other failures and cancellation,
+paper assessment. No model checks B12–B14. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
 proof. This does not establish general INV-WIRE.
@@ -832,7 +964,7 @@ Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
 audited pair as a pinned React bug and allow-lists only its gate failure.
 See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
-B12 and B13 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
+B12–B14 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
 Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
 
@@ -865,7 +997,7 @@ surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
 
-B12 and B13 are a source proof in prose only. Run the LLP reference and
+B12–B14 are a source proof in prose only. Run the LLP reference and
 pairing checks on the exact committed archive, and seal that archive,
 the scoped pinned React source and the check logs. No runtime, wire,
 boundary or model probe, build or gate is part of them.
