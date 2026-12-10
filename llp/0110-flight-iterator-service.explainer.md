@@ -321,7 +321,7 @@ observations. No release parity or multi-shot correspondence follows.
 
 ## Verification and completion
 
-Run `pnpm check:llp-refs`, `pnpm check:pairing`, and the standalone TLC
+Run `pnpm check:llp-refs`, `pnpm check:pairing`, and the standalone model
 check with a new report directory.
 
 ```sh

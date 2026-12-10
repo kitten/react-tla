@@ -9,8 +9,8 @@
 [LLP 0178](0178-flight-surplus-producer-word.explainer.md) B5 maps the
 producer compositions onto an abstract producer by hand. The map needs a
 layout fact: the item entries split into the blocks of the items in
-order. LLP 0178 B6 records that the pinned prover cannot load the live
-`EStart`, because it is a `RECURSIVE` operator.
+order. LLP 0178 B6 records that the prover of tla-ts 0.0.10 could not
+load the live `EStart`, because it was a `RECURSIVE` operator.
 
 This LLP gives the layout part of that map. The live producers now take
 `EStart` from one shared module, `FlightItemLayout`, which defines it as
@@ -76,6 +76,9 @@ The proof is on the live definitions:
    is `IsaM("(intro natInduct, auto)")`.
 2. `EStartFix`: the pinned port exposes `EStartF` as a `CHOOSE` of a
    fixpoint. The solution for `n = N` shows that the fixpoint exists.
+   A probe on 2026-12-10 gave the same result on tla-ts 0.0.20 and
+   0.0.10: `EStartF` equals that `CHOOSE` by its definition, and the
+   recurrence does not follow from the definition alone.
 3. `EStartStep` and `EStartNat` give the recurrence and the types.
 4. `EStartMono`: `EStart(a) + d <= EStart(a + d)`, by induction on `d`.
 5. `Before` and `BlockUnique`: an earlier block ends before a later one
@@ -101,7 +104,7 @@ the substitution. By the instantiation rule, `Layout` then holds for
 
 The pinned prover does not check this step. `FlightYieldJobs` declares
 the `RECURSIVE` operator `PBefore`, so the port cannot load it (LLP 0178
-B6).
+B6). A probe on 2026-12-10 gave the same load failure on tla-ts 0.0.20.
 
 With B2, this step gives these facts for `FlightReturnDemand` and
 `FlightRecordReturnDemand`, for every size:
@@ -176,8 +179,11 @@ The `EStart` recurrence of `FlightPublicationBlocks`.
 **Not claimed.**
 
 - No checked instance step (B3).
-- No proof about `DefId`. It uses `Cardinality`, which the port cannot
-  load. It is not replaced here and stays outside the proved scope.
+- No proof about `DefId`. It uses `Cardinality`, which the tla-ts 0.0.10
+  port could not load. tla-ts 0.0.20 loads `FiniteSets`, but each module
+  that defines `DefId` still fails to load at a `RECURSIVE` operator
+  (LLP 0178 B6). `DefId` is not replaced here and stays outside the
+  proved scope.
 - No row of each entry, no `WordNext` premise of LLP 0176 and no checked
   link to the abstract producer of LLP 0178.
 - No read order of the transport and decoder, and no source closure.
@@ -216,9 +222,10 @@ pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
 
-1. **Proof.** The prover of tla-ts 0.0.10, the former pin, proves all 155
+1. **Proof.** The prover of the pinned tla-ts 0.0.20 proves all 155
    obligations of `FlightItemLayoutProof`, with no missing or omitted
-   proof.
+   proof (2026-12-10). The prover of tla-ts 0.0.10, the former pin, gave
+   the same result when this LLP was written.
 2. **Mutants.** The six mutants of B4 each break their named theorem.
 3. **Live models.** The configured models and mutants that load
    `FlightItemLayout` pass.

@@ -266,7 +266,7 @@ cyclic debt, rejection, cancellation, byte controllers, or render history.
 
 ## Verification and completion
 
-Run the focused checker with TLC:
+Run the focused checker:
 
 ```sh
 pnpm exec sh scripts/check-ordered-sequence.sh "$report_dir"

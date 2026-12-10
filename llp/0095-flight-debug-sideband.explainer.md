@@ -236,6 +236,6 @@ controls. Production has neither debug bytes nor a debug data listener
 and delivers the greeting on main data. Each report includes SHA-256s
 of the resolved, loaded React and Flight JavaScript modules in the capture
 and replay processes. Seal the reports, exit statuses, copied configs and
-models, TLC tool digest and logs in a single SHA-256 manifest. These are
+models, model checker digest and logs in a single SHA-256 manifest. These are
 public observations of the resolved pin build and React 19.3.1 release,
 not implementation parity or a public observation of the close transition.

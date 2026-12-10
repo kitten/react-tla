@@ -89,9 +89,13 @@ client steps to client steps. `PCSpec => CSpec` follows by PTL, and
 `ClientRefines` of LLP 0176 gives `CSpec => SN!Spec`.
 
 The proof uses no `PICK` step. It states the invariant as the
-constant-level `InvOf` and proves each step on explicit arguments. The
-pinned prover port did not prove the same steps with primed operator
-applications such as `ItemsOf(pw')`.
+constant-level `InvOf` and proves each step on explicit arguments. When
+tla-ts 0.0.10 was the pin, the port did not prove the same steps with
+primed operator applications such as `ItemsOf(pw')`. A scratch probe on
+2026-12-10 restated `FreeStep` on `pw'` and `PInv'`. It proves on tla-ts
+0.0.20 and 0.0.10 in 33 obligations, and a control with a wrong `pit'`
+fails. So that result is not a general limit of the port. The other
+steps were not tried again.
 
 ### B3: Mutants
 
@@ -186,9 +190,35 @@ their fixed profiles. They do not check the map for every size.
 
 Prose-only.
 
-The tla-ts 0.0.10 prover port, the former pin, fails to load each live
-producer module. This was not rechecked on tla-ts 0.0.20. The exact
-dependencies are these:
+The pinned tla-ts 0.0.20 prover port still fails to load each live
+producer module. Scratch probes on 2026-12-10 loaded each module with a
+trivial theorem. Each one fails at load with
+`Failure("Expr.Anon: Recursive")`, because it reaches a `RECURSIVE`
+operator:
+
+- `FlightYieldJobs` declares `PBefore`. `FlightYieldCertificate`,
+  `FlightPublicationBlocks`, `FlightReturnDemand` and
+  `FlightRecordReturnDemand` extend it.
+- `FlightPublicationBlocks`, `FlightReturnDemand` and
+  `FlightRecordReturnDemand` declare `ChunkCount`. Their `EStart` is now
+  the recursive function of LLP 0179.
+- `FlightIteratorHintsFlush` declares `SumBytes`, `Word` and
+  `ChunkBytes`. `FlightYieldCertificate` declares `Units`.
+
+The other blockers of the 0.0.10 record below are gone on 0.0.20:
+
+- `EXTENDS FiniteSets` and `EXTENDS FiniteSetTheorems` load.
+- `NaturalsInduction`, `SequenceTheorems`, `FiniteSetTheorems`,
+  `WellFoundedInduction` and `Functions` load.
+- A recursive function definition is usable through `NatInductiveDef`
+  of `NaturalsInduction`. For `G[i \in Nat] == IF i = 0 THEN 0 ELSE
+  G[i - 1] + 1`, `G[i] = G[i - 1] + 1` for each `i \in Nat \ {0}` is
+  proved in 6 obligations. A control with `+ 2` fails. `BY DEF G` alone
+  still fails.
+
+Record on tla-ts 0.0.10, the former pin, before LLP 0179. That prover
+port failed to load each live producer module. The exact dependencies
+were these:
 
 - `EXTENDS FiniteSets` fails with `Unknown module "FiniteSets"`.
   `FlightYieldCertificate` and `FlightIteratorHintsFlush` extend it,
@@ -221,7 +251,7 @@ need an induction over items.
    as in B2, with no induction over items.
 3. Prove that each push of that module is one step of B1, and keep the
    live `EStart` layout equal to it by a bounded check, or prove the
-   equality once the port has an induction rule.
+   equality by induction. LLP 0179 B2 uses an induction rule of the port.
 
 The read order of B5 needs its own decomposition. It is not addressed
 here.
@@ -279,9 +309,10 @@ pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
 
-1. **Proof.** The prover of tla-ts 0.0.10, the former pin, proves all
+1. **Proof.** The prover of the pinned tla-ts 0.0.20 proves all 259
    obligations of `FlightSurplusWordProof`, with no missing or omitted
-   proof.
+   proof (2026-12-10). tla-ts 0.0.10, the former pin, gave the same
+   result.
 2. **Mutants.** The 16 mutants of B3 each break their named theorem.
 3. **Open.** The checked map of B5 from the live producer compositions
    to the abstract producer, the checked read order, and source

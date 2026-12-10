@@ -323,8 +323,7 @@ render/reveal history.
 
 ## Verification and completion
 
-Run the standalone checker with an explicit TLC jar and a fresh ignored
-report directory. The script uses only this module and its two configs.
+Run the standalone checker with a fresh ignored report directory. The script uses only this module and its two configs.
 It also checks sensitivity to skipping a predecessor, premature stop,
 premature return, EOF acting as close, item retention on stream error,
 and rejection of future unreserved iterator calls.
@@ -374,7 +373,7 @@ row and the next. Both targets check a full drain, BYOB reads crossing
 authored enqueue boundaries, post-close done, rejection of a pending minimum-fill read before EOF,
 and a byte-valued object-stream control. The release reports
 are public contract checks, not evidence that it dispatches partial
-rows. The standalone TLC driver rejects dropping a partial fragment
+rows. The standalone model driver rejects dropping a partial fragment
 and artificially limiting a BYOB fill to the head enqueue.
 `pnpm check` runs main and alt and the mutant in
 `tree/l4/flight-wire/byte-stream.mutants.mjs`. In alt it fills only

@@ -90,6 +90,8 @@ test `IsItemRow` instead of a `LAMBDA`. The meaning does not change.
 The pinned prover port cannot prime a state-level definition that holds
 a `LAMBDA`: `B' = Len(SelectSeq(d', LAMBDA r : ...))` fails for
 `B == Len(SelectSeq(d, LAMBDA r : ...))`, and passes with a named test.
+A focused probe on 2026-12-10 gave the same result on tla-ts 0.0.20 and
+0.0.10.
 
 ### B3: Step projections and mutants
 
@@ -169,10 +171,22 @@ Prose-only.
 `Spec => []ProvedLaws` of `FlightSurplusNextProof` for every constant
 that meets `SurplusConsts`. B2 proves `CSpec => SN!Spec` under the same
 condition. By TLA+ instantiation with the substitution of `SN`,
-`CSpec => []ProvedLaws` holds on the image. This one step is by hand.
-The pinned prover port does not import a theorem through an `INSTANCE`
-with substitution: a direct use of `SafetyAlways` through such an
-instance fails. Both theorems that the step joins are checked.
+`CSpec => []ProvedLaws` holds on the image. This one step is by hand:
+`pnpm check:proofs` does not check it. Both theorems that the step joins
+are checked.
+
+The earlier record said that the prover port does not import a theorem
+through an `INSTANCE` with substitution, because a direct use of
+`SafetyAlways` through such an instance failed. Scratch probes on
+2026-12-10 do not support that cause. On tla-ts 0.0.20 and 0.0.10, a
+direct use fails without `SurplusConsts`, the `ASSUME` of
+`FlightSurplusNext`, as a hypothesis. With it, `SafetyAlways` imports
+through an instance of `FlightSurplusNextProof` with the substitution of
+`SN`. A scratch module that also proves `SN!Spec = SNP!Spec` by
+expanding both definitions proves the step,
+`ClientConsts => (CSpec => []SNP!ProvedLaws)`, in 11 obligations. Two
+controls fail: one has no `SurplusConsts` hypothesis and one has a
+stronger goal. This module is not in the repository.
 
 **Not claimed.**
 
@@ -209,16 +223,19 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 
 1. **Proof.** `pnpm check:proofs` runs the prover of the pinned tla-ts
    on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
-   and `FlightSurplusNext`. On tla-ts 0.0.10, the former pin, all 1397
-   obligations are proved, with no
-   missing or omitted proof. The script allows the one `INSTANCE` of
-   `FlightSurplusClient`, because the entry names `FlightSurplusNext`
-   and that module is staged beside it. The proof uses no `PICK` step:
+   and `FlightSurplusNext`. On the pinned tla-ts 0.0.20, all 1397
+   obligations are proved, with no missing or omitted proof
+   (2026-12-10). tla-ts 0.0.10, the former pin, gave the same result.
+   The script allows the one `INSTANCE` of `FlightSurplusClient`,
+   because the entry names `FlightSurplusNext` and that module is staged
+   beside it. The proof uses no `PICK` step:
    the summary of the port counts one extra obligation for each `PICK`,
-   and the script needs the two counts to agree.
+   and the script needs the two counts to agree. A probe on 0.0.20
+   still shows this.
 2. **Mutants.** The 13 mutants of B3 each break their named theorem.
 3. **Regression.** The B13 proof and its ten mutants still pass. The 16
    surplus composition models of LLP 0155 B11–B17 and their 80 mutants
    pass with the named `IsItemRow` test.
 4. **Open.** A checked link from a producer composition to `WordNext`,
-   and the B13 laws on the image without the hand instantiation step.
+   and the B13 laws on the image without the hand instantiation step in
+   `pnpm check:proofs` (B5 gives the scratch probe).

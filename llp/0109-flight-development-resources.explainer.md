@@ -191,7 +191,7 @@ The ledger omission, pooled length and cross-channel successor mutations
 must fail their named invariants. The model supplies no concrete producer or
 decoder correspondence.
 
-Run the standalone check with a TLC JAR and a new report directory.
+Run the standalone check with a new report directory.
 
 ```sh
 pnpm exec sh scripts/check-flight-development-resources.sh "$report_dir"
