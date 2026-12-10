@@ -1471,3 +1471,12 @@ the parsed map and waits. The audit reproduced 248 obligations and
 rejected altered slot copy and parse entry. The boxed bridge stops
 at commit. A FieldHistory post-state and preservation after commit
 are not checked here. No coverage unit closes.
+
+The audited retirement accounting in `724bee3` counts one active
+follower slot in addition to unread wire length. When the driver
+retires first with both sides already returned, that slot is the
+named returned follower lag. Actual follower EndClient restores
+coverage with both wires framed, using projection at the later
+sample rather than forbidding intervening arrivals. The audit
+reproduced 117 obligations and both controls. Cross-driver debt
+equality, reachability, completion and coverage remain open.
