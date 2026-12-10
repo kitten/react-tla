@@ -41,10 +41,10 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
-  'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
+  'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
@@ -58,6 +58,18 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'follow-without-projection', file: 'WireFlushFollow.tla', module: 'WireFlushFollow',
+    theorem: 'KeptImportHead',
+    find: 'THEOREM KeptImportHead ==\n  ASSUME Ty, WRelP,',
+    replace: 'THEOREM KeptImportHead ==\n  ASSUME Ty,' },
+  { name: 'follow-without-phase', file: 'WireFlushFollow.tla', module: 'WireFlushFollow',
+    theorem: 'SynchronizedImportPhase', find: 'ASSUME PhL, B!FlushImp', replace: 'ASSUME B!FlushImp' },
+  { name: 'follow-without-capacity', file: 'WireFlushFollow.tla', module: 'WireFlushFollow',
+    theorem: 'KeptImportAdmission',
+    find: 'SImportPhase, sph = "imp" => sncap = TRUE', replace: 'SImportPhase' },
+  { name: 'follow-without-reset', file: 'FlightScalarRunWake.tla', module: 'ImportFlushLatch',
+    theorem: 'ImportCapacityStep',
+    find: "ncap' = IF FlushStart THEN TRUE ELSE ncap", replace: "ncap' = ncap" },
   { name: 'allocation-append-no-prefix', file: 'ImportQueueAllocation.tla', module: 'ImportQueueAllocation',
     theorem: 'ProducerAppend', find: 'ASSUME HI, Rank, ProducerAllocated, CallerStep',
     replace: 'ASSUME HI, Rank, CallerStep' },
