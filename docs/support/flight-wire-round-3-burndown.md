@@ -913,3 +913,12 @@ WordNext, LiveBinding supplies transport typing, and the read gate
 supplies Idle. Under the live layout assumptions and natural Want,
 the image spec and ten B13 safety laws follow. Both unchanged model
 profiles pass. Source transfer, liveness, completion and Q62 stay open.
+
+The audited active-slot result from `21413af` derives coverage at
+paired kept entry. For the checked non-entry actions, coverage persists
+exactly when driver retirement with an active follower also retires
+the follower. The existing driver-only edge does not enforce that
+condition. It can clear the driver's slot while the follower stays
+active and both wires stay unchanged. This is a conditional local
+obstruction, not a reachable product trace. The audits reproduced
+all three modules and controls. Delivery completion and Q62 stay open.
