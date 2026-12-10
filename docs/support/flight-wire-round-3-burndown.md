@@ -732,3 +732,11 @@ no follower producer row queued. It does not imply a follower
 close or delivery of already-written rows. The wider accounting
 invariant and a witness discharging the close premise remain open.
 No coverage unit closes.
+
+Parsed-value induction at loop exit is still open. Draft
+`b74452f` is not integrated. Two tla-ts 0.0.20 probes hit
+180 s, with unresolved cross-instance cardinality obligations,
+an unexpanded write case, and a SmallGuardWrite dispatch obligation.
+The draft's follow-up edits and two controls have not been verified.
+This is a named proof-runtime and discharge obstruction, not
+evidence against the already checked async parse-end lemmas.
