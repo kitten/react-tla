@@ -43,10 +43,10 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla', 'FlowEntryStep.tla',
   'RetryEntryStep.tla', 'WireRetryEntry.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'RootClosePair.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
-  'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun',
+  'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun', 'RootClosePair',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
@@ -173,6 +173,16 @@ const controls = [
     replace: 'dwake, chead, wire, craw, ghostV>>' },
   { name: 'pending-run-close-with-debt', file: 'FlightScalarSchedule.tla', module: 'RootPendingRun',
     theorem: 'CloseAccounting', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
+  { name: 'paired-close-no-producer-projection', file: 'RootClosePair.tla', module: 'RootClosePair',
+    theorem: 'ProjectAccountedClose',
+    find: 'ASSUME BP!FreshFlushClose, BP!ProducerCloseAccounted, Ty, WRelP',
+    replace: 'ASSUME BP!FreshFlushClose, BP!ProducerCloseAccounted, Ty' },
+  { name: 'paired-close-no-follower-root', file: 'RootClosePair.tla', module: 'RootClosePair',
+    theorem: 'FollowerWitness',
+    find: 'sdest /\\ sst # "closed" /\\ srdone', replace: 'sdest /\\ sst # "closed"' },
+  { name: 'paired-close-uses-local-fd', file: 'RootClosePair.tla', module: 'RootClosePair',
+    theorem: 'FollowerWitness',
+    find: 'sdest /\\ sst # "closed" /\\ srdone', replace: 'sfd /\\ sst # "closed" /\\ srdone' },
   { name: 'caller-pending-misses-reservation', file: 'RootCallerPending.tla', module: 'RootCallerPending',
     theorem: 'SymbolPending', find: 'pc \\in {"L5370", "L5371"}', replace: 'pc \\in {"L5371"}' },
   { name: 'caller-pending-omits-root-append', file: 'FlightScalarCallerCompose.tla', module: 'RootCallerPending',
