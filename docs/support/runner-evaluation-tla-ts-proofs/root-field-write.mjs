@@ -41,14 +41,14 @@ const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
 const phase = 'RootParsePhase';
-const modules = postParse ? ['RootRow'] : paired ? [pairedProof] : allocatedRead
+const modules = postParse ? ['RootRow'] : paired ? ['RootAuthoredAllocation', pairedProof] : allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
   : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
 const staged = postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
     'ReleaseValueRun', 'ImportKeyRead', proof, allocated,
-    ...(paired ? ['RootListProj', handoffProof, pairedProof] : [])]
+    ...(paired ? ['RootListProj', handoffProof, 'RootAuthoredAllocation', pairedProof] : [])]
   : parseValue || parsePhase
   ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue',
     ...(parsePhase ? [phase] : [])]
@@ -57,6 +57,12 @@ const staged = postParse ? [...handoffDeps, release, proof] : (allocatedRead || 
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
   : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
 const controls = paired ? [
+  { name: 'authored-without-row-origin', file: 'RootAuthoredAllocation', module: 'RootAuthoredAllocation',
+    theorem: 'CapturedReadBinding', find: 'ReadOrigin == \\E r : prow = EncRowH(r) /\\ AuthoredRow(r,pi)',
+    replace: 'ReadOrigin == \\E r : AuthoredRow(r,pi)' },
+  { name: 'authored-without-kept-source-relation', file: pairedProof, module: pairedProof,
+    theorem: 'PairedAuthoredAllocation', find: 'SA!InitGuard, KeptSources, BA!ReadBinding, SA!ReadBinding',
+    replace: 'SA!InitGuard, BA!ReadBinding, SA!ReadBinding' },
   { name: 'without-follower-allocation', file: pairedProof, module: pairedProof,
     theorem: 'PairedFixedRead', find: ' /\\ SA!HasPair(sg[i],vr[k])', replace: '' },
   { name: 'without-text-renaming', file: pairedProof, module: pairedProof,
