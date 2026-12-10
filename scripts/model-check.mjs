@@ -67,21 +67,24 @@ let nextId = 0;
 
 function everystate(input) {
   if (!worker) {
-    worker = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { resourceLimits: { stackSizeMb: 256 } });
+    const current = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { resourceLimits: { stackSizeMb: 256 } });
+    worker = current;
     const settle = (error) => {
+      if (worker !== current) return;
       for (const { reject } of waiting.values()) reject(error);
       waiting.clear();
       worker = undefined;
     };
-    worker.on('message', ({ id, out, error }) => {
+    current.on('message', ({ id, out, error }) => {
       const call = waiting.get(id);
+      if (!call) return;
       waiting.delete(id);
-      if (!waiting.size) worker.unref();
+      if (!waiting.size) current.unref();
       if (error) call.resolve({ error });
       else call.resolve({ out });
     });
-    worker.on('error', settle);
-    worker.on('exit', (code) => settle(new Error(`everystate worker exited with status ${code}`)));
+    current.on('error', settle);
+    current.on('exit', (code) => settle(new Error(`everystate worker exited with status ${code}`)));
   }
   const id = nextId++;
   worker.ref();

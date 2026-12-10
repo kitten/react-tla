@@ -419,3 +419,12 @@ differences, compiler incompatibility, parser fixes and unresolved
 runtime cases. The TypeScript model compiler stays on 0.0.10 for
 output compatibility. Direct model-check API callers and the combined
 cross-check are not yet complete. Q62 remains open.
+
+The direct checker API migration is integrated in `1d3ae74`. The
+[adapter evaluation](runner-evaluation-everystate.md#direct-api-callers)
+records counts and timings matched against legacy, and rules
+HostSchedule's instance-qualified prime failure as an everystate
+0.4.7 engine bug. Only the affected host replay calls use the
+explicit legacy exception. Combined model, proof and Vitest checks
+have started in an isolated export with the ten-minute ceiling.
+Q62 and coverage counts are unchanged.

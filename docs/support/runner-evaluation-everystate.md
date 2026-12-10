@@ -262,3 +262,30 @@ are split-ind-no-wrefs-frame and split-ind-text-no-wrefs-frame
 (everystate over 180 s twice, legacy over 560 s). Initial-state
 construction is serial for those cases. No property or mutant was
 removed to meet the runtime target.
+
+### Direct API callers
+
+The ten remaining tree callers now use the shared model-check adapter.
+It reuses one everystate 0.4.7 worker and decodes the counterexample
+values read by the scheduler. The legacy flag uses tla-ts 0.0.10.
+Exhaustive everystate checks do not take the legacy seed option.
+
+The adapter lane compared 1,209 checks for seven leaves, 24,157
+update-queue exploration checks and 311 leaf-mutant checks. It reports
+matching verdicts, violated invariants, and generated and distinct
+counts. The scheduler counterexample map also matched. Shared-host
+times on everystate vs legacy were 37 s vs 108 s for update-queue
+exploration, 13 s vs 33 s for self-test, and 35 s vs 39 s for leaf
+mutants. The focused Vitest run passed 77 tests across nine files.
+
+One engine bug retains a narrow legacy exception: everystate 0.4.7
+cannot prime the instance-qualified tuple in HostSchedule's
+`UNCHANGED <<C!vars, Window>>` and reports undefined `microtasks`.
+`checkScheduleScript` therefore uses exact tla-ts 0.0.10 even in
+default mode. Its 1,221 comparisons are checks of that legacy route,
+not cross-engine parity. Root-schedule's separate contract probe uses
+everystate. No model semantics changed.
+
+The integrated adapter and checker unit tests passed in both modes.
+The three affected scalar models and 29 selected mutants passed
+after the parser fixes. The full combined checks are separate.
