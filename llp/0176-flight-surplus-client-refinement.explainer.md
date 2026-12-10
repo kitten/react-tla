@@ -1100,4 +1100,14 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     proves the image safety spec and all ten B13 laws. The focused
     audit proved 142 obligations and caught seven client controls.
     The unchanged 50,337-state profile and all ten model controls
-    passed. Zero return width stays outside both proofs.
+    passed. Zero return width stays outside these two positive-width
+    proofs.
+20. **Scalar-only ref client.** `FlightSurplusScalarRecordProof` uses
+    the scalar prefix certificate and the live read gate to prove the
+    image spec and ten B13 safety laws with `Ret = "ref"` and
+    `RefHasDefs = FALSE`. First terminal parse reads only `U` and
+    allocates a writer object distinct from the result. The focused
+    tla-ts 0.0.20 audit proved 134 obligations and caught four controls.
+    The 38,006-state profile and writer-object witness matched on
+    tla-ts 0.0.20 and everystate 0.4.7. This model result does not
+    establish source transfer, symbolic reachability or liveness.

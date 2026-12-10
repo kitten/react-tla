@@ -1080,6 +1080,21 @@ pipe-ahead step preserves transport projection while leaving the
 follower idle. The proof does not establish eventual phase arrival,
 product totality or Q62.
 
+The audited live-token lift from `f3dba42` proves the one-run
+TokenSource invariant under CP and discharges SourceToken at P2821
+from the frozen stored tokens. The audit checked 178 token, 176
+row-identity and 80 allocation obligations and all eleven controls.
+The cross-run kept-source relation and deletion correspondence are
+still needed. No product PVA or coverage closure follows.
+
+The audited scalar client from `159b9fe` proves the image spec and
+ten B13 laws on the separate zero-width composition. It retains ref
+writer identity, reads only U at first terminal parse, and allocates
+distinct writer and result objects. The audit reproduced 134 proof
+obligations, four controls, the 38,006-state profile and the object
+witness on both checkers. The positive-width profile is unchanged.
+Source transfer, symbolic reachability, liveness and Q62 stay open.
+
 The audited scalar-only prefix from `b9a37de` admits the zero-width
 ref writer with definition presence false. It certifies submitted and
 decoded prefixes of the live scalar demand entry word. The proof audit
