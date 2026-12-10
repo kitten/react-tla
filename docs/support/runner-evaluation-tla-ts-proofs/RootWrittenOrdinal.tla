@@ -219,4 +219,51 @@ THEOREM LiveBoundedOrdinalRow ==
   BY WrittenMapIds DEF HI, HC, RowGood, IsSq, Range, IsList, LElems
 <1>. QED BY <1>1, <1>2, LiveParseOrdinalRow, PTL
 
+
+\* The row is a constant expression when input and n are constants.
+CanonicalWritten(input,n) ==
+  [s \in D!Prefix(input,n) |->
+    D!RankAt(input, CHOOSE j \in D!Idx(n) :
+      D!Symbol(input,j) = s /\ D!FirstAt(input,j,D!Idx(n)))]
+
+CanonicalRow(input,n) ==
+  [j \in D!Idx(n) |-> <<D!Slot(j),
+    <<"$", CanonicalWritten(input,n)[D!Symbol(input,j)]>>>>]
+
+LEMMA ExactCanonicalEntry ==
+  ASSUME NEW input, NEW n, NEW w, D!ExactWritten(input,w,n),
+         NEW s \in D!Prefix(input,n)
+  PROVE w[s] = CanonicalWritten(input,n)[s]
+<1> DEFINE j == CHOOSE k \in D!Idx(n) :
+                  D!Symbol(input,k) = s /\ D!FirstAt(input,k,D!Idx(n))
+<1>1. s \in DOMAIN w BY DEF D!ExactWritten
+<1>2. j \in D!Idx(n) /\ D!Symbol(input,j) = s /\ D!FirstAt(input,j,D!Idx(n))
+  BY <1>1 DEF D!ExactWritten, j
+<1>3. w[s] = D!RankAt(input,j) BY <1>2 DEF D!ExactWritten
+<1>. QED BY <1>3 DEF CanonicalWritten, j
+
+LEMMA AuthoredCanonicalRow ==
+  ASSUME prow = Text, OrdinalRow(in,ws,NF,prow)
+  PROVE prow = CanonicalRow(in,NF)
+<1>1. D!ExactWritten(in,ws,NF) BY DEF OrdinalRow, D!OrdinalRow
+<1>2. ASSUME NEW j \in D!Idx(NF)
+      PROVE prow[j] = <<D!Slot(j), <<"$", CanonicalWritten(in,NF)[D!Symbol(in,j)]>>>>
+  <2>1. D!Symbol(in,j) \in D!Prefix(in,NF) BY <1>2 DEF D!Prefix
+  <2>2. ws[D!Symbol(in,j)] = CanonicalWritten(in,NF)[D!Symbol(in,j)]
+    BY <1>1, <2>1, ExactCanonicalEntry
+  <2>. QED BY <1>2, <2>2 DEF OrdinalRow, D!OrdinalRow
+<1>3. prow = [j \in D!Idx(NF) |-> prow[j]]
+  BY DEF Text, EncRowH, D!Idx
+<1>. QED BY <1>2, <1>3 DEF CanonicalRow
+
+THEOREM LiveFixedParseRow ==
+  ASSUME CP, NEW CONSTANT input, NEW CONSTANT fixedRow,
+         fixedRow = CanonicalRow(input,NF)
+  PROVE Spec /\ [](in = input) => [](dpc = "P1344" => prow = fixedRow)
+<1>1. in = input /\ dpc = "P1344" /\
+        (dpc \in ParseS => Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow))
+      => prow = fixedRow
+  BY AuthoredCanonicalRow DEF ParseS
+<1>. QED BY <1>1, LiveParseOrdinalRow, PTL
+
 ====
