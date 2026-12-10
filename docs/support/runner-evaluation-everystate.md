@@ -150,3 +150,65 @@ generated/distinct counts where both engines finish. Record any
 difference for ruling, including evidence, rather than treating it as
 a passing result or reverting the default. Post-migration checks and
 timings are pending.
+
+## Shell suite migration
+
+The tracked shell checkers now select everystate 0.4.7 through
+`scripts/model-engine.sh`. With `REACT_TLA_ENGINE=legacy`, they use
+their former engine: tla-ts 0.0.10 or caller-supplied Java TLC. The
+record-return script also retains its explicit `--java` comparison.
+The shell tests used the same everystate binary as the evaluation and
+the existing tla-ts 0.0.10 install. The local Java comparison jar was
+TLA+ Tools 2026.11.28.
+
+The shell lane reported matching verdicts, exit statuses and state
+counts across the completed comparable searches, with ten exceptions
+to count parity. All ten are expected liveness violations (exit 13).
+They occur in flush-cut (one), yield-return (two), yield-induction
+(four), and record-return (three). The reported counts stop at
+different search points because the engines detect liveness failures
+at different points. These are termination-count differences, not
+evidence of a reachable graph discrepancy on an exhaustive run.
+
+Two compatibility changes were needed. The scalar independence step
+parenthesizes an ambiguous UNION expression rejected by both SANY and
+everystate, and its cfg supplies the same model values directly where
+everystate rejects the constant substitution. All 20 scalar
+independence cases preserve their legacy counts. Five shell suites
+now recognize both the old plural and new named temporal violation
+messages, without changing the expected exit or property checks.
+
+| Shell suite or case | Legacy | Everystate |
+| --- | ---: | ---: |
+| resplit | 302 s | 74 s |
+| flush-cut | 136 s | 14 s |
+| return-split | 335 s | 453 s |
+| yield-return | 223 s | 254 s |
+| fair-adjacent | 33 s | 327 s |
+| demand-four | 110 s | 316 s |
+| demand-four-done | 139 s | 393 s |
+| split-fair | 198 s | 423 s |
+
+These are shared-host timings, not isolated benchmarks. The shell lane
+ran all 45 suites, using staged cases where the full script did not
+finish under the cap. Its group breakdown accounts for 770 cases:
+750 exact matches, ten count-only differences and ten unfinished
+comparisons. Its headline total says 811 cases. The extra 41 are not
+reconciled in that breakdown and are not counted here as verified
+parity.
+
+- Everystate did not finish `fair-main`, `fair-three`, `unread-done`,
+  `demand-fair-short` or `demand-short-fair` in 170 s and 400 s probes.
+  Legacy took 63–161 s each. Everystate's final liveness pass is the
+  bottleneck. The legacy flag remains available for these checks.
+- Neither engine finished `demand-fair`, `demand-fair-items`,
+  `demand-items-donefair` or `demand-four-fair` in the shell lane's
+  170 s probes. These are unfinished comparisons, not parity results.
+- Neither finished record-return `split-refines-two` in capped runs.
+  At the solo 590 s cap, legacy reached 123,365 distinct states and
+  everystate reached 59,812. The cost is the mapped action evaluation
+  in QSRefines.
+
+The switch does not resolve these performance obstructions. No check,
+witness or mutant was removed. Combined suite verification remains
+open.

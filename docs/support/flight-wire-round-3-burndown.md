@@ -402,3 +402,12 @@ Removing those definitions in scratch still needs a larger Node stack
 to load the product. No all-size reduction or Q62 closure follows.
 The 35 producer rows and 76 iterator cells remain open, with two
 counted FAILs.
+
+The shell migration is integrated locally in `c0fa015`, `62e7bd7`
+and `20e7db8`. The [shell evaluation](runner-evaluation-everystate.md#shell-suite-migration)
+records completed comparisons, ten count-only liveness exits, ten
+unfinished comparisons and the before/after timings. The largest
+remaining costs are mapped refinement and final liveness checks.
+The Java and tla-ts legacy routes remain available with one flag.
+The JS runner, dependency pins, docs alignment and combined cross-check
+are separate migration work. Q62 and coverage counts are unchanged.
