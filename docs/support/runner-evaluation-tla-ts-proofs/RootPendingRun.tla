@@ -107,4 +107,64 @@ THEOREM ProducerCloseSpec ==
   BY <1>0, QueueTypesSpec, SchedulePendingSpec, WalkSyncSpec, PTL
 <1>. QED BY <1>1, CloseAccounting, PTL
 
+\* Q60: no bounded trace reduction is needed. The actual H Next
+\* disjunction is exhaustive independently of NF and run length.
+ClosedQueues == st = "closed" => imp = <<>> /\ reg = <<>>
+
+\* A closed request need not be globally quiet. Remember just enough of
+\* the close result to prevent any restart of the row-producing walk.
+ClosedWalkFence == st = "closed" => cpc = "idle" /\ rs = "done" /\ ph # "walk"
+
+LEMMA ClosedSchedFence ==
+  ASSUME Sched, st = "closed", ClosedWalkFence, ClosedQueues
+  PROVE ClosedWalkFence' /\ ClosedQueues'
+<1>1. cpc' = "idle" /\ UNCHANGED <<imp, reg>> BY DEF Sched, callerV
+<1>2. ph # "walk" /\ rs = "done" BY DEF ClosedWalkFence
+<1>3. rs' = "done" /\ ph' # "walk"
+  BY <1>2 DEF Sched, S!RunFirst, S!RunWorkMic, S!RunWorkMac, S!RunOpen,
+              S!Pipe, S!Drain, S!Flow, S!RetryRoot, S!EndRetry, S!ImpDone,
+              S!RegDone, S!FlushEnd, S!Snapshot
+<1>. QED BY <1>1, <1>3 DEF ClosedWalkFence, ClosedQueues
+
+LEMMA ClosedStep ==
+  ASSUME [Next]_vars, ClosedWalkFence, ClosedQueues,
+         FreshFlushClose => ProducerCloseAccounted
+  PROVE ClosedWalkFence' /\ ClosedQueues'
+<1>1. CASE Sched /\ st # "closed"
+  <2>1. st' = "closed" => S!FlushEnd
+    BY <1>1 DEF Sched, S!RunFirst, S!RunWorkMic, S!RunWorkMac, S!RunOpen,
+                S!Pipe, S!Drain, S!RetryRoot, S!EndRetry, S!ImpDone, S!RegDone
+  <2>2. st' = "closed" => rs = "done" /\ imp = <<>> /\ reg = <<>>
+    BY <1>1, <2>1 DEF FreshFlushClose, ProducerCloseAccounted
+  <2>3. st' = "closed" => rs' = "done" /\ ph' = "idle"
+    BY <2>1, <2>2 DEF S!FlushEnd
+  <2>4. cpc' = "idle" /\ UNCHANGED <<imp, reg>>
+    BY <1>1 DEF Sched, callerV
+  <2>. QED BY <2>2, <2>3, <2>4 DEF ClosedWalkFence, ClosedQueues
+<1>2. CASE Sched /\ st = "closed" BY <1>2, ClosedSchedFence
+<1>3. CASE BeginWalk \/ CallerStep \/ EndWalk
+  <2>1. st # "closed"
+    BY <1>3 DEF ClosedWalkFence, BeginWalk, CallerStep, EndWalk
+  <2>2. st' = st BY <1>3 DEF BeginWalk, CallerStep, EndWalk, schedV
+  <2>. QED BY <2>1, <2>2 DEF ClosedWalkFence, ClosedQueues
+<1>4. CASE FlushImp \/ FlushReg
+  <2>1. st # "closed" BY <1>4 DEF ClosedQueues, FlushImp, FlushReg
+  <2>2. st' = st BY <1>4 DEF FlushImp, FlushReg
+  <2>. QED BY <2>1, <2>2 DEF ClosedWalkFence, ClosedQueues
+<1>5. CASE Client \/ BeginRead \/ Finished \/ UNCHANGED vars
+  <2>1. UNCHANGED <<st, cpc, rs, ph, imp, reg>>
+    BY <1>5 DEF Client, BeginRow, ClientStep, EndClient, BeginRead, Finished,
+                vars, callerV, schedV
+  <2>. QED BY <2>1 DEF ClosedWalkFence, ClosedQueues
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5 DEF Next, Producer
+
+THEOREM ClosedQueuesSpec ==
+  ASSUME CP
+  PROVE Spec => []ClosedQueues
+<1>1. Init => ClosedWalkFence /\ ClosedQueues BY DEF Init, S!Start, ClosedWalkFence, ClosedQueues
+<1>2. UNCHANGED vars => ~FreshFlushClose BY DEF vars, schedV, FreshFlushClose
+<1>3. Spec => [](FreshFlushClose => ProducerCloseAccounted)
+  BY <1>2, ProducerCloseSpec, PTL
+<1>. QED BY <1>1, <1>3, ClosedStep, PTL DEF Spec
+
 ====

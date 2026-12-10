@@ -1,5 +1,5 @@
 ---- MODULE RootClosePair ----
-EXTENDS RootCloseProj
+EXTENDS RootCloseProj, WireFlushFollow
 
 \* Q60: no finite reduction is justified for the live two-run edge
 \* and producer projection. Compose symbolic H lemmas instead.
@@ -135,5 +135,21 @@ THEOREM FollowerProjectionSpec ==
 <1>3. UNCHANGED pairV => ~BP!FreshFlushClose
   BY DEF pairV, BP!vars, BP!schedV, BP!FreshFlushClose
 <1>. QED BY <1>1, <1>2, <1>3, FollowerWitness, PTL DEF DriverProjection, ProjectedClose
+
+\* A kept producer head rules out closed on the detached follower.
+\* This only removes the status obstruction, not the other flow guards
+\* or the need for a scheduler move.
+THEOREM FollowerKeptHeadNotClosed ==
+  ASSUME SP!CP
+  PROVE SP!Spec => [](Ty /\ WRelP /\ bimp # <<>> /\ Head(bimp).ref[2] \in KK =>
+                       sst # "closed")
+<1>1. SP!Spec => []SP!ClosedQueues
+  BY SP!ClosedQueuesSpec, LinkConst DEF SP!Cardinality, Cardinality
+<1>2. Ty /\ WRelP /\ bimp # <<>> /\ Head(bimp).ref[2] \in KK => simp # <<>>
+  BY KeptImportHead
+<1>3. SP!ClosedQueues /\ (Ty /\ WRelP /\ bimp # <<>> /\ Head(bimp).ref[2] \in KK) =>
+        sst # "closed"
+  BY <1>2 DEF SP!ClosedQueues
+<1>. QED BY <1>1, <1>3, PTL
 
 ====
