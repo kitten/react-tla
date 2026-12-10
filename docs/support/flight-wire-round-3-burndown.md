@@ -713,3 +713,13 @@ and finish in about 11 s. The audit checked the finite-progress
 argument that gives a constant suffix and the exact disabledness
 guards for all four retained weak-fairness obligations. Original
 controls remain in place. The change does not close any Q62 unit.
+
+The audited async bridge from `2833e80` checks 296 new obligations
+and three new controls. At the shared loop exit, it derives the
+all-kept-fields condition. Either live P1237 may move first, and
+the mixed parsed/object relation survives the intervening product
+steps, including a driver-only removed-key wake. The second end
+gives VA, assuming the parsed-value relation at loop exit,
+slot ranges, and the product invariant at each step. The tested
+proof is a step chain, not a temporal lift over an independently
+established product or a full convergence result. Q62 remains open.
