@@ -1063,6 +1063,14 @@ The audit reproduced 176 and 37 obligations and all seven controls.
 The frozen-text control took about 110 s. Cross-run BR/SR deletion
 and Q62 remain open.
 
+The audited caller token proof from `f80a0fe` checks 128 obligations
+and both controls. R3686 stores the allocated ID of the actual source
+symbol at the current field, and later caller steps preserve older
+bindings, including through a fresh publication. The initial predicate
+and non-caller frame are checked, but their full inductive composition
+was not verified. No final freeze, product correspondence or coverage
+closure is recorded.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
