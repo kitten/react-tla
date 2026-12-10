@@ -1,0 +1,367 @@
+# Flight empty binary rows have a role and a later owner row
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Plan 9 round 3, pinned webpack Node main production server walk, object streams, regular queue and client parser (Q18)
+
+## Intent and status
+
+The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+row for native ArrayBuffer, typed views and DataView has a second
+missing premise: "Prove role and later nonempty input for any
+additional empty placement rather than deriving either from EOF".
+[LLP 0177](0177-flight-definition-publication.explainer.md) B6 leaves
+it open. LLP 0177 B5 argues only the empty own-slot definition that a
+later row names.
+
+This LLP addresses that premise at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, for every placement of a
+zero-length binary length row on the regular queue in one profile. It
+does not use EOF. Keep these results apart:
+
+- **Inventory (B1).** A hand reading of the pinned source. It lists
+  the two placements of an empty binary row and the owner of each.
+- **Checked step (B2, B3).** An inductive invariant over the server
+  push order. It holds for one step from every state of a local
+  universe. Nine direct mutants of the live operators fail it.
+- **Q60 lift (B4).** A projection argument that maps a step violation
+  at any size into the universe.
+- **Client composition (B5).** The later row supplies the byte that
+  completes the empty row, before the owner row completes.
+- **Open (B6).** Source correspondence, other profiles, the success
+  and transport premises, and the byte-stream role.
+
+## Behaviour
+
+### B1: Every placement of an empty binary row
+
+Prose-only. Fix the profile of LLP 0177 B1, with these additions:
+object-mode `ReadableStream` values and async iterables (`x` and `X`),
+whose reads all fulfil and end with `done`. Server references
+(`enableFlightObjectReferences`) and byte streams (`r`) are not in the
+profile. A run is successful when every task pushes its row and every
+stream reaches `done`.
+
+Only `emitTypedArrayChunk`
+(`Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`)
+queues a binary length row. It queues the header and the bytes as one
+atomic pair on the regular queue
+(`Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`).
+It has four callers. Two of them are outside the profile:
+
+1. **Own-slot definition.** `serializeTypedArray`
+   (`Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`)
+   takes a fresh ID inside a walk. The walk is a task walk of
+   `retryTask`
+   (`Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`),
+   including a root, an outline
+   (`Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:4245@f732f2ad70f3`)
+   and a Blob task
+   (`Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`).
+   Or it is the item walk of a stream (item 2). The **owner** is that
+   walk. Every typed array in a walk takes this path
+   (`Source packages/react-server/src/ReactFlightServer.js:5111@f732f2ad70f3`
+   and lines 5112 to 5160), also at the root of a task, because
+   `renderModelDestructive` returns the reference string. So the
+   `emitChunk` call of `retryTask`
+   (`Source packages/react-server/src/ReactFlightServer.js:7812@f732f2ad70f3`)
+   never receives a typed array. A walk that ends pushes one model row
+   at its task ID
+   (`Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`).
+   A walk that suspends keeps its task pending. Its retry walks again
+   under the same task ID and pushes that row later.
+2. **Stream item.** `serializeReadableStream`
+   (`Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`)
+   and `serializeAsyncIterable`
+   (`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`),
+   also through `renderAsyncFragment`
+   (`Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`),
+   create a stream task with a fresh ID and queue its start row. Each
+   fulfilled read calls `tryStreamTask` (line 1940,
+   `Source packages/react-server/src/ReactFlightServer.js:2074@f732f2ad70f3`).
+   That calls `emitChunk` at the stream ID
+   (`Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`,
+   `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`).
+   For an ArrayBuffer, typed array or DataView, `emitChunk`
+   (`Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`)
+   pushes the pair at the stream ID (lines 7593 to 7655). A string
+   item instead uses a length-prefixed T row, possibly empty (line 7574).
+   The remaining items are walked and pushed as a model row at the stream ID
+   (`Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`).
+   The model treats nonbinary items as ordinary item rows without
+   tracking their emptiness. This does not change regular-queue order,
+   and these items never serve as the nonempty owner-row witness.
+   The **owner** is the stream. Each read is serviced only while the
+   stream task is pending (line 1918 and line 2037). `done` sets the
+   task to completed and queues the C row (lines 1923 and 1924, lines
+   2042 and 2045). An iterator return value is outlined first. An
+   outline that suspends is a task (item 1).
+3. **Byte-stream chunk.** The `b` row of a byte stream (line 1938) is
+   not in the profile (LLP 0175 B5).
+4. **Debug typed array.** The development outline at line 4455 queues
+   a debug pair. Development is not in the profile.
+
+The model row of a task, the start row and the C row are newline
+rows. They are never empty. Debug, ledger, hint and import rows carry
+no empty binary row in the profile (LLP 0177 B1 item 4).
+
+### B2: Each empty row has one role
+
+`FlightEmptyPlacement.tla` has these live operators:
+
+- `CreateTask`: a root, outline, retry or Blob task takes the next ID
+  and starts a walk.
+- `Reserve`: an import or other-queue row takes an ID and pushes no
+  regular row.
+- `QueueDefinition(o, z)`: inside the open walk `o`, a fresh ID and
+  its pair. `z` marks an empty pair.
+- `PushModel(t)`: the walk of task `t` ends and pushes its model row.
+- `OpenStream(o)`: inside the open walk `o`, a stream task takes the
+  next ID and pushes its start row.
+- `BeginItem(s)` and `EndItem(s)`: the item walk of stream `s`. It can
+  queue definitions, then pushes one item row.
+- `BinaryItem(s, z)`: a binary item pair at the stream ID.
+- `Close(s)`: `done` pushes the C row of stream `s`.
+
+`PlacementRole` states that tasks, definitions and streams have
+distinct IDs. A definition ID has exactly one row, so the client
+installs a new entry (LLP 0177 B1). A stream has one start row, and
+its start precedes the C row when present. Each item row lies between
+them, or after the start when still open. So at
+the client the item reaches the stream controller
+(`Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`
+and line 3802), not a new entry. An empty definition records its
+owner, which is a task or a stream.
+
+TLA tree/l4/flight-wire/FlightEmptyPlacement.tla#PlacementRole
+
+### B3: The owner row comes after each empty row
+
+`EmptyFollowed` states that for each empty row, either its owner is
+still open, or the owner's own newline row is later in the word: the
+model row of the owner task, or the C row of the owner stream.
+`NoEofEmpty` is the drained corollary: with no open walk and no open
+stream, every empty row has a later nonempty row.
+
+A successful run ends drained (B1). So in every successful run, each
+empty binary row has a later nonempty row of its own owner. That row
+is the later nonempty input. EOF is not used.
+
+The initial states are every state with at most three IDs and at most
+one item for each stream that satisfies both invariants. The check
+takes every step from these states and checks all three properties
+after it.
+
+TLA tree/l4/flight-wire/FlightEmptyPlacement.tla#EmptyFollowed
+TLA tree/l4/flight-wire/FlightEmptyPlacement.tla#NoEofEmpty
+
+### B4: A step violation at any size maps into the universe
+
+Prose-only. Let `s` satisfy `PlacementRole` and `EmptyFollowed`, let
+`s -> s'` be a step, and let `s'` violate a conjunct. The conjunct
+fails at a witness set `X` of rows and IDs:
+
+- a set or row-typing conjunct: one row or ID, and for an empty
+  definition its owner;
+- uniqueness: two rows of one ID, neither an item;
+- start, close or item order: one ID, at most one item row;
+- `EmptyFollowed`: one empty row and its owner.
+
+So `X` has at most two IDs and at most one item row. Let `a` be the
+acting ID: the walk of `QueueDefinition`, `OpenStream` or `PushModel`,
+or the stream of an item or close step. `CreateTask` and `Reserve`
+have none. Let `K` be the IDs of `X` and `a`. At most three IDs of
+`K` exist in `s`. The allocated ID, if any, is new in `s'`.
+
+Project a state to `K`. Keep the sets intersected with `K`. Keep the
+rows with an ID in `K`, in their order, but of the item rows keep only
+those in `X`. If a kept empty definition has an owner outside `K`,
+make it nonempty, with its own ID as owner. Only row typing and
+`EmptyFollowed` read the owner. For these two conjuncts the owner of
+the row in `X` is an ID of `X`, so the change does not touch the
+witness. Rename `K` and `next` to an initial segment by an
+order-preserving map. For allocation, map `next` to the successor of
+the reduced counter.
+
+1. **The projection keeps the invariant.** Each conjunct is universal
+   over at most two rows or IDs. Its existential witness is the start,
+   C, model or definition row of an ID that it names, or the owner
+   row of a kept empty row. These rows are unique for their ID and
+   kind, so they are kept, in the same order.
+2. **The projection keeps the step.** The guards read only the
+   membership of `a` in `open`, `iw` and `sopen`, and `next`. The
+   step appends one row at the end, or changes only those sets. The
+   operators compare IDs only for equality and against `next`. The
+   acting ID is in `K`. `Reserve` remains `Reserve`. If the new ID is
+   removed, `CreateTask`, `QueueDefinition` and `OpenStream` reduce to
+   `Reserve` because only the counter advances. Dropping a new
+   `BinaryItem` row leaves a stutter. Dropping the new `EndItem` row
+   leaves only a deletion from `iw`, which cannot create a violation:
+   the only invariant use of `iw` is `iw ⊆ sopen`, and deleting an
+   entry preserves that subset. Thus a violating step maps to a real
+   step.
+3. **The projection keeps the violation.** The failed conjunct has no
+   witness among the kept rows of `X`. Deletion, the owner
+   normalisation, and renaming do not add one.
+4. **The image is in the universe.** The projected `s` has at most
+   three IDs, at most one item for each stream, and satisfies both
+   invariants. The rows of such a state are, for each ID in its forced
+   order, one definition row, or the model row of a finished task, or
+   the start row, the items and the C row of a stream. `Universe`
+   takes every shuffle of these sequences. `NoEofEmpty` follows from
+   the other two by logic, because an owner row is never empty.
+
+So the checked step of B3 covers every size, every number of walks,
+streams and items and every queue length. With the initial state of
+the pinned request, `RealInit`, which is in the universe, induction on
+steps gives the invariants on every run of the model. The argument
+depends on the operator text. A changed operator needs a new argument.
+
+### B5: The owner row completes the empty row first
+
+Prose-only. LLP 0146 B5 gives the regular queue on the wire in push
+order, with the rows of other queues erased. Under the FIFO transport
+premise every byte of the word arrives in order in nonempty slices.
+The parser completes an empty length row at the first byte after its
+comma and does not consume that byte
+(`Source packages/react-client/src/ReactFlightClient.js:6274@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:6312@f732f2ad70f3`,
+LLP 0175 B2 and B4, LLP 0143 B6). By B3, the owner row is later in the
+word and is not empty. So the empty row completes no later than the
+first byte of the owner row, in every byte partition, and before the
+owner row completes. That byte can be a hint or import byte (LLP 0143
+B6). It is never after the owner row.
+
+For a stream item, this completion is before the C row of the stream,
+so the controller receives the empty item before it closes. For a
+definition, a row that names it is later in the word (LLP 0177 B2), so
+it is installed before that row is parsed. An empty definition that a
+suspended walk leaves without a name still completes, at the latest
+when the retry row of the same task arrives.
+
+### B6: What stays open
+
+Prose-only.
+
+- **Source correspondence.** B1 and the operators of B2 are hand
+  readings. No run relates the JavaScript text to the live operators.
+  Synchronous stream progress and walk nesting are overapproximated by
+  free interleaving.
+- **Success and transport.** That every task finishes and every
+  stream reaches `done` is the success premise of the row. FIFO
+  delivery of every byte is the transport premise (W). The lemma
+  replaces EOF by these premises. It does not prove them.
+- **Other configurations.** Development (debug typed arrays at line
+  4455, debug channel), the tee, taint, server references and Flight
+  ledgers are not inventoried.
+- **Other roles.** Byte-stream `b` chunks, errors, abort and halt.
+- **Revival.** The type and window of a zero-length view after
+  dispatch stay with LLPs 0097 and 0099.
+
+No producer row closes. Q62 is unchanged.
+
+## Boundary contract
+
+| Boundary | Input | Output or premise |
+| --- | --- | --- |
+| Server walk and stream progress | A successful run in the profile | Each empty binary row has one role and a later owner row (B2, B3) |
+| Regular queue | Push order | Wire order of the regular rows. LLP 0146 B5 |
+| Transport and framing | The produced word | Every byte arrives in nonempty slices. Premise. The empty row completes at the next byte (LLPs 0143 B6, 0175 B2) |
+| Client chunk table | Completed rows | A definition fills a new entry. An item reaches the open stream controller (B2, B5) |
+
+## Sources
+
+- `Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`
+  queue a binary pair.
+- `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:5111@f732f2ad70f3`
+  place a typed array in a walk.
+- `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7812@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7817@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7818@f732f2ad70f3`
+  end a task walk.
+- `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:4245@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
+  create outline and Blob tasks.
+- `Source packages/react-server/src/ReactFlightServer.js:1872@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:2735@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:2074@f732f2ad70f3`
+  open and progress streams.
+- `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`,
+  `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:7666@f732f2ad70f3`
+  emit a stream item.
+- `Source packages/react-client/src/ReactFlightClient.js:3789@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:3906@f732f2ad70f3`
+  route a binary row to a new entry or a stream controller.
+- `Source packages/react-client/src/ReactFlightClient.js:6274@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6312@f732f2ad70f3`
+  complete an empty row at the next byte.
+
+## Invariants
+
+None. B2 and B3 check a premise for Q62 work. They are not a pass of
+the round-trip invariant.
+
+## Model
+
+`FlightEmptyPlacement.tla` holds the live operators, the three
+properties, `Universe` and `RealInit`. `W` is the regular queue in
+push order. Flushes do not change it (LLP 0146 B5), so the model has
+no wire cut. The field `own` is ghost. It records the owner of an
+empty definition only.
+
+`Universe` is the initial predicate of the check. Its states are not
+all reachable. `Bounded` admits no state with more than three IDs or
+more than one item for a stream, so the search checks every successor
+of the universe but expands none past the bound. With `MaxNext = 3`
+and `MaxItems = 1` the check has 147354 distinct states and 1149762
+generated states, and runs in about 15 s on everystate 0.4.7. A looser
+bound that also expanded the successors did not finish in 180 s, and
+was not needed by B4.
+
+Scratch witness runs, not committed, show that the universe has an
+empty stream item, an empty definition owned by a task, an empty
+definition owned by a stream, and a drained state with an empty row.
+
+The mutants in `tree/l4/flight-wire/empty-placement.mutants.mjs`
+change only the live operators:
+
+| Mutant | Fault | Property |
+| --- | --- | --- |
+| `empty-close-in-item-walk` | `done` is serviced during an item walk | `PlacementRole` |
+| `empty-stream-id-reused` | A stream task does not advance the counter | `PlacementRole` |
+| `empty-start-not-queued` | The start row is not queued | `PlacementRole` |
+| `empty-close-keeps-open` | `done` leaves the stream open | `PlacementRole` |
+| `empty-close-drops-row` | `done` queues no C row | `EmptyFollowed` |
+| `empty-definition-after-walk` | A finished walk queues another pair | `EmptyFollowed` |
+| `empty-model-row-jumps-queue` | A model row goes ahead of its walk's pairs | `EmptyFollowed` |
+| `empty-drained-definition-after-walk` | As above, drained | `NoEofEmpty` |
+| `empty-drained-close-drops-row` | As above, drained | `NoEofEmpty` |
+
+## Rulings
+
+Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
+made. Q64 and Q65 stay the two counted failures.
+
+## Verification and completion
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightEmptyPlacement.cfg
+pnpm --config.verify-deps-before-run=false --offline check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline check:pairing
+```
+
+The first command runs the model and the nine mutants in about 20 s.
+It is a partial check, not a `pnpm check` pass. Completion of the
+matrix premise needs a checked link from the JavaScript to the
+operators, the other configurations of B6, and the success and
+transport premises.

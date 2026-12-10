@@ -487,3 +487,21 @@ comparison remains a named runtime obstruction after two probes
 (175 s and 240 s), and its client-fairness mutant has matching error
 verdicts but different termination counts. No full sweep was retried.
 Q62 and coverage totals are unchanged.
+
+LLP 0180 adds a checked abstract empty-binary placement step for
+row 52. The audit reproduced the 147,354-state universe and nine
+mutants, and confirmed that everystate checks successors beyond the
+expansion constraint. The integration adds start-before-close to the
+invariant, resolving the difference between admitted states and the
+enumerated per-ID row order. It also distinguishes a discarded
+allocation (a projected reserve) from a discarded EndItem append
+(only deletion from the already valid in-walk set). The corrected
+model and all nine mutants passed with unchanged baseline counts.
+
+The three-ID reduction is a hand argument about the abstract
+operators. The pinned-source inventory and next-byte composition
+remain hand bindings and depend on normal completion and FIFO.
+Byte streams and the other excluded configurations remain open.
+The LLP is evidence for an independent premise, not a row closure.
+The burndown remains 35 open producer rows, 76 open iterator cells
+and two counted failures.
