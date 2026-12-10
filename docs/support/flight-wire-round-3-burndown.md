@@ -1398,3 +1398,11 @@ changing kept done returns, without consulting later parse rows.
 The audit reproduced all 159 one-run and 44 paired obligations and
 rejected all three controls. The seed's existence and integration
 with the commit-value suffix are separate. No coverage unit closes.
+
+The audited finite tuple chain in `2c79249` composes ImpDone, RegDone,
+FlushEnd and the selected flow step on the preceding tuple each time.
+It preserves the kept head and reaches readiness for both import write
+results. The audit closes 39 value and 8 equation obligations, including
+the committed exclusions. The equation summary counts 7 because it
+does not list the module-level support check. There is no verified
+live initial-tuple lift, scheduling theorem or coverage closure.
