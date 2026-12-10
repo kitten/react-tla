@@ -1367,3 +1367,10 @@ and all five controls. Existing theorem statements are unchanged.
 The separate pair attempt did not verify the live Init/Next
 vocabulary or the boxed step transfer, so temporal LP stays open.
 No coverage unit closes.
+
+The audited fixed-run vocabulary in `418a7ad` matches both product
+carriers and checks their row edges, Finished, and raw P1344 and
+P2357 actions. The audit reproduced all 22 committed obligations.
+Changing the carrier for held or pv broke the corresponding fragments.
+This does not identify Init, full ClientStep, Next or temporal LP.
+No coverage unit closes.
