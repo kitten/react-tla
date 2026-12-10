@@ -66,4 +66,42 @@ THEOREM LiveWrittenInterface ==
 <1>2. OccurrenceIds /\ Cut = NF => WrittenAt(in,ws,NF)
   BY WrittenInterface DEF CP
 <1>. QED BY <1>1, <1>2, PTL
+LEMMA CardinalityInstance ==
+  ASSUME NEW S
+  PROVE D!Cardinality(S) = Cardinality(S)
+BY DEF D!Cardinality, Cardinality
+
+LEMMA WrittenRankExact ==
+  ASSUME NEW input, NEW j
+  PROVE WrittenRank(input,j) = D!RankAt(input,j)
+BY CardinalityInstance DEF WrittenRank, D!RankAt
+
+THEOREM WrittenAtExact ==
+  ASSUME NEW input, NEW w, NEW n, WrittenAt(input,w,n)
+  PROVE D!ExactWritten(input,w,n)
+<1>1. \A j \in D!Idx(n) : w[D!Symbol(input,j)] = WrittenRank(input,j)
+                           => w[D!Symbol(input,j)] = D!RankAt(input,j)
+  BY WrittenRankExact
+<1>. QED BY <1>1 DEF WrittenAt, D!ExactWritten
+
+THEOREM LiveExactWritten ==
+  ASSUME CP
+  PROVE Spec => [](Cut = NF => D!ExactWritten(in,ws,NF))
+<1>1. WrittenAt(in,ws,NF) => D!ExactWritten(in,ws,NF) BY WrittenAtExact
+<1>. QED BY LiveWrittenInterface, <1>1, PTL
+
+\* Static sg alignment once both maps cover their full inputs.
+\* Does not construct a paired run or establish RowP, K3/K4 or Q62.
+THEOREM FullWrittenAlignment ==
+  ASSUME NEW n \in Nat, NEW m \in Nat, NEW pool, NEW input, NEW sel,
+         D!Input(n,pool,input), D!Ordered(n,sel), DOMAIN sel = D!Idx(m),
+         D!IsFiniteSet(pool), D!FirstClosed(n,input,sel),
+         NEW bw, NEW sw, WrittenAt(input,bw,n), WrittenAt(D!Small(input,sel),sw,m),
+         NEW j \in D!Keep(sel)
+  PROVE /\ D!Symbol(input,j) \in DOMAIN bw \cap DOMAIN sw
+        /\ bw[D!Symbol(input,j)] \in DOMAIN D!Sg(n,input,sel)
+        /\ sw[D!Symbol(input,j)] = D!Sg(n,input,sel)[bw[D!Symbol(input,j)]]
+<1>1. D!ExactWritten(input,bw,n) BY WrittenAtExact
+<1>2. D!ExactWritten(D!Small(input,sel),sw,m) BY WrittenAtExact
+<1>. QED BY <1>1, <1>2, D!WrittenAlignment
 ====
