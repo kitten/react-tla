@@ -542,3 +542,17 @@ model to 11.4 s. `fair-three` passes on both, with 13,476 /
 5,980 states and 10.6 s on everystate. The expected failure,
 success properties and original controls remain. No full shell
 suite was rerun.
+
+### Mapped demand quiescence
+
+The audit confirmed that the finite suffix also makes item and
+terminal demand fairness equivalent to permanent disabledness
+of their respective ordinal guards. Both actions advance `ri`
+on every admitted branch. The aggregate properties retain their
+certificate `Spec` conjuncts, and the individual WF checks and
+controls remain. `demand-fair-items` passed at 26.0 s on everystate
+and 22.4 s on legacy. `demand-items-donefair` found the expected
+DDoneFair violation at 12.8 s and 10.2 s. All four runs matched
+38,583 generated and 14,042 distinct states. The earlier missing
+verdicts for these two cases are resolved. The larger
+`demand-four-fair` was not yet rerun.

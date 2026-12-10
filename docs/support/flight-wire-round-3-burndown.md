@@ -749,3 +749,9 @@ checked async parse-end bridge. The two wake-value lemmas themselves
 are not applied by this bridge. Renamed keys, per-run RvVI in the
 product, pre-step VA, follower totality and completion remain
 necessary. No coverage unit closes.
+
+The audited demand quiescence rewrite resolves the missing
+`demand-fair-items` and `demand-items-donefair` default-engine
+verdicts with matching legacy counts and times under 27 s.
+The certificate Spec and individual fairness controls remain.
+The larger demand-four-fair case stays open. No coverage change.
