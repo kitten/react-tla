@@ -256,14 +256,22 @@ LEMMA AuthoredCanonicalRow ==
   BY DEF Text, EncRowH, D!Idx
 <1>. QED BY <1>2, <1>3 DEF CanonicalRow
 
+THEOREM LiveCanonicalParseRow ==
+  ASSUME CP
+  PROVE Spec => [](dpc = "P1344" => prow = CanonicalRow(in,NF))
+<1>1. dpc = "P1344" /\
+        (dpc \in ParseS => Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow))
+      => prow = CanonicalRow(in,NF)
+  BY AuthoredCanonicalRow DEF ParseS
+<1>. QED BY <1>1, LiveParseOrdinalRow, PTL
+
 THEOREM LiveFixedParseRow ==
   ASSUME CP, NEW CONSTANT input, NEW CONSTANT fixedRow,
          fixedRow = CanonicalRow(input,NF)
   PROVE Spec /\ [](in = input) => [](dpc = "P1344" => prow = fixedRow)
-<1>1. in = input /\ dpc = "P1344" /\
-        (dpc \in ParseS => Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow))
-      => prow = fixedRow
-  BY AuthoredCanonicalRow DEF ParseS
-<1>. QED BY <1>1, LiveParseOrdinalRow, PTL
+<1>1. in = input /\ (dpc = "P1344" => prow = CanonicalRow(in,NF))
+      => (dpc = "P1344" => prow = fixedRow)
+  OBVIOUS
+<1>. QED BY <1>1, LiveCanonicalParseRow, PTL
 
 ====
