@@ -1335,3 +1335,10 @@ including all endpoint steps. Its phase and skip controls left their
 target goals unproved at the SMT limit, not by backend refutation.
 The proof assumes each candidate post-state assignment and does not
 prove existential admission, ENABLED, scheduling, or coverage closure.
+
+The audited one-run fixed-row binding in `7dcb306` gives the same
+canonical first-occurrence encoded row at every P1344 occurrence,
+under CP and a constant input binding throughout the live spec.
+The audit reproduced 249 obligations and both controls. The two-run
+LP lift remains unchecked. No arrival restriction, progress or
+coverage result follows.
