@@ -11,14 +11,15 @@ J == INSTANCE FlightSurplusLiveJoinProof WITH
        WR <- RetIdSet, CR <- ER!CRefs, drows <- CRows(dec),
        pw <- CRowF, pit <- 0, pwd <- FALSE, pdone <- FALSE
 
+\* The layout/transport argument is independent of the surplus client.
+\* RetText selects the row kind; both layouts require positive RetP.
 \* The proposed producer state uses the live entry table and client feed.
 TextInv == J!InvOf(SubSeq(CRowF, 1, NSub), J!ItAt(NSub),
                   J!WdAt(NSub), J!DnAt(NSub), CRows(dec))
 
-THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
-                            NReg = QNReg /\ RPair = QRPair,
-                            NRoot = 2
-  PROVE CSpec => []TextInv
+THEOREM CoreJoined == ASSUME RetP \in Nat \ {0}, Calls \in Nat,
+                           NReg = QNReg /\ RPair = QRPair, NRoot = 2
+  PROVE Spec => [](TextInv /\ Done \in Nat /\ NSub \in 0 .. Done)
 <1>1 JP!JobLaws
   BY JobCount, JobRecs, JobOnce, JP!YieldJobs DEF JP!JobsHyp
 <1>2 J!LiveRowConsts
@@ -60,7 +61,7 @@ THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
     J!LB!Live, Live, J!LB!Key, Key, J!LB!Chunks, Chunks, J!LB!Bytes, Bytes,
     J!LB!Direct, Direct, J!LB!HB, HB, J!LB!PB, PB, J!LB!RB, RB,
     J!LB!Len100, Len100, J!LB!Lead, Lead
-<1>7 CSpec => J!BP!Spec BY TextCore, <1>6, J!SameSpec
+<1>7 Spec => J!BP!Spec BY <1>6, J!SameSpec
 <1>8 J!BP!Spec => [](J!InvOf(SubSeq(J!LW, 1, J!LB!NSub), J!ItAt(J!LB!NSub),
                               J!WdAt(J!LB!NSub), J!DnAt(J!LB!NSub), J!DRows))
   BY <1>2, <1>3, <1>4, <1>5, J!LiveJoined
@@ -82,5 +83,24 @@ THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
 <1>12 J!InvOf(SubSeq(J!LW, 1, J!LB!NSub), J!ItAt(J!LB!NSub),
                J!WdAt(J!LB!NSub), J!DnAt(J!LB!NSub), J!DRows) => TextInv
   BY <1>10, <1>11 DEF TextInv
-<1> QED BY <1>7, <1>8, <1>12, PTL
+<1>13 Spec => []J!BP!QInv BY <1>5, <1>7, J!BP!BoundAlways
+<1>14 J!BP!QInv /\ TR!TOK(sub, NSub) => Done \in Nat /\ NSub \in 0 .. Done
+  <2> SUFFICES ASSUME J!BP!QInv, TR!TOK(sub, NSub) PROVE Done \in Nat /\ NSub \in 0 .. Done OBVIOUS
+  <2>1 J!LB!TR!TOK(sub, NSub)
+    BY DEF J!LB!TR!TOK, TR!TOK, J!LB!TR!Framed, TR!Framed, J!LB!TR!Whole, TR!Whole,
+      J!LB!TR!Last, TR!Last, J!LB!TR!Bound, TR!Bound, J!LB!TR!ReadOK, TR!ReadOK,
+      J!LB!TR!Chunk, TR!Chunk, J!LB!TR!Tags, TR!Tags, J!LB!TR!RegAt, TR!RegAt
+  <2>2 J!BP!TR!TOK(sub, NSub) BY <2>1, J!SameLiveTOK, J!SameTOK
+  <2>3 NSub <= reg /\ reg <= NReg BY <1>5, <2>2, J!BP!SubmittedBound
+  <2>4 NSub \in Nat /\ reg \in Nat BY DEF TR!TOK, J!BP!QInv
+  <2>5 Done = J!Done BY <1>4, J!SameDone DEF Done
+  <2>6 J!Done \in Nat BY <1>2, J!LiveConsts, J!Shape
+  <2> QED BY <2>3, <2>4, <2>5, <2>6 DEF QNReg
+<1>15 Spec => []TR!TOK(sub, NSub) BY LiveBinding
+<1> QED BY <1>7, <1>8, <1>12, <1>13, <1>14, <1>15, PTL
+THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
+                            NReg = QNReg /\ RPair = QRPair,
+                            NRoot = 2
+  PROVE CSpec => []TextInv
+BY CoreJoined, TextCore
 =============================================================================

@@ -29,6 +29,8 @@ export default {
   premises: [
     { file: proof, text: `TR == INSTANCE FlightEntryTransportProof\n\n${rIds}\n${nSub}` },
     { file: proof, text: "THEOREM LiveBinding == Spec => /\\ [](TR!TOK(sub, NSub))\n                               /\\ [][TR!TStep(sub, sub', NSub, NSub')]_vars\n" },
+    { file: proof, text: "IdsInOrder == RIds(wire \\o sub) = [k \\in 1 .. NSub |-> k]\n" },
+    { file: proof, text: "THEOREM LiveSubmittedIds == Spec => []IdsInOrder\n" },
     { file: proof, text: "THEOREM SubmittedIndex == ASSUME BInv, NEW n, TR!TOK(sub, n) PROVE n = NSub\n" },
     { file: transportProof, text: "LEMMA TInit == ASSUME wire = <<>>, rd = 0, dec = <<>> PROVE TOK(<<>>, 0)\n" },
     { file: transportProof, text: "LEMMA LastUnique == ASSUME NEW w, NEW n \\in Nat, NEW m1, NEW m2, Last(w, n, m1), Last(w, n, m2)\n  PROVE m1 = m2\n" },

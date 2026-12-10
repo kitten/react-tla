@@ -334,4 +334,91 @@ THEOREM LiveBinding == Spec => /\ [](TR!TOK(sub, NSub))
 <1>2 BInv /\ [Next]_vars => TR!TStep(sub, sub', NSub, NSub') BY StepB
 <1>3 BInv => TR!TOK(sub, NSub) BY DEF BInv
 <1> QED BY <1>1, <1>2, <1>3, PTL DEF Spec
+
+\* Tie the submitted count to the actual ordered IDs, not just a prefix
+\* of the same length. Only regular submissions extend this sequence.
+LEMMA IdsAppend == ASSUME NEW w \in Seq(TR!Chunk), NEW c \in TR!Chunk
+  PROVE RIds(Append(w, c)) = IF RTest(c) THEN Append(RIds(w), c[2]) ELSE RIds(w)
+<1> DEFINE r == SelectSeq(w, RTest)
+           t == SelectSeq(Append(w, c), RTest)
+<1>1 r \in Seq(TR!Chunk) BY SelType
+<1>2 t = IF RTest(c) THEN Append(r, c) ELSE r OBVIOUS
+<1>3 RIds(w) = [k \in 1 .. Len(r) |-> r[k][2]]
+     /\ RIds(Append(w, c)) = [k \in 1 .. Len(t) |-> t[k][2]]
+  BY DEF RIds, RTest
+<1>4 CASE ~RTest(c) BY <1>2, <1>3, <1>4
+<1>5 CASE RTest(c)
+  <2>1 Len(RIds(w)) = Len(r) BY <1>1, <1>3
+  <2>2 Len(t) = Len(r) + 1 /\ t[Len(t)] = c
+       /\ \A j \in 1 .. Len(r) : t[j] = r[j]
+    BY <1>1, <1>2, <1>5
+  <2> DEFINE v == Append(RIds(w), c[2])
+  <2>3 RIds(w) \in Seq(Nat) BY <1>1, <1>3 DEF TR!Chunk, TR!Tags
+  <2>4 c[2] \in Nat BY DEF TR!Chunk, TR!Tags
+  <2>5 v \in Seq(Nat) /\ Len(v) = Len(t)
+    /\ v[Len(t)] = c[2] /\ \A j \in 1 .. Len(r) : v[j] = RIds(w)[j]
+    BY <2>1, <2>2, <2>3, <2>4
+  <2>6 \A j \in 1 .. Len(t) : v[j] = t[j][2]
+    BY <1>3, <2>2, <2>5
+  <2> QED BY <1>3, <1>5, <2>5, <2>6
+<1> QED BY <1>4, <1>5
+
+LEMMA IdsEntry == ASSUME NEW w \in Seq(TR!Chunk), NEW m \in Nat
+  PROVE RIds(w \o TR!Chunks(m + 1)) = Append(RIds(w), m + 1)
+<1> DEFINE k == m + 1
+<1>0 TR!Chunks(k) \in Seq(TR!Chunk) BY ChunksType DEF k, Chunks, TR!Chunks
+<1>1 CASE k \in RPair
+  <2> DEFINE p == <<"P", k>>
+             c == <<"C", k>>
+  <2>1 TR!Chunks(k) = <<p, c>> BY <1>1 DEF TR!Chunks, p, c
+  <2>2 p \in TR!Chunk /\ c \in TR!Chunk BY <1>0, <2>1
+  <2>3 RTest(p) /\ ~RTest(c) BY DEF p, c, RTest
+  <2>4 w \o TR!Chunks(k) = Append(Append(w, p), c) /\ Append(w, p) \in Seq(TR!Chunk)
+    BY <2>1, <2>2
+  <2> QED BY <2>2, <2>3, <2>4, IdsAppend DEF p, k
+<1>2 CASE k \notin RPair
+  <2>1 TR!Chunks(k) = <<<<"R", k>>>> BY <1>2 DEF TR!Chunks
+  <2>2 <<"R", k>> \in TR!Chunk BY <1>0, <2>1
+  <2>3 RTest(<<"R", k>>) BY DEF RTest
+  <2>4 w \o TR!Chunks(k) = Append(w, <<"R", k>>) BY <2>1, <2>2
+  <2> QED BY <2>2, <2>3, <2>4, IdsAppend DEF k
+<1> QED BY <1>1, <1>2
+
+IdsInOrder == RIds(wire \o sub) = [k \in 1 .. NSub |-> k]
+
+LEMMA StepIds == ASSUME TR!TOK(sub, NSub), TR!TStep(sub, sub', NSub, NSub'), IdsInOrder
+  PROVE IdsInOrder'
+<1> DEFINE w == wire \o sub
+           v == wire' \o sub'
+           n == NSub
+<1>1 wire \in Seq(TR!Chunk) /\ sub \in Seq(TR!Chunk) /\ w \in Seq(TR!Chunk) /\ n \in Nat
+  BY DEF TR!TOK
+<1>2 CASE v = w BY <1>2 DEF IdsInOrder, NSub
+<1>3 CASE /\ UNCHANGED wire /\ n' = n /\ sub' # <<>>
+          /\ sub'[Len(sub')][2] \in Nat \ {0}
+          /\ sub' = Append(sub, <<"H", sub'[Len(sub')][2]>>)
+  <2> DEFINE h == <<"H", sub'[Len(sub')][2]>>
+  <2>1 h \in TR!Chunk /\ ~RTest(h) BY <1>3 DEF TR!Chunk, TR!Tags, RTest
+  <2>2 v = Append(w, h) BY <1>1, <1>3, <2>1
+  <2> QED BY <1>3, <1>1, <2>1, <2>2, IdsAppend DEF IdsInOrder
+<1>4 CASE UNCHANGED wire /\ sub' = sub \o TR!Chunks(n + 1) /\ n' = n + 1
+  <2>1 TR!Chunks(n + 1) \in Seq(TR!Chunk) BY <1>1 DEF TR!Chunks, TR!Chunk, TR!Tags
+  <2>2 v = w \o TR!Chunks(n + 1) BY <1>1, <1>4, <2>1
+  <2> DEFINE d == [k \in 1 .. n |-> k]
+  <2>3a d \in Seq(Nat) /\ Len(d) = n BY <1>1 DEF d
+  <2>3 Append(d, n + 1) = [k \in 1 .. n + 1 |-> k] BY <2>3a, TR!AppendIds DEF d
+  <2> QED BY <1>1, <1>4, <2>2, <2>3, IdsEntry DEF IdsInOrder, d
+<1> QED BY <1>1, <1>2, <1>3, <1>4 DEF TR!TStep
+
+THEOREM LiveSubmittedIds == Spec => []IdsInOrder
+<1>1 Init => IdsInOrder
+  <2>1 Init => wire \o sub = <<>> BY DEF Init
+  <2>2 RIds(<<>>) = <<>>
+    <3>1 SelectSeq(<<>>, LAMBDA c : c[1] \in {"R", "P"}) = <<>> OBVIOUS
+    <3> QED BY <3>1 DEF RIds
+  <2> QED BY <2>1, <2>2 DEF IdsInOrder, NSub
+<1>2 TR!TOK(sub, NSub) /\ [TR!TStep(sub, sub', NSub, NSub')]_vars /\ IdsInOrder => IdsInOrder'
+  BY StepIds DEF vars, IdsInOrder, NSub
+<1> QED BY <1>1, <1>2, LiveBinding, PTL DEF Spec
+
 =============================================================================
