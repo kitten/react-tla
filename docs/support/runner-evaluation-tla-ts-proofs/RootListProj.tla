@@ -9,15 +9,17 @@ EXTENDS Integers, FiniteSetTheorems, TLAPS
 \* pos(k) is the Sm field of kept field k, sg maps each Bg chunk ID to
 \* its Sm ID, KI is the set of kept keys, and BR and SR are the root rows
 \* that the two parses read. RowP states the deletion of the row,
-\* including B11 K2 (a kept key keeps its first field). LP is the state
-\* premise: IDP and RP of each run, and each parse reads its root row.
+\* including the exact field slots and B11 K2 (a kept key keeps its
+\* first field). LP assumes IDP and RP for each run and that each
+\* parse reads its root row.
 \*
 \* Each product step moves Bg alone, Sm alone or both. Removed fields and
 \* removed import rows move Bg alone. Kept fields, kept import rows, the
-\* parse entry and the parse end move both. Producer steps, row edges,
-\* wake statements and the root statements move either run alone.
+\* parse entry and the P6542 end test move both. P1237 can move alone,
+\* as can producer steps, row edges and the other root statements.
+\* Wake returns for kept keys move both, other wake steps move alone.
 \*
-\* Proved: the per-list root accounting of the kept projection. Each Sm
+\* Proved: the per-list root accounting and kept-slot alignment. Each Sm
 \* list holds as many root references as its Bg list holds at kept fields,
 \* a removed key's Bg list holds none at kept fields, and kept keys agree
 \* in status up to resolved and initialized. This is not released-value
@@ -117,8 +119,8 @@ RowP ==
   /\ pos \in [kept -> 1 .. Len(SR)]
   /\ \A m, n \in kept : m < n => pos[m] < pos[n]
   /\ \A j \in 1 .. Len(SR) : \E m \in kept : pos[m] = j
-  /\ \A k \in 1 .. Len(BR) : BR[k][1][2] = k /\ BR[k][2][1] = "$" /\ Key(k) \in Ids \ {Root}
-  /\ \A k \in kept : SR[pos[k]][2][1] = "$" /\ SR[pos[k]][2][2] = sg[Key(k)]
+  /\ \A k \in 1 .. Len(BR) : BR[k][1] = <<"f", k>> /\ BR[k][2][1] = "$" /\ Key(k) \in Ids \ {Root}
+  /\ \A k \in kept : SR[pos[k]][1] = <<"f", pos[k]>> /\ SR[pos[k]][2][1] = "$" /\ SR[pos[k]][2][2] = sg[Key(k)]
   /\ KI = {Key(k) : k \in kept}
   /\ \A k \in 1 .. Len(BR) : Key(k) \in KI => \E m \in kept : m <= k /\ Key(m) = Key(k)
   /\ sg \in [Ids -> Ids] /\ sg[Root] = Root
@@ -139,13 +141,17 @@ FPRel ==
   /\ bdpc = "P2821" => bcs[Key(bpi)] = "init"
   /\ bdpc = "P2357" => bcs[Key(bpi)] = "pending"
 
+AtSlot(q, k) == \E j \in DOMAIN q : q[j].h = Root /\ q[j].s = <<"f", k>>
+SlotProj == \A i \in KI : \A k \in kept :
+  AtSlot(brefs[i], k) <=> AtSlot(srefs[sg[i]], pos[k])
+
 PL == \A i \in Ids : Sm!RootCount(srefs[sg[i]]) = KC(brefs[i])
 RemZ == \A i \in Ids \ KI : KC(brefs[i]) = 0
 CsK == \A i \in KI : Cl(scs[sg[i]]) = Cl(bcs[i])
 
 PInv ==
   /\ B!RA /\ Sm!RA /\ B!RI /\ Sm!RI
-  /\ PL /\ RemZ /\ CsK
+  /\ PL /\ RemZ /\ CsK /\ SlotProj
   /\ (bdpc \in FP) = (sdpc \in FP)
   /\ bdpc \in FP => FPRel
 
@@ -222,6 +228,20 @@ LEMMA KCEmpty == KC(<<>>) = 0
 <1>1. KPos(<<>>) = {} BY DEF KPos
 <1>. QED BY <1>1, FS_EmptySet DEF KC
 
+LEMMA SlotEmpty == \A k : ~AtSlot(<<>>, k)
+BY DEF AtSlot
+
+LEMMA SlotAppend ==
+  ASSUME NEW q, B!IsList(q), NEW x, NEW k
+  PROVE AtSlot(Append(q, x), k) <=> AtSlot(q, k) \/ (x.h = Root /\ x.s = <<"f", k>>)
+<1>1. /\ DOMAIN Append(q, x) = 1 .. Len(q) + 1
+      /\ Append(q, x)[Len(q) + 1] = x
+      /\ \A j \in 1 .. Len(q) : Append(q, x)[j] = q[j]
+  BY Inst, B!AppendList
+<1>2. DOMAIN q = 1 .. Len(q) /\ Len(q) \in Nat BY Inst, B!ListLen
+<1>3. DOMAIN Append(q, x) = DOMAIN q \cup {Len(q) + 1} BY <1>1, <1>2
+<1>. QED BY <1>1, <1>2, <1>3 DEF AtSlot
+
 LEMMA KCAppend ==
   ASSUME NEW q, B!IsList(q), NEW x
   PROVE  KC(Append(q, x)) = KC(q) + (IF x.h = Root /\ x.s[2] \in kept THEN 1 ELSE 0)
@@ -297,13 +317,13 @@ THEOREM PInitInv == RowP /\ PInit => PInv
 <1>4. \A i \in Ids : sg[i] \in Ids => Sm!RootCount(srefs[sg[i]]) = 0 BY <1>2, <1>3
 <1>5. KC(<<>>) = 0 BY KCEmpty
 <1>6. sg \in [Ids -> Ids] BY DEF RowP
-<1>7. PL /\ RemZ /\ CsK BY <1>2, <1>3, <1>5, <1>6 DEF PL, RemZ, CsK, RowP, Ids
+<1>7. PL /\ RemZ /\ CsK /\ SlotProj BY <1>2, <1>3, <1>5, <1>6, SlotEmpty DEF PL, RemZ, CsK, SlotProj, RowP, Ids
 <1>8. bdpc \notin FP /\ sdpc \notin FP BY <1>2 DEF FP
 <1>. QED BY <1>1, <1>7, <1>8 DEF PInv
 
 ---- \* Step lemmas
 
-Rest == /\ PL /\ RemZ /\ CsK
+Rest == /\ PL /\ RemZ /\ CsK /\ SlotProj
         /\ (bdpc \in FP) = (sdpc \in FP)
         /\ bdpc \in FP => FPRel
 
@@ -321,10 +341,10 @@ BY DEF Sm!vars, Sm!callerV, Sm!schedV, Sm!clientV, Sm!dstate, Sm!dlocals, Sm!dwa
 LEMMA RestKeep ==
   ASSUME PInv, UNCHANGED <<brefs, bcs, bdpc, bpi, bprow, srefs, scs, sdpc, spi, sprow>>
   PROVE  Rest'
-BY DEF PInv, Rest, PL, RemZ, CsK, FPRel
+BY DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel
 
 LEMMA RestNoFP ==
-  ASSUME bdpc' \notin FP, sdpc' \notin FP, PL', RemZ', CsK'
+  ASSUME bdpc' \notin FP, sdpc' \notin FP, PL', RemZ', CsK', SlotProj'
   PROVE  Rest'
 BY DEF Rest
 
@@ -368,7 +388,7 @@ LEMMA BOutside ==
   <2>1. /\ brefs' = brefs /\ \A i \in Ids \ {Root} : bcs'[i] = bcs[i]
         /\ bdpc # "P1344" /\ bdpc' \notin FP
     BY <1>0, <1>1, Inst, B!RootKeeps, Facts DEF B!RSt
-  <2>2. PL' /\ RemZ' BY <2>1, <1>0 DEF PInv, PL, RemZ
+  <2>2. PL' /\ RemZ' /\ SlotProj' BY <2>1, <1>0 DEF PInv, PL, RemZ, SlotProj
   <2>3. CsK' BY <2>1, <1>0, <1>f DEF PInv, CsK
   <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>a, RestNoFP
 <1>2. CASE bdpc = "start" /\ bdlab = "imp" /\ bdrid \notin KI
@@ -382,10 +402,10 @@ LEMMA BOutside ==
     <3>2. CASE bcs[bdrid] # "none" BY <3>2, <2>1
     <3>. QED BY <3>1, <3>2
   <2>3. bdpc' \notin FP BY <2>1 DEF FP
-  <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>a, RestNoFP DEF PInv, PL, RemZ, CsK
+  <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>a, RestNoFP DEF PInv, PL, RemZ, CsK, SlotProj
 <1>3. CASE bdpc = "wake" /\ brpc # "done"
   <2>1. UNCHANGED <<brefs, bcs>> /\ bdpc' = "wake" BY <1>0, <1>3, Inst, B!WakeKeeps
-  <2>. QED BY <2>1, <1>0, <1>a, RestNoFP DEF PInv, PL, RemZ, CsK, FP
+  <2>. QED BY <2>1, <1>0, <1>a, RestNoFP DEF PInv, PL, RemZ, CsK, SlotProj, FP
 <1>4. CASE bdpc = "wake" /\ brpc = "done" /\ bdrid \notin KI
   <2>1. /\ brefs' = [brefs EXCEPT ![bdrid] = <<>>]
         /\ \A i \in Ids \ {bdrid, Root} : bcs'[i] = bcs[i]
@@ -396,7 +416,10 @@ LEMMA BOutside ==
   <2>4. \A i \in Ids : KC(brefs'[i]) = KC(brefs[i]) BY <2>1, <2>2, <2>3
   <2>5. PL' /\ RemZ' BY <2>4, <1>0 DEF PInv, PL, RemZ
   <2>6. CsK' BY <2>1, <1>0, <1>4, <1>f DEF PInv, CsK
-  <2>. QED BY <2>1, <2>5, <2>6, <1>0, <1>a, RestNoFP DEF FP
+  <2>7. SlotProj'
+    <3>1. \A i \in KI : brefs'[i] = brefs[i] BY <2>1, <2>2, <1>4, <1>f
+    <3>. QED BY <3>1, <1>0 DEF PInv, SlotProj
+  <2>. QED BY <2>1, <2>5, <2>6, <2>7, <1>0, <1>a, RestNoFP DEF FP
 <1>. QED BY <1>0, <1>1, <1>2, <1>3, <1>4 DEF BOK
 
 LEMMA SOutside ==
@@ -412,12 +435,12 @@ LEMMA SOutside ==
   <2>1. /\ srefs' = srefs /\ \A i \in Ids \ {Root} : scs'[i] = scs[i]
         /\ sdpc # "P1344" /\ sdpc' \notin FP
     BY <1>0, <1>1, Inst, Sm!RootKeeps, Facts DEF Sm!RSt
-  <2>2. PL' /\ RemZ' BY <2>1, <1>0 DEF PInv, PL, RemZ
+  <2>2. PL' /\ RemZ' /\ SlotProj' BY <2>1, <1>0 DEF PInv, PL, RemZ, SlotProj
   <2>3. CsK' BY <2>1, <1>0, <1>f DEF PInv, CsK
   <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>b, RestNoFP
 <1>2. CASE sdpc = "wake" /\ srpc # "done"
   <2>1. UNCHANGED <<srefs, scs>> /\ sdpc' = "wake" BY <1>0, <1>2, Inst, Sm!WakeKeeps
-  <2>. QED BY <2>1, <1>0, <1>b, RestNoFP DEF PInv, PL, RemZ, CsK, FP
+  <2>. QED BY <2>1, <1>0, <1>b, RestNoFP DEF PInv, PL, RemZ, CsK, SlotProj, FP
 <1>. QED BY <1>0, <1>1, <1>2 DEF SOK
 
 \* Bg alone at a removed field.
@@ -477,7 +500,7 @@ LEMMA BField ==
 <1>r. bpi + 1 \in 1 .. Len(BR) + 1 BY <1>1, <1>f
 <1>5. CASE bdpc = "P6542"
   <2>1. bdpc' = "P2672" /\ UNCHANGED <<brefs, bcs, bpi, bprow>> BY <1>4, <1>5
-  <2>. QED BY <2>1, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, FPRel, FP
+  <2>. QED BY <2>1, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
 <1>6. CASE bdpc = "P2672"
   <2>1. /\ bdpc' = "P2695" /\ UNCHANGED <<brefs, bpi, bprow>>
         /\ bcs' = [bcs EXCEPT ![Key(bpi)] = IF bcs[Key(bpi)] = "none" THEN "pending" ELSE bcs[Key(bpi)]]
@@ -489,12 +512,12 @@ LEMMA BField ==
     <3>. SUFFICES ASSUME NEW m \in 1 .. bpi - 1 PROVE bcs'[Key(m)] \in {"pending", "init"} OBVIOUS
     <3>1. Key(m) \in Ids /\ bcs[Key(m)] \in {"pending", "init"} BY <1>1, <1>3, <1>f
     <3>. QED BY <3>1, <2>2
-  <2>. QED BY <2>1, <2>3, <2>4, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, FPRel, FP
+  <2>. QED BY <2>1, <2>3, <2>4, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
 <1>7. CASE bdpc = "P2695"
   <2>1. UNCHANGED <<brefs, bpi, bprow>> BY <1>4, <1>7
   <2>2. CASE bcs[Key(bpi)] = "pending"
     <3>1. bdpc' = "P2357" /\ bcs' = bcs BY <1>4, <1>7, <2>2
-    <3>. QED BY <3>1, <2>1, <2>2, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, FPRel, FP
+    <3>. QED BY <3>1, <2>1, <2>2, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
   <2>3. CASE bcs[Key(bpi)] # "pending"
     <3>1. /\ bdpc' = "P2821" /\ DOMAIN bcs' = Ids /\ bcs'[Key(bpi)] = "init"
           /\ \A j \in Ids \ {Key(bpi)} : bcs'[j] = bcs[j]
@@ -506,13 +529,13 @@ LEMMA BField ==
       <4>. SUFFICES ASSUME NEW m \in 1 .. bpi - 1 PROVE bcs'[Key(m)] \in {"pending", "init"} OBVIOUS
       <4>1. Key(m) \in Ids /\ bcs[Key(m)] \in {"pending", "init"} BY <1>1, <1>3, <1>f
       <4>. QED BY <4>1, <3>2
-    <3>. QED BY <3>1, <3>3, <3>4, <2>1, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, FPRel, FP
+    <3>. QED BY <3>1, <3>3, <3>4, <2>1, <1>0, <1>1, <1>3 DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
   <2>. QED BY <2>2, <2>3
 <1>8. CASE bdpc = "P2821"
   <2>1. bdpc' = "P6542" /\ bpi' = bpi + 1 /\ UNCHANGED <<brefs, bcs, bprow>> BY <1>4, <1>8
   <2>2. \A m \in 1 .. bpi : bcs[Key(m)] \in {"pending", "init"} BY <1>3, <1>8, <1>1, <1>f
   <2>3. (IF bpi + 1 \in kept THEN sdpc = "P6542" ELSE sdpc = "P6542") BY <1>3
-  <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>p, <1>r, <1>3 DEF PInv, Rest, PL, RemZ, CsK, FPRel, FP
+  <2>. QED BY <2>1, <2>2, <2>3, <1>0, <1>p, <1>r, <1>3 DEF PInv, Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
 <1>9. CASE bdpc = "P2357"
   <2>0. DEFINE x == [h |-> bown, e |-> bfe, s |-> BR[bpi][1]]
   <2>1. /\ bdpc' = "P6542" /\ bpi' = bpi + 1 /\ bcs' = bcs /\ bprow' = bprow
@@ -528,7 +551,19 @@ LEMMA BField ==
   <2>3. \A i \in Ids : KC(brefs'[i]) = KC(brefs[i]) BY <2>1, <2>2, <1>d, <1>f
   <2>4. PL' /\ RemZ' BY <2>3, <1>0 DEF PInv, PL, RemZ
   <2>5. \A m \in 1 .. bpi : bcs[Key(m)] \in {"pending", "init"} BY <1>3, <1>9, <1>1, <1>f
-  <2>. QED BY <2>1, <2>4, <2>5, <1>0, <1>p, <1>r, <1>3 DEF PInv, Rest, CsK, FPRel, FP
+  <2>6. SlotProj'
+    <3>1. \A i \in KI : \A k \in kept : AtSlot(brefs'[i], k) <=> AtSlot(brefs[i], k)
+      <4>. SUFFICES ASSUME NEW i \in KI, NEW k \in kept
+           PROVE AtSlot(brefs'[i], k) <=> AtSlot(brefs[i], k) OBVIOUS
+      <4>1. CASE i = Key(bpi)
+        <5>1. x.s # <<"f", k>> BY <1>1, <1>f
+        <5>2. B!IsList(brefs[i]) /\ brefs'[i] = Append(brefs[i], x)
+          BY <4>1, <2>1, <1>d, <1>f
+        <5>. QED BY <5>1, <5>2, SlotAppend
+      <4>2. CASE i # Key(bpi) BY <4>2, <2>1, <1>d, <1>f
+      <4>. QED BY <4>1, <4>2
+    <3>. QED BY <3>1, <1>0 DEF PInv, SlotProj
+  <2>. QED BY <2>1, <2>4, <2>5, <2>6, <1>0, <1>p, <1>r, <1>3 DEF PInv, Rest, CsK, FPRel, FP
 <1>. QED BY <1>5, <1>6, <1>7, <1>8, <1>9 DEF FP
 
 \* Both runs at a kept field, or both at the end of the parse.
@@ -536,7 +571,7 @@ LEMMA JField ==
   ASSUME RowP, PInv, LP, Joint, bdpc \in FP
   PROVE  Rest'
 <1>0. /\ B!RA /\ B!RI /\ B!IDP /\ B!ClientStep /\ Sm!RA /\ Sm!RI /\ Sm!IDP /\ Sm!ClientStep
-      /\ JOK /\ FPRel /\ CsK /\ PL /\ RemZ
+      /\ JOK /\ FPRel /\ CsK /\ PL /\ RemZ /\ SlotProj
   BY DEF PInv, LP, Joint
 <1>1. bpi \in kept \/ bpi > Len(BR) BY <1>0 DEF JOK, FP
 <1>2. /\ bprow = BR /\ sprow = SR
@@ -574,7 +609,7 @@ LEMMA JField ==
   <2>4. sdpc' = "P1237" /\ UNCHANGED <<srefs, scs>>
     <3>1. spi \in Nat /\ Len(sprow) \in Nat /\ spi > Len(sprow) BY <2>2, <1>2, <1>f
     <3>. QED BY <3>1, <2>1, <1>0, Inst, Sm!FieldStep, Facts
-  <2>. QED BY <2>3, <2>4, <1>0, RestNoFP DEF PL, RemZ, CsK, FP
+  <2>. QED BY <2>3, <2>4, <1>0, RestNoFP DEF PL, RemZ, CsK, SlotProj, FP
 \* A kept field: both runs take the same statement on the same key.
 <1>4. CASE bpi \in kept
   <2>0. DEFINE bk == Key(bpi)
@@ -634,7 +669,7 @@ LEMMA JField ==
   <2>5. CASE bdpc = "P6542"
     <3>1. bdpc' = "P2672" /\ sdpc' = "P2672" /\ UNCHANGED <<brefs, bcs, bpi, bprow, srefs, scs, spi, sprow>>
       BY <2>5, <2>b, <2>s, <2>1
-    <3>. QED BY <3>1, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, CsK, FPRel, FP
+    <3>. QED BY <3>1, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
   <2>6. CASE bdpc = "P2672"
     <3>1. /\ bdpc' = "P2695" /\ sdpc' = "P2695"
           /\ UNCHANGED <<brefs, bpi, bprow, srefs, spi, sprow>>
@@ -656,7 +691,7 @@ LEMMA JField ==
       <4>. SUFFICES ASSUME NEW m \in 1 .. bpi - 1 PROVE bcs'[Key(m)] \in {"pending", "init"} OBVIOUS
       <4>1. Key(m) \in Ids /\ bcs[Key(m)] \in {"pending", "init"} BY <2>1, <1>2, <1>f
       <4>. QED BY <4>1, <3>1, <1>d
-    <3>. QED BY <3>1, <3>2, <3>3, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, FPRel, FP
+    <3>. QED BY <3>1, <3>2, <3>3, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, SlotProj, FPRel, FP
   <2>7. CASE bdpc = "P2695"
     <3>0. /\ bcs[bk] \in {"resolved", "init", "pending"} /\ scs[sk] \in {"resolved", "init", "pending"}
           /\ (bcs[bk] = "pending") = (scs[sk] = "pending")
@@ -665,7 +700,7 @@ LEMMA JField ==
     <3>1. CASE bcs[bk] = "pending"
       <4>1. bdpc' = "P2357" /\ sdpc' = "P2357" /\ bcs' = bcs /\ scs' = scs
         BY <3>1, <3>0, <2>7, <2>b, <2>s, <2>1
-      <4>. QED BY <4>1, <3>0, <3>1, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, CsK, FPRel, FP
+      <4>. QED BY <4>1, <3>0, <3>1, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
     <3>2. CASE bcs[bk] # "pending"
       <4>1. /\ bdpc' = "P2821" /\ sdpc' = "P2821"
             /\ bcs'[bk] = "init" /\ scs'[sk] = "init"
@@ -683,7 +718,7 @@ LEMMA JField ==
         <5>. SUFFICES ASSUME NEW m \in 1 .. bpi - 1 PROVE bcs'[Key(m)] \in {"pending", "init"} OBVIOUS
         <5>1. Key(m) \in Ids /\ bcs[Key(m)] \in {"pending", "init"} BY <2>1, <1>2, <1>f
         <5>. QED BY <5>1, <4>1
-      <4>. QED BY <4>1, <4>2, <4>3, <3>0, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, FPRel, FP
+      <4>. QED BY <4>1, <4>2, <4>3, <3>0, <2>1, <1>0, <1>2, <1>4 DEF Rest, PL, RemZ, SlotProj, FPRel, FP
     <3>. QED BY <3>1, <3>2
   <2>8. CASE bdpc = "P2821"
     <3>1. /\ bdpc' = "P6542" /\ sdpc' = "P6542" /\ bpi' = bpi + 1 /\ spi' = spi + 1
@@ -691,7 +726,7 @@ LEMMA JField ==
       BY <2>8, <2>b, <2>s, <2>1
     <3>2. \A m \in 1 .. bpi : bcs[Key(m)] \in {"pending", "init"} BY <2>8, <1>2, <2>1, <1>f
     <3>3. (IF bpi + 1 \in kept THEN sdpc' = bdpc' ELSE sdpc' = "P6542") BY <3>1
-    <3>. QED BY <3>1, <3>2, <3>3, <2>p, <1>0, <1>2 DEF Rest, PL, RemZ, CsK, FPRel, FP
+    <3>. QED BY <3>1, <3>2, <3>3, <2>p, <1>0, <1>2 DEF Rest, PL, RemZ, CsK, SlotProj, FPRel, FP
   <2>9. CASE bdpc = "P2357"
     <3>0. DEFINE xb == [h |-> bown, e |-> bfe, s |-> BR[bpi][1]]
                  xs == [h |-> sown, e |-> sfe, s |-> SR[spi][1]]
@@ -726,7 +761,26 @@ LEMMA JField ==
       <4>. QED BY <4>1, <1>0 DEF RemZ
     <3>6. \A m \in 1 .. bpi : bcs[Key(m)] \in {"pending", "init"} BY <2>9, <1>2, <2>1, <1>f
     <3>7. (IF bpi + 1 \in kept THEN sdpc' = bdpc' ELSE sdpc' = "P6542") BY <3>1
-    <3>. QED BY <3>1, <3>4, <3>5, <3>6, <3>7, <2>p, <1>0, <1>2 DEF Rest, CsK, FPRel, FP
+    <3>8. SlotProj'
+      <4>. SUFFICES ASSUME NEW i \in KI, NEW k \in kept
+           PROVE AtSlot(brefs'[i], k) <=> AtSlot(srefs'[sg[i]], pos[k]) BY DEF SlotProj
+      <4>0. AtSlot(brefs[i], k) <=> AtSlot(srefs[sg[i]], pos[k]) BY <1>0 DEF SlotProj
+      <4>1. CASE i = bk
+        <5>1. brefs'[i] = Append(brefs[i], xb) /\ srefs'[sg[i]] = Append(srefs[sg[i]], xs)
+          BY <4>1, <3>1, <2>1, <2>2, <1>d
+        <5>2. xb.h = Root /\ xs.h = Root /\ xb.s = <<"f", bpi>> /\ xs.s = <<"f", pos[bpi]>>
+          BY <1>d, <1>4, <2>1 DEF RowP
+        <5>3. k = bpi <=> pos[k] = pos[bpi] BY <1>4 DEF RowP
+        <5>4. /\ AtSlot(brefs'[i], k) <=> AtSlot(brefs[i], k) \/ bpi = k
+              /\ AtSlot(srefs'[sg[i]], pos[k]) <=> AtSlot(srefs[sg[i]], pos[k]) \/ pos[bpi] = pos[k]
+          <6>1. B!IsList(brefs[i]) /\ B!IsList(srefs[sg[i]]) BY <1>d, <1>f, SameC
+          <6>. QED BY <6>1, <5>1, <5>2, SlotAppend
+        <5>. QED BY <4>0, <5>3, <5>4
+      <4>2. CASE i # bk
+        <5>1. sg[i] # sk BY <4>2, <2>1, <2>2
+        <5>. QED BY <5>1, <4>2, <3>1, <1>d, <1>f, <4>0
+      <4>. QED BY <4>1, <4>2
+    <3>. QED BY <3>1, <3>4, <3>5, <3>6, <3>7, <3>8, <2>p, <1>0, <1>2 DEF Rest, CsK, FPRel, FP
   <2>. QED BY <2>5, <2>6, <2>7, <2>8, <2>9, <1>0 DEF FP
 <1>. QED BY <1>1, <1>3, <1>4
 
@@ -752,7 +806,7 @@ LEMMA JEnter ==
   <2>1. \A m \in kept : ~(m < 1) /\ ~(pos[m] < 1) BY <1>f
   <2>2. (IF 1 \in kept THEN sdpc' = bdpc' ELSE sdpc' = "P6542") BY <1>1, <1>2
   <2>. QED BY <1>0, <1>1, <1>2, <1>f, <2>1, <2>2 DEF FPRel
-<1>. QED BY <1>1, <1>2, <1>3, <1>4 DEF PInv, Rest, PL, RemZ, FP
+<1>. QED BY <1>1, <1>2, <1>3, <1>4 DEF PInv, Rest, PL, RemZ, SlotProj, FP
 
 \* Both runs enter a kept import row of the same key.
 LEMMA JImp ==
@@ -785,14 +839,14 @@ LEMMA JImp ==
   <2>2. CASE bcs[bdrid] # "none" BY <2>2, <1>1, <1>2, <1>3, <1>0 DEF CsK
   <2>. QED BY <2>1, <2>2
 <1>5. bdpc' \notin FP /\ sdpc' \notin FP BY <1>1, <1>2, <1>3 DEF FP
-<1>. QED BY <1>1, <1>2, <1>4, <1>5, RestNoFP DEF PInv, PL, RemZ
+<1>. QED BY <1>1, <1>2, <1>4, <1>5, RestNoFP DEF PInv, PL, RemZ, SlotProj
 
 \* Both runs return from the wake of a kept key.
 LEMMA JRet ==
   ASSUME RowP, PInv, LP, Joint, bdpc = "wake", sdpc = "wake", brpc = "done", srpc = "done",
          bdrid \in KI, sdrid = sg[bdrid]
   PROVE  Rest'
-<1>0. /\ B!RA /\ B!ClientStep /\ Sm!RA /\ Sm!ClientStep /\ CsK /\ PL /\ RemZ
+<1>0. /\ B!RA /\ B!ClientStep /\ Sm!RA /\ Sm!ClientStep /\ CsK /\ PL /\ RemZ /\ SlotProj
   BY DEF PInv, Joint
 <1>f. /\ KI \subseteq Ids \ {Root} /\ \A i \in Ids : sg[i] \in Ids
       /\ \A i \in KI : sg[i] \in Ids \ {Root}
@@ -823,7 +877,15 @@ LEMMA JRet ==
     <3>1. sg[i] # sdrid /\ sg[i] # Root /\ i # Root /\ sg[i] \in Ids /\ i \in Ids BY <2>2, <1>f
     <3>. QED BY <3>1, <2>2, <1>1, <1>2, <1>0 DEF CsK
   <2>. QED BY <2>1, <2>2
-<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, RestNoFP DEF FP
+<1>6. SlotProj'
+  <2>. SUFFICES ASSUME NEW i \in KI, NEW k \in kept
+       PROVE AtSlot(brefs'[i], k) <=> AtSlot(srefs'[sg[i]], pos[k]) BY DEF SlotProj
+  <2>1. CASE i = bdrid BY <2>1, <1>1, <1>2, <1>d, <1>f, SlotEmpty
+  <2>2. CASE i # bdrid
+    <3>1. sg[i] # sdrid BY <2>2, <1>f
+    <3>. QED BY <3>1, <2>2, <1>1, <1>2, <1>d, <1>f, <1>0 DEF SlotProj
+  <2>. QED BY <2>1, <2>2
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, RestNoFP DEF FP
 
 ---- \* Invariance
 
@@ -850,13 +912,13 @@ THEOREM PStep ==
       BY <2>3, Inst, B!EdgeKeeps DEF BEdge
     <3>2. UNCHANGED <<sdpc, srefs, scs>> BY <2>3, SFrame DEF BEdge
     <3>3. sdpc \notin FP BY <3>1 DEF PInv, FP
-    <3>. QED BY <3>1, <3>2, <3>3, RestNoFP DEF PInv, PL, RemZ, CsK, FP
+    <3>. QED BY <3>1, <3>2, <3>3, RestNoFP DEF PInv, PL, RemZ, CsK, SlotProj, FP
   <2>4. CASE SEdge
     <3>1. UNCHANGED <<srefs, scs>> /\ sdpc \in {"idle", "ret"} /\ sdpc' \in {"idle", "start"}
       BY <2>4, Inst, Sm!EdgeKeeps DEF SEdge
     <3>2. UNCHANGED <<bdpc, brefs, bcs>> BY <2>4, BFrame DEF SEdge
     <3>3. bdpc \notin FP BY <3>1 DEF PInv, FP
-    <3>. QED BY <3>1, <3>2, <3>3, RestNoFP DEF PInv, PL, RemZ, CsK, FP
+    <3>. QED BY <3>1, <3>2, <3>3, RestNoFP DEF PInv, PL, RemZ, CsK, SlotProj, FP
   <2>5. CASE BAlone
     <3>1. CASE bdpc \in FP BY <2>5, <3>1, BField
     <3>2. CASE bdpc \notin FP BY <2>5, <3>2, BOutside
@@ -887,7 +949,8 @@ THEOREM PStutter ==
 <1>5. Rest' BY <1>1, BFrame, SFrame, RestKeep
 <1>. QED BY <1>3, <1>4, <1>5 DEF PInv, Rest
 
-\* Per-list root accounting of the kept projection over every product run.
+\* Count and slot projection over every product run under the row premises.
+\* No Q60 cutoff or finite profile is used.
 THEOREM PSpecInv ==
   ASSUME RowP
   PROVE  PSpec /\ []LP => []PInv
@@ -896,6 +959,15 @@ THEOREM PSpecInv ==
 <1>. QED BY <1>1, <1>2, PTL DEF PSpec
 
 ---- \* Consequences at a common key wake
+
+\* Exactly RootReleaseValue!AL: the wake snapshot is the current list.
+AL == \A k \in kept : AtSlot(bwl, k) <=> AtSlot(swl, pos[k])
+
+THEOREM WakeSlotAlignment ==
+  ASSUME PInv, bdpc = "wake", sdpc = "wake", bdrid \in KI, sdrid = sg[bdrid]
+  PROVE AL
+<1>1. bwl = brefs[bdrid] /\ swl = srefs[sdrid] BY DEF PInv, B!RA, B!WakeInv, Sm!RA, Sm!WakeInv
+<1>. QED BY <1>1 DEF PInv, SlotProj, AL
 
 \* Each Sm list holds no more root references than its Bg list: the
 \* premise Proj of RootAccountLink, with IDs renamed by sg.
@@ -993,8 +1065,8 @@ RowPOf(kp, ps, g, ki, br, sr) ==
   /\ ps \in [kp -> 1 .. Len(sr)]
   /\ \A m, n \in kp : m < n => ps[m] < ps[n]
   /\ \A j \in 1 .. Len(sr) : \E m \in kp : ps[m] = j
-  /\ \A k \in 1 .. Len(br) : br[k][1][2] = k /\ br[k][2][1] = "$" /\ br[k][2][2] \in Ids \ {Root}
-  /\ \A k \in kp : sr[ps[k]][2][1] = "$" /\ sr[ps[k]][2][2] = g[br[k][2][2]]
+  /\ \A k \in 1 .. Len(br) : br[k][1] = <<"f", k>> /\ br[k][2][1] = "$" /\ br[k][2][2] \in Ids \ {Root}
+  /\ \A k \in kp : sr[ps[k]][1] = <<"f", ps[k]>> /\ sr[ps[k]][2][1] = "$" /\ sr[ps[k]][2][2] = g[br[k][2][2]]
   /\ ki = {br[k][2][2] : k \in kp}
   /\ \A k \in 1 .. Len(br) : br[k][2][2] \in ki => \E m \in kp : m <= k /\ br[m][2][2] = br[k][2][2]
   /\ g \in [Ids -> Ids] /\ g[Root] = Root
@@ -1015,10 +1087,10 @@ THEOREM RowPSat == RowPOf({1, 3}, ExPos, ExSg, {2}, ExBR, ExSR)
   BY DEF B!IsList, B!LElems, ExBR, ExSR
 <1>2. ExSg \in [Ids -> Ids] /\ ExSg[Root] = Root /\ \A i, j \in Ids : i # j => ExSg[i] # ExSg[j]
   BY DEF ExSg, Ids, Root
-<1>3. \A k \in 1 .. 3 : ExBR[k][1][2] = k /\ ExBR[k][2][1] = "$" /\ ExBR[k][2][2] \in Ids \ {Root}
+<1>3. \A k \in 1 .. 3 : ExBR[k][1] = <<"f", k>> /\ ExBR[k][2][1] = "$" /\ ExBR[k][2][2] \in Ids \ {Root}
   BY DEF ExBR, Ids, Root
 <1>4. {ExBR[k][2][2] : k \in {1, 3}} = {2} BY DEF ExBR
-<1>5. \A k \in {1, 3} : ExSR[ExPos[k]][2][1] = "$" /\ ExSR[ExPos[k]][2][2] = ExSg[ExBR[k][2][2]]
+<1>5. \A k \in {1, 3} : ExSR[ExPos[k]][1] = <<"f", ExPos[k]>> /\ ExSR[ExPos[k]][2][1] = "$" /\ ExSR[ExPos[k]][2][2] = ExSg[ExBR[k][2][2]]
   BY DEF ExSR, ExPos, ExSg, ExBR, Ids
 <1>6. \A k \in 1 .. 3 : ExBR[k][2][2] \in {2} => \E m \in {1, 3} : m <= k /\ ExBR[m][2][2] = ExBR[k][2][2]
   BY DEF ExBR
