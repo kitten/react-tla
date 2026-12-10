@@ -1248,3 +1248,11 @@ with Boolean piped, Pipe or Drain has the local guard precisely when
 the request is not closed, selecting by piped. The audit reproduced
 81 obligations and two new controls. This is not a scheduling,
 reachability, completion or coverage result.
+
+The audited cardinality bridge in `f3b5f4a` identifies the live and
+pure ranks explicitly. Under CP, a live run supplies ExactWritten
+when Cut = NF. The pure alignment then follows for two supplied full
+written maps and FirstClosed. The original interface theorems are
+unchanged. The audit reproduced 94 obligations and two controls.
+This does not tie both actual parse rows to those maps or establish
+full RowP, paired-run existence, K3, K4 or Q62.
