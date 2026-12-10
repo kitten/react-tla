@@ -787,9 +787,8 @@ The audited text certificate application from `9c3cc88` proves
 65 obligations and catches seven controls. Under the live text
 constants and count premises, the projected text CSpec satisfies
 the producer invariant on the submitted prefix and the live
-CRows(dec). This is not yet the surplus client's Spec or the
-ten B13 laws on an actual composition, and does not cover
-other writers, fairness or source transfer. Q62 remains open.
+CRows(dec). The certificate result alone does not imply the
+surplus client's spec or the ten B13 laws.
 
 The audited matched-import bridge from `3fd94b0` adds the kept wake's
 VR premise when matched snapshots remain active and `vr` fixes kept
@@ -808,3 +807,13 @@ dispatch without consuming the triggering byte. The audit reproduced
 affected models with 22 mutants. The controller, progress to done and
 FIFO delivery remain premises. There is no DefinitionPublication
 transfer, and row 52 and Q62 remain open.
+
+The audited follow-up from `772f515` uses that certificate to
+derive `WordNext` and the idle guard for a lengthening live dispatch.
+On the text-pinned long-text CSpec, `TextClientLaws` proves
+`SC!SN!Spec` and the ten B13 safety laws under the live writer
+assumptions. The audit reproduced all 140 obligations, all five
+proof controls and both text models. The author's 12 model controls
+were not rerun in the audit. Symbolic reachability, other writers,
+React source transfer, fairness and completion remain outside this
+result. No coverage unit closes.
