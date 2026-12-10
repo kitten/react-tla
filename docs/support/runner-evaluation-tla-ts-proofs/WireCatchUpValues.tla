@@ -1,5 +1,5 @@
 ---- MODULE WireCatchUpValues ----
-EXTENDS Sequences
+EXTENDS Sequences, Integers
 
 CONSTANTS KK, sg, FollowerRoot
 
@@ -130,5 +130,57 @@ THEOREM RejectUnclearedSkip ==
   PROVE WGh(u)[1] # WGh(t)[1]
 <1>1. EndEdge(t, u) /\ WGh(t)[1] # {} OBVIOUS
 <1>. QED BY ONLY <1>1 DEF EndEdge, EndValue, ExitValue, WithPair, WS, WGh, WC, WD
+
+WriteValue(t, keep) ==
+  LET c == WC(t)
+      s == WS(t)
+      d == WD(t)
+      j == t[2][4]
+      g == WGh(t)
+      h == Head(c[17])
+      q == Tail(c[17])
+  IN << <<c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10],
+           c[11], c[12], c[13], c[14], c[15], c[16] - 1, q,
+           c[18], c[19], c[20], c[21], c[22], c[23], c[24]>>,
+        WithSchedule(s, IF keep THEN s[2] ELSE FALSE, s[3], s[4],
+                     IF keep THEN s[5] ELSE "reg", s[6], keep),
+        <<d[1], d[2], d[3], Append(d[4], [kind |-> "imp", id |-> h.id,
+                                          toks |-> {}, key |-> h.ref[2]]),
+          d[5], d[6], d[7]>>,
+        <<j[1], j[2], j[3], Append(j[4], [tag |-> "imp", json |-> <<<<"", h.ref>>>>]),
+          j[5], j[6]>>,
+        <<IF keep THEN g[1] ELSE {q[k].id : k \in DOMAIN q},
+          g[2], g[3], Append(g[4], <<"imp", keep>>), g[5],
+          IF g[5] = "drain" THEN g[6] \cup {h.id} ELSE g[6], g[7]>> >>
+
+\* Only the follower post is constructed on the last edge.
+WriteEdge(t, keep, post) == ImportAt(t) /\ keep \in ResultsAt(t) /\ post = WriteValue(t, keep)
+
+CatchUpWriteValues(start, reg, end, idle, flow, keep, post) ==
+  CatchUpValues(start, reg, end, idle, flow) /\ WriteEdge(flow, keep, post)
+
+THEOREM CatchUpWriteWitness ==
+  ASSUME NEW start, NEW keep, DetachedAt(start, "imp"), KeptAt(start), keep \in BOOLEAN
+  PROVE \E reg, end, idle, flow, post : CatchUpWriteValues(start, reg, end, idle, flow, keep, post)
+<1>1. DetachedAt(start, "imp") /\ KeptAt(start) OBVIOUS
+<1>2. PICK reg, end, idle, flow : CatchUpValues(start, reg, end, idle, flow)
+  BY ONLY <1>1, CatchUpWitness
+<1>3. keep \in BOOLEAN OBVIOUS
+<1>4. CatchUpWriteValues(start, reg, end, idle, flow, keep, WriteValue(flow, keep))
+  BY ONLY <1>2, <1>3 DEF CatchUpValues, CatchUpWriteValues, WriteEdge
+<1>5. WITNESS reg, end, idle, flow, WriteValue(flow, keep)
+<1>. QED BY ONLY <1>4
+
+THEOREM RejectWriteAtDetachedStart ==
+  ASSUME NEW start, NEW keep, NEW post, DetachedAt(start, "imp")
+  PROVE ~WriteEdge(start, keep, post)
+<1>1. DetachedAt(start, "imp") OBVIOUS
+<1>. QED BY ONLY <1>1 DEF DetachedAt, WriteEdge, ImportAt
+
+THEOREM RejectTrueWithoutLatch ==
+  ASSUME NEW t, NEW post, WS(t)[18] = FALSE
+  PROVE ~WriteEdge(t, TRUE, post)
+<1>1. WS(t)[18] = FALSE OBVIOUS
+<1>. QED BY ONLY <1>1 DEF WriteEdge, ResultsAt
 
 ====
