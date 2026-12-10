@@ -1359,3 +1359,11 @@ The committed module closes 24 obligations (summary 23). The scratch
 run with two checked exclusions closes 36 (summary 35). The formal
 ENABLED probe aborted in the prover, and the other catch-up steps
 remain assignment-only. No scheduling or coverage result follows.
+
+The audited one-run endpoint in `7dfd97a` packages IDP, RP and the
+fixed P1344 row under CP and the stable authored input. The audit
+reproduced 15 endpoint obligations, 11 changed source obligations
+and all five controls. Existing theorem statements are unchanged.
+The separate pair attempt did not verify the live Init/Next
+vocabulary or the boxed step transfer, so temporal LP stays open.
+No coverage unit closes.
