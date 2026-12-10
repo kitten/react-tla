@@ -1193,3 +1193,12 @@ for either import flush result. The audit reproduced 40 and 58
 obligations and all three controls. The theorem neither makes a guard
 eventually true nor takes the write. Retry, unrestricted matching and
 coverage remain open.
+
+The audited two-run post-commit frame in `b49cf4a` preserves both
+committed states over admitted product steps and preserves retained VA
+when the driver does not take an actual done-wake return. The product
+guards exclude a unilateral follower done return. Later arrivals remain
+admitted. The audit reproduced all 60 obligations and both controls.
+The handoff from the second P1237 and the join with checked wake-value
+lemmas remain unverified. No sampled-release result or coverage closure
+follows.
