@@ -19,7 +19,9 @@ the pinned tla-ts. It replaces the producer by one explicit premise on
 word that meets the premise, the client refines `Spec` of the live
 module `FlightSurplusNext` under the live mapping `SN` (B2). B3 gives
 the checked step projections and the mutants. B4 records why no Q60
-cutoff applies. B5 gives the B13 laws on the image and the limits.
+cutoff applies. B5 gives the B13 laws on the image and the limits. B6 checks that the
+entry word of the shared item layout is a run of the abstract producer
+of [LLP 0178](0178-flight-surplus-producer-word.explainer.md).
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -200,14 +202,112 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 
 **Not claimed.**
 
-- No producer word. No composition of LLP 0155 B11 or B12 is shown to
-  make a word that meets `WordNext`. The hand proofs of LLP 0155 B12
-  and B16 remain the link from the producer models to `SN`.
+- No producer word of a live composition. B6 checks the entry word of
+  the layout over abstract IDs and units. No composition of LLP 0155
+  B11 or B12 is shown to dispatch that word. The hand proofs of LLP
+  0155 B12 and B16 remain the link from the producer models to `SN`.
 - No source transfer. The link from `FlightSurplusClient` to the pinned
   client is the prose of LLP 0155 B2–B7.
 - No liveness, completion, delivery, callback order, EOF, `then` with
   only a reject function, or error case.
 - No Q60 cutoff and no Q62 qualified pass.
+
+### B6: The layout entry word is a run of the abstract producer
+
+Prose-only. No checker configuration names this rule.
+`pnpm check:proofs` checks it.
+
+LLP 0178 B5 maps the producer compositions onto its abstract producer
+by hand, with a layout fact that it does not check. B6 checks the row
+part of that map for every size, over the live layout core of
+[LLP 0179](0179-flight-surplus-item-layout.explainer.md).
+
+**The entry word.** `FlightSurplusLayoutWordProof` extends
+`FlightSurplusWordProof` and instances `FlightItemLayoutProof` as `LP`,
+with `N <- M` and `Width <- ItemWidth`. `ItemWidth(a)` is `PW(a) + 1`
+for a record item and `1` for a text item. Entries 1 and 2 are the
+start and root model rows. The item entries `3 .. RetStart - 1` follow
+the layout. Then come `RetP` return definitions, the writer row `W`
+for a writer kind, and `C`. `EntryRow(k)` gives the row of entry `k`:
+
+| Entry | Row |
+| --- | --- |
+| 1, 2 | `X`, `M0` |
+| a text item | `V` with job `ItemOf(k)` |
+| a record definition | `T` with ID `DefId(k)` |
+| the last entry of a record block | `Y` with job `ItemOf(k)` and the IDs of its definitions |
+| a return definition | `T` with ID `RetId(k)` |
+| `Writer`, for a writer kind | `W` with references `RetIdSet` |
+| `Done` | `C` with `{U}`, or `{}` with no writer |
+
+This is the text of `CRow` of `FlightRecordReturnDemand`, with three
+changes: the writer kind is a constant, so one map covers all four
+kinds; a record is `a \in Recs`, not the encoding `x \div 100 = a`;
+and the IDs `DefId(k)`, the units `Units(k)` and `U` are constants
+with natural values.
+
+**Claim.** `LayoutWord`: assume `LayoutWordConsts`:
+
+- `ClientConsts`;
+- `PW(a) \in Nat` and `PW(a) >= 1` for each record item;
+- `RetP \in Nat`, and `RetP = 0` exactly for `"none"` and `"plain"`;
+- `U`, each `DefId(k)` and each `Units(k)` are natural numbers;
+- `WR = RetIdSet` and `CR` is `{}` for `"none"` and `{U}` otherwise.
+
+Then `WriterConsts` of LLP 0178 holds, and for each `n` of `0 .. Done`
+the first `n` entry rows are a state of the abstract producer:
+`InvOf` holds with the job ordinal `ItAt(n)`, `W` pushed exactly when
+`WdAt(n)`, `C` pushed exactly when `DnAt(n)`, and nothing dispatched.
+So each entry is one producer step, `Cert` holds for the whole word,
+and its in-order idle dispatch meets `WordNext` of B1.
+
+The proof is an induction over `n`. `EntryStep` applies one step lemma
+of LLP 0178 to each entry: `FreeStep` for start, root model and
+definition rows, `ItemStep` for item rows, `WriterStep` and
+`CloseStep`. `ItBefore` gives the job ordinal before an item entry
+from the layout: the entry before the first entry of item `a` is the
+last entry of item `a - 1`. It uses `EStartNat`, `EStartStep`,
+`ItemOfBlock` and `Layout` of LLP 0179 through `LP`, with
+`LP!LayoutConsts` as a hypothesis. The proof has no `PICK` step.
+
+`surplus-layout-word.proofs.mjs` pins the constants, the definitions
+from `ItemWidth` to `DnAt`, the goal line, `PrefixOK`, and the
+definitions of `WordNextOn`, `Cert` and `InvOf` in
+`FlightSurplusWordProof`. `ProducerRefines` and `Layout` must be the
+goals of their own checked entries.
+
+**Mutants.** Nine one-edit mutants must each make their named theorem
+fail, and each does:
+
+- row edits: a text item as `Y`; an owner with no definition
+  references; a text job one too high; `W` with the references of `C`;
+  the writer entry as a definition (`EntryStep`);
+- layout edits: a record block one entry short (`EntryStep`); no `C`
+  entry for a writer kind (`Shape`);
+- hypothesis edits: a record with no definition (`EntryStep`); return
+  definitions for `"plain"` (`Consts`).
+
+A failed proof shows only that the proof uses the edited text.
+
+**Hand steps that remain.**
+
+- The live producer modules still do not load in the pinned prover
+  (LLP 0178 B6). The step from each live `CRow` to `EntryRow` is by
+  hand. Under `Recs <- {a \in 1 .. NItems : IsRec(a)}`,
+  `PW <- P`, `DefId <- DefId`, `Units <- LAMBDA k : Len(Chunks(k))`
+  and `U <- U`, the item, return and writer entries agree for
+  `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
+  `FlightRecordReturnDemand` (`"ref"`, or `"text"` with `RetP = 1`).
+  For `FlightPublicationBlocks` (`"none"`, `RetP = 0`), `C` is at
+  `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
+  from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
+  because the blocks do not overlap. That last step is not checked.
+- The hypotheses on the live constants are by hand: `P(a) >= 1` for a
+  record by the assumption on `Recs` of `FlightYieldJobs`, and natural
+  `DefId`, units and `U`.
+- The read order of LLP 0178 B5 is not covered: B6 does not show that
+  the client of a composition dispatches the entries in push order,
+  each once.
 
 ## Sources
 
@@ -225,7 +325,9 @@ and states the premise of B1, the invariant and the proof of B2. It has
 no checker configuration. `FlightSurplusClient` instances the live
 module `FlightSurplusNext` as `SN`. `FlightSurplusClientLaws` extends
 `FlightSurplusClientProof`, instances `FlightSurplusNextProof` as `SNP`
-and holds the proof of B5.
+and holds the proof of B5. `FlightSurplusLayoutWordProof` extends
+`FlightSurplusWordProof` of LLP 0178, instances `FlightItemLayoutProof`
+of LLP 0179 as `LP`, and holds the proof of B6.
 
 ## Rulings
 
@@ -252,4 +354,12 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    obligations of `ClientLaws` of B5, and its four controls fail. On
    2026-12-10, tla-ts 0.0.20 and 0.0.10 each took about 6 seconds for the
    five items with `--jobs 4`.
-5. **Open.** A checked link from a producer composition to `WordNext`.
+5. **Layout entry word.** `pnpm check:proofs` proves the 443
+   obligations of `FlightSurplusLayoutWordProof` of B6, and its nine
+   mutants fail. On 2026-12-10, tla-ts 0.0.20 and 0.0.10 each took
+   about 84 seconds for the ten items with `--jobs 4`.
+6. **Open.** The rest of the link from a producer composition to
+   `WordNext`: the checked step from each live `CRow` to `EntryRow`,
+   the live hypotheses of B6, and the read order. Until these are met,
+   no composition is shown to meet B1, and no source transfer is
+   claimed.
