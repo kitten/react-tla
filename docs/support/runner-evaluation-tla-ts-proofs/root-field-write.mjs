@@ -1,6 +1,7 @@
 // Standalone tla-ts 0.0.20 audit. Run with TLA_TS=<installed package dir>.
 // --handoff checks the two-run guard and frames instead of the one-run interface.
 // --parse-value checks the conditional parsed-value step induction.
+// --parse-phase checks its composition through both parse ends.
 // --import-key checks conditional import provenance and its paired read.
 // --allocated-read checks live allocation provenance and the single-run read.
 import { spawn } from 'node:child_process';
@@ -12,8 +13,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
-const mode = ['--handoff', '--import-key', '--parse-value', '--allocated-read'].includes(args[0]) ? args.shift() : undefined;
+const mode = ['--handoff', '--import-key', '--parse-value', '--parse-phase', '--allocated-read'].includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
+const parsePhase = mode === '--parse-phase';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
 const allocatedRead = mode === '--allocated-read';
@@ -31,15 +33,17 @@ const handoffProof = 'RootFieldHandoff';
 const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
+const phase = 'RootParsePhase';
 const modules = allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
-  : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
+  : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
 const staged = allocatedRead
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
     'ReleaseValueRun', 'ImportKeyRead', proof, allocated]
-  : parseValue
-  ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue']
+  : parseValue || parsePhase
+  ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue',
+    ...(parsePhase ? [phase] : [])]
   : importKey
   ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
@@ -54,6 +58,11 @@ const controls = allocatedRead ? [
   { name: 'read-without-chunk-identity', file: allocated, module: allocated,
     theorem: 'FixedKeyWrite', find: 'ClientStep, dpc = "P2821", FieldId = i',
     replace: 'ClientStep, dpc = "P2821"' },
+] : parsePhase ? [
+  { name: 'phase-without-paired-read', file: phase, module: phase, theorem: 'ParsePhaseStep',
+    find: 'Sm!RvVI, [PNext]_pv, PairedRead\n', replace: 'Sm!RvVI, [PNext]_pv\n' },
+  { name: 'phase-spec-without-lp', file: phase, module: phase, theorem: 'ParsePhaseSpec',
+    find: 'PROVE PSpec /\\ []LP /\\', replace: 'PROVE PSpec /\\' },
 ] : parseValue ? [
   { name: 'paired-write-without-key-read', file: 'RootParseValue', module: 'RootParseValue',
     theorem: 'SymbolStep', find: 'bdpc = "P2821", KeyRead,',
