@@ -670,3 +670,9 @@ the reset, then return to Opus. Implementation is on Codex
 gpt-6.2-sol at medium effort for the restarted and new tasks.
 This changes neither Q66's four-worktree limit nor proof and
 coverage criteria.
+
+The integrated `demand-fair-short` probe now passes on everystate
+with the recorded legacy graph size. Its mapped liveness still
+takes about 101 s total. A split safety/fairness probe took 103.2 s
+combined and was not adopted. This resolves the missing verdict,
+not the runtime target. No check was removed.

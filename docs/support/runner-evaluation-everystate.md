@@ -486,3 +486,13 @@ not state generation, takes almost all of the remaining time.
 Fair-main passes on everystate at 69.0 s with 9,446 / 4,248, the
 same counts as legacy. The other fairness configurations still use
 the original property group. No full shell suite was rerun.
+
+`demand-fair-short` now passes on the integrated default engine in
+about 101 s with 26,456 generated and 9,860 distinct states, matching
+the recorded legacy counts. Search finished about eight seconds
+after start. The remaining cost is mapped temporal evaluation.
+A two-part probe ran the companion DSpec refinement in 8.8 s and
+the split four fairness conjuncts plus DDrained in 94.4 s, with
+the same counts on both. Together they are no faster, so the
+original checks stay in the script. The missing verdict is resolved,
+but mapped fairness in this case remains a named runtime obstruction.
