@@ -32,7 +32,9 @@ live count `NSub`, and applies the join of B8 to that count. B10
 proves for every size that the record widths and the writer row ID of
 the live jobs are natural, as B6 needs. B11 applies the audited text
 prefix to the live long-text return composition and carries B5 to its
-image. The other producer compositions do not get that transfer here.
+image. B12 binds the plain return composition to the flush core and
+certifies its live submitted and dispatched prefixes. It does not carry
+B5 to the plain client.
 There is no source transfer.
 
 ## Behaviour
@@ -380,7 +382,8 @@ a `Y` row only to test that they are nonempty.
   pinned layout, `CRow`, `CRows` and `Chunks` text. `PlainWord`
   certifies every authored prefix with no dispatched rows, under the
   live job assumptions and `K \in Nat`. It does not cover live
-  submission, transport or dispatch for this writer.
+  submission, transport or dispatch by itself. B12 supplies the
+  live composition certificate.
 - `FlightSurplusNoWriterRowProof` checks the `FlightPublicationBlocks`
   correspondence under `Ret <- "none"` and `RetP <- 0`, including
   the fallback outside the cached row table. It puts `C` at
@@ -876,6 +879,41 @@ their controls are regressions. This proof does not show that any
 schedule or witness is reachable, that React supplies the model
 behaviors, or that they complete fairly. It gives no Q62 qualified pass.
 
+### B12: The live plain return has certified prefixes
+
+Prose-only. No checker configuration names this rule.
+`pnpm check:proofs` checks it.
+
+**Q60 first.** Deleting an item or a field changes subsequent entry
+positions, definition IDs, or the writer ID. A smaller flush can also
+change which chunks fall on either side of a pressure cut. There is no
+known violation-preserving reduction for these concrete rows and steps.
+The proof is symbolic, using the installed tla-ts 0.0.20.
+
+**Core projection.** `PlainCore` of `FlightSurplusPlainCompositionProof`
+projects `CSpec` of `FlightSurplusReturn` onto the pinned flush core
+`Spec`. The lift of `JobNext` retains core `Next`. Client-only
+actions and product stutters leave all core variables unchanged.
+`PlainBinding` uses B9 to obtain the transport state and step with
+the live submitted count `NSub`. The slice pins the layout, rows,
+initialization, job restriction, and exact product actions by text.
+
+**Joined certificate.** `PlainJoined` uses the live job assumptions
+`JobCount`, `JobRecs` and `JobOnce`, the product's natural `Calls`,
+and the demand assumptions `NRoot = 2` and
+`NReg = RetNReg /\ RPair = RetRPair`. B8 bounds `NSub` by `Done`.
+The checked `PlainWord` applies at that count. The transport's
+`Dispatched` theorem makes the actual `CRows(dec)` a prefix of the
+submitted rows. `PlainSubmittedIds` shows that the IDs selected from
+`wire \o sub` are exactly `1 .. NSub` in order, so the certificate's
+submitted word is `CRows(RIds(wire \o sub))`.
+
+**Client refinement is separate.** This does not prove that the plain
+client's dispatch satisfies B1 or that its actions refine
+`FlightSurplusNext`. `Want = 0` belongs to the live product, but is not
+needed for these projections. There is no reachability, source transfer,
+liveness, Q60 cutoff or Q62 qualified pass.
+
 ## Sources
 
 The sources are those of LLP 0155. This LLP cites no new upstream line.
@@ -916,6 +954,8 @@ binding of B9. `FlightSurplusLiveJoinProof` extends
 `FlightYieldJobsProof` extends the live module `FlightYieldJobs` and
 holds the proof of B10. `FlightSurplusTextClientProof` extends the audited
 text join and applies the B5 client laws under the live text substitution.
+`FlightSurplusPlainCompositionProof` uses the plain row interface, B8
+and B9 for the distinct B12 claims.
 
 ## Rulings
 
@@ -1016,3 +1056,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     all 130 obligations in `FlightSurplusNoWriterRowProof` and rejected
     all eight controls in about 135 seconds. The unchanged publication
     model passed on everystate 0.4.7 with 4,248 distinct states.
+15. **Plain composition.** The focused tla-ts 0.0.20 audit proved all
+    254 obligations in `FlightSurplusPlainCompositionProof`, with no
+    missing or omitted proof. All six controls broke their intended
+    theorem. It does not replace a full dependency run.
