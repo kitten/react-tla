@@ -1382,3 +1382,11 @@ witness, KeptWritten and KeptSources supply the retained allocation
 pair without reading the active wake row. The audit reproduced 73
 emitted obligations and five refutations. Neither one-run result
 supplies the paired temporal seed yet. No coverage unit closes.
+
+The audited successor relations in `c3bb1a3` give complete primeless
+tuples for RegDone, FlushEnd and guard-selected Pipe/Drain, and exact
+equivalences to the selected live edges on the primed tuple. The
+committed exit and flow modules close 58 and 38 obligations (summaries
+57 and 37). The scratch exclusions check separately. These are
+one-edge facts under the guards, not a finite chain, an ENABLED
+theorem, a fair schedule or coverage closure.
