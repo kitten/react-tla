@@ -774,3 +774,11 @@ graph statistics in 53.5 s and 33.5 s. The audit compared the
 cached and live images at every checked state and exercised the
 original mapped call control on both forms. All five mapped
 invariants and full refinement remain. No coverage changes.
+
+The audited demand-fair aggregate retains all six obligations,
+completion and the companion refinement. It passes on both
+engines in 17.1 s and 20.2 s with matching graph statistics.
+All ten originally unfinished shell comparisons now have
+matching outcomes and recorded counts on focused runs. Full
+sweep verification and remaining runtime targets are distinct
+from those focused results. No Q62 change.

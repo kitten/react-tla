@@ -576,3 +576,19 @@ checked that dependency argument and separately checked image
 agreement on the entire selected graph. Both original and
 cached forms detect the split-call-attaches control. Only this
 case uses the cache in the shell suite. No full suite was rerun.
+
+### Final demand-fair comparison
+
+The exact `demand-fair` profile now checks its three completion
+properties and the audited `DDoneFair` aggregate. It retains
+the certificate safety spec and all six previously separate
+weak-fairness obligations. The companion refinement and the
+named raw-fairness control remain unchanged. The audit measured
+17.1 s on everystate and 20.2 s on legacy, both exit 0, with
+51,078 generated, 18,376 distinct, depth 52 and an empty queue.
+
+All ten originally unfinished shell comparisons now have
+matching verdicts and recorded graph counts on the focused
+reruns above. Some cases still exceed the runtime target,
+and these comparisons do not constitute a full shell or
+JavaScript sweep after all changes.
