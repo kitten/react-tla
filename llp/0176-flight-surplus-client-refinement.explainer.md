@@ -688,14 +688,39 @@ theorem fail, and each does:
 The four edits that remove a fact from a proof test proof dependence,
 not an actual violation.
 
+**Projection from the text composition.** `FlightSurplusTextProjectionProof`
+copies the dependency slice from `FlightRecordReturnDemand` and
+`FlightSurplusTextReturn`, including the actual surplus client instance
+and both variable frames. It uses the pinned flush core in place of
+`FlightIteratorHintsFlush`. Neither the recursive byte scans nor the
+recursive split relation is needed for this projection.
+
+`DemandInit` proves `DInit => Init`, and `DemandStep` proves
+`DNext => [Next]_vars`. In the text composition the lifted job action
+implies `Next`. A surplus-client action leaves `dvars` unchanged, and
+stuttering on `zvars` also leaves `vars` unchanged. `TextCore` therefore
+proves `CSpec => Spec`. `TextBinding` applies the separately checked
+`LiveBinding`, giving the B7 transport premises on text `CSpec` for
+every size. No profile or text-only constant assumption is needed.
+
+`LiveDone` takes the live record/text assumption
+`NReg = QNReg /\ RPair = QRPair` as a hypothesis and derives
+`NReg = ER!Done` using the actual layout instance. `LiveUnits` proves
+the units premise for that instance because `Chunks(k)` has length one
+or two. The runner pins the complete copied declarations, the live
+inheritance chain, and the count assumption. The controls drop demand
+initialization, the job's `Next` conjunct, or a frame on demand consume,
+surplus-client steps or composition stuttering. Other controls remove
+the use of `LiveBinding`, shift the count, or require singleton units.
+
 **What remains.**
 
-- `LiveRowConsts` under the live substitution is by hand, as in B6.
-  It is false for the record writer with `RetP = 0`.
-- `NReg = ER!Done` is by hand, as in B8.
-- The transfer of `LiveBinding` and `LiveJoined` to a composition is by
-  hand, as for `BoundAlways` in B8: each step of `DNext` is a `Next`
-  step or keeps `vars`.
+- Identifying the slice with the live definitions is by text and by
+  hand, not by loading the recursive live modules. To transfer
+  `LiveJoined`, the remaining live substitutions for `LiveRowConsts`
+  and `RegHyp` and the join application still need to be checked.
+  The row premises are false for the record writer with `RetP = 0`.
+- `TextBinding` does not check the record surplus client's `CSpec`.
 - The core covers `Spec`, not `FairSpec`. B9 gives no liveness.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff. The two
   finite profiles of B7 are regression checks, not a cutoff.
@@ -803,11 +828,11 @@ selection. Their models are checked above, and the agreement of
 
 **What remains.**
 
-- `Len(Chunks(k))` natural and `RetP >= 1` under the live substitution
-  are by hand, as in B6. The record writer with `RetP = 0` stays
+- B9 checks `Len(Chunks(k))` natural and the consequence
+  `NReg = ER!Done` of the live count assumption. The live `DefId` and
+  remaining row hypotheses, including `RetP >= 1`, still need checking
+  under the live substitution. The record writer with `RetP = 0` stays
   excluded.
-- `NReg = ER!Done`, the live `DefId` and the transfer of B8 and B9 to a
-  composition are by hand.
 - `FlightReturnDemand`, `FlightReturnCertificate` and
   `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
   the definition in `FlightRecordReturnDemand` is pinned.
@@ -919,7 +944,10 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    `check:proofs` run of 123 items took about 527 seconds with
    `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
    `TransportSteps` stopped before any proof. The live modules did not
-   change, so their finite checks were not run again.
+   change in that check. The later text projection proves 19 obligations
+   and rejects its eight proof controls on tla-ts 0.0.20. Both existing
+   `FlightSurplusTextReturn` model profiles pass, and all 12 selected
+   model controls are caught. These profiles are regression checks.
 10. **Live jobs.** `pnpm check:proofs` proves the 154 obligations of
     `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
     2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
@@ -935,7 +963,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 11. **Open.** The rest of the link from a producer composition to
     `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
     and `FlightPublicationBlocks` to `EntryRow`, the other live
-    hypotheses of B6, `NReg = Done`, and the transfer of B8 and B9 to a
-    composition.
+    hypotheses of B6, and the application of the checked join to a
+    live composition.
     Until these are met, no composition is shown to meet B1, and no
     source transfer is claimed.
