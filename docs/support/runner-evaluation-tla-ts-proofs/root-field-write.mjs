@@ -3,6 +3,7 @@
 // --parse-value checks the conditional parsed-value step induction.
 // --parse-phase checks its composition through both parse ends.
 // --import-key checks conditional import provenance and its paired read.
+// --paired-allocated-read checks the retained-allocation handoff to paired reads.
 // --allocated-read checks live allocation provenance and the single-run read.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,12 +14,16 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
-const mode = ['--handoff', '--import-key', '--parse-value', '--parse-phase', '--allocated-read'].includes(args[0]) ? args.shift() : undefined;
+const modes = ['--handoff', '--import-key', '--parse-value', '--parse-phase',
+  '--allocated-read', '--paired-allocated-read'];
+const mode = modes.includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
 const parsePhase = mode === '--parse-phase';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
 const allocatedRead = mode === '--allocated-read';
+const paired = mode === '--paired-allocated-read';
+const pairedProof = 'RootAllocatedRead';
 const tla = args.shift() ?? process.env.TLA_TS;
 if (!tla || JSON.parse(readFileSync(join(tla, 'package.json'), 'utf8')).version !== '0.0.20') {
   throw new Error('Supply an installed tla-ts 0.0.20 package directory');
@@ -34,13 +39,14 @@ const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
 const phase = 'RootParsePhase';
-const modules = allocatedRead
+const modules = paired ? [pairedProof] : allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
   : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = allocatedRead
+const staged = (allocatedRead || paired)
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
-    'ReleaseValueRun', 'ImportKeyRead', proof, allocated]
+    'ReleaseValueRun', 'ImportKeyRead', proof, allocated,
+    ...(paired ? ['RootListProj', handoffProof, pairedProof] : [])]
   : parseValue || parsePhase
   ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue',
     ...(parsePhase ? [phase] : [])]
@@ -48,7 +54,12 @@ const staged = allocatedRead
   ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
   : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
-const controls = allocatedRead ? [
+const controls = paired ? [
+  { name: 'without-follower-allocation', file: pairedProof, module: pairedProof,
+    theorem: 'PairedFixedRead', find: ' /\\ SA!HasPair(sg[i],vr[k])', replace: '' },
+  { name: 'without-text-renaming', file: pairedProof, module: pairedProof,
+    theorem: 'PairedFixedRead', find: 'SA!HasPair(sg[i],vr[k])', replace: 'SA!HasPair(sg[i],k)' },
+] : allocatedRead ? [
   { name: 'delivery-without-queue-provenance', file: allocated, module: allocated,
     theorem: 'DeliveredPair', find: 'HI, QueueAllocation, Delivered(i)',
     replace: 'HI, StartMatch, Delivered(i)' },
@@ -168,10 +179,10 @@ try {
   }
   for (const module of modules) {
     const started = Date.now();
-    const result = await run(base, [...(allocatedRead ? ['--toolbox', '0', '0'] : []), `${module}.tla`]);
+    const result = await run(base, [...((allocatedRead || paired) ? ['--toolbox', '0', '0'] : []), `${module}.tla`]);
     const summary = await run(base, ['--summary', `${module}.tla`]);
     let proved, count;
-    if (allocatedRead) {
+    if (allocatedRead || paired) {
       // The 0.0.20 summary can overcount PICK. Use the actual toolbox total.
       const statuses = obligationStatuses(result.output);
       proved = statuses.proved.size && !statuses.failed.length && String(statuses.proved.size);
