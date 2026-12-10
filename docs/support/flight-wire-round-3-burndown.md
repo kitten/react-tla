@@ -1311,3 +1311,10 @@ The audit reproduced all 25 obligations and rejected weakened seeds,
 stutter and non-return frames, kept-source and wake premises. The
 theorem assumes the conditional product and does not establish that
 the edge occurs, that a follower completes, or that Q62 closes.
+
+The audited proper-subset lemma in `962a1d8` shows that the symbol
+prefix before a first occurrence is a proper subset of the finite pool
+image. The audit closed all 14 obligations and rejected removal of
+FirstAt. Comparing the two cardinalities still did not check in the
+numeric rank attempt. The lemma does not prove membership in 1..3
+or static RowP. No coverage unit closes.
