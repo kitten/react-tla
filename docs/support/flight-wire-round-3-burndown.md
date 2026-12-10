@@ -690,3 +690,10 @@ counts. It is no longer a missing verdict, but default-engine
 mapped liveness still takes 71.3 s for that control. The runner
 tests also passed all 22 checks in a fresh export after the original
 sealed run could not find its Vitest binary. No branch was sent.
+
+HostSchedule's targeted legacy exception is resolved. The
+instance-local frame retains the original variables and removes
+no witnesses or mutants. Both engines passed all 47 root-schedule
+tests with matching outcomes and counts across 1,631 replay calls.
+The independent audit matched focused live and minimal repro cases
+across four engines. The repo-wide legacy flag stays available.

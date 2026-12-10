@@ -509,3 +509,17 @@ exit 13 and the same counts on both engines. This time everystate
 took about 133 s and legacy 37.4 s. The default-engine final
 temporal check remains the runtime obstruction, so the original
 negative control is retained unchanged.
+
+### HostSchedule exception resolved
+
+The audited workaround moves the unchanged frame into the
+instanced contract as `Stay`. HostSchedule uses `C!Stay`
+with its own unchanged variables, preserving both tuples and
+the terminal stutter. The full root-schedule runs passed all
+47 tests on both engines, and 1,631 replay calls matched on
+verdict, invariant, counts, queue size and depth. The audit
+independently matched the rewritten live stutter actions and
+the minimal reproduction across everystate, both tla-ts
+versions and Java TLC. The old failing forms remain historical
+evidence. The targeted HostSchedule legacy exception is removed.
+The general `REACT_TLA_ENGINE=legacy` comparison flag remains.
