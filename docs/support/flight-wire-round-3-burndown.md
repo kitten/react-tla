@@ -767,3 +767,10 @@ pending equation and rdone/rs agreement. EndWalkSync is a
 separate step lemma, not a proof of that agreement at close.
 The pending equation and flag agreement remain unproved on all
 live runs. No delivery or coverage closure follows.
+
+The audited split map cache resolves `split-refines-two`.
+Everystate and legacy now finish with matching verdicts and
+graph statistics in 53.5 s and 33.5 s. The audit compared the
+cached and live images at every checked state and exercised the
+original mapped call control on both forms. All five mapped
+invariants and full refinement remain. No coverage changes.

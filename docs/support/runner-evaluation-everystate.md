@@ -563,3 +563,16 @@ found 10,319 distinct, exhausted the queue and reached depth 46.
 Everystate took about 33 s and legacy 24.3 s. All six properties
 were configured. This resolves its missing verdict without a
 profile or property change.
+
+### Split refinement cache
+
+The formerly unfinished `split-refines-two` now passes the full
+refinement and all five mapped invariants on both engines.
+The audit reproduced 660,324 generated, 170,040 distinct, depth
+61 and equal outdegree, in 53.5 s on everystate and 33.5 s on
+legacy. The cache is a deterministic history field: each half
+is recomputed exactly when one of its inputs changes. The audit
+checked that dependency argument and separately checked image
+agreement on the entire selected graph. Both original and
+cached forms detect the split-call-attaches control. Only this
+case uses the cache in the shell suite. No full suite was rerun.
