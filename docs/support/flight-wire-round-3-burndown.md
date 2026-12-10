@@ -1021,6 +1021,16 @@ assume KeyOf equality. The live proof of those read bindings and the
 cross-run kept source relation are still needed. The paired positive
 check took 96 s in the audit. No coverage unit closes.
 
+The audited abstract scalar-only extension from `1e30f9a` separates
+definition reads from ref writer object identity. The three abstract
+proofs close 1,236, 1,402 and 11 obligations, and the two controls break
+the old word premise and definition-gated allocation. The finite
+zero-width model passes with 9,933 distinct states. Existing committed
+specializations use true for definition presence, and all four initially
+unfinished default-engine parity pairs match. The exact checker's text
+evaluation error is unchanged. The live zero-width producer binding
+and arbitrary-size refinement remain open. No coverage unit closes.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
