@@ -1,0 +1,86 @@
+----------------------- MODULE FlightSurplusTextJoinProof -----------------------
+\* LLP 0176 B9: apply the live join to the projected text composition.
+EXTENDS FlightSurplusTextProjectionProof
+
+JP == INSTANCE FlightYieldJobsProof
+\* The join uses InvOf on explicit arguments, not the producer state variables.
+J == INSTANCE FlightSurplusLiveJoinProof WITH
+       M <- NItems, Recs <- RecItems, Ret <- IF RetText THEN "text" ELSE "ref",
+       K <- Calls, WitnessKind <- CWitness, PW <- P,
+       DefId <- DefId, Units <- LAMBDA k : Len(Chunks(k)),
+       WR <- RetIdSet, CR <- ER!CRefs, drows <- CRows(dec),
+       pw <- CRowF, pit <- 0, pwd <- FALSE, pdone <- FALSE
+
+\* The proposed producer state uses the live entry table and client feed.
+TextInv == J!InvOf(SubSeq(CRowF, 1, NSub), J!ItAt(NSub),
+                  J!WdAt(NSub), J!DnAt(NSub), CRows(dec))
+
+THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
+                            NReg = QNReg /\ RPair = QRPair,
+                            NRoot = 2
+  PROVE CSpec => []TextInv
+<1>1 JP!JobLaws
+  BY JobCount, JobRecs, JobOnce, JP!YieldJobs DEF JP!JobsHyp
+<1>2 J!LiveRowConsts
+  <2>1 J!ClientConsts BY <1>1 DEF JP!JobLaws, JP!RecItems, J!ClientConsts, RecItems, IsRec, JP!IsRec
+  <2>2 \A a \in RecItems : P(a) \in Nat /\ P(a) >= 1 BY <1>1 DEF JP!JobLaws, JP!RecItems, RecItems, JP!P, P, JP!IsRec, IsRec
+  <2>3 U \in Nat
+    <3>1 JP!PBeforeF = PBeforeF BY DEF JP!PBeforeF, PBeforeF, JP!P, P, JP!IsRec, IsRec
+    <3> QED BY <3>1, <1>1 DEF JP!JobLaws, JP!U, U, JP!PTotal, PTotal, JP!PBefore, PBefore
+  <2>4 \A k \in Nat : DefId(k) = J!ER!DefId(k)
+    BY DEF DefId, DefIds, Done, ER!DefId, J!ER!DefId, ER!IsItemDef, J!ER!IsItemDef,
+      ER!IsItemEntry, J!ER!IsItemEntry, ER!IsOwner, J!ER!IsOwner,
+      ER!ItemOf, J!ER!ItemOf, ER!ELast, J!ER!ELast, ER!RetStart, J!ER!RetStart,
+      ER!EStart, J!ER!EStart, ER!Lay!ItemOf, J!ER!Lay!ItemOf,
+      ER!Lay!EStart, J!ER!Lay!EStart, ER!Lay!ELast, J!ER!Lay!ELast,
+      ER!Lay!EStartF, J!ER!Lay!EStartF, ER!Lay!Body, J!ER!Lay!Body,
+      ER!ItemWidth, J!ER!ItemWidth, RecItems, ER!Done, ER!Writer, ER!Cardinality, J!ER!Cardinality
+  <2>5 RetIdSet = J!RetIdSet /\ ER!CRefs = J!CRefs
+    BY DEF RetIdSet, ER!RetIdSet, J!RetIdSet, ER!CRefs, J!CRefs
+  <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, LiveUnits DEF J!LiveRowConsts
+<1>3 NReg = ER!Done BY LiveDone
+<1>4 ER!Done = J!ER!Done
+  BY DEF ER!Done, J!ER!Done, ER!Writer, J!ER!Writer, ER!RetStart, J!ER!RetStart,
+    ER!EStart, J!ER!EStart, ER!Lay!EStart, J!ER!Lay!EStart,
+    ER!Lay!EStartF, J!ER!Lay!EStartF, ER!Lay!Body, J!ER!Lay!Body,
+    ER!ItemWidth, J!ER!ItemWidth, RecItems
+<1>5 J!BP!RegHyp
+  <2>1 J!Done \in Nat /\ J!Done >= 3 BY <1>2, J!LiveConsts, J!Shape
+  <2>2 J!ER!Done = J!Done BY J!SameDone
+  <2> QED BY <1>3, <1>4, <2>1, <2>2 DEF J!BP!RegHyp
+<1>6 J!LB!Spec = Spec
+  BY DEF J!LB!Spec, Spec, J!LB!Init, Init, J!LB!Next, Next, J!LB!vars, vars,
+    J!LB!StartRender, StartRender, J!LB!Call, Call, J!LB!RootRow, RootRow,
+    J!LB!Push, Push, J!LB!Pipe, Pipe, J!LB!Begin, Begin,
+    J!LB!HintEntry, HintEntry, J!LB!HintDone, HintDone,
+    J!LB!RegEntry, RegEntry, J!LB!RegDone, RegDone, J!LB!End, End,
+    J!LB!Drain, Drain, J!LB!Read, Read, J!LB!QueueRow, QueueRow,
+    J!LB!Entry, Entry, J!LB!Run, Run, J!LB!After, After, J!LB!Rets, Rets,
+    J!LB!Width, Width, J!LB!Idle, Idle, J!LB!FlushVars, FlushVars,
+    J!LB!Live, Live, J!LB!Key, Key, J!LB!Chunks, Chunks, J!LB!Bytes, Bytes,
+    J!LB!Direct, Direct, J!LB!HB, HB, J!LB!PB, PB, J!LB!RB, RB,
+    J!LB!Len100, Len100, J!LB!Lead, Lead
+<1>7 CSpec => J!BP!Spec BY TextCore, <1>6, J!SameSpec
+<1>8 J!BP!Spec => [](J!InvOf(SubSeq(J!LW, 1, J!LB!NSub), J!ItAt(J!LB!NSub),
+                              J!WdAt(J!LB!NSub), J!DnAt(J!LB!NSub), J!DRows))
+  BY <1>2, <1>3, <1>4, <1>5, J!LiveJoined
+<1>9 \A k : J!ER!EntryRow(k) = ER!EntryRow(k)
+  BY DEF J!ER!EntryRow, ER!EntryRow, J!ER!Row, ER!Row, J!ER!Stream, ER!Stream,
+    J!ER!RObj, ER!RObj, J!ER!IsRetDef, ER!IsRetDef, J!ER!RetId, ER!RetId,
+    J!ER!Writer, ER!Writer, J!ER!RetIdSet, ER!RetIdSet, J!ER!Done, ER!Done, J!ER!CRefs, ER!CRefs,
+    J!ER!DefId, ER!DefId, J!ER!IsItemDef, ER!IsItemDef, J!ER!IsItemEntry, ER!IsItemEntry,
+    J!ER!IsOwner, ER!IsOwner, J!ER!ItemOf, ER!ItemOf, J!ER!ELast, ER!ELast,
+    J!ER!RetStart, ER!RetStart, J!ER!EStart, ER!EStart,
+    J!ER!Lay!ItemOf, ER!Lay!ItemOf, J!ER!Lay!EStart, ER!Lay!EStart, J!ER!Lay!ELast, ER!Lay!ELast,
+    J!ER!Lay!EStartF, ER!Lay!EStartF, J!ER!Lay!Body, ER!Lay!Body,
+    J!ER!ItemWidth, ER!ItemWidth, RecItems, J!ER!Cardinality, ER!Cardinality
+<1>10 J!LW = CRowF /\ J!DRows = CRows(dec)
+  <2>1 J!LW = CRowF BY <1>4, <1>9 DEF J!LW, CRowF, Done
+  <2>2 \A k : CRow(k) = ER!EntryRow(k) BY DEF CRow, CRowF
+  <2> QED BY <2>1, <2>2, <1>9 DEF J!DRows, CRows
+<1>11 J!LB!NSub = NSub BY DEF J!LB!NSub, NSub, J!LB!RIds, RIds
+<1>12 J!InvOf(SubSeq(J!LW, 1, J!LB!NSub), J!ItAt(J!LB!NSub),
+               J!WdAt(J!LB!NSub), J!DnAt(J!LB!NSub), J!DRows) => TextInv
+  BY <1>10, <1>11 DEF TextInv
+<1> QED BY <1>7, <1>8, <1>12, PTL
+=============================================================================
