@@ -1496,3 +1496,10 @@ with explicit input frame and allocation monotonicity. The audit closed
 409 full obligations, including the 58 isolated refs obligations, and
 rejected deletion of the done-wake exclusion. The temporal lift and
 sample conclusion are not part of this step. No coverage unit closes.
+
+The audited one-run lift in `c21f9c6` preserves Complete, Committed
+and FieldHistory over the live Spec under CP once seeded. It derives
+the input frame and allocation monotonicity from the live invariants.
+The audit reproduced 52 obligations and both controls. The actual
+P1237 cursor bridge and released sample remain separate. No progress
+or coverage result follows.
