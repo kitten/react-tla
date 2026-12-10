@@ -33,7 +33,7 @@ engine_setup() {
     engine_pkg=$engine_root/node_modules/$engine_pkg
     test -f "$engine_pkg/package.json" && break
   done
-  grep -Eq '"version": *"0\.0\.10"' "$engine_pkg/package.json" ||
+  grep -Eq '"version": *"0\.0\.10"' "$engine_pkg/package.json" 2>/dev/null ||
     { echo "REACT_TLA_ENGINE=legacy needs tla-ts 0.0.10 at $engine_pkg" >&2; exit 2; }
   engine_cli=$engine_pkg/dist/cli.js
   engine_name=tla-ts
