@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { check } from 'tla-ts';
+import { check } from '../../../scripts/model-check.mjs';
 import { test } from 'vitest';
 
 import { run } from '../../../kit/run.mjs';

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { check } from 'tla-ts';
+import { check } from '../../../scripts/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const scheduleContract = readFileSync(new URL('RootScheduleContract.tla', assets), 'utf8');
@@ -288,6 +288,10 @@ export async function checkScheduleScript(script, source, model = hostSchedule, 
     config: hostConfig,
     workers: 1,
     loadModule: (name) => ({ RootScheduleContract: contract, ScheduleObservation: observation })[name],
+    // everystate 0.4.7 stops with "identifier microtasks is either undefined"
+    // on HostSchedule's UNCHANGED <<C!vars, Window>>: it cannot prime an
+    // INSTANCE-qualified expression. tla-ts 0.0.10 evaluates it.
+    legacy: 'everystate 0.4.7 cannot evaluate UNCHANGED C!vars',
   });
   const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
   if (!accepted && result.status !== 'success') {

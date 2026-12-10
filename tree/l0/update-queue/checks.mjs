@@ -1,5 +1,5 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { check } from 'tla-ts';
+import { check } from '../../../scripts/model-check.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';

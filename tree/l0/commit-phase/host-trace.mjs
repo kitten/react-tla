@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { check } from 'tla-ts';
+import { check } from '../../../scripts/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const commitModel = readFileSync(new URL('CommitPhase.tla', assets), 'utf8');

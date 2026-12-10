@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest';
+import { check, parseValue } from './model-check.mjs';
+
+const tuple = (...range) => ({ kind: 'Function', domain: range.map((_, i) => i + 1), range, functionClass: 'tuple' });
+
+test('TLC value text parses to the tla-ts value shape', () => {
+  expect(parseValue('<<<<"a", "b">>, <<>>>>')).toEqual(tuple(tuple('a', 'b'), tuple()));
+  expect(parseValue('[q |-> "z", p |-> -1]'))
+    .toEqual({ kind: 'Function', domain: ['p', 'q'], range: [-1, 'z'], functionClass: 'record' });
+  expect(parseValue('{TRUE, FALSE}')).toEqual({ kind: 'Set', elements: [true, false] });
+  expect(parseValue('(1 :> "a" @@ 2 :> m1)'))
+    .toEqual({ kind: 'Function', domain: [1, 2], range: ['a', { kind: 'ModelValue', name: 'm1' }], functionClass: undefined });
+  expect(() => parseValue('<<1')).toThrow();
+});
+
+const model = (name) => `---- MODULE ${name} ----
+EXTENDS Naturals, Sequences, Bound
+VARIABLES x, log
+Init == x = 0 /\\ log = <<>>
+Next == x < Limit /\\ x' = x + 1 /\\ log' = Append(log, <<"t", x>>)
+Small == x < Limit
+====`;
+const options = {
+  source: model('Counter'), config: 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT Small\n', workers: 1,
+  loadModule: (name) => name === 'Bound' ? '---- MODULE Bound ----\nLimit == 2\n====' : undefined,
+};
+
+test('a violation reports its name, counts and last state', async () => {
+  for (const result of [await check(options), await check({ ...options, legacy: 'test' })]) {
+    expect(result.status).toBe('invariant-violation');
+    expect(result.violation.name).toBe('Small');
+    expect([result.generatedStates, result.distinctStates]).toEqual([3, 3]);
+    const state = result.violation.trace.at(-1).state;
+    expect(state.x).toBe(2);
+    expect(state.log.range.map((entry) => entry.range)).toEqual([['t', 0], ['t', 1]]);
+  }
+});
+
+test('a module that does not resolve throws', async () => {
+  await expect(check({ ...options, loadModule: () => undefined })).rejects.toThrow();
+});
+
+test('an evaluation error is a failure, not a throw', async () => {
+  const result = await check({ ...options, source: options.source.replace('x < Limit /\\', 'x < Limit /\\ log[5] = 0 /\\') });
+  expect(result.status).toBe('error');
+  expect(result.failure.message).toBeTruthy();
+});
