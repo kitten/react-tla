@@ -1239,3 +1239,12 @@ VA in that post-state in either finish order. The audit reproduced all
 121 obligations and both controls. This is conditional on the existing
 phase premises and leaves later arrivals admitted. Preserving VA across
 later done-wake returns, progress, totality and Q62 remain open.
+
+The audited detached exit in `84798a8` checks the ImpDone, RegDone and
+FlushEnd successor equations. The steps reach idle without writes or
+a request status change. With driver stutter they preserve the kept
+head and all four projections. At the resulting detached idle state
+with Boolean piped, Pipe or Drain has the local guard precisely when
+the request is not closed, selecting by piped. The audit reproduced
+81 obligations and two new controls. This is not a scheduling,
+reachability, completion or coverage result.
