@@ -460,3 +460,20 @@ instantiation proves in 11 obligations in scratch, with two rejected
 controls. The gate integration is separate. This does not discharge
 producer WordNext, read order or source correspondence, and closes
 no coverage unit.
+
+The [shell recount](runner-evaluation-everystate.md#shell-suite-migration)
+covers 816 comparisons across 40 tracked shell suites. It restores
+41 small-suite cases to the itemization and corrects the Java group
+from 205 to 210. There are 796 matches on the recorded fields.
+Per-case exit codes were unavailable for 104 Java comparisons.
+All ten liveness count differences have equal reachable-state counts
+in diagnostic runs and are ruled as differences in where the
+checker stops on a violation. Ten unfinished comparisons are named
+runtime obstructions, not parity passes. Their checks remain intact.
+
+The HostSchedule prime repro also fails on Java TLC, and passes on
+both tla-ts versions. Keep the exact 0.0.10 exception scoped to its
+host replay. The TypeScript compiler split is intentional: 0.0.10
+reproduces all nine checked-in module/config pairs, while 0.0.20
+rejects three and changes the other six. Proof checking remains on
+0.0.20. No coverage count changes.
