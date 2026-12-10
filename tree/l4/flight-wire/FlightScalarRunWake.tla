@@ -309,22 +309,23 @@ P1237 ==
   /\ dpc' = after
   /\ UNCHANGED <<dlab, fe, crow, refs, fn, hdeps, iq, rq, dlocals, dwake>>
 \* The wake has returned, as D!WakeRet. Each filled reference sets the
-\* field of its key (:2221).
+\* field of its key (:2221). WakeRel is top-level so that the prover can
+\* expand ENABLED of Client under a substituted instance.
+WakeRel(h) == h = Root /\ wost[h] = "init"
 WakeRet ==
   /\ dpc = "wake" /\ rpc = "done"
   /\ LET c == prow[1][2][2]
-         rel(h) == h = Root /\ wost[h] = "init"
      IN /\ cs' = [j \in D!Ids |-> IF j = drid THEN (IF rsst = "init" THEN "init" ELSE "resolved")
-                                  ELSE IF rel(j) THEN "init" ELSE cs[j]]
+                                  ELSE IF WakeRel(j) THEN "init" ELSE cs[j]]
         /\ crow' = [crow EXCEPT ![drid] = IF rsst = "init" THEN <<>> ELSE prow]
         /\ cval' = [j \in D!Ids |-> IF j = drid /\ rsst = "init" THEN D!SymV(c)
-                                    ELSE IF rel(j) THEN D!OvalV(woval[j], c) ELSE cval[j]]
+                                    ELSE IF WakeRel(j) THEN D!OvalV(woval[j], c) ELSE cval[j]]
         /\ obj' = [s \in A!Slots |->
                      IF \E j \in DOMAIN wl : wl[j].h = Root /\ wl[j].s = s /\ wfill[j] = D!R!Sym
                      THEN D!SymV(c) ELSE obj[s]]
         /\ refs' = [refs EXCEPT ![drid] = <<>>]
-        /\ fn' = [j \in D!Ids |-> IF rel(j) THEN FALSE ELSE fn[j]]
-        /\ hval' = [j \in D!Ids |-> IF rel(j) THEN "obj" ELSE hval[j]]
+        /\ fn' = [j \in D!Ids |-> IF WakeRel(j) THEN FALSE ELSE fn[j]]
+        /\ hval' = [j \in D!Ids |-> IF WakeRel(j) THEN "obj" ELSE hval[j]]
   /\ dpc' = "ret"
   /\ UNCHANGED <<dlab, fe, hdeps, iq, rq, dlocals, dwake>>
 
