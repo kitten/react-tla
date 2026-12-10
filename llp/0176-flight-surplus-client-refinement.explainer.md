@@ -913,11 +913,14 @@ submitted rows. `PlainSubmittedIds` shows that the IDs selected from
 `wire \o sub` are exactly `1 .. NSub` in order, so the certificate's
 submitted word is `CRows(RIds(wire \o sub))`.
 
-**Client refinement is separate.** This does not prove that the plain
-client's dispatch satisfies B1 or that its actions refine
-`FlightSurplusNext`. `Want = 0` belongs to the live product, but is not
-needed for these projections. There is no reachability, source transfer,
-liveness, Q60 cutoff or Q62 qualified pass.
+**Plain client safety.** `FlightSurplusPlainClientProof` uses that
+certificate and its post-state prefix to derive `WordNext` when a
+live read appends a decoded row. The pinned read gate supplies
+`Idle`. `PlainClientLaws` then applies B5 to prove `SC!SN!Spec`
+and the ten B13 mapped safety laws under the live plain hypotheses,
+including `Want = 0`. This does not include `ExcludeWitness` or prove
+symbolic reachability, source transfer, completion, liveness, a Q60
+cutoff or a Q62 qualified pass.
 
 ## Sources
 
@@ -1069,3 +1072,8 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     all 239 obligations in `FlightSurplusNoWriterBlocksProof` and
     rejected all four controls. It checked the exact live step frame,
     submitted order, dispatched prefix, and units.
+17. **Plain client transfer.** The focused tla-ts 0.0.20 audit proved
+    all 151 obligations and rejected all five proof controls. The
+    unchanged everystate 0.4.7 profile passed with 40,589 distinct
+    states, and all eight controls, including five witness controls,
+    were caught.

@@ -890,3 +890,11 @@ flush core, and its submitted and dispatched words satisfy the no-writer
 certificate under the live root and layout assumptions. The terminal
 entry is C, not a writer. This does not prove client refinement, source
 transfer, reachability, liveness or any coverage closure.
+
+The audited plain-client transfer from `a889d94` checks 151
+obligations and five proof controls. Actual lengthening dispatch gets
+WordNext from the live certificate and Idle from the read gate. Under
+the plain product hypotheses this proves the image spec and ten B13
+safety laws. The unchanged profile and eight model controls reproduce.
+Symbolic reachability, fairness, source transfer and completion remain
+outside this proof. No coverage unit closes.
