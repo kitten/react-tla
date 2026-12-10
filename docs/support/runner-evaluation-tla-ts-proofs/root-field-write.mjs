@@ -2,6 +2,7 @@
 // --handoff checks the two-run guard and frames instead of the one-run interface.
 // --parse-value checks the conditional parsed-value step induction.
 // --parse-phase checks its composition through both parse ends.
+// --post-parse checks the one-run committed-root frame.
 // --import-key checks conditional import provenance and its paired read.
 // --paired-allocated-read checks the retained-allocation handoff to paired reads.
 // --allocated-read checks live allocation provenance and the single-run read.
@@ -15,10 +16,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
 const modes = ['--handoff', '--import-key', '--parse-value', '--parse-phase',
-  '--allocated-read', '--paired-allocated-read'];
+  '--allocated-read', '--paired-allocated-read', '--post-parse'];
 const mode = modes.includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
 const parsePhase = mode === '--parse-phase';
+const postParse = mode === '--post-parse';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
 const allocatedRead = mode === '--allocated-read';
@@ -39,10 +41,10 @@ const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
 const phase = 'RootParsePhase';
-const modules = paired ? [pairedProof] : allocatedRead
+const modules = postParse ? ['RootRow'] : paired ? [pairedProof] : allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
   : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = (allocatedRead || paired)
+const staged = postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
     'ReleaseValueRun', 'ImportKeyRead', proof, allocated,
@@ -59,6 +61,13 @@ const controls = paired ? [
     theorem: 'PairedFixedRead', find: ' /\\ SA!HasPair(sg[i],vr[k])', replace: '' },
   { name: 'without-text-renaming', file: pairedProof, module: pairedProof,
     theorem: 'PairedFixedRead', find: 'SA!HasPair(sg[i],vr[k])', replace: 'SA!HasPair(sg[i],k)' },
+] : postParse ? [
+  { name: 'read-restarts-blocked-root', file: decode, module: 'RootRow', theorem: 'CommittedClient',
+    find: 'ELSE IF cs[rid] = "resolved"\n           THEN cpc\' = "P1344"',
+    replace: 'ELSE IF cs[rid] \\in {"resolved", "blocked"}\n           THEN cpc\' = "P1344"' },
+  { name: 'regular-advances-blocked-root', file: decode, module: 'RootRow', theorem: 'CommittedClient',
+    find: 'cpc = "D1019" /\\ cs[rid] = "pending"',
+    replace: 'cpc = "D1019" /\\ cs[rid] \\in {"pending", "blocked"}' },
 ] : allocatedRead ? [
   { name: 'delivery-without-queue-provenance', file: allocated, module: allocated,
     theorem: 'DeliveredPair', find: 'HI, QueueAllocation, Delivered(i)',
@@ -179,10 +188,15 @@ try {
   }
   for (const module of modules) {
     const started = Date.now();
-    const result = await run(base, [...((allocatedRead || paired) ? ['--toolbox', '0', '0'] : []), `${module}.tla`]);
-    const summary = await run(base, ['--summary', `${module}.tla`]);
+    const targeted = postParse && module === 'RootRow';
+    const file = `${module}.tla`;
+    const source = readFileSync(join(base, file), 'utf8');
+    const result = await run(base, [...(targeted
+      ? ['--toolbox', String(range(source, 'CommitSeeds')[0]), String(source.split('\n').length)]
+      : allocatedRead || paired || postParse ? ['--toolbox', '0', '0'] : []), file]);
+    const summary = targeted ? { code: 0, output: '' } : await run(base, ['--summary', file]);
     let proved, count;
-    if (allocatedRead || paired) {
+    if (allocatedRead || paired || postParse) {
       // The 0.0.20 summary can overcount PICK. Use the actual toolbox total.
       const statuses = obligationStatuses(result.output);
       proved = statuses.proved.size && !statuses.failed.length && String(statuses.proved.size);
@@ -195,7 +209,7 @@ try {
     if (result.code !== 0 || summary.code !== 0 || !proved || proved !== count || gaps) {
       throw new Error(`FAIL ${module}\n${result.output}\n${summary.output}`);
     }
-    console.log(`PASS ${module}: ${proved} obligations, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    console.log(`PASS ${module}${targeted ? ' (post-commit range)' : ''}: ${proved} obligations, ${((Date.now() - started) / 1000).toFixed(1)} s`);
   }
   const selected = args;
   if (selected.some((name) => !controls.some((control) => control.name === name))) {

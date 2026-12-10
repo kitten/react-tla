@@ -238,4 +238,65 @@ LEMMA FieldStep ==
   <2>1. P2357 BY <1>5, ClientBy
   <2>. QED BY <1>5, <2>1 DEF P2357, FK
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5 DEF FP
+---- \* Once P1237 has committed the root
+
+\* A later read can still arrive, and a regular row can enter D1019.
+\* Neither can restart the parser: T325 needs resolved, and D1019
+\* needs pending to advance. No consumed-read or unique-row premise.
+Committed ==
+  /\ cs[Root] \in {"blocked", "init"}
+  /\ dpc \in {"idle", "start", "ret", "wake", "D1019", "D1040", "T370"}
+
+THEOREM CommitSeeds ==
+  ASSUME RA, RI, ClientStep, dpc = "P1237"
+  PROVE Committed'
+<1>1. P1237 BY ClientBy
+<1>2. own = Root /\ cs[Root] = "blocked" /\ after \in {"D1040", "T370"}
+  BY DEF RA, RI, Parse, RSt
+<1>3. Root \in DOMAIN cs BY IdsEnum DEF RA
+<1>. QED BY <1>1, <1>2, <1>3 DEF P1237, Committed
+
+THEOREM CommittedClient ==
+  ASSUME RA, RI, RP, IDP, Committed, ClientStep
+  PROVE Committed' /\ (~(dpc = "wake" /\ rpc = "done") => UNCHANGED obj)
+<1>1. CASE dpc = "start" /\ dlab = "imp"
+  <2>1. drid \in D!Ids \ {Root} BY <1>1 DEF IDP
+  <2>2. E3745 BY <1>1, ClientBy
+  <2>3. Root \in DOMAIN cs BY IdsEnum DEF RA
+  <2>. QED BY <1>1, <2>1, <2>2, <2>3 DEF E3745, Committed
+<1>2. CASE dpc = "start" /\ dlab = "reg"
+  <2>1. drid = Root BY <1>2 DEF RP
+  <2>2. E3745 BY <1>2, ClientBy
+  <2>. QED BY <1>2, <2>1, <2>2 DEF E3745, Committed
+<1>3. CASE dpc = "start" /\ dlab = "read0"
+  <2>1. drid = Root BY <1>3 DEF RP
+  <2>2. D!T325 BY <1>3, ClientBy
+  <2>. QED BY <1>3, <2>1, <2>2 DEF D!T325, Committed
+<1>4. CASE dpc = "D1019"
+  <2>1. drid = Root BY <1>4 DEF RI, RSt
+  <2>2. D!D1019 BY <1>4, ClientBy
+  <2>. QED BY <2>1, <2>2 DEF D!D1019, Committed
+<1>5. CASE dpc \in {"D1040", "T370"}
+  <2>1. D!D1040 \/ D!T370 BY <1>5, ClientBy
+  <2>. QED BY <2>1 DEF D!D1040, D!T370, Committed
+<1>6. CASE dpc = "wake" /\ rpc # "done"
+  <2>1. D!WakeStep BY <1>6, ClientBy
+  <2>2. UNCHANGED cs /\ dpc' = "wake" BY <1>6, WakeKeeps
+  <2>. QED BY <2>1, <2>2 DEF D!WakeStep, Committed
+<1>7. CASE dpc = "wake" /\ rpc = "done"
+  BY <1>7, RetKeeps DEF Committed
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7 DEF Committed, RP, ClientStep
+
+THEOREM CommittedNonClient ==
+  ASSUME Committed, Producer \/ BeginRow \/ BeginRead \/ EndClient \/ UNCHANGED vars
+  PROVE Committed' /\ UNCHANGED obj
+<1>1. CASE Producer
+  BY <1>1, ProducerKeeps DEF Committed, Producer, Sched, BeginWalk, Begin, CallerStep,
+    EndWalk, FlushImp, FlushReg, clientV, dstate
+<1>2. CASE BeginRow \/ BeginRead \/ EndClient
+  BY <1>2, EdgeKeeps DEF BeginRow, BeginRead, EndClient, dstate, Committed
+<1>3. CASE UNCHANGED vars
+  BY <1>3 DEF vars, clientV, dstate, Committed
+<1>. QED BY <1>1, <1>2, <1>3
+
 ====
