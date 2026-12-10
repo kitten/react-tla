@@ -43,10 +43,10 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla',
   'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
-  'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending',
+  'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
@@ -151,6 +151,15 @@ const controls = [
   { name: 'end-walk-loses-root-commit', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
     theorem: 'EndWalkSync', find: 'THEN rs\' = "done" /\\ ph\' = "retry"',
     replace: 'THEN rs\' = rs /\\ ph\' = "retry"' },
+  { name: 'pending-run-stale-snapshot', file: 'FlightScalarRunWake.tla', module: 'RootPendingRun',
+    theorem: 'BeginPending', find: "ck' = Snap /\\ a0' = C!AbsC", replace: "ck' = ck /\\ a0' = C!AbsC" },
+  { name: 'pending-run-done-at-start', file: 'FlightScalarSchedule.tla', module: 'RootPendingRun',
+    theorem: 'PendingInit', find: '/\\ rs = "pending" /\\ cur = 1', replace: '/\\ rs = "done" /\\ cur = 1' },
+  { name: 'pending-run-read-loses-snapshot', file: 'FlightScalarRunWake.tla', module: 'RootPendingRun',
+    theorem: 'PendingFrame', find: 'dwake, ck, chead, wire, craw, ghostV>>',
+    replace: 'dwake, chead, wire, craw, ghostV>>' },
+  { name: 'pending-run-close-with-debt', file: 'FlightScalarSchedule.tla', module: 'RootPendingRun',
+    theorem: 'CloseAccounting', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
   { name: 'caller-pending-misses-reservation', file: 'RootCallerPending.tla', module: 'RootCallerPending',
     theorem: 'SymbolPending', find: 'pc \\in {"L5370", "L5371"}', replace: 'pc \\in {"L5371"}' },
   { name: 'caller-pending-omits-root-append', file: 'FlightScalarCallerCompose.tla', module: 'RootCallerPending',

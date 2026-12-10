@@ -3,12 +3,12 @@ EXTENDS RootCloseCount
 
 \* L5369 charges pending. At pc L5370 and L5371 the charge has no row;
 \* L5370 reserves the ID and L5371 materializes the import.
-LOCAL Reserved == IF cpc = "sym" /\ pc \in {"L5370", "L5371"} THEN 1 ELSE 0
+PendingReservation == IF cpc = "sym" /\ pc \in {"L5370", "L5371"} THEN 1 ELSE 0
 
 \* E7687 materializes the root row before E7821 marks its task complete.
-LOCAL RootDebt == IF rdone \/ cpc = "E7821" THEN 0 ELSE 1
+RootDebt == IF rdone \/ cpc = "E7821" THEN 0 ELSE 1
 
-RawPending == pend = RootDebt + Len(imp) + Len(reg) + Reserved
+RawPending == pend = RootDebt + Len(imp) + Len(reg) + PendingReservation
 CallerLedger == RawPending /\ SchedulePending
 
 LEMMA AppendLength ==
@@ -25,29 +25,29 @@ LEMMA SymbolPending ==
           \/ C!B!L5369 \/ C!B!L5370 \/ C!B!L5371 \/ C!B!L5373 \/ C!B!L5374
   BY DEF C!SymStep, C!callerVars
 <1>3. RootDebt' = RootDebt /\ RootDebt \in Nat BY <1>2 DEF RootDebt
-<1>4. pend = RootDebt + Len(imp) + Len(reg) + Reserved BY DEF RawPending
+<1>4. pend = RootDebt + Len(imp) + Len(reg) + PendingReservation BY DEF RawPending
 <1>5. reg' = reg BY <1>2
 <1>6. CASE C!B!L5369
-  <2>1. pend' = pend + 1 /\ imp' = imp /\ Reserved = 0 /\ Reserved' = 1
-    BY <1>2, <1>6 DEF C!B!L5369, Reserved
-  <2>2. pend' = RootDebt' + Len(imp') + Len(reg') + Reserved'
+  <2>1. pend' = pend + 1 /\ imp' = imp /\ PendingReservation = 0 /\ PendingReservation' = 1
+    BY <1>2, <1>6 DEF C!B!L5369, PendingReservation
+  <2>2. pend' = RootDebt' + Len(imp') + Len(reg') + PendingReservation'
     BY ONLY <1>1, <1>3, <1>4, <1>5, <2>1
   <2>. QED BY <1>5, <2>1, <2>2 DEF RawPending
 <1>7. CASE C!B!L5371
   <2>1. imp' = Append(imp, C!B!SymRow(sid, name)) /\ pend' = pend
-        /\ Reserved = 1 /\ Reserved' = 0
-    BY <1>2, <1>7 DEF C!B!L5371, Reserved
+        /\ PendingReservation = 1 /\ PendingReservation' = 0
+    BY <1>2, <1>7 DEF C!B!L5371, PendingReservation
   <2>2. Sq(imp') /\ Len(imp') = Len(imp) + 1 BY <2>1, AppendLength
-  <2>3. pend' = RootDebt' + Len(imp') + Len(reg') + Reserved'
+  <2>3. pend' = RootDebt' + Len(imp') + Len(reg') + PendingReservation'
     BY ONLY <1>1, <1>3, <1>4, <1>5, <2>1, <2>2
   <2>. QED BY <1>5, <2>2, <2>3 DEF RawPending
 <1>8. CASE C!B!L5370
-  <2>1. UNCHANGED <<pend, imp, Reserved>> BY <1>2, <1>8 DEF C!B!L5370, Reserved
+  <2>1. UNCHANGED <<pend, imp, PendingReservation>> BY <1>2, <1>8 DEF C!B!L5370, PendingReservation
   <2>. QED BY <1>2, <1>3, <2>1 DEF RawPending
 <1>9. CASE C!B!L5352 \/ C!B!L5353 \/ C!B!L5357 \/ C!B!L5359 \/ C!B!L5373 \/ C!B!L5374
-  <2>1. UNCHANGED <<pend, imp, Reserved>>
+  <2>1. UNCHANGED <<pend, imp, PendingReservation>>
     BY <1>2, <1>9 DEF C!B!L5352, C!B!L5353, C!B!L5357, C!B!L5359,
-                      C!B!L5373, C!B!L5374, Reserved
+                      C!B!L5373, C!B!L5374, PendingReservation
   <2>. QED BY <1>2, <1>3, <2>1 DEF RawPending
 <1>. QED BY <1>2, <1>6, <1>7, <1>8, <1>9
 
@@ -57,15 +57,15 @@ LEMMA RootEnqueuePending ==
 <1>1. Len(imp) \in Nat /\ Len(reg) \in Nat BY SqIs, WG!SeqFacts
 <1>2. /\ UNCHANGED <<pend, imp>>
        /\ reg' = Append(reg, C!ObjRow(rid, rtoks))
-       /\ RootDebt = 1 /\ RootDebt' = 0 /\ Reserved = 0 /\ Reserved' = 0
-  BY DEF C!E7687, C!symVars, RootDebt, Reserved
+       /\ RootDebt = 1 /\ RootDebt' = 0 /\ PendingReservation = 0 /\ PendingReservation' = 0
+  BY DEF C!E7687, C!symVars, RootDebt, PendingReservation
 <1>3. Sq(reg') /\ Len(reg') = Len(reg) + 1 BY <1>2, AppendLength
 <1>. QED BY <1>1, <1>2, <1>3 DEF RawPending
 
 LEMMA RootCompletePending ==
   ASSUME Sq(imp), Sq(reg), RawPending, C!E7821
   PROVE RawPending' /\ Sq(imp') /\ Sq(reg')
-BY DEF C!E7821, C!symVars, RawPending, RootDebt, Reserved
+BY DEF C!E7821, C!symVars, RawPending, RootDebt, PendingReservation
 
 \* Neither caller-internal mutation changes the committed schedule.
 LEMMA CallerKeepsSaved ==
@@ -83,7 +83,7 @@ THEOREM ReturnPending ==
   PROVE CallerLedger'
 <1>1. cpc = "ret" /\ cpc' = "idle" /\ UNCHANGED <<pend, imp, reg, rdone>>
   BY DEF EndWalk
-<1>2. RawPending' BY <1>1 DEF RawPending, RootDebt, Reserved
+<1>2. RawPending' BY <1>1 DEF RawPending, RootDebt, PendingReservation
 <1>3. WalkSync' BY ReturnSync
 <1>4. rdone' <=> rs' = "done" BY <1>1, <1>3 DEF WalkSync
 <1>5. Len(imp') \in Nat /\ Len(reg') \in Nat BY <1>1, SqIs, WG!SeqFacts
@@ -91,7 +91,7 @@ THEOREM ReturnPending ==
 <1>7. SR' \in Seq({0, 1}) BY <1>5, <1>6, SeqDef
 <1>8. Len(SR') = Len(reg') BY <1>5, <1>6, <1>7, LenProperties
 <1>9. pend' = (IF rdone' THEN 0 ELSE 1) + Len(imp') + Len(reg')
-  BY <1>1, <1>2, <1>5 DEF RawPending, RootDebt, Reserved
+  BY <1>1, <1>2, <1>5 DEF RawPending, RootDebt, PendingReservation
 <1>10. /\ K(pend, "pend")' = pend' /\ K(imp, "imp")' = imp' /\ K(reg, "reg")' = reg'
        /\ SI' = Len(imp')
   BY <1>1 DEF K, SI
@@ -115,8 +115,8 @@ THEOREM LiveCallerPending ==
     BY <1>7 DEF C!R3668, C!R3686, C!SymRet, C!symVars
   <2>2. RootDebt' = RootDebt
     BY <1>7, <2>1 DEF C!R3668, C!Enter, C!R3686, C!SymRet, RootDebt
-  <2>3. Reserved = 0 /\ Reserved' = 0
-    BY <1>7 DEF C!R3668, C!Enter, C!R3686, C!SymRet, Reserved
+  <2>3. PendingReservation = 0 /\ PendingReservation' = 0
+    BY <1>7 DEF C!R3668, C!Enter, C!R3686, C!SymRet, PendingReservation
   <2>. QED BY <1>1, <1>2, <2>1, <2>2, <2>3 DEF CallerLedger, RawPending
 <1>. QED BY <1>3, <1>4, <1>5, <1>6, <1>7
 
