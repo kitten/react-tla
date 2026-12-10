@@ -1006,6 +1006,13 @@ The combined product and sampled-release proof did not verify in two
 probes capped at 145 s and 140 s. No product VA preservation or
 coverage closure is recorded for this result.
 
+The audited root-row provenance from `e881eeb` proves the live
+one-run RP invariant under CP. It also proves that the listener and
+deferred-read paths reach P1344 with the authored encoded row, if
+regular BeginRow captures that row. The audit reproduced 169
+obligations and all five controls. Exact capture of each run's BR or
+SR and correspondence between those authored rows remain open.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
