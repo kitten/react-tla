@@ -584,3 +584,15 @@ After the RootCount rename, the combined scratch rerun of
 runners. This checks their proof and control sets after the rename,
 not the separately staged RootAccountLink theorem or the temporal
 join.
+
+The audited temporal join from `fe7e4b9` supersedes the earlier
+hand join. The two proof modules extend the same live H context,
+and `RASpecCP` proves root accounting on every such run under CP.
+The audit reproduced 13 join obligations, the 21-item runner
+(including RootAccount itself) and the separately staged 46
+RootAccountLink obligations after the rename. It also confirmed
+that SANY loads the shared context. CP retains explicit finiteness
+and at most three keys. This discharges the per-run IDP premise
+under CP, not the deletion product's row/step assumptions or
+follower totality. Released-value and completion preservation,
+larger IDs and Q62 remain open.
