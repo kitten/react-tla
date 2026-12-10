@@ -385,3 +385,20 @@ The two proof modules are evaluation evidence, not yet part of
 check:proofs. They cover one run's count update, not K3, the cross-run
 wait relation, pending row counts, larger IDs or the full behavior
 lift. Q62 and coverage totals are unchanged.
+
+The audited `d9a5d05` [retained-wait proofs](runner-evaluation-tla-ts-proofs.md#follow-up-retained-and-removed-waits-of-one-wake)
+check the one-wake count relation and conditional release status using
+tla-ts 0.0.20. The four modules reproduce 1325, 197, 297 and 43 proof
+obligations. The audit reproduced all 14 controls, plus a scratch
+control that shows the proof needs the K3 cut. Agreement at return
+assumes both wakes reach it and does not compare the released values.
+These are evaluation proofs, not part of `check:proofs`.
+
+Whole-run accounting still needs to derive the kept-list and outside
+count premises at each handoff, handle pending-row closure, and preserve
+release and completion observations. Loading the exact deletion product
+hits `EnabledWrapper` on fairness through nested substituted instances.
+Removing those definitions in scratch still needs a larger Node stack
+to load the product. No all-size reduction or Q62 closure follows.
+The 35 producer rows and 76 iterator cells remain open, with two
+counted FAILs.

@@ -290,3 +290,182 @@ Mutants (all exit 3, failure at the named theorem):
 | `zero-direction-reversed` | adds: retained zero gives a root count of zero | that theorem | 17 s |
 
 Fresh run times: ReleaseSplit about 2 s, ReleaseSplitChain about 11 s.
+
+## Follow-up: retained and removed waits of one wake
+
+Four proof modules, checked with `tla-ts tlapm` 0.0.20 over the live
+`FlightRefRelease`, `ReleaseSplit` and `FlightScalarDecodeCompose`. Each
+summary count equals the proved count. None uses `PICK`. The candidate
+`2404833` is context only; none of its modules is imported.
+
+- [ReleaseLink.tla](runner-evaluation-tla-ts-proofs/ReleaseLink.tla),
+  1325 obligations. A driver-first product of two wakes of one key. `Bg`
+  is a `ReleaseSplit` run on the list `bL`. `Sm` is a `FlightRefRelease`
+  run on `sL`, the references at the kept positions `kp` of `bL`, in
+  order: position `k` is `Sm` position `Rk(k) + 1`, with `Rk(k)` the kept
+  positions before `k`. Each `Bg` step leaves the same statement for `Sm`
+  at a kept position and no step at a removed one. `Owners`, the list
+  lengths and `kp` are arbitrary.
+- [ReleaseLinkChain.tla](runner-evaluation-tla-ts-proofs/ReleaseLinkChain.tla),
+  197 obligations. The link over two runs of the live decoder: each
+  `WakeStep` is a step of the link (`ChainLinkStep`), and the import-row
+  handoff `E3745` in both runs establishes the start relation from
+  `Proj`, nonnegative `Out`, and equal chunk status
+  (`ChainLinkStart`, `ChainLinkStartRel`). Here `Ids` is `0 .. 3`.
+- [ReleaseStatus.tla](runner-evaluation-tla-ts-proofs/ReleaseStatus.tla),
+  297 obligations. One run: an owner is released only after a counted
+  reference and then has count zero; a blocked owner with a counted
+  reference has a positive count. `DoneStatus`: at the return, an owner is
+  released iff the list has a reference of it and its outside count is 0.
+- [ReleaseCommit.tla](runner-evaluation-tla-ts-proofs/ReleaseCommit.tla),
+  43 obligations. The release status of both returned wakes.
+
+`ReleaseLink` and `ReleaseLinkChain` extend `TLAPS` and use `PTL`. Three
+controls with a false primed or temporal claim fail at the `PTL` step.
+
+### How the small count comes from the retained list
+
+`Out(h) = bext0[h] - sext0[h]` is the outside count of `Bg` that `Sm` does
+not have: references of `h` on removed fields in other lists.
+`SRet(h) = sext0[h]` plus the kept references of `h` that `Bg` has not
+yet counted down.
+
+- `ProjCnt`: `k |-> Rk(k) + 1` is a bijection from the kept references of
+  `h` to the references of `h` in `sL`, so `Cnt(sL, h)` is the number of
+  kept references of `h`.
+- `LinkStart`, `LinkInit`: at the start of both wakes, `sdeps[h] = SRet(h)`.
+- `LinkStep`: unless the step is a cut, each `Bg` step with its follower
+  step keeps the coupling `Rel`: `sdeps[h] = SRet(h)`, the same release
+  status and release count, `Sm` at the aligned statement, and
+  `PassedInv`.
+- `LinkInvariant`: every behaviour of the product satisfies `Rel`. A cut
+  state only stutters.
+- `SmallCount`: `bdeps[h] = sdeps[h] + Out(h) + Removed(h)`, with
+  `Removed(h)` the removed references of `h` still listed.
+- `HandoffOut`: when each wake starts as `E3745` starts it, `Out(h)` is
+  the count difference less the removed references of `h` in this list.
+- `RemovedWake`: with no kept positions and `sext0` unchanged, the
+  retained count is unchanged. This does not constrain what `Bg` releases.
+
+### When a retained-zero step is matched or must cut
+
+At the release test `L2045` of a kept reference of owner `h`
+(`RetainedZeroStep`):
+
+- a `Bg` release is always an `Sm` release;
+- `Sm` releases alone exactly when `SRet(h) = 0`, `Out(h) + Removed(h) > 0`
+  and `h` is blocked. This is `K3Cut`. Otherwise the two branches agree.
+
+`Bg` releases `h` at a removed reference (`RemovedCut`) only if no
+reference of `h` in the list is kept (`RemovedCutNoKept`). `Sm` has no
+step for it.
+
+At the return of both wakes (`CommitMatch`):
+
+- `Sm` released `h` and `Bg` did not iff `sext0[h] = 0`, `h` has a kept
+  reference and `Out(h) > 0`;
+- `Bg` released `h` and `Sm` did not iff `bext0[h] = 0`, `h` has no kept
+  reference and the list has a reference of `h`.
+
+If both wakes reach `done`, a `K3Cut` with `Out(h) = 0` is matched
+in release status at return. A cut with `Out(h) > 0` still differs at
+return, which is the commit-point K3 condition of the `2404833` link.
+`DoneAgree` gives the same status and `bdeps = sdeps + Out` at the
+return of an uncut product. These theorems prove neither where in the
+list `Bg` releases nor equality of the released values.
+
+### What this does not cover
+
+- Pending-row closure: the `pendingChunks` count and an earlier close of
+  `Sm` after the root row are not in these modules.
+- Totality and progress: `FollowerAt` proves that the follower is at the
+  matched statement with the same `sst`, reads the same reference and
+  takes the same loop branch. That each follower action is enabled then
+  is a reading of the action text (`ENABLED` is not supported). No
+  liveness is proved.
+- Larger ID domain: `ReleaseLink`, `ReleaseStatus` and `ReleaseCommit`
+  hold for any `Owners`. The live chain still has `Ids == 0 .. 3`; the
+  open ID domain of `9e35192` is not on the live path.
+- Run-level accounting: that `Out(Root)` at each kept-key handoff counts
+  exactly the removed references of the root on lists not yet woken, over
+  a whole H run, is not proved. K2, K4, the B10 renaming, the witness
+  choice and `WakeExact` stay open.
+- Full Q62: no coverage unit closes, and no decided question changes.
+
+### Controls
+
+Mutants, each exit 3 with a failure at the named theorem. Times are with
+three jobs in parallel.
+
+| Mutant | Edit | Fails | Time |
+| --- | --- | --- | --- |
+| `l2045-release-at-one` | `L2045` releases at `deps <= 1` | `LinkStep` | 59 s |
+| `l2273-minus-two` | `L2273` takes 2 | `LinkStep` | 47 s |
+| `proj-off-by-one` | `sL[Rk(k)]` in `Proj` | `ProjCnt`, `LinkStep`, `FollowerAt` | 71 s |
+| `sret-big-outside` | `SRet` uses `bext0` | `RetNx`, `BSplit`, `LinkStep`, `SmallCount`, `RemovedCutNoKept` | 67 s |
+| `match-removed` | removed positions are matched | `FollowerAt` | 54 s |
+| `no-removed-cut` | `Cut` omits `RemovedCut` | `LinkStep` | 43 s |
+| `k3-any-retained-zero` | `K3Cut` omits `bdeps # 0` | `RetainedZeroStep` | 30 s |
+| `no-passed-inv` | `Rel` omits `PassedInv` | `LinkStep`, `RemovedCutNoKept` | 38 s |
+| `e3745-oext-minus-one` | `E3745` `oext'` minus 1 | `ChainLinkStart` | 67 s |
+| `chain-follow-always` | `Sm` steps at every `Bg` step | `ChainLinkStep` | 17 s |
+| `l2045-release-unblocked` | `L2045` omits the blocked test | `SStepInv` | 38 s |
+| `l2016-no-init` | `L2016` keeps `ost` | `SStepInv` | 11 s |
+| `status-no-done-at` | `SInv` omits `DoneAt` | `DoneStatus`, `SStepInv` | 36 s |
+| `kc-all-positions` | `KC` counts all positions | `CommitMatch` | 18 s |
+
+`match-removed` makes `Follow` false at removed positions, so `LinkStep`
+still holds; `FollowerAt` catches it.
+
+An independent scratch control that removes `K3Cut` from `Cut` fails
+`LinkStep`. It is separate from the 14 controls above.
+
+A finite TLC control of the product (tla-ts 0.0.20, scratch, not
+committed) used definition-only copies with `IsList(q)` as
+`DOMAIN q = 1 .. Len(q)`. With two owners, `NB = NS = 3`, every list, every
+kept set and outside counts in `0 .. 2`: 1,248,384 distinct states,
+depth 23, `Rel` holds and no deadlock. Probes reach a `K3Cut`, a `K3Cut`
+with no removed reference left in the list, a `RemovedCut`, an uncut
+release, an uncut return with `Out > 0` and an uncut return with a
+release. A start with one extra `Sm` count violates `Rel` in the initial
+state. With outside counts in `0 .. 1`, no uncut return has `Out > 0` and
+a kept reference, as `CommitMatch` gives.
+
+### Runtime
+
+Fresh runs: ReleaseLink 16–25 s, ReleaseLinkChain 16–20 s, ReleaseStatus
+2 s, ReleaseCommit 6 s. The 14 mutants take 3 min 20 s with three jobs.
+`proj-off-by-one` alone takes 50 s: its 7 unprovable obligations run the
+backend cascade to its timeouts, as for `proof-wake-unready` above.
+
+### Loading the 2404833 product
+
+Scratch probes with the `2404833` `FlightScalarRunWake` and
+`FlightScalarRunWakeLink` and the other live modules:
+
+- Attempt 1: a trivial theorem over `EXTENDS FlightScalarRunWakeLink`
+  aborts in 0.7 s: `Operator "EnabledWrapper" not found`,
+  `Expr.Anon: 4`.
+- Attempt 2: with its four `ENABLED` definitions replaced, the same
+  failure. One substituted `INSTANCE FlightScalarRunWake` reproduces it.
+  Minimal probes isolate the cause to `WF_` reached through a nested
+  substituted instance. A single substituted instance of a module that
+  defines `WF_` loads. With both `Fair` definitions replaced, the
+  RunWake instance loads.
+- With these edits, the product crashes tla-ts with `RangeError: Maximum
+  call stack size exceeded`. With `node --stack-size=30000` it loads and
+  proves the trivial theorem in 3.7 s.
+
+So a proof over that product needs fairness and `ENABLED` checks outside
+the modules that proofs load, and a larger stack for the prover process.
+
+### Next theorem
+
+Run-level root accounting over the live H chain: at every commit point of
+the deletion product, `Bg`'s root count is `Sm`'s plus the references of
+the root on removed fields still listed, and each kept key's list in `Sm`
+is the kept part of its list in `Bg`. Then each kept-key handoff meets
+the premises of `ChainLinkStart` with `Out(Root)` the removed references
+on lists not yet woken. The run theorem still needs to show how each
+removed-key wake changes the driver's accounting. It needs the product
+loaded as above.
