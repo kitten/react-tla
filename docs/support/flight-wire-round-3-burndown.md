@@ -1510,3 +1510,11 @@ of P6542 supplies the fact. The P1237 copy then seeds committed field
 history given ParsedHistory. The audit reproduced 102 obligations
 and two controls. The boxed cursor invariant does not establish
 history or sample occurrence. No coverage unit closes.
+
+The audited one-run sample theorem in `49c50cf` starts history at
+actual P1344, seeds the committed slot at P1237 using the exhausted
+cursor, and preserves it in the suffix. Under CP every qualifying
+idle released sample after those edges returns the authored symbol.
+The audit reproduced 60 obligations (35 seed) and all three controls.
+It does not prove either edge or the sample occurs, a paired run,
+source transfer or coverage closure.
