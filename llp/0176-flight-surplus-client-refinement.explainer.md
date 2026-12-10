@@ -1094,5 +1094,10 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     with positive natural `RetP` and `RetText = FALSE`. The focused
     tla-ts 0.0.20 audit proved 22 obligations and caught three controls.
     The shared text join still proves 99 obligations and catches its
-    seven controls. Zero return width and record client safety are
-    outside this result.
+    seven controls. `FlightSurplusRecordClientProof` uses the ref
+    certificate to derive `WordNext` on lengthening dispatch and the
+    read gate to derive `Idle`. Under the live ref assumptions it
+    proves the image safety spec and all ten B13 laws. The focused
+    audit proved 142 obligations and caught seven client controls.
+    The unchanged 50,337-state profile and all ten model controls
+    passed. Zero return width stays outside both proofs.

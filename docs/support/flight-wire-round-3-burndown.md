@@ -978,3 +978,11 @@ end in either order, without assuming parsed agreement at Ready.
 The audit reproduced 30 obligations and two controls. Row widths,
 RowP, per-run RvVI, temporal LP and paired KeyOf agreement remain
 premises. Later preservation, matching histories and Q62 remain open.
+
+The audited positive-width record client from `4914181` derives
+WordNext and Idle for live lengthening dispatch, then proves the image
+safety spec and all ten B13 laws under the ref writer hypotheses.
+The audit reproduced all 142 client obligations, seven client controls,
+the join proof and three controls, and the unchanged profile and ten
+model controls. The scalar-only case, source transfer, reachability,
+liveness, completion and Q62 remain outside the result.
