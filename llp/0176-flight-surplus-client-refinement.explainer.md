@@ -30,11 +30,10 @@ for every size the bound on the submitted entries that the join needs.
 B9 proves the transport step premise of B7 for every size, with the
 live count `NSub`, and applies the join of B8 to that count. B10
 proves for every size that the record widths and the writer row ID of
-the live jobs are natural, as B6 needs.
-
-The result is a checked proof about two models. It does not show that
-a producer composition makes a word that meets the premise, and it
-gives no source transfer.
+the live jobs are natural, as B6 needs. B11 applies the audited text
+prefix to the live long-text return composition and carries B5 to its
+image. The other producer compositions do not get that transfer here.
+There is no source transfer.
 
 ## Behaviour
 
@@ -211,11 +210,9 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 
 **Not claimed.**
 
-- No producer word of a live composition. B6 checks the entry word of
-  the layout over abstract IDs and units, and that the live rows of
-  `FlightRecordReturnDemand` are that word when its hypotheses hold. No
-  composition of LLP 0155 B11 or B12 is shown to dispatch that word. The hand proofs of LLP
-  0155 B12 and B16 remain the link from the producer models to `SN`.
+- B5 itself assumes the producer word. B11 supplies it for the
+  long-text return composition only. The other producer compositions
+  do not get a checked transfer here.
 - No source transfer. The link from `FlightSurplusClient` to the pinned
   client is the prose of LLP 0155 B2–B7.
 - No liveness, completion, delivery, callback order, EOF, `then` with
@@ -838,6 +835,43 @@ selection. Their models are checked above, and the agreement of
   the definition in `FlightRecordReturnDemand` is pinned.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
+### B11: From the audited text prefix to the live surplus client
+
+Prose-only. The proof uses the projected `CSpec` of
+`FlightSurplusTextProjectionProof`, whose live definitions and transport
+core are pinned by B8–B10. The inherited job assumptions are `JobCount`,
+`JobRecs` and `JobOnce`. `TextClientHyp` requires `RetText`, `RetP = 1`,
+natural `Calls`, `NReg = QNReg`, `RPair = QRPair` and `NRoot = 2`.
+The live text instance uses `WriterKind = "text"` and `CWitness = "off"`.
+The live relation also assumes `Want = 0`. The surplus projection does
+not use that bound.
+
+`TextDispatchInput` takes the exact `CLift(JobNext)` action with a
+one-entry increase in the decoder's regular row count. Its state
+hypotheses are `TextInv` on both sides and `TR!TOK(sub, NSub)` before the
+action. Only a transport read can make this change. The read leaves
+`wire` and `sub` unchanged, so both certificates are prefixes of the
+same submitted word. The post-prefix bounds the new row, and the
+pre-prefix selects the next certified row. The certificate gives its
+type, ordinal and writer/terminal reference conditions. The read
+advances `rd`, so `CLift` supplies `SC!Idle` and the exact
+`SC!DispatchStep`. Together these give the input of B1. No additional
+word premise is assumed on the live action.
+
+`TextClientStep` sends a dispatch to that input, a client-only action to
+the corresponding client action, and the other producer or transport
+actions and stutters to stutter on the client projection. `TextClientSpec`
+uses `TextJoined` and `TextBinding` to supply the certificate hypotheses
+on the behavior. `TextClientLaws` then applies the checked client
+refinement and B5, proving `SC!SN!Spec` and the ten laws in the live
+`MappedLaws` for the text product under these hypotheses.
+
+This is symbolic safety at arbitrary modeled sizes, with no finite
+reduction or cutoff under Q60. The two finite text configurations and
+their controls are regressions. This proof does not show that any
+schedule or witness is reachable, that React supplies the model
+behaviors, or that they complete fairly. It gives no Q62 qualified pass.
+
 ## Sources
 
 The sources are those of LLP 0155. This LLP cites no new upstream line.
@@ -876,7 +910,8 @@ binding of B9. `FlightSurplusLiveJoinProof` extends
 `FlightSurplusDispatchBridgeProof`, instances
 `FlightTransportBindingProof` as `LB`, and holds the live join of B9.
 `FlightYieldJobsProof` extends the live module `FlightYieldJobs` and
-holds the proof of B10.
+holds the proof of B10. `FlightSurplusTextClientProof` extends the audited
+text join and applies the B5 client laws under the live text substitution.
 
 ## Rulings
 
@@ -960,10 +995,12 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     each, on each side. The quick record and text sections took 55 and
     33 seconds, against 61 and 34 seconds at the base commit. The
     unverified runs are listed in B10.
-11. **Open.** The rest of the link from a producer composition to
-    `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
-    and `FlightPublicationBlocks` to `EntryRow`, the other live
-    hypotheses of B6, and the application of the checked join to a
-    live composition.
-    Until these are met, no composition is shown to meet B1, and no
-    source transfer is claimed.
+11. **Text client transfer.** tla-ts 0.0.20 proved all 140 obligations
+    and rejected the five proof controls in 55 seconds with `--jobs 3`.
+    The controls remove the certificate use, the post-prefix, the idle
+    gate, the audited join and B5, respectively. The two existing text
+    profiles passed in 4.2 and 11.2 seconds, and all 12 selected model
+    controls were caught.
+12. **Open.** The corresponding links from `FlightReturnDemand` and
+    `FlightPublicationBlocks` to the client premise are outside B11.
+    The other live row hypotheses and source transfer remain open.
