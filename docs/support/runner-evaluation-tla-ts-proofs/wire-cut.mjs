@@ -41,11 +41,11 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
-  'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla', 'FlowEntryStep.tla',
+  'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushSuccessor.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla', 'FlowEntryStep.tla',
   'RetryEntryStep.tla', 'WireRetryEntry.tla', 'RetryExitStep.tla', 'WireRetryExit.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'RootClosePair.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushSuccessor', 'WireFlushEntry', 'FlushEntryGuards',
   'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'RetryExitStep', 'WireRetryExit', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun', 'RootClosePair',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
@@ -60,6 +60,13 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'flush-successor-no-dequeue', file: 'WireFlushSuccessor.tla', module: 'WireFlushSuccessor',
+    theorem: 'FlushImpEquations', find: "simp' = Tail(simp)", replace: "simp' = simp" },
+  { name: 'flush-successor-no-skip', file: 'WireFlushSuccessor.tla', module: 'WireFlushSuccessor',
+    theorem: 'FlushImpEquations', find: 'IF keep THEN sskip ELSE {Tail(simp)[k].id : k \\in DOMAIN Tail(simp)}',
+    replace: 'sskip' },
+  { name: 'flush-successor-no-iq-append', file: 'WireFlushSuccessor.tla', module: 'WireFlushSuccessor',
+    theorem: 'FlushImpSuccessorExact', find: 'Sm!dstate, ImpIQ, srq', replace: 'Sm!dstate, siq, srq' },
   { name: 'retry-exit-keeps-skip', file: 'RetryExitStep.tla', module: 'RetryExitStep',
     theorem: 'FlushEndSuccessor', find: "fd' = FALSE /\\ skip' = {}", replace: "fd' = FALSE /\\ UNCHANGED skip" },
   { name: 'retry-exit-always-admits-flow', file: 'WireRetryExit.tla', module: 'WireRetryExit',
