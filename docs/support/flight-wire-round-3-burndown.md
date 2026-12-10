@@ -1390,3 +1390,11 @@ committed exit and flow modules close 58 and 38 obligations (summaries
 57 and 37). The scratch exclusions check separately. These are
 one-edge facts under the guards, not a finite chain, an ENABLED
 theorem, a fair schedule or coverage closure.
+
+The audited written-map suffix in `724aa6f` carries written references
+from a changing joint P1344 seed with the fixed rows and KeptSources.
+Under both live specs and CP it supplies the retained pair on later
+changing kept done returns, without consulting later parse rows.
+The audit reproduced all 159 one-run and 44 paired obligations and
+rejected all three controls. The seed's existence and integration
+with the commit-value suffix are separate. No coverage unit closes.
