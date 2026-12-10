@@ -558,3 +558,13 @@ controls. The live step relation is checked only at two profiles
 live read definitions are linked by text pins. The all-size live
 transport mapping, composition-specific submitted bound, checked
 B6/B7 join and source transfer remain open. No coverage unit closes.
+
+The audited submitted-entry bound and B6/B7 bridge from `dad3798`
+reproduce 236 and 96 obligations and all 19 controls. The flush
+core's safety steps are pinned to the live text, with the integration
+rejecting pin matches in comments or beyond the module terminator.
+The bound entry and all eight controls passed again with that guard.
+The certificate join is conditional on TOK, the B6 constants and
+the composition's entry-count identity. It does not establish TOK
+for each live state, identify its submitted index with NSub, or
+transfer fairness or source behavior. No coverage unit closes.

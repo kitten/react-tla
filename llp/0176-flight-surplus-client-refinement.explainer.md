@@ -25,7 +25,8 @@ of [LLP 0178](0178-flight-surplus-producer-word.explainer.md). It also
 checks that the live rows of `FlightRecordReturnDemand` are that entry
 word. B7 checks the read order of the client of the iterator transport
 for every size, under a transport step premise that is checked only at
-finite profiles.
+finite profiles. B8 joins B6 and B7 in one checked theorem, and proves
+for every size the bound on the submitted entries that the join needs.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -390,7 +391,7 @@ a `Y` row only to test that they are nonempty.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a
   producer transition, a run or a dispatch of a composition. B7 proves
-  the read order under a transport step premise.
+  the read order under a transport step premise. B8 joins B6 and B7.
 
 A full `check:proofs` run verifies these proof dependencies with
 their own entries. A focused `--only` run checks the selected entries,
@@ -493,13 +494,114 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 - The compositions extend the live module, restrict its steps by
   `JobNext`, and add client steps that do not change `wire`, `rd`,
   `dec` or `sub`. The finite check does not use their constants.
-- For a composition, `NSub <= reg <= NReg = Done`, by its assumption
-  `NReg = QNReg`. Then `Dispatched` with `F <- CRow` gives that
-  `CRows(dec)` is a prefix of `[k \in 1 .. Done |-> CRow(k)]`, and B6
-  gives the producer invariant on each prefix of that word under its
-  live row mapping and constants hypotheses. Those hypotheses and
-  the submitted bound are still needed. No checked theorem joins B6
-  and B7.
+- B8 checks the join of `Dispatched` and B6, and the bound
+  `n <= reg <= NReg` for each transport state `TOK(sub, n)` of the live
+  `Spec`. For a composition, `NReg = Done` is its assumption
+  `NReg = QNReg`, a hand step. The live row hypotheses of B6 are still
+  by hand.
+- No source transfer, no Q62 qualified pass and no Q60 cutoff.
+
+### B8: The dispatched rows are a producer state, with a checked bound
+
+Prose-only. No checker configuration names this rule.
+`pnpm check:proofs` checks it.
+
+B6 gives the producer invariant on each prefix of the live entry word.
+B7 gives that the decoded IDs are a prefix of the submitted IDs, for the
+count `n` of submitted entries. B8 joins the two. It also proves for
+every size that `n` is at most `NReg`.
+
+**The join.** `Bridge` of `FlightSurplusDispatchBridgeProof`: assume
+`LiveRowConsts` of B6, `TOK(s, n)` of B7 for some `s` and `n`, and
+`n <= ER!Done`. `LW` is the live entry word
+`[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. `DRows` is the row
+`ER!EntryRow(dec[j])` of each decoded ID. Then:
+
+- `WriterConsts` holds and `Len(dec) <= n`;
+- `DRows` is `SubSeq(LW, 1, Len(dec))`;
+- `InvOf(SubSeq(LW, 1, n), ItAt(n), WdAt(n), DnAt(n), DRows)` holds.
+
+The last part is the producer invariant of LLP 0178 with the first `n`
+entry rows pushed and `DRows` dispatched. The proof uses `LiveWord` of
+B6. It uses `Dispatched` of B7 with `F <- ER!EntryRow`, through an
+`INSTANCE` of `FlightEntryTransportProof`. `PrefixOf` gives the prefix
+of a word that a row map defines.
+
+**The live core.** `FlightIteratorFlushCore` holds the constants, the
+variables, the steps and `Spec` of `FlightIteratorHintsFlush`. It omits
+the `RECURSIVE` operators, the instance of `FlightOrdinaryHints`, the
+properties and the assumptions, so the pinned prover loads it. Each
+paragraph of the core after its `EXTENDS` line is pinned by text to the
+live module. Each pinned paragraph must start a live line, and the next
+live line must not be indented. The `EXTENDS` line and the first live
+assumption are also pinned. A changed pin stops the run before any
+proof. So `Init`, `Next` and `Spec` of the core have the text of the
+live module.
+
+**The submitted bound.** `FlightSubmittedBoundProof` proves, for every
+constant that meets `RegHyp`:
+
+- `BoundAlways`: `Spec => []QInv`. `RegHyp` is the first assumption of
+  the live module, `NReg \in Nat /\ NReg >= 1 /\ NRoot \in 1 .. NReg`.
+  `QInv` says that `reg` is in `0 .. NReg`, that the queue `rq` holds
+  each pair whole, and that no regular entry ID in `rq` or in
+  `wire \o sub` is above `reg`. The proof uses no other assumption.
+- `SubmittedBound`: assume `RegHyp` and `QInv`. If `TOK(sub, n)` holds,
+  then `n <= reg` and `reg <= NReg`.
+
+**The joined statement.** `Joined` of
+`FlightSurplusDispatchBridgeProof`: assume `LiveRowConsts`, `RegHyp`
+and `NReg = ER!Done`. Then `Spec` of the core implies this in each
+state: each `n` with `TOK(sub, n)` gives the producer state of `Bridge`.
+The proof uses `BoundAlways`, `SubmittedBound` and `Bridge`. `SameTOK`
+shows that the two instances of the transport give the same `TOK`.
+
+`surplus-dispatch-bridge.proofs.mjs` pins the statements of `LiveWord`,
+`Dispatched`, `SubmittedBound` and `Joined`. It also pins the premises
+and live texts of the entries of B6, B7 and the bound. `LiveRow`,
+`TransportStep` and `BoundAlways` must be the goals of their own
+checked entries. The bridge module proves 96 obligations and the bound
+module proves 236. Neither has a `PICK` step.
+
+**Mutants.** Nineteen one-edit mutants must each make their named
+theorem fail, and each does:
+
+- bound, live step edits: a push past `NReg`; a root row past `NRoot`;
+  the next entry queued with a skipped ID; a hint chunk as a regular
+  row; a pair split over two regular entries (`StepQ`);
+- bound, hypothesis and statement edits: `RegHyp` without the `NRoot`
+  bound (`StepQ`); every queued entry submitted, `n = reg`, and a
+  transport state with no last regular ID (`SubmittedBound`);
+- bridge, premise edits: no bound `n <= ER!Done`; no `LiveRowConsts`;
+  only the read point `ReadOK` in place of `TOK` (`Bridge`);
+- bridge, statement edits: the rows of the next IDs; every submitted
+  entry read (`Bridge`); a prefix past the end of the word (`PrefixOf`);
+- bridge, dependence edits: the proof without `Dispatched` or without
+  `LiveWord` (`Bridge`);
+- joined edits: no `NReg = ER!Done`; `NReg = ER!Done + 1`; the proof
+  without `SubmittedBound` (`Joined`).
+
+The three edits that remove a fact from a proof test proof dependence,
+not an actual violation. A failed proof shows only that the proof uses
+the edited text.
+
+**What remains.**
+
+- The all-size transport step binding of B7 is not proved. `Joined`
+  holds for each `n` with `TOK(sub, n)`. It does not show that a state
+  of the live `Spec` meets `TOK(sub, n)` for some `n`, or that
+  `n = NSub`. That is the transport step premise of B7, which is checked
+  only at two finite profiles.
+- `LiveRowConsts` under the live substitution is by hand, as in B6.
+- `NReg = ER!Done` is by hand. In `FlightRecordReturnDemand` it is the
+  assumption `NReg = QNReg`, with `QNReg == Done` and
+  `Done == ER!Done`. That `ER` is a substituted instance, so the
+  transfer also uses the live substitution from B6. The prover does
+  not load that module.
+- The transfer of `BoundAlways` to a composition is by hand. `DInit` of
+  `FlightRecordReturnDemand` implies `Init`, and each step of `DNext` is
+  a `Next` step or keeps `vars`. So each step meets `[Next]_vars`.
+- The core covers `Spec`, not `FairSpec`.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
 ## Sources
@@ -529,6 +631,12 @@ extends `FlightSurplusLayoutWordProof`, instances
 `FlightEntryTransportProof` extends it and holds the proof of B7.
 `FlightEntryTransportLive` extends `FlightIteratorHintsFlush`, instances
 `FlightEntryTransport` as `TR` and has the two checked properties of B7.
+`FlightIteratorFlushCore` is the pinned core of the live module of B8.
+`FlightSubmittedBoundProof` extends it, instances `FlightEntryTransport`
+as `TR` and holds the bound of B8. `FlightSurplusDispatchBridgeProof`
+extends `FlightSurplusLiveRowProof`, instances
+`FlightEntryTransportProof` as `TR` and `FlightSubmittedBoundProof` as
+`BP`, and holds the join of B8.
 
 ## Rulings
 
@@ -577,9 +685,19 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    `FlightEntryTransportLive` (795 and 145 distinct states) and its
    four mutants, in about one second. The live modules did not change,
    so their finite checks were not run again.
-8. **Open.** The rest of the link from a producer composition to
+8. **Join and bound.** `pnpm check:proofs` proves the 236 obligations
+   of `FlightSubmittedBoundProof` and the 96 obligations of
+   `FlightSurplusDispatchBridgeProof` of B8, and their 19 mutants fail.
+   On 2026-12-10, tla-ts 0.0.20 took about 19 seconds for the nine bound
+   items with `--jobs 4`, and about 116 seconds for the twelve bridge
+   items with `--jobs 2`. Each item took less than one minute. A run
+   with an edited live paragraph, an edited core paragraph, or an
+   indented line after a pinned paragraph stopped before any proof. The
+   live modules did not change, so their finite checks were not run
+   again.
+9. **Open.** The rest of the link from a producer composition to
    `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
    and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
-   B6, and the transport step premise of B7 for every size. Until
-   these are met, no composition is shown to meet B1, and no source
-   transfer is claimed.
+   B6, `NReg = Done` and the transfer of B8 to a composition, and the
+   transport step premise of B7 for every size. Until these are met, no
+   composition is shown to meet B1, and no source transfer is claimed.

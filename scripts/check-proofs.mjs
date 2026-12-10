@@ -64,6 +64,24 @@ function stage(folder, label, files, edit) {
   return dir;
 }
 
+// Compare live pins against executable text, not definitions quoted in
+// comments or written after the module's closing line.
+function liveCode(source) {
+  let depth = 0;
+  return source.replace(/"(?:\\.|[^"\\])*"|\(\*|\*\)|\\\*[^\n]*|./gs, (token) => {
+    if (token === '(*') {
+      depth++;
+      return '';
+    }
+    if (token === '*)' && depth) {
+      depth--;
+      return '';
+    }
+    if (depth) return token === '\n' ? '\n' : '';
+    return token.startsWith('\\*') ? '' : token;
+  }).split(/^={4,}[ \t]*$/m, 1)[0];
+}
+
 // A dependency may instance only the modules it names, and those must be
 // staged beside it (LLP 0176 B3).
 function checkModule(file, expectedExtends, expectedAssumption, instances = []) {
@@ -127,7 +145,10 @@ try {
     // A live module that the prover cannot load is pinned by text: it takes
     // the named operators from a staged module (LLP 0176 B6).
     for (const { file, text } of entry.live ?? []) {
-      if (files.includes(file) || read(resolve(folder, file)).split(text).length !== 2) {
+      const pinned = liveCode(text).trim();
+      if (files.includes(file) || !pinned ||
+          liveCode(read(resolve(folder, file))).split(pinned).length !== 2 ||
+          read(resolve(folder, file)).split(text).length !== 2) {
         throw new Error(`${module}: live definition changed in ${file}`);
       }
     }
