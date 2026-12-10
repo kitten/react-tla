@@ -99,7 +99,7 @@ DecP == CASE cs[Pid] = "resolved" -> VDec(JtOf(Pid, ""))
           [] cs[Pid] = "blocked" -> DecOf(HvV(Pid))
           [] cs[Pid] = "init" -> DecOf(cval[Pid])
           [] OTHER -> A!Unread
-Waits == UNION {{<<OwnSlot(r.h), i>> : r \in Range(refs[i])} : i \in SymIds}
+Waits == (UNION {{<<OwnSlot(r.h), i>> : r \in Range(refs[i])} : i \in SymIds})
          \cup (IF cs[Root] = "resolved" THEN VWaits(F, JtOf(Root, F)) ELSE {})
          \cup (IF cs[Pid] = "resolved" THEN VWaits(P, JtOf(Pid, "")) ELSE {})
 \* The producer fields are fixed after the walk (LLP 0172 B4 item 1).

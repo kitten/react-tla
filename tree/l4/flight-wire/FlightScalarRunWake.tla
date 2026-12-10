@@ -124,7 +124,7 @@ VWaits(s, t) == IF t[1] = "$" /\ ~Installed(t[2]) THEN {<<s, t[2]>>} ELSE {}
 DecS(s) == CASE Kcs[Root] = "resolved" -> VDec(JtOf(Root, s))
              [] Kcs[Root] \in {"blocked", "init"} -> DecOf(Kobj[s])
              [] OTHER -> A!Unread
-WaitsH == UNION {{<<r.s, i>> : r \in Range(Krefs[i])} : i \in SymH}
+WaitsH == (UNION {{<<r.s, i>> : r \in Range(Krefs[i])} : i \in SymH})
           \cup (IF Kcs[Root] = "resolved" THEN UNION {VWaits(s, JtOf(Root, s)) : s \in A!Slots}
                 ELSE {})
 AbsJ ==
