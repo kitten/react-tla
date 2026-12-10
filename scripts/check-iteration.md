@@ -29,7 +29,9 @@ the section is an error before any case runs. `--jobs N` runs N cases at
 once, each in `run/<label>` with links to the modules. `--java W` runs only
 the cases in `java_ok` on Nix `nixpkgs#tlaplus` (TLC 2.19, checked in each
 log) with W workers, a private `-metadir` and `java.io.tmpdir`; every other
-case stays on tla-ts. Java TLC is not used for any other case or for
+case stays on the default model checker (everystate 0.4.7;
+`REACT_TLA_ENGINE=legacy` selects the former checker). Java TLC is not
+used for any other case or for
 `pnpm check`. The Nix package is resolved locally, not pinned by this script.
 Parity was benchmarked, not checked on each invocation. Runs using Java
 or multiple jobs are marked non-default even when they run the whole section.
@@ -37,14 +39,15 @@ or multiple jobs are marked non-default even when they run the whole section.
 ## Deep items
 
 `scripts/check-deep.mjs` lists the 11 models and 6 mutants that took over
-60 s in the full check; `deep` in the focused script lists the cases that
-took over 150 s in the sealed sections. A stale entry in
+60 s in the full check on tla-ts 0.0.10; `deep` in the focused script
+lists the cases that took over 150 s in the sealed sections. A stale entry in
 `check-deep.mjs` is an error. Run deep items
 by name, or run the exhaustive command.
 
-## Measurements at 00dfa89
+## Measurements at 00dfa89 (historical, tla-ts 0.0.10)
 
-All on `git archive 00dfa89` with the edited runners, a 28-core arm64 host,
+This is a benchmark record, not the current engine. All on
+`git archive 00dfa89` with the edited runners, a 28-core arm64 host,
 tla-ts 0.0.10. Sealed figures are from the 00dfa89 seal.
 
 | Command | Wall | Result |

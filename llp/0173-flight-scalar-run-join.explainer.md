@@ -630,8 +630,8 @@ step, and the B1 ghost fields.
 The configuration takes every input of F and G with `Pool = {c1, c2}`,
 every Promise mode and resolve state, both key flags of the root field,
 every backpressure result and every interleaving: 96 initial states.
-The tla-ts TLC of `pnpm check` reports 534,408 distinct states at depth
-113, with the temporal properties. The B7 probe, with the safety
+tla-ts 0.0.10, the former `pnpm check` model checker, reported 534,408
+distinct states at depth 113, with the temporal properties. The B7 probe, with the safety
 properties of B4–B6, `WaitCovered` and `WakeExact`, and without
 `SchedRefines`, reports 1,435,432 distinct states at depth 115 and
 passes; `NoPlaceholder` alone fails in it. An earlier form of
@@ -666,8 +666,8 @@ Mutants, each caught by the property named:
 `FlightScalarRunWake` checks H (B9). Its configuration takes `NF = 2`,
 the four inputs of H with `Pool = {c1, c2}` and every backpressure
 result that the Node latch allows. The field keys are not `''` (premise C1 of LLP
-0169), so the client flag `fe` is false. The tla-ts TLC of `pnpm check`
-reports 14,768 distinct states at depth 89, with the temporal
+0169), so the client flag `fe` is false. tla-ts 0.0.10, the former `pnpm check`
+model checker, reported 14,768 distinct states at depth 89, with the temporal
 properties. Its alternate configuration is the B11 check: `NF = 4`,
 `Pool = {c1, c2, c3}`, the safety properties `WaitCovered`,
 `WakeExact`, `ReleaseExact`, `RunAgrees`, `NodeCapacity`, `WireAgrees`

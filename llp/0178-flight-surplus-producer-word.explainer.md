@@ -186,8 +186,9 @@ their fixed profiles. They do not check the map for every size.
 
 Prose-only.
 
-The pinned tla-ts 0.0.10 prover port fails to load each live producer
-module. The exact dependencies are these:
+The tla-ts 0.0.10 prover port, the former pin, fails to load each live
+producer module. This was not rechecked on tla-ts 0.0.20. The exact
+dependencies are these:
 
 - `EXTENDS FiniteSets` fails with `Unknown module "FiniteSets"`.
   `FlightYieldCertificate` and `FlightIteratorHintsFlush` extend it,
@@ -278,7 +279,7 @@ pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
 
-1. **Proof.** The prover of the pinned tla-ts 0.0.10 proves all
+1. **Proof.** The prover of tla-ts 0.0.10, the former pin, proves all
    obligations of `FlightSurplusWordProof`, with no missing or omitted
    proof.
 2. **Mutants.** The 16 mutants of B3 each break their named theorem.

@@ -370,7 +370,9 @@ first, then Lean 4; the phase is optional and starts after Plan 6.
 ### Adopted from graphql-tla and gqqql
 
 - tla-ts for models (TypeScript compiled to TLA+, generated files committed,
-  TLC as fallback through `TLA_CHECKER`), hand-written TLA+ for contracts,
+  everystate 0.4.7 as the default model checker, `REACT_TLA_ENGINE=legacy`
+  for the former checker, TLC as fallback through `TLA_CHECKER`),
+  hand-written TLA+ for contracts,
   interface modules, refinement and trace validation modules.
 - Every model property stated from an LLP rule caught by a named, plausible
   mutant on its own (entries in the INV catalogue may be added freely,
@@ -581,7 +583,7 @@ any time after Plan 6.
 | Undocumented host-config surface changes between versions | harness breaks | minimal hosts; unknown members logged (spike does this) |
 | Mock scheduler differs from the browser | unrealistic schedules | contracts must hold for all schedules; jsdom and real-timing samples later |
 | State explosion at L2-L4 | checks too slow | contracts instead of full children; simulation; scheduled full runs |
-| tla-ts at 0.0.10 | tooling churn | pin; TLC fallback |
+| everystate at 0.4.7, tla-ts at 0.0.20 | tooling churn | exact pins; `REACT_TLA_ENGINE=legacy` for the former checker; TLC fallback |
 
 ## Decisions
 

@@ -77,7 +77,11 @@ build-specific observation stream. Model invariants apply with later slices.
 ## Model
 
 Keep generated tla-ts modules and configs beside their source in the tree.
-Run `pnpm check` on configured modules. Use `TLA_CHECKER`, for example
+Run `pnpm check` on configured modules. Model checking uses the pinned
+everystate 0.4.7 by default. Set `REACT_TLA_ENGINE=legacy` to run the
+former checker instead. The pinned tla-ts 0.0.20 compiles the models and
+runs proof mode. `pnpm check:proofs` always uses tla-ts, never everystate.
+Use `TLA_CHECKER`, for example
 `java -cp /path/to/tla2tools.jar tlc2.TLC`, to substitute TLC.
 For a module imported from another tree directory, the check passes that
 directory of the checked copy as a TLC library. It fails when an import
@@ -124,8 +128,8 @@ Do not lower a bound, an alphabet, or the transition positions, and do
 not drop a configuration. Equivalent replays may be deduplicated only
 when that is shown to be sound.
 
-`pnpm check` runs tla-ts with four workers inside each module and four
-modules at once. Q48 is decided: each public contract takes its bounds
+`pnpm check` runs the model checker with four workers inside each module
+and four modules at once. Q48 is decided: each public contract takes its bounds
 as configuration values. Exploration caps must live in the checking
 wrapper when they are not part of the imported promise. Each alternate
 configuration rejects a mutant that hard-codes a primary bound. This

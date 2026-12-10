@@ -208,8 +208,9 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 ## Verification and completion
 
 1. **Proof.** `pnpm check:proofs` runs the prover of the pinned tla-ts
-   0.0.10 on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
-   and `FlightSurplusNext`. All 1397 obligations are proved, with no
+   on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
+   and `FlightSurplusNext`. On tla-ts 0.0.10, the former pin, all 1397
+   obligations are proved, with no
    missing or omitted proof. The script allows the one `INSTANCE` of
    `FlightSurplusClient`, because the entry names `FlightSurplusNext`
    and that module is staged beside it. The proof uses no `PICK` step:

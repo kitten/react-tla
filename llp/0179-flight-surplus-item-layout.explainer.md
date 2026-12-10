@@ -216,7 +216,7 @@ pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
 
-1. **Proof.** The prover of the pinned tla-ts 0.0.10 proves all 155
+1. **Proof.** The prover of tla-ts 0.0.10, the former pin, proves all 155
    obligations of `FlightItemLayoutProof`, with no missing or omitted
    proof.
 2. **Mutants.** The six mutants of B4 each break their named theorem.

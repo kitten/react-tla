@@ -1263,7 +1263,7 @@ the ten laws, and `SafetyAlways` proves `Spec ⇒ □ProvedLaws` by PTL.
 the folder. It needs every obligation proved and a summary with no
 missing or omitted proof, since tlapm accepts a theorem with no proof.
 The proof module adds no assumption. All
-1236 obligations are proved.
+1236 obligations are proved on tla-ts 0.0.10, the former pin.
 
 **Proof mutants.** `surplus-next.proofs.mjs` applies each of the ten
 fault edits of B10 to the live module and names the step theorem that
@@ -1277,7 +1277,8 @@ and there each one breaks its law in a reachable state.
 
 **Limits.** The induction holds for every size of the abstract model,
 and the checked proof covers every admitted constant of it. The prover
-is the in-process port of tla-ts 0.0.10, not a tlapm install. The step
+is the in-process port of tla-ts, not a tlapm install; the recorded
+run used tla-ts 0.0.10. The step
 check covers the two small profiles only and is not a Q60 bound. The
 transfer to the record and text compositions (B12) and to the yield
 and plain-writer compositions (B16) is still a hand proof. The finite
@@ -1613,9 +1614,9 @@ control with no controller obligation (`SplitTerminates`, both
 writers). Program: a program bound of `NItems` calls, so
 `Calls < NItems + 1` (`SplitTerminates`, record writer).
 
-Each default check took about 24 s on tla-ts. With four calls, the
-call count of B11, the safety properties passed once for both writers
-and `SplitTerminates` passed once for the record writer, each on
+Each default check took about 24 s on tla-ts 0.0.10 (historical). With
+four calls, the call count of B11, the safety properties passed once
+for both writers and `SplitTerminates` passed once for the record writer, each on
 50,337 distinct states, the count of `FlightSurplusRecordReturn`, in
 about 86 s each. Four calls reach a call inside a loop wake. The
 safety properties also passed once on the alternate text profile of
@@ -1804,7 +1805,8 @@ leaves out a site:
 | `FlightSurplusTextOwed` | text | `OwedCalls`, `OwedThens`, `OwedWitness` under `OFairSpec` | 14,237 |
 
 Each count is that of the B14 checks at the same constants, so the two
-new constants add no state. Each check took about 31 s on tla-ts.
+new constants add no state. Each check took about 31 s on tla-ts
+0.0.10 (historical).
 
 `surplus-owed.mutants.mjs` has ten mutants. Faults: the call
 obligation only through `NItems + 1`, as `PCalls` (`OwedCalls`, both

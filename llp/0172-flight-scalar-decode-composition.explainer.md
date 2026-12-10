@@ -303,8 +303,8 @@ The universe is B4: IDs `0 .. 3`, with the root 0, the Promise 1, the
 read symbol 2 and a tail import row 3; `Pool = {c1, c2}`; every chunk
 status; reference lists of one or two owners in both orders; the
 root's outside dependency `0 .. 1`; the root key flag; and the function
-listener flags. The tla-ts TLC of `pnpm check` reports
-10,420 start states and 47,182 distinct states.
+listener flags. tla-ts 0.0.10, the former `pnpm check` model checker,
+reported 10,420 start states and 47,182 distinct states.
 
 Mutants, each caught by `DecodeRefines` unless named:
 
