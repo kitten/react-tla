@@ -25,9 +25,10 @@ const cli = join(tlaPackage, 'dist/cli.js');
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-proofs-'));
 const header = /^(?:THEOREM|LEMMA|PROPOSITION|COROLLARY)\s+(\w+)\s*==/;
 
-function tlapm(dir, args) {
+function tlapm(dir, args, stackKiB) {
   return new Promise((done) => {
-    const child = spawn(process.execPath, [cli, 'tlapm', ...args], { cwd: dir });
+    const nodeArgs = stackKiB ? [`--stack-size=${stackKiB}`] : [];
+    const child = spawn(process.execPath, [...nodeArgs, cli, 'tlapm', ...args], { cwd: dir });
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });
@@ -169,7 +170,8 @@ try {
     if (/\bOMITTED\b/.test(source)) throw new Error(`${module}: omitted proof`);
     const theorems = theoremLines(source);
     const selected = (names) => !options.only.length || names.some((name) => options.only.includes(name));
-    if (selected([module])) tasks.push({ kind: 'proof', module, folder, files, label: module, theorems });
+    const task = { module, folder, files, theorems, stackKiB: entry.stackKiB };
+    if (selected([module])) tasks.push({ ...task, kind: 'proof', label: module });
     for (const { name, file, find, replace, theorem } of entry.mutants) {
       const target = resolve(folder, file);
       if (dirname(target) !== folder || !files.includes(file)) throw new Error(`${name}: the mutant target must be beside the proof`);
@@ -178,7 +180,7 @@ try {
       }
       if (!theorems.some((entry) => entry.name === theorem)) throw new Error(`${name}: no theorem ${theorem}`);
       if (selected([module, name])) {
-        tasks.push({ kind: 'mutant', module, folder, files, label: name, theorem, theorems,
+        tasks.push({ ...task, kind: 'mutant', label: name, theorem,
           edit: { file: basename(target), find, replace } });
       }
     }
@@ -197,8 +199,8 @@ try {
 
   const results = await pool(tasks, jobs, async (task) => {
     const dir = stage(task.folder, task.label, task.files, task.edit);
-    const run = await tlapm(dir, [`${task.module}.tla`]);
-    const summary = task.kind === 'proof' ? await tlapm(dir, ['--summary', `${task.module}.tla`]) : undefined;
+    const run = await tlapm(dir, [`${task.module}.tla`], task.stackKiB);
+    const summary = task.kind === 'proof' ? await tlapm(dir, ['--summary', `${task.module}.tla`], task.stackKiB) : undefined;
     return { run, summary };
   });
   let failed = false;
