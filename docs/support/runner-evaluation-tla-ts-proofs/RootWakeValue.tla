@@ -1,8 +1,8 @@
 ---- MODULE RootWakeValue ----
-EXTENDS RootListProj, WakeKeys
+EXTENDS RootAsyncValue, WakeKeys
 
-\* RootReleaseValue uses the same state variables and deletion map.
-CONSTANTS vr, KK
+\* Use RootAsyncValue's vr with the shared state variables and deletion map.
+CONSTANT KK
 V == INSTANCE RootReleaseValue
 
 THEOREM KeptWakeAL ==

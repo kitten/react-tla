@@ -1,13 +1,14 @@
 // Checks RootRow, RootListProj and RootWakeValue with tla-ts 0.0.20 and runs
-// their negative controls. --wake-step selects only the product value join
-// and its sequential controls. A proof passes when tlapm proves every obligation
+// their negative controls. --wake-step selects the product value join.
+// --return-action checks only the return-action interface. Both run controls
+// sequentially. A proof passes when tlapm proves every obligation
 // and the summary count equals the proved count with no missing or omitted
 // proof. Each control edits one module once and must leave an obligation of
 // the named theorem unproved. A control proves only the lines of that
 // theorem (toolbox range), and the verdict is read from the obligation
 // statuses, not from the exit status.
 //
-//   node root-list-proj.mjs [--tla <tla-ts dir>] [--jobs N] [--cold] [--only name] [--wake-step]
+//   node root-list-proj.mjs [--tla <tla-ts dir>] [--jobs N] [--cold] [--only name] [--wake-step | --return-action]
 //
 // --tla defaults to $TLA_TS, then to the tla-ts package of the repo. Without
 // --cold, each control starts from the fingerprint cache of the passing proof
@@ -26,6 +27,7 @@ const { values: options } = parseArgs({
     tla: { type: 'string' },
     jobs: { type: 'string', default: '4' },
     'wake-step': { type: 'boolean', default: false },
+    'return-action': { type: 'boolean', default: false },
     cold: { type: 'boolean', default: false },
     only: { type: 'string', multiple: true, default: [] },
   },
@@ -42,7 +44,7 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const proofs = ['RootAccount', 'RootRow', 'RootListProj', 'ReleaseValue', 'RootFieldWrite', 'RootReleaseValue',
-  'RootWakeValue', 'WakeKeys'].map((name) => join(here, `${name}.tla`));
+  'RootAsyncValue', 'RootWakeValue', 'WakeKeys'].map((name) => join(here, `${name}.tla`));
 
 const wakeControls = [
   { name: 'joint-without-paired-snapshot', file: 'RootWakeStep.tla', module: 'RootWakeStep', theorem: 'JointWakeValue',
@@ -52,6 +54,16 @@ const wakeControls = [
   { name: 'removed-without-follower-frame', file: 'RootListProj.tla', module: 'RootWakeStep', theorem: 'RemovedWakeValue',
     find: 'BAlone == B!ClientStep /\\ UNCHANGED Sm!vars /\\ BOK',
     replace: 'BAlone == B!ClientStep /\\ BOK' },
+];
+
+const returnControls = [
+  { name: 'joint-return-without-follower-id', file: 'RootListProj.tla', module: 'RootReturnAction', theorem: 'JointSelect',
+    find: '/\\ srpc = "done"\n     /\\ bdrid \\in KI /\\ sdrid = sg[bdrid]',
+    replace: '/\\ srpc = "done"\n     /\\ bdrid \\in KI' },
+  { name: 'bg-alone-at-kept-return', file: 'RootListProj.tla', module: 'RootReturnAction', theorem: 'AloneSelect',
+    find: '(brpc # "done" \\/ bdrid \\notin KI)', replace: 'TRUE' },
+  { name: 'return-value-without-slot-map', file: 'RootReleaseValue.tla', module: 'RootReturnAction', theorem: 'ValueVocabulary',
+    find: 'VA == \\A k \\in kept : sobj[F(pos[k])]', replace: 'VA == \\A k \\in kept : sobj[F(k)]' },
 ];
 
 // Live controls break a restated statement effect in RootRow. Product
@@ -108,8 +120,12 @@ const controls = [
 
 const jobs = Number(options.jobs);
 if (!Number.isInteger(jobs) || jobs < 1) throw new Error('--jobs takes a positive integer');
-const threads = String(Math.max(1, Math.floor(availableParallelism() / jobs)));
-const width = options['wake-step'] ? 1 : jobs;
+const returnAction = options['return-action'];
+if (returnAction && options['wake-step']) throw new Error('Choose one proof mode');
+const focused = returnAction || options['wake-step'];
+const width = focused ? 1 : jobs;
+const cores = Math.max(1, Math.floor(availableParallelism() / jobs));
+const threads = String(returnAction ? Math.min(6, cores) : cores);
 
 const header = /^(?:THEOREM|LEMMA)\s+(\w+)\s*==/;
 // Each theorem spans its header line to the line before the next header.
@@ -139,7 +155,7 @@ function statuses(output) {
 }
 
 const deadline = Date.now() + 600_000;
-function tlapm(dir, args, limit = options['wake-step'] ? 150_000 : 240_000) {
+function tlapm(dir, args, limit = returnAction ? 165_000 : focused ? 150_000 : 240_000) {
   return new Promise((done) => {
     if (Date.now() >= deadline) return done({ status: null, signal: 'deadline', output: '' });
     const child = spawn(process.execPath, ['--stack-size=30000', cli, 'tlapm', ...args], {
@@ -156,8 +172,8 @@ function tlapm(dir, args, limit = options['wake-step'] ? 150_000 : 240_000) {
 
 async function prove(dir, module) {
   const started = Date.now();
-  const run = await tlapm(dir, [`${module}.tla`]);
-  if (options['wake-step'] && run.signal) return { ok: false,
+  const run = await tlapm(dir, [...(returnAction ? ['--threads', threads] : []), `${module}.tla`]);
+  if (focused && run.signal) return { ok: false,
     output: `prover stopped (${run.signal}) after ${Math.round((Date.now() - started) / 1000)} s\n${run.output}` };
   const summary = await tlapm(dir, ['--summary', `${module}.tla`]);
   const proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(run.output);
@@ -187,9 +203,12 @@ let failed = false;
 try {
   const base = join(scratch, 'base');
   mkdirSync(base);
-  if (options['wake-step']) proofs.push(join(here, 'RootWakeStep.tla'));
+  if (focused) proofs.push(join(here, 'RootWakeStep.tla'));
+  if (returnAction) {
+    proofs.push(...['RootCommittedPair', 'RootReturnAction'].map((name) => join(here, `${name}.tla`)));
+  }
   for (const file of [...live, ...proofs]) cpSync(file, join(base, file.split('/').pop()));
-  for (const module of options['wake-step'] ? ['RootWakeStep'] : ['RootRow', 'RootListProj', 'RootWakeValue']) {
+  for (const module of returnAction ? ['RootReturnAction'] : options['wake-step'] ? ['RootWakeStep'] : ['RootRow', 'RootListProj', 'RootWakeValue']) {
     const result = await prove(base, module);
     if (!result.ok) {
       failed = true;
@@ -198,7 +217,8 @@ try {
       console.log(`PASS ${module}: ${result.proved} obligations proved, summary ${result.count}, ${result.seconds} s`);
     }
   }
-  const selected = (options['wake-step'] ? wakeControls : controls).filter(({ name }) => !options.only.length || options.only.includes(name));
+  const selected = (returnAction ? returnControls : options['wake-step'] ? wakeControls : controls)
+    .filter(({ name }) => !options.only.length || options.only.includes(name));
   const results = await pool(selected, width, async (control) => {
     const dir = join(scratch, control.name);
     cpSync(base, dir, { recursive: true });
