@@ -962,3 +962,11 @@ The audit reproduced 222 obligations, both controls and the handoff
 regression. The row and product premises, per-run value invariants and
 paired key relation remain. There is no temporal lift, full product VA,
 totality, completion or coverage result.
+
+The audited fixed-key read from `a6a6559` uses the queue invariant
+and persistent allocation under CP. An actual E3745 delivery fixes
+the key seen by later reads of that chunk, without assuming an import
+prefix. The audit reproduced all four proof modules and three focused
+controls. Reads are conditional on taking the live action. The result
+does not match allocation pairs across runs, so the paired P2821
+premise is still not established. No coverage unit closes.
