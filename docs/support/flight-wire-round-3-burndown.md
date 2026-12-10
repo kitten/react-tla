@@ -1231,3 +1231,11 @@ request destination (dest, not fd). The audit reproduced 54 paired,
 32 close-projection and 98 delivery-projection obligations and all five
 controls. This is a successor characterization, not arrival at the
 guard, decoder retirement, completion or coverage closure.
+
+The audited first-finisher bridge in `1e58f0f` carries only the
+already-finished run's Committed flag during the asynchronous parse gap.
+The second live P1237 seeds the other flag, and the phase bridge supplies
+VA in that post-state in either finish order. The audit reproduced all
+121 obligations and both controls. This is conditional on the existing
+phase premises and leaves later arrivals admitted. Preserving VA across
+later done-wake returns, progress, totality and Q62 remain open.
