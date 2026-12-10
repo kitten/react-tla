@@ -1072,6 +1072,14 @@ close-sync obligations and all eleven controls. Caller/reservation and
 the EndWalk switch from saved to live queues remain outside the proof.
 There is no all-run pending invariant, delivery or coverage closure.
 
+The audited flush-entry result from `e44b7a4` checks 48 live guard
+obligations, 47 paired step obligations and four controls. Each run
+in import phase has an idle caller. Paired flow entry sets both local
+destinations, while retry samples each run's own destination. The
+pipe-ahead step preserves transport projection while leaving the
+follower idle. The proof does not establish eventual phase arrival,
+product totality or Q62.
+
 The audited scalar-only prefix from `b9a37de` admits the zero-width
 ref writer with definition presence false. It certifies submitted and
 decoded prefixes of the live scalar demand entry word. The proof audit
