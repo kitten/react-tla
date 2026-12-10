@@ -368,3 +368,11 @@ for proofs and remaining uses. The legacy model-checker switch is
 [evaluation](runner-evaluation-everystate.md) and add suite results and
 before/after timings as they land. A mismatch is a finding to rule,
 not a reason to revert the default. No coverage count changes.
+
+The [0.0.20 proof evaluation](runner-evaluation-tla-ts-proofs.md) matched
+all 42 proof items from the benchmark baseline, with no speedup for the
+whole script. It checked two live-module cardinality probes. The
+FiniteSets import blocker is gone in this version, but the live root-wake
+chain still fails to load at the scheduler's recursive Perms operator.
+The proof migration and a proof-loadable layout of that operator proceed
+separately. Neither the all-size reduction nor Q62 is closed.
