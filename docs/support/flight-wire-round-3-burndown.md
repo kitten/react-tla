@@ -662,3 +662,11 @@ the other run's parsed values. Preservation between those steps
 and assembly into RootListProj remain open. The delegated slot
 alignment attempt hit the provider quota and returned no proof.
 No coverage unit closes.
+
+Lane's interim audit-provider decision: Opus 5.5 exhausted its
+weekly quota, with reset December 14 at 10:00 GMT. Use Cursor
+Grok 4.7 at high effort for independent read-only audits until
+the reset, then return to Opus. Implementation is on Codex
+gpt-6.2-sol at medium effort for the restarted and new tasks.
+This changes neither Q66's four-worktree limit nor proof and
+coverage criteria.
