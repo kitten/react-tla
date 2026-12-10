@@ -525,3 +525,17 @@ show demand-fair now finishes on everystate, but the final
 liveness pass still takes about four minutes and legacy parity
 remains open. Fair-main now has a matching verdict and counts.
 No new Q62 evidence or coverage closure follows.
+
+The live record and text return row binding is integrated in
+`76adacf`. The audit reproduced 72 obligations and eight controls.
+The proof links the shared row operator used by FlightRecordReturnDemand
+to the prefix certificate and establishes natural definition IDs,
+not ID uniqueness. Quick record and text suites match their former
+verdicts and counts (99 and 56 cases). Twelve affected models and
+61 mutants pass. Deep cases were not rerun.
+
+The shared-row pin does not check downstream consumers. The live
+positive RetP hypothesis excludes the two scalar-return profiles.
+Record width and the live U/units obligations, the other two producers'
+row maps, actual dispatch order and source transfer remain open.
+No iterator cell or producer row closes.

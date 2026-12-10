@@ -331,7 +331,10 @@ proved, with no `PICK` step.
 checked entries. The prover does not load `FlightRecordReturnDemand`,
 so the runner pins by text its instance `ER`, its tables and its
 definitions of the ten operators above. A changed pin stops the run
-before any proof.
+before any proof. The pins do not cover downstream consumers such as
+`CRows` or the live copies of the row-kind predicates. Their agreement
+with the shared operators was inspected and exercised by finite regressions,
+not proved here.
 
 Eight one-edit mutants must each make their named theorem fail, and
 each does:
@@ -363,7 +366,8 @@ a `Y` row only to test that they are nonempty.
   - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
     `RetP = 1` by assumption. The live module also admits a record
     writer with `RetP = 0`. `LiveRowConsts` is false for that profile,
-    so B6 does not cover it (LLP 0155 B12).
+    so B6 does not cover it (LLP 0155 B12). The `scalar` and
+    `split-relation-scalar` checks exercise that excluded profile.
 - The obstruction to checking these facts is `RECURSIVE PBefore` in
   `FlightYieldJobs`: a probe on 2026-12-10 that extends it fails at
   load with `Failure("Expr.Anon: Recursive")`. In a scratch copy,
