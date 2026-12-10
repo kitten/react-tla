@@ -1327,3 +1327,11 @@ obligations. Three standalone summaries overcount internal PICK slots.
 Live one-run snapshot validity is proved, but the static witness does
 not bind both runs' product constants, establish temporal LP, or
 construct a paired execution. No coverage unit closes.
+
+The audited detached successor assignments in `bb943ba` verify the
+complete candidate tuples for ImpDone, RegDone, FlushEnd and the selected
+flow edge with driver stutter. The audit covered 27 and 68 obligations,
+including all endpoint steps. Its phase and skip controls left their
+target goals unproved at the SMT limit, not by backend refutation.
+The proof assumes each candidate post-state assignment and does not
+prove existential admission, ENABLED, scheduling, or coverage closure.
