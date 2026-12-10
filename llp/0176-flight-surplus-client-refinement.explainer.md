@@ -492,8 +492,8 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
   of the pinned core. The finite check stays as a regression check of
   the live module.
 - The compositions extend the live module, restrict its steps by
-  `JobNext`, and add client steps that do not change `wire`, `rd`,
-  `dec` or `sub`. The finite check does not use their constants.
+  `JobNext`, and add client steps that leave all core `vars` unchanged.
+  The finite check does not use the composition constants.
 - B8 checks the join of `Dispatched` and B6, and the bound
   `n <= reg <= NReg` for each transport state `TOK(sub, n)` of the live
   `Spec`. For a composition, `NReg = Done` is its assumption
@@ -588,7 +588,8 @@ the edited text.
 **What remains.**
 
 - `Joined` holds for each `n` with `TOK(sub, n)`. B9 shows that each
-  state of the live `Spec` meets `TOK(sub, NSub)`, and that `NSub` is
+  state of `Spec` in the text-pinned core meets `TOK(sub, NSub)`, and
+  that `NSub` is
   the only such `n`.
 - `LiveRowConsts` under the live substitution is by hand, as in B6.
 - `NReg = ER!Done` is by hand. In `FlightRecordReturnDemand` it is the
@@ -694,6 +695,7 @@ not an actual violation.
 **What remains.**
 
 - `LiveRowConsts` under the live substitution is by hand, as in B6.
+  It is false for the record writer with `RetP = 0`.
 - `NReg = ER!Done` is by hand, as in B8.
 - The transfer of `LiveBinding` and `LiveJoined` to a composition is by
   hand, as for `BoundAlways` in B8: each step of `DNext` is a `Next`

@@ -605,3 +605,14 @@ evaluation-error control from proof failures. Caller key/ID
 establishment, follower flush enabledness and the removed-import
 backpressure path with kept imports remaining are open. No
 run-level convergence or coverage closure is claimed.
+
+The audited transport binding is integrated in `1fb3e8b`. The
+516-obligation proof derives TOK and the exact live submitted index
+for every size of the text-pinned flush core. The 14-obligation
+join carries that result into the producer prefix certificate
+under the three B9 hypotheses. All 17 controls reproduced. The
+earlier two transport profiles are not a cutoff. Transferring
+the core steps and constants to a live composition, including the
+entry-count identity and the excluded zero-definition record
+writer, remains separate. No fairness, source transfer or Q62
+closure is claimed.
