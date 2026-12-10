@@ -344,13 +344,14 @@ done
 # that leaves a reserved terminal cell unsettled at C each fail DTerminates.
 # DDrained and DProducerFair hold under service at every Want.
 dlive='PROPERTIES DCompletes DDemandFair DDrained DProducerFair'
-# DDoneFair is equivalent to DemandRefines and the six original DFair*
-# conjuncts, which also cover DDemandFair and DProducerFair.
-# DemandRefines is a safety property,
-# and DFairSpec implies DSpec, so the demand case above, on the same
-# constants, checks it. demand-fair checks each conjunct once.
+# DDoneFair retains DemandRefines (also checked above under DSpec on the
+# same constants). Under that certificate Spec, bounded progress gives a
+# constant suffix. ProducerQuiescent disables Yield, Return, Flush and Read
+# there, and ri > NItems disables both Demand and DemandDone. The guards are
+# exact, so this is equivalent to all six original DFair* conjuncts together.
+# Keep the separately named controls below, including the raw DFairDone.
 with demand-fair demand DFairSpec s/^// \
-  'PROPERTIES DCompletes DDrained DTerminates DFairYield DFairReturn DFairFlush DFairRead DFairDemand DFairDone'
+  'PROPERTIES DCompletes DDrained DTerminates DDoneFair'
 consts() { sed -e '/^SPECIFICATION /d' -e '/^INVARIANT/d' -e '/^PROPERT/d' "$1.cfg"; }
 test "$(consts demand-fair)" = "$(consts demand)"
 grep -q '^SPECIFICATION DSpec$' demand.cfg
