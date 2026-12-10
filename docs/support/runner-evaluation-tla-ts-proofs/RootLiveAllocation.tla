@@ -61,6 +61,49 @@ LEMMA CapturedSourceToken ==
   <2>. QED BY <1>5, <1>6, <2>1
 <1>. QED BY <1>4, <1>6 DEF SourceToken
 
+\* All slots of the completed authored row bind to the written map,
+\* independently of the active field index.
+LEMMA ParseWrittenReference ==
+  ASSUME CP, HI, RowIdentity, StoredSource, dpc \in ParseS,
+         NEW j \in 1 .. NF, NEW i, prow[j][2][2] = i
+  PROVE WrittenRef(A!Order[j], C!B!ById(i))
+<1>1. Complete /\ prow = EncRowH(Captured) BY DEF RowIdentity, Text
+<1>2. SourceToken(j) /\ Keys(Captured.toks,NF)
+  BY <1>1, CapturedSourceToken, CapturedKeys
+<1>3. prow[j] = <<A!Order[j], C!B!ById(ws[SourceSym(A!Order[j])])>>
+  BY <1>1, <1>2, EncodeSourceReference DEF SourceToken
+<1>. QED BY <1>2, <1>3 DEF WrittenRef, SourceToken, C!B!ById
+
+THEOREM ParseWrittenReferences ==
+  ASSUME CP
+  PROVE Spec => [](dpc \in ParseS =>
+    \A j \in 1 .. NF : WrittenRef(A!Order[j], C!B!ById(prow[j][2][2])))
+<1>1. Spec => [](HI /\ RowIdentity /\ StoredSource)
+  BY HSpec, LiveRowIdentity, TokenSourceSpec, PTL DEF TokenSource
+<1>2. HI /\ RowIdentity /\ StoredSource /\ dpc \in ParseS =>
+      \A j \in 1 .. NF : WrittenRef(A!Order[j], C!B!ById(prow[j][2][2]))
+  BY ParseWrittenReference
+<1>. QED BY <1>1, <1>2, PTL
+
+\* Once complete, the only map-writing caller action is excluded.
+\* Keep the entire map, not just the row or current field.
+LEMMA CompletedWrittenFrame ==
+  ASSUME CP, Capture, Complete, [Next]_vars
+  PROVE Complete' /\ UNCHANGED <<in,ws>>
+<1>1. Complete' BY Frozen
+<1>2. ~Writing BY DEF Capture, CursorOK
+<1>3. CASE CallerStep
+  <2>1. ~C!SymStep /\ ~C!SymRet /\ ~C!R3686
+    BY <1>2 DEF Writing, C!SymStep, C!SymRet, C!R3686
+  <2>. QED BY <1>1, <1>3, <2>1 DEF CallerStep, C!R3668, C!E7687, C!E7821, C!symVars
+<1>4. CASE ~CallerStep
+  <2>1. UNCHANGED ws BY <1>4, AllocationFrame
+  <2>2. UNCHANGED in
+    BY <1>4 DEF Next, Producer, Client, Sched, BeginWalk, Begin, EndWalk,
+         FlushImp, FlushReg, BeginRow, BeginRead, ClientStep, EndClient, Finished, vars, callerV
+  <2>. QED BY <1>1, <2>1, <2>2
+<1>. QED BY <1>3, <1>4
+
 LEMMA LiveSourceToken ==
   ASSUME CP, HI, RowIdentity, StoredSource, dpc = "P2821"
   PROVE SourceToken(pi)
