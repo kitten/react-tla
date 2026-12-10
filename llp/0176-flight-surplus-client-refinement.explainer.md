@@ -28,7 +28,9 @@ for every size, under a transport step premise that is checked only at
 finite profiles. B8 joins B6 and B7 in one checked theorem, and proves
 for every size the bound on the submitted entries that the join needs.
 B9 proves the transport step premise of B7 for every size, with the
-live count `NSub`, and applies the join of B8 to that count.
+live count `NSub`, and applies the join of B8 to that count. B10
+proves for every size that the record widths and the writer row ID of
+the live jobs are natural, as B6 needs.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -364,24 +366,18 @@ a `Y` row only to test that they are nonempty.
   and the writer references `WR` and `CR` are constants of the abstract
   word, free for the instance. `K` is free. The other parts need these
   facts:
-  - `P(a) >= 1` for each record, by the assumption on `Recs` of
-    `FlightYieldJobs`;
-  - `U = 2 + PTotal` is natural;
+  - `P(a)` is natural and `P(a) >= 1` for each record, and
+    `U = 2 + PTotal` is natural. B10 checks these two facts for every
+    `NItems` and `Recs`;
   - `Len(Chunks(k))` is natural;
   - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
     `RetP = 1` by assumption. The live module also admits a record
     writer with `RetP = 0`. `LiveRowConsts` is false for that profile,
     so B6 does not cover it (LLP 0155 B12). The `scalar` and
     `split-relation-scalar` checks exercise that excluded profile.
-- The obstruction to checking these facts is `RECURSIVE PBefore` in
-  `FlightYieldJobs`: a probe on 2026-12-10 that extends it fails at
-  load with `Failure("Expr.Anon: Recursive")`. In a scratch copy,
-  `PBefore` was replaced by the function `PBeforeF[i \in 0 .. NItems +
-  1]` and the three assumptions were named. Then that module loaded,
-  and the proof of `P(a) \in Nat /\ P(a) >= 1` for each record passed
-  (8 obligations, about 5 seconds). This change touches the four
-  modules that extend `FlightYieldJobs`. It needs their finite checks
-  again, so this LLP does not make it.
+- `RECURSIVE PBefore` kept `FlightYieldJobs` out of the prover. B10
+  replaces it by a function with the same values and names the three
+  assumptions.
 - `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
   `FlightPublicationBlocks` (`"none"`) keep their own `CRow`. For them
   the step to `EntryRow` is by hand, as before. The item, writer and
@@ -704,6 +700,118 @@ not an actual violation.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff. The two
   finite profiles of B7 are regression checks, not a cutoff.
 
+### B10: Record widths and the writer row ID of the live jobs
+
+Prose-only. No checker configuration names this rule.
+`pnpm check:proofs` checks it.
+
+B6 needs two facts about the constants of `FlightYieldJobs` under the
+live substitution of `ER`: each record item has a positive natural
+count `P(a)` of long fields, and `U = 2 + PTotal` is natural. B10
+checks both for every `NItems` and `Recs`.
+
+**The live change.** `FlightYieldJobs` defined `PBefore` as a
+`RECURSIVE` operator, and the pinned prover does not load such a
+module. It now has:
+
+- `PBeforeF[i \in 1 .. NItems + 1]`: `0` for `i <= 1`, else
+  `PBeforeF[i - 1] + P(i - 1)`;
+- `PBefore(i)`: `0` for `i <= 1`, else `PBeforeF` at `i`, with `i`
+  clamped to `NItems + 1`.
+
+The clamp keeps the former domain. The live models read `PBefore` up
+to `NItems + 2`. The three assumptions have the names `JobCount`,
+`JobRecs` and `JobOnce`. Their text did not change.
+
+**The theorem.** `YieldJobs` of `FlightYieldJobsProof`: assume
+`JobsHyp`, the conjunction of the three assumptions. Then `JobLaws`:
+
+- `PBefore(i) = IF i <= 1 THEN 0 ELSE PBefore(i - 1) + P(i - 1)` for
+  each integer `i`. This is the equation of the former `RECURSIVE`
+  operator. At most one operator meets it on the integers, by induction
+  on `i`. So the change keeps the value of `PBefore` at each integer.
+  This last step is by hand;
+- `PBefore(i)` is natural for each integer `i`;
+- `NItems` is natural and `RecItems` is a subset of `1 .. NItems`;
+- `P(a)` is natural and `P(a) >= 1` for each `a` of `RecItems`;
+- `U` is natural and `U >= 2`.
+
+`RecItems` is `{a \in 1 .. NItems : IsRec(a)}`, and `U` is
+`2 + PTotal`. These are the `Recs` and `U` that
+`FlightRecordReturnDemand` passes to `ER`, with `PW <- P`. So the parts
+`\A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1` and `U \in Nat` of
+`LiveRowConsts` hold under that substitution. `JobsHold` proves
+`JobsHyp` from the three live assumptions.
+
+The proof follows `FlightItemLayoutProof`: `SolExists` shows by
+induction that a function solves the recursion on `1 .. n + 1`, and
+`PBeforeFix` gives the equation of `PBeforeF`. `PPast` shows that
+`P(i) = 0` past `NItems`, from `JobRecs`. The clamp needs this fact.
+All 154 obligations are proved, with no `PICK` step.
+
+`yield-jobs.proofs.mjs` stages `FlightYieldJobs` as it is. The runner
+needs its three assumptions in order, with their exact text, and the
+definition `IsRec` after the last one. It pins the definitions of
+`RecItems` and `U` in the proof, and `JobsHold`. The prover does not
+load `FlightRecordReturnDemand`, so the runner pins by text its
+`U == 2 + PTotal` and the `Recs`, `PW` and `U` parts of its instance
+`ER`. A changed pin, an added assumption, or a continued assumption
+stops the run before any proof.
+
+**Mutants.** Eleven one-edit mutants must each make their named
+theorem fail, and each does:
+
+- live edits: no clamp, or a clamp to `NItems` (`PBeforeAt`); the
+  function on `1 .. NItems`, or the count of item `i` in place of item
+  `i - 1` (`PBeforeFix`); one field for each item that is not a record
+  (`PPast`); an assumption that admits a record with no long field
+  (`JobsHold`);
+- hypothesis edits: no lower bound on the field count (`PNat`); no
+  item range (`PPast`);
+- statement edits: two fields for each record; `U >= 3` (`YieldJobs`);
+- dependence edit: the proof without `PNat` (`YieldJobs`).
+
+The dependence edit tests proof dependence, not an actual violation.
+
+**Finite agreement.** For 373 profiles of `NItems` and `Recs`, the
+model checker evaluated the new `PBefore` and a copy of the former
+`RECURSIVE` operator at each `i` of `-2 .. NItems + 4`. They agreed at
+each profile. The profiles are all `NItems` of `1 .. 4` with zero to
+two fields for each item, `NItems = 5` with zero, one or three fields
+for each item, and each `Recs` set that a configuration or script of
+the repository names, at each `NItems` of `1 .. 5` that admits it. A
+control that adds one to `PBefore` fails.
+
+**Finite regressions.** 28 modules depend on `FlightYieldJobs`. Their
+finite checks were compared with the base commit in bounded batches,
+with the same verdicts and distinct state counts:
+
+- `pnpm check`: the 36 models of these modules and their 204 mutants,
+  including the 3 deep models and the 6 deep mutants;
+- `check-flight-record-return.sh`: the quick record section (99 cases)
+  and the quick text section (56 cases), and the deep cases `fair` and
+  `resplit-short`.
+
+These runs were not made and stay unverified: the deep record cases
+`two-records`, `split-refines-two`, `split-fair` and `split-service`;
+the deep text cases `text-two-records` and `text-fair`; and the
+scripts `check-flight-yield-return.sh`, `check-flight-return-split.sh`
+and `check-flight-yield-induction.sh`. The last three have no case
+selection. Their models are checked above, and the agreement of
+`PBefore` covers their profiles.
+
+**What remains.**
+
+- `Len(Chunks(k))` natural and `RetP >= 1` under the live substitution
+  are by hand, as in B6. The record writer with `RetP = 0` stays
+  excluded.
+- `NReg = ER!Done`, the live `DefId` and the transfer of B8 and B9 to a
+  composition are by hand.
+- `FlightReturnDemand`, `FlightReturnCertificate` and
+  `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
+  the definition in `FlightRecordReturnDemand` is pinned.
+- No source transfer, no Q62 qualified pass and no Q60 cutoff.
+
 ## Sources
 
 The sources are those of LLP 0155. This LLP cites no new upstream line.
@@ -741,6 +849,8 @@ the core, instances `FlightEntryTransportProof` as `TR` and holds the
 binding of B9. `FlightSurplusLiveJoinProof` extends
 `FlightSurplusDispatchBridgeProof`, instances
 `FlightTransportBindingProof` as `LB`, and holds the live join of B9.
+`FlightYieldJobsProof` extends the live module `FlightYieldJobs` and
+holds the proof of B10.
 
 ## Rulings
 
@@ -809,9 +919,22 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
    `TransportSteps` stopped before any proof. The live modules did not
    change, so their finite checks were not run again.
-10. **Open.** The rest of the link from a producer composition to
+10. **Live jobs.** `pnpm check:proofs` proves the 154 obligations of
+    `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
+    2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
+    with `--jobs 4`. A run with an edited live `U`, an added assumption,
+    or a continued assumption of `FlightYieldJobs` stopped before any
+    proof. The 373 profiles of the agreement of `PBefore` took about 33
+    seconds on everystate 0.4.7. The batches of `pnpm check` took
+    between 3 and 313 seconds for each side. The three deep
+    `split-ind` mutants of the induction batch took 128 to 288 seconds
+    each, on each side. The quick record and text sections took 55 and
+    33 seconds, against 61 and 34 seconds at the base commit. The
+    unverified runs are listed in B10.
+11. **Open.** The rest of the link from a producer composition to
     `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
-    and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
-    B6, `NReg = Done`, and the transfer of B8 and B9 to a composition.
+    and `FlightPublicationBlocks` to `EntryRow`, the other live
+    hypotheses of B6, `NReg = Done`, and the transfer of B8 and B9 to a
+    composition.
     Until these are met, no composition is shown to meet B1, and no
     source transfer is claimed.

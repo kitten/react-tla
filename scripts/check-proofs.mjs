@@ -83,8 +83,9 @@ function liveCode(source) {
 }
 
 // A dependency may instance only the modules it names, and those must be
-// staged beside it (LLP 0176 B3).
-function checkModule(file, expectedExtends, expectedAssumption, instances = []) {
+// staged beside it (LLP 0176 B3). Its assumptions are the named texts, in
+// order; each is followed by the next one, then by `after` (LLP 0176 B10).
+function checkModule(file, expectedExtends, expectedAssumption, instances = [], after = 'VARIABLES') {
   const source = read(file);
   const code = source.replace(/\(\*[\s\S]*?\*\)/g, '').replace(/\\\*[^\n]*/g, '');
   const imports = code.match(/^\s*EXTENDS[^\n]*/gm)?.map((line) => line.trim()) ?? [];
@@ -94,13 +95,16 @@ function checkModule(file, expectedExtends, expectedAssumption, instances = []) 
     throw new Error(`${file}: unexpected proof dependency`);
   }
   const assumptions = code.match(/^\s*(?:ASSUME|ASSUMPTION|AXIOM)\b[^\n]*/gm)?.map((line) => line.trim()) ?? [];
-  if (assumptions.length !== (expectedAssumption ? 1 : 0)
-      || (expectedAssumption && assumptions[0] !== expectedAssumption)) {
+  const expected = [expectedAssumption ?? []].flat();
+  if (assumptions.length !== expected.length || assumptions.some((text, index) => text !== expected[index])) {
     throw new Error(`${file}: unexpected proof assumption`);
   }
-  if (expectedAssumption && code.split(expectedAssumption)[1]?.trimStart().split(/\s/, 1)[0] !== 'VARIABLES') {
-    throw new Error(`${file}: unexpected continuation of proof assumption`);
-  }
+  expected.forEach((text, index) => {
+    const next = index + 1 < expected.length ? 'ASSUME' : after;
+    if (code.split(text).length !== 2 || code.split(text)[1].trimStart().split(/\s/, 1)[0] !== next) {
+      throw new Error(`${file}: unexpected continuation of proof assumption`);
+    }
+  });
   return source;
 }
 
@@ -135,7 +139,7 @@ try {
       if (dep.instances?.some((name) => !files.includes(`${name}.tla`))) {
         throw new Error(`${dep.file}: an instanced module is not staged`);
       }
-      checkModule(resolve(folder, dep.file), dep.extends, dep.assumption, dep.instances);
+      checkModule(resolve(folder, dep.file), dep.extends, dep.assumption, dep.instances, dep.after);
     }
     for (const { file, text } of entry.premises ?? []) {
       if (!files.includes(file) || read(resolve(folder, file)).split(text).length !== 2) {

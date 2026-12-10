@@ -9,13 +9,17 @@ CONSTANTS
   NItems, \* yielded items, in order
   Recs    \* 100 * item + p for each record item with p long fields
 
-ASSUME NItems \in Nat /\ NItems >= 1 /\ Recs \subseteq Nat
-ASSUME \A x \in Recs : x \div 100 \in 1 .. NItems /\ x % 100 >= 1
-ASSUME \A x, y \in Recs : x \div 100 = y \div 100 => x = y
+ASSUME JobCount == NItems \in Nat /\ NItems >= 1 /\ Recs \subseteq Nat
+ASSUME JobRecs == \A x \in Recs : x \div 100 \in 1 .. NItems /\ x % 100 >= 1
+ASSUME JobOnce == \A x, y \in Recs : x \div 100 = y \div 100 => x = y
 IsRec(i) == \E x \in Recs : x \div 100 = i
 P(i) == IF IsRec(i) THEN (CHOOSE x \in Recs : x \div 100 = i) % 100 ELSE 0
-RECURSIVE PBefore(_)
-PBefore(i) == IF i <= 1 THEN 0 ELSE PBefore(i - 1) + P(i - 1)
+\* The long fields of the items before item i. A function, not a RECURSIVE
+\* operator, so the pinned prover loads this module. P(i) is 0 past NItems,
+\* so PBefore keeps the recursive equation for every integer i
+\* (LLP 0176 B10).
+PBeforeF[i \in 1 .. NItems + 1] == IF i <= 1 THEN 0 ELSE PBeforeF[i - 1] + P(i - 1)
+PBefore(i) == IF i <= 1 THEN 0 ELSE PBeforeF[IF i <= NItems + 1 THEN i ELSE NItems + 1]
 PTotal == PBefore(NItems + 1)
 MaxId == 1 + PTotal
 
