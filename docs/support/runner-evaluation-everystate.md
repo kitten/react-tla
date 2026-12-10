@@ -289,3 +289,22 @@ everystate. No model semantics changed.
 The integrated adapter and checker unit tests passed in both modes.
 The three affected scalar models and 29 selected mutants passed
 after the parser fixes. The full combined checks are separate.
+
+### Combined verification
+
+On the integrated checker code, `check:proofs` passed all 49 items
+on tla-ts 0.0.20. The four base proofs discharged 155, 1,397, 1,236
+and 259 obligations, matching the preceding checks. The full Vitest
+invocation passed 100 of 101 tests, including all 47 root-schedule
+tests. The sole failure was a missing ignored generated
+`harness/generated/TraceTypes.tla` in the scratch export, before the
+checker ran. With the pinned checkout's generated schema linked in,
+all ten explore tests passed, including the failed test. This is
+combined evidence from two invocations, not a clean single full run.
+
+The full model sweep (eight suite jobs, one worker each) hit the
+585 s cap. It emitted no per-case results: the runner prints model
+results only after the model pool returns, before starting the mutant
+pool. This run establishes neither a combined pass nor additional
+mismatches. The individual comparisons and named runtime obstructions
+above are the current parity evidence. No checks were cut.

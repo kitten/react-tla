@@ -428,3 +428,11 @@ HostSchedule's instance-qualified prime failure as an everystate
 explicit legacy exception. Combined model, proof and Vitest checks
 have started in an isolated export with the ten-minute ceiling.
 Q62 and coverage counts are unchanged.
+
+The combined proof run passed all 49 items on tla-ts 0.0.20.
+Combined Vitest passed 100 of 101 tests, including root-schedule.
+The remaining test failed only because the scratch export lacked the
+generated TraceTypes schema and passed when rerun with that schema.
+The full model sweep reached its 585 s cap before the model phase
+reported per-case results. Full model parity remains open alongside
+the named liveness and refinement runtime cases. Q62 is unchanged.
