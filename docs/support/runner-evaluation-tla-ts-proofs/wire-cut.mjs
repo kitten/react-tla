@@ -43,8 +43,8 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseProj'];
+  'RootCloseProj.tla', 'RootCloseCount.tla'].map((name) => join(here, name));
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj'];
 
 // Positive reachability probes on one live H run.
 const probes = [
@@ -59,6 +59,18 @@ const controls = [
     theorem: 'DriverClose', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
   { name: 'close-no-producer-projection', file: 'RootCloseProj.tla', module: 'RootCloseProj',
     theorem: 'DriverClose', find: 'ASSUME Ty, WRelP, B!Sched', replace: 'ASSUME Ty, B!Sched' },
+  { name: 'schedule-drops-regular-queue', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
+    theorem: 'ScheduleIdleCount',
+    find: 'SR == LET q == K(reg, "reg") IN [i \\in 1 .. Len(q) |-> IF q[i].obj THEN 0 ELSE 1]',
+    replace: 'SR == <<>>' },
+  { name: 'end-walk-loses-root-commit', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
+    theorem: 'EndWalkSync', find: 'THEN rs\' = "done" /\\ ph\' = "retry"',
+    replace: 'THEN rs\' = rs /\\ ph\' = "retry"' },
+  { name: 'close-count-no-root-sync', file: 'RootCloseCount.tla', module: 'RootCloseCount',
+    theorem: 'LiveCloseIdleCount', find: 'ASSUME Sq(imp), Sq(reg), SchedulePending, rdone <=> rs = "done",',
+    replace: 'ASSUME Sq(imp), Sq(reg), SchedulePending,' },
+  { name: 'close-count-no-pending-guard', file: 'FlightScalarSchedule.tla', module: 'RootCloseCount',
+    theorem: 'LiveCloseIdleCount', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
   { name: 'projection-range-subset', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRCard',
     find: '{f[j] : j \\in Idx(sq)} = KIdx(bq)', replace: '{f[j] : j \\in Idx(sq)} \\subseteq KIdx(bq)' },
   { name: 'projection-unordered', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRAppLast',
@@ -150,7 +162,7 @@ async function prove(dir, module) {
   const ok = !proof.killed && proof.status === 0 && total && String(done.size) === total && !open.length
     && !gaps.length;
   return { ok, killed: proof.killed, seconds: Math.round((Date.now() - started) / 1000), proved: done.size,
-    count: total, output: proof.output.slice(-3000) + summary.output };
+    count: total, open, output: proof.output.slice(-3000) + summary.output };
 }
 
 async function tlc(dir, { spec, cfg, probe }) {
@@ -207,7 +219,7 @@ try {
   for (const result of proofs) {
     if (!result.ok) {
       failed = true;
-      console.error(`FAIL ${result.module}${result.killed ? ' (killed at limit)' : ''}\n${result.output.slice(-4000)}`);
+      console.error(`FAIL ${result.module}${result.killed ? ' (killed at limit)' : ''}, ${result.proved}/${result.count}, open lines ${result.open.join(', ')}\n${result.output.slice(-4000)}`);
     } else {
       console.log(`PASS ${result.module}: ${result.proved} of ${result.count} obligations proved, ${result.seconds} s`);
     }

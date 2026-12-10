@@ -6,6 +6,8 @@ EXTENDS WireMatch
 \* not wait for imports deleted from the driver.
 \* At caller idle there is no in-progress symbol reservation. This
 \* accounting equation is a premise, not a derived live invariant.
+\* RootCloseCount!LiveCloseIdleCount derives the driver instance from
+\* the live schedule count and root-completion agreement at FlushEnd.
 \* Q60: no finite reduction or schedule cutoff is used.
 IdleCount(p, done, i, r) == p = (IF done THEN 0 ELSE 1) + Len(i) + Len(r)
 
