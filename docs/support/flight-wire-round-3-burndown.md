@@ -1150,3 +1150,14 @@ three reconstructed controls. The summary lists 213 slots, seven of
 which are not emitted. Live allocator correspondence, live parse-row
 identity with these static rows, wire and queue relations, K3, K4,
 product totality and Q62 remain outside this result.
+
+The audited paired live-allocation join in `7cdfe2b` replaces assumed
+per-run read bindings with the live source, installation, and uniqueness
+facts. At joint P2821 it derives key equality from those facts and
+`KeptSources`, then supplies the paired-read premise of the conditional
+parse phase. The audit re-proved 41 authored, 87 live-allocation and 91
+paired obligations. All five controls broke the expected steps. The
+paired positive proof plus summary took 150 s, and the eight-check mode
+took 405 s. RowP, exact widths, PSpec, temporal LP and KeptSources, and
+both live-run specs remain premises. This does not construct the follower
+or prove that either parse completes. No coverage unit closes.
