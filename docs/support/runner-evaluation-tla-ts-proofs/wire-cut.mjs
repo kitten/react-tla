@@ -43,9 +43,9 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
-  'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla'].map((name) => join(here, name));
+  'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
-  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead'];
+  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
 
@@ -58,6 +58,15 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'allocation-append-no-prefix', file: 'ImportQueueAllocation.tla', module: 'ImportQueueAllocation',
+    theorem: 'ProducerAppend', find: 'ASSUME HI, Rank, ProducerAllocated, CallerStep',
+    replace: 'ASSUME HI, Rank, CallerStep' },
+  { name: 'allocation-flush-wrong-key', file: 'FlightScalarRunWake.tla', module: 'ImportQueueAllocation',
+    theorem: 'FlushTransfers',
+    find: 'ImpRow(r) == A!Row("imp", r.id, {}, r.ref[2])',
+    replace: 'ImpRow(r) == A!Row("imp", r.id, {}, 0)' },
+  { name: 'allocation-entry-wrong-id', file: 'FlightScalarRunWake.tla', module: 'ImportQueueAllocation',
+    theorem: 'QueueAllocationStep', find: "drid' = chead'.id", replace: "drid' = 0" },
   { name: 'import-head-keeps-queue', file: 'FlightScalarRunWake.tla', module: 'ImportQueueHead',
     theorem: 'ImportHeadTail', find: `iq' = IF dlab = "imp" THEN Tail(iq) ELSE iq`, replace: "iq' = iq" },
   { name: 'import-head-missing-match', file: 'ImportQueueHead.tla', module: 'ImportQueueHead',
