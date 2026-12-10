@@ -20,7 +20,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
 cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
-  "$dir/FlightYieldJobs.tla" "$dir/FlightYieldCertificate.tla" \
+  "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightReturnCertificate.tla" "$dir/FlightReturnDemand.tla" \
   "$dir/FlightSurplusWordRelation.tla" \
   "$dir/FlightReturnSplitCertificate.tla" "$dir/FlightReturnSplitDemand.tla" \

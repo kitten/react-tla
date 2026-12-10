@@ -25,15 +25,16 @@ ASSUME RetText => RetP = 1
 ASSUME NRoot = 2
 Stream == 1
 ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
-RECURSIVE EStart(_)
-EStart(a) == IF a <= 1 THEN 3 ELSE EStart(a - 1) + ItemWidth(a - 1)
-ELast(a) == EStart(a + 1) - 1
+\* The layout facts of the blocks are proved in FlightItemLayoutProof.
+Lay == INSTANCE FlightItemLayout WITH N <- NItems, Width <- ItemWidth
+EStart(a) == Lay!EStart(a)
+ELast(a) == Lay!ELast(a)
 RetStart == EStart(NItems + 1)
 Writer == RetStart + RetP
 Done == Writer + 1
 QNReg == Done
 IsItemEntry(k) == k \in 3 .. RetStart - 1
-ItemOf(k) == CHOOSE a \in 1 .. NItems : EStart(a) <= k /\ k <= ELast(a)
+ItemOf(k) == Lay!ItemOf(k)
 IsOwner(k) == IsItemEntry(k) /\ IsRec(ItemOf(k)) /\ k = ELast(ItemOf(k))
 IsRetDef(k) == k \in RetStart .. Writer - 1
 QRPair == {k \in 3 .. RetStart - 1 : ~IsOwner(k)} \cup (RetStart .. Writer - 1)
@@ -243,8 +244,8 @@ YIt == 1 + Cardinality({a \in 1 .. NItems : ELast(a) <= YReg}) + (IF YReg = Done
 YNid == 2 + Cardinality({m \in 3 .. YReg : IsItemDef(m)})
           + (IF YReg = Done THEN 1 + RetP ELSE 0)
 SubIds == RIds(Out)
-Unsub == SelectSeq([k \in 1 .. YReg |-> k],
-                   LAMBDA k : \A j \in 1 .. Len(SubIds) : SubIds[j] # k)
+Unsub == LET sids == SubIds IN
+           SelectSeq([k \in 1 .. YReg |-> k], LAMBDA k : \A j \in 1 .. Len(sids) : sids[j] # k)
 RECURSIVE ChunkCount(_)
 ChunkCount(s) == IF s = <<>> THEN 0 ELSE Len(Chunks(Head(s))) + ChunkCount(Tail(s))
 YDebt == ChunkCount(Unsub) + (IF YReg < Done THEN 1 ELSE 0)

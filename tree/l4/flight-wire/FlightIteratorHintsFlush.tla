@@ -96,14 +96,12 @@ vars == <<pc, seen, reg, ids, hq, rq, hpush, piped, dest, closed, wire, rd,
 
 \* A chunk that starts a row, and the row it maps to in FlightOrdinaryHints.
 Lead(c) == c[1] # "C"
-Rows(s) == [k \in 1 .. Len(SelectSeq(s, Lead)) |->
-             IF SelectSeq(s, Lead)[k][1] = "H"
-               THEN <<"H", SelectSeq(s, Lead)[k][2]>>
-               ELSE <<"R", SelectSeq(s, Lead)[k][2]>>]
-HIds(s) == [k \in 1 .. Len(SelectSeq(s, LAMBDA c : c[1] = "H")) |->
-             SelectSeq(s, LAMBDA c : c[1] = "H")[k][2]]
-RIds(s) == [k \in 1 .. Len(SelectSeq(s, LAMBDA c : c[1] \in {"R", "P"})) |->
-             SelectSeq(s, LAMBDA c : c[1] \in {"R", "P"})[k][2]]
+Rows(s) == LET l == SelectSeq(s, Lead) IN
+             [k \in 1 .. Len(l) |-> IF l[k][1] = "H" THEN <<"H", l[k][2]>> ELSE <<"R", l[k][2]>>]
+HIds(s) == LET h == SelectSeq(s, LAMBDA c : c[1] = "H") IN
+             [k \in 1 .. Len(h) |-> h[k][2]]
+RIds(s) == LET r == SelectSeq(s, LAMBDA c : c[1] \in {"R", "P"}) IN
+             [k \in 1 .. Len(r) |-> r[k][2]]
 \* The word with its hint rows erased (LLP 0143 B6).
 Erase(s) == SelectSeq(s, LAMBDA c : c[1] # "H")
 

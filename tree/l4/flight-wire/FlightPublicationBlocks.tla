@@ -19,8 +19,9 @@ EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 ASSUME NRoot = 2
 Stream == 1
 ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
-RECURSIVE EStart(_)
-EStart(a) == IF a <= 1 THEN 3 ELSE EStart(a - 1) + ItemWidth(a - 1)
+\* The layout facts of the blocks are proved in FlightItemLayoutProof.
+Lay == INSTANCE FlightItemLayout WITH N <- NItems, Width <- ItemWidth
+EStart(a) == Lay!EStart(a)
 ELast(a) == IF a = NItems + 1 THEN EStart(a) ELSE EStart(a + 1) - 1
 JobNReg == EStart(NItems + 1)
 ItemOf(k) == CHOOSE a \in 1 .. NItems + 1 : EStart(a) <= k /\ k <= ELast(a)
@@ -80,8 +81,8 @@ YReg == IF InJob THEN First(JobStart) - 1 ELSE IF reg < 2 THEN 2 ELSE reg
 YIt == 1 + Cardinality({a \in 1 .. NItems + 1 : ELast(a) <= YReg})
 YNid == 2 + Cardinality({m \in 3 .. YReg : m \in JobRPair /\ IsRec(ItemOf(m))})
 SubIds == RIds(Out)
-Unsub == SelectSeq([k \in 1 .. YReg |-> k],
-                   LAMBDA k : \A j \in 1 .. Len(SubIds) : SubIds[j] # k)
+Unsub == LET sids == SubIds IN
+           SelectSeq([k \in 1 .. YReg |-> k], LAMBDA k : \A j \in 1 .. Len(sids) : sids[j] # k)
 YQ == CRows(Unsub)
 YWire == CRows(SubIds)
 RECURSIVE ChunkCount(_)

@@ -29,7 +29,7 @@ dir=$root/tree/l4/flight-wire
 cli=$root/node_modules/tla-ts/dist/cli.js
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" \
-  "$dir/FlightYieldJobs.tla" "$dir/FlightYieldDemand.tla" "$reports/"
+  "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldDemand.tla" "$reports/"
 cp "$dir/FlightPublicationBlocks.cfg" "$reports/tree.cfg"
 cp "$dir/FlightYieldCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightYieldDemand.cfg" "$reports/demand.cfg"
@@ -280,7 +280,7 @@ with drained-unfair tree BlocksSpec s/^// 'PROPERTIES YieldRefines YDrained'
 run drained-unfair FlightPublicationBlocks YDrained
 mkdir unread-done
 cp FlightOrdinaryHints.tla FlightPublicationBlocks.tla FlightYieldCertificate.tla \
-  FlightYieldJobs.tla unread-done/
+  FlightYieldJobs.tla FlightItemLayout.tla unread-done/
 sed 's/^  \/\\ rd < Len(wire) \/\\ Lead(wire\[rd + 1\])$/& \/\\ wire[rd + 1][2] # NReg/' \
   FlightIteratorHintsFlush.tla >unread-done/FlightIteratorHintsFlush.tla
 grep -q '# NReg$' unread-done/FlightIteratorHintsFlush.tla
@@ -369,7 +369,7 @@ with demand-no-service-done demand DemandSpec s/^// 'PROPERTIES DemandRefines DT
 run demand-no-service-done FlightYieldDemand DTerminates
 mkdir done-unsettled
 cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla \
-  FlightYieldCertificate.tla FlightYieldJobs.tla done-unsettled/
+  FlightYieldCertificate.tla FlightYieldJobs.tla FlightItemLayout.tla done-unsettled/
 awk '/^    \[\] IsDone\(k\) ->$/ { d = 1 } d && /THEN \[cl EXCEPT/ { sub(/THEN \[cl EXCEPT.*$/, "THEN cl"); d = 0 } { print }' \
   FlightYieldDemand.tla >done-unsettled/FlightYieldDemand.tla
 test "$(grep -c 'THEN cl$' done-unsettled/FlightYieldDemand.tla)" = 1
@@ -398,7 +398,7 @@ JS
 while read -r name module property base section; do
   mkdir "$name"
   cp FlightOrdinaryHints.tla FlightIteratorHintsFlush.tla FlightPublicationBlocks.tla \
-    FlightYieldCertificate.tla FlightYieldJobs.tla FlightYieldDemand.tla "$name/"
+    FlightYieldCertificate.tla FlightYieldJobs.tla FlightItemLayout.tla FlightYieldDemand.tla "$name/"
   node --input-type=module - "$dir/yield-induction.mutants.mjs" "$name" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';

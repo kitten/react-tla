@@ -325,3 +325,24 @@ a quick/deep split alone does not fix a slow case.
 No single command may exceed ten minutes. After two failed attempts,
 record the case, timings and cause as a named obstruction and continue
 independent obligations. All pnpm commands remain offline.
+
+### Shared surplus layout and remaining runtime obstructions
+
+LLP 0179 checks the shared item layout for arbitrary positive widths.
+The audit of `d52027f` reproduced 155 proof obligations and six proof
+controls, and found no defect in the live call domains or the LET
+rewrites. Focused regression checks passed. The live instance transfer,
+DefId, WordNext, dispatch order and pinned-source correspondence remain
+open. The full focused shell scripts were not rerun. No coverage unit
+closes.
+
+The LET rewrites avoid repeated mapped sequence evaluation. The audit
+isolated `demand-fair`: generating its 18,376 states took 0.6 s, while
+DProducerFair took 159 s and DDemandFair and DDoneFair each exceeded
+175 s. Their repeated mapped specification and fairness evaluation are
+the cost. For `split-refines-two`, generating 170,040 states took 4 s.
+Mapped invariants took 93 s, and QSRefines alone exceeded the 150 s
+probe, with an estimated eight to nine minutes. Its cost is evaluating
+the primed mapping on each transition. Both remain named runtime
+obstructions. The benchmark comparison is separate and does not change
+the proof checker or model checks.
