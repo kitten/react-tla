@@ -132,20 +132,10 @@ check of the edited specifications was run.
 
 Exact premises that are not derived here:
 
-- `AL` at a JOK wake return. RootListProj proves the count form `PL`:
-  `Sm!RootCount(srefs[sg[i]]) = KC(brefs[i])`. `AL` needs the slot form as
-  a product invariant: for each ID `i` and kept `k`, `brefs[i]` has a root
-  reference with slot `F(k)` iff `srefs[sg[i]]` has one with slot
-  `F(pos[k])`. With `WakeInv` (`wl = refs[drid]`) it gives `AL`. RowP fixes
-  only `BR[k][1][2] = k`, not `BR[k][1] = F(k)`.
 - `VR` at a JOK wake return and the key premise of `JRefValue`. These are
   the transport premise that RootListProj leaves in its joint guards: the
   two wires give renamed kept import rows. `JRetValue` and `RvKeyP2695`
   carry the key renaming from the row to later parses.
-- `NoKept` at a Bg-alone wake return. It follows from `RemZ`,
-  `wl = refs[drid]` and `KCBound` by hand. The two products instance the
-  same `FlightScalarRunWake` with the same substitutions, through RootRow
-  and through ReleaseValue. No checked module joins them.
 - A parse end where one run moves alone. RootListProj moves `P1237` alone,
   and `EndClient` resets `pv`. `JEndValue` covers only a joint `P1237`.
   The alone case needs a relation that reads `pv` before `P1237` and `obj`
@@ -225,3 +215,34 @@ obligations with the same summary count in 57 s. Its three controls
 broke `EnterReady` by clearing the parsed values on loop exit,
 `bGapClient` by dropping the live wake's slot test, and `SmFirstStep`
 by admitting a solo Sm wake return.
+
+## Product wake bridge
+
+Q60 does not provide a cutoff for this bridge. It preserves the exact
+kept-field mapping and the two live wake lists in the existing
+conditional product. A count projection cannot distinguish lists that
+have the same number of references at different slots. The proof checks
+the slot predicates symbolically on that product's domain, without
+claiming a reduction from larger ID domains or arbitrary matched runs.
+
+[RootWakeValue](runner-evaluation-tla-ts-proofs/RootWakeValue.tla)
+extends RootListProj and instances RootReleaseValue with the same
+product variables and the same kept slots and position map.
+At a joint wake return, `KeptWakeAL` reads the paired IDs from `JOK`,
+uses `WakeSlotAlignment`, and identifies its slot tests with the exact
+`RvListed` predicates that `JRetValue` requires. At a Bg-only wake return,
+`RemovedWakeNoKept` obtains the removed ID from `BOK`, then uses `RemZ`
+and the live wake snapshot to prove `BRetRemoved`'s `NoKept` premise.
+
+Both theorems use the conditional product invariant as given. They
+discharge the two slot premises, not `VR`, the per-run `RvVI` facts, the
+full value invariant, follower totality, completion, or Q62.
+
+With tla-ts 0.0.20, `root-list-proj.mjs` proved 247 `RootRow`, 1,432
+`RootListProj`, and 21 `RootWakeValue` obligations, matching their
+summaries with no missing or omitted proof. All 19 controls passed.
+In the new controls, using the unmapped follower slot broke
+`KeptWakeAL` in 24 s, and dropping `RemZ` from `PInv` broke
+`RemovedWakeNoKept` in 26 s. The bridge check took 43 s with its
+summary. The unchanged `release-value.mjs` suite also passed all
+three modules and all 19 controls.

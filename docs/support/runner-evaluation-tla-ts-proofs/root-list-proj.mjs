@@ -1,4 +1,4 @@
-// Checks RootRow and RootListProj with the tlapm of tla-ts 0.0.20 and runs
+// Checks RootRow, RootListProj and RootWakeValue with tla-ts 0.0.20 and runs
 // their negative controls. A proof passes when tlapm proves every obligation
 // and the summary count equals the proved count with no missing or omitted
 // proof. Each control edits one module once and must leave an obligation of
@@ -11,6 +11,7 @@
 // --tla defaults to $TLA_TS, then to the tla-ts package of the repo. Without
 // --cold, each control starts from the fingerprint cache of the passing proof
 // run. Controls run N at a time, each tlapm with an equal share of the cores.
+// Each control has a 150 s limit and the complete run has a 600 s budget.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -38,7 +39,8 @@ if (version !== '0.0.20') throw new Error(`tla-ts ${version}; expected 0.0.20`);
 const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
-const proofs = ['RootAccount', 'RootRow', 'RootListProj'].map((name) => join(here, `${name}.tla`));
+const proofs = ['RootAccount', 'RootRow', 'RootListProj', 'ReleaseValue', 'RootReleaseValue',
+  'RootWakeValue'].map((name) => join(here, `${name}.tla`));
 
 // Live controls break a restated statement effect in RootRow. Product
 // controls break the deletion argument in RootListProj.
@@ -71,6 +73,10 @@ const controls = [
   { name: 'wake-alignment-without-id-match', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'WakeSlotAlignment',
     find: 'bdrid \\in KI, sdrid = sg[bdrid]\n  PROVE AL',
     replace: 'bdrid \\in KI\n  PROVE AL' },
+  { name: 'value-alignment-unmapped-slot', file: 'RootReleaseValue.tla', module: 'RootWakeValue', theorem: 'KeptWakeAL',
+    find: 'Sm!RvListed(F(pos[k]))\n', replace: 'Sm!RvListed(F(k))\n' },
+  { name: 'removed-wake-without-remz', file: 'RootListProj.tla', module: 'RootWakeValue', theorem: 'RemovedWakeNoKept',
+    find: '/\\ PL /\\ RemZ /\\ CsK /\\ SlotProj\n  /\\ (bdpc', replace: '/\\ PL /\\ CsK /\\ SlotProj\n  /\\ (bdpc' },
   { name: 'bg-alone-kept-wake-return', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'BOutside',
     find: '(brpc # "done" \\/ bdrid \\notin KI)', replace: 'TRUE' },
   { name: 'joint-import-any-key', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'PStep',
@@ -117,15 +123,19 @@ function statuses(output) {
   return { done, failed: [...new Set([...tried].filter((key) => !done.has(key.split('@')[0])).map((key) => key.split('@')[1]))] };
 }
 
-function tlapm(dir, args) {
+const deadline = Date.now() + 600_000;
+function tlapm(dir, args, limit = 240_000) {
   return new Promise((done) => {
+    if (Date.now() >= deadline) return done({ status: null, signal: 'deadline', output: '' });
     const child = spawn(process.execPath, ['--stack-size=30000', cli, 'tlapm', ...args], {
-      cwd: dir, env: { ...process.env, TLAPM_CACHE_DIR: join(dir, '.tlacache') },
+      cwd: dir, env: { ...process.env, TLAPM_CACHE_DIR: join(dir, '.tlacache') }, detached: true,
     });
+    const timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} },
+      Math.min(limit, deadline - Date.now()));
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });
-    child.on('close', (status) => done({ status, output }));
+    child.on('close', (status, signal) => { clearTimeout(timer); done({ status, signal, output }); });
   });
 }
 
@@ -136,7 +146,7 @@ async function prove(dir, module) {
   const proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(run.output);
   const count = /obligations_count = (\d+)/.exec(summary.output);
   const gaps = [...summary.output.matchAll(/(missing|omitted)_proofs_count = (\d+)/g)].filter(([, , n]) => n !== '0');
-  const ok = run.status === 0 && proved && count && count[1] === proved[1] && !gaps.length;
+  const ok = run.status === 0 && summary.status === 0 && proved && count && count[1] === proved[1] && !gaps.length;
   return { ok, seconds: Math.round((Date.now() - started) / 1000), proved: proved?.[1], count: count?.[1],
     output: run.output + summary.output };
 }
@@ -161,7 +171,7 @@ try {
   const base = join(scratch, 'base');
   mkdirSync(base);
   for (const file of [...live, ...proofs]) cpSync(file, join(base, file.split('/').pop()));
-  for (const module of ['RootRow', 'RootListProj']) {
+  for (const module of ['RootRow', 'RootListProj', 'RootWakeValue']) {
     const result = await prove(base, module);
     if (!result.ok) {
       failed = true;
@@ -183,7 +193,8 @@ try {
     if (!range) return { control, error: `no theorem ${control.theorem}` };
     const started = Date.now();
     const run = await tlapm(dir, ['--threads', threads, '--toolbox', String(range.start), String(range.end),
-      `${control.module}.tla`]);
+      `${control.module}.tla`], 150_000);
+    if (run.signal) return { control, error: `prover stopped (${run.signal}) after ${Math.round((Date.now() - started) / 1000)} s` };
     const { done, failed } = statuses(run.output);
     return { control, done: done.size, failed, tail: run.output.slice(-1500),
       seconds: Math.round((Date.now() - started) / 1000) };

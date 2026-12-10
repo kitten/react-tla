@@ -740,3 +740,12 @@ an unexpanded write case, and a SmallGuardWrite dispatch obligation.
 The draft's follow-up edits and two controls have not been verified.
 This is a named proof-runtime and discharge obstruction, not
 evidence against the already checked async parse-end lemmas.
+
+The audited wake-value bridge from `1676766` checks 21 obligations
+and two new controls. It derives the release-value AL premise at
+a joint kept wake and NoKept at a driver-only removed wake, using
+the same product variables. It is compatible with the separately
+checked async parse-end bridge. The two wake-value lemmas themselves
+are not applied by this bridge. Renamed keys, per-run RvVI in the
+product, pre-step VA, follower totality and completion remain
+necessary. No coverage unit closes.
