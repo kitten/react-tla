@@ -39,11 +39,11 @@ Before(k) == {Order[j] : j \in 1 .. k - 1}
 \* one-state consequence ViolationPreserved; no action has that label.
 Dom(l) ==
   CASE l[1] = "walk" ->
-         UNION {{<<[NullIn EXCEPT ![Order[k]] = v],
+         (UNION {{<<[NullIn EXCEPT ![Order[k]] = v],
                    [S0 EXCEPT !.cur = k, !.next = n, !.wr = w, !.impQ = q, !.imps = m,
                               !.regQ = <<Row("model", 0, t, 0)>>]>> :
                    v \in IF Order[k][1] = "f" THEN Vals ELSE {NullV},
-                   n \in 1 .. 3, w \in WrU, q \in ImpQU, m \in ImpsU, t \in Toks(Before(k))} : k \in 1 .. NF + NP}
+                   n \in 1 .. 3, w \in WrU, q \in ImpQU, m \in ImpsU, t \in Toks(Before(k))} : k \in 1 .. NF + NP})
          \cup {<<NullIn, [S0 EXCEPT !.cur = End, !.next = 3, !.impQ = q]>> : q \in ImpQU}
     [] l[1] = "settle" ->
          {<<[NullIn EXCEPT ![<<"p", l[2]>>] = v],
