@@ -1256,3 +1256,12 @@ written maps and FirstClosed. The original interface theorems are
 unchanged. The audit reproduced 94 obligations and two controls.
 This does not tie both actual parse rows to those maps or establish
 full RowP, paired-run existence, K3, K4 or Q62.
+
+The audited closed-queue invariant in `9d6dfd3` gives empty producer
+queues whenever a live H request is closed under CP. Its fence uses
+caller idle, root done and phase outside walk. Client steps remain
+admitted. With Ty and WRelP a kept driver import head implies nonempty
+follower imports, ruling out the follower's closed status. The audit
+reproduced 174 one-run and 11 focused follower obligations and both
+controls. Other reattachment guards and scheduling stay separate.
+No coverage unit closes.
