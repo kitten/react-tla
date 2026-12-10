@@ -157,9 +157,9 @@ Start ==
 
 \* The universe of LLP 0171 B8: every state of bounded counters that meets
 \* the invariant. Counter values are fixed by CountStep.
-RECURSIVE Perms(_)
-Perms(S) == IF S = {} THEN {<<>>}
-            ELSE UNION {{<<x>> \o q : q \in Perms(S \ {x})} : x \in S}
+\* The orderings of a finite set S, without RECURSIVE so that the prover
+\* loads the module: the onto maps from 1 .. Cardinality(S).
+Perms(S) == {q \in [1 .. Cardinality(S) -> S] : Range(q) = S}
 Universe ==
   /\ rs \in {"pending", "walking", "done"}
   /\ cur \in CASE rs = "pending" -> {1} [] rs = "done" -> {Last} [] OTHER -> 1 .. Last

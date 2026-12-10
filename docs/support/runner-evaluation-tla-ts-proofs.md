@@ -4,9 +4,9 @@ Separate evaluation of the `tla-ts tlapm` prover in `tla-ts@0.0.20`,
 authorized by Phil. The baseline is the pinned `tla-ts@0.0.10` at
 `8a1611d`. The root-wake blocker is recorded at `cf7c71f` and `ea92764`
 in the [round 3 burndown](flight-wire-round-3-burndown.md). The
-candidates `9e35192` and `2404833` are context only. This record changes
-no pin, lockfile, model, proof, burndown count or decided question. It
-closes no coverage unit.
+candidates `9e35192` and `2404833` are context only. The follow-up
+changes the live scheduler representation and records checked step
+proofs. It closes no coverage unit and changes no decided question.
 
 ## Setup
 
@@ -145,10 +145,11 @@ on that text. `ClientWF` in `Init` still filters those states, and the
 proof does not use `ClientWF`. The other live edits make the statement
 false.
 
-## Named obstruction: TLA-TS-RECURSIVE
+## Original obstruction: TLA-TS-RECURSIVE
 
 `tla-ts@0.0.20` cannot load any module graph that contains a `RECURSIVE`
-operator. So it cannot load the live root-wake chain.
+operator. The original root-wake chain could not load for this reason.
+The follow-up below removes that operator from the live dependency chain.
 
 - Attempt 1: a trivial theorem over `EXTENDS FlightScalarSchedule` aborts
   in 0.12 s, and over `EXTENDS FlightScalarRunWake` in 0.19 s.
@@ -207,3 +208,85 @@ node <pkg>/node_modules/tla-ts/dist/cli.js tlapm --summary WakeCount.tla
 
 `RefCount.tla` needs `FlightRefRelease.tla`. `WakeCount.tla` also needs
 `FlightScalarDecodeCompose.tla` and `FlightScalarIndependence.tla`.
+
+## Follow-up: Perms without RECURSIVE
+
+`Perms` in `FlightScalarSchedule` is now the set of onto maps from
+`1 .. Cardinality(S)` to `S`. For a finite `S` these are the bijections,
+which are the orderings that the recursive form listed. It is used only
+in `Universe`, so only `FlightScalarSchedule.alt.cfg` (`Univ = TRUE`)
+reads it. The other configurations and every `INSTANCE` pass
+`Univ <- FALSE`.
+
+- [PermsEq.tla](runner-evaluation-tla-ts-proofs/PermsEq.tla): TLC checks
+  that the recursive and the new forms are equal on every subset of
+  `0 .. 5`, and equal under the `UNION` over `SUBSET` of `0 .. 4`. The
+  largest set that `Universe` reads has `NP + 1 = 3` elements. A
+  control without the onto condition fails the first `ASSUME`.
+- TLC on `FlightScalarSchedule.alt.cfg`: before and after, 2,172,700
+  states generated, 1,564,776 distinct, depth 2, no error (35.9 s and
+  36.7 s). `FlightScalarSchedule.cfg`: 67,465 distinct both times (3.1 s).
+- The onto condition does not change these counts: a probe without it
+  also gives 1,564,776 distinct states, because `Universe` also requires
+  `Inv`. So `PermsEq` is the check of this edit, not the state count.
+- `check.mjs --only` with the existing configurations and mutants:
+  both schedule configurations and their 10 mutants pass, and
+  `FlightScalarRunWake`, its `.alt` and `FlightScalarRunJoin` pass with
+  all 25 of their mutants caught. `FlightScalarRunJoin` takes 353 s and
+  `FlightScalarRunWake.alt` 116 s. Both pass `Univ <- FALSE`, so they do
+  not evaluate `Perms`. Their baseline times were not measured here.
+
+With 0.0.20, a trivial theorem over `EXTENDS FlightScalarSchedule`,
+`FlightScalarRunWake` or `FlightScalarRunJoin` now loads and proves
+(0.2–0.6 s). TLA-TS-RECURSIVE no longer blocks the live 0170–0173 chain.
+
+## Follow-up: deletion count split over the live wake
+
+Two proofs, checked with `tla-ts tlapm` 0.0.20 over the live modules.
+Each summary count equals the proved count. Neither uses `PICK`.
+
+- [ReleaseSplit.tla](runner-evaluation-tla-ts-proofs/ReleaseSplit.tla)
+  `EXTENDS FlightRefRelease, FiniteSetTheorems`. `Inv` states that each
+  owner count `deps[h]` is `ext0[h]` plus the references of `h` that the
+  wake has not yet counted down. `InitInv` and `StepInv` prove it from
+  `Init` and over every live action of `Next`, for every list and every
+  `Owners` (the `[]` lift is not checked here). For any set `Kp` of kept
+  positions, `DepsSplit` gives `deps[h] = Retained + Removed`. The zero
+  direction: `RetainedZeroKeepsBg` shows that a retained count of zero
+  with removed references left keeps `deps[h] > 0`, so `L2045` does not
+  release `h`. `ReleaseZeroBoth` shows that a release leaves both counts
+  at zero. 208 obligations.
+- [ReleaseSplitChain.tla](runner-evaluation-tla-ts-proofs/ReleaseSplitChain.tla)
+  `EXTENDS FlightScalarRunWake, FiniteSetTheorems`. It instances
+  `ReleaseSplit` on the wake variables that `D!R` binds. `ChainStart`:
+  the live import-row handoff `E3745` establishes `Inv`, under stated
+  premises (the list is a sequence of references to IDs, the counts are
+  integers, and no count is below its listed references, as in
+  `WakeAdmitted`). `ChainStep`: `D!WakeStep` keeps it on that action.
+  It does not prove invariance under the full RunWake spec. `ChainSplit`,
+  `ChainKeptZero` and `ChainReleaseZero` state the split and the zero
+  direction for the root, with kept positions given by a set of kept
+  field slots. 110 obligations. It uses the `ReleaseSplit` theorems
+  through `INSTANCE`, so both modules must be checked.
+
+This is the counting step of the LLP 0173 B13 lemma for one run.
+The zero result applies to any chosen subset of positions. It does
+not establish K3 or that the retained count is the follower count. It
+does not prove that `Sm`'s list is the kept part of `Bg`'s list, which
+needs the link product of `2404833`. It says nothing of the
+`pendingChunks` count or of an earlier close of the follower; that
+relation is separate. `Ids` is still `0 .. 3` on the live path.
+
+Mutants (all exit 3, failure at the named theorem):
+
+| Mutant | Edit | Fails | Time |
+| --- | --- | --- | --- |
+| `l2273-minus-two` | `L2273` takes 2 | ReleaseSplit `StepInv` | 8 s |
+| `l2045-no-advance` | `L2045` keeps `i` | ReleaseSplit `StepInv` | 23 s |
+| `init-deps-plus-one` | `Init` count plus 1 | ReleaseSplit `InitInv` | 6 s |
+| `release-at-one` | `L2045` releases at `deps <= 1` | ReleaseSplit `RetainedZeroKeepsBg`, `ReleaseZeroBoth` | 7 s |
+| `e3745-oext-minus-one` | `E3745` `oext'` minus 1 | ReleaseSplitChain `ChainStart` | 20 s |
+| `chain-release-at-one` | as `release-at-one` | ReleaseSplitChain `ChainKeptZero` | 17 s |
+| `zero-direction-reversed` | adds: retained zero gives a root count of zero | that theorem | 17 s |
+
+Fresh run times: ReleaseSplit about 2 s, ReleaseSplitChain about 11 s.

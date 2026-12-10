@@ -376,3 +376,12 @@ FiniteSets import blocker is gone in this version, but the live root-wake
 chain still fails to load at the scheduler's recursive Perms operator.
 The proof migration and a proof-loadable layout of that operator proceed
 separately. Neither the all-size reduction nor Q62 is closed.
+
+The audited `877e645` follow-up makes the live root-wake dependency
+chain loadable in tla-ts 0.0.20 by replacing recursive Perms with onto
+maps. Schedule regression counts match. The checker reproduced 208
+release-split and 110 chain-step proof obligations and seven controls.
+The two proof modules are evaluation evidence, not yet part of
+check:proofs. They cover one run's count update, not K3, the cross-run
+wait relation, pending row counts, larger IDs or the full behavior
+lift. Q62 and coverage totals are unchanged.
