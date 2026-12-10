@@ -51,6 +51,20 @@ LEMMA SmWakeClient ==
          Sm!joinV, V!Sm!joinV, Sm!ghostV, V!Sm!ghostV
 <1>. QED BY <1>2, <1>3 DEF V!Sm!ClientStep
 
+THEOREM JointWakeValueVR ==
+  ASSUME RowP, Len(BR) = NFb, Len(SR) = NFs,
+         PInv, Joint, bdpc = "wake",
+         V!VR,
+         V!B!RvVI, V!Sm!RvVI, V!VA
+  PROVE  V!VA'
+<1>1. V!KP BY ProductKP
+<1>2. sdpc = "wake" /\ brpc = "done" /\ srpc = "done"
+  BY DEF Joint, JOK, FP
+<1>3. V!B!ClientStep /\ V!Sm!ClientStep
+  BY <1>2, BgWakeClient, SmWakeClient DEF Joint
+<1>4. V!AL BY KeptWakeAL
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, V!JRetValue
+
 \* WireMatch!PairedWakeKeys supplies MatchedWakeKeys from the paired
 \* active import snapshot at the two wake guards.
 \* RvVI is local to each run. ReleaseValueRun provides it under each
@@ -62,14 +76,8 @@ THEOREM JointWakeValue ==
          \A c \in KK : vr[c] = c,
          V!B!RvVI, V!Sm!RvVI, V!VA
   PROVE  V!VA'
-<1>1. V!KP BY ProductKP
-<1>2. sdpc = "wake" /\ brpc = "done" /\ srpc = "done"
-  BY DEF Joint, JOK, FP
-<1>3. V!B!ClientStep /\ V!Sm!ClientStep
-  BY <1>2, BgWakeClient, SmWakeClient DEF Joint
-<1>4. V!AL BY KeptWakeAL
-<1>5. V!VR BY KeptWakeVR
-<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, V!JRetValue
+<1>1. V!VR BY KeptWakeVR
+<1>. QED BY <1>1, JointWakeValueVR
 
 THEOREM RemovedWakeValue ==
   ASSUME RowP, Len(BR) = NFb, Len(SR) = NFs,

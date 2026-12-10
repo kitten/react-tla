@@ -1,5 +1,5 @@
 ---- MODULE RootCommitSafety ----
-EXTENDS RootCommitPhase, RootReturnAction, RootAllocatedRead
+EXTENDS RootCommitPhase, RootAllocatedWake
 
 CommitValue == CommittedPair /\ VA
 
@@ -15,17 +15,17 @@ CommitSafety ==
 \* The edge seeds CommitValue in its target; the suffix assertion
 \* applies from that target, even if there are no further returns.
 \* No progress, existence of an edge, or Q60 reduction is needed.
-THEOREM CommitSafetySpec ==
+THEOREM CommitSafetyVRSpec ==
   ASSUME RowP, Widths
   PROVE PSpec /\ []LP /\ [](B!RvVI /\ Sm!RvVI) /\ [](V!B!RvVI /\ V!Sm!RvVI)
-        /\ [][PairedRead]_pv /\ [][WakeFacts]_pv
+        /\ [][PairedRead]_pv /\ [][WakeVRFacts]_pv
         => CommitSafety
 <1>1. PSpec /\ []LP /\ [](B!RvVI /\ Sm!RvVI) /\ [][PairedRead]_pv
       => [][CarryBridge]_pv /\ [][ExitBridge]_pv
   BY CommitPhaseSpec
-<1>2. PSpec /\ []LP /\ [](V!B!RvVI /\ V!Sm!RvVI) /\ [][WakeFacts]_pv
+<1>2. PSpec /\ []LP /\ [](V!B!RvVI /\ V!Sm!RvVI) /\ [][WakeVRFacts]_pv
       => [][PostCommitBridge]_pv
-  BY PostCommitInterval DEF Widths
+  BY PostCommitIntervalVR DEF Widths
 <1>3. [ExitBridge]_pv => [SecondCommit => CommitValue']_pv
   BY DEF SecondCommit, ExitBridge, CommitValue
 <1>4. [PostCommitBridge]_pv /\ CommitValue => CommitValue'
@@ -37,6 +37,14 @@ THEOREM CommitSafetySpec ==
     BY <2>2 DEF PostCommitBridge, CommitValue
   <2>. QED BY <2>1, <2>2
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, PTL DEF CommitSafety
+
+THEOREM CommitSafetySpec ==
+  ASSUME RowP, Widths
+  PROVE PSpec /\ []LP /\ [](B!RvVI /\ Sm!RvVI) /\ [](V!B!RvVI /\ V!Sm!RvVI)
+        /\ [][PairedRead]_pv /\ [][WakeFacts]_pv
+        => CommitSafety
+<1>1. [WakeFacts]_pv => [WakeVRFacts]_pv BY SnapshotWakeVR
+<1>. QED BY <1>1, CommitSafetyVRSpec, PTL
 
 \* Allocation supplies the paired read only under the audited projection
 \* and kept-source premises. It supplies no additional wake alignment.
@@ -50,4 +58,18 @@ THEOREM AllocatedCommitSafety ==
   BY AllocatedParsePhaseSpec
 <1>. QED BY <1>1, CommitSafetySpec
 
+\* The paired allocation is required only on actual kept done edges.
+\* No relation between the two historical import heads is assumed.
+THEOREM RetainedWakeCommitSafety ==
+  ASSUME RowP, Widths, BA!CP, SA!CP
+  PROVE PSpec /\ []LP /\ BA!Spec /\ SA!Spec /\ []KeptSources
+        /\ [](B!RvVI /\ Sm!RvVI) /\ [](V!B!RvVI /\ V!Sm!RvVI)
+        /\ []KeptDescriptionsFix /\ [][KeptWakeAlloc]_pv
+        => CommitSafety
+<1>1. PSpec /\ []LP /\ BA!Spec /\ SA!Spec /\ []KeptSources => [][PairedRead]_pv
+  BY AllocatedParsePhaseSpec
+<1>2. PSpec /\ []LP /\ BA!Spec /\ SA!Spec /\ []KeptDescriptionsFix /\ [][KeptWakeAlloc]_pv
+      => [][WakeVRFacts]_pv
+  BY AllocatedWakeVRSpec
+<1>. QED BY <1>1, <1>2, CommitSafetyVRSpec
 ====
