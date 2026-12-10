@@ -1439,3 +1439,11 @@ backpressure updates. Same-result projection still assumes the actual
 kept driver write. The audit reproduced 15 obligations and three
 controls. Summary counts 14 without the module support check. No step
 is scheduled by this proof, and no coverage unit closes.
+
+The audited conditional sample provenance in `910314d` proves the
+authored symbol at an idle released slot under its FieldHistory.
+The live accounting excludes outstanding waits at that sample.
+The P2357 and WakeRet step lemmas check exact wait attachment and
+restoration. The audit reproduced 89 obligations. The A!Order to
+RvSlot seam and the live history invariant remain unproved, so
+unconditional non-nullness and coverage stay open.
