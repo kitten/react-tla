@@ -755,3 +755,7 @@ The audited demand quiescence rewrite resolves the missing
 verdicts with matching legacy counts and times under 27 s.
 The certificate Spec and individual fairness controls remain.
 The larger demand-four-fair case stays open. No coverage change.
+
+The original six-property `demand-four-fair` profile now passes
+on both engines with matching counts and depth, in 33 s on
+everystate and 24.3 s on legacy. No coverage count changes.

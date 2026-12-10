@@ -556,3 +556,10 @@ DDoneFair violation at 12.8 s and 10.2 s. All four runs matched
 38,583 generated and 14,042 distinct states. The earlier missing
 verdicts for these two cases are resolved. The larger
 `demand-four-fair` was not yet rerun.
+
+The exact `demand-four-fair` shell case now passes on both engines
+after the demand quiescence rewrite. Both generated 26,258 states,
+found 10,319 distinct, exhausted the queue and reached depth 46.
+Everystate took about 33 s and legacy 24.3 s. All six properties
+were configured. This resolves its missing verdict without a
+profile or property change.
