@@ -1095,6 +1095,13 @@ obligations, four controls, the 38,006-state profile and the object
 witness on both checkers. The positive-width profile is unchanged.
 Source transfer, symbolic reachability, liveness and Q62 stay open.
 
+The follower catch-up draft `0210b0e` is not integrated. The corrected
+145 s probe closed only 9 of 45 obligations and left the forward Pipe
+and Drain steps open. The busy-job and attached-Drain controls also
+timed out. Retry entry still needs the sampled follower destination to
+admit a write. This is an unfinished local step proof, not a reachability
+or totality finding. No coverage unit closes.
+
 The audited scalar-only prefix from `b9a37de` admits the zero-width
 ref writer with definition presence false. It certifies submitted and
 decoded prefixes of the live scalar demand entry word. The proof audit
