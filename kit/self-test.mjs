@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { tlaPackage } from '../scripts/specs.mjs';
+import { legacyPackage } from '../scripts/specs.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
 import contractMutants from '../tree/l0/update-queue/updateQueueContract.mutants.mjs';
 import modelMutants from '../tree/l0/update-queue/updateQueue.mutants.mjs';
@@ -40,7 +40,7 @@ for (const { mode, bundle, sha } of bundles) {
   console.log(`PASS ${sha} ${mode}: drop-replay-copy rejected by strict gate (${check.publications.join(' → ')})`);
 }
 
-const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
+const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
 const file = new URL('../tree/l0/update-queue/updateQueue.ts', import.meta.url);
 const original = readFileSync(file, 'utf8');
 const check = makeTraceChecker();

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { checkerCommand } from './checker.mjs';
-import { moduleImports, moduleIndex, moduleLibraries } from './specs.mjs';
+import { engine, moduleImports, moduleIndex, moduleLibraries } from './specs.mjs';
 
 let root;
 const tree = () => join(root, 'tree');
@@ -67,11 +67,15 @@ test('fails when a library shadows a module the checked module resolves locally'
   expect(() => moduleLibraries(tree(), moduleIndex(tree()), main)).toThrow(/View is ambiguous/);
 });
 
-test('passes the library path to tla-ts and to Java TLC', () => {
+test('passes the library path to everystate, tla-ts and Java TLC', () => {
   const tail = ['-workers', '1', '-config', 'M.cfg', 'M.tla'];
   const flag = `-DTLA-Library=/x${delimiter}/y`;
   expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'cli.js')).toEqual(
     { executable: process.execPath, args: ['cli.js', flag, 'tlc2.TLC', ...tail] });
+  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], '/bin/everystate')).toEqual(
+    { executable: '/bin/everystate', args: [flag, ...tail] });
+  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y']).args.slice(engine === 'legacy' ? 1 : 0))
+    .toEqual(engine === 'legacy' ? [flag, 'tlc2.TLC', ...tail] : [flag, ...tail]);
   expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'java -cp t.jar tlc2.TLC')).toEqual(
     { executable: 'java', args: ['-cp', 't.jar', flag, 'tlc2.TLC', ...tail] });
   expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'java -jar t.jar')).toEqual(

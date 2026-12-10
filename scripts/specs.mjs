@@ -2,7 +2,20 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { createRequire } from 'node:module';
 
-export const tlaPackage = dirname(createRequire(import.meta.url).resolve('tla-ts/package.json'));
+// Model checks run on everystate and proofs on tla-ts. REACT_TLA_ENGINE=legacy
+// restores the earlier engine of both, tla-ts 0.0.10. The TypeScript models
+// compile with tla-ts 0.0.10 in both cases: the compiler of later tla-ts
+// rejects some of them and emits different modules for the rest.
+export const engine = process.env.REACT_TLA_ENGINE?.trim() || 'everystate';
+if (!['everystate', 'legacy'].includes(engine)) {
+  throw new Error(`REACT_TLA_ENGINE must be legacy or unset, not ${engine}`);
+}
+const require = createRequire(import.meta.url);
+const packageDir = (name) => dirname(require.resolve(`${name}/package.json`));
+export const legacyPackage = packageDir('tla-ts-legacy');
+export const tlaPackage = engine === 'legacy' ? legacyPackage : packageDir('tla-ts');
+// everystate exports no package.json; its main entry is wasm/everystate.mjs.
+export const everystatePackage = dirname(dirname(require.resolve('everystate')));
 export const read = (file) => readFileSync(file, 'utf8');
 
 export function filesUnder(root) {

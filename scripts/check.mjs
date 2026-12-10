@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from './checker.mjs';
 import { deep } from './check-deep.mjs';
-import { annotation, configuredSpecs, filesUnder, moduleIndex, moduleLibraries, read, tlaPackage } from './specs.mjs';
+import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, moduleLibraries, read } from './specs.mjs';
 
 // With no options this is the exhaustive check. --quick skips the deep
 // items of check-deep.mjs and --only selects items by name; either one is
@@ -30,7 +30,7 @@ const jobs = count('jobs');
 const workers = count('workers');
 const partial = options.quick || options.only.length > 0;
 
-const { compile } = await import(pathToFileURL(join(tlaPackage, 'dist/compile.js')).href);
+const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
 const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 const specs = configuredSpecs(tree).filter(({ trace }) => !trace);
 const primary = specs.filter(({ alternate }) => !alternate);
