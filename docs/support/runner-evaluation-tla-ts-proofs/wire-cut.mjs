@@ -41,11 +41,12 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
-  'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
+  'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla',
+  'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj',
-  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
+  'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
 
@@ -58,6 +59,19 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'entry-pipe-no-idle-caller', file: 'FlushEntryGuards.tla', module: 'FlushEntryGuards',
+    theorem: 'PipeEntryGuard',
+    find: 'PipeGuard == ph # "imp" /\\ cpc = "idle" /\\ ',
+    replace: 'PipeGuard == ph # "imp" /\\ ' },
+  { name: 'entry-drain-no-detach', file: 'FlushEntryGuards.tla', module: 'FlushEntryGuards',
+    theorem: 'DrainEntryGuard',
+    find: 'piped /\\ ~dest /\\ st # "closed"', replace: 'piped /\\ st # "closed"' },
+  { name: 'entry-retry-no-dest-sample', file: 'FlightScalarSchedule.tla', module: 'FlushEntryGuards',
+    theorem: 'RetryEntryGuard',
+    find: "ph' = \"imp\" /\\ fd' = dest", replace: "ph' = \"imp\" /\\ fd' = TRUE" },
+  { name: 'entry-schedule-with-active-caller', file: 'FlightScalarRunWake.tla', module: 'FlushEntryGuards',
+    theorem: 'ImportCallerIdleStep',
+    find: 'Sched ==\n  /\\ cpc = "idle"\n', replace: 'Sched ==\n' },
   { name: 'follow-without-projection', file: 'WireFlushFollow.tla', module: 'WireFlushFollow',
     theorem: 'KeptImportHead',
     find: 'THEOREM KeptImportHead ==\n  ASSUME Ty, WRelP,',
@@ -230,10 +244,14 @@ function run(dir, args) {
   });
 }
 
+function proofArgs(module) {
+  return ['tlapm', ...(['FlushEntryGuards', 'WireFlushEntry'].includes(module) ? ['--threads', '4'] : [])];
+}
+
 // The verdict is read per obligation in toolbox mode, as in wire-proj.mjs.
 async function prove(dir, module) {
   const started = Date.now();
-  const proof = await run(dir, ['tlapm', '--toolbox', '0', '0', `${module}.tla`]);
+  const proof = await run(dir, [...proofArgs(module), '--toolbox', '0', '0', `${module}.tla`]);
   const summary = await run(dir, ['tlapm', '--summary', `${module}.tla`]);
   const total = /@!!type:obligationsnumber\n@!!count:(\d+)/.exec(proof.output)?.[1];
   const { done, failed: open } = statuses(proof.output);
@@ -311,7 +329,7 @@ try {
     const range = theoremLines(readFileSync(join(dir, `${control.module}.tla`), 'utf8'), control.theorem);
     if (!range) return { control, error: `no theorem ${control.theorem}` };
     const started = Date.now();
-    const result = await run(dir, ['tlapm', '--toolbox', String(range.start), String(range.end),
+    const result = await run(dir, [...proofArgs(control.module), '--toolbox', String(range.start), String(range.end),
       `${control.module}.tla`]);
     const { done, failed: open } = statuses(result.output);
     return { control, done: done.size, failed: open, killed: result.killed, tail: result.output.slice(-1500),
