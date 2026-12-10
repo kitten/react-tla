@@ -1318,3 +1318,12 @@ image. The audit closed all 14 obligations and rejected removal of
 FirstAt. Comparing the two cardinalities still did not check in the
 numeric rank attempt. The lemma does not prove membership in 1..3
 or static RowP. No coverage unit closes.
+
+The audited snapshot theorem in `d65dd8a` uses live HP typing to place
+written IDs in H's nonroot domain, then proves every RowPOf clause for
+two supplied completed ordinal parse rows related by first-closed
+input deletion. The audit reproduced 90, 64, 222 and 21 emitted
+obligations. Three standalone summaries overcount internal PICK slots.
+Live one-run snapshot validity is proved, but the static witness does
+not bind both runs' product constants, establish temporal LP, or
+construct a paired execution. No coverage unit closes.
