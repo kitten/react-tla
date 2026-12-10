@@ -344,8 +344,9 @@ done
 # that leaves a reserved terminal cell unsettled at C each fail DTerminates.
 # DDrained and DProducerFair hold under service at every Want.
 dlive='PROPERTIES DCompletes DDemandFair DDrained DProducerFair'
-# DDoneFair is DemandRefines and the six conjuncts DFair*, and DDemandFair
-# and DProducerFair are parts of it. DemandRefines is a safety property,
+# DDoneFair is equivalent to DemandRefines and the six original DFair*
+# conjuncts, which also cover DDemandFair and DProducerFair.
+# DemandRefines is a safety property,
 # and DFairSpec implies DSpec, so the demand case above, on the same
 # constants, checks it. demand-fair checks each conjunct once.
 with demand-fair demand DFairSpec s/^// \

@@ -190,6 +190,17 @@ ProducerQuiescent ==
 
 FiniteProducerFair == Spec /\ <>[]ProducerQuiescent
 
+\* Demand and DemandDone have no additional enabling conditions. Each
+\* branch determines the primed client fields and leaves the other fields
+\* unchanged, even when Demand finds a cell it need not modify. In either
+\* action ri strictly increases. In particular DemandDone does not need C,
+\* a resolved terminal cell, or spare demand in the concrete program.
+\* Apply the same constant-suffix argument as for FiniteProducerFair.
+\* With both demand actions fair, the suffix must disable both ri < NItems
+\* and ri = NItems, hence ri > NItems (ri starts at 0 and is integral).
+FiniteFairSpec == Spec /\ <>[](ProducerQuiescent /\ ri >= NItems)
+FiniteDoneFairSpec == Spec /\ <>[](ProducerQuiescent /\ ri > NItems)
+
 Pushed == wire \o q
 Defs == SelectSeq(Pushed, LAMBDA r : r.k = "T")
 

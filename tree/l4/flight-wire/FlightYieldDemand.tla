@@ -161,12 +161,12 @@ DCellIdentity == YD!CellIdentity
 (* Under Service, the mapped behaviour meets weak fairness of Yield, Return,
    Flush and Read of the certificate, whatever Want is.
    @ref LLP 0151#b12 *)
-DProducerFair == YD!ProducerFair
+DProducerFair == YD!FiniteProducerFair
 
 (* Under Service and Demand with Want >= NItems, the mapped behaviour also
    meets weak fairness of the certificate Demand of the item ordinals.
    @ref LLP 0151#b12 *)
-DDemandFair == YD!FairSpec
+DDemandFair == YD!FiniteFairSpec
 
 (* Under Service, for every Want: the demand-free completion of B11.
    @ref LLP 0151#b12 *)
@@ -191,10 +191,10 @@ DTerminates == YD!Terminates
 (* Under Service and Demand with Want = NItems + 1, the mapped behaviour also
    meets weak fairness of the certificate DemandDone.
    @ref LLP 0151#b13 *)
-DDoneFair == YD!DoneFairSpec
+DDoneFair == YD!FiniteDoneFairSpec
 
-\* The conjuncts of DDoneFair after YD!Spec, each a property of its own.
-\* DDoneFair is DemandRefines /\ DFairYield /\ ... /\ DFairDone.
+\* The original weak fairness conjuncts, each a property of its own.
+\* On DemandRefines their conjunction is equivalent to DDoneFair.
 
 (* Under Service, the mapped weak fairness of the certificate Yield.
    @ref LLP 0151#b12 *)
