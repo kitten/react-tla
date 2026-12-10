@@ -1202,3 +1202,12 @@ admitted. The audit reproduced all 60 obligations and both controls.
 The handoff from the second P1237 and the join with checked wake-value
 lemmas remain unverified. No sampled-release result or coverage closure
 follows.
+
+The audited retry entry in `59ab72f` checks the exact live EndRetry
+successor and preserves the four projection relations when the driver
+stutters. With a kept driver import head and the reset latch, the
+follower admits either import write result exactly when its own sampled
+destination is attached. In the detached case the ImpDone state guard
+holds instead. The audit reproduced all 43 obligations and both
+controls. The proof does not schedule a step or establish convergence
+under arbitrary arrivals. No coverage unit closes.
