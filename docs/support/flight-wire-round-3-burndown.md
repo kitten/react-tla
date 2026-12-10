@@ -1456,3 +1456,10 @@ write there. No theorem identifies PairState with the generated flow
 tuple. The audit reproduced 56 value and 30 adapter obligations and
 the wrong-start control. Yields remain value witnesses, not scheduled
 edges or coverage closure.
+
+The audited slot identity in `f3d739c` connects A!Order and RvSlot
+over the Family H field domain and applies it to P2357 and WakeRet.
+P2821 writes the authored symbol under exact init and allocation
+premises. The audit reproduced 180 obligations and all three controls.
+The history invariant over a live run and unconditional sampled
+non-nullness remain open. No coverage unit closes.
