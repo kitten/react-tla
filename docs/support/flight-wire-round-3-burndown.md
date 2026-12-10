@@ -1183,3 +1183,13 @@ but does not align two live runs. K2 preserves first-occurrence
 positions under the selector, not ordinal equality: removing an
 earlier distinct symbol can still change the ordinal, so the two
 ordinals need a renaming. No cutoff or coverage unit closes.
+
+The audited follower flow entry in `22c2028` splits the exact live
+Pipe/Drain successor equations from the projection proof, replacing
+the incomplete route in `0210b0e`. If the driver stutters and the
+follower actually takes a flow entry with a kept driver import head,
+the four projection relations are unchanged and the follower is ready
+for either import flush result. The audit reproduced 40 and 58
+obligations and all three controls. The theorem neither makes a guard
+eventually true nor takes the write. Retry, unrestricted matching and
+coverage remain open.
