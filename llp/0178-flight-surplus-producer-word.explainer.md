@@ -181,7 +181,9 @@ The map needs two facts that are not checked for every size:
 - **Read order.** `dec` is `1 .. Len(dec)`: the decoder reads the
   entries in push order, each once, and hint chunks add no entry. This
   is the relation R1 and R2 of LLP 0153 B13, carried by LLP 0155 B12
-  and B16. It is a hand proof with bounded checks.
+  and B16. It is a hand proof with bounded checks. LLP 0176 B7 proves
+  it for every size over the shared transport, if each live step is a
+  transport step. That premise is checked only at finite profiles.
 
 The bounded checks of LLP 0155 B11 and B12 check `SurplusRefines` at
 their fixed profiles. They do not check the map for every size.

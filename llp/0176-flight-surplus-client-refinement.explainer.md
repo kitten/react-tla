@@ -23,7 +23,9 @@ cutoff applies. B5 gives the B13 laws on the image and the limits. B6 checks tha
 entry word of the shared item layout satisfies the producer certificate
 of [LLP 0178](0178-flight-surplus-producer-word.explainer.md). It also
 checks that the live rows of `FlightRecordReturnDemand` are that entry
-word.
+word. B7 checks the read order of the client of the iterator transport
+for every size, under a transport step premise that is checked only at
+finite profiles.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -385,15 +387,118 @@ a `Y` row only to test that they are nonempty.
   `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
   from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
   because the blocks do not overlap. That last step is not checked.
-- The read order of LLP 0178 B5 is not covered: B6 does not show that
-  the client of a composition dispatches the entries in push order,
-  each once. B6 shows only that the entry word satisfies the producer
-  invariant. It does not show a producer transition, a run or a
-  dispatch of a composition.
+- B6 does not cover the read order of LLP 0178 B5. B6 shows only that
+  the entry word satisfies the producer invariant. It does not show a
+  producer transition, a run or a dispatch of a composition. B7 proves
+  the read order under a transport step premise.
 
 A full `check:proofs` run verifies these proof dependencies with
 their own entries. A focused `--only` run checks the selected entries,
 not the proofs of their imported theorems.
+
+### B7: The client reads the entries in push order, each once
+
+TLA tree/l4/flight-wire/FlightEntryTransportLive.tla#Transport
+TLA tree/l4/flight-wire/FlightEntryTransportLive.tla#TransportSteps
+
+LLP 0178 B5 needs the read order: the decoder reads the regular entries
+in push order, each once, and hint chunks add no entry. This is R1 and
+R2 of LLP 0153 B13, a hand proof. B7 checks it in two parts. A TLAPS
+proof covers every size, over a shared transport module. A finite check
+shows that the live transport meets the premise of that proof.
+
+**The shared transport.** `FlightEntryTransport` has no `RECURSIVE`
+operator, so the pinned prover loads it. It has the constant `RPair`
+and the variables `wire`, `rd`, `dec` and `disp`. It holds:
+
+- `Chunks(k)` and `Lead(c)`, and `DRead`, the client read step;
+- `Framed(w)`: each chunk of the word `w` is a hint, a single row, a
+  pair header or a pair content, with a positive ID. A regular entry
+  is a pair exactly when its ID is in `RPair`. A header is followed by
+  its content, unless the header ends `w`. A content follows its
+  header. Each regular entry has the ID of the regular entry before it
+  plus one, and the first has ID 1. `Last(w, n, m)` says that `m` is
+  the ID of the last regular entry that starts in `1 .. n`, or 0;
+- `Whole(w)`: `w` does not end with a header;
+- `ReadOK`: `dec` is `<<1, ..., Len(dec)>>`, and `Len(dec)` is the
+  last regular ID in the first `rd` chunks of `wire`;
+- `TOK(s, n)`: `wire \o s` is framed and whole, its last regular ID
+  is `n`, no regular ID is above `n`, and `ReadOK` holds;
+- `TStep(s, s2, n, n2)`: one transport step from the submitted chunks
+  `s` and count `n` to `s2` and `n2`. It is a `DRead` step, one hint
+  chunk appended to `s`, `Chunks(n + 1)` appended to `s` with
+  `n2 = n + 1`, the hand-over of `s` to `wire` with `s2` empty, or a
+  step that changes none of `wire`, `rd`, `dec`, `s` and `n`.
+
+**Claim.** `FlightEntryTransportProof` proves, with no hypothesis on the
+constants:
+
+- `TInit`: `TOK(<<>>, 0)` holds when `wire`, `rd` and `dec` are
+  empty or zero;
+- `TransportStep`: if `TOK(s, n)` holds and the step is
+  `TStep(s, s2, n, n2)`, then `TOK(s2, n2)` holds after the step;
+- `ReadOrder`: from a framed `wire` with `ReadOK`, one `DRead` step
+  keeps `ReadOK`. A hint read leaves `dec` unchanged. Any other read
+  appends `Len(dec) + 1` to `dec`, so a misframed pair (row 0) does not
+  occur;
+- `Dispatched`: if `TOK(s, n)` holds, then `Len(dec) <= n`, and for
+  each operator `F` the rows `F(dec[j])` are the first `Len(dec)` rows
+  of `F(1), ..., F(n)`.
+
+So along a behaviour whose steps are all `TStep`, the client dispatches
+a prefix of the entry word, in push order, each entry once. With
+`F <- CRow` this is the read order that LLP 0178 B5 needs. All 472
+obligations are proved, with no `PICK` step. The proof uses the step
+lemmas `AppendHint`, `AppendEntry` and `FramedPrefix` on the chunk
+word and the uniqueness of `Last`. It uses no theorem of another module.
+
+**The live text link.** `FlightIteratorHintsFlush` does not load in the
+pinned prover: it has `RECURSIVE` operators. `Chunks`, `Lead` and the
+body of its `Read` have the same text as in `FlightEntryTransport`.
+`Read` adds only `UNCHANGED` of the other variables.
+`entry-transport.proofs.mjs` pins the three texts in both modules, and
+also the framing predicates, the transport steps and the goal. A
+changed pin stops the run before any proof.
+
+The live module does not take these operators by `INSTANCE`, as
+`FlightRecordReturnDemand` does in B6. That edit changes every model
+that extends `FlightIteratorHintsFlush`: seven shell check scripts and
+their models and mutants. Some of those take 5 to 10 minutes, and some
+give no verdict at that limit (the everystate runner evaluation). This
+LLP does not make that edit.
+
+**The transport step premise.** `FlightEntryTransportLive` extends the
+live module. With `NSub`, the number of regular entries in
+`wire \o sub`, it checks:
+
+- `Transport`: `TOK(sub, NSub)` holds in each state;
+- `TransportSteps`: each step is `TStep(sub, sub', NSub, NSub')`.
+
+The main configuration is the main profile of
+`FlightIteratorHintsFlush`. The alternate configuration is its
+alternate profile with an accepting writable, direct rows and a
+generator gap of two calls. Both use `Spec`. Four one-edit mutants of
+the live module each break their named property: a pair split over two
+entries (`TransportSteps`); a duplicate start row; a dropped regular
+read (alternate); a hint read that appends to `dec` (`Transport`).
+
+**What remains.**
+
+- The transport step premise is checked at two finite profiles of
+  `FlightIteratorHintsFlush`, not for every size. Its hand argument is
+  R1 of LLP 0153 B13: `rq` is the entry word from `NSub + 1` to `reg`,
+  `sub` is empty with no running flush, a hint is submitted only at the
+  start of a flush, and the regular loop takes a pair whole, so each
+  regular submission is `Chunks(NSub + 1)`.
+- The compositions extend the live module, restrict its steps by
+  `JobNext`, and add client steps that do not change `wire`, `rd`,
+  `dec` or `sub`. The finite check does not use their constants.
+- For a composition, `NSub <= reg <= NReg = Done`, by its assumption
+  `NReg = QNReg`. Then `Dispatched` with `F <- CRow` gives that
+  `CRows(dec)` is a prefix of `[k \in 1 .. Done |-> CRow(k)]`, and B6
+  gives the producer invariant on each prefix of that word. This step
+  is by hand. No checked theorem joins B6 and B7.
+- No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
 ## Sources
 
@@ -418,6 +523,10 @@ of LLP 0179 as `LP`, and holds the proof of B6.
 `FlightRecordReturnDemand` instances it. `FlightSurplusLiveRowProof`
 extends `FlightSurplusLayoutWordProof`, instances
 `FlightSurplusEntryRows` as `ER` and holds the live row link of B6.
+`FlightEntryTransport` is the shared transport of B7 and
+`FlightEntryTransportProof` extends it and holds the proof of B7.
+`FlightEntryTransportLive` extends `FlightIteratorHintsFlush`, instances
+`FlightEntryTransport` as `TR` and has the two checked properties of B7.
 
 ## Rulings
 
@@ -459,9 +568,16 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    at the base commit. The deep cases were not run. With the tables,
    the quick record section took 61 seconds, not 116 seconds, and the
    `FlightSurplusRecordReturn` model took 4 seconds, not 18 seconds.
-7. **Open.** The rest of the link from a producer composition to
+7. **Read order.** `pnpm check:proofs` proves the 472 obligations of
+   `FlightEntryTransportProof` of B7, and its nine mutants fail. On
+   2026-12-10, tla-ts 0.0.20 took about 52 seconds for the ten items
+   with `--jobs 4`. `pnpm check` passes the two configurations of
+   `FlightEntryTransportLive` (795 and 145 distinct states) and its
+   four mutants, in about one second. The live modules did not change,
+   so their finite checks were not run again.
+8. **Open.** The rest of the link from a producer composition to
    `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
    and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
-   B6, and the read order. Until these are met,
-   no composition is shown to meet B1, and no source transfer is
-   claimed.
+   B6, and the transport step premise of B7 for every size. Until
+   these are met, no composition is shown to meet B1, and no source
+   transfer is claimed.
