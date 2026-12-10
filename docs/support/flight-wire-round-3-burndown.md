@@ -578,3 +578,9 @@ rejected by SANY. The temporal join to the earlier accounting theorem
 is still by hand due to the prover's instanced-theorem limitation.
 The domain enlargement, product totality and release/completion
 preservation all remain open. No Q62 or coverage change.
+
+After the RootCount rename, the combined scratch rerun of
+`check-idp.mjs` and `root-list-proj.mjs` exited zero for both
+runners. This checks their proof and control sets after the rename,
+not the separately staged RootAccountLink theorem or the temporal
+join.
