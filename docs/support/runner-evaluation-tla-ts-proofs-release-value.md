@@ -261,3 +261,39 @@ Matching-pair reachability and preservation across a whole product run
 are not proved. Paired `P2821` writes still need their own key relation.
 The per-run `RvVI` facts, full value invariant, follower totality,
 completion and Q62 remain open in the product.
+
+## Product wake value steps
+
+Q60 gives no reduction here. Equal list counts can hide a write to a
+different kept slot, and paired chunk IDs alone do not determine the key
+text written at that slot. The proof uses exact slots, active import
+snapshots and the live action frames, with the ID domain still `0 .. 3`.
+
+[RootWakeStep](runner-evaluation-tla-ts-proofs/RootWakeStep.tla) proves
+`VA'` for two live product actions. `JointWakeValue` extracts the two done
+wake guards and client steps from `Joint`. It obtains `AL` from
+`KeptWakeAL` and `VR` from `KeptWakeVR`, then applies `JRetValue`.
+The matched snapshot enters through `MatchedWakeKeys`, the interface
+that `WireMatch!PairedWakeKeys` proves for the two active snapshots.
+`RemovedWakeValue` extracts the Bg client step and the Sm object frame
+from `BAlone`. It obtains `NoKept` from
+`RemovedWakeNoKept` and applies `BRetRemoved`. Both derive `KP` from the
+row premise and the two row-width equalities.
+
+Both steps use `PInv`, pre-step `VA`, and `RvVI` for each stepping
+client. `ReleaseValueRun!RvSpec` proves the latter on a live run under its
+own `CP`. The step theorems do not establish those run premises. The
+joint step also needs the paired active snapshot and identity of `vr` on
+kept key texts. Neither matching-row reachability nor the key relation
+at `P2821` is proved. These are step preservation results, not a full VA
+invariant or a follower-enabledness, completion or Q62 result.
+
+The focused runner is `root-list-proj.mjs --wake-step --jobs 1` with
+tla-ts 0.0.20. It checks the new module and runs controls that remove
+the matched snapshot, key identity, or follower frame. The direct
+comparison of the two instances' opaque `ClientStep` operators left
+open obligations. The proof instead dispatches the done wake via
+`ClientBy`, identifies the exact `WakeRet` across the instances, and
+transfers the unchanged caller, scheduler, join and ghost tuple.
+A targeted toolbox run over the whole module proved all 60 obligations
+in 48.56 s with six prover threads.
