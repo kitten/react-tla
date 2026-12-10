@@ -80,4 +80,14 @@ THEOREM LiveStoredReadAllocation ==
   BY LiveReadAllocation
 <1>. QED BY <1>1, <1>2, <1>3, PTL
 
+StoredReadFacts ==
+  /\ dpc = "P2821" => SourcePair(A!Order[pi], FieldId)
+  /\ InitGuard /\ RvVI /\ InstalledAllocation /\ Unique
+
+THEOREM StoredReadFactsSpec ==
+  ASSUME CP
+  PROVE Spec => []StoredReadFacts
+BY LiveStoredReadAllocation, LiveReadGuard, RvSpec, LiveInstalledAllocation,
+   LiveAllocation, PTL DEF StoredReadFacts
+
 ====

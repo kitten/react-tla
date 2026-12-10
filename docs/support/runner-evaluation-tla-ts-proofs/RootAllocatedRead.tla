@@ -1,9 +1,7 @@
 ---- MODULE RootAllocatedRead ----
-EXTENDS RootFieldHandoff
+EXTENDS RootParsePhase
 
-CONSTANT vr
-
-BA == INSTANCE RootAuthoredAllocation WITH Pool <- Pool, NF <- NFb,
+BA == INSTANCE RootLiveAllocation WITH Pool <- Pool, NF <- NFb,
           lab <- blab, in <- bin, cpc <- bcpc, rcur <- brcur,
           rtoks <- brtoks, rid <- brid, rdone <- brdone, ptask <- bptask,
           done <- bdone, reg <- breg, tid <- btid, tok <- btok, pc <- bpc,
@@ -26,7 +24,7 @@ BA == INSTANCE RootAuthoredAllocation WITH Pool <- Pool, NF <- NFb,
           wire <- bwire, craw <- bcraw, dem0 <- bdem0, skip <- bskip,
           early <- bearly, seen <- bseen, wres <- bwres, flowBy <- bflowBy,
           drainW <- bdrainW, held <- bheld
-SA == INSTANCE RootAuthoredAllocation WITH Pool <- Pool, NF <- NFs,
+SA == INSTANCE RootLiveAllocation WITH Pool <- Pool, NF <- NFs,
           lab <- slab, in <- sin, cpc <- scpc, rcur <- srcur,
           rtoks <- srtoks, rid <- srid, rdone <- srdone, ptask <- sptask,
           done <- sdone, reg <- sreg, tid <- stid, tok <- stok, pc <- spc,
@@ -124,9 +122,13 @@ LEMMA PairedFixedRead ==
 KeptSources ==
   \A j \in kept : sin[SA!A!Order[pos[j]]].c = vr[bin[BA!A!Order[j]].c]
 
+ReadSources ==
+  /\ bdpc = "P2821" => BA!SourcePair(BA!A!Order[bpi], BA!FieldId)
+  /\ sdpc = "P2821" => SA!SourcePair(SA!A!Order[spi], SA!FieldId)
+
 LEMMA PairedAuthoredAllocation ==
   ASSUME RowP, Len(BR) = NFb, Len(SR) = NFs, PInv, Joint, bdpc = "P2821",
-         SA!InitGuard, KeptSources, BA!ReadBinding, SA!ReadBinding
+         SA!InitGuard, KeptSources, ReadSources
   PROVE FieldAllocation(bpi)
 <1>1. SmallInit BY DEF SmallInit, SA!InitGuard, SA!FieldId, SKey
 <1>2. /\ bpi \in kept /\ sdpc = "P2821" /\ spi = pos[bpi]
@@ -134,25 +136,58 @@ LEMMA PairedAuthoredAllocation ==
   BY <1>1, PairedWriteGuard
 <1>3. BA!FieldId = Key(bpi) /\ SA!FieldId = sg[Key(bpi)]
   BY <1>2, KeptAlignment DEF FP, Key, SKey, BA!FieldId, SA!FieldId
-<1> DEFINE bs == BA!SourceSym(BA!A!Order[bpi])
-            ss == SA!SourceSym(SA!A!Order[spi])
-<1>b. bs \in DOMAIN bws /\ bws[bs] = BA!FieldId /\ bs.d = bin[BA!A!Order[bpi]].c
-  BY DEF bs, BA!ReadBinding, BA!WrittenRef, BA!SourceSym, BA!C!B!ById, BA!C!B!Sym
-<1>4. BA!SourcePair(BA!A!Order[bpi],BA!FieldId)
-  BY <1>b DEF BA!SourcePair, BA!HasPair, BA!Allocation, BA!Written, BA!WrittenOf
-<1>f. ss \in DOMAIN sws /\ sws[ss] = SA!FieldId /\ ss.d = sin[SA!A!Order[spi]].c
-  BY DEF ss, SA!ReadBinding, SA!WrittenRef, SA!SourceSym, SA!C!B!ById, SA!C!B!Sym
-<1>s. SA!SourcePair(SA!A!Order[spi],SA!FieldId)
-  BY <1>f DEF SA!SourcePair, SA!HasPair, SA!Allocation, SA!Written, SA!WrittenOf
+<1>4. /\ BA!SourcePair(BA!A!Order[bpi], BA!FieldId)
+      /\ SA!SourcePair(SA!A!Order[spi], SA!FieldId)
+  BY <1>2 DEF ReadSources
 <1>5. sin[SA!A!Order[spi]].c = vr[bin[BA!A!Order[bpi]].c]
   BY <1>2 DEF KeptSources
 <1>6. PairedAllocation(Key(bpi), bin[BA!A!Order[bpi]].c)
-  BY <1>3, <1>4, <1>s, <1>5 DEF PairedAllocation, BA!SourcePair, SA!SourcePair
+  BY <1>3, <1>4, <1>5 DEF PairedAllocation, BA!SourcePair, SA!SourcePair
 <1>. QED BY <1>6 DEF FieldAllocation
 
-\* Still needed: for each jointly read kept root reference, tie its
-\* actual read row in each run to an authored row witness. RowP relates IDs only.
-\* The joint import guard relates delivery IDs, not their history or
-\* text. Neither supplies ReadBinding. No parsed-prefix induction.
+ReadFacts ==
+  /\ ReadSources
+  /\ BA!InitGuard /\ SA!InitGuard
+  /\ BA!RvVI /\ SA!RvVI
+  /\ BA!InstalledAllocation /\ SA!InstalledAllocation
+  /\ BA!Unique /\ SA!Unique
 
+LEMMA ProjectedReadFacts ==
+  ASSUME BA!CP, SA!CP
+  PROVE BA!Spec /\ SA!Spec => []ReadFacts
+<1>1. BA!Spec => []BA!StoredReadFacts
+  BY BA!StoredReadFactsSpec, LinkConst DEF BA!Cardinality, Cardinality
+<1>2. SA!Spec => []SA!StoredReadFacts
+  BY SA!StoredReadFactsSpec, LinkConst DEF SA!Cardinality, Cardinality
+<1>. QED BY <1>1, <1>2, PTL DEF ReadFacts, ReadSources,
+                               BA!StoredReadFacts, SA!StoredReadFacts
+
+LEMMA JointAllocatedRead ==
+  ASSUME RowP, Widths, PInv, KeptSources, ReadFacts, Joint, bdpc = "P2821"
+  PROVE ReadEquality
+<1>1. FieldAllocation(bpi) BY PairedAuthoredAllocation DEF Widths, ReadFacts
+<1>. QED BY <1>1, PairedFixedRead DEF Widths, ReadFacts
+
+\* The two run projections are premises on this same behavior. RowP,
+\* exact LP, and the kept-input description relation are not derived here.
+THEOREM AllocatedParsePhaseSpec ==
+  ASSUME RowP, Widths, BA!CP, SA!CP
+  PROVE PSpec /\ []LP /\ BA!Spec /\ SA!Spec /\ []KeptSources
+        => /\ [][PairedRead]_pv
+           /\ [][PhaseBridge]_pv
+<1>1. PSpec /\ []LP => []PInv BY PSpecInv
+<1>2. BA!Spec /\ SA!Spec => []ReadFacts BY ProjectedReadFacts
+<1>3. PInv /\ KeptSources /\ ReadFacts => PairedRead
+  BY JointAllocatedRead DEF PairedRead, ReadEquality, KeyRead
+<1>4. ReadFacts => B!RvVI /\ Sm!RvVI
+  BY DEF ReadFacts,
+         BA!RvVI, BA!RvDom, BA!RvSym, BA!RvHv, BA!RvOwn, BA!RvRow, BA!RvFill, BA!RvPs, BA!RvField,
+         BA!SymH, BA!Root, BA!D!Root, BA!D!Ids, BA!D!SymV, BA!D!R!Sym, BA!D!R!Obj,
+         B!RvVI, B!RvDom, B!RvSym, B!RvHv, B!RvOwn, B!RvRow, B!RvFill, B!RvPs, B!RvField, B!SymH,
+         B!Root, B!D!Root, B!D!Ids, B!D!SymV, B!D!R!Sym, B!D!R!Obj,
+         SA!RvVI, SA!RvDom, SA!RvSym, SA!RvHv, SA!RvOwn, SA!RvRow, SA!RvFill, SA!RvPs, SA!RvField,
+         SA!SymH, SA!Root, SA!D!Root, SA!D!Ids, SA!D!SymV, SA!D!R!Sym, SA!D!R!Obj,
+         Sm!RvVI, Sm!RvDom, Sm!RvSym, Sm!RvHv, Sm!RvOwn, Sm!RvRow, Sm!RvFill, Sm!RvPs, Sm!RvField,
+         Sm!SymH, Sm!Root, Sm!D!Root, Sm!D!Ids, Sm!D!SymV, Sm!D!R!Sym, Sm!D!R!Obj
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, ParsePhaseSpec, PTL
 ====
