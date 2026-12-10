@@ -1,0 +1,126 @@
+// Standalone tla-ts 0.0.20 audit. Run with TLA_TS=<installed package dir>.
+import { spawn } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const wire = join(here, '../../../tree/l4/flight-wire');
+const tla = process.argv[2] ?? process.env.TLA_TS;
+if (!tla || JSON.parse(readFileSync(join(tla, 'package.json'), 'utf8')).version !== '0.0.20') {
+  throw new Error('Supply an installed tla-ts 0.0.20 package directory');
+}
+const cli = resolve(tla, 'dist/cli.js');
+const decode = 'FlightScalarDecodeCompose';
+const proof = 'RootFieldWrite';
+const release = 'ReleaseValue';
+const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
+  'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', decode, 'FlightRefRelease'];
+const controls = [
+  { name: 'resolved-not-initialized', file: decode, module: proof, theorem: 'InitAfter2695',
+    find: 'cs\' = [cs EXCEPT ![i] = "init"] /\\ crow\' = [crow EXCEPT ![i] = <<>>]',
+    replace: 'cs\' = cs /\\ crow\' = [crow EXCEPT ![i] = <<>>]' },
+  { name: 'pending-enters-write', file: decode, module: proof, theorem: 'InitAfter2695',
+    find: '[] cs[i] = "pending" -> cpc\' = "P2357"',
+    replace: '[] cs[i] = "pending" -> cpc\' = "P2821"' },
+  { name: 'class-compares-exact-status', file: proof, module: proof, theorem: 'ClassDoesNotGiveInit',
+    find: 'StatusClass(x) == IF x = "init" THEN "resolved" ELSE x', replace: 'StatusClass(x) == x' },
+  { name: 'frame-without-status', file: proof, module: proof, theorem: 'InitFrame',
+    find: ',\n         dpc = "P2821" => cs\'[FieldId] = cs[FieldId]', replace: '' },
+  { name: 'write-without-exact-init', file: proof, module: proof, theorem: 'KeptFieldWrite',
+    find: 'dpc = "P2821", InitGuard, RvVI', replace: 'dpc = "P2821", RvVI' },
+  // Check the boundary that reads the live action, not its unchanged downstream lemma.
+  { name: 'p2821-writes-first-slot', file: decode, module: release, theorem: 'RvP2821',
+    find: 'pv\' = [pv EXCEPT ![pi] = cval[prow[pi][2][2]]]',
+    replace: 'pv\' = [pv EXCEPT ![1] = cval[prow[pi][2][2]]]' },
+];
+
+const scratch = mkdtempSync(join(tmpdir(), 'root-field-write-'));
+const deadline = Date.now() + 600_000;
+function run(dir, args) {
+  if (Date.now() >= deadline) throw new Error('Audit exceeded 600 s');
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--stack-size=30000', cli, 'tlapm', '--threads', '4', ...args], {
+      cwd: dir, env: { ...process.env, TLAPM_CACHE_DIR: join(dir, '.tlacache') }, detached: true,
+    });
+    let output = '';
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    }, Math.min(140_000, deadline - Date.now()));
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    child.stderr.on('data', (chunk) => { output += chunk; });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (timedOut) reject(new Error(`Timed out checking ${args.join(' ')}`));
+      else resolve({ code, output });
+    });
+  });
+}
+
+function range(source, name) {
+  const headers = [...source.matchAll(/^(?:LEMMA|THEOREM) (\w+) ==/gm)];
+  const index = headers.findIndex((match) => match[1] === name);
+  if (index < 0) throw new Error(`No theorem ${name}`);
+  const line = (offset) => source.slice(0, offset).split('\n').length;
+  return [line(headers[index].index), line(headers[index + 1]?.index ?? source.length) - 1];
+}
+
+function failedLines(output, start, end) {
+  const proved = new Set();
+  const failed = [];
+  for (const [, block] of output.matchAll(/@!!BEGIN\n([\s\S]*?)@!!END/g)) {
+    if (!block.includes('@!!type:obligation\n')) continue;
+    const id = /@!!id:(\d+)/.exec(block)?.[1];
+    const line = Number(/@!!loc:(\d+)/.exec(block)?.[1]);
+    const status = /@!!status:([a-z ]+)/.exec(block)?.[1];
+    if (status === 'proved' || status === 'trivial') proved.add(id);
+    if (status === 'failed' && line >= start && line <= end) failed.push({ id, line });
+  }
+  return [...new Set(failed.filter(({ id }) => !proved.has(id)).map(({ line }) => line))];
+}
+
+try {
+  const base = join(scratch, 'base');
+  mkdirSync(base);
+  for (const [dir, names] of [[wire, live], [here, [release, proof]]]) {
+    for (const name of names) cpSync(join(dir, `${name}.tla`), join(base, `${name}.tla`));
+  }
+  for (const module of [release, proof]) {
+    const started = Date.now();
+    const result = await run(base, [`${module}.tla`]);
+    const summary = await run(base, ['--summary', `${module}.tla`]);
+    const proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(result.output)?.[1];
+    const count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
+    const gaps = /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output);
+    if (result.code !== 0 || summary.code !== 0 || !proved || proved !== count || gaps) {
+      throw new Error(`FAIL ${module}\n${result.output}\n${summary.output}`);
+    }
+    console.log(`PASS ${module}: ${proved} obligations, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  }
+  const selected = process.argv.slice(3);
+  if (selected.some((name) => !controls.some((control) => control.name === name))) {
+    throw new Error('Unknown control');
+  }
+  for (const { name, file, module, theorem, find, replace } of controls) {
+    if (selected.length && !selected.includes(name)) continue;
+    const started = Date.now();
+    const dir = join(scratch, name);
+    cpSync(base, dir, { recursive: true, filter: (path) => !path.endsWith('/.tlacache') });
+    const target = join(dir, `${file}.tla`);
+    const source = readFileSync(target, 'utf8');
+    if (source.split(find).length !== 2) throw new Error(`${name}: expected one source match`);
+    writeFileSync(target, source.replace(find, () => replace));
+    const moduleFile = `${module}.tla`;
+    const [start, end] = range(readFileSync(join(dir, moduleFile), 'utf8'), theorem);
+    const { output } = await run(dir, ['--toolbox', String(start), String(end), moduleFile]);
+    const lines = failedLines(output, start, end);
+    if (!lines.length) throw new Error(`FAIL ${name}: no failed ${theorem} obligation\n${output}`);
+    console.log(`PASS ${name}: ${theorem} failed at ${lines.join(', ')}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  }
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
