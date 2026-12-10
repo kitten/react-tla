@@ -1013,6 +1013,14 @@ regular BeginRow captures that row. The audit reproduced 169
 obligations and all five controls. Exact capture of each run's BR or
 SR and correspondence between those authored rows remain open.
 
+The audited authored-allocation result from `faaac80` checks 41
+one-run and 67 paired obligations and both new controls. It derives
+the paired allocation premise at P2821 from encoded authored-row
+bindings and a relation on the two kept source symbols. It does not
+assume KeyOf equality. The live proof of those read bindings and the
+cross-run kept source relation are still needed. The paired positive
+check took 96 s in the audit. No coverage unit closes.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
