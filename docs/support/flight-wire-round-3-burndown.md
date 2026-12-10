@@ -697,3 +697,12 @@ no witnesses or mutants. Both engines passed all 47 root-schedule
 tests with matching outcomes and counts across 1,631 replay calls.
 The independent audit matched focused live and minimal repro cases
 across four engines. The repo-wide legacy flag stays available.
+
+The audited kept-slot proof from `eec342e` strengthens RowP to
+exact field-slot tuples and preserves slot membership through each
+conditional product step. The audit reproduced 1,432 RootListProj
+and 247 RootRow obligations and all 17 controls. At a paired kept
+wake the lemma unfolds to the release-value AL formula. The
+release-value proof does not yet import that result, and the
+joint step availability, key/value relation and completion
+remain open. No coverage unit closes.
