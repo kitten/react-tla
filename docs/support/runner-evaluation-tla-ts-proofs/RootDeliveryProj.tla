@@ -189,4 +189,38 @@ THEOREM FollowerClearsRetirementLag ==
   BY DEF SoloFollowerEnd, B!vars, B!joinV, B!clientV, B!dstate
 <1>. QED BY <1>1, <1>2 DEF SRow, ActiveCover, RetireFrame
 
+\* FIFO counts only unread work. The extra slot is a returned row,
+\* identified by its retired driver tag and ID, not another wire entry.
+SFollowerDebt == Len(swire) + (IF SRow THEN 1 ELSE 0)
+
+DeliveryAccounting(tag, id, lag) ==
+  /\ Sq(bwire) /\ Sq(swire) /\ WW!WR(bwire, swire)
+  /\ IF lag THEN RetirementLag(tag, id) ELSE ActiveCover
+
+THEOREM AccountDriverRetiresFirst ==
+  ASSUME NEW CONSTANT tag, NEW CONSTANT id, tag = bdlab, id = bdrid,
+         DeliveryAccounting(tag, id, FALSE), SRow, sdpc = "ret",
+         B!EndClient, UNCHANGED Sm!vars
+  PROVE /\ DeliveryAccounting(tag, id, TRUE)'
+        /\ SFollowerDebt' = Len(swire') + 1
+<1>1. RetirementLag(tag, id)' /\ RetireFrame /\ ~BRow'
+  BY DriverCreatesRetirementLag DEF DeliveryAccounting
+<1>2. UNCHANGED <<bwire, swire>> BY <1>1 DEF RetireFrame
+<1>3. DeliveryAccounting(tag, id, TRUE)' BY <1>1, <1>2 DEF DeliveryAccounting
+<1>4. SRow' BY <1>1 DEF RetirementLag, SRow
+<1>. QED BY <1>3, <1>4 DEF SFollowerDebt
+
+\* Apply at the later sample, with its current wire projection. Later
+\* arrivals and even a new driver slot are not ruled out. This proves
+\* retirement of a slot, not release of a root value or completion.
+\* It is local to the guarded EndClient, not reachability, matcher
+\* totality, a Q60 cutoff, source equivalence, or a Q62 result.
+THEOREM AccountFollowerRetires ==
+  ASSUME NEW CONSTANT tag, NEW CONSTANT id,
+         DeliveryAccounting(tag, id, TRUE), SoloFollowerEnd
+  PROVE DeliveryAccounting(tag, id, FALSE)'
+<1>1. ~SRow' /\ ActiveCover' /\ RetireFrame BY FollowerClearsRetirementLag
+<1>2. UNCHANGED <<bwire, swire>> BY <1>1 DEF RetireFrame
+<1>. QED BY <1>1, <1>2 DEF DeliveryAccounting
+
 ====
