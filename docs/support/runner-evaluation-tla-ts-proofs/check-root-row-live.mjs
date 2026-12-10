@@ -1,8 +1,8 @@
-// Usage: TLA_TS_CLI=/path/to/tla-ts/dist/cli.js node check-root-row-live.mjs
+// Usage: TLA_TS_CLI=/path/to/tla-ts/dist/cli.js node check-root-row-live.mjs [module ...]
 import { spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { availableParallelism, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,17 +16,28 @@ if (version !== '0.0.20') throw new Error('Expected tla-ts 0.0.20, found ' + ver
 const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose', 'FlightRefRelease'];
 const proofs = ['IdpProvenance', 'IdpProducer', 'IdpClient', 'RootAccount', 'ReleaseValue',
-  'RootFieldWrite', 'RootRow', 'RootRowLive'];
+  'RootFieldWrite', 'RootRow', 'RootCapture', 'RootRowLive', 'RootLiveAllocation',
+  'RootAuthoredAllocation', 'ImportAllocatedRead', 'ImportQueueAllocation', 'ImportQueueHead',
+  'ImportAllocation', 'ImportKeyRead', 'ReleaseValueRun', 'IdpRootAccount'];
+const entries = ['RootRowLive', 'RootLiveAllocation'];
+const requested = process.argv.slice(2);
+if (requested.some((entry) => !entries.includes(entry))) throw new Error('Expected one of ' + entries.join(', '));
+const selected = requested.length ? requested : entries;
 const controls = [
   ['rp-no-reg', 'RootRow', 'HIRootRow', '{"imp", "reg", "read0"}', '{"imp", "read0"}'],
   ['rp-no-cp', 'RootRowLive', 'RPSpec', 'ASSUME CP\n  PROVE  Spec => []RP', 'ASSUME TRUE\n  PROVE  Spec => []RP'],
-  ['no-capture-premise', 'RootRowLive', 'CapturedRowSpec', 'PROVE Spec /\\ [][Capture]_vars =>',
-    'PROVE Spec =>'],
+  ['no-frozen-text', 'RootRowLive', 'RowIdentityStep', 'TextKeep BY Frozen DEF TextKeep', 'TRUE OBVIOUS'],
+  ['listener-wrong-row', 'FlightScalarDecodeCompose', 'ClientIdentity',
+    '/\\ after\' = "D1040"\n            ELSE cpc\' = "ret" /\\ UNCHANGED <<own, after>>\n         /\\ UNCHANGED <<lab, fe, cval, obj, refs, hval, hdeps, iq, rq, rid, prow, pi, pv, hcur, a0, wake>>',
+    '/\\ after\' = "D1040"\n            ELSE cpc\' = "ret" /\\ UNCHANGED <<own, after>>\n         /\\ prow\' = <<>>\n         /\\ UNCHANGED <<lab, fe, cval, obj, refs, hval, hdeps, iq, rq, rid, pi, pv, hcur, a0, wake>>'],
   ['beginrow-wrong-capture', 'FlightScalarRunWake', 'RowIdentityStep',
     "chead' = IF Head(wire).tag = \"imp\" THEN Head(iq) ELSE Head(rq)",
     "chead' = IF Head(wire).tag = \"imp\" THEN Head(iq) ELSE chead"],
   ['read-wrong-row', 'FlightScalarDecodeCompose', 'ClientIdentity', "prow' = crow[rid]", "prow' = <<>>"],
+  ['no-source-token', 'RootLiveAllocation', 'LiveReadOrigin',
+    'RowIdentity, dpc = "P2821", SourceToken(pi)', 'RowIdentity, dpc = "P2821"'],
 ];
+const stop = Date.now() + 600_000;
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-root-row-live-'));
 
 function stage(name) {
@@ -37,16 +48,17 @@ function stage(name) {
   return dir;
 }
 
-function check(dir, ...flags) {
+function check(dir, entry, ...flags) {
+  if (Date.now() >= stop) throw new Error('Audit exceeded 600 s');
   const start = performance.now();
   return new Promise((resolve) => {
     const child = spawn(process.execPath,
-      ['--stack-size=30000', cli, 'tlapm', '--threads', String(availableParallelism()), ...flags, 'RootRowLive.tla'],
+      ['--stack-size=30000', cli, 'tlapm', '--threads', '4', ...flags, entry + '.tla'],
       { cwd: dir, detached: true, env: { ...process.env, TMPDIR: dir, TLAPM_CACHE_DIR: join(dir, '.tlacache') } });
     let output = '';
     child.stdout.on('data', (data) => { output += data; });
     child.stderr.on('data', (data) => { output += data; });
-    const timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }, 150_000);
+    const timer = setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }, Math.min(150_000, stop - Date.now()));
     child.on('close', (status, signal) => {
       clearTimeout(timer);
       resolve({ status, signal, output, seconds: ((performance.now() - start) / 1000).toFixed(3) });
@@ -56,27 +68,33 @@ function check(dir, ...flags) {
 
 try {
   const base = stage('base');
-  const baseline = await check(base);
-  const proved = /All (\d+) obligations? proved/.exec(baseline.output)?.[1];
-  if (baseline.status !== 0 || !proved) throw new Error(baseline.output + '\nBaseline ' + baseline.seconds + ' s');
-  const summary = await check(base, '--summary');
-  const count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
-  if (summary.status !== 0 || count !== proved || /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
-    throw new Error(summary.output);
+  for (const entry of selected) {
+    const baseline = await check(base, entry);
+    const proved = /All (\d+) obligations? proved/.exec(baseline.output)?.[1];
+    if (baseline.status !== 0 || !proved) {
+      throw new Error(entry + ': ' + baseline.output + '\nBaseline ' + baseline.seconds + ' s');
+    }
+    const summary = await check(base, entry, '--summary');
+    const count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
+    if (summary.status !== 0 || count !== proved || /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
+      throw new Error(summary.output);
+    }
+    console.log('PASS ' + entry + ' ' + proved + '/' + count + ', proof ' + baseline.seconds + ' s, summary ' + summary.seconds + ' s');
   }
-  console.log('PASS RootRowLive ' + proved + '/' + count + ', proof ' + baseline.seconds + ' s, summary ' + summary.seconds + ' s');
   for (const [name, mod, theorem, before, after] of controls) {
+    const entry = mod === 'RootLiveAllocation' ? mod : 'RootRowLive';
+    if (!selected.includes(entry)) continue;
     const dir = stage(name);
     const target = join(dir, mod + '.tla');
     const source = readFileSync(target, 'utf8');
     if (source.split(before).length !== 2) throw new Error(name + ' needs exactly one mutation site');
     writeFileSync(target, source.replace(before, () => after));
-    const lines = readFileSync(join(dir, 'RootRowLive.tla'), 'utf8').split('\n');
+    const lines = readFileSync(join(dir, entry + '.tla'), 'utf8').split('\n');
     const start = lines.findIndex((line) => new RegExp('^(?:THEOREM|LEMMA) ' + theorem + ' ==').test(line));
     if (start < 0) throw new Error('Missing theorem ' + theorem);
     const next = lines.findIndex((line, i) => i > start && /^(?:THEOREM|LEMMA) /.test(line));
     const end = next < 0 ? lines.length : next;
-    const run = await check(dir, '--toolbox', String(start + 1), String(end));
+    const run = await check(dir, entry, '--toolbox', String(start + 1), String(end));
     const provedIds = new Set();
     const failedIds = new Map();
     for (const [, block] of run.output.matchAll(/@!!BEGIN\n([\s\S]*?)@!!END/g)) {
