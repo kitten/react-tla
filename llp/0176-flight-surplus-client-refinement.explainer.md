@@ -19,7 +19,7 @@ the pinned tla-ts. It replaces the producer by one explicit premise on
 word that meets the premise, the client refines `Spec` of the live
 module `FlightSurplusNext` under the live mapping `SN` (B2). B3 gives
 the checked step projections and the mutants. B4 records why no Q60
-cutoff applies. B5 gives the limits.
+cutoff applies. B5 gives the B13 laws on the image and the limits.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -167,26 +167,36 @@ So this LLP uses the TLAPS proof of B2, not a finite check.
 
 Prose-only.
 
-**The B13 laws on the image.** LLP 0155 B13 proves
-`Spec => []ProvedLaws` of `FlightSurplusNextProof` for every constant
-that meets `SurplusConsts`. B2 proves `CSpec => SN!Spec` under the same
-condition. By TLA+ instantiation with the substitution of `SN`,
-`CSpec => []ProvedLaws` holds on the image. This one step is by hand:
-`pnpm check:proofs` does not check it. Both theorems that the step joins
-are checked.
+**The B13 laws on the image.** `ClientLaws` of
+`FlightSurplusClientLaws`: assume `ClientConsts`. Then
+`CSpec => []SNP!ProvedLaws`. `SNP` instances `FlightSurplusNextProof`
+with the substitution of `SN`. `pnpm check:proofs` checks it in 11
+obligations:
 
-The earlier record said that the prover port does not import a theorem
-through an `INSTANCE` with substitution, because a direct use of
-`SafetyAlways` through such an instance failed. Scratch probes on
-2026-12-10 do not support that cause. On tla-ts 0.0.20 and 0.0.10, a
-direct use fails without `SurplusConsts`, the `ASSUME` of
-`FlightSurplusNext`, as a hypothesis. With it, `SafetyAlways` imports
-through an instance of `FlightSurplusNextProof` with the substitution of
-`SN`. A scratch module that also proves `SN!Spec = SNP!Spec` by
-expanding both definitions proves the step,
-`ClientConsts => (CSpec => []SNP!ProvedLaws)`, in 11 obligations. Two
-controls fail: one has no `SurplusConsts` hypothesis and one has a
-stronger goal. This module is not in the repository.
+1. `ClientConsts` gives `SNP!SurplusConsts`.
+2. With it as a hypothesis, `SafetyAlways` of LLP 0155 B13 gives
+   `SNP!Spec => []SNP!ProvedLaws`.
+3. `ClientRefines` of B2 gives `CSpec => SN!Spec`.
+4. `SN!Spec = SNP!Spec` by the definitions of both instances.
+
+An earlier record said that the prover port does not import a theorem
+through an `INSTANCE` with substitution. The cause was the missing
+hypothesis: without `SurplusConsts`, the `ASSUME` of `FlightSurplusNext`,
+step 2 fails on tla-ts 0.0.20 and 0.0.10.
+
+`surplus-client-laws.proofs.mjs` pins the statement and its inputs:
+
+- the goal line and the text of `SNP`, followed by the theorem;
+- the text of `ClientConsts`, of `SN`, and of `ProvedLaws`;
+- the imports: the module extends only `FlightSurplusClientProof`,
+  instances only `FlightSurplusNextProof`, and adds no assumption;
+- `ClientRefines` and `SafetyAlways` must be the checked goals of
+  their own entries, with the same goal lines.
+
+**Controls.** Four one-edit controls must each make `ClientLaws` fail,
+and each does: step 2 without the hypothesis; step 3 without
+`ClientRefines`; `rows <- qcr` in `SNP`, so `SNP` differs from `SN`;
+and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 
 **Not claimed.**
 
@@ -213,7 +223,9 @@ image under `SN` is a state of `Spec` of `FlightSurplusNext`.
 `FlightSurplusClientProof` extends the live module `FlightSurplusClient`
 and states the premise of B1, the invariant and the proof of B2. It has
 no checker configuration. `FlightSurplusClient` instances the live
-module `FlightSurplusNext` as `SN`.
+module `FlightSurplusNext` as `SN`. `FlightSurplusClientLaws` extends
+`FlightSurplusClientProof`, instances `FlightSurplusNextProof` as `SNP`
+and holds the proof of B5.
 
 ## Rulings
 
@@ -236,6 +248,8 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 3. **Regression.** The B13 proof and its ten mutants still pass. The 16
    surplus composition models of LLP 0155 B11–B17 and their 80 mutants
    pass with the named `IsItemRow` test.
-4. **Open.** A checked link from a producer composition to `WordNext`,
-   and the B13 laws on the image without the hand instantiation step in
-   `pnpm check:proofs` (B5 gives the scratch probe).
+4. **Laws on the image.** `pnpm check:proofs` proves the 11
+   obligations of `ClientLaws` of B5, and its four controls fail. On
+   2026-12-10, tla-ts 0.0.20 and 0.0.10 each took about 6 seconds for the
+   five items with `--jobs 4`.
+5. **Open.** A checked link from a producer composition to `WordNext`.

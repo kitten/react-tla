@@ -102,13 +102,17 @@ async function pool(items, width, task) {
 
 try {
   const tasks = [];
+  const checked = [];
   for (const list of filesUnder(tree).filter((file) => file.endsWith('.proofs.mjs'))) {
     const { default: entry } = await import(pathToFileURL(list).href);
     const folder = dirname(list);
     const proofFile = resolve(folder, entry.module);
     const module = basename(proofFile, '.tla');
-    const source = checkModule(proofFile, entry.extends);
     const files = [entry.module, ...entry.deps.map(({ file }) => file)];
+    if (entry.instances?.some((name) => !files.includes(`${name}.tla`))) {
+      throw new Error(`${entry.module}: an instanced module is not staged`);
+    }
+    const source = checkModule(proofFile, entry.extends, undefined, entry.instances);
     for (const dep of entry.deps) {
       if (dep.instances?.some((name) => !files.includes(`${name}.tla`))) {
         throw new Error(`${dep.file}: an instanced module is not staged`);
@@ -120,6 +124,11 @@ try {
         throw new Error(`${module}: proof premise changed in ${file}`);
       }
     }
+    if (entry.uses?.some(({ file }) => !files.includes(file))) {
+      throw new Error(`${module}: a used theorem is not staged`);
+    }
+    const uses = (entry.uses ?? []).map((use) => ({ ...use, file: resolve(folder, use.file) }));
+    checked.push({ module, file: proofFile, goal: entry.goal, uses });
     const goal = source.split('\n').filter((line) => line === entry.goal);
     if (goal.length !== 1 || source.split(entry.laws).length !== 2
         || !source.split(entry.laws)[1].trimStart().startsWith('THEOREM ')) {
@@ -139,6 +148,15 @@ try {
       if (selected([module, name])) {
         tasks.push({ kind: 'mutant', module, folder, files, label: name, theorem, theorems,
           edit: { file: basename(target), find, replace } });
+      }
+    }
+  }
+  // A theorem that a proof imports from a staged dependency must be the
+  // checked goal of that dependency's own entry (LLP 0176 B5).
+  for (const { module, uses } of checked) {
+    for (const use of uses) {
+      if (!checked.some(({ file, goal }) => file === use.file && goal === use.goal)) {
+        throw new Error(`${module}: ${use.goal} is not a checked proof goal`);
       }
     }
   }
