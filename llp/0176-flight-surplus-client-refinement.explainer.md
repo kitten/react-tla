@@ -20,7 +20,7 @@ word that meets the premise, the client refines `Spec` of the live
 module `FlightSurplusNext` under the live mapping `SN` (B2). B3 gives
 the checked step projections and the mutants. B4 records why no Q60
 cutoff applies. B5 gives the B13 laws on the image and the limits. B6 checks that the
-entry word of the shared item layout is a run of the abstract producer
+entry word of the shared item layout satisfies the producer certificate
 of [LLP 0178](0178-flight-surplus-producer-word.explainer.md).
 
 The result is a checked proof about two models. It does not show that
@@ -212,7 +212,7 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
   only a reject function, or error case.
 - No Q60 cutoff and no Q62 qualified pass.
 
-### B6: The layout entry word is a run of the abstract producer
+### B6: The layout entry word satisfies the producer certificate
 
 Prose-only. No checker configuration names this rule.
 `pnpm check:proofs` checks it.
@@ -255,11 +255,13 @@ with natural values.
 - `WR = RetIdSet` and `CR` is `{}` for `"none"` and `{U}` otherwise.
 
 Then `WriterConsts` of LLP 0178 holds, and for each `n` of `0 .. Done`
-the first `n` entry rows are a state of the abstract producer:
+the first `n` entry rows satisfy the producer invariant:
 `InvOf` holds with the job ordinal `ItAt(n)`, `W` pushed exactly when
 `WdAt(n)`, `C` pushed exactly when `DnAt(n)`, and nothing dispatched.
-So each entry is one producer step, `Cert` holds for the whole word,
-and its in-order idle dispatch meets `WordNext` of B1.
+Thus `Cert` holds for the whole word, and its in-order idle dispatch
+meets `WordNext` of B1. The exported theorem does not assert that
+each adjacent prefix is a producer transition. In particular, the
+invariant does not pin C-row references to `CR`.
 
 The proof is an induction over `n`. `EntryStep` applies one step lemma
 of LLP 0178 to each entry: `FreeStep` for start, root model and
@@ -297,17 +299,23 @@ A failed proof shows only that the proof uses the edited text.
   `PW <- P`, `DefId <- DefId`, `Units <- LAMBDA k : Len(Chunks(k))`
   and `U <- U`, the item, return and writer entries agree for
   `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
-  `FlightRecordReturnDemand` (`"ref"`, or `"text"` with `RetP = 1`).
+  `FlightRecordReturnDemand` (`"ref"` with `RetP >= 1`, or `"text"` with `RetP = 1`). The live
+  record-return module also admits `"ref"` with zero definitions,
+  which this lemma does not cover.
   For `FlightPublicationBlocks` (`"none"`, `RetP = 0`), `C` is at
   `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
   from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
   because the blocks do not overlap. That last step is not checked.
 - The hypotheses on the live constants are by hand: `P(a) >= 1` for a
   record by the assumption on `Recs` of `FlightYieldJobs`, and natural
-  `DefId`, units and `U`.
+  `DefId`, units and `U`. The record writer also needs positive `RetP`.
 - The read order of LLP 0178 B5 is not covered: B6 does not show that
   the client of a composition dispatches the entries in push order,
   each once.
+
+A full `check:proofs` run verifies these proof dependencies with
+their own entries. A focused `--only` run checks the selected entries,
+not the proofs of their imported theorems.
 
 ## Sources
 

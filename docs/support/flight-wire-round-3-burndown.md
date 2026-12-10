@@ -505,3 +505,14 @@ Byte streams and the other excluded configurations remain open.
 The LLP is evidence for an independent premise, not a row closure.
 The burndown remains 35 open producer rows, 76 open iterator cells
 and two counted failures.
+
+LLP 0176 B5 is now in the proof gate. Its 11 obligations lift the
+B13 laws through the client mapping under the existing WordNext
+premise. B6 checks 443 obligations for WriterConsts and the abstract
+layout prefix certificate. The audit reproduced both proofs and all
+13 controls. The exported layout theorem does not assert each
+producer transition. The live CRow binding, positive record return
+width, dispatch order and source transfer remain outside the checked
+link. Full proof runs check imported proof entries separately.
+Focused runs do not, and the gate does not infer missing declarations
+of proof dependencies. No iterator cell or producer row closes.
