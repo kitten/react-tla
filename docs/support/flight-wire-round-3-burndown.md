@@ -782,3 +782,11 @@ All ten originally unfinished shell comparisons now have
 matching outcomes and recorded counts on focused runs. Full
 sweep verification and remaining runtime targets are distinct
 from those focused results. No Q62 change.
+
+The audited text certificate application from `9c3cc88` proves
+65 obligations and catches seven controls. Under the live text
+constants and count premises, the projected text CSpec satisfies
+the producer invariant on the submitted prefix and the live
+CRows(dec). This is not yet the surplus client's Spec or the
+ten B13 laws on an actual composition, and does not cover
+other writers, fairness or source transfer. Q62 remains open.
