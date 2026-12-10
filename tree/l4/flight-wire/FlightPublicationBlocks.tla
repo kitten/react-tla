@@ -174,13 +174,13 @@ YDefsReady == Y!DefsReady
 YCellIdentity == Y!CellIdentity
 
 (* Under BlocksFairSpec, the mapped behaviour meets weak fairness of the
-   certificate's Yield, Return, Flush and Read. ENABLED is that of the
-   certificate: some valuation of the primed certificate variables satisfies
-   the action from the mapped state. It does not ask for a concrete
-   successor. A pass is a checked obligation of the concrete fairness, not an
-   assumption. Demand is erased, so its fairness is not claimed.
+   certificate's Yield, Return, Flush and Read. FiniteProducerFair checks the
+   equivalent quiescence condition using the certificate's own enabledness
+   guards, without asking for a concrete successor. A pass is a checked
+   obligation of the concrete fairness, not an assumption. Demand is erased,
+   so its fairness is not claimed.
    @ref LLP 0151#b11 *)
-YieldFair == Y!ProducerFair
+YieldFair == Y!FiniteProducerFair
 
 (* Under BlocksFairSpec, the mapped request closes, the client reads every
    accepted row and every authored item has its cell. No demand or observer

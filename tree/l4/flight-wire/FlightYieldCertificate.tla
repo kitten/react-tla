@@ -174,6 +174,22 @@ DoneFairSpec == FairSpec /\ FairDone
 \* FairSpec without demand: the target of YieldFair in FlightPublicationBlocks.
 ProducerFair == Spec /\ FairYield /\ FairReturn /\ FairFlush /\ FairRead
 
+\* On Spec every nonstuttering action increases one of it, Len(wire), rd,
+\* or ri and leaves the others unchanged. These counters are bounded: item
+\* and demand ordinals by NItems + 2, and wire and read lengths by the two
+\* initial rows, the finitely many rows of all jobs, and C. Thus every run
+\* eventually stutters. In its constant suffix, WF of an action is exactly
+\* disabledness of its nonstuttering step. The guards below are exact:
+\* each enabled action determines all primed variables (Flush can choose
+\* prefix length 1), and its progress counter always changes.
+ProducerQuiescent ==
+  /\ (it > NItems \/ (IsRec(it) /\ it \in dd))
+  /\ it # NItems + 1
+  /\ (closed \/ q = <<>>)
+  /\ rd >= Len(wire)
+
+FiniteProducerFair == Spec /\ <>[]ProducerQuiescent
+
 Pushed == wire \o q
 Defs == SelectSeq(Pushed, LAMBDA r : r.k = "T")
 
