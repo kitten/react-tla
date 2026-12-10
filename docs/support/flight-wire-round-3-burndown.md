@@ -817,3 +817,9 @@ proof controls and both text models. The author's 12 model controls
 were not rerun in the audit. Symbolic reachability, other writers,
 React source transfer, fairness and completion remain outside this
 result. No coverage unit closes.
+
+The separate ordinary-task empty Uint8Array binding did not return a
+verified patch. The child reported a source probe and two passing model
+configurations before its run stopped, with the control results still
+outstanding. No source transfer, verified binding or coverage change
+is recorded for that route.
