@@ -1055,6 +1055,14 @@ cursor between the last field return and EndWalk. The audit reproduced
 111 obligations and three controls. The separate projected pending
 equation is still needed at close. No delivery or coverage claim follows.
 
+The audited capture join from `34a0ceb` discharges the one-run
+capture premise using the state-indexed frozen row. Both P1344 paths
+and the later parse states carry that encoding. The allocation handoff
+uses it as the live read-origin witness and still needs SourceToken.
+The audit reproduced 176 and 37 obligations and all seven controls.
+The frozen-text control took about 110 s. Cross-run BR/SR deletion
+and Q62 remain open.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
