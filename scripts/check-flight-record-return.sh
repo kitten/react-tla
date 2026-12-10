@@ -77,7 +77,7 @@ cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightSurplusEntryRows.tla" \
   "$dir/FlightYieldCertificate.tla" "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
   "$dir/FlightRecordReturnSplitCertificate.tla" "$dir/FlightRecordReturnSplitDemand.tla" \
-  "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightRecordReturnSplitRelation.tla" \
+  "$dir/FlightRecordReturnSplitCache.tla" "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightRecordReturnSplitRelation.tla" \
   "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightRecordReturnCertificate.cfg" "$reports/cert.cfg"
 cp "$dir/FlightRecordReturnDemand.cfg" "$reports/tree.cfg"
@@ -495,9 +495,12 @@ run split-ind-no-cell-frame SplitIndNoCell SDefsReady
 with split-refines split SplitSpec s/^// "$sall" 'PROPERTY QSRefines'
 run split-refines FlightRecordReturnSplitDemand pass
 # The refinement and the mapped invariants on two records with a text
-# between (U = 5, Want = 4).
-with split-refines-two split SplitSpec "$two" "$sall" 'PROPERTY QSRefines'
-run split-refines-two FlightRecordReturnSplitDemand pass
+# between (U = 5, Want = 4). CacheSpec is SplitSpec with a history variable
+# for the QS image. The checks are the same certificate checks on that image.
+with split-refines-two split CacheSpec "$two" \
+  'INVARIANT CacheReservation CacheDoneCell CacheWriterReady CacheDefsReady CacheCellIdentity' \
+  'PROPERTY CacheRefines'
+run split-refines-two FlightRecordReturnSplitCache pass
 # LLP 0153 B13: the concrete relation SRel on the reachable states of
 # SplitSpec: the tree, two records with a text between, seven direct hint
 # rows, a return of scalar fields, a generator call and an accepting
