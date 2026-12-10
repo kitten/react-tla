@@ -646,3 +646,10 @@ not arbitrary mid-line declarations. The pinned record-return
 width and writer-ID facts do not discharge units, zero-definition
 writer handling, the entry-count identity, the composition transfer
 or Q62. No coverage unit closes.
+
+The integrated branch at `9a31dcd` passed the 22 runner tests,
+996 LLP reference checks and 822 property pairings in a clean
+export. The next surplus composition transfer returned no result
+because the delegated provider exhausted its weekly quota. The
+obligation stays open. This is a tooling interruption for that
+task, not evidence against the proof or a lane-wide blocker.
