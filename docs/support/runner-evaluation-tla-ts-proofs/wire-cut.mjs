@@ -1,4 +1,4 @@
-// Checks the K4 cut admission lemmas (WireCount, WireCut, WireCutOwe) with
+// Checks the K4 cut admission and root close lemmas with
 // the tlapm of tla-ts 0.0.20, the TLC reachability probes of WireCutMC,
 // and the negative controls. The dependencies WireProj, WireAlign and
 // WireMatch are checked by wire-proj.mjs. A proof passes when tlapm
@@ -42,8 +42,9 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WireCount.tla',
-  'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe'];
+  'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
+  'RootCloseProj.tla'].map((name) => join(here, name));
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseProj'];
 
 // Positive reachability probes on one live H run.
 const probes = [
@@ -54,6 +55,10 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'live-close-with-debt', file: 'FlightScalarSchedule.tla', module: 'RootCloseProj',
+    theorem: 'DriverClose', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
+  { name: 'close-no-producer-projection', file: 'RootCloseProj.tla', module: 'RootCloseProj',
+    theorem: 'DriverClose', find: 'ASSUME Ty, WRelP, B!Sched', replace: 'ASSUME Ty, B!Sched' },
   { name: 'projection-range-subset', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRCard',
     find: '{f[j] : j \\in Idx(sq)} = KIdx(bq)', replace: '{f[j] : j \\in Idx(sq)} \\subseteq KIdx(bq)' },
   { name: 'projection-unordered', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRAppLast',
