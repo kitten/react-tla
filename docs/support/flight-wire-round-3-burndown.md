@@ -988,6 +988,15 @@ it. The audit took 201 s serially, with the positive case at 74 s.
 The required pairs for the two authored root fields at the read remain
 an explicit premise. No coverage unit closes.
 
+The audited scalar-only discriminator from `7605040` rules out both
+existing classifications as-is. At RetP = 0 the W/C rows have plain
+shape, but the live client allocates a distinct writer object and
+reads only U. Plain loses the writer object. Current ref incorrectly
+expects an additional return-definition read. The reconstructed
+9,933-state check and both rejecting controls reproduce; scratch
+symbolic checks support separating writer identity and definition
+presence. The live binding and arbitrary-size certificate remain open.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
