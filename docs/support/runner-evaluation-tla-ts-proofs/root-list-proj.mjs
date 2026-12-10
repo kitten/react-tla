@@ -41,7 +41,7 @@ if (version !== '0.0.20') throw new Error(`tla-ts ${version}; expected 0.0.20`);
 const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
-const proofs = ['RootAccount', 'RootRow', 'RootListProj', 'ReleaseValue', 'RootReleaseValue',
+const proofs = ['RootAccount', 'RootRow', 'RootListProj', 'ReleaseValue', 'RootFieldWrite', 'RootReleaseValue',
   'RootWakeValue', 'WakeKeys'].map((name) => join(here, `${name}.tla`));
 
 const wakeControls = [

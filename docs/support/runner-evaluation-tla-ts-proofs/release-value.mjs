@@ -41,7 +41,7 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const proofs = ['RootAccount', 'IdpProvenance', 'IdpProducer', 'IdpClient', 'IdpRootAccount',
-  'RootRow', 'RootListProj', 'ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue',
+  'RootRow', 'RootListProj', 'ReleaseValue', 'RootFieldWrite', 'ReleaseValueRun', 'RootReleaseValue',
   'RootAsyncValue'].map((name) => join(here, `${name}.tla`));
 const checked = ['ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue', 'RootAsyncValue'];
 

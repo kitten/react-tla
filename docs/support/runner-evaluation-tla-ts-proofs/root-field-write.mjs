@@ -1,5 +1,6 @@
 // Standalone tla-ts 0.0.20 audit. Run with TLA_TS=<installed package dir>.
 // --handoff checks the two-run guard and frames instead of the one-run interface.
+// --parse-value checks the conditional parsed-value step induction.
 // --import-key checks conditional import provenance and its paired read.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
-const mode = ['--handoff', '--import-key'].includes(args[0]) ? args.shift() : undefined;
+const mode = ['--handoff', '--import-key', '--parse-value'].includes(args[0]) ? args.shift() : undefined;
+const parseValue = mode === '--parse-value';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
 const tla = args.shift() ?? process.env.TLA_TS;
@@ -26,12 +28,21 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const handoffProof = 'RootFieldHandoff';
 const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
-const modules = importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = importKey
-  ? [...handoffDeps, handoffProof, release, 'ReleaseValueRun', 'IdpRootAccount',
+const modules = parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
+const staged = parseValue
+  ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue']
+  : importKey
+  ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
-  : handoff ? [...handoffDeps, handoffProof] : [release, proof];
-const controls = importKey ? [
+  : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
+const controls = parseValue ? [
+  { name: 'paired-write-without-key-read', file: 'RootParseValue', module: 'RootParseValue',
+    theorem: 'SymbolStep', find: 'bdpc = "P2821", KeyRead,',
+    replace: 'bdpc = "P2821",' },
+  { name: 'removed-write-may-touch-kept', file: 'RootParseValue', module: 'RootParseValue',
+    theorem: 'SkipValue', find: 'NEW n \\in Nat \\ kept,',
+    replace: 'NEW n \\in Nat,' },
+] : importKey ? [
   { name: 'import-entry-uses-id', file: 'FlightScalarRunWake', module: 'ImportKeyRead', theorem: 'KeyEntry',
     find: 'D!SymRowJ(Head(iq).key)', replace: 'D!SymRowJ(drid)' },
   { name: 'import-wake-uses-id', file: 'FlightScalarRunWake', module: release, theorem: 'RvRet',

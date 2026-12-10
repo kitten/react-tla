@@ -1,5 +1,5 @@
 ---- MODULE RootRow ----
-EXTENDS RootAccount
+EXTENDS RootAccount, RootFieldWrite
 
 \* Per-row facts of one live H run (LLP 0173 B9) for the deletion product
 \* in RootListProj. RP is the row premise: a row starts with tag imp or
