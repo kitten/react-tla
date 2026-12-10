@@ -1423,3 +1423,11 @@ not steps known to occur. The audit reproduced 41 emitted obligations,
 including 26 start mappings and 7 witness-application obligations.
 The summary lists 40 without the module-level support check. No
 paired execution, scheduling or coverage unit follows.
+
+The audited sampled-release theorem in `61119a6` lifts retained-object
+agreement to the live DecS observations after the changing joint parse
+seed and second commit. Both clients must be idle so DecS reads the
+current objects rather than entry snapshots, and both roots must be
+released. The audit reproduced 25 transfer and 16 temporal obligations
+and rejected removal of idle. This does not prove sample existence,
+non-null results, ordinal equality, completion or coverage closure.
