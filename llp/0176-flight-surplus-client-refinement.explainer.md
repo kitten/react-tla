@@ -27,6 +27,8 @@ word. B7 checks the read order of the client of the iterator transport
 for every size, under a transport step premise that is checked only at
 finite profiles. B8 joins B6 and B7 in one checked theorem, and proves
 for every size the bound on the submitted entries that the join needs.
+B9 proves the transport step premise of B7 for every size, with the
+live count `NSub`, and applies the join of B8 to that count.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -485,12 +487,10 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 
 **What remains.**
 
-- The transport step premise is checked at two finite profiles of
-  `FlightIteratorHintsFlush`, not for every size. Its hand argument is
-  R1 of LLP 0153 B13: `rq` is the entry word from `NSub + 1` to `reg`,
-  `sub` is empty with no running flush, a hint is submitted only at the
-  start of a flush, and the regular loop takes a pair whole, so each
-  regular submission is `Chunks(NSub + 1)`.
+- The transport step premise is checked here at two finite profiles
+  of `FlightIteratorHintsFlush`. B9 proves it for every size on `Spec`
+  of the pinned core. The finite check stays as a regression check of
+  the live module.
 - The compositions extend the live module, restrict its steps by
   `JobNext`, and add client steps that do not change `wire`, `rd`,
   `dec` or `sub`. The finite check does not use their constants.
@@ -587,11 +587,9 @@ the edited text.
 
 **What remains.**
 
-- The all-size transport step binding of B7 is not proved. `Joined`
-  holds for each `n` with `TOK(sub, n)`. It does not show that a state
-  of the live `Spec` meets `TOK(sub, n)` for some `n`, or that
-  `n = NSub`. That is the transport step premise of B7, which is checked
-  only at two finite profiles.
+- `Joined` holds for each `n` with `TOK(sub, n)`. B9 shows that each
+  state of the live `Spec` meets `TOK(sub, NSub)`, and that `NSub` is
+  the only such `n`.
 - `LiveRowConsts` under the live substitution is by hand, as in B6.
 - `NReg = ER!Done` is by hand. In `FlightRecordReturnDemand` it is the
   assumption `NReg = QNReg`, with `QNReg == Done` and
@@ -603,6 +601,106 @@ the edited text.
   a `Next` step or keeps `vars`. So each step meets `[Next]_vars`.
 - The core covers `Spec`, not `FairSpec`.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
+
+### B9: Every live state is a transport state with the live count
+
+Prose-only. No checker configuration names this rule.
+`pnpm check:proofs` checks it.
+
+B7 proves the read order under the transport step premise, and checks
+that premise only at two finite profiles. B9 proves the premise for
+every size, on `Spec` of the core of B8.
+
+**The live count.** `NSub` is the count of the live module
+`FlightEntryTransportLive`: `Len(RIds(wire \o sub))`. `RIds` is the
+live operator of `FlightIteratorHintsFlush`. It selects the chunks
+with the tag `"R"` or `"P"` by `SelectSeq`. `RIds` is not `RECURSIVE`,
+so `FlightTransportBindingProof` holds the same text. The prover reduces
+`SelectSeq` of an `Append`, so `RCountAppend` gives the count after one
+chunk: one more for a chunk that starts a regular entry, the same for
+a hint or a content.
+
+**The invariant.** `BInv` of `FlightTransportBindingProof` says:
+
+- `TOK(sub, NSub)` holds;
+- `RqOK(rq, NSub, reg)`: `rq` holds the entries `NSub + 1 .. reg`, in
+  order. It has no hint chunk. Each entry is a pair exactly when it is
+  in `RPair`. A header is followed by its content, and a content
+  follows its header. Each chunk that starts an entry has the ID after
+  the ID of the chunk before it. An empty `rq` gives `NSub = reg`;
+- the hint queue `hq` holds positive IDs and `pc` is positive;
+- with no running flush, `sub` is empty.
+
+`QPush` shows that a pushed entry joins the end of `rq`. `QPop` shows
+that the regular loop takes `Chunks(NSub + 1)` from the head of `rq`,
+and that the rest holds `NSub + 2 .. reg`.
+
+**The theorems.** The proof uses no assumption of the live module.
+
+- `StepB`: from `BInv`, each `[Next]_vars` step is
+  `TStep(sub, sub', NSub, NSub')` and keeps `BInv`. A queued entry keeps
+  `NSub`. A hint entry is a hint transport step. A regular entry is
+  `Chunks(NSub + 1)` submitted, and `NSub' = NSub + 1`. `End` hands
+  `sub` to `wire`. `Read` is `DRead`. `Begin` keeps the empty `sub`.
+  Each other step keeps `wire`, `rd`, `dec` and `sub`.
+- `LiveBinding`: `Spec` implies `[]TOK(sub, NSub)` and
+  `[][TStep(sub, sub', NSub, NSub')]_vars`. These are `Transport` and
+  `TransportSteps` of B7, for every size. `TransportStep` of B7 gives
+  `TOK` after each step.
+- `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
+  `NSub`. So the submitted index of B8 is the live count.
+
+**The live join.** `LiveJoined` of `FlightSurplusLiveJoinProof`:
+assume `LiveRowConsts`, `RegHyp` and `NReg = ER!Done`. Then `Spec` of
+the core implies this in each state:
+`InvOf(SubSeq(LW, 1, NSub), ItAt(NSub), WdAt(NSub), DnAt(NSub), DRows)`.
+The first `NSub` live entry rows are the pushed word, and the rows of
+the decoded IDs are the dispatched word. The proof applies `Joined` of
+B8 to `LiveBinding`. `SameSpec` shows that the two instances of the
+core give the same `Spec`.
+
+`transport-binding.proofs.mjs` pins `RIds` to `FlightIteratorHintsFlush`,
+and `NSub`, `Transport` and `TransportSteps` to
+`FlightEntryTransportLive`. It pins the core paragraphs and live texts
+of B8 and the premises of B7. It pins the statements of `LiveBinding`,
+`SubmittedIndex`, and of `TInit` and `LastUnique` of B7.
+`TransportStep` must be the goal of its own checked entry.
+`surplus-live-join.proofs.mjs` pins the statement of `LiveJoined` and
+the premises and live texts of B8 and of the binding. `Bridge` and
+`LiveBinding` must be the goals of their own checked entries. The
+binding module proves 516 obligations and the join module proves 14.
+Neither has a `PICK` step.
+
+**Mutants.** Seventeen one-edit mutants must each make their named
+theorem fail, and each does:
+
+- binding, live step edits: the next entry queued with a skipped ID;
+  `reg` up by two for one entry (`QueueB`); a pair split over two
+  regular entries; a hint chunk as a regular row; a regular row read
+  with no ID appended; `sub` kept after the hand-over (`StepB`);
+- binding, statement edits: `NSub` that also counts `rq` (`QueueB`);
+  `NSub` one high (`InitB`); an index one high (`SubmittedIndex`); a
+  queue from entry 1 in `BInv`; `BInv` with no empty `sub` between
+  flushes (`StepB`);
+- binding, dependence edits: the proof without `TransportStep`
+  (`KeepB`) or without `RCountAppend` (`StepB`);
+- live join edits: one pushed row more than `NSub`; no
+  `NReg = ER!Done`; the proof without `LiveBinding` or without `Joined`
+  (`LiveJoined`).
+
+The four edits that remove a fact from a proof test proof dependence,
+not an actual violation.
+
+**What remains.**
+
+- `LiveRowConsts` under the live substitution is by hand, as in B6.
+- `NReg = ER!Done` is by hand, as in B8.
+- The transfer of `LiveBinding` and `LiveJoined` to a composition is by
+  hand, as for `BoundAlways` in B8: each step of `DNext` is a `Next`
+  step or keeps `vars`.
+- The core covers `Spec`, not `FairSpec`. B9 gives no liveness.
+- No source transfer, no Q62 qualified pass and no Q60 cutoff. The two
+  finite profiles of B7 are regression checks, not a cutoff.
 
 ## Sources
 
@@ -636,7 +734,11 @@ extends `FlightSurplusLayoutWordProof`, instances
 as `TR` and holds the bound of B8. `FlightSurplusDispatchBridgeProof`
 extends `FlightSurplusLiveRowProof`, instances
 `FlightEntryTransportProof` as `TR` and `FlightSubmittedBoundProof` as
-`BP`, and holds the join of B8.
+`BP`, and holds the join of B8. `FlightTransportBindingProof` extends
+the core, instances `FlightEntryTransportProof` as `TR` and holds the
+binding of B9. `FlightSurplusLiveJoinProof` extends
+`FlightSurplusDispatchBridgeProof`, instances
+`FlightTransportBindingProof` as `LB`, and holds the live join of B9.
 
 ## Rulings
 
@@ -695,9 +797,19 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    indented line after a pinned paragraph stopped before any proof. The
    live modules did not change, so their finite checks were not run
    again.
-9. **Open.** The rest of the link from a producer composition to
-   `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
-   and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
-   B6, `NReg = Done` and the transfer of B8 to a composition, and the
-   transport step premise of B7 for every size. Until these are met, no
-   composition is shown to meet B1, and no source transfer is claimed.
+9. **Live binding.** `pnpm check:proofs` proves the 516 obligations
+   of `FlightTransportBindingProof` and the 14 obligations of
+   `FlightSurplusLiveJoinProof` of B9, and their 17 mutants fail.
+   On 2026-12-10, tla-ts 0.0.20 took about 152 seconds for the 14
+   binding items and about 17 seconds for the five join items, each with
+   `--jobs 1`. One binding mutant alone took about 7 seconds. A full
+   `check:proofs` run of 123 items took about 527 seconds with
+   `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
+   `TransportSteps` stopped before any proof. The live modules did not
+   change, so their finite checks were not run again.
+10. **Open.** The rest of the link from a producer composition to
+    `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
+    and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
+    B6, `NReg = Done`, and the transfer of B8 and B9 to a composition.
+    Until these are met, no composition is shown to meet B1, and no
+    source transfer is claimed.
