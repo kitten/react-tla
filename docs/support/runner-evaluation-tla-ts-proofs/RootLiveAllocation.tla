@@ -133,4 +133,41 @@ THEOREM StoredReadFactsSpec ==
 BY LiveStoredReadAllocation, LiveReadGuard, RvSpec, LiveInstalledAllocation,
    LiveAllocation, PTL DEF StoredReadFacts
 
+
+CompletedMapStep == Complete => Complete' /\ UNCHANGED <<in,ws>>
+
+THEOREM CompletedMapSpec ==
+  ASSUME CP
+  PROVE Spec => []CompletedMapStep
+<1>1. Spec => []Capture BY CaptureSpec, PTL
+<1>2. Capture /\ [Next]_vars => CompletedMapStep BY CompletedWrittenFrame DEF CompletedMapStep
+<1>. QED BY <1>1, <1>2, PTL DEF Spec
+
+ParsedWritten ==
+  dpc \in ParseS =>
+    Complete /\ \A j \in 1 .. NF : WrittenRef(A!Order[j], C!B!ById(prow[j][2][2]))
+
+THEOREM ParsedWrittenSpec ==
+  ASSUME CP
+  PROVE Spec => []ParsedWritten
+<1>1. Spec => []RowIdentity BY LiveRowIdentity
+<1>2. RowIdentity /\ dpc \in ParseS => Complete BY DEF RowIdentity, Text
+<1>. QED BY <1>1, <1>2, ParseWrittenReferences, PTL DEF ParsedWritten
+
+\* The seeded ID survives without consulting later parse rows.
+RetainedWritten(j,i) == Complete /\ WrittenRef(A!Order[j], C!B!ById(i))
+
+LEMMA RetainedWrittenStep ==
+  ASSUME NEW CONSTANT j, NEW CONSTANT i, RetainedWritten(j,i), CompletedMapStep
+  PROVE RetainedWritten(j,i)'
+BY DEF RetainedWritten, CompletedMapStep, WrittenRef, SourceSym
+
+THEOREM ParseWrittenSuffix ==
+  ASSUME CP, NEW CONSTANT j \in 1 .. NF, NEW CONSTANT i
+  PROVE Spec => [](dpc \in ParseS /\ prow[j][2][2] = i => []RetainedWritten(j,i))
+<1>1. ParsedWritten /\ dpc \in ParseS /\ prow[j][2][2] = i => RetainedWritten(j,i)
+  BY DEF ParsedWritten, RetainedWritten
+<1>2. RetainedWritten(j,i) /\ []CompletedMapStep => []RetainedWritten(j,i)
+  BY RetainedWrittenStep, PTL
+<1>. QED BY <1>1, <1>2, CompletedMapSpec, ParsedWrittenSpec, PTL
 ====
