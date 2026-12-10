@@ -1,6 +1,6 @@
 ---- MODULE RootWrittenOrdinal ----
 EXTENDS RootOccurrenceIds, RootLiveAllocation
-LOCAL D == INSTANCE RootOrdinalDeletion
+LOCAL D == INSTANCE RootOrdinalStatic
 
 \* Use the live run's FiniteSets instance. The set being counted is
 \* exactly the pure deletion prefix; no imported cardinality equality
@@ -147,10 +147,7 @@ LEMMA CompleteCut ==
 <1>. QED BY <1>2, <1>4 DEF Cut
 
 \* Snapshot of the actual parser row, at any parse state, including entry.
-OrdinalRow(input,w,n,row) ==
-  /\ DOMAIN row = D!Idx(n)
-  /\ D!ExactWritten(input,w,n)
-  /\ \A j \in D!Idx(n) : row[j] = <<D!Slot(j), <<"$", w[D!Symbol(input,j)]>>>>
+OrdinalRow(input,w,n,row) == D!OrdinalRow(input,w,n,row)
 
 LEMMA FrozenSlot ==
   ASSUME CP, HI, Complete, StoredSource, NEW j \in 1 .. NF
@@ -181,7 +178,7 @@ LEMMA ParseOrdinalRow ==
   <2>. QED BY <1>3, <1>5, <2>2, <2>4
 <1>7. \A j \in D!Idx(NF) : prow[j] = <<D!Slot(j), <<"$", ws[D!Symbol(in,j)]>>>>
   BY <1>1, FrozenSlot DEF D!Idx
-<1>. QED BY <1>1, <1>2, <1>3, <1>6, <1>7 DEF OrdinalRow, D!Idx
+<1>. QED BY <1>1, <1>2, <1>3, <1>6, <1>7 DEF OrdinalRow, D!OrdinalRow, D!Idx
 
 THEOREM LiveParseOrdinalRow ==
   ASSUME CP
@@ -206,34 +203,20 @@ THEOREM LiveP1344OrdinalRow ==
       => Len(prow') = NF /\ OrdinalRow(in,ws,NF,prow') BY <1>1
 <1>. QED BY <1>2, LiveParseOrdinalRow, PTL
 
-\* Instantiate the two snapshots at supplied parse states. No paired
-\* behavior, schedule, or full RowP is constructed.
-THEOREM KeptParseRefs ==
-  ASSUME NEW n \in Nat, NEW m \in Nat, NEW pool, NEW input, NEW sel,
-         D!Input(n,pool,input), D!Ordered(n,sel), DOMAIN sel = D!Idx(m),
-         D!IsFiniteSet(pool), D!FirstClosed(n,input,sel),
-         NEW bw, NEW sw, NEW br, NEW sr,
-         OrdinalRow(input,bw,n,br), OrdinalRow(D!Small(input,sel),sw,m,sr),
-         NEW j \in D!Keep(sel)
-  PROVE /\ br[j][2][2] \in DOMAIN D!Sg(n,input,sel)
-        /\ sr[D!Pos(sel)[j]] =
-             <<D!Slot(D!Pos(sel)[j]), <<"$", D!Sg(n,input,sel)[br[j][2][2]]>>>>
-<1>1. j \in D!Idx(n) BY DEF D!Keep, D!Ordered
-<1>2. D!Pos(sel)[j] \in DOMAIN sel BY D!Position
-<1>a. D!Symbol(D!Small(input,sel),D!Pos(sel)[j]) = D!Symbol(input,j)
-  <2>1. sel[D!Pos(sel)[j]] = j BY D!Position
-  <2>2. D!Small(input,sel)[D!Slot(D!Pos(sel)[j])] = input[D!Slot(j)]
-    BY <1>2, <2>1 DEF D!Small, D!Slot
-  <2>. QED BY <2>2 DEF D!Symbol, D!Desc
-<1>3. /\ D!Symbol(input,j) \in DOMAIN bw \cap DOMAIN sw
-      /\ bw[D!Symbol(input,j)] \in DOMAIN D!Sg(n,input,sel)
-      /\ sw[D!Symbol(input,j)] = D!Sg(n,input,sel)[bw[D!Symbol(input,j)]]
-  <2>1. D!ExactWritten(input,bw,n) /\ D!ExactWritten(D!Small(input,sel),sw,m)
-    BY DEF OrdinalRow
-  <2>. QED BY <2>1, D!WrittenAlignment
-<1>4. br[j][2][2] = bw[D!Symbol(input,j)] BY <1>1 DEF OrdinalRow
-<1>5. sr[D!Pos(sel)[j]] =
-      <<D!Slot(D!Pos(sel)[j]), <<"$", sw[D!Symbol(input,j)]>>>>
-  BY <1>2, <1>a DEF OrdinalRow
-<1>. QED BY <1>3, <1>4, <1>5
+\* Bounds on the actual map, supplied by the producer invariant.
+LEMMA WrittenMapIds ==
+  ASSUME HI
+  PROVE D!MapIds(ws)
+<1>1. \A s \in DOMAIN ws : ws[s] \in SymH BY DEF HI, HP
+<1>. QED BY <1>1, SymHEnum DEF D!MapIds
+
+THEOREM LiveBoundedOrdinalRow ==
+  ASSUME CP
+  PROVE Spec => [](dpc \in ParseS =>
+    Complete /\ IsList(prow) /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow) /\ D!MapIds(ws))
+<1>1. Spec => []HI BY HSpec
+<1>2. HI /\ dpc \in ParseS => IsList(prow) /\ D!MapIds(ws)
+  BY WrittenMapIds DEF HI, HC, RowGood, IsSq, Range, IsList, LElems
+<1>. QED BY <1>1, <1>2, LiveParseOrdinalRow, PTL
+
 ====
