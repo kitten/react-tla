@@ -997,6 +997,15 @@ expects an additional return-definition read. The reconstructed
 symbolic checks support separating writer identity and definition
 presence. The live binding and arbitrary-size certificate remain open.
 
+The audited post-parse frame from `5714204` checks 84 one-run
+obligations and two live guard controls. P1237 seeds the committed
+state. Later root reads cannot enter a new parse, and regular rows
+cannot advance the committed root through D1019 under the stated
+run premises. Outside a done wake the object stays unchanged.
+The combined product and sampled-release proof did not verify in two
+probes capped at 145 s and 140 s. No product VA preservation or
+coverage closure is recorded for this result.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
