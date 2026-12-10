@@ -43,9 +43,9 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
-  'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla'].map((name) => join(here, name));
+  'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
-  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation'];
+  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
 
@@ -58,6 +58,14 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'import-head-keeps-queue', file: 'FlightScalarRunWake.tla', module: 'ImportQueueHead',
+    theorem: 'ImportHeadTail', find: `iq' = IF dlab = "imp" THEN Tail(iq) ELSE iq`, replace: "iq' = iq" },
+  { name: 'import-head-missing-match', file: 'ImportQueueHead.tla', module: 'ImportQueueHead',
+    theorem: 'ImportHeadTail', find: 'iq # <<>>, chead = Head(iq), drid = chead.id,',
+    replace: 'iq # <<>>, drid = chead.id,' },
+  { name: 'import-head-unframed-allocation', file: 'FlightScalarRunWake.tla', module: 'ImportQueueHead',
+    theorem: 'ImportHeadTail', find: `/\\ UNCHANGED <<callerV, schedV, joinV, ghostV>>\nEndClient ==`,
+    replace: `/\\ UNCHANGED <<schedV, joinV, ghostV>>\nEndClient ==` },
   { name: 'allocation-reuses-symbol-id', file: 'FlightSymbolReserveRefine.tla', module: 'ImportAllocation',
     theorem: 'CallerAllocation', find: "sid' = nci\n", replace: "sid' = 1\n" },
   { name: 'cover-entry-no-kept-id', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
