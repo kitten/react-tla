@@ -381,11 +381,12 @@ a `Y` row only to test that they are nonempty.
   certifies every authored prefix with no dispatched rows, under the
   live job assumptions and `K \in Nat`. It does not cover live
   submission, transport or dispatch for this writer.
-- `FlightPublicationBlocks` (`"none"`) keeps its own `CRow` and its
-  step to `EntryRow` is still by hand. It puts `C` at
-  `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
-  from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
-  because the blocks do not overlap. That last step is not checked.
+- `FlightSurplusNoWriterRowProof` checks the `FlightPublicationBlocks`
+  correspondence under `Ret <- "none"` and `RetP <- 0`, including
+  the fallback outside the cached row table. It puts `C` at
+  `EStart(NItems + 1)` with no references. `NoWriterWord` certifies
+  every authored prefix with empty dispatch under the live job
+  assumptions. It does not establish a live submission or dispatch.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a
   producer transition, a run or a dispatch of a composition. B7 proves
@@ -1011,3 +1012,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     94 obligations in `FlightSurplusPlainRowProof` and rejected all five
     controls in about 100 seconds. It does not replace a full dependency
     proof run.
+14. **No-writer authored word.** The focused tla-ts 0.0.20 audit proved
+    all 130 obligations in `FlightSurplusNoWriterRowProof` and rejected
+    all eight controls in about 135 seconds. The unchanged publication
+    model passed on everystate 0.4.7 with 4,248 distinct states.

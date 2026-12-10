@@ -847,3 +847,9 @@ and six controls in 71 s. Carrying the guard to the write requires
 unchanged program counter, row, cursor and active-field status.
 The product does not yet discharge that frame, or establish paired
 key equality or the parsed-value invariant. No coverage changes.
+
+The audited no-writer bridge from `ffd6c8e` checks 130 obligations and
+eight controls. The publication rows agree with the shared layout at
+every index, including outside the cache, and each authored prefix is
+certified with empty dispatch. The unchanged publication check passes.
+Live transport and dispatch are not proved, and no coverage unit closes.
