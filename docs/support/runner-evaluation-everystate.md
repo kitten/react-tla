@@ -167,8 +167,8 @@ to count parity. All ten are expected liveness violations (exit 13).
 They occur in flush-cut (one), yield-return (two), yield-induction
 (four), and record-return (three). The reported counts stop at
 different search points because the engines detect liveness failures
-at different points. These are termination-count differences, not
-evidence of a reachable graph discrepancy on an exhaustive run.
+at different points. A later probe showed equal reachable graphs for
+all ten; see [Shell parity reconciliation](#shell-parity-reconciliation).
 
 Two compatibility changes were needed. The scalar independence step
 parenthesizes an ambiguous UNION expression rejected by both SANY and
@@ -189,29 +189,122 @@ messages, without changing the expected exit or property checks.
 | demand-four-done | 139 s | 393 s |
 | split-fair | 198 s | 423 s |
 
-These are shared-host timings, not isolated benchmarks. The shell lane
-ran all 45 suites, using staged cases where the full script did not
-finish under the cap. Its group breakdown accounts for 770 cases:
-750 exact matches, ten count-only differences and ten unfinished
-comparisons. Its headline total says 811 cases. The extra 41 are not
-reconciled in that breakdown and are not counted here as verified
-parity.
-
-- Everystate did not finish `fair-main`, `fair-three`, `unread-done`,
-  `demand-fair-short` or `demand-short-fair` in 170 s and 400 s probes.
-  Legacy took 63–161 s each. Everystate's final liveness pass is the
-  bottleneck. The legacy flag remains available for these checks.
-- Neither engine finished `demand-fair`, `demand-fair-items`,
-  `demand-items-donefair` or `demand-four-fair` in the shell lane's
-  170 s probes. These are unfinished comparisons, not parity results.
-- Neither finished record-return `split-refines-two` in capped runs.
-  At the solo 590 s cap, legacy reached 123,365 distinct states and
-  everystate reached 59,812. The cost is the mapped action evaluation
-  in QSRefines.
+These are shared-host timings, not isolated benchmarks. The shell
+lane's report gave a headline of 811 cases and a group breakdown of
+770. The recount below replaces both. The ten unfinished comparisons
+are ruled individually there.
 
 The switch does not resolve these performance obstructions. No check,
 witness or mutant was removed. Combined suite verification remains
 open.
+
+### Shell parity reconciliation
+
+Recounted on 2026-12-10 from the shell lane's scratch artifacts:
+per-case `.log` and `.exit` files of both engines, the staged
+yield-induction runs and the lane's run lists. No case was rerun with
+its checks. The new probes below drop only the temporal properties.
+They used the existing exact packages (everystate 0.4.7, tla-ts 0.0.10
+as `tla-ts-legacy`, tla-ts 0.0.20), one case at a time, under a 170 s
+cap. Every probe finished in 99 s or less.
+
+The tracked shell suites are the 40 `scripts/check*.sh` files: 22 that
+took a Java TLC jar and 18 on tla-ts. The lane's "45 suites" does not
+match this count.
+
+| Group | Suites | Lane breakdown | Recount | Exact | Count only | Unfinished |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Java-family | 22 | 205 | 210 | 210 | 0 | 0 |
+| Small tla-ts, return-split, yield-return | 16 | 287 | 328 | 325 | 3 | 0 |
+| yield-induction | 1 | 114 | 114 | 101 | 4 | 9 |
+| record-return (both sections, deep cases) | 1 | 164 | 164 | 160 | 3 | 1 |
+| Total | 40 | 770 | 816 | 796 | 10 | 10 |
+
+- The 41 cases between 770 and 811 are in the second group. The lane
+  labelled it "15 small tla-ts suites" with 287 cases. The artifacts
+  hold 14 small suites. With return-split (40) and yield-return (45)
+  they have 328 cases, of which 325 are exact. The artifacts do not
+  show which 41 cases the 287 left out. 811 equals
+  205 + 328 + 114 + 164, so the headline used the correct count for
+  this group.
+- The Java group has 210 cases with logs on both engines. All 210 have
+  the same verdict and the same counts. The lane's 205 is 5 short; the
+  artifacts do not show which cases it left out. Twelve of these
+  suites (104 cases) write no per-case exit file. For them the
+  comparison is verdict and counts only.
+- yield-induction: 37 cases are from full-suite runs that were cut at
+  the cap. The other 77 were staged one at a time. Of the staged
+  cases, 61 matched in the 170 s probe. `demand-four`,
+  `demand-four-done` and `fair-adjacent` matched in the 400 s probe.
+- record-return: `rr-srt` reran `split-refines-two` alone. That run
+  is counted once.
+- The lane's comparison scripts (`compare.py`, `compare2.py`) score
+  two unfinished logs as identical. This report counts those cases as
+  unfinished, not exact.
+
+Corrected totals: 816 comparisons, 796 exact, 10 count-only and
+10 unfinished. Exact means the same verdict and the same
+generated/distinct counts. Where both engines wrote an exit file, it
+also means the same exit code.
+
+#### Count-only liveness differences
+
+All ten have the same violated property and exit 13 on both engines.
+Each probe ran the case config without its `PROPERTY`/`PROPERTIES`
+line. In every probe, both engines finished with no error and printed
+the same counts.
+
+| Case | Property | Legacy at violation (queue) | everystate at violation (queue) | Graph without properties |
+| --- | --- | --- | --- | --- |
+| flush-cut `premise-syncdrain` | EventuallyClosed | 188,936 / 110,747 (17,263) | 134,140 / 79,897 (14,361) | 1,154,442 / 689,683 |
+| yield-return `fair-no-demand` | RTerminates | 9,548 / 3,713 (188) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
+| yield-return `fair-no-service` | RTerminates | 10,150 / 3,947 (132) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
+| yield-induction `fair-unfair` | YieldFair | 1,110 / 672 (140) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
+| yield-induction `drained-unfair` | YDrained | 4,618 / 2,320 (297) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
+| yield-induction `demand-no-service` | DCompletes | 5,392 / 2,284 (512) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
+| yield-induction `demand-no-service-done` | DTerminates | 5,421 / 2,297 (515) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
+| record-return `fair-no-service` | QMTerminates | 8,811 / 3,448 (334) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
+| record-return `split-ctl-SHandlerSpec` | QSMTerminates | 51,393 / 15,016 (883) | 62,059 / 18,180 (0) | 62,059 / 18,180 |
+| record-return `text-fair-no-service` | QMTerminates | 8,931 / 3,488 (332) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
+
+In nine cases legacy stops with states still queued. everystate
+completes the graph and then reports the violation. In
+`premise-syncdrain` both engines stop with states queued, at different
+points. Both points are below the full graph.
+
+Ruling: termination-count differences of the liveness check, not
+parity failures. In all ten cases the verdict, the property and the
+exit code agree, and the probes show equal reachable graphs. Each
+engine's counterexample was not checked against the other engine. No
+script change follows.
+
+#### Unfinished comparisons
+
+| Case | Legacy | everystate | Graph without properties | Ruling |
+| --- | --- | --- | --- | --- |
+| yield-induction `fair-main` | pass, 9,446 / 4,248, 63 s | no verdict at 170 s and 400 s; search done at 9,446 / 4,248 | — | everystate verdict missing |
+| yield-induction `fair-three` | pass, 13,476 / 5,980, 140 s | no verdict at 170 s and 400 s; search done at 13,476 / 5,980 | — | everystate verdict missing |
+| yield-induction `unread-done` | YieldFair, exit 13, 9,426 / 4,235, 73 s | no verdict at 170 s and 400 s; in the temporal check at 4,235 distinct | — | everystate verdict missing |
+| yield-induction `demand-fair-short` | pass, 26,456 / 9,860, 137 s | no verdict at 170 s and 400 s; search done at 26,456 / 9,860 | — | everystate verdict missing |
+| yield-induction `demand-short-fair` | DDemandFair, exit 13, 26,456 / 9,860, 161 s | no verdict at 170 s and 400 s; in the temporal check at 9,860 distinct | — | everystate verdict missing |
+| yield-induction `demand-fair` | no verdict at 170 s; 4,762 distinct, 799 queued | no verdict at 170 s; 7,583 distinct, 928 queued | 51,078 / 18,376 both | no verdict on either engine |
+| yield-induction `demand-fair-items` | no verdict at 170 s; 5,954 distinct, 763 queued | no verdict at 170 s; search done at 38,583 / 14,042 | 38,583 / 14,042 both | no verdict on either engine |
+| yield-induction `demand-items-donefair` | no verdict at 170 s; 9,670 distinct, 752 queued | no verdict at 170 s; in the temporal check at 14,042 distinct | 38,583 / 14,042 both | no verdict on either engine |
+| yield-induction `demand-four-fair` | no verdict at 170 s; 2,371 distinct, 364 queued | no verdict at 170 s; 5,411 distinct, 554 queued | 26,258 / 10,319 both | no verdict on either engine |
+| record-return `split-refines-two` | no verdict in two capped runs; at the solo 590 s cap 123,365 distinct, 7,442 queued | no verdict in two capped runs; at the solo 590 s cap 59,812 distinct, 7,340 queued | 660,324 / 170,040 both, invariants kept (legacy 99 s, everystate 2 s) | no verdict on either engine |
+
+The first five are everystate liveness-check obstructions. Its search
+ends with the same counts as legacy, or is in its final temporal check
+over the same number of distinct states. That check does not end
+within 400 s. Their only parity evidence
+is the legacy verdict. Running them with `REACT_TLA_ENGINE=legacy`
+gives that verdict until the model or engine is fixed. The next four
+are liveness obstructions on both engines. The graphs are small and
+equal, so the cost is in the temporal properties. For
+`split-refines-two`, the graph and its five invariants finish on both
+engines. The cost is the `QSRefines` action property alone. All ten
+remain open under the runtime rule. None is counted as parity, and no
+check was removed.
 
 ## JavaScript runner and dependency migration
 
@@ -223,6 +316,22 @@ Proof mode defaults to tla-ts 0.0.20. The generated TypeScript models
 still use the 0.0.10 compiler: 0.0.20 rejects three of nine and emits
 different modules for the other six. This is a compiler compatibility
 finding, separate from model checker and proof verdicts.
+
+The pin is intended. It was confirmed at `7d38230` by compiling the
+nine `tree/l0` sources directly, as `scripts/check.mjs` does.
+tla-ts 0.0.10 reproduces all nine committed `.tla` and `.cfg` files
+byte for byte. tla-ts 0.0.20 (`compile({ source, fileName })`):
+
+- rejects `commitPhase.ts` ("Remove @actionConstraint"), and
+  `effects.ts` and `lanes.ts` ("Remove @noDeadlock");
+- compiles `context.ts`, `refs.ts`, `renderPhase.ts`,
+  `rootSchedule.ts`, `scheduler.ts` and `updateQueue.ts`, but each to
+  a short `MODULE Program` that extends `ESRuntime` and
+  `ProgramCode`, in place of the committed declarative module
+  (102–550 lines) and its cfg.
+
+A move to 0.0.20 is a model port with new generated artifacts. It is
+not a version bump.
 
 The JS lane compared all 1,244 tree checks individually at `978d4bc`.
 
@@ -278,13 +387,36 @@ times on everystate vs legacy were 37 s vs 108 s for update-queue
 exploration, 13 s vs 33 s for self-test, and 35 s vs 39 s for leaf
 mutants. The focused Vitest run passed 77 tests across nine files.
 
-One engine bug retains a narrow legacy exception: everystate 0.4.7
-cannot prime the instance-qualified tuple in HostSchedule's
+One engine limitation retains a narrow legacy exception: everystate
+0.4.7 cannot prime the instance-qualified tuple in HostSchedule's
 `UNCHANGED <<C!vars, Window>>` and reports undefined `microtasks`.
 `checkScheduleScript` therefore uses exact tla-ts 0.0.10 even in
 default mode. Its 1,221 comparisons are checks of that legacy route,
 not cross-engine parity. Root-schedule's separate contract probe uses
 everystate. No model semantics changed.
+
+A minimal repro is in
+[runner-evaluation-everystate/](runner-evaluation-everystate/InstancePrime.tla).
+The failure needs `UNCHANGED` in the instancing module
+on an instance operator that names the instance's variables. It
+occurs with or without `WITH` substitutions, and with `UNCHANGED C!vars`
+alone. HostSchedule itself was not rerun for this note.
+
+| Engine | `UNCHANGED <<C!vars, Window>>` | `C!Stay /\ UNCHANGED Window` |
+| --- | --- | --- |
+| everystate 0.4.7 | exit 75, `microtasks` undefined | 3 / 3 states, pass |
+| Java TLC 2026.11.28 (rev 40a7882) | exit 75, same message | 3 / 3 states, pass |
+| tla-ts 0.0.10 | 3 / 3 states, pass | 3 / 3 states, pass |
+| tla-ts 0.0.20 | 3 / 3 states, pass | 3 / 3 states, pass |
+
+`Stay == UNCHANGED vars` is defined inside the instanced module.
+
+Ruling: a narrow legacy exception. everystate matches Java TLC here, so
+this is a limitation shared with TLC and not a case where everystate
+alone diverges. The exception covers only `checkScheduleScript`.
+Rewriting the model to the `C!Stay` form passes on all four engines in
+the repro, but it is a HostSchedule change for the model's owner.
+This note does not make it.
 
 The integrated adapter and checker unit tests passed in both modes.
 The three affected scalar models and 29 selected mutants passed
