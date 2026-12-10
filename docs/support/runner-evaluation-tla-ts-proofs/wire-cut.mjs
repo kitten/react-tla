@@ -43,10 +43,11 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla',
   'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
-  'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
+  'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending',
+  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
 
@@ -150,6 +151,13 @@ const controls = [
   { name: 'end-walk-loses-root-commit', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
     theorem: 'EndWalkSync', find: 'THEN rs\' = "done" /\\ ph\' = "retry"',
     replace: 'THEN rs\' = rs /\\ ph\' = "retry"' },
+  { name: 'caller-pending-misses-reservation', file: 'RootCallerPending.tla', module: 'RootCallerPending',
+    theorem: 'SymbolPending', find: 'pc \\in {"L5370", "L5371"}', replace: 'pc \\in {"L5371"}' },
+  { name: 'caller-pending-omits-root-append', file: 'FlightScalarCallerCompose.tla', module: 'RootCallerPending',
+    theorem: 'RootEnqueuePending', find: "reg' = Append(reg, ObjRow(rid, rtoks))", replace: "reg' = reg" },
+  { name: 'caller-pending-keeps-saved-queues', file: 'FlightScalarRunWake.tla', module: 'RootCallerPending',
+    theorem: 'ReturnPending', find: 'K(x, f) == IF cpc = "idle" THEN x ELSE ck[f]',
+    replace: 'K(x, f) == IF cpc = "idle" /\\ f \\notin {"imp", "reg"} THEN x ELSE ck[f]' },
   { name: 'close-count-no-root-sync', file: 'RootCloseCount.tla', module: 'RootCloseCount',
     theorem: 'LiveCloseIdleCount', find: 'ASSUME Sq(imp), Sq(reg), SchedulePending, rdone <=> rs = "done",',
     replace: 'ASSUME Sq(imp), Sq(reg), SchedulePending,' },
