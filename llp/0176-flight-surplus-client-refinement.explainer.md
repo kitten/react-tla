@@ -755,8 +755,9 @@ definition `IsRec` after the last one. It pins the definitions of
 `RecItems` and `U` in the proof, and `JobsHold`. The prover does not
 load `FlightRecordReturnDemand`, so the runner pins by text its
 `U == 2 + PTotal` and the `Recs`, `PW` and `U` parts of its instance
-`ER`. A changed pin, an added assumption, or a continued assumption
-stops the run before any proof.
+`ER`. A changed pin, an extra assumption on its own line, or a
+continued pinned assumption stops the run before any proof.
+The text guard is not a general parser for module assumptions.
 
 **Mutants.** Eleven one-edit mutants must each make their named
 theorem fail, and each does:
@@ -922,7 +923,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 10. **Live jobs.** `pnpm check:proofs` proves the 154 obligations of
     `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
     2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
-    with `--jobs 4`. A run with an edited live `U`, an added assumption,
+    with `--jobs 4`. A run with an edited live `U`, an extra assumption on its own line,
     or a continued assumption of `FlightYieldJobs` stopped before any
     proof. The 373 profiles of the agreement of `PBefore` took about 33
     seconds on everystate 0.4.7. The batches of `pnpm check` took

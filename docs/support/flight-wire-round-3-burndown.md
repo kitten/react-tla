@@ -634,3 +634,15 @@ RootListProj ends parses one run at a time, so the joint parse-end
 lemma does not establish its value invariant. The async parse/end
 relation, removed-return bridge, totality and completion remain
 open. No coverage unit closes.
+
+The audited yield-job proof is integrated in `772686a`.
+It reproduces 154 obligations and 11 controls for positive
+record widths, natural writer ID and the old PBefore recurrence.
+The audit matched 48 representative model/mutant results and
+state counts. The implementation checked 36 affected models and
+204 mutants. Six deep shell cases and three whole shell scripts
+were not rerun. The guard checks ordered line-based assumptions,
+not arbitrary mid-line declarations. The pinned record-return
+width and writer-ID facts do not discharge units, zero-definition
+writer handling, the entry-count identity, the composition transfer
+or Q62. No coverage unit closes.
