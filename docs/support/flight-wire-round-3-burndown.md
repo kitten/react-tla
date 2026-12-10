@@ -723,3 +723,12 @@ gives VA, assuming the parsed-value relation at loop exit,
 slot ranges, and the product invariant at each step. The tested
 proof is a step chain, not a temporal lift over an independently
 established product or a full convergence result. Q62 remains open.
+
+The audited close lemma from `d634411` reproduces 35 obligations
+and two controls using the real FlushEnd close guard and producer
+queue projection. It requires idle pending-count accounting,
+including the root-done flag alignment. A driver close then leaves
+no follower producer row queued. It does not imply a follower
+close or delivery of already-written rows. The wider accounting
+invariant and a witness discharging the close premise remain open.
+No coverage unit closes.
