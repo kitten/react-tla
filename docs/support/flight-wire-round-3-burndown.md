@@ -1301,3 +1301,13 @@ obligations and all three controls. The summaries count 79 and 96,
 respectively, so these standalone results are not a pass of the
 summary-equality gate. The finite-pool rank bound and full static RowP
 remain unproved. No Q60 reduction or coverage closure follows.
+
+The audited conditional suffix in `920088c` seeds CommittedPair and
+VA on the changing second P1237 edge with the first finisher's flag,
+then preserves both over every admitted later step including stutter.
+The allocation corollary supplies paired read under both live specs,
+CP and temporal KeptSources. It does not discharge matched wake facts.
+The audit reproduced all 25 obligations and rejected weakened seeds,
+stutter and non-return frames, kept-source and wake premises. The
+theorem assumes the conditional product and does not establish that
+the edge occurs, that a follower completes, or that Q62 closes.
