@@ -115,4 +115,78 @@ THEOREM DriverRetiresFirst ==
   BY DEF Sm!vars, Sm!clientV, Sm!dlocals, Sm!joinV
 <1>. QED BY <1>1, <1>2 DEF SRow, BRow, BKeptRow, ActiveCover
 
+\* A local debt certificate indexed by the retired driver row. It
+\* deliberately does not require the driver to remain idle.
+RetirementLag(tag, id) ==
+  /\ tag \in {"imp", "reg"} /\ (tag = "reg" \/ id \in KI)
+  /\ sdpc = "ret" /\ sdlab = tag /\ sdrid = sg[id]
+
+SoloFollowerEnd == Sm!EndClient /\ UNCHANGED B!vars
+RetireFrame == UNCHANGED <<bwire, swire, bobj, sobj, bcval, scval>>
+
+THEOREM DriverCreatesRetirementLag ==
+  ASSUME NEW CONSTANT tag, NEW CONSTANT id, tag = bdlab, id = bdrid,
+         ActiveCover, SRow, sdpc = "ret", B!EndClient, UNCHANGED Sm!vars
+  PROVE /\ RetirementLag(tag, id)' /\ RetireFrame
+        /\ ~BRow' /\ ~ActiveCover'
+<1>1. RetirementLag(tag, id)
+  BY DEF RetirementLag, ActiveCover, SRow, BKeptRow, BRow
+<1>2. UNCHANGED <<sdpc, sdlab, sdrid, swire, sobj, scval>>
+  BY DEF Sm!vars, Sm!clientV, Sm!dlocals, Sm!joinV, Sm!dstate
+<1>3. bdpc' = "idle" /\ UNCHANGED <<bwire, bobj, bcval>>
+  BY DEF B!EndClient, B!joinV, B!dstate
+<1>. QED BY <1>1, <1>2, <1>3, DriverRetiresFirst DEF BRow, RetireFrame, RetirementLag
+
+\* No driver-side guard or arrival restriction is imposed while the
+\* follower slot is framed. This is not an invariant of all PNext.
+THEOREM RetirementLagFrame ==
+  ASSUME NEW CONSTANT tag, NEW CONSTANT id, RetirementLag(tag, id),
+         UNCHANGED <<sdpc, sdlab, sdrid>>
+  PROVE RetirementLag(tag, id)'
+BY DEF RetirementLag
+
+\* Explicit successor witness. Each reset target occurs once, and all
+\* other components stutter. The RHS uses only current-state values
+\* and constants, so this witness can be chosen whenever sdpc = "ret".
+FollowerEndWitness ==
+  /\ <<sdpc', sdlab', sdrid', sown', sprow', scap', spi', spv',
+        shcur', safter', sda0', srpc', srsst', sri', swl',
+        sokind', soext', swfill', swost', swoval', swrelAt', swrelOK', swnrel'>>
+     = <<"idle", "none", 0, 0, <<>>, FALSE, 1, Sm!NoneV,
+         FALSE, "none", 0, "idle", "none", 0, <<>>,
+         [h \in Sm!D!Ids |-> "obj"], [h \in Sm!D!Ids |-> 0], <<>>,
+         [h \in Sm!D!Ids |-> "blocked"], [h \in Sm!D!Ids |-> "null"],
+         [h \in Sm!D!Ids |-> 0], [h \in Sm!D!Ids |-> TRUE], [h \in Sm!D!Ids |-> 0]>>
+  /\ UNCHANGED <<B!vars, Sm!callerV, Sm!schedV, Sm!dstate,
+                 siq, srq, Sm!joinV, Sm!ghostV>>
+
+THEOREM FollowerEndGuard ==
+  SoloFollowerEnd <=> sdpc = "ret" /\ FollowerEndWitness
+BY DEF SoloFollowerEnd, FollowerEndWitness, Sm!EndClient, Sm!ResetLocals
+
+\* The same driver edge can leave unfinished follower work. It does
+\* not produce ret debt, and the follower cannot take EndClient yet.
+THEOREM DriverRetiresBeforeFollowerReturn ==
+  ASSUME ActiveCover, SRow, sdpc # "ret", B!EndClient, UNCHANGED Sm!vars
+  PROVE /\ SRow' /\ ~ActiveCover' /\ sdpc' # "ret" /\ RetireFrame
+<1>1. UNCHANGED <<sdpc, swire, sobj, scval>>
+  BY DEF Sm!vars, Sm!clientV, Sm!joinV, Sm!dstate
+<1>2. UNCHANGED <<bwire, bobj, bcval>>
+  BY DEF B!EndClient, B!joinV, B!dstate
+<1>. QED BY <1>1, <1>2, DriverRetiresFirst DEF RetireFrame
+
+\* This action is the EndClient arm of RootListProj's SEdge, hence is
+\* admitted by PNext without SOK, JOK or any wire premise.
+THEOREM FollowerClearsRetirementLag ==
+  ASSUME SoloFollowerEnd
+  PROVE /\ ~SRow' /\ ActiveCover'
+        /\ sdpc' = "idle" /\ sdlab' = "none" /\ sdrid' = 0
+        /\ RetireFrame
+<1>1. /\ sdpc' = "idle" /\ sdlab' = "none" /\ sdrid' = 0
+      /\ UNCHANGED <<swire, sobj, scval>>
+  BY DEF SoloFollowerEnd, Sm!EndClient, Sm!joinV, Sm!dstate
+<1>2. UNCHANGED <<bwire, bobj, bcval>>
+  BY DEF SoloFollowerEnd, B!vars, B!joinV, B!clientV, B!dstate
+<1>. QED BY <1>1, <1>2 DEF SRow, ActiveCover, RetireFrame
+
 ====
