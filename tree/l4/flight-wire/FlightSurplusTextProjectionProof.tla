@@ -177,7 +177,7 @@ WriterKind == "text"
 \* The witness that ExcludeWitness excludes; each witness mutant names one.
 CWitness == "off"
 SC == INSTANCE FlightSurplusClient WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- WriterKind, K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- WriterKind, RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 
 CInit == DInit /\ SC!QInit

@@ -6,7 +6,7 @@
 EXTENDS FlightSurplusRecordJoinProof
 
 CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 
 RecordClientHyp ==

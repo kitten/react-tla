@@ -13,6 +13,7 @@ CONSTANTS
   M,     \* item rows at the stream ID
   Recs,  \* the record items, as item ordinals
   Ret,   \* "none", "plain", "ref" or "text", as in FlightSurplusNext
+  RefHasDefs,  \* whether a record writer reads return definitions
   K,     \* bound on the next() calls of the program
   WitnessKind \* as in FlightSurplusNext
 

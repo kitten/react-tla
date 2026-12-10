@@ -4,7 +4,7 @@ const file = 'FlightSurplusNext.tla';
 // must fail.
 export default {
   module: 'FlightSurplusNextProof.tla',
-  deps: [{ file, extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat" }],
+  deps: [{ file, extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN" }],
   extends: 'EXTENDS FlightSurplusNext, TLAPS',
   goal: 'THEOREM SafetyAlways == Spec => []ProvedLaws',
   laws: [
@@ -13,6 +13,9 @@ export default {
     '  /\\ DistinctSites /\\ WriterObject /\\ WriteOnce /\\ WakeReady /\\ CloseMicrostep',
   ].join('\n'),
   mutants: [
+    { name: 'proof-scalar-record-loses-writer-object', file,
+      find: 'MakesObj == Ret = "ref"', replace: 'MakesObj == Ret = "ref" /\\ RefHasDefs',
+      theorem: 'CloseJ' },
     { name: 'proof-advance-after-latch', file,
       find: "/\\ cr' = cr \\* fast path: no cursor advance", replace: "/\\ cr' = cr + 1", theorem: 'CallJ' },
     { name: 'proof-append-after-latch', file,

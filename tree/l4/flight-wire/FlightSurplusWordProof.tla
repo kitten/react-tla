@@ -13,12 +13,12 @@ CONSTANTS
   CR  \* the references of C
 
 \* The writer references of each kind: none has no W and an empty C; plain
-\* has a W with no reference that C does not name; the record and text
-\* writers have one.
+\* has a W with no reference that C does not name. Text and records
+\* with return definitions have references not named by C.
 WriterConsts ==
   /\ WR \subseteq Nat /\ CR \subseteq Nat
   /\ (CR # {}) = (Ret # "none")
-  /\ Ret # "none" => ((WR \ CR # {}) = (Ret \in {"ref", "text"}))
+  /\ Ret # "none" => ((WR \ CR # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)))
 
 VARIABLES
   pw,    \* the rows that the producer has pushed, in push order
@@ -233,7 +233,7 @@ LEMMA CloseStep == ASSUME ClientConsts, WriterConsts, NEW s, NEW it, NEW wd, NEW
 <1>1 ~HasK(s, "C") /\ ItemsOf(s) = M /\ (Ret # "none" => HasK(s, "W")) BY <1>T
 <1>2 WRefsOKIn(s, r)
   <2> SUFFICES ASSUME NEW i \in 1 .. Len(s), s[i].k = "W"
-        PROVE (s[i].refs \ r.refs # {}) <=> Ret \in {"ref", "text"}
+        PROVE (s[i].refs \ r.refs # {}) <=> (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
     BY DEF WRefsOKIn
   <2>1 HasK(s, "W") BY DEF HasK
   <2>2 Ret # "none" /\ s[i].refs = WR BY <1>T, <2>1

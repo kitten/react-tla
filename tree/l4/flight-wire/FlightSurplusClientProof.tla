@@ -9,7 +9,7 @@ EXTENDS FlightSurplusClient, TLAPS
 
 \* SurplusConsts of FlightSurplusNext, as a theorem hypothesis.
 ClientConsts ==
-  M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat
+  M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat /\ RefHasDefs \in BOOLEAN
 
 RowT == [id : Nat, k : STRING, refs : SUBSET Nat, job : Nat, u : Nat]
 QCellT == [st : {"pending", "resolved", "init"}, row : RowT, lis : BOOLEAN, by : STRING,
@@ -18,9 +18,9 @@ QSiteT == [cell : Int, early : BOOLEAN, during : BOOLEAN, wc : Int, fin : BOOLEA
 
 HasK(s, kind) == \E i \in 1 .. Len(s) : s[i].k = kind
 \* The writer references that C does not name are read as the return
-\* definitions or text chunk exactly for the record and text writers.
+\* definitions for a record with definitions, or the text chunk for text.
 WRefsOKIn(s, r) ==
-  \A i \in 1 .. Len(s) : s[i].k = "W" => ((s[i].refs \ r.refs # {}) <=> Ret \in {"ref", "text"})
+  \A i \in 1 .. Len(s) : s[i].k = "W" => ((s[i].refs \ r.refs # {}) <=> (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)))
 
 RowOKIn(s, r) ==
   /\ r.k \in {"none", "undef", "V", "Y", "C"}
@@ -386,7 +386,7 @@ THEOREM LoopR == ASSUME ClientConsts, ClientInv, QLoop, UNCHANGED drows
 CFacts(r) ==
   r.k = "C" =>
     /\ (r.refs # {}) = (Ret # "none")
-    /\ Ret # "none" => qwst # "none" /\ ((qwrefs \ r.refs # {}) = (Ret \in {"ref", "text"}))
+    /\ Ret # "none" => qwst # "none" /\ ((qwrefs \ r.refs # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)))
 RowShape(r) ==
   /\ r.k \in {"none", "undef", "V", "Y", "C"}
   /\ r.k \in {"V", "Y"} =>
@@ -426,14 +426,16 @@ LEMMA RowFacts == ASSUME ClientConsts, TypeC, NEW r \in RowT, RowShape(r), CFact
       <4>4 Rd([row |-> r, rd |-> RdOf(r)]) = {<<"U", 0>>} \cup {<<"tdef", 0>>} BY <1>3, <3>3, <4>3 DEF Rd
       <4>5 SN!Reads(Pay(r)) = {<<"U", 0>>, <<"tdef", 0>>} BY <2>1, <3>3 DEF SN!Reads, SN!Term, SN!UChunk
       <4> QED BY <4>4, <4>5
-    <3>4 CASE Ret = "ref"
+    <3>4 CASE Ret = "ref" /\ RefHasDefs
       <4>1 r.refs # {} /\ qwrefs \ r.refs # {} BY <1>3, <3>4 DEF CFacts
       <4>2 RdOf(r) = r.refs \cup qwrefs BY <1>3, <4>1 DEF RdOf
       <4>3 r.refs \cap RdOf(r) # {} /\ RdOf(r) \ r.refs # {} BY <4>1, <4>2
       <4>4 Rd([row |-> r, rd |-> RdOf(r)]) = {<<"U", 0>>} \cup {<<"rdef", 0>>} BY <1>3, <3>4, <4>3 DEF Rd
       <4>5 SN!Reads(Pay(r)) = {<<"U", 0>>, <<"rdef", 0>>} BY <2>1, <3>4 DEF SN!Reads, SN!Term, SN!UChunk
       <4> QED BY <4>4, <4>5
-    <3> QED BY <3>1, <3>2, <3>3, <3>4 DEF ClientConsts
+    <3>5 CASE Ret = "ref" /\ ~RefHasDefs
+      BY <1>3, <2>1, <3>5 DEF Rd, RdOf, CFacts, SN!Reads, SN!Term, SN!UChunk
+    <3> QED BY <3>1, <3>2, <3>3, <3>4, <3>5 DEF ClientConsts
   <2>3 NewObjs(r) = SN!NewObjs(Pay(r))
     BY <1>3, <2>1 DEF CFacts, NewObjs, WObj, SN!NewObjs, SN!MakesObj, SUSt
   <2>4 Parse(r) => SN!InitU(Pay(r))
@@ -446,10 +448,10 @@ LEMMA RowFacts == ASSUME ClientConsts, TypeC, NEW r \in RowT, RowShape(r), CFact
 <1> QED BY <1>1, <1>2, <1>3 DEF RowShape
 
 LEMMA WriterRefs == ASSUME TypeC, WordC, NEW r, HasK(drows, "W"), WRefsOKIn(drows, r)
-  PROVE (qwrefs \ r.refs # {}) = (Ret \in {"ref", "text"})
+  PROVE (qwrefs \ r.refs # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
 <1>1 \E i \in 1 .. Len(drows) : drows[i].k = "W" BY DEF HasK
 <1>2 \A i \in 1 .. Len(drows) :
-       drows[i].k = "W" => drows[i].refs = qwrefs /\ ((drows[i].refs \ r.refs # {}) <=> Ret \in {"ref", "text"})
+       drows[i].k = "W" => drows[i].refs = qwrefs /\ ((drows[i].refs \ r.refs # {}) <=> (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)))
   BY DEF WordC, WRefsOKIn
 <1> QED BY <1>1, <1>2
 
@@ -463,7 +465,7 @@ LEMMA CellFacts == ASSUME ClientConsts, ClientInv, NEW r \in RowT, RowOKIn(drows
   <2>2 CASE Ret # "none"
     <3>1 HasK(drows, "W") BY <1>T, <2>1, <2>2 DEF WordC
     <3>2 qwst # "none" BY <1>T, <3>1 DEF WordC
-    <3>5 (qwrefs \ r.refs # {}) = (Ret \in {"ref", "text"}) BY <1>T, <2>1, <2>2, <3>1, WriterRefs
+    <3>5 (qwrefs \ r.refs # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)) BY <1>T, <2>1, <2>2, <3>1, WriterRefs
     <3> QED BY <2>1, <3>2, <3>5 DEF CFacts
   <2>3 CASE Ret = "none" BY <2>1, <2>3 DEF CFacts
   <2> QED BY <2>2, <2>3
@@ -624,7 +626,7 @@ LEMMA DrowsAppend == ASSUME TypeC, NEW r \in RowT, drows' = Append(drows, r)
     OBVIOUS
   <2>1 WRefsOKIn(drows, x) => WRefsOKIn(drows', x)
     <3> SUFFICES ASSUME WRefsOKIn(drows, x), NEW i \in 1 .. Len(drows'), drows'[i].k = "W"
-                 PROVE (drows'[i].refs \ x.refs # {}) <=> Ret \in {"ref", "text"}
+                 PROVE (drows'[i].refs \ x.refs # {}) <=> (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
       BY DEF WRefsOKIn
     <3>1 i # Len(drows') BY <1>1
     <3> QED BY <3>1, <1>0, <1>1 DEF WRefsOKIn
@@ -782,7 +784,7 @@ THEOREM InputR == ASSUME ClientConsts, ClientInv, Idle, NEW r \in RowT, WordNext
   <2>b RowShape(r) /\ CFacts(r)
     <3>1 RowShape(r) BY <1>4 DEF RowShape
     <3>2 CFacts(r)
-      <4> SUFFICES ASSUME Ret # "none" PROVE (qwrefs \ r.refs # {}) = (Ret \in {"ref", "text"})
+      <4> SUFFICES ASSUME Ret # "none" PROVE (qwrefs \ r.refs # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
         BY <2>0, <2>w DEF CFacts
       <4> QED BY <1>T, <2>0, WriterRefs
     <3> QED BY <3>1, <3>2

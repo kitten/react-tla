@@ -3,7 +3,7 @@
 EXTENDS FlightSurplusTextJoinProof
 
 RC == INSTANCE FlightSurplusClient WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 
 RecordInit == DInit /\ RC!QInit

@@ -7,7 +7,7 @@ const module = 'FlightSurplusRecordClientProof.tla';
 const live = 'FlightSurplusRecordReturn.tla';
 const goal = String.raw`THEOREM RecordClientLaws == ASSUME RecordClientHyp PROVE RecordSpec => RC!SN!Spec /\ []MappedLaws`;
 const instance = `CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 `;
 const hypotheses = String.raw`RecordClientHyp ==

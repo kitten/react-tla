@@ -15,9 +15,10 @@ CONSTANTS
   M,           \* items; the terminal ordinal is M + 1
   Recs,        \* the record items; the other items are texts
   Ret,         \* "none" (LLPs 0150-0151), "plain" (0152), "ref" (0153), "text" (0154)
+  RefHasDefs,  \* whether a record writer reads return definitions
   K,           \* bound on the next() calls of the program
   WitnessKind  \* "off", or the witness that ExcludeWitness excludes
-ASSUME SurplusConsts == M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat
+ASSUME SurplusConsts == M \in Nat /\ Recs \subseteq 1 .. M /\ Ret \in {"none", "plain", "ref", "text"} /\ K \in Nat /\ RefHasDefs \in BOOLEAN
 
 VARIABLES
   buf,    \* cells: [st, pay, lis, by, rd, obj, wr]
@@ -52,7 +53,7 @@ Reads(p) ==
     [] p[1] = "term" -> CASE Ret = "none" -> {}
                           [] Ret = "plain" -> {UChunk}
                           [] Ret = "text" -> {UChunk, <<"tdef", 0>>}
-                          [] OTHER -> {UChunk, <<"rdef", 0>>}
+                          [] OTHER -> IF RefHasDefs THEN {UChunk, <<"rdef", 0>>} ELSE {UChunk}
     [] OTHER -> {}
 IsText(p) == p[1] = "item" /\ p[2] \notin Recs
 ReadsU(p) == UChunk \in Reads(p)

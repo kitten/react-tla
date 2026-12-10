@@ -14,7 +14,7 @@ RecItems == {i \in 1 .. NItems : IsRec(i)}
 \* The witness that ExcludeWitness excludes; each witness mutant names one.
 CWitness == "off"
 SC == INSTANCE FlightSurplusClient WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", K <- Want,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", RefHasDefs <- TRUE, K <- Want,
         WitnessKind <- CWitness
 
 CInit == Init /\ SC!QInit
@@ -25,7 +25,7 @@ CNext == Lift(BlocksNext) \/ (SC!ClientNext /\ UNCHANGED vars)
 CSpec == CInit /\ [][CNext]_cvars
 
 CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", K <- Want,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", RefHasDefs <- TRUE, K <- Want,
         WitnessKind <- CWitness
 
 \* Transport typing is distinct from the two row-prefix facts.

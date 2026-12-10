@@ -17,7 +17,7 @@ export default {
     { file: premise, extends: 'EXTENDS FlightSurplusClient, TLAPS' },
     { file: client, extends: 'EXTENDS Integers, Sequences', instances: ['FlightSurplusNext'] },
     { file: nextProof, extends: 'EXTENDS FlightSurplusNext, TLAPS' },
-    { file: next, extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat" },
+    { file: next, extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN" },
   ],
   extends: 'EXTENDS FlightSurplusClientProof',
   goal: 'THEOREM ClientLaws == ASSUME ClientConsts PROVE CSpec => []SNP!ProvedLaws',
@@ -27,7 +27,7 @@ export default {
     { file: nextProof, goal: 'THEOREM SafetyAlways == Spec => []ProvedLaws' },
   ],
   premises: [
-    { file: premise, text: 'ClientConsts ==\n  M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {"none", "plain", "ref", "text"} /\\ K \\in Nat\n' },
+    { file: premise, text: 'ClientConsts ==\n  M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {"none", "plain", "ref", "text"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN\n' },
     { file: client, text: instance.replace('SNP == INSTANCE FlightSurplusNextProof', 'SN == INSTANCE FlightSurplusNext') },
     { file: nextProof, text: [
       'ProvedLaws ==',

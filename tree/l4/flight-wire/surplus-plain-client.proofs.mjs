@@ -7,7 +7,7 @@ const module = 'FlightSurplusPlainClientProof.tla';
 const live = 'FlightSurplusReturn.tla';
 const goal = String.raw`THEOREM PlainClientLaws == ASSUME PlainClientHyp PROVE CSpec => SC!SN!Spec /\ []MappedLaws`;
 const instance = `CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "plain", K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "plain", RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 `;
 const hypotheses = String.raw`PlainClientHyp ==

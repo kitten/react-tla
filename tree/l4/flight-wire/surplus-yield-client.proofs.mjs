@@ -33,7 +33,7 @@ export default {
     { file: module, text: slice },
     { file: module, text: mappedLaws },
     { file: module, text: String.raw`CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", K <- Want,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "none", RefHasDefs <- TRUE, K <- Want,
         WitnessKind <- CWitness
 ` },
     { file: blocks.module, text: 'THEOREM Projects == BlocksSpec => Spec\n' },

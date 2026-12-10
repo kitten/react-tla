@@ -22,7 +22,7 @@ RecItems == {i \in 1 .. NItems : IsRec(i)}
 \* The witness that ExcludeWitness excludes; each witness mutant names one.
 CWitness == "off"
 SC == INSTANCE FlightSurplusClient WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "plain", K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "plain", RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 
 CInit == DInit /\ SC!QInit

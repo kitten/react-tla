@@ -2,7 +2,7 @@
 EXTENDS FlightSurplusTextJoinProof
 
 CP == INSTANCE FlightSurplusClientLaws WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- WriterKind, K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- WriterKind, RefHasDefs <- TRUE, K <- Calls,
         WitnessKind <- CWitness
 
 TextClientHyp ==

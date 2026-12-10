@@ -42,6 +42,7 @@ LayoutWordConsts ==
   /\ ClientConsts
   /\ \A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1
   /\ RetP \in Nat /\ (RetP = 0) = (Ret \in {"none", "plain"})
+  /\ Ret = "ref" => RefHasDefs
   /\ U \in Nat /\ \A k \in Nat : DefId(k) \in Nat /\ Units(k) \in Nat
   /\ WR = RetIdSet /\ CR = CRefs
 
@@ -174,12 +175,13 @@ LEMMA WordType == ASSUME LayoutWordConsts PROVE EW \in Seq(RowT) /\ Len(EW) = Do
 
 LEMMA Consts == ASSUME LayoutWordConsts PROVE WriterConsts
 <1>T /\ U \in Nat /\ RetP \in Nat /\ (RetP = 0) = (Ret \in {"none", "plain"})
+     /\ (Ret = "ref" => RefHasDefs)
      /\ WR = RetIdSet /\ CR = CRefs /\ Ret \in {"none", "plain", "ref", "text"}
   BY DEF LayoutWordConsts, ClientConsts
 <1>1 WR \subseteq Nat /\ CR \subseteq Nat BY <1>T DEF RetIdSet, CRefs
 <1>2 (CR # {}) = (Ret # "none") BY <1>T DEF CRefs
-<1>3 Ret # "none" => ((WR \ CR # {}) = (Ret \in {"ref", "text"}))
-  <2> SUFFICES ASSUME Ret # "none" PROVE (WR \ CR # {}) = (Ret \in {"ref", "text"}) OBVIOUS
+<1>3 Ret # "none" => ((WR \ CR # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)))
+  <2> SUFFICES ASSUME Ret # "none" PROVE (WR \ CR # {}) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs)) OBVIOUS
   <2>1 CR = {U} BY <1>T DEF CRefs
   <2>2 \A j \in 1 .. RetP : U + j # U BY <1>T
   <2>3 RetP # 0 => U + 1 \in WR \ CR BY <1>T, <2>1, <2>2 DEF RetIdSet

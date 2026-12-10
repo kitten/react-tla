@@ -42,7 +42,7 @@ CRows(s) == [j \in 1 .. Len(s) |-> CRow(s[j])]
 \* LiveWord uses only explicit word arguments. The state substitutions are
 \* unused by its statement or premises.
 LR == INSTANCE FlightSurplusLiveRowProof WITH
-        M <- NItems, Recs <- RecItems, Ret <- "none", PW <- P, RetP <- 0, U <- U,
+        M <- NItems, Recs <- RecItems, Ret <- "none", RefHasDefs <- TRUE, PW <- P, RetP <- 0, U <- U,
         Units <- LAMBDA k : Len(Chunks(k)), DefId <- DefId,
         WR <- {}, CR <- {}, K <- 0, WitnessKind <- "off",
         drows <- <<>>, qbuf <- <<>>, qwi <- 0, qcr <- 0, qlatch <- FALSE,

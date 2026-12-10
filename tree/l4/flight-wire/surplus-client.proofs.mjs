@@ -6,7 +6,7 @@ export default {
   module: proof,
   deps: [
     { file: client, extends: 'EXTENDS Integers, Sequences', instances: ['FlightSurplusNext'] },
-    { file: 'FlightSurplusNext.tla', extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat" },
+    { file: 'FlightSurplusNext.tla', extends: 'EXTENDS Integers, Sequences', assumption: "ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN" },
   ],
   extends: 'EXTENDS FlightSurplusClient, TLAPS',
   goal: 'THEOREM ClientRefines == ASSUME ClientConsts PROVE CSpec => SN!Spec',
@@ -29,7 +29,7 @@ export default {
   premises: [
   {
     "file": "FlightSurplusClientProof.tla",
-    "text": "ClientConsts ==\n  M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat\n\nRowT == [id : Nat, k : STRING, refs : SUBSET Nat, job : Nat, u : Nat]\nQCellT == [st : {\"pending\", \"resolved\", \"init\"}, row : RowT, lis : BOOLEAN, by : STRING,\n           rd : SUBSET Nat, obj : Nat, wr : Nat]\nQSiteT == [cell : Int, early : BOOLEAN, during : BOOLEAN, wc : Int, fin : BOOLEAN, obj : Nat]\n\nHasK(s, kind) == \\E i \\in 1 .. Len(s) : s[i].k = kind\n\\* The writer references that C does not name are read as the return\n\\* definitions or text chunk exactly for the record and text writers.\nWRefsOKIn(s, r) ==\n  \\A i \\in 1 .. Len(s) : s[i].k = \"W\" => ((s[i].refs \\ r.refs # {}) <=> Ret \\in {\"ref\", \"text\"})\n\nRowOKIn(s, r) =="
+    "text": "ClientConsts ==\n  M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {\"none\", \"plain\", \"ref\", \"text\"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN\n\nRowT == [id : Nat, k : STRING, refs : SUBSET Nat, job : Nat, u : Nat]\nQCellT == [st : {\"pending\", \"resolved\", \"init\"}, row : RowT, lis : BOOLEAN, by : STRING,\n           rd : SUBSET Nat, obj : Nat, wr : Nat]\nQSiteT == [cell : Int, early : BOOLEAN, during : BOOLEAN, wc : Int, fin : BOOLEAN, obj : Nat]\n\nHasK(s, kind) == \\E i \\in 1 .. Len(s) : s[i].k = kind\n\\* The writer references that C does not name are read as the return\n\\* definitions for a record with definitions, or the text chunk for text.\nWRefsOKIn(s, r) ==\n  \\A i \\in 1 .. Len(s) : s[i].k = \"W\" => ((s[i].refs \\ r.refs # {}) <=> (Ret = \"text\" \\/ (Ret = \"ref\" /\\ RefHasDefs)))\n\nRowOKIn(s, r) =="
   },
   {
     "file": "FlightSurplusClient.tla",
@@ -41,6 +41,9 @@ export default {
   }
 ],
   mutants: [
+    { name: 'premise-record-always-reads-definitions', file: proof,
+      find: '((s[i].refs \\ r.refs # {}) <=> (Ret = "text" \\/ (Ret = "ref" /\\ RefHasDefs)))',
+      replace: '((s[i].refs \\ r.refs # {}) <=> Ret \\in {"ref", "text"})', theorem: 'WriterRefs' },
     { name: 'client-fast-path-advances', file: client,
       find: '/\\ UNCHANGED <<qbuf, qcr>>', replace: "/\\ qcr' = qcr + 1 /\\ UNCHANGED qbuf", theorem: 'CallR' },
     { name: 'client-then-drops-listener', file: client,

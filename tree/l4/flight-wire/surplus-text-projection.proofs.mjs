@@ -48,7 +48,7 @@ export default {
     { file: 'FlightItemLayout.tla', extends: 'EXTENDS Naturals' },
     { file: 'FlightSurplusClient.tla', extends: 'EXTENDS Integers, Sequences', instances: ['FlightSurplusNext'] },
     { file: 'FlightSurplusNext.tla', extends: 'EXTENDS Integers, Sequences', assumption: [
-      'ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {"none", "plain", "ref", "text"} /\\ K \\in Nat',
+      'ASSUME SurplusConsts == M \\in Nat /\\ Recs \\subseteq 1 .. M /\\ Ret \\in {"none", "plain", "ref", "text"} /\\ K \\in Nat /\\ RefHasDefs \\in BOOLEAN',
     ] },
   ],
   goal,

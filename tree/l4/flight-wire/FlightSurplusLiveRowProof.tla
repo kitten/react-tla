@@ -14,6 +14,7 @@ LiveRowConsts ==
   /\ ClientConsts
   /\ \A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1
   /\ RetP \in Nat /\ (RetP = 0) = (Ret \in {"none", "plain"})
+  /\ Ret = "ref" => RefHasDefs
   /\ U \in Nat /\ \A k \in Nat : Units(k) \in Nat
   /\ WR = RetIdSet /\ CR = CRefs
   /\ \A k \in Nat : DefId(k) = ER!DefId(k)

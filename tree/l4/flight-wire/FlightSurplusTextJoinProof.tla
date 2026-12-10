@@ -6,6 +6,7 @@ JP == INSTANCE FlightYieldJobsProof
 \* The join uses InvOf on explicit arguments, not the producer state variables.
 J == INSTANCE FlightSurplusLiveJoinProof WITH
        M <- NItems, Recs <- RecItems, Ret <- IF RetText THEN "text" ELSE "ref",
+       RefHasDefs <- TRUE,
        K <- Calls, WitnessKind <- CWitness, PW <- P,
        DefId <- DefId, Units <- LAMBDA k : Len(Chunks(k)),
        WR <- RetIdSet, CR <- ER!CRefs, drows <- CRows(dec),
