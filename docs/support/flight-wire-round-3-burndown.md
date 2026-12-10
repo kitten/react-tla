@@ -979,6 +979,15 @@ The audit reproduced 30 obligations and two controls. Row widths,
 RowP, per-run RvVI, temporal LP and paired KeyOf agreement remain
 premises. Later preservation, matching histories and Q62 remain open.
 
+The audited paired allocation read from `9e7c428` checks 45
+obligations and two controls. Installed-key provenance and uniqueness
+give the paired KeyOf equality and live symbol writes when the active
+field IDs have retained allocation pairs related by `sg` and `vr`.
+Each reservation append records its pair, and allocation growth keeps
+it. The audit took 201 s serially, with the positive case at 74 s.
+The required pairs for the two authored root fields at the read remain
+an explicit premise. No coverage unit closes.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
