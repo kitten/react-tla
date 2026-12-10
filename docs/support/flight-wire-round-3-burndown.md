@@ -653,3 +653,12 @@ export. The next surplus composition transfer returned no result
 because the delegated provider exhausted its weekly quota. The
 obligation stays open. This is a tooling interruption for that
 task, not evidence against the proof or a lane-wide blocker.
+
+The focused async parse-end follow-up proves four live P1237 step
+lemmas for either run committing first. RootReleaseValue now has
+247 checked obligations and two new named failure controls.
+The intermediate relation compares one committed object with
+the other run's parsed values. Preservation between those steps
+and assembly into RootListProj remain open. The delegated slot
+alignment attempt hit the provider quota and returned no proof.
+No coverage unit closes.

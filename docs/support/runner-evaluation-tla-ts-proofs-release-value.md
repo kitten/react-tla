@@ -163,3 +163,26 @@ Not claimed: that every Bg run has a matching Sm run (follower totality),
 completion, a larger ID domain (`Ids` is still `0 .. 3`), or Q62. Q60: no
 state-space reduction is justified, as recorded at `ea92764`, so the checks
 use the exact tla-ts 0.0.20 prover.
+
+## Follow-up: asynchronous parse-end steps
+
+The two parse ends need not be simultaneous. Once all kept fields
+have been parsed, `BEndFirst` and `SEndFirst` transfer `PVA` into a
+relation between the committed root object of the run that moved
+and the parsed values of the run that has not moved. The other
+run's parsed values are framed. If that relation still holds at
+the second parse end, `BEndSecond` or `SEndSecond` gives `VA`,
+framing the already committed object. All four lemmas use the
+live P1237 effect through `RvP1237`.
+
+The focused tla-ts 0.0.20 run proved 135, 868 and 247 obligations
+in the three modules, with no missing or omitted proof. The
+controls `async-bg-end-no-follower-frame` and
+`async-bg-end-no-premise` failed at `BEndFirst` and `BEndSecond`
+respectively. The original controls remain configured.
+
+This is a step interface, not a checked lift to RootListProj.
+The all-kept-fields condition and frame clauses must still be
+derived for the product, and the intermediate relation must be
+preserved by intervening actions. It does not establish the
+slot-set relation, full run-level value agreement or completion.

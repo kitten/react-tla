@@ -314,4 +314,36 @@ THEOREM JEndValue ==
 <1>1. \A k \in 1 .. NFb : bobj'[F(k)] = bpv[k] BY Inst, B!RvP1237, Facts
 <1>2. \A k \in 1 .. NFs : sobj'[F(k)] = spv[k] BY Inst, Sm!RvP1237, Facts
 <1>. QED BY <1>1, <1>2, Slots DEF VA, PVA
+
+\* Between asynchronous parse ends, one side has committed its object,
+\* while the other still holds parsed values. These are step lemmas;
+\* preservation across any intervening step is a separate obligation.
+BgEnded == \A k \in kept : spv[pos[k]] = Ren(bobj[F(k)])
+SmEnded == \A k \in kept : sobj[F(pos[k])] = Ren(bpv[k])
+
+THEOREM BEndFirst ==
+  ASSUME KP, B!ClientStep, bdpc = "P1237", PVA, \A k \in kept : k < bpi,
+         UNCHANGED spv
+  PROVE  BgEnded'
+<1>1. \A k \in 1 .. NFb : bobj'[F(k)] = bpv[k] BY Inst, B!RvP1237, Facts
+<1>. QED BY <1>1, Slots DEF BgEnded, PVA
+
+THEOREM SEndSecond ==
+  ASSUME KP, Sm!ClientStep, sdpc = "P1237", BgEnded, UNCHANGED bobj
+  PROVE  VA'
+<1>1. \A k \in 1 .. NFs : sobj'[F(k)] = spv[k] BY Inst, Sm!RvP1237, Facts
+<1>. QED BY <1>1, Slots DEF VA, BgEnded
+
+THEOREM SEndFirst ==
+  ASSUME KP, Sm!ClientStep, sdpc = "P1237", PVA, \A k \in kept : k < bpi,
+         UNCHANGED bpv
+  PROVE  SmEnded'
+<1>1. \A k \in 1 .. NFs : sobj'[F(k)] = spv[k] BY Inst, Sm!RvP1237, Facts
+<1>. QED BY <1>1, Slots DEF SmEnded, PVA
+
+THEOREM BEndSecond ==
+  ASSUME KP, B!ClientStep, bdpc = "P1237", SmEnded, UNCHANGED sobj
+  PROVE  VA'
+<1>1. \A k \in 1 .. NFb : bobj'[F(k)] = bpv[k] BY Inst, B!RvP1237, Facts
+<1>. QED BY <1>1, Slots DEF VA, SmEnded
 ====

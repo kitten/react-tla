@@ -88,6 +88,12 @@ const controls = [
     replace: 'scs[sprow[spi][2][2]] = "init"' },
   { name: 'end-before-last-kept', file: 'RootReleaseValue.tla', module: 'RootReleaseValue', theorem: 'JEndValue',
     find: 'PVA,\n         \\A k \\in kept : k < bpi', replace: 'PVA' },
+  { name: 'async-bg-end-no-follower-frame', file: 'RootReleaseValue.tla', module: 'RootReleaseValue',
+    theorem: 'BEndFirst', find: '         UNCHANGED spv\n  PROVE  BgEnded\'',
+    replace: '         TRUE\n  PROVE  BgEnded\'' },
+  { name: 'async-bg-end-no-premise', file: 'RootReleaseValue.tla', module: 'RootReleaseValue',
+    theorem: 'BEndSecond', find: 'bdpc = "P1237", SmEnded, UNCHANGED sobj',
+    replace: 'bdpc = "P1237", UNCHANGED sobj' },
 ];
 
 const jobs = Number(options.jobs);
