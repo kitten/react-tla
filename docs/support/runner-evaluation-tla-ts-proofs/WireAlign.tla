@@ -311,4 +311,53 @@ THEOREM ImportSnapshotKeep ==
   BY <1>4 DEF BeginRow, BeginRead, EndClient, ImportActive
 <1>. QED BY <1>1, <1>2, <1>3, <1>4 DEF Next, Producer, Client
 
+\* Slot identity survives client statements, including return. EndClient,
+\* not E3745 or return, releases the slot.
+RowActive == dpc # "idle" /\ dlab \in {"imp", "reg"}
+
+THEOREM ClientKeepsSlot ==
+  ASSUME ClientStep, CaseP, after \in AfterS
+  PROVE /\ RowActive' = RowActive
+        /\ UNCHANGED <<dlab, drid>>
+<1>1. dpc \notin {"idle", "ret"} BY DEF ClientStep
+<1>2. dlab' = dlab BY ClientQ DEF CQ
+<1>3. E3745 \/ WakeRet \/ P1344 \/ P2357 \/ P1237 => dpc' # "idle"
+  BY DEF E3745, WakeRet, P1344, P2357, P1237, AfterS
+<1>4. D!WakeStep \/ D!D1019 \/ D!D1028 \/ D!D1040 \/ D!T325 \/ D!T370 => dpc' # "idle"
+  BY <1>1 DEF D!WakeStep, D!locals, D!D1019, D!client, D!D1028, D!D1040, D!T325, D!T370
+<1>5. D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821 => dpc' # "idle"
+  BY DEF D!P6542, D!P2672, D!P2695, D!P2821, CaseP
+<1>6. dpc' # "idle" BY <1>3, <1>4, <1>5 DEF ClientStep
+<1>7. UNCHANGED drid
+  <2>1. E3745 \/ WakeRet \/ P1344 \/ P2357 \/ P1237 => drid' = drid
+    BY DEF E3745, WakeRet, P1344, P2357, P1237, dlocals
+  <2>2. D!WakeStep \/ D!D1019 \/ D!D1028 \/ D!D1040 \/ D!T325 \/ D!T370 => drid' = drid
+    BY DEF D!WakeStep, D!D1019, D!D1028, D!D1040, D!T325, D!T370, D!locals
+  <2>3. D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821 => drid' = drid
+    BY DEF D!P6542, D!P2672, D!P2695, D!P2821, D!locals, CaseP
+  <2>. QED BY <2>1, <2>2, <2>3 DEF ClientStep
+<1>. QED BY <1>1, <1>2, <1>6, <1>7 DEF RowActive
+
+\* Includes actual writes (not just scheduler frames).
+THEOREM ProducerKeepsSlot ==
+  ASSUME Producer \/ Finished \/ UNCHANGED vars
+  PROVE UNCHANGED <<RowActive, dlab, drid>>
+BY DEF Producer, Sched, BeginWalk, Begin, CallerStep, EndWalk,
+       FlushImp, FlushReg, Write, Finished, vars, clientV, dlocals, RowActive
+
+\* A side that does not take a row can only keep or drop its active slot.
+NonEntry == Producer \/ ClientStep \/ BeginRead \/ EndClient \/ UNCHANGED vars
+
+THEOREM NonEntrySlot ==
+  ASSUME NonEntry, CaseP, after \in AfterS
+  PROVE /\ RowActive' => RowActive /\ UNCHANGED <<dlab, drid>>
+        /\ RowActive => (RowActive' <=> ~EndClient)
+<1>1. CASE Producer \/ UNCHANGED vars
+  BY <1>1, ProducerKeepsSlot DEF EndClient, RowActive
+<1>2. CASE ClientStep
+  BY <1>2, ClientKeepsSlot DEF ClientStep, EndClient
+<1>3. CASE BeginRead \/ EndClient
+  BY <1>3 DEF BeginRead, EndClient, RowActive
+<1>. QED BY <1>1, <1>2, <1>3 DEF NonEntry
+
 ====

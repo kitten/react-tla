@@ -63,4 +63,56 @@ THEOREM CloseWithEmptyKeptDelivery ==
         /\ SNoDelivery /\ siq = <<>> /\ srq = <<>>
 BY DriverClose, EmptyKeptDelivery
 
+THEOREM CoverAtPairedEntry ==
+  ASSUME Ty, WRel, WRelP, IKq, IKp, B!BeginRow, Sm!BeginRow, KeptW(Head(bwire)),
+         Head(bwire).tag \in {"imp", "reg"}
+  PROVE BKeptRow' /\ SRow' /\ ActiveCover'
+<1>1. bdlab' = Head(bwire).tag BY DEF B!BeginRow
+<1>2. /\ sdlab' = bdlab' /\ bdpc' = "start" /\ sdpc' = "start"
+      /\ bdlab' = "imp" => bdrid' \in KI /\ sdrid' = sg[bdrid']
+      /\ bdlab' = "reg" => sdrid' = sg[bdrid']
+  BY BeginRowKept
+<1>. QED BY <1>1, <1>2 DEF BRow, SRow, BKeptRow, ActiveCover
+
+THEOREM CoverAtInit ==
+  ASSUME B!Init, Sm!Init
+  PROVE ActiveCover
+BY DEF Sm!Init, SRow, ActiveCover
+
+\* Non-entry moves allow either or both clients to retire. This is an
+\* exact condition, not an assumption that the matcher orders releases.
+RetirementOrder == (SRow /\ B!EndClient) => Sm!EndClient
+
+THEOREM CoverNonEntry ==
+  ASSUME ActiveCover, B!NonEntry, Sm!NonEntry,
+         B!CaseP, Sm!CaseP, bafter \in B!AfterS, safter \in Sm!AfterS
+  PROVE ActiveCover' <=> RetirementOrder
+<1>1. /\ SRow' => SRow /\ UNCHANGED <<sdlab, sdrid>>
+      /\ SRow => (SRow' <=> ~Sm!EndClient)
+  BY Inst, Sm!NonEntrySlot DEF Sm!RowActive, SRow
+<1>2. /\ BRow' => BRow /\ UNCHANGED <<bdlab, bdrid>>
+      /\ BRow => (BRow' <=> ~B!EndClient)
+  BY Inst, B!NonEntrySlot DEF B!RowActive, BRow
+<1>. QED BY <1>1, <1>2 DEF ActiveCover, BKeptRow, RetirementOrder
+
+\* Unpaired driver entry from idle is harmless to slot coverage only
+\* because ActiveCover already forbids an outstanding follower row.
+THEOREM CoverDriverEntry ==
+  ASSUME ActiveCover, B!BeginRow, Sm!NonEntry, Sm!CaseP, safter \in Sm!AfterS
+  PROVE ActiveCover'
+<1>1. ~BRow BY DEF B!BeginRow, BRow
+<1>2. SRow' => SRow BY Inst, Sm!NonEntrySlot DEF Sm!RowActive, SRow
+<1>. QED BY <1>1, <1>2 DEF ActiveCover
+
+\* The driver's solo EndClient is the EndClient arm of RootListProj's
+\* BEdge. Its guard tests only bdpc = "ret"; it does not test sdpc.
+THEOREM DriverRetiresFirst ==
+  ASSUME ActiveCover, SRow, B!EndClient, UNCHANGED Sm!vars
+  PROVE /\ SRow' /\ ~BKeptRow' /\ ~ActiveCover'
+        /\ UNCHANGED <<bwire, swire>>
+<1>1. bdpc' = "idle" /\ bwire' = bwire BY DEF B!EndClient, B!joinV
+<1>2. UNCHANGED <<sdpc, sdlab, sdrid, swire>>
+  BY DEF Sm!vars, Sm!clientV, Sm!dlocals, Sm!joinV
+<1>. QED BY <1>1, <1>2 DEF SRow, BRow, BKeptRow, ActiveCover
+
 ====

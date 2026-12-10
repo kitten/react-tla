@@ -1,8 +1,7 @@
-// Checks the K4 cut admission and root close lemmas with
-// the tlapm of tla-ts 0.0.20, the TLC reachability probes of WireCutMC,
-// and the negative controls. The dependencies WireProj, WireAlign and
-// WireMatch are checked by wire-proj.mjs. A proof passes when tlapm
-// proves every obligation (see prove). A probe passes when the named
+// Checks K4 cut admission, root close, delivery and active-slot lemmas
+// with tla-ts 0.0.20, the TLC probes of WireCutMC, and negative controls.
+// WireProj, WireAlign and WireMatch are checked by wire-proj.mjs. A proof
+// passes when tlapm proves every obligation (see prove). A probe passes when the named
 // invariant is violated. Each control edits one file once and must leave
 // an obligation of the named theorem unproved. Each command runs in its
 // own process group, killed at --limit seconds.
@@ -47,6 +46,8 @@ const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla'
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation'];
+// WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
+if (options.only.includes('WireAlign')) modules.push('WireAlign');
 
 // Positive reachability probes on one live H run.
 const probes = [
@@ -59,6 +60,18 @@ const probes = [
 const controls = [
   { name: 'allocation-reuses-symbol-id', file: 'FlightSymbolReserveRefine.tla', module: 'ImportAllocation',
     theorem: 'CallerAllocation', find: "sid' = nci\n", replace: "sid' = 1\n" },
+  { name: 'cover-entry-no-kept-id', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
+    theorem: 'CoverAtPairedEntry',
+    find: 'ASSUME Ty, WRel, WRelP, IKq, IKp, B!BeginRow, Sm!BeginRow, KeptW(Head(bwire))',
+    replace: 'ASSUME Ty, WRel, WRelP, IKp, B!BeginRow, Sm!BeginRow, KeptW(Head(bwire))' },
+  { name: 'cover-no-retirement-order', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
+    theorem: 'CoverNonEntry', find: "PROVE ActiveCover' <=> RetirementOrder",
+    replace: "PROVE ActiveCover'" },
+  { name: 'cover-parse-changes-slot-id', file: 'FlightScalarRunWake.tla', module: 'WireAlign',
+    theorem: 'ClientKeepsSlot',
+    find: 'UNCHANGED <<dlab, fe, cval, obj, refs, fn, hval, hdeps, iq, rq, drid, own, prow, cap,\n                 after, da0, dwake>>',
+    replace: "drid' = 0 /\\ UNCHANGED <<dlab, fe, cval, obj, refs, fn, hval, hdeps, iq, rq, own, prow, cap,\n                 after, da0, dwake>>" },
+
   { name: 'delivery-no-wire-projection', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
     theorem: 'EmptyKeptDelivery', find: 'ASSUME Ty, WRel, ActiveCover, BNoKeptDelivery',
     replace: 'ASSUME Ty, ActiveCover, BNoKeptDelivery' },
