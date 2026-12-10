@@ -42,11 +42,11 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla', 'FlowEntryStep.tla',
-  'RetryEntryStep.tla', 'WireRetryEntry.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
+  'RetryEntryStep.tla', 'WireRetryEntry.tla', 'RetryExitStep.tla', 'WireRetryExit.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'RootClosePair.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
-  'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun', 'RootClosePair',
+  'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'RetryExitStep', 'WireRetryExit', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun', 'RootClosePair',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
@@ -60,6 +60,10 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'retry-exit-keeps-skip', file: 'RetryExitStep.tla', module: 'RetryExitStep',
+    theorem: 'FlushEndSuccessor', find: "fd' = FALSE /\\ skip' = {}", replace: "fd' = FALSE /\\ UNCHANGED skip" },
+  { name: 'retry-exit-always-admits-flow', file: 'WireRetryExit.tla', module: 'WireRetryExit',
+    theorem: 'KeptAtLocalFlowGuard', find: `<=> sst = "closed")`, replace: '<=> FALSE)' },
   { name: 'retry-keeps-flow-origin', file: 'RetryEntryStep.tla', module: 'RetryEntryStep',
     theorem: 'RetryShell', find: `flowBy' = "job"`, replace: "flowBy' = flowBy" },
   { name: 'retry-follower-always-attached', file: 'WireRetryEntry.tla', module: 'WireRetryEntry',
