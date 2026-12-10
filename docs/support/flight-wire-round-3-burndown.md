@@ -1503,3 +1503,10 @@ the input frame and allocation monotonicity from the live invariants.
 The audit reproduced 52 obligations and both controls. The actual
 P1237 cursor bridge and released sample remain separate. No progress
 or coverage result follows.
+
+The audited cursor theorem in `310dfa6` derives pi > NF at every
+P1237 state in a live H run under CP. The actual exhaustion branch
+of P6542 supplies the fact. The P1237 copy then seeds committed field
+history given ParsedHistory. The audit reproduced 102 obligations
+and two controls. The boxed cursor invariant does not establish
+history or sample occurrence. No coverage unit closes.
