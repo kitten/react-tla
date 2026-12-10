@@ -503,3 +503,9 @@ states. Everystate names DDemandFair. It took 71.3 s vs 48.0 s
 on legacy. The reachable graph finished within roughly eight
 seconds, leaving the mapped final liveness work as the remaining
 cost. The control and its aggregate property are unchanged.
+
+A repeat `demand-short-fair` probe again reported DDemandFair,
+exit 13 and the same counts on both engines. This time everystate
+took about 133 s and legacy 37.4 s. The default-engine final
+temporal check remains the runtime obstruction, so the original
+negative control is retained unchanged.
