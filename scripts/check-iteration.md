@@ -24,6 +24,14 @@ mutant declarations and checks that each property has a declared mutant.
 It does not compile skipped mutant variants. Only the
 exhaustive check proves that each mutant was caught.
 
+Model and mutant verdicts print as each case finishes. Use `--timings`
+to see elapsed time, exit status and available state counts alongside
+each verdict. A failure prints the case key, checker output and a focused
+rerun command. Other cases continue, then the overall run exits nonzero.
+`--timings-json <path>` writes the per-case measurements when the pool
+finishes, including when cases fail. For a capped probe, keep the console
+log because the JSON is not written if the runner is stopped mid-pool.
+
 Focused-script labels are the report labels. A label that names no case of
 the section is an error before any case runs. `--jobs N` runs N cases at
 once, each in `run/<label>` with links to the modules. `--java W` runs only
