@@ -358,3 +358,13 @@ two-records or demand-fair. Tla-ts 0.0.20 showed no speedup on the
 completed comparisons. Neither candidate meets the migration criteria.
 Continue working on mapped fairness and refinement costs. This is not
 a proof-checker decision; the separate 0.0.20 proof evaluation is pending.
+
+### Phil's runner migration decision
+
+Phil superseded the initial recommendation at `c014e2f`. Migrate model
+checking to exact everystate 0.4.7 and upgrade tla-ts to exact 0.0.20
+for proofs and remaining uses. The legacy model-checker switch is
+`REACT_TLA_ENGINE=legacy`. Keep the old benchmark in the
+[evaluation](runner-evaluation-everystate.md) and add suite results and
+before/after timings as they land. A mismatch is a finding to rule,
+not a reason to revert the default. No coverage count changes.

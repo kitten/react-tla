@@ -135,3 +135,18 @@ tla-ts 0.0.20 gives no gain over the 0.0.10 pin. A possible later trial
 is everystate as an opt-in runner for the record and yield model
 checks, after the model fixes. Proof checking stays on the pinned
 tla-ts.
+
+## Phil's migration decision
+
+Phil superseded the benchmark recommendation and directed the change
+to everystate 0.4.7 for model checking and tla-ts 0.0.20 for proof
+checking and remaining tla-ts uses. An unfinished old-engine baseline
+does not block migration. The benchmark above is the pre-migration
+record, not a claim of full suite parity.
+
+Use `REACT_TLA_ENGINE=legacy` to select the prior model checker for
+cross-checks once the migration is integrated. Compare verdicts and
+generated/distinct counts where both engines finish. Record any
+difference for ruling, including evidence, rather than treating it as
+a passing result or reverting the default. Post-migration checks and
+timings are pending.
