@@ -798,3 +798,13 @@ selected live snapshot and wire matching obligations. It checked the
 wrong-wake-row, missing-key-match and renaming controls. This is not a
 run-level invariant and does not supply the separate P2821 key match,
 product totality, completion or any coverage closure.
+
+The audited source binding from `3cb46a5` covers direct empty
+ArrayBuffer items on already-open production x/X iterables with an
+undefined return. The source harness runs the pinned producer and
+client bodies, and the model proof checks later-close placement and
+dispatch without consuming the triggering byte. The audit reproduced
+11 proof obligations, four source and four proof controls, and three
+affected models with 22 mutants. The controller, progress to done and
+FIFO delivery remain premises. There is no DefinitionPublication
+transfer, and row 52 and Q62 remain open.
