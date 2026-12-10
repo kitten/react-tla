@@ -440,3 +440,28 @@ results only after the model pool returns, before starting the mutant
 pool. This run establishes neither a combined pass nor additional
 mismatches. The individual comparisons and named runtime obstructions
 above are the current parity evidence. No checks were cut.
+
+### Bounded family reruns with streaming results
+
+The checker now prints a verdict as each model or mutant finishes.
+Failures include the case key, counts when available, output and a
+rerun command. They still fail the command, but do not hide the
+verdicts of other cases. The strict coverage check is unchanged on
+successful runs. Timing JSON includes the recorded exit and counts.
+
+All five previously unparseable models and their 57 mutants passed
+on everystate after the parser fixes. RunWake, RunWake.alt,
+DecodeCompose and IndependenceStep agreed with legacy on the
+reported exit statuses and counts. The initial-state violations
+of two scalar step mutants have no count line on everystate.
+RunWake.alt took 16 s on everystate vs 98 s on legacy. RunJoin
+passed on everystate in 36.9 s (1,151,088 generated, 534,408
+distinct). Its legacy model comparison remains unfinished after
+175 s alongside its mutants and 240 s alone.
+
+Sixteen RunJoin mutants matched legacy. The remaining one,
+`join-client-unfair`, reports the named liveness violation and
+exit 13 on both engines, but stops at 570,590 generated / 276,649
+distinct on everystate and 1,151,088 / 534,408 on legacy. These
+are violation-termination counts, not evidence of an exhaustive
+graph mismatch. No full model-suite parity claim follows.

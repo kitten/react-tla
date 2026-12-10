@@ -477,3 +477,13 @@ host replay. The TypeScript compiler split is intentional: 0.0.10
 reproduces all nine checked-in module/config pairs, while 0.0.20
 rejects three and changes the other six. Proof checking remains on
 0.0.20. No coverage count changes.
+
+The checker reports every model and mutant verdict as it finishes,
+with a failure summary and per-case rerun command. The [bounded family
+reruns](runner-evaluation-everystate.md#bounded-family-reruns-with-streaming-results)
+closed the five earlier parser failures and all 57 affected mutant
+runs. RunJoin passes on everystate in 36.9 s. Its legacy model
+comparison remains a named runtime obstruction after two probes
+(175 s and 240 s), and its client-fairness mutant has matching error
+verdicts but different termination counts. No full sweep was retried.
+Q62 and coverage totals are unchanged.
