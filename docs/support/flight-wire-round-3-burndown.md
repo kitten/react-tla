@@ -1283,3 +1283,12 @@ row snapshots have aligned kept slots and renamed reference IDs.
 The audit reproduced 232 obligations and both focused controls.
 The theorem does not establish full RowP, construct a paired run,
 or change Q62 coverage.
+
+The audited detached catch-up in `533d9d4` checks consecutive selected
+EndRetry, ImpDone, RegDone, FlushEnd and Pipe/Drain follower steps under
+driver stutter. The live follower excludes closure at a projected kept
+head. The chain preserves that head and the four projections and gives
+readiness for either import flush result after flow entry. The audit
+closed all 51 obligations in scoped checks with an enlarged Node stack
+and rejected both controls. Every selected action remains a premise.
+No successor existence, scheduling or coverage result follows.
