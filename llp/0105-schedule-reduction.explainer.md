@@ -284,7 +284,7 @@ Run the focused checker from a snapshot of the committed baseline with
 only this unit added:
 
 ```sh
-pnpm exec sh scripts/check-schedule-reduction.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-schedule-reduction.sh "$report_dir"
 pnpm check:llp-refs
 pnpm check:pairing
 pnpm exec vitest run scripts/pairing.test.mjs

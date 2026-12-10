@@ -239,7 +239,7 @@ are unchanged. Q61 governs the separate final-tree implication.
 Run the standalone checker and harness.
 
 ```sh
-pnpm exec sh scripts/check-flight-ordered-completion.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-ordered-completion.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-ordered-completion.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-ordered-completion.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-ordered-completion.mjs release

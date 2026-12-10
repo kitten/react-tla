@@ -207,7 +207,7 @@ exhaust the state space without an explorer cutoff.
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-debug-sideband.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-debug-sideband.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs release

@@ -209,7 +209,7 @@ fragment. Q1–Q54 are unchanged. Q61 governs the separate final-tree implicatio
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-collections.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-wire-collections.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs release

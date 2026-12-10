@@ -336,7 +336,7 @@ close and error retention controls unconditional in alt. They violate
 terminal is ready and violates `OnlyLocalTerminal`.
 
 ```sh
-pnpm exec sh scripts/check-flight-ordered-terminal.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-ordered-terminal.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-ordered-terminal.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs release
@@ -359,7 +359,7 @@ harness in the same four target/mode combinations (pin and 19.3.1
 release, development and production).
 
 ```sh
-pnpm exec sh scripts/check-flight-byte-stream.sh "$tlc_jar" "$byte_report_dir"
+pnpm exec sh scripts/check-flight-byte-stream.sh "$byte_report_dir"
 NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs release

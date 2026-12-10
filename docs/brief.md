@@ -185,7 +185,8 @@ every step.
 | gqqql planning corpus (`kitten/gqqql`) | `09d9298` | LLP structure in use, TLA-beside-code rules, strict gate with allow-list (Q40), project setup as first plan |
 | kitten/linn, https://github.com/kitten/linn | `da88e09` | LLP conventions and `check-llp-refs` |
 | kitten/2g, https://github.com/kitten/2g (npm `2g`) | `14ab6bb` / `2g@1.0.1` | event collector, typed event schema, `typegen`, `captureEvents` [Q2a] |
-| tla-ts, https://github.com/aidenybai/tla-ts | `0.0.20` | compiler, TLAPS checking (`pnpm check:proofs`) |
+| tla-ts, https://github.com/aidenybai/tla-ts | `0.0.20` | TLAPS checking (`pnpm check:proofs`) |
+| tla-ts legacy alias | `0.0.10` | TypeScript model compiler and legacy model checking |
 | npm `everystate` | `0.4.7` | default model checker; `REACT_TLA_ENGINE=legacy` selects the former checker |
 | React-tRace, https://github.com/zeta611/react-trace | paper: https://arxiv.org/abs/2507.05234 | background only; not used [Q22] |
 | Trace validation, https://arxiv.org/abs/2404.16075 | SEFM 2024 | method for checking real traces against TLA+ |

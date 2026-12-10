@@ -191,7 +191,7 @@ record loss remains R-087. Q1–Q54 are unchanged. Q61 governs the separate fina
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-value-eof.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-wire-value-eof.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-value-eof.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-value-eof.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-value-eof.mjs release

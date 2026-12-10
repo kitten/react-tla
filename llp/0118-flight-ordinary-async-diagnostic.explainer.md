@@ -272,7 +272,7 @@ Verify from an isolated archive of the commit.
 ```sh
 pnpm check:llp-refs
 pnpm check:pairing
-pnpm exec sh scripts/check-flight-async-diagnostic.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-async-diagnostic.sh "$report_dir"
 ```
 
 Controls reject an uncharged result reservation, loss of the same-endpoint

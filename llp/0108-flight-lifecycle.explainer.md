@@ -762,7 +762,7 @@ partition size.
 
 ## Verification and completion
 
-Run `pnpm exec sh scripts/check-flight-lifecycle.sh "$tlc_jar" "$report_dir"`.
+Run `pnpm exec sh scripts/check-flight-lifecycle.sh "$report_dir"`.
 The Q48 configs use one task and one stream with one and two item
 sites respectively. Both vary the certified outcomes and explore
 early and late demands. Negative controls test foreign ownership,

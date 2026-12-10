@@ -212,3 +212,53 @@ parity.
 The switch does not resolve these performance obstructions. No check,
 witness or mutant was removed. Combined suite verification remains
 open.
+
+## JavaScript runner and dependency migration
+
+The runner pins everystate 0.4.7, tla-ts 0.0.20, and the exact
+tla-ts 0.0.10 legacy alias. The native everystate CLI is the default
+for configured model checks and the tla-ts 0.0.10 CLI is the
+`REACT_TLA_ENGINE=legacy` path. `TLA_CHECKER` can override the CLI.
+Proof mode defaults to tla-ts 0.0.20. The generated TypeScript models
+still use the 0.0.10 compiler: 0.0.20 rejects three of nine and emits
+different modules for the other six. This is a compiler compatibility
+finding, separate from model checker and proof verdicts.
+
+The JS lane compared all 1,244 tree checks individually at `978d4bc`.
+
+| Result | Models | Mutants |
+| --- | ---: | ---: |
+| Exact verdict, exit status, error line and counts | 269 | 858 |
+| Matching result, missing depth line on liveness failure | 0 | 39 |
+| Matching verdict, different counts at early violation | 0 | 14 |
+| Everystate parse failure | 5 | 57 |
+| Neither engine finished under the probe caps | 0 | 2 |
+
+All completed passing runs matched counts. Missing depth is an output
+format difference, not a verdict difference. Counts at a violating
+trace are termination counts, not exhaustive search counts.
+
+SANY also rejects the unparenthesized UNION expressions in
+ScalarDecodeCompose, ScalarIndependenceStep and ScalarRunWake.
+The integration corrects the grouping without changing the intended
+operator. The scalar step cfg also avoids an unsupported constant
+substitution by supplying its original values directly. The table
+above is the lane's pre-fix result, not a post-fix pass claim.
+
+The JS lane reproduced the existing 49 proof cases on the new pin.
+Flight, flight-wire, flight-client, leaf mutants and self-test
+(7, 74, 9, 176 and 20 cases respectively) matched. The test suite
+outside root-schedule matched (50 tests). Root-schedule still imported
+the tla-ts API directly at this point. A representative gesture case
+went from 6.2 s to 28 s. The full root-schedule file went from 172 s to
+over the cap (600 s and 590 s attempts). The conformance gate also hit
+the 590 s cap on the baseline, so its parity is unverified.
+Direct API migration and combined verification are open.
+
+FlightYieldDemand spends 96 s on everystate vs 45 s legacy, driven by
+DemandRefines rather than graph size. Its done-missing-settlement
+mutant takes 90 s vs 54 s. The two unfinished split induction mutants
+are split-ind-no-wrefs-frame and split-ind-text-no-wrefs-frame
+(everystate over 180 s twice, legacy over 560 s). Initial-state
+construction is serial for those cases. No property or mutant was
+removed to meet the runtime target.

@@ -325,7 +325,7 @@ Run `pnpm check:llp-refs`, `pnpm check:pairing`, and the standalone TLC
 check with a new report directory.
 
 ```sh
-pnpm exec sh scripts/check-flight-iterator-service.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-iterator-service.sh "$report_dir"
 ```
 
 Use only existing normal evidence from the cited LLPs. No new React

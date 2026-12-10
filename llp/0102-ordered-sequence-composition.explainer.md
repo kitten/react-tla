@@ -269,7 +269,7 @@ cyclic debt, rejection, cancellation, byte controllers, or render history.
 Run the focused checker with TLC:
 
 ```sh
-pnpm exec sh scripts/check-ordered-sequence.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-ordered-sequence.sh "$report_dir"
 ```
 
 The controls assign a ready successor to the wrong position, publish

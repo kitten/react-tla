@@ -364,7 +364,7 @@ exact committed snapshot.
 ```sh
 pnpm check:llp-refs
 pnpm check:pairing
-pnpm exec sh scripts/check-flight-mixed-collections.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-mixed-collections.sh "$report_dir"
 ```
 
 No runtime or wire probes. Existing ordinary

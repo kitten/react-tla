@@ -411,3 +411,11 @@ remaining costs are mapped refinement and final liveness checks.
 The Java and tla-ts legacy routes remain available with one flag.
 The JS runner, dependency pins, docs alignment and combined cross-check
 are separate migration work. Q62 and coverage counts are unchanged.
+
+The exact dependency pins and JS CLI migration are integrated in
+`aad1993`. The [JS evaluation](runner-evaluation-everystate.md#javascript-runner-and-dependency-migration)
+records the matching proof and focused suites, termination-count
+differences, compiler incompatibility, parser fixes and unresolved
+runtime cases. The TypeScript model compiler stays on 0.0.10 for
+output compatibility. Direct model-check API callers and the combined
+cross-check are not yet complete. Q62 remains open.

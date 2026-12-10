@@ -166,7 +166,7 @@ rulings are unchanged. Q61 governs the separate final-tree implication.
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-constructors.sh "$tlc_jar" "$report_dir"
+pnpm exec sh scripts/check-flight-wire-constructors.sh "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs release
