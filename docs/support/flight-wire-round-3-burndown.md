@@ -596,3 +596,12 @@ and at most three keys. This discharges the per-run IDP premise
 under CP, not the deletion product's row/step assumptions or
 follower totality. Released-value and completion preservation,
 larger IDs and Q62 remain open.
+
+The audited kept-wire lemmas from `e4e04a3` derive a matching
+follower read when idle and the current wire projection holds.
+The [audit record](runner-evaluation-tla-ts-proofs.md#follow-up-kept-wire-matching-and-follower-reads)
+records 333, 373 and 457 obligations and separates the weak TLC
+evaluation-error control from proof failures. Caller key/ID
+establishment, follower flush enabledness and the removed-import
+backpressure path with kept imports remaining are open. No
+run-level convergence or coverage closure is claimed.

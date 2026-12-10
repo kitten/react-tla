@@ -532,3 +532,36 @@ advance, so these theorems do not show that every allowed driver
 step has a matching follower. Wire correspondence and matching
 step existence remain open, as do released values, completion
 and Q62.
+
+## Follow-up: kept-wire matching and follower reads
+
+The independent audit of `e4e04a3` reproduced 333 generic FIFO,
+373 single-run wire-alignment and 457 two-run wire-step obligations
+on tla-ts 0.0.20. Its runner took 299 s, and WireMatch alone took
+96 s. The engine's frontend work on substituted instances and
+timeouts on failed control obligations are still above the target.
+
+The bounded probes confirm wire alignment without the after-tag
+conjunct and witness single-run import behavior, not a reachable
+two-run state. Thirteen proof controls broke their named theorems.
+The unordered TLC control violates its assumption. The unconditional
+import-pop TLC control instead attempts Tail on an empty sequence, so
+it is an evaluation-error control, not an Al counterexample. Its
+proof counterpart fails ClientQ as intended. The standalone runner
+is separate from `check:proofs`.
+
+The live step lemmas derive a matching BeginRow head when the kept
+projection holds and the follower is idle. The idle premise is not
+derived, nor is flush enabledness. The guard match uses the import
+key/ID correspondence, still assumed at caller appends. The proofs
+do not connect the renaming and kept set to RowP by a checked
+instance, and regular wire tags are compared without JSON equality.
+One-run alignment needs the P2695 condition. The IDP proof provides
+it separately under CP, but the join is not checked here.
+
+The removed-import K4 lemma covers no kept import following the
+removed backpressure write. When kept imports remain, the driver
+can enter regular phase before them while the follower has not
+latched. That path needs a schedule construction or a justified
+cut, not a claim that the lockstep lemmas already match it.
+No run-level totality, value equality, completion or Q62 follows.
