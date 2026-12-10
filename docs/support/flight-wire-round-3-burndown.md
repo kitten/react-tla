@@ -1171,3 +1171,15 @@ and after, and empty producer queues. The audit closed 115 obligations
 and rejected all four controls. This removes the one-run pending premise
 at an actual close, not the need to prove a follower reaches a matching
 close or retires its deliveries. No cutoff or coverage closure follows.
+
+The audited live occurrence-ID proof from `31db294` gives
+`Spec => []OccurrenceIds` under CP. A lookup hit reuses its ordinal;
+a fresh publication extends the written prefix before R3686 stores the
+token. The independent strict run on tla-ts 0.0.20 closed all 253
+emitted obligations. Summary counts 255 because two PICK steps add
+internal bookkeeping slots. The early-publication and miss-as-hit
+controls were rejected. The one-run result identifies the live map
+but does not align two live runs. K2 preserves first-occurrence
+positions under the selector, not ordinal equality: removing an
+earlier distinct symbol can still change the ordinal, so the two
+ordinals need a renaming. No cutoff or coverage unit closes.
