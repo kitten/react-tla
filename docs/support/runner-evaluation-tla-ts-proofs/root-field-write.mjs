@@ -1,4 +1,5 @@
 // Standalone tla-ts 0.0.20 audit. Run with TLA_TS=<installed package dir>.
+// --handoff checks the two-run guard and frames instead of the one-run interface.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
-const tla = process.argv[2] ?? process.env.TLA_TS;
+const args = process.argv.slice(2);
+const handoff = args[0] === '--handoff';
+if (handoff) args.shift();
+const tla = args.shift() ?? process.env.TLA_TS;
 if (!tla || JSON.parse(readFileSync(join(tla, 'package.json'), 'utf8')).version !== '0.0.20') {
   throw new Error('Supply an installed tla-ts 0.0.20 package directory');
 }
@@ -17,7 +21,20 @@ const proof = 'RootFieldWrite';
 const release = 'ReleaseValue';
 const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', decode, 'FlightRefRelease'];
-const controls = [
+const handoffProof = 'RootFieldHandoff';
+const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
+const modules = handoff ? [handoffProof] : [release, proof];
+const controls = handoff ? [
+  { name: 'projected-class-not-exact', file: handoffProof, module: handoffProof, theorem: 'PairedWriteGuard',
+    find: 'PInv, Joint, bdpc = "P2821", SmallInit', replace: 'PInv, Joint, bdpc = "P2821"' },
+  { name: 'producer-may-lose-active-status', file: 'RootListProj', module: handoffProof, theorem: 'InterveningFrame',
+    find: 'SProd == Sm!Producer /\\ UNCHANGED B!vars',
+    replace: 'SProd == (Sm!Producer \\/ (UNCHANGED <<sdpc, sprow, spi>> /\\ scs\' = [i \\in Ids |-> "resolved"])) /\\ UNCHANGED B!vars' },
+  // The product cites FieldStep. Mutate its live dependency and check FieldStep itself.
+  { name: 'live-follower-skips-init', file: decode, module: 'RootRow', theorem: 'FieldStep',
+    find: "cs' = [cs EXCEPT ![i] = \"init\"] /\\ crow' = [crow EXCEPT ![i] = <<>>]",
+    replace: "cs' = cs /\\ crow' = [crow EXCEPT ![i] = <<>>]" },
+] : [
   { name: 'resolved-not-initialized', file: decode, module: proof, theorem: 'InitAfter2695',
     find: 'cs\' = [cs EXCEPT ![i] = "init"] /\\ crow\' = [crow EXCEPT ![i] = <<>>]',
     replace: 'cs\' = cs /\\ crow\' = [crow EXCEPT ![i] = <<>>]' },
@@ -86,10 +103,10 @@ function failedLines(output, start, end) {
 try {
   const base = join(scratch, 'base');
   mkdirSync(base);
-  for (const [dir, names] of [[wire, live], [here, [release, proof]]]) {
+  for (const [dir, names] of [[wire, live], [here, handoff ? [...handoffDeps, handoffProof] : [release, proof]]]) {
     for (const name of names) cpSync(join(dir, `${name}.tla`), join(base, `${name}.tla`));
   }
-  for (const module of [release, proof]) {
+  for (const module of modules) {
     const started = Date.now();
     const result = await run(base, [`${module}.tla`]);
     const summary = await run(base, ['--summary', `${module}.tla`]);
@@ -101,7 +118,7 @@ try {
     }
     console.log(`PASS ${module}: ${proved} obligations, ${((Date.now() - started) / 1000).toFixed(1)} s`);
   }
-  const selected = process.argv.slice(3);
+  const selected = args;
   if (selected.some((name) => !controls.some((control) => control.name === name))) {
     throw new Error('Unknown control');
   }
