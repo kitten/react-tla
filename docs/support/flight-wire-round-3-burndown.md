@@ -759,3 +759,11 @@ The larger demand-four-fair case stays open. No coverage change.
 The original six-property `demand-four-fair` profile now passes
 on both engines with matching counts and depth, in 33 s on
 everystate and 24.3 s on legacy. No coverage count changes.
+
+The audited close-count bridge from `9010070` reproduces 36
+obligations and four controls on the exact commit. It derives
+IdleCount at a fresh close assuming the projected schedule
+pending equation and rdone/rs agreement. EndWalkSync is a
+separate step lemma, not a proof of that agreement at close.
+The pending equation and flag agreement remain unproved on all
+live runs. No delivery or coverage closure follows.
