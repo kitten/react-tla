@@ -1351,3 +1351,11 @@ retained pair is still a premise on those edges. All 227 emitted
 obligations and three controls reproduced. The existing snapshot
 and commit endpoints are unchanged. No existence, scheduling or
 coverage result follows.
+
+The audited ImpDone witness in `551ef31` gives a primeless complete
+successor tuple and separately identifies the relation on the actual
+primed variables with the selected live edge under the detached guard.
+The committed module closes 24 obligations (summary 23). The scratch
+run with two checked exclusions closes 36 (summary 35). The formal
+ENABLED probe aborted in the prover, and the other catch-up steps
+remain assignment-only. No scheduling or coverage result follows.
