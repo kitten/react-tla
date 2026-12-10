@@ -496,3 +496,10 @@ the split four fairness conjuncts plus DDrained in 94.4 s, with
 the same counts on both. Together they are no faster, so the
 original checks stay in the script. The missing verdict is resolved,
 but mapped fairness in this case remains a named runtime obstruction.
+
+The integrated `demand-short-fair` negative control now returns
+exit 13 on both engines, with 26,456 generated and 9,860 distinct
+states. Everystate names DDemandFair. It took 71.3 s vs 48.0 s
+on legacy. The reachable graph finished within roughly eight
+seconds, leaving the mapped final liveness work as the remaining
+cost. The control and its aggregate property are unchanged.

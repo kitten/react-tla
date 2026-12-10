@@ -676,3 +676,17 @@ with the recorded legacy graph size. Its mapped liveness still
 takes about 101 s total. A split safety/fairness probe took 103.2 s
 combined and was not adopted. This resolves the missing verdict,
 not the runtime target. No check was removed.
+
+The audited text composition projection derives the flush-core
+safety behavior and transfers LiveBinding to conditional text
+CSpec. The audit reproduced its 19 obligations, all eight controls,
+the reused binding, and both text profiles and their controls.
+Natural units and the entry-count identity under the pinned count
+hypothesis are checked. LiveJoined, the other constants, record
+CSpec, fairness, pinned-source transfer and Q62 remain open.
+
+The `demand-short-fair` rerun matched the legacy exit and graph
+counts. It is no longer a missing verdict, but default-engine
+mapped liveness still takes 71.3 s for that control. The runner
+tests also passed all 22 checks in a fresh export after the original
+sealed run could not find its Vitest binary. No branch was sent.
