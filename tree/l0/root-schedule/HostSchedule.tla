@@ -20,7 +20,7 @@ C == INSTANCE RootScheduleContract WITH
 \* baseState and committed value so every rendered value is checked.
 \* phase runs one Scheduler window as contract steps.
 Window == <<q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
-HostVars == <<C!vars, steps, cursor, ok, mockPending, Window, rank>>
+HostVars == <<steps, cursor, ok, mockPending, Window, rank>>
 Roots2 == {"r1", "r2"}
 Dropped == {"sync", "default", "blocking"}
 NoneDropped == [k \in Dropped |-> FALSE]
@@ -52,7 +52,7 @@ LegacyApply(step) ==
        [] step.op = "microtask" ->
             LET emptyDrain == microtasks = 0 /\
                               (continued \/ (step.eagerBailout /\ ~Pending))
-            IN /\ IF emptyDrain THEN UNCHANGED C!vars ELSE C!RunMicrotask
+            IN /\ IF emptyDrain THEN C!Stay ELSE C!RunMicrotask
                /\ ok' =
                     /\ ok
                     /\ step.rendered1 = (~emptyDrain /\ schedule["r1"].scheduled /\ schedule'["r1"].flushed)
@@ -73,13 +73,13 @@ LegacyApply(step) ==
                  THEN C!YieldCallback("r1", FALSE) /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
                  ELSE C!YieldCallback("r1", TRUE)
                       /\ ok' = (ok /\ step.pending /\ step.saw /\ step.resumed = continued)
-            ELSE /\ cursor > 0 /\ microtasks = 0 /\ callback = "none" /\ UNCHANGED C!vars
+            ELSE /\ cursor > 0 /\ microtasks = 0 /\ callback = "none" /\ C!Stay
                  /\ ok' = (ok /\ ~step.pending /\ ~step.saw)
        [] step.op = "begin" -> C!BeginCallback(step.root) /\ ok' = ok
        [] step.op = "finish" -> C!FinishCallback(step.root, step.outcome) /\ ok' = (ok /\ step.saw)
        [] step.op = "expect" ->
             /\ ok' = (ok /\ continued /\ continuedRoot = step.root /\ step.saw)
-            /\ UNCHANGED C!vars
+            /\ C!Stay
 
 \* ---- Scheduler windows on the gesture host ----
 \* The host keeps what the contract leaves free: the order of the root
@@ -378,7 +378,7 @@ Turn(step) ==
                      ELSE IF k = res.againAt + 1 THEN rawVals[res.againAt] ELSE rawVals[k]]
               ELSE rawVals
   IN IF ~t.live
-     THEN /\ q' = Without(q, t.id) /\ UNCHANGED <<C!vars, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wev, wval, ok>>
+     THEN /\ q' = Without(q, t.id) /\ C!Stay /\ UNCHANGED <<hid, cb, cbp, blk, rl, lat, hq, bs, comm, wev, wval, ok>>
           /\ phase' = IF Len(q) = 1 THEN "close" ELSE "run"
      ELSE /\ C!RunTurn(r, t.kind, cut, preempt, same, req)
           \* The Scheduler pops a finished task only while it is still
@@ -420,10 +420,10 @@ OrderedApply(step) ==
          /\ lat' = [lat EXCEPT ![step.root][step.selection] = TRUE]
          /\ hq' = [hq EXCEPT ![step.root] = Append(@, [lane |-> step.selection, val |-> step.val, rank |-> 0])]
          /\ cursor' = cursor + 1
-         /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
+         /\ C!Stay /\ UNCHANGED <<q, hid, cb, cbp, blk, rl, bs, comm, phase, wmode, wev, wval, dev, dval, wbefore>>
     [] phase = "idle" /\ step.op = "microtask" /\ step.empty ->
          \* React dropped every update of the event, so no walk ran.
-         /\ microtasks = 0 /\ UNCHANGED <<C!vars, Window>>
+         /\ microtasks = 0 /\ C!Stay /\ UNCHANGED Window
          /\ ok' =
               /\ ok
               /\ ~step.rendered1 /\ ~step.rendered2 /\ step.gestureWalk = 0
@@ -459,7 +459,7 @@ OrderedApply(step) ==
     [] phase = "drain" ->
          /\ IF microtasks # 0
             THEN C!RunMicrotaskWith(DrainRequeue) /\ WalkQueue /\ dev' = WalkEvents /\ dval' = WalkVals
-            ELSE UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, dev, dval>>
+            ELSE C!Stay /\ UNCHANGED <<q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, dev, dval>>
          /\ phase' = "check"
          /\ UNCHANGED <<ok, cursor, wmode, wev, wval, wbefore>>
     [] phase = "check" ->
@@ -481,7 +481,7 @@ OrderedApply(step) ==
                  /\ QueueAgrees(schedule, q, cb, rl)
                  /\ (step.op = "slice" => step.sameTask = (wbefore # 0 /\ cb[r] = wbefore))
             /\ phase' = "idle" /\ cursor' = cursor + 1
-            /\ UNCHANGED <<C!vars, q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wmode, wev, wval, dev, dval, wbefore>>
+            /\ C!Stay /\ UNCHANGED <<q, hid, cb, cbp, blk, rl, lat, hq, bs, comm, wmode, wev, wval, dev, dval, wbefore>>
 
 Apply(step) ==
   /\ UNCHANGED steps
@@ -494,7 +494,7 @@ Apply(step) ==
           /\ UNCHANGED <<Window, rank>>
 
 HostNext ==
-  IF cursor = Len(Steps) THEN UNCHANGED HostVars
+  IF cursor = Len(Steps) THEN C!Stay /\ UNCHANGED HostVars
   ELSE Apply(Steps[cursor + 1])
 
 WellTyped ==

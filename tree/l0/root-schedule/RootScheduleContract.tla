@@ -39,6 +39,8 @@ VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
 
 vars == <<microtasks, mint, schedule, order, callback, seen, continued, continuedRoot, eventClaimed, gestureWalk,
           slicing, passive, wip>>
+\* Keep the prime inside the instance for callers that freeze all contract state.
+Stay == UNCHANGED vars
 \* slicing: a Scheduler window (one host macrotask) is open.
 \* passive: a transition commit left passive effects to flush.
 \* wip: the root whose transition render yielded and is still in progress.
