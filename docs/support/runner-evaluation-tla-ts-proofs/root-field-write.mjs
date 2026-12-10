@@ -1,5 +1,6 @@
 // Standalone tla-ts 0.0.20 audit. Run with TLA_TS=<installed package dir>.
 // --handoff checks the two-run guard and frames instead of the one-run interface.
+// --import-key checks conditional import provenance and its paired read.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,8 +10,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
-const handoff = args[0] === '--handoff';
-if (handoff) args.shift();
+const mode = ['--handoff', '--import-key'].includes(args[0]) ? args.shift() : undefined;
+const handoff = mode === '--handoff';
+const importKey = mode === '--import-key';
 const tla = args.shift() ?? process.env.TLA_TS;
 if (!tla || JSON.parse(readFileSync(join(tla, 'package.json'), 'utf8')).version !== '0.0.20') {
   throw new Error('Supply an installed tla-ts 0.0.20 package directory');
@@ -23,8 +25,22 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', decode, 'FlightRefRelease'];
 const handoffProof = 'RootFieldHandoff';
 const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
-const modules = handoff ? [handoffProof] : [release, proof];
-const controls = handoff ? [
+const importProofs = ['ImportKeyRead', 'RootImportKey'];
+const modules = importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
+const staged = importKey
+  ? [...handoffDeps, handoffProof, release, 'ReleaseValueRun', 'IdpRootAccount',
+    'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
+  : handoff ? [...handoffDeps, handoffProof] : [release, proof];
+const controls = importKey ? [
+  { name: 'import-entry-uses-id', file: 'FlightScalarRunWake', module: 'ImportKeyRead', theorem: 'KeyEntry',
+    find: 'D!SymRowJ(Head(iq).key)', replace: 'D!SymRowJ(drid)' },
+  { name: 'import-wake-uses-id', file: 'FlightScalarRunWake', module: release, theorem: 'RvRet',
+    find: 'LET c == prow[1][2][2]', replace: 'LET c == drid' },
+  { name: 'import-field-init-uses-id', file: decode, module: release, theorem: 'RvKeyP2695',
+    find: 'SymV(crow[i][1][2][2])', replace: 'SymV(i)' },
+  { name: 'import-read-no-key-identity', file: 'RootImportKey', module: 'RootImportKey',
+    theorem: 'PairedImportRead', find: 'sh.key = bh.key, vr[bh.key] = bh.key,', replace: 'sh.key = bh.key,' },
+] : handoff ? [
   { name: 'projected-class-not-exact', file: handoffProof, module: handoffProof, theorem: 'PairedWriteGuard',
     find: 'PInv, Joint, bdpc = "P2821", SmallInit', replace: 'PInv, Joint, bdpc = "P2821"' },
   { name: 'producer-may-lose-active-status', file: 'RootListProj', module: handoffProof, theorem: 'InterveningFrame',
@@ -103,7 +119,7 @@ function failedLines(output, start, end) {
 try {
   const base = join(scratch, 'base');
   mkdirSync(base);
-  for (const [dir, names] of [[wire, live], [here, handoff ? [...handoffDeps, handoffProof] : [release, proof]]]) {
+  for (const [dir, names] of [[wire, live], [here, staged]]) {
     for (const name of names) cpSync(join(dir, `${name}.tla`), join(base, `${name}.tla`));
   }
   for (const module of modules) {

@@ -875,3 +875,11 @@ the submitted word and `CRows(dec)` are related by the live transport
 binding and authored certificate. The latter is the dispatched prefix
 of the former. The proof does not yet apply the client refinement or
 its laws to this writer. Liveness, source transfer and Q62 remain open.
+
+The audited import-key proof from `5989aa2` checks 174 one-run and
+eight paired obligations. For a fixed symbol ID, delivery of only one
+key text gives that key at the later read through either initialization
+path. The paired proof uses this conditional fact at both exact-init
+cursors, related head IDs, identical head key text and a fixed point
+of the value renaming. It does not prove the historical head match or
+per-ID delivery premise on the deletion product, or any coverage closure.
