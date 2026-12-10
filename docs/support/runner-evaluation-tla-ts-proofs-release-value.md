@@ -1,0 +1,156 @@
+# Released values at the joint commit of the deletion product
+
+Follow-up to [tla-ts 0.0.20 proof evaluation](runner-evaluation-tla-ts-proofs.md),
+"Follow-up: retained-list projection in a conditional deletion product",
+and [the live IDP derivation](runner-evaluation-tla-ts-proofs-idp.md).
+Base `27d9fda`. RootListProj relates counts and statuses of the two runs,
+not values. This follow-up relates the retained field values. It closes no
+coverage unit and changes no decided question.
+
+## Result
+
+Three proof modules in
+[runner-evaluation-tla-ts-proofs](runner-evaluation-tla-ts-proofs/). They
+use the live `FlightScalarRunWake`, `FlightScalarDecodeCompose` and
+`FlightRefRelease` statements and do not change them, RootListProj, RootRow
+or the Idp modules.
+
+- `ReleaseValue` (extends `FlightScalarRunWake`) defines `RvVI`, a state
+  fact of one run, and restates the parse, fill and return statements by
+  their effect on field values. `RvRet`: at `WakeRet`, each root slot on
+  the woken list gets `SymV(c)` for the row key `c`, other slots keep their
+  value, a released root is `"init"` with value `ObjV`, and the woken chunk
+  then reads `c` (`D!KeyOf`). `RvP2357`, `RvP2821`, `RvP1344`,
+  `RvParseKeep` and `RvP1237` give the parsed value of each field and the
+  root object at the parse end. `RvKeyP2695`: `P2695` keeps the key of a
+  resolved or initialized chunk.
+- `ReleaseValueRun` (extends `IdpRootAccount` and `ReleaseValue`) proves
+  `RvSpec`: under `CP`, `Spec => []RvVI`. The step uses `HI` (`HSpec`) and
+  `RA` (`RASpecCP`).
+- `RootReleaseValue` is the deletion product of two `ReleaseValue`
+  instances, with the variable names and step shapes of RootListProj.
+  `kept`, `pos` and the key renaming `vr` are constants. `Ren` renames a
+  symbol value and keeps any other value. `VA`: every kept field `k` has
+  `sobj[F(pos[k])] = Ren(bobj[F(k)])`.
+
+`RvVI` states: the wake has filled every list position before `ri`, and
+all of them at `"done"`; the root handler value is `"obj"` outside the
+parse; a root released in the wake has owner value `"obj"`; an
+initialized symbol chunk holds a symbol; and the parse cursor and row
+facts that the effect lemmas need.
+
+### Joint commit
+
+`JRetValue`: at a joint step where both runs return from a wake (the JOK
+wake-return branch of RootListProj), assume
+
+- `AL`, pair alignment: for every kept `k`, the Bg woken list has a root
+  reference at slot `F(k)` iff the Sm woken list has one at `F(pos[k])`;
+- `VR`, key renaming: the Sm import row key is `vr` of the Bg key;
+- `VA` before the step.
+
+Then `VA` holds after the step. If both runs release the root, both root
+chunks are `"init"` with the same value. Both woken chunks are
+`"init"` or `"resolved"`, and the Sm chunk's key is `vr` of the Bg key.
+
+`BRetRemoved`: a Bg wake return whose list has no root reference at a kept
+slot (`NoKept`, the slot form of RootListProj `RemZ`) keeps `VA`.
+
+### Parse
+
+`PVA`: every kept field before the Bg cursor has
+`spv[pos[k]] = Ren(bpv[k])`. `JEnterValue` (joint `P1344`) establishes it.
+`JNullValue` (joint `P2357`, with `spi = pos[bpi]`) and `JRefValue`
+(joint `P2821`, both symbol chunks `"init"` with renamed keys) keep it.
+`BRemovedValue` (Bg alone at a removed field), `BKeepValue` and
+`SKeepValue` keep it. `JEndValue`: a joint `P1237` with every kept field
+parsed gives `VA`.
+
+`DiagPremises`: with every field kept, `pos` the identity, `vr` an
+identity and equal fields, `KP`, `AL`, `VR`, `VA` and `PVA` all hold. So
+the premises are consistent.
+
+## Check
+
+```sh
+TLA_TS=<tla-ts 0.0.20 package dir> \
+  node docs/support/runner-evaluation-tla-ts-proofs/release-value.mjs --jobs 4
+```
+
+Without `TLA_TS` or `--tla`, the script resolves `tla-ts` from the
+repository and requires version 0.0.20. This checkout has no
+`node_modules`. The runs used an existing pinned 0.0.20 package of another
+local worktree, read only. Nothing was installed or downloaded. Each
+tlapm run has `node --stack-size=30000`, its own process group and a 300 s
+kill limit. ReleaseValueRun cites `HSpec` and `RASpecCP`: run
+`check-idp.mjs` as well. On this base it passed all 21 checks in 143.2 s.
+
+| Module | Obligations | Fresh time |
+| --- | --- | --- |
+| ReleaseValue | 135 | 12 s |
+| ReleaseValueRun | 868 | 39–40 s |
+| RootReleaseValue | 219 | 41 s |
+
+Times include the summary run. The whole script took 2 min 34 s with
+four jobs.
+
+## Controls
+
+Each control makes one edit and must leave an obligation of the named
+theorem unproved. All 17 pass. Times are with four jobs, from the
+fingerprint cache of the passing run.
+
+| Control | Edit | Fails | Time |
+| --- | --- | --- | --- |
+| `l2215-no-fill` | `L2215` does not fill | `RvWake` | 9 s |
+| `l2016-releases-null` | `L2016` sets `oval` to null | `RvWake` | 9 s |
+| `p1237-keeps-hval` | `P1237` keeps `hval` | `RvParse` | 10 s |
+| `wakeret-first-slot` | `WakeRet` fills by the slot of position 1 | `RvRet` | 17 s |
+| `wakeret-releases-null` | `WakeRet` releases with `NullV` | `RvRet` | 7 s |
+| `p2695-key-shift` | `P2695` reads the wrong token part | `RvKeyP2695` | 12 s |
+| `fill-no-done-clause` | `RvFill` without its `"done"` clause | `RvRet` | 22 s |
+| `rvspec-without-ra` | `RvSpec` cites `PTL` for `[]RA` | `RvSpec` | 2 s |
+| `no-pair-alignment` | `JRetValue` without `AL` | `JRetValue` | 14 s |
+| `no-value-renaming` | `JRetValue` without `VR` | `JRetValue` | 28 s |
+| `alignment-one-way` | `AL` with `=>` | `JRetValue` | 10 s |
+| `ren-identity` | `Ren(x) == x` | `RenSym` | 10 s |
+| `removed-wake-kept-ref` | `BRetRemoved` without `NoKept` | `BRetRemoved` | 12 s |
+| `cursor-misaligned` | `JNullValue` without `spi = pos[bpi]` | `JNullValue` | 30 s |
+| `pos-not-injective` | `KP` without injective `pos` | `JNullValue` | 10 s |
+| `p2821-no-key-renaming` | `JRefValue` without the key premise | `JRefValue` | 20 s |
+| `end-before-last-kept` | `JEndValue` without all kept parsed | `JEndValue` | 14 s |
+
+The live controls show that the proofs read the fill, the release value,
+the handler update, the slot test and the key of the live statements. The
+proof controls show that the product theorems use each premise. No model
+check of the edited specifications was run.
+
+## Residual
+
+Exact premises that are not derived here:
+
+- `AL` at a JOK wake return. RootListProj proves the count form `PL`:
+  `Sm!RootCount(srefs[sg[i]]) = KC(brefs[i])`. `AL` needs the slot form as
+  a product invariant: for each ID `i` and kept `k`, `brefs[i]` has a root
+  reference with slot `F(k)` iff `srefs[sg[i]]` has one with slot
+  `F(pos[k])`. With `WakeInv` (`wl = refs[drid]`) it gives `AL`. RowP fixes
+  only `BR[k][1][2] = k`, not `BR[k][1] = F(k)`.
+- `VR` at a JOK wake return and the key premise of `JRefValue`. These are
+  the transport premise that RootListProj leaves in its joint guards: the
+  two wires give renamed kept import rows. `JRetValue` and `RvKeyP2695`
+  carry the key renaming from the row to later parses.
+- `NoKept` at a Bg-alone wake return. It follows from `RemZ`,
+  `wl = refs[drid]` and `KCBound` by hand. The two products instance the
+  same `FlightScalarRunWake` with the same substitutions, through RootRow
+  and through ReleaseValue. No checked module joins them.
+- A parse end where one run moves alone. RootListProj moves `P1237` alone,
+  and `EndClient` resets `pv`. `JEndValue` covers only a joint `P1237`.
+  The alone case needs a relation that reads `pv` before `P1237` and `obj`
+  after it.
+- `VA` as an invariant of every product run is not assembled from these
+  steps.
+
+Not claimed: that every Bg run has a matching Sm run (follower totality),
+completion, a larger ID domain (`Ids` is still `0 .. 3`), or Q62. Q60: no
+state-space reduction is justified, as recorded at `ea92764`, so the checks
+use the exact tla-ts 0.0.20 prover.
