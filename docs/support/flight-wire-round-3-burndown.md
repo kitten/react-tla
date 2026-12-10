@@ -1221,3 +1221,13 @@ theorem's instance. The audit proved 160 pure and 73 live obligations
 and rejected the two reconstructed controls. The pure summary has
 three additional internal PICK slots. Full RowP, follower existence,
 K3, K4 and Q62 stay outside this result.
+
+The audited paired close in `7523d7b` supplies the driver IdleCount
+at an actual fresh close from its live pending invariant. With Ty and
+WRelP it gives empty follower producer queues. Under the follower's
+own live ledger the exact local fresh-close guard then still needs
+caller idle, root done, phase end, a nonclosed status, and an attached
+request destination (dest, not fd). The audit reproduced 54 paired,
+32 close-projection and 98 delivery-projection obligations and all five
+controls. This is a successor characterization, not arrival at the
+guard, decoder retirement, completion or coverage closure.
