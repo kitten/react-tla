@@ -36,13 +36,12 @@ RetIdSet == {U + j : j \in 1 .. RetP}
 CRefs == IF Ret = "none" THEN {} ELSE {U}
 
 \* The hypotheses: the client constants, a record of at least one
-\* definition, return definitions exactly for the record and text writers,
+\* definition, and return definitions exactly for text or a ref with definitions,
 \* natural IDs and units, and the writer references of the entry rows.
 LayoutWordConsts ==
   /\ ClientConsts
   /\ \A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1
-  /\ RetP \in Nat /\ (RetP = 0) = (Ret \in {"none", "plain"})
-  /\ Ret = "ref" => RefHasDefs
+  /\ RetP \in Nat /\ (RetP # 0) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
   /\ U \in Nat /\ \A k \in Nat : DefId(k) \in Nat /\ Units(k) \in Nat
   /\ WR = RetIdSet /\ CR = CRefs
 
@@ -174,8 +173,7 @@ LEMMA WordType == ASSUME LayoutWordConsts PROVE EW \in Seq(RowT) /\ Len(EW) = Do
 <1> QED BY <1>1, <1>2 DEF EW
 
 LEMMA Consts == ASSUME LayoutWordConsts PROVE WriterConsts
-<1>T /\ U \in Nat /\ RetP \in Nat /\ (RetP = 0) = (Ret \in {"none", "plain"})
-     /\ (Ret = "ref" => RefHasDefs)
+<1>T /\ U \in Nat /\ RetP \in Nat /\ (RetP # 0) = (Ret = "text" \/ (Ret = "ref" /\ RefHasDefs))
      /\ WR = RetIdSet /\ CR = CRefs /\ Ret \in {"none", "plain", "ref", "text"}
   BY DEF LayoutWordConsts, ClientConsts
 <1>1 WR \subseteq Nat /\ CR \subseteq Nat BY <1>T DEF RetIdSet, CRefs

@@ -30,6 +30,12 @@ export default {
       + '                           NReg = QNReg /\\ RPair = QRPair, NRoot = 2\n'
       + '  PROVE Spec => [](TextInv /\\ Done \\in Nat /\\ NSub \\in 0 .. Done)\n' },
     { file: proof, text: slice },
+    { file: proof, text: `THEOREM ScalarJoined == ASSUME ~RetText, RetP = 0, Calls \\in Nat,
+                              NReg = QNReg /\\ RPair = QRPair, NRoot = 2
+  PROVE J!WriterConsts /\\ (DSpec => [](/\\ TextInv
+                    /\\ J!InvOf(Authored, J!ItAt(reg), J!WdAt(reg), J!DnAt(reg), <<>>)
+                    /\\ SubSeq(Authored, 1, NSub) = CRows(RIds(wire \\o sub))))
+` },
     { file: 'FlightSurplusTextProjectionProof.tla', text: 'CWitness == "off"\n' },
     { file: proof, text: goal + '\n'
       + '                              NReg = QNReg /\\ RPair = QRPair, NRoot = 2\n'
@@ -44,10 +50,15 @@ export default {
     { file: 'FlightRecordReturnDemand.tla', text: 'ASSUME Want \\in 0 .. NItems + 1 /\\ RetP \\in Nat /\\ RetText \\in BOOLEAN\n' },
   ],
   mutants: [
+    { name: 'scalar-join-without-authored-prefix', file: proof,
+      find: 'BY RecordSubmitted, AuthoredPrefix', replace: 'BY RecordSubmitted', theorem: 'ScalarJoined' },
+    { name: 'scalar-join-without-demand-projection', file: proof,
+      find: 'BY DemandCore, <1>a, PTL', replace: 'BY <1>a, PTL', theorem: 'ScalarJoined' },
     { name: 'record-join-unframed-client', file: proof,
       find: '(RC!ClientNext /\\ UNCHANGED dvars)', replace: 'RC!ClientNext', theorem: 'RecordCore' },
     { name: 'record-join-without-submitted-order', file: proof,
-      find: ', LiveSubmittedIds,', replace: ',', theorem: 'RecordJoined' },
+      find: 'BY RecordCore, CoreJoined, LiveSubmittedIds, RecordSubmitted, PTL',
+      replace: 'BY RecordCore, CoreJoined, RecordSubmitted, PTL', theorem: 'RecordJoined' },
     { name: 'record-join-zero-width', file: proof,
       find: 'ASSUME ~RetText, RetP \\in Nat \\ {0},',
       replace: 'ASSUME ~RetText, RetP \\in Nat,', theorem: 'RecordJoined' },

@@ -6,21 +6,24 @@ JP == INSTANCE FlightYieldJobsProof
 \* The join uses InvOf on explicit arguments, not the producer state variables.
 J == INSTANCE FlightSurplusLiveJoinProof WITH
        M <- NItems, Recs <- RecItems, Ret <- IF RetText THEN "text" ELSE "ref",
-       RefHasDefs <- TRUE,
+       RefHasDefs <- (RetP # 0),
        K <- Calls, WitnessKind <- CWitness, PW <- P,
        DefId <- DefId, Units <- LAMBDA k : Len(Chunks(k)),
        WR <- RetIdSet, CR <- ER!CRefs, drows <- CRows(dec),
        pw <- CRowF, pit <- 0, pwd <- FALSE, pdone <- FALSE
 
 \* The layout/transport argument is independent of the surplus client.
-\* RetText selects the row kind; both layouts require positive RetP.
+\* RetText selects the row kind; only the text layout requires positive RetP.
+Authored == SubSeq(CRowF, 1, reg)
+
 \* The proposed producer state uses the live entry table and client feed.
 TextInv == J!InvOf(SubSeq(CRowF, 1, NSub), J!ItAt(NSub),
                   J!WdAt(NSub), J!DnAt(NSub), CRows(dec))
 
-THEOREM CoreJoined == ASSUME RetP \in Nat \ {0}, Calls \in Nat,
+THEOREM ProducerJoined == ASSUME RetP \in Nat, RetText => RetP # 0, Calls \in Nat,
                            NReg = QNReg /\ RPair = QRPair, NRoot = 2
-  PROVE Spec => [](TextInv /\ Done \in Nat /\ NSub \in 0 .. Done)
+  PROVE J!WriterConsts /\ (Spec => [](/\ TextInv /\ Done \in Nat /\ reg \in 0 .. Done /\ NSub \in 0 .. reg
+                     /\ J!InvOf(Authored, J!ItAt(reg), J!WdAt(reg), J!DnAt(reg), <<>>)))
 <1>1 JP!JobLaws
   BY JobCount, JobRecs, JobOnce, JP!YieldJobs DEF JP!JobsHyp
 <1>2 J!LiveRowConsts
@@ -85,8 +88,8 @@ THEOREM CoreJoined == ASSUME RetP \in Nat \ {0}, Calls \in Nat,
                J!WdAt(J!LB!NSub), J!DnAt(J!LB!NSub), J!DRows) => TextInv
   BY <1>10, <1>11 DEF TextInv
 <1>13 Spec => []J!BP!QInv BY <1>5, <1>7, J!BP!BoundAlways
-<1>14 J!BP!QInv /\ TR!TOK(sub, NSub) => Done \in Nat /\ NSub \in 0 .. Done
-  <2> SUFFICES ASSUME J!BP!QInv, TR!TOK(sub, NSub) PROVE Done \in Nat /\ NSub \in 0 .. Done OBVIOUS
+<1>14 J!BP!QInv /\ TR!TOK(sub, NSub) => Done \in Nat /\ reg \in 0 .. Done /\ NSub \in 0 .. reg
+  <2> SUFFICES ASSUME J!BP!QInv, TR!TOK(sub, NSub) PROVE Done \in Nat /\ reg \in 0 .. Done /\ NSub \in 0 .. reg OBVIOUS
   <2>1 J!LB!TR!TOK(sub, NSub)
     BY DEF J!LB!TR!TOK, TR!TOK, J!LB!TR!Framed, TR!Framed, J!LB!TR!Whole, TR!Whole,
       J!LB!TR!Last, TR!Last, J!LB!TR!Bound, TR!Bound, J!LB!TR!ReadOK, TR!ReadOK,
@@ -98,7 +101,23 @@ THEOREM CoreJoined == ASSUME RetP \in Nat \ {0}, Calls \in Nat,
   <2>6 J!Done \in Nat BY <1>2, J!LiveConsts, J!Shape
   <2> QED BY <2>3, <2>4, <2>5, <2>6 DEF QNReg
 <1>15 Spec => []TR!TOK(sub, NSub) BY LiveBinding
-<1> QED BY <1>7, <1>8, <1>12, <1>13, <1>14, <1>15, PTL
+<1>16 Done = J!ER!Done BY <1>4 DEF Done
+<1>17 Done \in Nat /\ reg \in 0 .. Done =>
+           J!InvOf(Authored, J!ItAt(reg), J!WdAt(reg), J!DnAt(reg), <<>>)
+  BY <1>2, <1>10, <1>16, J!LiveWord DEF Authored, J!LW
+<1>18 J!WriterConsts BY <1>2, J!LiveWord
+<1> QED BY <1>18, <1>7, <1>8, <1>12, <1>13, <1>14, <1>15, <1>17, PTL
+THEOREM CoreJoined == ASSUME RetP \in Nat \ {0}, Calls \in Nat,
+                           NReg = QNReg /\ RPair = QRPair, NRoot = 2
+  PROVE Spec => [](TextInv /\ Done \in Nat /\ NSub \in 0 .. Done)
+<1>0 RetP \in Nat /\ (RetText => RetP # 0)
+  OBVIOUS
+<1>1 J!WriterConsts /\ (Spec => [](/\ TextInv /\ Done \in Nat /\ reg \in 0 .. Done /\ NSub \in 0 .. reg
+                     /\ J!InvOf(Authored, J!ItAt(reg), J!WdAt(reg), J!DnAt(reg), <<>>)))
+  BY <1>0, ProducerJoined
+<1>2 Done \in Nat /\ reg \in 0 .. Done /\ NSub \in 0 .. reg => NSub \in 0 .. Done
+  OBVIOUS
+<1> QED BY <1>1, <1>2, PTL
 THEOREM TextJoined == ASSUME RetText /\ RetP = 1, Calls \in Nat,
                             NReg = QNReg /\ RPair = QRPair,
                             NRoot = 2

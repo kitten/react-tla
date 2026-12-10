@@ -23,7 +23,7 @@ export default {
   ],
   extends: 'EXTENDS FlightSurplusLayoutWordProof, FiniteSetTheorems',
   goal: "THEOREM LiveRow == ASSUME LiveRowConsts PROVE ER!Done = Done /\\ \\A k \\in 1 .. Done : ER!EntryRow(k) = EntryRow(k)",
-  laws: "ER == INSTANCE FlightSurplusEntryRows\n\n\\* The hypotheses of LayoutWord, with the live definition IDs for DefId in\n\\* place of natural DefId.\n" + "LiveRowConsts ==\n  /\\ ClientConsts\n  /\\ \\A a \\in Recs : PW(a) \\in Nat /\\ PW(a) >= 1\n  /\\ RetP \\in Nat /\\ (RetP = 0) = (Ret \\in {\"none\", \"plain\"})\n  /\\ Ret = \"ref\" => RefHasDefs\n  /\\ U \\in Nat /\\ \\A k \\in Nat : Units(k) \\in Nat\n  /\\ WR = RetIdSet /\\ CR = CRefs\n  /\\ \\A k \\in Nat : DefId(k) = ER!DefId(k)\n",
+  laws: "ER == INSTANCE FlightSurplusEntryRows\n\n\\* The hypotheses of LayoutWord, with the live definition IDs for DefId in\n\\* place of natural DefId.\n" + "LiveRowConsts ==\n  /\\ ClientConsts\n  /\\ \\A a \\in Recs : PW(a) \\in Nat /\\ PW(a) >= 1\n  /\\ RetP \\in Nat /\\ (RetP # 0) = (Ret = \"text\" \\/ (Ret = \"ref\" /\\ RefHasDefs))\n  /\\ U \\in Nat /\\ \\A k \\in Nat : Units(k) \\in Nat\n  /\\ WR = RetIdSet /\\ CR = CRefs\n  /\\ \\A k \\in Nat : DefId(k) = ER!DefId(k)\n",
   uses: [
     { file: word, goal: 'THEOREM LayoutWord == ASSUME LayoutWordConsts PROVE WriterConsts /\\ \\A n \\in 0 .. Done : PrefixOK(n)' },
     { file: layout, goal: 'THEOREM Layout == ASSUME LayoutConsts PROVE LayoutLaws' },
