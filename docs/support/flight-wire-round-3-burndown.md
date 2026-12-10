@@ -883,3 +883,10 @@ path. The paired proof uses this conditional fact at both exact-init
 cursors, related head IDs, identical head key text and a fixed point
 of the value renaming. It does not prove the historical head match or
 per-ID delivery premise on the deletion product, or any coverage closure.
+
+The audited no-writer live prefix from `e9c32cb` checks 239 obligations
+and four controls. The actual publication BlocksSpec projects to the
+flush core, and its submitted and dispatched words satisfy the no-writer
+certificate under the live root and layout assumptions. The terminal
+entry is C, not a writer. This does not prove client refinement, source
+transfer, reachability, liveness or any coverage closure.

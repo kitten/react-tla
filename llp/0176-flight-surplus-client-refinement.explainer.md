@@ -389,7 +389,12 @@ a `Y` row only to test that they are nonempty.
   the fallback outside the cached row table. It puts `C` at
   `EStart(NItems + 1)` with no references. `NoWriterWord` certifies
   every authored prefix with empty dispatch under the live job
-  assumptions. It does not establish a live submission or dispatch.
+  assumptions. `FlightSurplusNoWriterBlocksProof` then projects the
+  live `BlocksSpec` to the flush-core `Spec`. Under the live root and
+  layout assumptions, `LiveRows` certifies `YWire` as the submitted
+  authored prefix and `DecRows` as its dispatched prefix. The entry
+  units agree with the live chunk counts, and the terminal row is `C`
+  with no writer. This is publication safety, not client refinement.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a
   producer transition, a run or a dispatch of a composition. B7 proves
@@ -1060,3 +1065,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     254 obligations in `FlightSurplusPlainCompositionProof`, with no
     missing or omitted proof. All six controls broke their intended
     theorem. It does not replace a full dependency run.
+16. **No-writer live prefix.** The focused tla-ts 0.0.20 audit proved
+    all 239 obligations in `FlightSurplusNoWriterBlocksProof` and
+    rejected all four controls. It checked the exact live step frame,
+    submitted order, dispatched prefix, and units.
