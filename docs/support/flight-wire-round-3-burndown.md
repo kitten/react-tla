@@ -1265,3 +1265,12 @@ follower imports, ruling out the follower's closed status. The audit
 reproduced 174 one-run and 11 focused follower obligations and both
 controls. Other reattachment guards and scheduling stay separate.
 No coverage unit closes.
+
+The audited postcommit return bridge in `9c40c0a` splits an actual
+driver done wake into joint kept and driver-only removed returns.
+The live wake lemmas cover those cases, and the committed-pair frame
+covers the remaining steps. Under the existing product, row-width,
+local value and matched-wake assumptions, CommittedPair and VA are
+preserved from a supplied seed. The audit reproduced 65 obligations
+and all three controls. No arrival restrictions, follower existence,
+completion or coverage closure follow.
