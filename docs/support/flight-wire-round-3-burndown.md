@@ -1447,3 +1447,12 @@ The P2357 and WakeRet step lemmas check exact wait attachment and
 restoration. The audit reproduced 89 obligations. The A!Order to
 RvSlot seam and the live history invariant remain unproved, so
 unconditional non-nullness and coverage stay open.
+
+The audited selected-write extension in `0d90ca0` adds a follower
+import write to the pure chain using its final flow tuple. Separately,
+the live adapter identifies the write equations at the current
+PairState, and same-result projection assumes a real kept driver
+write there. No theorem identifies PairState with the generated flow
+tuple. The audit reproduced 56 value and 30 adapter obligations and
+the wrong-start control. Yields remain value witnesses, not scheduled
+edges or coverage closure.
