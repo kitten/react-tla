@@ -830,3 +830,12 @@ with the shared layout for `RetP = 0`, and the proof certifies each
 authored prefix with an empty dispatched sequence. It does not
 establish live submission, dispatch or client safety for that writer.
 No row or cell closes.
+
+The audited wake-step application from `8b3b940` proves preservation
+of retained-field VA at the actual paired kept and driver-only removed
+wake returns. It derives AL, VR and NoKept from the checked bridges.
+The committed runner reproduced 60 obligations and all three controls.
+The two row widths, product invariant, pre-step VA and per-stepping-run
+RvVI remain premises. The paired return additionally needs the active
+matched snapshots and identity on kept key texts. This is not a whole-run
+value invariant, follower totality or completion result. Q62 stays open.

@@ -296,4 +296,7 @@ open obligations. The proof instead dispatches the done wake via
 `ClientBy`, identifies the exact `WakeRet` across the instances, and
 transfers the unchanged caller, scheduler, join and ghost tuple.
 A targeted toolbox run over the whole module proved all 60 obligations
-in 48.56 s with six prover threads.
+in 48.56 s with six prover threads. The independent audit ran the
+committed runner, including summary, in 180 s. The positive check took
+83 s, and the three controls took 29–34 s each and failed at the
+expected key or frame step. The two timings use different invocations.
