@@ -436,3 +436,12 @@ generated TraceTypes schema and passed when rerun with that schema.
 The full model sweep reached its 585 s cap before the model phase
 reported per-case results. Full model parity remains open alongside
 the named liveness and refinement runtime cases. Q62 is unchanged.
+
+The audited root-accounting candidate `4363ded` is integrated as
+`5ebc3f6`. The [proof record](runner-evaluation-tla-ts-proofs.md#follow-up-root-accounting-over-a-live-h-run)
+records 985 single-run and 46 two-run obligations, 13 negative controls,
+and unchanged model counts and mutant verdicts after the proof-load
+fix. One-run accounting assumes IDP. The two-run zero direction
+additionally assumes the per-list projection and does not prove the
+deletion product cut. Larger IDs, released-value and completion
+preservation, and Q62 remain open. No coverage unit closes.

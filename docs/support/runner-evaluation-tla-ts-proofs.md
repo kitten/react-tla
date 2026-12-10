@@ -469,3 +469,39 @@ the premises of `ChainLinkStart` with `Out(Root)` the removed references
 on lists not yet woken. The run theorem still needs to show how each
 removed-key wake changes the driver's accounting. It needs the product
 loaded as above.
+
+## Follow-up: root accounting over a live H run
+
+The independent audit of `4363ded` reproduced 985 obligations in
+RootAccount (106 s) and 46 in RootAccountLink (15 s), with no missing
+or omitted proof, and all 13 controls failed at the expected theorem.
+RootAccount must be checked separately before RootAccountLink.
+The controls and staging runner were scratch work, not part of
+`check:proofs`. Toolbox-mode exit status alone is not a proof verdict.
+
+Moving the local release predicate to the top-level `WakeRel`
+preserves both checked model graphs (14,768 and 871,620 distinct
+states) and all 18 mutant detections. Fairness is unchanged.
+The reproduced load failure on the live H branch is more specific
+than the earlier product diagnosis: `ENABLED Client` under
+substitution reaches the local parameterized release predicate.
+It reproduces without the scheduler's fairness. One substituted
+instance now loads at the default stack. Two still need
+`node --stack-size=30000`, even without the accounting proof.
+
+`RASpec` derives root dependency accounting throughout one run
+under `[]IDP`. The wake's outside count is the root references on
+other lists, and wake return restores the accounting with that
+list removed. `IDP` still assumes valid symbol and reference IDs
+and a defined status for the parser's CASE. The proof uses IDs 0–3.
+Scratch checks on the two RunWake configurations support IDP, not
+its general derivation.
+
+`LinkOut` and `LinkZero` are state lemmas for two runs waking the
+same ID. Under the per-list projection premise, the outside count
+difference is the number of removed references on lists not yet
+woken. When the driver still owes one of those references, it
+cannot release the root at that wake's return. The lemmas neither
+establish the projection along a deletion run nor prove the product
+step that cuts an unmatched follower release. No released-value
+agreement, completion preservation or Q62 closure is claimed.
