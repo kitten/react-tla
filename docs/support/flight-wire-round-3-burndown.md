@@ -1161,3 +1161,13 @@ paired positive proof plus summary took 150 s, and the eight-check mode
 took 405 s. RowP, exact widths, PSpec, temporal LP and KeptSources, and
 both live-run specs remain premises. This does not construct the follower
 or prove that either parse completes. No coverage unit closes.
+
+The audited all-run pending ledger in `d85526a` proves
+`Spec => []SchedulePending` for H under CP. BeginWalk saves the actual
+idle projection, caller steps preserve it, and EndWalk switches back to
+the live queues. On the actual fresh Sched/FlushEnd edge the theorem
+gives caller idle, root done, attached destination, zero pending before
+and after, and empty producer queues. The audit closed 115 obligations
+and rejected all four controls. This removes the one-run pending premise
+at an actual close, not the need to prove a follower reaches a matching
+close or retires its deliveries. No cutoff or coverage closure follows.
