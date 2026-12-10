@@ -43,9 +43,10 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla'].map((name) => join(here, name));
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
+  'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
-  'DeliveryDebt', 'RootDeliveryProj'];
+  'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation'];
 
 // Positive reachability probes on one live H run.
 const probes = [
@@ -56,6 +57,8 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'allocation-reuses-symbol-id', file: 'FlightSymbolReserveRefine.tla', module: 'ImportAllocation',
+    theorem: 'CallerAllocation', find: "sid' = nci\n", replace: "sid' = 1\n" },
   { name: 'delivery-no-wire-projection', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
     theorem: 'EmptyKeptDelivery', find: 'ASSUME Ty, WRel, ActiveCover, BNoKeptDelivery',
     replace: 'ASSUME Ty, ActiveCover, BNoKeptDelivery' },

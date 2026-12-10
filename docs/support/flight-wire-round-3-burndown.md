@@ -898,3 +898,18 @@ the plain product hypotheses this proves the image spec and ten B13
 safety laws. The unchanged profile and eight model controls reproduce.
 Symbolic reachability, fairness, source transfer and completion remain
 outside this proof. No coverage unit closes.
+
+The audited allocation proof from `35af7c2` checks 134 obligations
+under CP. Reservation and publication make each symbol ID's producer
+key unique and persistent. The focused runner reproduces the live ID
+reuse control. The queue extension to the E3745 head was not verified
+in two bounded attempts, with the focused probe stopping at InClient
+where the queue update meets the allocation frame. The cross-run
+allocation map and import prefix remain open.
+
+The audited no-writer client transfer from `81ba3db` checks 166
+obligations and six controls. The publication certificate supplies
+WordNext, LiveBinding supplies transport typing, and the read gate
+supplies Idle. Under the live layout assumptions and natural Want,
+the image spec and ten B13 safety laws follow. Both unchanged model
+profiles pass. Source transfer, liveness, completion and Q62 stay open.

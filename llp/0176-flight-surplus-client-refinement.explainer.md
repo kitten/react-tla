@@ -394,7 +394,13 @@ a `Y` row only to test that they are nonempty.
   layout assumptions, `LiveRows` certifies `YWire` as the submitted
   authored prefix and `DecRows` as its dispatched prefix. The entry
   units agree with the live chunk counts, and the terminal row is `C`
-  with no writer. This is publication safety, not client refinement.
+  with no writer. The separate `FlightSurplusYieldClientProof` applies
+  that publication certificate and `LiveBinding` to the client. Under
+  the live layout assumptions and `Want \in Nat`, `YieldClientLaws`
+  proves `SC!SN!Spec` and the ten B13 laws on `CSpec`. It derives
+  `WordNext` from the certified prefixes and `Idle` from the live read
+  gate. It does not prove symbolic reachability, liveness or source
+  correspondence.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a
   producer transition, a run or a dispatch of a composition. B7 proves
@@ -1077,3 +1083,8 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     unchanged everystate 0.4.7 profile passed with 40,589 distinct
     states, and all eight controls, including five witness controls,
     were caught.
+18. **No-writer client transfer.** The focused tla-ts 0.0.20 audit
+    proved 166 obligations and caught all six controls in about 102
+    seconds. The unchanged everystate 0.4.7 profiles passed with 27,806
+    and 70,078 distinct states. The independent audit did not rerun
+    the existing model mutants.
