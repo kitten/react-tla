@@ -1,4 +1,5 @@
-// Checks the IdpProvenance proofs and their negative controls with the
+// Checks the IdpProvenance proofs, RootAccount and their join, and the
+// negative controls, with the
 // tlapm prover of the pinned tla-ts 0.0.20. A module passes when tlapm
 // exits 0, every obligation is proved and the summary reports the same count
 // with no missing or omitted proof. Each control edits one staged file once
@@ -32,7 +33,7 @@ if (version !== '0.0.20') throw new Error(`tla-ts ${version} at ${cli}, expected
 
 const LIVE = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarCallerCompose',
   'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose', 'FlightRefRelease', 'FlightScalarSchedule'];
-const PROOFS = ['RootAccount', 'IdpProvenance', 'IdpProducer', 'IdpClient', 'IdpLink'];
+const PROOFS = ['RootAccount', 'IdpProvenance', 'IdpProducer', 'IdpClient', 'IdpLink', 'IdpRootAccount'];
 // IdpLink instances RootAccount and needs a larger stack (as in the record).
 const STACK = { IdpLink: ['--stack-size=30000'] };
 const LIMIT_MS = 300_000;
@@ -69,6 +70,13 @@ const MUTANTS = [
   { name: 'rootaccount-idp-narrowed', file: 'RootAccount', module: 'IdpLink', expect: ['IdpIsIDP'],
     find: '/\\ dpc = "P2695" => cs[prow[pi][2][2]] \\in {"resolved", "init", "pending"}',
     replace: '/\\ dpc = "P2695" => cs[prow[pi][2][2]] \\in {"resolved", "init"}' },
+  { name: 'join-idp-narrowed', file: 'RootAccount', module: 'IdpRootAccount', expect: ['IdpIsRA'],
+    find: '/\\ dpc = "P2695" => cs[prow[pi][2][2]] \\in {"resolved", "init", "pending"}',
+    replace: '/\\ dpc = "P2695" => cs[prow[pi][2][2]] \\in {"resolved", "init"}' },
+  { name: 'join-without-cp', file: 'IdpRootAccount', module: 'IdpRootAccount', expect: ['RASpecCP'],
+    find: 'ASSUME CP\n  PROVE  Spec => []RA', replace: 'ASSUME TRUE\n  PROVE  Spec => []RA' },
+  { name: 'join-without-raspec', file: 'IdpRootAccount', module: 'IdpRootAccount', expect: ['RASpecCP'],
+    find: 'Spec /\\ []IDP => []RA BY RASpec', replace: 'Spec /\\ []IDP => []RA BY PTL' },
 ];
 
 const scratch = mkdtempSync(join(process.env.IDP_SCRATCH ?? tmpdir(), 'react-tla-idp-'));
@@ -160,13 +168,12 @@ async function pool(tasks) {
 
 const started = Date.now();
 const selected = (name) => options.only.length === 0 || options.only.includes(name);
-const names = [...PROOFS.filter((module) => module !== 'RootAccount'), ...MUTANTS.map(({ name }) => name)];
+const names = [...PROOFS, ...MUTANTS.map(({ name }) => name)];
 const unknown = options.only.filter((name) => !names.includes(name));
 if (unknown.length) throw new Error(`--only matched no check: ${unknown.join(', ')}`);
 const liveDir = stage('live');
 const tasks = [
-  ...PROOFS.filter((module) => module !== 'RootAccount' && selected(module))
-    .map((module) => () => proveLive(liveDir, module)),
+  ...PROOFS.filter(selected).map((module) => () => proveLive(liveDir, module)),
   ...MUTANTS.filter(({ name }) => selected(name)).map((mutant) => () => control(mutant)),
 ];
 const results = await pool(tasks);

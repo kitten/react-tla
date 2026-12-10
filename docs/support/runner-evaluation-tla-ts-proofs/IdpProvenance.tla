@@ -8,8 +8,7 @@ EXTENDS FlightScalarRunWake, FiniteSetTheorems, TLAPS
 \* chunk is parsed, and every token of its row is a reference to a symbol
 \* ID. A wire entry exists for each queued row. This module has the lemmas,
 \* the initial state and the frames; IdpProducer and IdpClient the steps.
-\* RootAccount extends FlightScalarRunWake and defines C, which hides the
-\* caller instance C, so these modules extend FlightScalarRunWake.
+\* IdpRootAccount extends IdpClient and RootAccount to join RASpec.
 
 \* The ASSUME of FlightScalarRunWake, which the prover cannot cite because
 \* it has no name, and that Pool is finite: Cardinality bounds only a

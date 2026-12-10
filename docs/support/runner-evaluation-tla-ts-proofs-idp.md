@@ -21,6 +21,10 @@ extend the live `FlightScalarRunWake` (with its closure in
 - `IdpIsIDP` and `IDPSpec`: the conjunction is `RootAccount!IDP` through
   `INSTANCE RootAccount`, and under `CP`, `Spec => []RootAccount!IDP`
   (IdpLink).
+- `IdpIsRA` and `RASpecCP`: the conjunction implies `IDP`, and under `CP`,
+  `Spec => []RA` (IdpRootAccount). The module extends IdpClient and
+  RootAccount, so `RASpec` and `IdpSpec` are joined in one context with no
+  instanced temporal theorem.
 
 `CP` is `NF \in Nat \ {0} /\ Cardinality(Pool) <= 3 /\ IsFiniteSet(Pool)`.
 The first two conjuncts are the live `ASSUME` of `FlightScalarRunWake`.
@@ -62,7 +66,7 @@ TLA_TS_CLI=<tla-ts 0.0.20>/dist/cli.js \
 
 Without `TLA_TS_CLI`, the script resolves `tla-ts` from the repository and
 requires version 0.0.20. It stages the live modules, RootAccount and the
-four proof modules in a scratch directory. A module passes when tlapm
+five proof modules in a scratch directory, and also proves RootAccount. A module passes when tlapm
 exits 0 and the proved count equals the summary count with no missing or
 omitted proof. Each command has a 300 s kill limit on its own process
 group. IdpLink runs with `node --stack-size=30000`; at the default stack it
@@ -74,6 +78,8 @@ stops with `RangeError: Maximum call stack size exceeded`.
 | IdpProducer | 465 | 22.2 s |
 | IdpClient | 594 | 24.1 s |
 | IdpLink | 10 | 5.6 s |
+| IdpRootAccount | 13 | 2.4 s |
+| RootAccount | 985 | 111.8 s |
 
 The proof is in three modules so that they run in parallel. As one module
 it took 52–63 s fresh: the per-obligation work is mostly serial (CPU about
@@ -82,7 +88,7 @@ it took 52–63 s fresh: the per-obligation work is mostly serial (CPU about
 ## Controls
 
 Each control makes one edit in the stage and must make the named theorem
-fail (exit 3). All 12 pass. Times are with four jobs.
+fail (exit 3). All 15 pass. Times are with four jobs.
 
 | Control | Edit | Fails | Time |
 | --- | --- | --- | --- |
@@ -98,6 +104,9 @@ fail (exit 3). All 12 pass. Times are with four jobs.
 | `p2672-no-create` | `P2672` leaves `"none"` | `P2672Step` | 28 s |
 | `case-without-pending` | `IdpCase` without `"pending"` | `HIdp` | 29 s |
 | `rootaccount-idp-narrowed` | RootAccount `IDP` without `"pending"` | `IdpIsIDP` | 27 s |
+| `join-idp-narrowed` | RootAccount `IDP` without `"pending"` | `IdpIsRA` | 13 s |
+| `join-without-cp` | `RASpecCP` assumes `TRUE` for `CP` | `RASpecCP` | 3 s |
+| `join-without-raspec` | `RASpecCP` cites `PTL` for `RASpec` | `RASpecCP` | 3 s |
 
 `l5370-no-advance` only shows that the proof depends on that text: with
 it, every symbol gets ID 1, which is still a symbol ID. The other live
@@ -106,10 +115,13 @@ gets a new ID, an import row goes to the regular queue, a row or a read
 takes the wrong ID, a symbol chunk is parsed, or `P2695` can read a
 `"none"` chunk. No model check of the edited specifications was run, so
 these controls do not show that `IDP` fails in a reachable state. The
-last two controls show that the claim is not vacuous and that IdpLink
-reads the RootAccount text.
+`case-without-pending` and `rootaccount-idp-narrowed` show that the claim
+is not vacuous and that IdpLink reads the RootAccount text. The `join-`
+controls show that IdpRootAccount reads the RootAccount `IDP`, and that the
+join uses `CP` and `RASpec`.
 
-The whole script took 110.8 s for 16 checks (113.5 s in an earlier run).
+The whole script took 143.4 s for 21 checks. RootAccount is the longest
+check. Before the join, it took 110.8 s for 16 checks.
 
 ### Timing obstruction FALSE-UNPACK-ISABELLE
 
@@ -124,13 +136,14 @@ shorter `--stretch` is not adopted, as in the main record.
 ## Residual
 
 - RASpec: the original RootAccount count operator `C` collided with
-  the caller instance of the same name. SANY rejected it. The
-  integration renames the operator `RootCount`. The audit's rename
-  probe restored the identity of the variables, IDs and root, but
-  the prover still passes the instanced temporal theorem to its
-  backends as an opaque name. Combining `RASpec` with `IDPSpec`
-  under `CP` is therefore a hand temporal join. There is no checked
-  unconditional `Spec => []RA` theorem.
+  the caller instance of the same name, and SANY rejected it. The
+  operator is now `RootCount`. Through `INSTANCE RootAccount` the prover
+  passes `RASpec` to its backends as an opaque name. IdpRootAccount
+  avoids that instance and checks `RASpecCP`: under `CP`,
+  `Spec => []RA`. With the rename, RootAccount (985 obligations),
+  RootAccountLink (46, checked by hand) and IdpRootAccount all load.
+  `RASpecCP` keeps the premise `CP`: `Pool` is finite with at most three
+  keys, for every `NF`.
 - The ID domain is still `0 .. 3` on the live path. `HI` derives that the
   IDs stay in it under `Cardinality(Pool) <= 3`; it does not open it.
 - Q60: no state-space reduction is claimed or used. LLP 0173 B11 and the
