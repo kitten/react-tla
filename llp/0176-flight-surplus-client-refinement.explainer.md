@@ -496,8 +496,10 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 - For a composition, `NSub <= reg <= NReg = Done`, by its assumption
   `NReg = QNReg`. Then `Dispatched` with `F <- CRow` gives that
   `CRows(dec)` is a prefix of `[k \in 1 .. Done |-> CRow(k)]`, and B6
-  gives the producer invariant on each prefix of that word. This step
-  is by hand. No checked theorem joins B6 and B7.
+  gives the producer invariant on each prefix of that word under its
+  live row mapping and constants hypotheses. Those hypotheses and
+  the submitted bound are still needed. No checked theorem joins B6
+  and B7.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
 ## Sources

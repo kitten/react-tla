@@ -549,3 +549,12 @@ actual run validity. Joint steps still need wire correspondence
 and follower totality. Neither cut reachability nor released-value
 or completion preservation is proved. Coverage remains 35 open
 producer rows, 76 open iterator cells and two counted failures.
+
+The audited surplus transport lemma `c49843f` proves read order
+for arbitrary abstract transport sizes under the transport-step
+premise. The audit reproduced 472 obligations and nine proof
+controls. The live step relation is checked only at two profiles
+(795 and 145 distinct states, with four mutant detections), and the
+live read definitions are linked by text pins. The all-size live
+transport mapping, composition-specific submitted bound, checked
+B6/B7 join and source transfer remain open. No coverage unit closes.
