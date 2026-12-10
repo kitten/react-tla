@@ -192,4 +192,33 @@ DTerminates == YD!Terminates
    meets weak fairness of the certificate DemandDone.
    @ref LLP 0151#b13 *)
 DDoneFair == YD!DoneFairSpec
+
+\* The conjuncts of DDoneFair after YD!Spec, each a property of its own.
+\* DDoneFair is DemandRefines /\ DFairYield /\ ... /\ DFairDone.
+
+(* Under Service, the mapped weak fairness of the certificate Yield.
+   @ref LLP 0151#b12 *)
+DFairYield == YD!FairYield
+
+(* Under Service, the mapped weak fairness of the certificate Return.
+   @ref LLP 0151#b12 *)
+DFairReturn == YD!FairReturn
+
+(* Under Service, the mapped weak fairness of the certificate Flush.
+   @ref LLP 0151#b12 *)
+DFairFlush == YD!FairFlush
+
+(* Under Service, the mapped weak fairness of the certificate Read.
+   @ref LLP 0151#b12 *)
+DFairRead == YD!FairRead
+
+(* Under Service and Demand with Want >= NItems, the mapped weak fairness
+   of the certificate Demand.
+   @ref LLP 0151#b12 *)
+DFairDemand == YD!FairDemand
+
+(* Under Service and Demand with Want = NItems + 1, the mapped weak
+   fairness of the certificate DemandDone.
+   @ref LLP 0151#b13 *)
+DFairDone == YD!FairDone
 =============================================================================

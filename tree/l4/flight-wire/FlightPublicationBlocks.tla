@@ -57,8 +57,11 @@ Queued(b) == \E j \in 1 .. Len(rq) : In(b, rq[j])
 
 \* The certificate row of entry k. A definition ID counts the definitions
 \* pushed before it; the owner refers to the IDs of its own block.
-DefId(k) == 1 + Cardinality({m \in 3 .. k : m \in JobRPair /\ IsRec(ItemOf(m))})
-CRow(k) ==
+DefIdOf(k) == 1 + Cardinality({m \in 3 .. k : m \in JobRPair /\ IsRec(ItemOf(m))})
+\* A constant table, computed once: DefId(k) = DefIdOf(k) for every k.
+DefIdT == [k \in 1 .. JobNReg |-> DefIdOf(k)]
+DefId(k) == IF k \in 1 .. JobNReg THEN DefIdT[k] ELSE DefIdOf(k)
+CRowOf(k) ==
   IF k = 1 THEN Row(Stream, "X", {}, 0, 1)
   ELSE IF k = 2 THEN Row(0, "M0", {}, 0, 1)
   ELSE IF k = JobNReg THEN Row(Stream, "C", {}, NItems + 1, 1)
@@ -68,6 +71,9 @@ CRow(k) ==
     THEN Row(Stream, "Y", {DefId(m) : m \in EStart(ItemOf(k)) .. k - 1}, ItemOf(k),
                Len(Chunks(k)))
     ELSE Row(DefId(k), "T", {}, ItemOf(k), Len(Chunks(k)))
+\* A constant table, computed once: CRow(k) = CRowOf(k) for every k.
+CRowT == [k \in 1 .. JobNReg |-> CRowOf(k)]
+CRow(k) == IF k \in 1 .. JobNReg THEN CRowT[k] ELSE CRowOf(k)
 CRows(s) == [j \in 1 .. Len(s) |-> CRow(s[j])]
 
 \* The mapping. Inside a job the certificate has not run the job yet; the

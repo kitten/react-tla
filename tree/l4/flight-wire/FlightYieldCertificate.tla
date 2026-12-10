@@ -161,13 +161,18 @@ DemandDone ==
 
 Next == Yield \/ Return \/ Flush \/ Read \/ Demand \/ DemandDone
 Spec == Init /\ [][Next]_vars
-FairSpec == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
-  /\ WF_vars(Read) /\ WF_vars(Demand)
+\* The fairness conjuncts, named so that a refinement can check each once.
+FairYield == WF_vars(Yield)
+FairReturn == WF_vars(Return)
+FairFlush == WF_vars(Flush)
+FairRead == WF_vars(Read)
+FairDemand == WF_vars(Demand)
+FairDone == WF_vars(DemandDone)
+FairSpec == Spec /\ FairYield /\ FairReturn /\ FairFlush /\ FairRead /\ FairDemand
 \* FairSpec with demand of the terminal ordinal.
-DoneFairSpec == FairSpec /\ WF_vars(DemandDone)
+DoneFairSpec == FairSpec /\ FairDone
 \* FairSpec without demand: the target of YieldFair in FlightPublicationBlocks.
-ProducerFair == Spec /\ WF_vars(Yield) /\ WF_vars(Return) /\ WF_vars(Flush)
-  /\ WF_vars(Read)
+ProducerFair == Spec /\ FairYield /\ FairReturn /\ FairFlush /\ FairRead
 
 Pushed == wire \o q
 Defs == SelectSeq(Pushed, LAMBDA r : r.k = "T")

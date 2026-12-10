@@ -344,7 +344,16 @@ done
 # that leaves a reserved terminal cell unsettled at C each fail DTerminates.
 # DDrained and DProducerFair hold under service at every Want.
 dlive='PROPERTIES DCompletes DDemandFair DDrained DProducerFair'
-with demand-fair demand DFairSpec s/^// "$dlive DTerminates DDoneFair"
+# DDoneFair is DemandRefines and the six conjuncts DFair*, and DDemandFair
+# and DProducerFair are parts of it. DemandRefines is a safety property,
+# and DFairSpec implies DSpec, so the demand case above, on the same
+# constants, checks it. demand-fair checks each conjunct once.
+with demand-fair demand DFairSpec s/^// \
+  'PROPERTIES DCompletes DDrained DTerminates DFairYield DFairReturn DFairFlush DFairRead DFairDemand DFairDone'
+consts() { sed -e '/^SPECIFICATION /d' -e '/^INVARIANT/d' -e '/^PROPERT/d' "$1.cfg"; }
+test "$(consts demand-fair)" = "$(consts demand)"
+grep -q '^SPECIFICATION DSpec$' demand.cfg
+grep -q '^PROPERTY DemandRefines$' demand.cfg
 run demand-fair FlightYieldDemand pass
 with demand-fair-items demand DFairSpec 's/^  Want = .*/  Want = 3/' "$dlive"
 run demand-fair-items FlightYieldDemand pass
@@ -352,6 +361,8 @@ with demand-items-terminates demand DFairSpec 's/^  Want = .*/  Want = 3/' 'PROP
 run demand-items-terminates FlightYieldDemand DTerminates
 with demand-items-donefair demand DFairSpec 's/^  Want = .*/  Want = 3/' 'PROPERTIES DDoneFair'
 run demand-items-donefair FlightYieldDemand DDoneFair
+with demand-items-fairdone demand DFairSpec 's/^  Want = .*/  Want = 3/' 'PROPERTIES DFairDone'
+run demand-items-fairdone FlightYieldDemand DFairDone
 with demand-fair-short demand DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES DDrained DProducerFair'
 run demand-fair-short FlightYieldDemand pass
 with demand-fair-zero demand ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES DDrained DProducerFair'

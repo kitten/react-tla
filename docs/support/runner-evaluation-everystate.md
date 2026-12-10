@@ -465,3 +465,24 @@ exit 13 on both engines, but stops at 570,590 generated / 276,649
 distinct on everystate and 1,151,088 / 534,408 on legacy. These
 are violation-termination counts, not evidence of an exhaustive
 graph mismatch. No full model-suite parity claim follows.
+
+### Mapped fairness optimization
+
+The audited `71b1072` caches the constant row tables and splits
+demand-fair into its six existing mapped fairness conjuncts.
+The earlier demand case still checks DemandRefines under DSpec
+with identical constants. DFairSpec implies DSpec, so this keeps
+the original safety obligation without running it three times.
+The original liveness outcomes and mutants remain. The script
+checks the two specifications and the shared config settings.
+
+On everystate, the audit reproduced FlightYieldDemand at 16.9 s
+vs 99.5 s, and FlightPublicationBlocks at 5.8 s vs 51.3 s, with
+unchanged generated and distinct counts. Demand-fair now finishes
+on everystate (248.2 s in the audit, 263.4 s in implementation)
+with 51,078 generated and 18,376 distinct states. Its legacy
+comparison is still missing. The final mapped liveness evaluation,
+not state generation, takes almost all of the remaining time.
+Fair-main passes on everystate at 69.0 s with 9,446 / 4,248, the
+same counts as legacy. The other fairness configurations still use
+the original property group. No full shell suite was rerun.

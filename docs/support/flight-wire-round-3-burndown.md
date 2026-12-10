@@ -516,3 +516,12 @@ width, dispatch order and source transfer remain outside the checked
 link. Full proof runs check imported proof entries separately.
 Focused runs do not, and the gate does not infer missing declarations
 of proof dependencies. No iterator cell or producer row closes.
+
+The audited row-cache and fairness split from `71b1072` preserves
+the original safety check through its DSpec companion and checks
+all six original fairness conjuncts. Counts are unchanged. The
+[audit timings](runner-evaluation-everystate.md#mapped-fairness-optimization)
+show demand-fair now finishes on everystate, but the final
+liveness pass still takes about four minutes and legacy parity
+remains open. Fair-main now has a matching verdict and counts.
+No new Q62 evidence or coverage closure follows.

@@ -603,7 +603,10 @@ the block properties of B5 do not apply to the certificate.
   and its ID. The definition ID counts the definitions pushed before
   it, from 2. The owner refers to the IDs of its own block. The
   certificate `Yield` builds its rows from `nid` and `P(it)`, so a
-  check step compares the two numberings and the item ordinals.
+  check step compares the two numberings and the item ordinals. `CRow`
+  and `DefId` read constant tables of `CRowOf` and `DefIdOf` over the
+  entries `1 .. JobNReg`, equal to them by definition. The checker then
+  computes each row once and not in every mapped step.
 - **Reservation and debit.** `nid` maps to 2 plus the definitions of
   finished jobs. The loop model has no debt variable, so the mapped
   debt is derived. It is the chunks of the entries that finished jobs
@@ -909,6 +912,15 @@ checks:
 - three items: with `Service`, `Demand` and `Want = 4`, `DCompletes`,
   `DDemandFair`, `DDrained`, `DProducerFair`, `DTerminates`
   (`YD!Terminates`) and `DDoneFair` (`YD!DoneFairSpec`) hold;
+  the check splits `DDoneFair` into `DemandRefines` and its six
+  weak fairness conjuncts `DFairYield`, `DFairReturn`, `DFairFlush`,
+  `DFairRead`, `DFairDemand` and `DFairDone`, and `DDemandFair` and
+  `DProducerFair` are conjunctions of some of these. A behaviour meets a
+  conjunction exactly when it meets each conjunct.
+  `DemandRefines` is safety and `DFairSpec` implies `DSpec`, so the
+  `DSpec` check on the same constants covers it; the script checks that
+  the constants are equal. So the run checks each conjunct once and
+  does not check `YD!Spec` three times;
 - three items: with `Service`, `Demand` and `Want = 3`, `DCompletes`,
   `DDemandFair`, `DDrained` and `DProducerFair` hold, and `DTerminates`
   and `DDoneFair` each fail;
