@@ -839,3 +839,11 @@ The two row widths, product invariant, pre-step VA and per-stepping-run
 RvVI remain premises. The paired return additionally needs the active
 matched snapshots and identity on kept key texts. This is not a whole-run
 value invariant, follower totality or completion result. Q62 stays open.
+
+The audited one-run interface from `700db8e` checks that live P2695
+establishes exact `init` on the write branch and that P2821 writes
+only the active, in-domain slot. The audit reproduced 201 obligations
+and six controls in 71 s. Carrying the guard to the write requires
+unchanged program counter, row, cursor and active-field status.
+The product does not yet discharge that frame, or establish paired
+key equality or the parsed-value invariant. No coverage changes.
