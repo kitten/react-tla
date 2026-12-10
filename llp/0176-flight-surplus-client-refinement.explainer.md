@@ -375,11 +375,14 @@ a `Y` row only to test that they are nonempty.
 - `RECURSIVE PBefore` kept `FlightYieldJobs` out of the prover. B10
   replaces it by a function with the same values and names the three
   assumptions.
-- `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
-  `FlightPublicationBlocks` (`"none"`) keep their own `CRow`. For them
-  the step to `EntryRow` is by hand, as before. The item, writer and
-  `C` entries of `FlightReturnDemand` agree under `Ret <- "plain"` and
-  `RetP <- 0`. `FlightPublicationBlocks` puts `C` at
+- `FlightSurplusPlainRowProof` checks the live `FlightReturnDemand`
+  row correspondence under `Ret <- "plain"` and `RetP <- 0`, using
+  pinned layout, `CRow`, `CRows` and `Chunks` text. `PlainWord`
+  certifies every authored prefix with no dispatched rows, under the
+  live job assumptions and `K \in Nat`. It does not cover live
+  submission, transport or dispatch for this writer.
+- `FlightPublicationBlocks` (`"none"`) keeps its own `CRow` and its
+  step to `EntryRow` is still by hand. It puts `C` at
   `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
   from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
   because the blocks do not overlap. That last step is not checked.
@@ -1004,3 +1007,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 12. **Open.** The corresponding links from `FlightReturnDemand` and
     `FlightPublicationBlocks` to the client premise are outside B11.
     The other live row hypotheses and source transfer remain open.
+13. **Plain authored word.** The focused tla-ts 0.0.20 audit proved all
+    94 obligations in `FlightSurplusPlainRowProof` and rejected all five
+    controls in about 100 seconds. It does not replace a full dependency
+    proof run.

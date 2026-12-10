@@ -823,3 +823,10 @@ verified patch. The child reported a source probe and two passing model
 configurations before its run stopped, with the control results still
 outstanding. No source transfer, verified binding or coverage change
 is recorded for that route.
+
+The audited plain-writer bridge from `8db2827` proves all 94
+obligations and catches five controls. The pinned live row map agrees
+with the shared layout for `RetP = 0`, and the proof certifies each
+authored prefix with an empty dispatched sequence. It does not
+establish live submission, dispatch or client safety for that writer.
+No row or cell closes.
