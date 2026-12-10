@@ -1,9 +1,10 @@
 #!/bin/sh
-# Run only the standalone model, using an explicit TLC jar and fresh evidence directory.
+# Run only the standalone model in a fresh evidence directory. The TLC jar
+# argument is used with REACT_TLA_ENGINE=legacy (scripts/model-engine.sh).
 set -eu
-test "$#" = 2
-jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-test -f "$jar"
+. "$(dirname -- "$0")/model-engine.sh"
+engine_jar_args "$@"
+set -- "$jar" "$engine_out"
 mkdir "$2"
 reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -16,7 +17,7 @@ run() {
   cfg=$2
   expected=$3
   status=0
-  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$label.states" -config "$cfg" FlightOrderedTerminal >"$label.log" 2>&1 || status=$?
+  engine_tlc 1 "$label.states" "$cfg" FlightOrderedTerminal >"$label.log" 2>&1 || status=$?
   if [ "$expected" = pass ]; then
     test "$status" = 0
     rg -q 'Model checking completed. No error has been found' "$label.log"

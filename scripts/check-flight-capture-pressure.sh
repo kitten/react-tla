@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
-test "$#" = 2
-jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-test -f "$jar"
+. "$(dirname -- "$0")/model-engine.sh"
+engine_jar_args "$@"
+set -- "$jar" "$engine_out"
 mkdir "$2"
 reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -15,7 +15,7 @@ cd "$reports"
 
 run() {
   label=$1 expected=$2 status=0
-  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$label.states" -config "$label.cfg" FlightCapturePressure >"$label.log" 2>&1 || status=$?
+  engine_tlc 1 "$label.states" "$label.cfg" FlightCapturePressure >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
     pass)
@@ -23,7 +23,7 @@ run() {
       rg -q 'Model checking completed. No error has been found' "$label.log" ;;
     temporal)
       test "$status" != 0
-      rg -q '^Error: Temporal properties were violated' "$label.log" ;;
+      rg -q '^Error: Temporal propert(ies were|y EventualClose was) violated' "$label.log" ;;
     *)
       test "$status" != 0
       rg -q "^Error: Invariant $expected is violated" "$label.log" ;;

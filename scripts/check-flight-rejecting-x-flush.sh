@@ -9,7 +9,8 @@ mkdir "$1"
 reports=$(cd "$1" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 model=$root/tree/l4/flight-wire/FlightRejectingXFlush
-cli=$root/node_modules/tla-ts/dist/cli.js
+. "$root/scripts/model-engine.sh"
+engine_setup tla-ts
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
@@ -18,7 +19,7 @@ cd "$reports"
 
 run() {
   label=$1 expected=$2 status=0
-  node "$cli" -workers 4 -config "$label.cfg" FlightRejectingXFlush.tla >"$label.log" 2>&1 || status=$?
+  engine_tlc 4 "" "$label.cfg" FlightRejectingXFlush.tla >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
     pass)

@@ -23,8 +23,9 @@
 # leaves out the deep cases; labels select cases and fail when one names no
 # case; either one is a partial run and says so. --jobs runs N cases at once,
 # each in its own directory. --java runs the cases in java_ok on Nix Java
-# TLC 2.19 with WORKERS workers and the rest on tla-ts. --list prints the
-# cases and runs none. See scripts/check-iteration.md.
+# TLC 2.19 with WORKERS workers and the rest on the default engine
+# (scripts/model-engine.sh). --list prints the cases and runs none. See
+# scripts/check-iteration.md.
 set -eu
 test "$#" -ge 1
 out=$1
@@ -70,7 +71,8 @@ if test -n "$java"; then
 fi
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
-cli=$root/node_modules/tla-ts/dist/cli.js
+. "$root/scripts/model-engine.sh"
+engine_setup tla-ts
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
@@ -234,7 +236,7 @@ check() { # label module expected
       -workers "$java" -metadir "$dir/$label.meta" -config "$label.cfg" "$module.tla") >"$label.log" 2>&1 || status=$?
     rm -rf "$dir/$label.jtmp" "$dir/$label.meta"
   else
-    (cd "$dir" && node "$cli" -workers 4 -config "$label.cfg" "$module.tla") >"$label.log" 2>&1 || status=$?
+    (cd "$dir" && engine_tlc 4 "" "$label.cfg" "$module.tla") >"$label.log" 2>&1 || status=$?
   fi
   printf '%s\n' "$(( $(date +%s) - start ))" >"$label.seconds"
   printf '%s\n' "$status" >"$label.exit"

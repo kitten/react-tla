@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
-test "$#" = 2
-jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-test -f "$jar"
+. "$(dirname -- "$0")/model-engine.sh"
+engine_jar_args "$@"
+set -- "$jar" "$engine_out"
 mkdir "$2"
 reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -12,7 +12,7 @@ cd "$reports"
 
 run() {
   status=0
-  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$1.states" -config "$2" FlightByteStream >"$1.log" 2>&1 || status=$?
+  engine_tlc 1 "$1.states" "$2" FlightByteStream >"$1.log" 2>&1 || status=$?
   case $3 in
     pass)
       test "$status" = 0

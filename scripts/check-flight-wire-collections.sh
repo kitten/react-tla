@@ -1,9 +1,9 @@
 #!/bin/sh
 # Standalone TLC runs. No other Flight harness or model is loaded.
 set -eu
-test "$#" = 2
-jar=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-test -f "$jar"
+. "$(dirname -- "$0")/model-engine.sh"
+engine_jar_args "$@"
+set -- "$jar" "$engine_out"
 mkdir "$2"
 reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -16,7 +16,7 @@ cd "$reports"
 
 run() {
   label=$1 cfg=$2 expected=$3 status=0
-  java -cp "$jar" tlc2.TLC -workers 1 -metadir "$label.states" -config "$cfg" FlightWireCollections >"$label.log" 2>&1 || status=$?
+  engine_tlc 1 "$label.states" "$cfg" FlightWireCollections >"$label.log" 2>&1 || status=$?
   if [ "$expected" = pass ]; then
     test "$status" = 0
     rg -q 'Model checking completed. No error has been found' "$label.log"

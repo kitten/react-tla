@@ -10,7 +10,8 @@ mkdir "$1"
 reports=$(cd "$1" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
-cli=$root/node_modules/tla-ts/dist/cli.js
+. "$root/scripts/model-engine.sh"
+engine_setup tla-ts
 sh "$root/scripts/check-flight-rejecting-x-flush.sh" "$reports/standard" >"$reports/standard.txt"
 cat "$reports/standard.txt"
 mkdir "$reports/witness"
@@ -20,7 +21,7 @@ cd "$reports/witness"
 
 run() {
   label=$1 expected=$2 status=0
-  node "$cli" -workers 4 -config "$label.cfg" FlightLatePipeWitness.tla >"$label.log" 2>&1 || status=$?
+  engine_tlc 4 "" "$label.cfg" FlightLatePipeWitness.tla >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
     pass)

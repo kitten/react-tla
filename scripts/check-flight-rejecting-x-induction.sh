@@ -8,7 +8,8 @@ mkdir "$1"
 reports=$(cd "$1" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dir=$root/tree/l4/flight-wire
-cli=$root/node_modules/tla-ts/dist/cli.js
+. "$root/scripts/model-engine.sh"
+engine_setup tla-ts
 cp "$dir/FlightRejectingXFlush.tla" "$dir/FlightRejectingXInduction.tla" "$reports/"
 cp "$dir/FlightRejectingXInduction.cfg" "$reports/main.cfg"
 cp "$dir/FlightRejectingXInduction.alt.cfg" "$reports/alt.cfg"
@@ -16,7 +17,7 @@ cd "$reports"
 
 for label in main alt; do
   status=0
-  node "$cli" -workers 4 -config "$label.cfg" FlightRejectingXInduction.tla >"$label.log" 2>&1 || status=$?
+  engine_tlc 4 "" "$label.cfg" FlightRejectingXInduction.tla >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   test "$status" = 0
   grep -q 'Model checking completed. No error has been found' "$label.log"
