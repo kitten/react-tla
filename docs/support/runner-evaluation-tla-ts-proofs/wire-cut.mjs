@@ -42,11 +42,11 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'WireFlushEntry.tla', 'FlushEntryGuards.tla', 'FlowEntryStep.tla',
-  'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
+  'RetryEntryStep.tla', 'WireRetryEntry.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
   'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'RootCallerPending.tla', 'RootPendingRun.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'WireFlushEntry', 'FlushEntryGuards',
-  'FlowEntryStep', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun',
+  'FlowEntryStep', 'RetryEntryStep', 'WireRetryEntry', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj', 'RootCallerPending', 'RootPendingRun',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
 // WireAlign is normally checked by wire-proj.mjs. Allow a capped standalone check.
 if (options.only.includes('WireAlign')) modules.push('WireAlign');
@@ -60,6 +60,10 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'retry-keeps-flow-origin', file: 'RetryEntryStep.tla', module: 'RetryEntryStep',
+    theorem: 'RetryShell', find: `flowBy' = "job"`, replace: "flowBy' = flowBy" },
+  { name: 'retry-follower-always-attached', file: 'WireRetryEntry.tla', module: 'WireRetryEntry',
+    theorem: 'ReadyAfterFollowerRetry', find: `/\\ SImportReady' <=> sdest`, replace: "/\\ SImportReady'" },
   { name: 'flow-no-capacity-reset', file: 'FlightScalarRunWake.tla', module: 'FlowEntryStep',
     theorem: 'FlowShell', find: "ncap' = IF FlushStart THEN TRUE ELSE ncap", replace: "ncap' = ncap" },
   { name: 'flow-drain-keeps-held', file: 'FlowEntryStep.tla', module: 'FlowEntryStep',
