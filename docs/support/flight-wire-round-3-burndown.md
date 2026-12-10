@@ -1048,6 +1048,13 @@ the true result additionally needs capacity. The latch theorem is
 one-run and is not instantiated into the paired admission proof.
 Phase arrival, product totality and Q62 remain open.
 
+The audited root close synchronization from `3c740b2` proves that
+`rdone` agrees with `rs = "done"` at caller idle, including at the
+live FlushEnd action. It distinguishes the saved cursor from the live
+cursor between the last field return and EndWalk. The audit reproduced
+111 obligations and three controls. The separate projected pending
+equation is still needed at close. No delivery or coverage claim follows.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
