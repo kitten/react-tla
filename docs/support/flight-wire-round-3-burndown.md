@@ -922,3 +922,11 @@ condition. It can clear the driver's slot while the follower stays
 active and both wires stay unchanged. This is a conditional local
 obstruction, not a reachable product trace. The audits reproduced
 all three modules and controls. Delivery completion and Q62 stay open.
+
+The audited E3745 frame from `fdab109` checks all 33 obligations
+and three controls. Given the matched head and allocation membership,
+the live import step consumes that head, uses its key in both import
+branches and preserves membership of the remaining queue. It checks the
+queue update directly from E3745, bypassing the opaque instantiated
+action in the earlier InClient probe. Queue membership and head match
+are still pre-step premises. No all-run prefix or coverage claim follows.
