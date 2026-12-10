@@ -970,3 +970,11 @@ prefix. The audit reproduced all four proof modules and three focused
 controls. Reads are conditional on taking the live action. The result
 does not match allocation pairs across runs, so the paired P2821
 premise is still not established. No coverage unit closes.
+
+The audited phase theorem from `5f2e0e3` lifts the conditional
+parse steps over `PSpec` and derives `[]PInv` from `[]LP` via
+`PSpecInv`. It reaches kept-object VA just after the second parse
+end in either order, without assuming parsed agreement at Ready.
+The audit reproduced 30 obligations and two controls. Row widths,
+RowP, per-run RvVI, temporal LP and paired KeyOf agreement remain
+premises. Later preservation, matching histories and Q62 remain open.
