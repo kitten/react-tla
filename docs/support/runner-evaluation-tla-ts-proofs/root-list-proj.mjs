@@ -75,7 +75,7 @@ const controls = [
     find: '  /\\ sg \\in [Ids -> Ids] /\\ sg[Root] = Root\n  /\\ \\A i, j \\in Ids : i # j => sg[i] # sg[j]\n\nLP',
     replace: '  /\\ sg \\in [Ids -> Ids] /\\ sg[Root] = Root\n\nLP' },
   { name: 'remout-keeps-woken-list', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'LinkOutR',
-    find: '  - (B!C(brefs[d]) - KC(brefs[d]))\n', replace: '\n' },
+    find: '  - (B!RootCount(brefs[d]) - KC(brefs[d]))\n', replace: '\n' },
   { name: 'cut-without-owed-reference', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'DelCut',
     find: 'bdrid \\in KI, sdrid = sg[bdrid], RemOut(bdrid) > 0', replace: 'bdrid \\in KI, sdrid = sg[bdrid]' },
 ];

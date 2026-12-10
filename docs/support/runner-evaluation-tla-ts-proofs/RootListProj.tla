@@ -139,7 +139,7 @@ FPRel ==
   /\ bdpc = "P2821" => bcs[Key(bpi)] = "init"
   /\ bdpc = "P2357" => bcs[Key(bpi)] = "pending"
 
-PL == \A i \in Ids : Sm!C(srefs[sg[i]]) = KC(brefs[i])
+PL == \A i \in Ids : Sm!RootCount(srefs[sg[i]]) = KC(brefs[i])
 RemZ == \A i \in Ids \ KI : KC(brefs[i]) = 0
 CsK == \A i \in KI : Cl(scs[sg[i]]) = Cl(bcs[i])
 
@@ -196,26 +196,26 @@ BY DEF Ids, Root, B!D!Ids, Sm!D!Ids, B!Root, Sm!Root, B!D!Root, Sm!D!Root, FP, B
 
 LEMMA SameC ==
   ASSUME NEW q
-  PROVE  /\ Sm!C(q) = B!C(q) /\ Sm!IsList(q) = B!IsList(q)
+  PROVE  /\ Sm!RootCount(q) = B!RootCount(q) /\ Sm!IsList(q) = B!IsList(q)
          /\ Sm!ListedOf(q) = B!ListedOf(q)
 <1>1. Sm!PosR(q) = B!PosR(q) BY DEF Sm!PosR, B!PosR, Sm!Root, B!Root, Sm!D!Root, B!D!Root
-<1>2. Sm!C(q) = B!C(q) BY <1>1 DEF Sm!C, B!C, Sm!Cardinality, B!Cardinality
+<1>2. Sm!RootCount(q) = B!RootCount(q) BY <1>1 DEF Sm!RootCount, B!RootCount, Sm!Cardinality, B!Cardinality
 <1>3. Sm!IsList(q) = B!IsList(q) BY DEF Sm!IsList, B!IsList, Sm!LElems, B!LElems
-<1>4. \A i \in {0, 1, 2, 3} : Sm!C(q[i]) = B!C(q[i])
-  <2>. SUFFICES ASSUME NEW i \in {0, 1, 2, 3} PROVE Sm!C(q[i]) = B!C(q[i]) OBVIOUS
+<1>4. \A i \in {0, 1, 2, 3} : Sm!RootCount(q[i]) = B!RootCount(q[i])
+  <2>. SUFFICES ASSUME NEW i \in {0, 1, 2, 3} PROVE Sm!RootCount(q[i]) = B!RootCount(q[i]) OBVIOUS
   <2>1. Sm!PosR(q[i]) = B!PosR(q[i]) BY DEF Sm!PosR, B!PosR, Sm!Root, B!Root, Sm!D!Root, B!D!Root
-  <2>. QED BY <2>1 DEF Sm!C, B!C, Sm!Cardinality, B!Cardinality
+  <2>. QED BY <2>1 DEF Sm!RootCount, B!RootCount, Sm!Cardinality, B!Cardinality
 <1>5. Sm!ListedOf(q) = B!ListedOf(q) BY <1>4 DEF Sm!ListedOf, B!ListedOf
 <1>. QED BY <1>2, <1>3, <1>5
 
 LEMMA KCBound ==
   ASSUME NEW q, B!IsList(q)
-  PROVE  /\ IsFiniteSet(KPos(q)) /\ KC(q) \in Nat /\ KC(q) <= B!C(q)
-<1>1. IsFiniteSet(B!PosR(q)) /\ B!C(q) \in Nat /\ B!C(q) = Cardinality(B!PosR(q))
-  BY Inst, B!CNat DEF B!IsFiniteSet, IsFiniteSet, B!C, B!Cardinality, Cardinality
+  PROVE  /\ IsFiniteSet(KPos(q)) /\ KC(q) \in Nat /\ KC(q) <= B!RootCount(q)
+<1>1. IsFiniteSet(B!PosR(q)) /\ B!RootCount(q) \in Nat /\ B!RootCount(q) = Cardinality(B!PosR(q))
+  BY Inst, B!CNat DEF B!IsFiniteSet, IsFiniteSet, B!RootCount, B!Cardinality, Cardinality
 <1>2. KPos(q) \subseteq B!PosR(q) BY Facts DEF KPos, B!PosR
 <1>3. IsFiniteSet(KPos(q)) BY <1>1, <1>2, FS_Subset
-<1>4. KC(q) <= B!C(q) BY <1>1, <1>2, <1>3, FS_Subset DEF KC
+<1>4. KC(q) <= B!RootCount(q) BY <1>1, <1>2, <1>3, FS_Subset DEF KC
 <1>. QED BY <1>3, <1>4, FS_CardinalityType DEF KC
 
 LEMMA KCEmpty == KC(<<>>) = 0
@@ -293,8 +293,8 @@ THEOREM PInitInv == RowP /\ PInit => PInv
       /\ bcs = [i \in Ids |-> "none"] /\ scs = [i \in Ids |-> "none"]
       /\ bdpc = "idle" /\ sdpc = "idle"
   BY Facts DEF PInit, B!Init, Sm!Init
-<1>3. Sm!C(<<>>) = 0 BY Inst, Sm!EmptyList
-<1>4. \A i \in Ids : sg[i] \in Ids => Sm!C(srefs[sg[i]]) = 0 BY <1>2, <1>3
+<1>3. Sm!RootCount(<<>>) = 0 BY Inst, Sm!EmptyList
+<1>4. \A i \in Ids : sg[i] \in Ids => Sm!RootCount(srefs[sg[i]]) = 0 BY <1>2, <1>3
 <1>5. KC(<<>>) = 0 BY KCEmpty
 <1>6. sg \in [Ids -> Ids] BY DEF RowP
 <1>7. PL /\ RemZ /\ CsK BY <1>2, <1>3, <1>5, <1>6 DEF PL, RemZ, CsK, RowP, Ids
@@ -704,16 +704,16 @@ LEMMA JField ==
       <4>1. xb.h = Root /\ xb.s[2] \in kept BY <1>d, <2>1, <1>4
       <4>2. B!IsList(brefs[bk]) BY <1>d, <2>2
       <4>. QED BY <4>1, <4>2, KCAppend
-    <3>3. Sm!C(Append(srefs[sk], xs)) = Sm!C(srefs[sk]) + 1
+    <3>3. Sm!RootCount(Append(srefs[sk], xs)) = Sm!RootCount(srefs[sk]) + 1
       <4>1. xs.h = Sm!Root BY <1>d, Facts
       <4>2. Sm!IsList(srefs[sk]) BY <1>d, <2>2
       <4>. QED BY <4>1, <4>2, Inst, Sm!AppendC
     <3>4. PL'
-      <4>. SUFFICES ASSUME NEW i \in Ids PROVE Sm!C(srefs'[sg[i]]) = KC(brefs'[i]) BY DEF PL
+      <4>. SUFFICES ASSUME NEW i \in Ids PROVE Sm!RootCount(srefs'[sg[i]]) = KC(brefs'[i]) BY DEF PL
       <4>1. CASE i = bk
         <5>1. srefs'[sg[i]] = Append(srefs[sk], xs) /\ brefs'[i] = Append(brefs[bk], xb)
           BY <4>1, <3>1, <2>1, <2>2, <1>d
-        <5>2. Sm!C(srefs[sk]) = KC(brefs[bk]) BY <4>1, <2>1, <2>2, <1>0 DEF PL
+        <5>2. Sm!RootCount(srefs[sk]) = KC(brefs[bk]) BY <4>1, <2>1, <2>2, <1>0 DEF PL
         <5>. QED BY <5>1, <5>2, <3>2, <3>3
       <4>2. CASE i # bk
         <5>1. sg[i] # sk BY <4>2, <2>1, <2>2, <1>s
@@ -807,9 +807,9 @@ LEMMA JRet ==
       /\ \A i \in Ids \ {sdrid, Root} : scs'[i] = scs[i]
       /\ scs'[sdrid] \in {"init", "resolved"} /\ sdpc' = "ret"
   BY <1>0, Inst, Sm!RetKeeps, Facts
-<1>e. Sm!C(<<>>) = 0 /\ KC(<<>>) = 0 BY Inst, Sm!EmptyList, KCEmpty
+<1>e. Sm!RootCount(<<>>) = 0 /\ KC(<<>>) = 0 BY Inst, Sm!EmptyList, KCEmpty
 <1>3. PL'
-  <2>. SUFFICES ASSUME NEW i \in Ids PROVE Sm!C(srefs'[sg[i]]) = KC(brefs'[i]) BY DEF PL
+  <2>. SUFFICES ASSUME NEW i \in Ids PROVE Sm!RootCount(srefs'[sg[i]]) = KC(brefs'[i]) BY DEF PL
   <2>1. CASE i = bdrid BY <2>1, <1>1, <1>2, <1>d, <1>e, <1>f
   <2>2. CASE i # bdrid
     <3>1. sg[i] # sdrid BY <2>2, <1>f
@@ -901,15 +901,15 @@ THEOREM PSpecInv ==
 \* premise Proj of RootAccountLink, with IDs renamed by sg.
 THEOREM ProjDerived ==
   ASSUME RowP, PInv
-  PROVE  \A i \in Ids : Sm!C(srefs[sg[i]]) <= B!C(brefs[i])
+  PROVE  \A i \in Ids : Sm!RootCount(srefs[sg[i]]) <= B!RootCount(brefs[i])
 <1>1. \A i \in Ids : B!IsList(brefs[i]) BY Facts DEF PInv, B!RA
 <1>. QED BY <1>1, KCBound DEF PInv, PL
 
 \* The removed root references on the Bg lists other than d.
 RemOut(d) ==
-  (B!C(brefs[0]) - KC(brefs[0])) + (B!C(brefs[1]) - KC(brefs[1]))
-  + (B!C(brefs[2]) - KC(brefs[2])) + (B!C(brefs[3]) - KC(brefs[3]))
-  - (B!C(brefs[d]) - KC(brefs[d]))
+  (B!RootCount(brefs[0]) - KC(brefs[0])) + (B!RootCount(brefs[1]) - KC(brefs[1]))
+  + (B!RootCount(brefs[2]) - KC(brefs[2])) + (B!RootCount(brefs[3]) - KC(brefs[3]))
+  - (B!RootCount(brefs[d]) - KC(brefs[d]))
 
 \* At a common kept key wake, the outside count difference is the
 \* removed root references on the lists not being woken.
@@ -922,28 +922,28 @@ THEOREM LinkOutR ==
 <1>f. /\ KI \subseteq Ids \ {Root} /\ sg \in [Ids -> Ids]
       /\ \A i, j \in Ids : i # j => sg[i] # sg[j]
   BY RowFacts DEF RowP
-<1>1. /\ boext[Root] = B!ListedOf(brefs) - B!C(brefs[bdrid]) /\ boext[Root] \in Nat
+<1>1. /\ boext[Root] = B!ListedOf(brefs) - B!RootCount(brefs[bdrid]) /\ boext[Root] \in Nat
   BY <1>0, Inst, B!WakeOut, Facts
-<1>2. /\ soext[Root] = Sm!ListedOf(srefs) - Sm!C(srefs[sdrid]) /\ soext[Root] \in Nat
+<1>2. /\ soext[Root] = Sm!ListedOf(srefs) - Sm!RootCount(srefs[sdrid]) /\ soext[Root] \in Nat
   BY <1>0, Inst, Sm!WakeOut, Facts
-<1>3. /\ \A i \in Ids : B!C(brefs[i]) \in Nat /\ \A i \in Ids : Sm!C(srefs[i]) \in Nat
+<1>3. /\ \A i \in Ids : B!RootCount(brefs[i]) \in Nat /\ \A i \in Ids : Sm!RootCount(srefs[i]) \in Nat
   BY <1>0, Inst, B!CRefs, Sm!CRefs, Facts
-<1>4. \A i \in Ids : KC(brefs[i]) \in Nat /\ KC(brefs[i]) <= B!C(brefs[i])
+<1>4. \A i \in Ids : KC(brefs[i]) \in Nat /\ KC(brefs[i]) <= B!RootCount(brefs[i])
   <2>1. \A i \in Ids : B!IsList(brefs[i]) BY <1>0, Facts DEF B!RA
   <2>. QED BY <2>1, KCBound
 <1>5. Sm!ListedOf(srefs)
-        = Sm!C(srefs[sg[0]]) + Sm!C(srefs[sg[1]]) + Sm!C(srefs[sg[2]]) + Sm!C(srefs[sg[3]])
-  <2>1. Sm!C(srefs[sg[0]]) + Sm!C(srefs[sg[1]]) + Sm!C(srefs[sg[2]]) + Sm!C(srefs[sg[3]])
-          = Sm!C(srefs[0]) + Sm!C(srefs[1]) + Sm!C(srefs[2]) + Sm!C(srefs[3])
+        = Sm!RootCount(srefs[sg[0]]) + Sm!RootCount(srefs[sg[1]]) + Sm!RootCount(srefs[sg[2]]) + Sm!RootCount(srefs[sg[3]])
+  <2>1. Sm!RootCount(srefs[sg[0]]) + Sm!RootCount(srefs[sg[1]]) + Sm!RootCount(srefs[sg[2]]) + Sm!RootCount(srefs[sg[3]])
+          = Sm!RootCount(srefs[0]) + Sm!RootCount(srefs[1]) + Sm!RootCount(srefs[2]) + Sm!RootCount(srefs[3])
     <3>1. sg[0] \in Ids /\ sg[1] \in Ids /\ sg[2] \in Ids /\ sg[3] \in Ids BY <1>f DEF Ids
     <3>2. /\ sg[0] # sg[1] /\ sg[0] # sg[2] /\ sg[0] # sg[3] /\ sg[1] # sg[2] /\ sg[1] # sg[3]
           /\ sg[2] # sg[3]
       BY <1>f DEF Ids
     <3>. QED BY <3>1, <3>2, <1>3 DEF Ids
   <2>. QED BY <2>1 DEF Sm!ListedOf
-<1>6. /\ Sm!C(srefs[sg[0]]) = KC(brefs[0]) /\ Sm!C(srefs[sg[1]]) = KC(brefs[1])
-      /\ Sm!C(srefs[sg[2]]) = KC(brefs[2]) /\ Sm!C(srefs[sg[3]]) = KC(brefs[3])
-      /\ Sm!C(srefs[sdrid]) = KC(brefs[bdrid])
+<1>6. /\ Sm!RootCount(srefs[sg[0]]) = KC(brefs[0]) /\ Sm!RootCount(srefs[sg[1]]) = KC(brefs[1])
+      /\ Sm!RootCount(srefs[sg[2]]) = KC(brefs[2]) /\ Sm!RootCount(srefs[sg[3]]) = KC(brefs[3])
+      /\ Sm!RootCount(srefs[sdrid]) = KC(brefs[bdrid])
   BY <1>0, <1>f DEF PL, Ids
 <1>7. bdrid \in Ids BY <1>f
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7 DEF RemOut, B!ListedOf, Ids
@@ -964,7 +964,7 @@ THEOREM DelCut ==
 <1>1. /\ boext[Root] - soext[Root] = RemOut(bdrid) /\ soext[Root] \in Nat /\ boext[Root] \in Nat
   BY LinkOutR
 <1>2. boext[Root] > 0 BY <1>1
-<1>3. /\ boext[Root] = B!ListedOf(brefs) - B!C(brefs[bdrid])
+<1>3. /\ boext[Root] = B!ListedOf(brefs) - B!RootCount(brefs[bdrid])
       /\ bhdeps[Root] >= boext[Root]
   BY <1>0, Inst, B!WakeOut, Facts
 <1>4. bhdeps[Root] \in Int BY <1>0, Facts DEF B!RA
@@ -973,8 +973,8 @@ THEOREM DelCut ==
   <2>1. bwost[Root] = "init" => boext[Root] = 0 BY <1>0, Facts DEF B!RA, B!WakeInv
   <2>. QED BY <2>1, <1>2 DEF B!WakeRel
 <1>7. bcs[Root] = "blocked"
-  <2>1. B!C(brefs[bdrid]) \in Nat /\ B!ListedOf(brefs) \in Nat
-    <3>1. \A i \in Ids : B!C(brefs[i]) \in Nat /\ B!Listed \in Nat BY <1>0, Inst, B!CRefs, Facts
+  <2>1. B!RootCount(brefs[bdrid]) \in Nat /\ B!ListedOf(brefs) \in Nat
+    <3>1. \A i \in Ids : B!RootCount(brefs[i]) \in Nat /\ B!Listed \in Nat BY <1>0, Inst, B!CRefs, Facts
     <3>2. bdrid \in Ids BY RowFacts
     <3>. QED BY <3>1, <3>2 DEF B!Listed
   <2>2. B!ListedOf(brefs) > 0 BY <1>2, <1>3, <2>1

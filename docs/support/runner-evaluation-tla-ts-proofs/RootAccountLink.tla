@@ -79,10 +79,10 @@ Sm == INSTANCE RootAccount WITH Pool <- Pool, NF <- NFs,
 Ids == {0, 1, 2, 3}
 Root == 0
 \* The root references on the lists of the chunks other than d.
-OthersB(d) == B!ListedOf(brefs) - B!C(brefs[d])
-OthersS(d) == Sm!ListedOf(srefs) - Sm!C(srefs[d])
+OthersB(d) == B!ListedOf(brefs) - B!RootCount(brefs[d])
+OthersS(d) == Sm!ListedOf(srefs) - Sm!RootCount(srefs[d])
 \* Kept projection, per list: Sm lists no more root references than Bg.
-Proj == \A i \in Ids : Sm!C(srefs[i]) <= B!C(brefs[i])
+Proj == \A i \in Ids : Sm!RootCount(srefs[i]) <= B!RootCount(brefs[i])
 Out == boext[Root] - soext[Root]
 
 \* The assumption of each instance, which its theorems take.
@@ -105,7 +105,7 @@ THEOREM LinkOut ==
   BY Inst, B!WakeOut, Facts DEF OthersB
 <1>2. /\ soext[Root] = OthersS(sdrid) /\ soext[Root] \in Nat
   BY Inst, Sm!WakeOut, Facts DEF OthersS
-<1>3. /\ \A i \in Ids : B!C(brefs[i]) \in Nat /\ \A i \in Ids : Sm!C(srefs[i]) \in Nat
+<1>3. /\ \A i \in Ids : B!RootCount(brefs[i]) \in Nat /\ \A i \in Ids : Sm!RootCount(srefs[i]) \in Nat
       /\ bdrid \in Ids
   BY Inst, B!CRefs, Sm!CRefs, Facts DEF B!RA, B!WakeInv
 <1>4. OthersB(bdrid) - OthersS(sdrid) \in Nat

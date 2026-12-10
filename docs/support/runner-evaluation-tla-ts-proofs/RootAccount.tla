@@ -10,10 +10,10 @@ EXTENDS FlightScalarRunWake, FiniteSetTheorems, TLAPS
 \* the chunk that P2695 reads is not blocked (its CASE has no OTHER arm).
 
 PosR(q) == {j \in DOMAIN q : q[j].h = Root}
-C(q) == Cardinality(PosR(q))
-ListedOf(r) == C(r[0]) + C(r[1]) + C(r[2]) + C(r[3])
+RootCount(q) == Cardinality(PosR(q))
+ListedOf(r) == RootCount(r[0]) + RootCount(r[1]) + RootCount(r[2]) + RootCount(r[3])
 Listed == ListedOf(refs)
-LR(i) == C(refs[i])
+LR(i) == RootCount(refs[i])
 Rest(q, k) == {j \in PosR(q) : j >= k}
 Nx == CASE rpc \in {"L1019", "L1028", "L1034", "L1040"} -> 1
         [] rpc \in {"L729", "L2215", "L2226", "L2273", "done"} -> ri
@@ -83,8 +83,8 @@ BY ListLen DEF Rest, PosR
 
 LEMMA CNat ==
   ASSUME NEW q, IsList(q)
-  PROVE  IsFiniteSet(PosR(q)) /\ C(q) \in Nat
-BY RestOne, RestFinite DEF C
+  PROVE  IsFiniteSet(PosR(q)) /\ RootCount(q) \in Nat
+BY RestOne, RestFinite DEF RootCount
 
 LEMMA RestStep ==
   ASSUME NEW q, IsList(q), NEW k \in 1 .. Len(q)
@@ -105,10 +105,10 @@ LEMMA RestEmpty ==
 <1>1. Rest(q, k) = {} BY ListLen DEF Rest, PosR
 <1>. QED BY <1>1, FS_EmptySet
 
-LEMMA EmptyList == IsList(<<>>) /\ C(<<>>) = 0
+LEMMA EmptyList == IsList(<<>>) /\ RootCount(<<>>) = 0
 <1>1. IsList(<<>>) BY DEF IsList, LElems
 <1>2. PosR(<<>>) = {} BY DEF PosR
-<1>. QED BY <1>1, <1>2, FS_EmptySet DEF C
+<1>. QED BY <1>1, <1>2, FS_EmptySet DEF RootCount
 
 LEMMA AppendList ==
   ASSUME NEW q, IsList(q), NEW x
@@ -138,9 +138,9 @@ LEMMA AppendList ==
 LEMMA AppendC ==
   ASSUME NEW q, IsList(q), NEW x
   PROVE  /\ IsList(Append(q, x))
-         /\ C(Append(q, x)) = C(q) + (IF x.h = Root THEN 1 ELSE 0)
+         /\ RootCount(Append(q, x)) = RootCount(q) + (IF x.h = Root THEN 1 ELSE 0)
 <1>3. IsList(Append(q, x)) BY AppendList
-<1>4. IsFiniteSet(PosR(q)) /\ C(q) \in Nat BY CNat
+<1>4. IsFiniteSet(PosR(q)) /\ RootCount(q) \in Nat BY CNat
 <1>5. Len(q) + 1 \notin PosR(q) BY ListLen DEF PosR
 <1>8. /\ DOMAIN Append(q, x) = 1 .. Len(q) + 1
       /\ Append(q, x)[Len(q) + 1] = x
@@ -148,10 +148,10 @@ LEMMA AppendC ==
   BY AppendList
 <1>6. CASE x.h = Root
   <2>1. PosR(Append(q, x)) = PosR(q) \cup {Len(q) + 1} BY <1>6, <1>8, ListLen DEF PosR
-  <2>. QED BY <2>1, <1>3, <1>4, <1>5, <1>6, FS_AddElement DEF C
+  <2>. QED BY <2>1, <1>3, <1>4, <1>5, <1>6, FS_AddElement DEF RootCount
 <1>7. CASE x.h # Root
   <2>1. PosR(Append(q, x)) = PosR(q) BY <1>7, <1>8, ListLen DEF PosR
-  <2>. QED BY <2>1, <1>3, <1>4, <1>7 DEF C
+  <2>. QED BY <2>1, <1>3, <1>4, <1>7 DEF RootCount
 <1>. QED BY <1>6, <1>7
 
 \* An update that keeps the blocked status of the updated entry keeps it
@@ -164,10 +164,10 @@ LEMMA ExKeep ==
 OBVIOUS
 
 LEMMA ListedUpd ==
-  ASSUME NEW r, DOMAIN r = D!Ids, \A i \in D!Ids : C(r[i]) \in Nat,
-         NEW i0 \in D!Ids, NEW v, C(v) \in Nat
-  PROVE  /\ ListedOf([r EXCEPT ![i0] = v]) = ListedOf(r) - C(r[i0]) + C(v)
-         /\ \A i \in D!Ids : C([r EXCEPT ![i0] = v][i]) \in Nat
+  ASSUME NEW r, DOMAIN r = D!Ids, \A i \in D!Ids : RootCount(r[i]) \in Nat,
+         NEW i0 \in D!Ids, NEW v, RootCount(v) \in Nat
+  PROVE  /\ ListedOf([r EXCEPT ![i0] = v]) = ListedOf(r) - RootCount(r[i0]) + RootCount(v)
+         /\ \A i \in D!Ids : RootCount([r EXCEPT ![i0] = v][i]) \in Nat
 <1>. USE IdsEnum
 <1>1. CASE i0 = 0 BY <1>1 DEF ListedOf
 <1>2. CASE i0 = 1 BY <1>2 DEF ListedOf
@@ -177,17 +177,17 @@ LEMMA ListedUpd ==
 
 \* The count of the other lists is a natural number.
 LEMMA OthersNat ==
-  ASSUME NEW r, \A i \in D!Ids : C(r[i]) \in Nat, NEW d \in D!Ids
-  PROVE  /\ ListedOf(r) - C(r[d]) \in Nat
+  ASSUME NEW r, \A i \in D!Ids : RootCount(r[i]) \in Nat, NEW d \in D!Ids
+  PROVE  /\ ListedOf(r) - RootCount(r[d]) \in Nat
          /\ ListedOf(r) \in Nat
-         /\ C(r[d]) <= ListedOf(r)
+         /\ RootCount(r[d]) <= ListedOf(r)
 BY IdsEnum DEF ListedOf
 
 LEMMA CRefs ==
   ASSUME RA
-  PROVE  /\ \A i \in D!Ids : C(refs[i]) \in Nat
+  PROVE  /\ \A i \in D!Ids : RootCount(refs[i]) \in Nat
          /\ Listed \in Nat
-<1>1. \A i \in D!Ids : C(refs[i]) \in Nat BY CNat DEF RA
+<1>1. \A i \in D!Ids : RootCount(refs[i]) \in Nat BY CNat DEF RA
 <1>. QED BY <1>1, IdsEnum, OthersNat DEF Listed
 
 ---- \* Initial state
@@ -209,7 +209,7 @@ LEMMA Frame == RA /\ UNCHANGED RV => RA'
       /\ own' = own /\ hcur' = hcur /\ after' = after /\ wl' = wl /\ oext' = oext
       /\ rpc' = rpc /\ ri' = ri /\ wost' = wost
   BY DEF RV
-<1>2. Listed' = Listed /\ LR(drid)' = LR(drid) BY <1>1 DEF Listed, ListedOf, LR, C, PosR
+<1>2. Listed' = Listed /\ LR(drid)' = LR(drid) BY <1>1 DEF Listed, ListedOf, LR, RootCount, PosR
 <1>3. Cardinality(Rest(wl, Nx))' = Cardinality(Rest(wl, Nx)) BY <1>1 DEF Rest, Nx, PosR
 <1>4. WakeInv' = WakeInv BY <1>1, <1>2, <1>3 DEF WakeInv
 <1>. QED BY <1>1, <1>2, <1>4 DEF RA
@@ -230,7 +230,7 @@ LEMMA EdgeStep ==
          UNCHANGED <<refs, hdeps, cs>>
   PROVE  RA'
 <1>0. refs' = refs /\ hdeps' = hdeps /\ cs' = cs OBVIOUS
-<1>1. Listed' = Listed BY <1>0 DEF Listed, ListedOf, C, PosR
+<1>1. Listed' = Listed BY <1>0 DEF Listed, ListedOf, RootCount, PosR
 <1>2. dpc' \notin Parse \cup {"P1344", "D1028", "wake"} BY DEF Parse
 <1>3. /\ DOMAIN refs' = D!Ids /\ \A i \in D!Ids : IsList(refs'[i])
       /\ DOMAIN hdeps' = D!Ids /\ hdeps'[Root] \in Int /\ DOMAIN cs' = D!Ids
@@ -260,15 +260,15 @@ LEMMA WakeKeep ==
     BY DEF D!WakeStep, D!R!L1019, D!R!L1028, D!R!L1034, D!R!L1040, D!R!L729, D!R!L2215,
            D!R!L2226, D!R!L2273, D!R!L2045, D!R!L2016, D!R!Fixed, D!R!Own
   <2>. QED BY <2>1, <1>0 DEF WakeInv
-<1>1. /\ \A i \in D!Ids : C(refs[i]) \in Nat /\ Listed \in Nat
+<1>1. /\ \A i \in D!Ids : RootCount(refs[i]) \in Nat /\ Listed \in Nat
       /\ IsList(wl) /\ Len(wl) \in Nat /\ DOMAIN wl = 1 .. Len(wl)
       /\ LR(drid) \in Nat /\ oext[Root] \in Nat
-  <2>1. \A i \in D!Ids : C(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
+  <2>1. \A i \in D!Ids : RootCount(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
   <2>2. IsList(wl) BY <1>0 DEF WakeInv
   <2>3. Listed - LR(drid) \in Nat BY <2>1, <1>0, OthersNat DEF WakeInv, Listed, LR
   <2>. QED BY <2>1, <2>2, <2>3, ListLen, <1>0 DEF WakeInv, LR
 <1>2. Listed' = Listed /\ LR(drid)' = LR(drid)
-  BY <1>u DEF Listed, ListedOf, LR, C, PosR
+  BY <1>u DEF Listed, ListedOf, LR, RootCount, PosR
 \* The unchanged clauses, in the post state.
 <1>3. /\ DOMAIN refs' = D!Ids /\ \A i \in D!Ids : IsList(refs'[i])
       /\ DOMAIN hdeps' = D!Ids /\ DOMAIN cs' = D!Ids
@@ -366,8 +366,8 @@ LEMMA StartWake ==
 <1>. USE DEF RA
 <1>0. dpc = "start" /\ dlab \in {"imp", "reg"} BY DEF E3745
 <1>u. UNCHANGED <<refs, hdeps, own, hcur, after, drid>> BY DEF E3745
-<1>1. \A i \in D!Ids : C(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
-<1>2. Listed' = Listed BY <1>u DEF Listed, ListedOf, C, PosR
+<1>1. \A i \in D!Ids : RootCount(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
+<1>2. Listed' = Listed BY <1>u DEF Listed, ListedOf, RootCount, PosR
 <1>3. hdeps[Root] = Listed BY <1>0
 <1>4. CASE cs[drid] = "none"
   <2>1. cs' = [cs EXCEPT ![drid] = "resolved"] /\ dpc' = "ret" BY <1>4 DEF E3745
@@ -381,14 +381,14 @@ LEMMA StartWake ==
   <2>2. drid \in D!Ids \ {Root} BY <1>0, <1>5 DEF IDP
   <2>3. Root \in D!Ids BY IdsEnum
   <2>4. D!R!Cnt(refs[drid], Root) = LR(drid)
-    BY DEF D!R!Cnt, D!R!Pos, D!R!Cardinality, Cardinality, LR, C, PosR
+    BY DEF D!R!Cnt, D!R!Pos, D!R!Cardinality, Cardinality, LR, RootCount, PosR
   <2>5. oext'[Root] = Listed - LR(drid) BY <2>1, <2>3, <2>4, <1>3
   <2>6. IsList(wl') /\ Rest(wl', 1) = PosR(wl') BY <2>1, <2>2, RestOne
   <2>7. Nx' = 1 BY <2>1 DEF Nx
   <2>8. LR(drid) \in Nat /\ Listed - LR(drid) \in Nat
     BY <1>1, <2>2, OthersNat DEF Listed, LR
   <2>9. hdeps'[Root] = oext'[Root] + Cardinality(Rest(wl', Nx'))
-    BY <2>1, <2>2, <2>5, <2>6, <2>7, <2>8, <1>u, <1>3 DEF LR, C
+    BY <2>1, <2>2, <2>5, <2>6, <2>7, <2>8, <1>u, <1>3 DEF LR, RootCount
   <2>10. WakeInv'
     BY <2>1, <2>2, <2>5, <2>9, <1>u, <1>2, <2>3 DEF WakeInv, Pcs, LR
   <2>. QED BY <2>1, <2>10, <1>u, <1>2 DEF Parse
@@ -407,7 +407,7 @@ LEMMA EndWake ==
          /\ WakeRel(Root) => Listed' = 0
 <1>. USE DEF RA
 <1>0. dpc = "wake" /\ rpc = "done" /\ WakeInv BY DEF WakeRet
-<1>1. /\ \A i \in D!Ids : C(refs[i]) \in Nat /\ Listed \in Nat
+<1>1. /\ \A i \in D!Ids : RootCount(refs[i]) \in Nat /\ Listed \in Nat
       /\ drid \in D!Ids \ {Root} /\ IsList(wl) /\ wl = refs[drid]
   BY CRefs, <1>0 DEF WakeInv
 <1>2. /\ refs' = [refs EXCEPT ![drid] = <<>>] /\ UNCHANGED <<hdeps, own, hcur, after, drid>>
@@ -415,13 +415,13 @@ LEMMA EndWake ==
       /\ cs' = [j \in D!Ids |-> IF j = drid THEN (IF rsst = "init" THEN "init" ELSE "resolved")
                                 ELSE IF WakeRel(j) THEN "init" ELSE cs[j]]
   BY DEF WakeRet, dlocals
-<1>3. Listed' = Listed - LR(drid) /\ \A i \in D!Ids : C(refs'[i]) \in Nat
-  <2>1. DOMAIN refs = D!Ids /\ drid \in D!Ids /\ C(<<>>) \in Nat /\ C(<<>>) = 0
+<1>3. Listed' = Listed - LR(drid) /\ \A i \in D!Ids : RootCount(refs'[i]) \in Nat
+  <2>1. DOMAIN refs = D!Ids /\ drid \in D!Ids /\ RootCount(<<>>) \in Nat /\ RootCount(<<>>) = 0
     BY <1>1, EmptyList
-  <2>2. /\ ListedOf([refs EXCEPT ![drid] = <<>>]) = ListedOf(refs) - C(refs[drid]) + C(<<>>)
-        /\ \A i \in D!Ids : C([refs EXCEPT ![drid] = <<>>][i]) \in Nat
+  <2>2. /\ ListedOf([refs EXCEPT ![drid] = <<>>]) = ListedOf(refs) - RootCount(refs[drid]) + RootCount(<<>>)
+        /\ \A i \in D!Ids : RootCount([refs EXCEPT ![drid] = <<>>][i]) \in Nat
     BY <2>1, <1>1, ListedUpd
-  <2>3. ListedOf(refs) \in Nat /\ C(refs[drid]) \in Nat BY <1>1, <2>1, OthersNat
+  <2>3. ListedOf(refs) \in Nat /\ RootCount(refs[drid]) \in Nat BY <1>1, <2>1, OthersNat
   <2>. QED BY <2>1, <2>2, <2>3, <1>2 DEF Listed, LR
 <1>4. Cardinality(Rest(wl, Nx)) = 0
   <2>1. Nx = ri /\ ri \in Int BY <1>0 DEF Nx, WakeInv
@@ -461,7 +461,7 @@ LEMMA ParseStep ==
   <2>1. dpc = "D1019" /\ cs[drid] = "pending" /\ dpc' = "D1028"
         /\ UNCHANGED <<refs, hdeps, cs, drid>>
     BY <1>1 DEF D!D1019, D!client, D!locals
-  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, C, PosR
+  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, RootCount, PosR
 <1>2. CASE D!D1028
   <2>1. /\ dpc = "D1028" /\ cs' = [cs EXCEPT ![drid] = "resolved"]
         /\ UNCHANGED <<refs, hdeps, drid, hcur>>
@@ -469,13 +469,13 @@ LEMMA ParseStep ==
            ELSE dpc' = "ret"
     BY <1>2 DEF D!D1028
   <2>2. cs'[Root] # "blocked" => cs[Root] # "blocked" BY <2>1, IdsEnum
-  <2>3. Listed' = Listed BY <2>1 DEF Listed, ListedOf, C, PosR
+  <2>3. Listed' = Listed BY <2>1 DEF Listed, ListedOf, RootCount, PosR
   <2>4. own' = Root /\ dpc' = "P1344" => cs'[Root] = "resolved" BY <2>1, IdsEnum
   <2>. QED BY <2>1, <2>2, <2>3, <2>4 DEF Parse
 <1>3. CASE D!D1040
   <2>1. dpc = "D1040" /\ dpc' = "ret" /\ UNCHANGED <<refs, hdeps, cs>>
     BY <1>3 DEF D!D1040, D!locals
-  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, C, PosR
+  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, RootCount, PosR
 <1>4. CASE D!T325
   <2>1. /\ dpc = "start" /\ UNCHANGED <<refs, hdeps, drid, hcur>>
         /\ \/ cs[drid] = "none" /\ cs' = [cs EXCEPT ![drid] = "pending"] /\ dpc' = "T370"
@@ -484,12 +484,12 @@ LEMMA ParseStep ==
            \/ dpc' = "T370" /\ UNCHANGED cs
     BY <1>4 DEF D!T325
   <2>2. cs'[Root] # "blocked" => cs[Root] # "blocked" BY <2>1, IdsEnum
-  <2>3. Listed' = Listed BY <2>1 DEF Listed, ListedOf, C, PosR
+  <2>3. Listed' = Listed BY <2>1 DEF Listed, ListedOf, RootCount, PosR
   <2>. QED BY <2>1, <2>2, <2>3 DEF Parse
 <1>5. CASE D!T370
   <2>1. dpc = "T370" /\ dpc' = "ret" /\ UNCHANGED <<refs, hdeps, cs>>
     BY <1>5 DEF D!T370, D!locals
-  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, C, PosR
+  <2>. QED BY <2>1 DEF Parse, Listed, ListedOf, RootCount, PosR
 \* Within the parse: no count changes and the blocked status is kept.
 <1>6. CASE D!P6542 \/ D!P2672 \/ D!P2695 \/ D!P2821
   <2>1. /\ dpc \in Parse /\ dpc' \in Parse
@@ -544,7 +544,7 @@ LEMMA ParseStep ==
         BY <3>4 DEF D!P2821, D!client
       <4>. QED BY <4>1 DEF Parse
     <3>. QED BY <3>1, <3>2, <3>3, <3>4, <1>6
-  <2>2. Listed' = Listed BY <2>1 DEF Listed, ListedOf, C, PosR
+  <2>2. Listed' = Listed BY <2>1 DEF Listed, ListedOf, RootCount, PosR
   <2>. QED BY <2>1, <2>2 DEF Parse
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6
 
@@ -555,7 +555,7 @@ LEMMA BeginParse ==
 <1>1. /\ dpc = "P1344" /\ dpc' = "P6542" /\ ~hcur' /\ cs' = [cs EXCEPT ![own] = "blocked"]
       /\ UNCHANGED <<refs, hdeps, own, after, drid>>
   BY DEF P1344
-<1>2. Listed' = Listed BY <1>1 DEF Listed, ListedOf, C, PosR
+<1>2. Listed' = Listed BY <1>1 DEF Listed, ListedOf, RootCount, PosR
 <1>3. CASE own = Root
   <2>1. cs[Root] = "resolved" BY <1>1, <1>3
   <2>2. Listed = 0 /\ hdeps[Root] = Listed BY <2>1, <1>1
@@ -576,16 +576,16 @@ LEMMA AddRef ==
       /\ hcur' /\ dpc' = "P6542" /\ UNCHANGED <<cs, own, after, drid>>
   BY DEF P2357
 <1>2. prow[pi][2][2] \in D!Ids BY <1>0 DEF IDP
-<1>3. \A i \in D!Ids : C(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
+<1>3. \A i \in D!Ids : RootCount(refs[i]) \in Nat /\ Listed \in Nat BY CRefs
 <1>4. DEFINE i0 == prow[pi][2][2]
              x == [h |-> own, e |-> fe, s |-> prow[pi][1]]
 <1>5. /\ IsList(Append(refs[i0], x))
-      /\ C(Append(refs[i0], x)) = C(refs[i0]) + (IF own = Root THEN 1 ELSE 0)
+      /\ RootCount(Append(refs[i0], x)) = RootCount(refs[i0]) + (IF own = Root THEN 1 ELSE 0)
   BY <1>2, AppendC
 <1>6. /\ Listed' = Listed + (IF own = Root THEN 1 ELSE 0)
-      /\ \A i \in D!Ids : C(refs'[i]) \in Nat
+      /\ \A i \in D!Ids : RootCount(refs'[i]) \in Nat
   <2>1. refs' = [refs EXCEPT ![i0] = Append(refs[i0], x)] BY <1>1, <1>2
-  <2>2. C(Append(refs[i0], x)) \in Nat BY <1>5, <1>3, <1>2
+  <2>2. RootCount(Append(refs[i0], x)) \in Nat BY <1>5, <1>3, <1>2
   <2>. QED BY <2>1, <2>2, <1>5, <1>3, <1>2, ListedUpd DEF Listed
 <1>7. DOMAIN refs' = D!Ids /\ \A i \in D!Ids : IsList(refs'[i]) BY <1>1, <1>2, <1>5
 <1>8. CASE own = Root
@@ -617,7 +617,7 @@ LEMMA EndParse ==
       /\ UNCHANGED <<refs, hdeps, own, hcur, drid>>
   BY DEF P1237, dlocals
 <1>2. after \in {"D1040", "T370"} BY <1>1 DEF Parse
-<1>3. Listed' = Listed /\ hdeps[Root] = Listed /\ Listed \in Nat BY <1>1, CRefs DEF Listed, ListedOf, C, PosR
+<1>3. Listed' = Listed /\ hdeps[Root] = Listed /\ Listed \in Nat BY <1>1, CRefs DEF Listed, ListedOf, RootCount, PosR
 <1>4. cs'[Root] # "blocked" => Listed' = 0
   <2>1. CASE own = Root /\ ~(hcur /\ hdeps[Root] > 0)
     <3>1. hdeps[Root] = 0 BY <2>1, <1>1, <1>3 DEF Parse
@@ -678,12 +678,12 @@ THEOREM RASpec == Spec /\ []IDP => []RA
 \* on the lists of the other chunks.
 THEOREM WakeOut ==
   ASSUME RA, dpc = "wake"
-  PROVE  /\ oext[Root] = ListedOf(refs) - C(refs[drid])
+  PROVE  /\ oext[Root] = ListedOf(refs) - RootCount(refs[drid])
          /\ oext[Root] \in Nat
          /\ hdeps[Root] >= oext[Root]
 <1>1. WakeInv /\ drid \in D!Ids BY DEF RA, WakeInv
-<1>2. \A i \in D!Ids : C(refs[i]) \in Nat BY CRefs
-<1>3. ListedOf(refs) - C(refs[drid]) \in Nat BY <1>1, <1>2, OthersNat
+<1>2. \A i \in D!Ids : RootCount(refs[i]) \in Nat BY CRefs
+<1>3. ListedOf(refs) - RootCount(refs[drid]) \in Nat BY <1>1, <1>2, OthersNat
 <1>4. Cardinality(Rest(wl, Nx)) \in Nat
   <2>1. IsList(wl) BY <1>1, <1>2 DEF RA, WakeInv
   <2>2. Nx \in Int BY <1>1 DEF WakeInv, Nx
@@ -694,10 +694,10 @@ THEOREM WakeOut ==
 \* root count stays positive through the whole wake, so the wake does not
 \* release the root.
 THEOREM OtherListKeepsRoot ==
-  ASSUME RA, dpc = "wake", ListedOf(refs) - C(refs[drid]) > 0
+  ASSUME RA, dpc = "wake", ListedOf(refs) - RootCount(refs[drid]) > 0
   PROVE  /\ hdeps[Root] > 0
          /\ ~(D!WakeStep /\ rpc = "L2045" /\ wl[ri].h = Root /\ rpc' = "L2016")
-<1>0. /\ oext[Root] = ListedOf(refs) - C(refs[drid]) /\ oext[Root] \in Nat
+<1>0. /\ oext[Root] = ListedOf(refs) - RootCount(refs[drid]) /\ oext[Root] \in Nat
       /\ hdeps[Root] >= oext[Root]
   BY WakeOut
 <1>1. hdeps[Root] > 0 BY <1>0 DEF RA
@@ -713,7 +713,7 @@ THEOREM OtherListKeepsRoot ==
 THEOREM BetweenWakes ==
   ASSUME RA, WakeRet
   PROVE  /\ hdeps'[Root] = ListedOf(refs')
-         /\ ListedOf(refs') = ListedOf(refs) - C(refs[drid])
+         /\ ListedOf(refs') = ListedOf(refs) - RootCount(refs[drid])
          /\ cs'[Root] = "init" => ListedOf(refs') = 0
 <1>1. hdeps'[Root] = Listed' /\ Listed' = Listed - LR(drid) /\ (WakeRel(Root) => Listed' = 0)
   BY EndWake

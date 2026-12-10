@@ -568,3 +568,13 @@ The certificate join is conditional on TOK, the B6 constants and
 the composition's entry-count identity. It does not establish TOK
 for each live state, identify its submitted index with NSub, or
 transfer fairness or source behavior. No coverage unit closes.
+
+The audit of `bc7e8c7` reproduced all four ID-provenance proofs
+(275, 465, 594 and 10 obligations) and 12 controls. IDP is derived
+on a live H run for any field count with the fixed symbol-ID domain
+and an explicitly finite pool of at most three keys. The integration
+renames the root counter to avoid the caller-instance name collision
+rejected by SANY. The temporal join to the earlier accounting theorem
+is still by hand due to the prover's instanced-theorem limitation.
+The domain enlargement, product totality and release/completion
+preservation all remain open. No Q62 or coverage change.
