@@ -445,3 +445,18 @@ fix. One-run accounting assumes IDP. The two-run zero direction
 additionally assumes the per-list projection and does not prove the
 deletion product cut. Larger IDs, released-value and completion
 preservation, and Q62 remain open. No coverage unit closes.
+
+The checker documentation close-out is integrated in `044f0c1`.
+All 18 former explicit-jar recipes passed on everystate 0.4.7
+with only the report directory, each in at most 3 s. The
+`TLA_CHECKER` override passed on both checker CLIs. The `--java`
+recipe matches the script but was not rerun because Nix could fetch.
+All 49 proof items passed on tla-ts 0.0.20. The corrected LLPs
+distinguish current capability from the 0.0.10 records.
+
+The docs verification also found a checked route for LLP 0176 B5:
+under the constants hypothesis, a substituted SafetyAlways
+instantiation proves in 11 obligations in scratch, with two rejected
+controls. The gate integration is separate. This does not discharge
+producer WordNext, read order or source correspondence, and closes
+no coverage unit.
