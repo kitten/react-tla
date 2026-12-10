@@ -43,8 +43,9 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla'].map((name) => join(here, name));
-const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj'];
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla'].map((name) => join(here, name));
+const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'RootCloseCount', 'RootCloseProj',
+  'DeliveryDebt', 'RootDeliveryProj'];
 
 // Positive reachability probes on one live H run.
 const probes = [
@@ -55,6 +56,17 @@ const probes = [
 // Proof controls: the generic count, the cut and owe predicates, the
 // witness premise and three live texts.
 const controls = [
+  { name: 'delivery-no-wire-projection', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
+    theorem: 'EmptyKeptDelivery', find: 'ASSUME Ty, WRel, ActiveCover, BNoKeptDelivery',
+    replace: 'ASSUME Ty, ActiveCover, BNoKeptDelivery' },
+  { name: 'delivery-no-active-cover', file: 'RootDeliveryProj.tla', module: 'RootDeliveryProj',
+    theorem: 'EmptyKeptDelivery', find: 'ASSUME Ty, WRel, ActiveCover, BNoKeptDelivery',
+    replace: 'ASSUME Ty, WRel, BNoKeptDelivery' },
+  { name: 'delivery-begin-keeps-head', file: 'FlightScalarRunWake.tla', module: 'DeliveryDebt',
+    theorem: 'RowReadTransfers', find: "wire' = Tail(wire)", replace: "wire' = wire" },
+  { name: 'delivery-end-keeps-slot', file: 'FlightScalarRunWake.tla', module: 'DeliveryDebt',
+    theorem: 'EndClientRetires', find: "dpc' = \"idle\" /\\ dlab' = \"none\" /\\ drid' = 0",
+    replace: "dpc' = dpc /\\ dlab' = dlab /\\ drid' = 0" },
   { name: 'live-close-with-debt', file: 'FlightScalarSchedule.tla', module: 'RootCloseProj',
     theorem: 'DriverClose', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
   { name: 'close-no-producer-projection', file: 'RootCloseProj.tla', module: 'RootCloseProj',
@@ -160,7 +172,7 @@ async function prove(dir, module) {
   const { done, failed: open } = statuses(proof.output);
   const gaps = [...summary.output.matchAll(/(missing|omitted)_proofs_count = (\d+)/g)].filter(([, , n]) => n !== '0');
   const ok = !proof.killed && proof.status === 0 && total && String(done.size) === total && !open.length
-    && !gaps.length;
+    && !summary.killed && summary.status === 0 && !gaps.length;
   return { ok, killed: proof.killed, seconds: Math.round((Date.now() - started) / 1000), proved: done.size,
     count: total, open, output: proof.output.slice(-3000) + summary.output };
 }

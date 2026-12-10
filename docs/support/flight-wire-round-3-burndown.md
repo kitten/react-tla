@@ -853,3 +853,18 @@ eight controls. The publication rows agree with the shared layout at
 every index, including outside the cache, and each authored prefix is
 certified with empty dispatch. The unchanged publication check passes.
 Live transport and dispatch are not proved, and no coverage unit closes.
+
+The audited paired field-guard handoff from `1a07b1e` checks 119
+obligations and three controls. Live follower P2695 establishes exact
+`init`, and the conditional product preserves the active field status
+until paired P2821. The row widths and product premises remain.
+The two writes still need per-run RvVI and a relation between the
+active KeyOf results. This is a step guard, not PVA or a coverage pass.
+
+The audited post-close delivery proof from `3982b85` checks 43 live
+accounting obligations and 49 product obligations. Close does not retire
+a row. Empty driver kept debt gives empty follower delivery only with
+wire projection, decoder queue alignment and explicit active-row coverage.
+The separate close count premise is still needed for producer queues.
+Neither follower root completion nor Q62 follows. The four audit controls
+are available through `wire-cut.mjs` alongside the two delivery proofs.
