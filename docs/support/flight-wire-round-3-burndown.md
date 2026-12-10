@@ -1211,3 +1211,13 @@ destination is attached. In the detached case the ImpDone state guard
 holds instead. The audit reproduced all 43 obligations and both
 controls. The proof does not schedule a step or establish convergence
 under arbitrary arrivals. No coverage unit closes.
+
+The audited ordinal renaming in `81b1463` maps each retained original
+rank to the smaller input's own rank. Under FirstClosed and both exact
+written maps it is strictly increasing on retained IDs and aligns
+retained fields. The one-run theorem exports the live written map when
+Cut = NF, but its cardinality expression has not been joined to the pure
+theorem's instance. The audit proved 160 pure and 73 live obligations
+and rejected the two reconstructed controls. The pure summary has
+three additional internal PICK slots. Full RowP, follower existence,
+K3, K4 and Q62 stay outside this result.
