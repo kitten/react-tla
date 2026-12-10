@@ -27,8 +27,9 @@ or the Idp modules.
 - `ReleaseValueRun` (extends `IdpRootAccount` and `ReleaseValue`) proves
   `RvSpec`: under `CP`, `Spec => []RvVI`. The step uses `HI` (`HSpec`) and
   `RA` (`RASpecCP`).
-- `RootReleaseValue` is the deletion product of two `ReleaseValue`
-  instances, with the variable names and step shapes of RootListProj.
+- `RootReleaseValue` states conditional deletion-step lemmas over two `ReleaseValue`
+  instances, using RootListProj variable names. Some step shapes are
+  not steps of RootListProj.
   `kept`, `pos` and the key renaming `vr` are constants. `Ren` renames a
   symbol value and keeps any other value. `VA`: every kept field `k` has
   `sobj[F(pos[k])] = Ren(bobj[F(k)])`.
@@ -50,7 +51,8 @@ wake-return branch of RootListProj), assume
 - `VA` before the step.
 
 Then `VA` holds after the step. If both runs release the root, both root
-chunks are `"init"` with the same value. Both woken chunks are
+chunks are `"init"` with the same `ObjV` marker. The field-content
+relation is `VA` over `obj`, not equality of this marker. Both woken chunks are
 `"init"` or `"resolved"`, and the Sm chunk's key is `vr` of the Bg key.
 
 `BRetRemoved`: a Bg wake return whose list has no root reference at a kept
@@ -64,11 +66,12 @@ slot (`NoKept`, the slot form of RootListProj `RemZ`) keeps `VA`.
 (joint `P2821`, both symbol chunks `"init"` with renamed keys) keep it.
 `BRemovedValue` (Bg alone at a removed field), `BKeepValue` and
 `SKeepValue` keep it. `JEndValue`: a joint `P1237` with every kept field
-parsed gives `VA`.
+parsed gives `VA`. RootListProj has no joint `P1237` step, so this
+lemma is not a checked case of that product.
 
 `DiagPremises`: with every field kept, `pos` the identity, `vr` an
-identity and equal fields, `KP`, `AL`, `VR`, `VA` and `PVA` all hold. So
-the premises are consistent.
+identity and equal fields, `KP`, `AL`, `VR`, `VA` and `PVA` all hold.
+This does not witness all hypotheses of any live step theorem.
 
 ## Check
 
@@ -147,8 +150,14 @@ Exact premises that are not derived here:
   and `EndClient` resets `pv`. `JEndValue` covers only a joint `P1237`.
   The alone case needs a relation that reads `pv` before `P1237` and `obj`
   after it.
-- `VA` as an invariant of every product run is not assembled from these
-  steps.
+- The joint field lemmas assume cursor alignment `spi = pos[bpi]` and
+  the joint symbol case assumes both chunks are initialized. The
+  product does not derive those premises here. The joint end lemma
+  assumes all kept fields have been parsed.
+- `PVA` and `VA` are not assembled as product invariants. The per-run
+  `RvVI` proof uses `CP`, including finite `Pool`, which is not in
+  `KP`. A later driver-only release is not related in status or marker
+  by the removed-return lemma.
 
 Not claimed: that every Bg run has a matching Sm run (follower totality),
 completion, a larger ID domain (`Ids` is still `0 .. 3`), or Q62. Q60: no

@@ -623,3 +623,14 @@ distinguishes per-step K4W from B12's before-R guarantee. An audit
 probe reaches a drain after R with backpressure on a removed import
 while a kept import remains. The post-R path, driver frame to R,
 and follower flush availability remain open. No coverage closure.
+
+The [release-value evidence](runner-evaluation-tla-ts-proofs-release-value.md)
+reproduces 135, 868 and 219 obligations and 17 controls. The joint
+return lemma preserves retained field values given aligned kept
+slots, renamed keys and the pre-step value relation. The root
+ObjV equality itself compares a marker, not field content. The
+slot-set alignment is stronger than the proved count relation.
+RootListProj ends parses one run at a time, so the joint parse-end
+lemma does not establish its value invariant. The async parse/end
+relation, removed-return bridge, totality and completion remain
+open. No coverage unit closes.

@@ -3,8 +3,8 @@ EXTENDS Integers, FiniteSets, TLAPS
 
 \* Released values in the deletion product of two live H runs (LLP 0173
 \* B11): Bg with every root field and Sm with the kept fields. The two
-\* runs are those of RootListProj, here through ReleaseValue, and the
-\* step shapes are those of its joint and alone steps. The load needs
+\* runs use the RootListProj variable layout through ReleaseValue.
+\* The joint parse-end lemma is not a RootListProj step. The load needs
 \* node --stack-size=30000.
 \*
 \* kept is the set of kept Bg fields and pos(k) the Sm field of kept
