@@ -790,3 +790,11 @@ the producer invariant on the submitted prefix and the live
 CRows(dec). This is not yet the surplus client's Spec or the
 ten B13 laws on an actual composition, and does not cover
 other writers, fairness or source transfer. Q62 remains open.
+
+The audited matched-import bridge from `3fd94b0` adds the kept wake's
+VR premise when matched snapshots remain active and `vr` fixes kept
+key texts. The audit reproduced 22 RootWakeValue obligations and the
+selected live snapshot and wire matching obligations. It checked the
+wrong-wake-row, missing-key-match and renaming controls. This is not a
+run-level invariant and does not supply the separate P2821 key match,
+product totality, completion or any coverage closure.

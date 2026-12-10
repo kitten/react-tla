@@ -234,9 +234,7 @@ uses `WakeSlotAlignment`, and identifies its slot tests with the exact
 `RemovedWakeNoKept` obtains the removed ID from `BOK`, then uses `RemZ`
 and the live wake snapshot to prove `BRetRemoved`'s `NoKept` premise.
 
-Both theorems use the conditional product invariant as given. They
-discharge the two slot premises, not `VR`, the per-run `RvVI` facts, the
-full value invariant, follower totality, completion, or Q62.
+Both slot theorems use the conditional product invariant as given.
 
 With tla-ts 0.0.20, `root-list-proj.mjs` proved 247 `RootRow`, 1,432
 `RootListProj`, and 21 `RootWakeValue` obligations, matching their
@@ -246,3 +244,20 @@ In the new controls, using the unmapped follower slot broke
 `RemovedWakeNoKept` in 26 s. The bridge check took 43 s with its
 summary. The unchanged `release-value.mjs` suite also passed all
 three modules and all 19 controls.
+
+`KeptWakeVR` adds the key premise for a matched kept import. In
+`WireAlign`, `BeginImportSnapshot` records the selected import row and
+`ImportSnapshotKeep` carries it through E3745 and the wake while the
+import remains active. `WireMatch` derives `MatchedWakeKeys` for that
+pair. The wire relation preserves key text, and `KeptWakeVR` checks that
+this gives `V!VR` when `vr` fixes the kept key texts. This does not
+identify those texts with chunk IDs.
+
+The independent tla-ts 0.0.20 audit proved 22 `RootWakeValue`
+obligations, 64 snapshot obligations and 124 matching obligations in
+45 s, 4 s and 30 s respectively. The wrong E3745 wake row, missing key
+match and non-identity `vr` probes broke the expected obligations.
+Matching-pair reachability and preservation across a whole product run
+are not proved. Paired `P2821` writes still need their own key relation.
+The per-run `RvVI` facts, full value invariant, follower totality,
+completion and Q62 remain open in the product.
