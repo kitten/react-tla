@@ -1463,3 +1463,11 @@ P2821 writes the authored symbol under exact init and allocation
 premises. The audit reproduced 180 obligations and all three controls.
 The history invariant over a live run and unconditional sampled
 non-nullness remain open. No coverage unit closes.
+
+The audited parsed-prefix proof in `b43dee7` seeds empty slot history
+on the real P1344 edge and checks its bridge through the parse loop.
+The P1237 frame copies each slot's actual parsed value and preserves
+the parsed map and waits. The audit reproduced 248 obligations and
+rejected altered slot copy and parse entry. The boxed bridge stops
+at commit. A FieldHistory post-state and preservation after commit
+are not checked here. No coverage unit closes.
