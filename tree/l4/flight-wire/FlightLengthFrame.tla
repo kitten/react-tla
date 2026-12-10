@@ -3,7 +3,7 @@
 \* the processBinaryChunk loop at f732f2ad70f3. A byte is a record of its
 \* code and a witness, so a copied payload keeps its positions. Ideal is the
 \* state of a row at a byte count, defined from the row grammar only.
-EXTENDS Naturals, Integers, Sequences
+EXTENDS FlightEmptyItemCore
 
 CONSTANT SliceMax
 
@@ -38,7 +38,7 @@ Finish(st, c, i, lastIdx) ==
            ev == IF st.tag = BTag
                  THEN [k |-> "buffer", id |-> st.id, parts |-> <<last>>]
                  ELSE [k |-> "row", id |-> st.id, tag |-> st.tag, parts |-> Append(st.buf, last)]
-       IN Res(Reset, lastIdx + (IF st.rs = "nl" THEN 1 ELSE 0), <<ev>>, FALSE)
+       IN Res(Reset, Resume(lastIdx, st.rs = "nl"), <<ev>>, FALSE)
   ELSE LET rest == Slice(c, i, L) IN
        IF st.tag = BTag
        THEN Res([st EXCEPT !.len = @ - (L - i)], i,
@@ -62,7 +62,7 @@ Iter(st, c, i) ==
          ELSE Res([st EXCEPT !.len = Fold(@, b)], i + 1, <<>>, FALSE)
     [] st.rs = "nl" -> Finish(st, c, i, IndexOf(c, NL, i))
     [] st.rs = "blen" ->
-         Finish(st, c, i, IF i + st.len > Len(c) THEN -1 ELSE i + st.len)
+         Finish(st, c, i, LengthEnd(i, st.len, Len(c)))
 
 \* ---- Row grammar (independent of Iter) ----
 \* A length row: ID digits, ":", tag, length digits, ",", n payload bytes.

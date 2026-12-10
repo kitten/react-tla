@@ -6,7 +6,7 @@
 \* and the regular queue. Init is every state of a local universe that
 \* satisfies the inductive invariant, not only reachable states. LLP 0180
 \* B4 maps a step violation at any size into this universe.
-EXTENDS Naturals, Sequences, FiniteSets
+EXTENDS FlightEmptyItemCore, FiniteSets
 
 CONSTANTS MaxNext, MaxItems
 
@@ -16,9 +16,7 @@ vars == <<next, tasks, open, defs, streams, sopen, iw, W>>
 \* W is the regular queue in push order. LLP 0146 B5 gives the wire order
 \* of these rows, so flushes do not change W. z marks a zero-length
 \* length row. own is ghost: the owner of an empty definition, else id.
-Rw(k, x) == [k |-> k, id |-> x, z |-> FALSE, own |-> x]
 DefRow(d, z, o) == [k |-> "def", id |-> d, z |-> z, own |-> IF z THEN o ELSE d]
-ItemRow(s, z) == [Rw("item", s) EXCEPT !.z = z]
 Walkers == open \cup iw
 
 \* ---- Live operators ----
@@ -79,13 +77,13 @@ EndItem(s) ==
 \* pair at the stream ID. z is an empty view.
 BinaryItem(s, z) ==
   /\ s \in sopen \ iw
-  /\ W' = Append(W, ItemRow(s, z))
+  /\ W' = AppendBinary(W, s, z)
   /\ UNCHANGED <<next, tasks, open, defs, streams, sopen, iw>>
 
 \* progress with done: the C row at the stream ID ends the stream.
 Close(s) ==
   /\ s \in sopen \ iw
-  /\ W' = Append(W, Rw("close", s))
+  /\ W' = AppendClose(W, s)
   /\ sopen' = sopen \ {s}
   /\ UNCHANGED <<next, tasks, open, defs, streams, iw>>
 
@@ -102,7 +100,7 @@ Next ==
 Ids == 0 .. next - 1
 P == 1 .. Len(W)
 Closing(x) == IF x \in tasks THEN "model" ELSE "close"
-At(k, x, p) == W[p].k = k /\ W[p].id = x
+At(k, x, p) == AtRow(W, k, x, p)
 
 (* Each row has one role. A definition ID is fresh and has one row. An
    item row lies between the start and close rows of its stream.
@@ -123,10 +121,10 @@ PlacementRole ==
   /\ \A d \in defs : \E p \in P : At("def", d, p)
   /\ \A t \in tasks \ open : \E p \in P : At("model", t, p)
   /\ \A s \in streams : \E p \in P : At("start", s, p)
-  /\ \A s \in streams \ sopen : \E p \in P : At("close", s, p)
+  /\ ClosedHaveClose(W, streams \ sopen)
   /\ \A p, q \in P : W[p].k = "start" /\ At("close", W[p].id, q) => p < q
   /\ \A p \in P : W[p].k = "item" => \E q \in 1 .. p - 1 : At("start", W[p].id, q)
-  /\ \A p, q \in P : W[p].k = "item" /\ At("close", W[p].id, q) => p < q
+  /\ CloseAfterItems(W)
 
 (* An empty row's owner is still open, or the owner's own newline row (a
    model row or a C row, never empty) follows it in the word.

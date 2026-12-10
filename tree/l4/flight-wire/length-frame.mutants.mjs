@@ -16,13 +16,13 @@ export default [
     find: '77, 109, 86}\nLengthTagged', replace: '77, 109}\nLengthTagged' },
   // Payload: a row whose last byte ends the slice is stashed, not dispatched.
   { ...step, name: 'length-frame-stash-at-slice-end',
-    find: 'IF i + st.len > Len(c) THEN -1', replace: 'IF i + st.len >= Len(c) THEN -1' },
+    find: 'LengthEnd(i, st.len, Len(c))', replace: 'IF i + st.len >= Len(c) THEN -1 ELSE i + st.len' },
   // Payload: the end index ignores the bytes already parsed in the slice.
   { ...step, name: 'length-frame-end-ignores-index',
-    find: 'ELSE i + st.len)', replace: 'ELSE st.len)' },
+    find: 'LengthEnd(i, st.len, Len(c))', replace: 'IF i + st.len > Len(c) THEN -1 ELSE st.len' },
   // Payload: a length row skips the next byte, as a newline row does.
   { ...step, name: 'length-frame-skip-after-length-row',
-    find: 'lastIdx + (IF st.rs = "nl" THEN 1 ELSE 0)', replace: 'lastIdx + 1' },
+    find: 'Resume(lastIdx, st.rs = "nl")', replace: 'lastIdx + 1' },
   // Payload: a stash does not count down the remaining length.
   { ...step, name: 'length-frame-stash-keeps-length',
     find: '!.buf = Append(@, rest), !.len = @ - (L - i)', replace: '!.buf = Append(@, rest), !.len = @' },
@@ -31,7 +31,7 @@ export default [
     find: '!.buf = Append(@, rest)', replace: '!.buf = <<rest>> \\o @' },
   // Reset: the next row starts with the dispatched bytes buffered.
   { ...step, name: 'length-frame-reset-keeps-buffer',
-    find: 'IN Res(Reset, lastIdx', replace: 'IN Res([Reset EXCEPT !.buf = Append(st.buf, last)], lastIdx' },
+    find: 'IN Res(Reset, Resume(lastIdx', replace: 'IN Res([Reset EXCEPT !.buf = Append(st.buf, last)], Resume(lastIdx' },
   // Zero length: the row dispatches at its comma, before a later byte.
   { ...step, name: 'length-frame-empty-at-comma',
     find: 'IF b = Comma THEN Res([st EXCEPT !.rs = "blen"], i + 1, <<>>, FALSE)',

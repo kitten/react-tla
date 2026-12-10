@@ -19,7 +19,7 @@ export default [
     find: "/\\ sopen' = sopen \\ {s}", replace: "/\\ sopen' = sopen" },
   // Server: done ends the stream without its C row.
   { ...followed, name: 'empty-close-drops-row',
-    find: "/\\ W' = Append(W, Rw(\"close\", s))", replace: "/\\ W' = W" },
+    find: "/\\ W' = AppendClose(W, s)", replace: "/\\ W' = W" },
   // Server: a walk that already pushed its row queues another pair.
   { ...followed, name: 'empty-definition-after-walk',
     find: 'Walkers == open \\cup iw', replace: 'Walkers == tasks \\cup iw' },
@@ -30,5 +30,5 @@ export default [
   { ...drained, name: 'empty-drained-definition-after-walk',
     find: 'Walkers == open \\cup iw', replace: 'Walkers == tasks \\cup iw' },
   { ...drained, name: 'empty-drained-close-drops-row',
-    find: "/\\ W' = Append(W, Rw(\"close\", s))", replace: "/\\ W' = W" },
+    find: "/\\ W' = AppendClose(W, s)", replace: "/\\ W' = W" },
 ];

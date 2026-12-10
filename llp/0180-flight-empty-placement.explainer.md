@@ -247,9 +247,9 @@ when the retry row of the same task arrives.
 Prose-only.
 
 - **Source correspondence.** B1 and the operators of B2 are hand
-  readings. No run relates the JavaScript text to the live operators.
-  Synchronous stream progress and walk nesting are overapproximated by
-  free interleaving.
+  readings except for the scoped statement slice in B7. Synchronous
+  stream progress and walk nesting are overapproximated by free
+  interleaving.
 - **Success and transport.** That every task finishes and every
   stream reaches `done` is the success premise of the row. FIFO
   delivery of every byte is the transport premise (W). The lemma
@@ -262,6 +262,67 @@ Prose-only.
   dispatch stay with LLPs 0097 and 0099.
 
 No producer row closes. Q62 is unchanged.
+
+### B7: Direct ArrayBuffer items in successful async iterables
+
+Prose-only. No checker configuration names this rule. The proof and
+source harness are checked separately.
+
+Scope: pinned main-only Node production, direct native ArrayBuffer items
+at an already opened x/X stream, ending in a fulfilled done with undefined
+return. No accessor effects, detached or growing buffers, errors, or
+callback reentrancy. The binding starts with the producer pending and the
+client start row having installed the corresponding initialized stream
+entry. The producer step must not be in an item walk. Keep regular FIFO
+and stable byte delivery as premises. IDs must survive the parser's
+32-bit hex accumulation as the same numeric keys.
+
+The local reduction comes before checking examples:
+
+1. The append reads the current stream ID and buffer view, not the
+   preceding queue. Production conversion yields a zero-length view
+   for an empty native ArrayBuffer. Dropping the sentinel when
+   projecting the pair leaves one item of that ID; the counter and
+   stream openness do not change. Done with undefined appends the
+   newline C row at that ID and changes pending to completed. The
+   queue prefix is an arbitrary frame. This is a statement-boundary
+   mapping, not a simulation of scheduling or an allocator proof.
+2. Under PlacementRole, each such item in the drained stream has a
+   strictly later, nonempty close row. It need not be adjacent. After
+   the header comma, the zero-length state has an empty accumulator.
+   The loop cannot stash a payload for that row: with input remaining,
+   the end index equals the current cursor. If the comma hit the end
+   of a slice, the cursor instead waits for another nonempty slice.
+   Thus the next step has just two availability classes, no byte yet
+   and some byte. The availability inequality is the only use of
+   the slice length in this branch. Neither the byte value nor
+   the prefix contents affect the empty dispatch. This reduces the
+   local timing question without bounding whole streams or transport.
+3. By FIFO, the first byte beyond the comma arrives at or before
+   the first close byte. The dispatch leaves that byte available for
+   the next row, even if it is in a different slice from the comma.
+   The A dispatch resolves to the established stream entry and
+   invokes enqueueValue before the C row can invoke close.
+
+The source harness executes selected pinned statement bodies after
+removing Flow syntax, with the runtime outside the slice supplied as
+explicit boundary operations. Its checks are executable correspondence
+controls under the preceding reduction, not a verified JS-to-TLA
+translator. The proof checks arbitrary append inputs, a later close
+witness, and zero cursor advance. It uses shared nonrecursive
+operators called by BinaryItem, Close, PlacementRole and Iter.
+The direct proof import of the full modules is blocked by tla-ts 0.0.20
+(`Expr.Anon: Recursive`). A later close witness is nonempty by the
+close-row typing clause of PlacementRole and by the pinned C append.
+
+
+`FlightEmptyItemProof.tla` checks `BinaryAppend`, `CloseAppend`,
+`LaterClose` and `NextByte`.
+
+The mixed-word framing before the comma, installation of the stream
+controller, FIFO, and progress to done are separate premises. This
+does not relate stream items to FlightDefinitionPublication, whose
+ID is instead a fresh definition slot. No Q62 or coverage change.
 
 ## Boundary contract
 
@@ -365,3 +426,10 @@ It is a partial check, not a `pnpm check` pass. Completion of the
 matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
 transport premises.
+
+For the scoped B7 binding, using a local React object store:
+
+```sh
+node scripts/check-flight-empty-item-source.mjs <local-react-checkout>
+pnpm --config.verify-deps-before-run=false --offline check:proofs --only FlightEmptyItemProof
+```
