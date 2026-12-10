@@ -246,4 +246,65 @@ LEMMA FrameCommittedHistory ==
 <1>4. SlotValue(k,obj[FieldSlot(k)])' BY <1>1, <1>2, <1>3
 <1>. QED BY <1>2, <1>4 DEF Committed, RvPs, FieldHistory
 
+\* Dispatch the live Family H client action. Only the done return
+\* can change refs once the root is committed.
+LEMMA CommittedClientRefs ==
+  ASSUME RP, Committed, ClientStep, ~(dpc = "wake" /\ rpc = "done")
+  PROVE UNCHANGED refs
+<1>1. dpc \notin {"idle", "ret"} BY DEF ClientStep
+<1>2. dpc \in {"start", "wake", "D1019", "D1040", "T370"}
+  BY <1>1 DEF Committed
+<1>3. CASE dpc = "start"
+  <2>1. dlab \in {"imp", "reg", "read0"} BY <1>3 DEF RP
+  <2>2. CASE dlab = "imp"
+    <3>1. E3745 BY <1>3, <2>2, ClientBy
+    <3>. QED BY <3>1 DEF E3745
+  <2>3. CASE dlab = "reg"
+    <3>1. E3745 BY <1>3, <2>3, ClientBy
+    <3>. QED BY <3>1 DEF E3745
+  <2>4. CASE dlab = "read0"
+    <3>1. D!T325 BY <1>3, <2>4, ClientBy
+    <3>. QED BY <3>1 DEF D!T325
+  <2>. QED BY <2>1, <2>2, <2>3, <2>4
+<1>4. CASE dpc = "wake"
+  <2>1. rpc # "done" BY <1>4
+  <2>2. D!WakeStep BY <1>4, <2>1, ClientBy
+  <2>. QED BY <2>2 DEF D!WakeStep
+<1>5. CASE dpc = "D1019"
+  <2>1. D!D1019 BY <1>5, ClientBy
+  <2>. QED BY <2>1 DEF D!D1019, D!client
+<1>6. CASE dpc = "D1040"
+  <2>1. D!D1040 BY <1>6, ClientBy
+  <2>. QED BY <2>1 DEF D!D1040
+<1>7. CASE dpc = "T370"
+  <2>1. D!T370 BY <1>7, ClientBy
+  <2>. QED BY <2>1 DEF D!T370
+<1>. QED BY <1>2, <1>3, <1>4, <1>5, <1>6, <1>7
+
+\* Local post-commit preservation. The state facts and allocation
+\* monotonicity are premises, not a temporal history invariant.
+LEMMA CommittedHistoryStep ==
+  ASSUME CP, RA, RI, RP, IDP, RvVI, InstalledAllocation, Unique,
+         NEW CONSTANT k \in 1 .. NF, Committed, FieldHistory(k),
+         [Next]_vars, UNCHANGED in, Allocation \subseteq Allocation'
+  PROVE Committed' /\ FieldHistory(k)'
+<1>1. CASE ClientStep
+  <2>1. Committed' /\ (~(dpc = "wake" /\ rpc = "done") => UNCHANGED obj)
+    BY <1>1, CommittedClient
+  <2>2. CASE dpc = "wake" /\ rpc = "done"
+    BY <1>1, <2>1, <2>2, WakeHistory
+  <2>3. CASE ~(dpc = "wake" /\ rpc = "done")
+    <3>1. UNCHANGED refs BY <1>1, <2>3, CommittedClientRefs
+    <3>. QED BY <2>1, <2>3, <3>1, FrameCommittedHistory
+  <2>. QED BY <2>2, <2>3
+<1>2. CASE Producer \/ BeginRow \/ BeginRead \/ EndClient \/ UNCHANGED vars
+  <2>1. Committed' /\ UNCHANGED obj BY <1>2, CommittedNonClient
+  <2>2. UNCHANGED refs
+    <3>1. CASE Producer BY <3>1, ProducerKeeps
+    <3>2. CASE BeginRow \/ BeginRead \/ EndClient BY <3>2, EdgeKeeps
+    <3>3. CASE UNCHANGED vars BY <3>3 DEF vars, clientV, dstate
+    <3>. QED BY <1>2, <3>1, <3>2, <3>3
+  <2>. QED BY <2>1, <2>2, FrameCommittedHistory
+<1>. QED BY <1>1, <1>2 DEF Next, Client, Finished
+
 ====
