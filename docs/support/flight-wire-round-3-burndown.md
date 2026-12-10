@@ -868,3 +868,10 @@ wire projection, decoder queue alignment and explicit active-row coverage.
 The separate close count premise is still needed for producer queues.
 Neither follower root completion nor Q62 follows. The four audit controls
 are available through `wire-cut.mjs` alongside the two delivery proofs.
+
+The audited plain composition from `78b0ed2` checks 254 obligations
+and six controls. Plain CSpec projects to the flush-core Spec, and
+the submitted word and `CRows(dec)` are related by the live transport
+binding and authored certificate. The latter is the dispatched prefix
+of the former. The proof does not yet apply the client refinement or
+its laws to this writer. Liveness, source transfer and Q62 remain open.
