@@ -1431,3 +1431,11 @@ current objects rather than entry snapshots, and both roots must be
 released. The audit reproduced 25 transfer and 16 temporal obligations
 and rejected removal of idle. This does not prove sample existence,
 non-null results, ordinal equality, completion or coverage closure.
+
+The audited import-write proof in `f087c29` gives a complete follower
+successor tuple under readiness and selected result membership. It
+checks dequeue, pending decrement, wire and client-queue appends, and
+backpressure updates. Same-result projection still assumes the actual
+kept driver write. The audit reproduced 15 obligations and three
+controls. Summary counts 14 without the module support check. No step
+is scheduled by this proof, and no coverage unit closes.
