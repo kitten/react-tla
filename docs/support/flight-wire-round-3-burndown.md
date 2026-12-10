@@ -1031,6 +1031,23 @@ unfinished default-engine parity pairs match. The exact checker's text
 evaluation error is unchanged. The live zero-width producer binding
 and arbitrary-size refinement remain open. No coverage unit closes.
 
+The audited root capture from `9c0bf17` checks 241 obligations and
+three controls. The exact enqueued root row stays fixed through flush
+and regular BeginRow, with encoded and raw representations tracked
+separately. Java TLC 2.19 stopped on an existing substituted
+UNCHANGED expression before either witness. Using the repository's
+default everystate 0.4.7 checker, both unchanged shared and distinct
+reference witnesses reached regular BeginRow. No cross-run row
+correspondence is established.
+
+The audited kept-import follower guard from `c2fda7e` checks 25
+paired guard obligations and 23 single-run latch obligations, with
+four controls and both K4 witnesses. Projection supplies the follower
+head. Idle, import phase and a live destination remain required, and
+the true result additionally needs capacity. The latch theorem is
+one-run and is not instantiated into the paired admission proof.
+Phase arrival, product totality and Q62 remain open.
+
 The audited positive-width record client from `4914181` derives
 WordNext and Idle for live lengthening dispatch, then proves the image
 safety spec and all ten B13 laws under the ref writer hypotheses.
