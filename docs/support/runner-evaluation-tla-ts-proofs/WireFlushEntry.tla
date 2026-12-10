@@ -55,6 +55,23 @@ THEOREM ReadyAfterPairedEntry ==
 <1>3. simp' = simp BY DEF Sm!Sched, Sm!callerV
 <1>. QED BY ONLY <1>1, <1>2, <1>3 DEF Sm!Results, SImportReady, SImportPhase
 
+\* The one-run PipeSuccessor and DrainSuccessor equations supply the
+\* follower action here. No driver arrival, phase match, or retry premise
+\* is needed. This transports the projection and admits both results;
+\* it does not execute an import or establish that a flow guard will hold.
+THEOREM ReadyAfterFollowerFlow ==
+  ASSUME Ty, WRelP, bimp # <<>>, Head(bimp).ref[2] \in KK,
+         UNCHANGED B!vars, Sm!Sched, Sm!FlushStart, Sm!S!Pipe \/ Sm!S!Drain
+  PROVE  /\ UNCHANGED <<WRel, WRelP, IKq, IKp>>
+         /\ SImportReady'
+         /\ FALSE \in Sm!Results' /\ TRUE \in Sm!Results'
+<1>1. UNCHANGED <<WRel, WRelP, IKq, IKp>> BY EntryTransportFrame
+<1>2. scpc' = "idle" /\ sncap' = TRUE /\ sph' = "imp" /\ simp' = simp
+  BY DEF Sm!Sched, Sm!FlushStart, Sm!callerV
+<1>3. sfd' BY DEF Sm!S!Pipe, Sm!S!Drain, Sm!S!Flow
+<1>4. simp # <<>> BY KeptImportHead
+<1>. QED BY ONLY <1>1, <1>2, <1>3, <1>4 DEF SImportReady, SImportPhase, Sm!Results
+
 THEOREM InitialTransport ==
   ASSUME B!Init, Sm!Init
   PROVE  WRel /\ WRelP /\ IKq /\ IKp
