@@ -505,3 +505,30 @@ cannot release the root at that wake's return. The lemmas neither
 establish the projection along a deletion run nor prove the product
 step that cuts an unmatched follower release. No released-value
 agreement, completion preservation or Q62 closure is claimed.
+
+## Follow-up: retained-list projection in a conditional deletion product
+
+The audit of `4512c9c` reproduced RootRow (247 obligations, 18 s),
+RootListProj (1,314 obligations, 162 s), and all 15 committed controls
+on tla-ts 0.0.20. RootAccount must be checked separately. The
+standalone runner now uses a cache directory inside each staged
+run, regardless of the caller's environment. The two-instance
+proof's front-end cost still exceeds the per-case target.
+
+The product derives per-list count projection under renaming and
+relates kept chunk statuses up to resolved/initialized equivalence.
+At a shared kept-key wake it derives the removed outside count.
+If that count is positive, the driver stays blocked at return.
+A follower release at that point would disagree. This gives a
+criterion for K3, not an enabled or reachable cut transition.
+
+RowP covers only root rows with all fields non-root references of
+kind `"$"`, with IDs 0–3. It does not cover text, null or Promise
+fields. It fixes the kept fields, renamings and K2. The product
+also assumes the two runs' ID and row premises and the actual
+parsed rows. RowPSat witnesses consistent constants, not a run
+satisfying those premises. The joint steps require both runs to
+advance, so these theorems do not show that every allowed driver
+step has a matching follower. Wire correspondence and matching
+step existence remain open, as do released values, completion
+and Q62.

@@ -539,3 +539,13 @@ positive RetP hypothesis excludes the two scalar-return profiles.
 Record width and the live U/units obligations, the other two producers'
 row maps, actual dispatch order and source transfer remain open.
 No iterator cell or producer row closes.
+
+The audited retained-list projection from `4512c9c` derives
+the per-list counts and K3 mismatch criterion in a conditional
+two-run product. The audit reproduced 247 and 1,314 obligations
+and all 15 controls. The [proof record](runner-evaluation-tla-ts-proofs.md#follow-up-retained-list-projection-in-a-conditional-deletion-product)
+distinguishes the all-reference, fixed-ID row premise from
+actual run validity. Joint steps still need wire correspondence
+and follower totality. Neither cut reachability nor released-value
+or completion preservation is proved. Coverage remains 35 open
+producer rows, 76 open iterator cells and two counted failures.
