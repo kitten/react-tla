@@ -1,5 +1,5 @@
 ---- MODULE RootWrittenOrdinal ----
-EXTENDS RootOccurrenceIds
+EXTENDS RootOccurrenceIds, RootLiveAllocation
 LOCAL D == INSTANCE RootOrdinalDeletion
 
 \* Use the live run's FiniteSets instance. The set being counted is
@@ -104,4 +104,136 @@ THEOREM FullWrittenAlignment ==
 <1>1. D!ExactWritten(input,bw,n) BY WrittenAtExact
 <1>2. D!ExactWritten(D!Small(input,sel),sw,m) BY WrittenAtExact
 <1>. QED BY <1>1, <1>2, D!WrittenAlignment
+
+CursorBound == rcur <= NF + 1
+
+LEMMA CursorBoundStep ==
+  ASSUME CP, HI, Capture, CursorBound, [Next]_vars
+  PROVE CursorBound'
+<1>1. CASE CallerStep
+  <2>1. CASE C!R3686
+    <3>1. cpc = "R3686" /\ rcur' = rcur + 1 BY <2>1 DEF C!R3686
+    <3>2. Writing BY <3>1 DEF Writing
+    <3>3. ~Complete BY <3>2 DEF Capture, CursorOK
+    <3>4. rcur \in Int /\ NF \in Int BY DEF HI, HP, CP
+    <3>. QED BY <3>1, <3>3, <3>4 DEF Complete, CursorBound
+  <2>2. CASE ~C!R3686
+    <3>1. UNCHANGED rcur BY <1>1, <2>2, CallerShape
+    <3>. QED BY <3>1 DEF CursorBound
+  <2>. QED BY <2>1, <2>2
+<1>2. CASE ~CallerStep
+  <2>1. UNCHANGED rcur
+    BY <1>2 DEF Next, Producer, Client, Sched, BeginWalk, Begin, EndWalk, FlushImp, FlushReg,
+      BeginRow, ClientStep, EndClient, BeginRead, Finished, vars, callerV
+  <2>. QED BY <2>1 DEF CursorBound
+<1>. QED BY <1>1, <1>2
+
+LEMMA LiveCursorBound ==
+  ASSUME CP
+  PROVE Spec => []CursorBound
+<1>1. Spec => [](HI /\ Capture) BY CaptureSpec
+<1>2. Init => CursorBound BY DEF Init, CP, CursorBound
+<1>3. HI /\ Capture /\ CursorBound /\ [Next]_vars => CursorBound'
+  BY CursorBoundStep
+<1>. QED BY <1>1, <1>2, <1>3, PTL DEF Spec
+
+LEMMA CompleteCut ==
+  ASSUME CP, HI, Capture, Complete, CursorBound
+  PROVE Cut = NF
+<1>1. rcur \in Int /\ NF \in Int BY DEF CP, HI, HP
+<1>2. rcur - 1 = NF BY <1>1 DEF Complete, CursorBound
+<1>3. ~Writing BY DEF Capture, CursorOK
+<1>4. ~CurrentWritten BY <1>3 DEF CurrentWritten, Writing
+<1>. QED BY <1>2, <1>4 DEF Cut
+
+\* Snapshot of the actual parser row, at any parse state, including entry.
+OrdinalRow(input,w,n,row) ==
+  /\ DOMAIN row = D!Idx(n)
+  /\ D!ExactWritten(input,w,n)
+  /\ \A j \in D!Idx(n) : row[j] = <<D!Slot(j), <<"$", w[D!Symbol(input,j)]>>>>
+
+LEMMA FrozenSlot ==
+  ASSUME CP, HI, Complete, StoredSource, NEW j \in 1 .. NF
+  PROVE Text[j] = <<D!Slot(j), <<"$", ws[D!Symbol(in,j)]>>>>
+<1>1. Keys(Captured.toks,NF) /\ SourceToken(j)
+  BY CapturedKeys, CapturedSourceToken
+<1>2. Text[j] = <<A!Order[j], C!B!ById(ws[SourceSym(A!Order[j])])>>
+  BY <1>1, EncodeSourceReference DEF Text, SourceToken
+<1>3. A!Order[j] = D!Slot(j) BY DEF CP, A!Order, D!Slot
+<1>4. SourceSym(A!Order[j]) = D!Symbol(in,j)
+  BY <1>3 DEF SourceSym, C!B!Sym, D!Symbol, D!SourceSym, D!Desc
+<1>. QED BY <1>2, <1>3, <1>4 DEF C!B!ById
+
+LEMMA ParseOrdinalRow ==
+  ASSUME CP, HI, RowIdentity, StoredSource, dpc \in ParseS,
+         Cut = NF => D!ExactWritten(in,ws,NF), Capture, CursorBound
+  PROVE Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow)
+<1>1. Complete /\ prow = Text BY DEF RowIdentity
+<1>2. Cut = NF BY <1>1, CompleteCut
+<1>3. DOMAIN prow = 1 .. NF BY <1>1 DEF Text, EncRowH
+<1>4. IsSq(prow) BY DEF HI, HC, RowGood
+<1>5. DOMAIN prow = 1 .. Len(prow) /\ Len(prow) \in Nat BY <1>4, SqLen
+<1>6. Len(prow) = NF
+  <2>1. NF \in Nat \ {0} BY DEF CP
+  <2>2. NF \in DOMAIN prow BY <1>3, <2>1
+  <2>3. Len(prow) \in Nat \ {0} BY <1>5, <2>2
+  <2>4. Len(prow) \in DOMAIN prow BY <1>5, <2>3
+  <2>. QED BY <1>3, <1>5, <2>2, <2>4
+<1>7. \A j \in D!Idx(NF) : prow[j] = <<D!Slot(j), <<"$", ws[D!Symbol(in,j)]>>>>
+  BY <1>1, FrozenSlot DEF D!Idx
+<1>. QED BY <1>1, <1>2, <1>3, <1>6, <1>7 DEF OrdinalRow, D!Idx
+
+THEOREM LiveParseOrdinalRow ==
+  ASSUME CP
+  PROVE Spec => [](dpc \in ParseS =>
+    Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow))
+<1>1. Spec => [](HI /\ Capture /\ RowIdentity /\ StoredSource /\ CursorBound)
+  BY CaptureSpec, LiveRowIdentity, TokenSourceSpec, LiveCursorBound, PTL DEF TokenSource
+<1>2. Spec => [](Cut = NF => D!ExactWritten(in,ws,NF)) BY LiveExactWritten
+<1>3. HI /\ Capture /\ RowIdentity /\ StoredSource /\ CursorBound /\
+       (Cut = NF => D!ExactWritten(in,ws,NF)) /\ dpc \in ParseS =>
+       Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow)
+  BY ParseOrdinalRow
+<1>. QED BY <1>1, <1>2, <1>3, PTL
+
+\* The row retained by the actual P1344 transition, not just its active slot.
+THEOREM LiveP1344OrdinalRow ==
+  ASSUME CP
+  PROVE Spec => [](P1344 => Len(prow') = NF /\ OrdinalRow(in,ws,NF,prow'))
+<1>1. P1344 => dpc \in ParseS /\ UNCHANGED prow BY DEF P1344, ParseS
+<1>2. P1344 /\ (dpc \in ParseS =>
+        Complete /\ prow = Text /\ Len(prow) = NF /\ OrdinalRow(in,ws,NF,prow))
+      => Len(prow') = NF /\ OrdinalRow(in,ws,NF,prow') BY <1>1
+<1>. QED BY <1>2, LiveParseOrdinalRow, PTL
+
+\* Instantiate the two snapshots at supplied parse states. No paired
+\* behavior, schedule, or full RowP is constructed.
+THEOREM KeptParseRefs ==
+  ASSUME NEW n \in Nat, NEW m \in Nat, NEW pool, NEW input, NEW sel,
+         D!Input(n,pool,input), D!Ordered(n,sel), DOMAIN sel = D!Idx(m),
+         D!IsFiniteSet(pool), D!FirstClosed(n,input,sel),
+         NEW bw, NEW sw, NEW br, NEW sr,
+         OrdinalRow(input,bw,n,br), OrdinalRow(D!Small(input,sel),sw,m,sr),
+         NEW j \in D!Keep(sel)
+  PROVE /\ br[j][2][2] \in DOMAIN D!Sg(n,input,sel)
+        /\ sr[D!Pos(sel)[j]] =
+             <<D!Slot(D!Pos(sel)[j]), <<"$", D!Sg(n,input,sel)[br[j][2][2]]>>>>
+<1>1. j \in D!Idx(n) BY DEF D!Keep, D!Ordered
+<1>2. D!Pos(sel)[j] \in DOMAIN sel BY D!Position
+<1>a. D!Symbol(D!Small(input,sel),D!Pos(sel)[j]) = D!Symbol(input,j)
+  <2>1. sel[D!Pos(sel)[j]] = j BY D!Position
+  <2>2. D!Small(input,sel)[D!Slot(D!Pos(sel)[j])] = input[D!Slot(j)]
+    BY <1>2, <2>1 DEF D!Small, D!Slot
+  <2>. QED BY <2>2 DEF D!Symbol, D!Desc
+<1>3. /\ D!Symbol(input,j) \in DOMAIN bw \cap DOMAIN sw
+      /\ bw[D!Symbol(input,j)] \in DOMAIN D!Sg(n,input,sel)
+      /\ sw[D!Symbol(input,j)] = D!Sg(n,input,sel)[bw[D!Symbol(input,j)]]
+  <2>1. D!ExactWritten(input,bw,n) /\ D!ExactWritten(D!Small(input,sel),sw,m)
+    BY DEF OrdinalRow
+  <2>. QED BY <2>1, D!WrittenAlignment
+<1>4. br[j][2][2] = bw[D!Symbol(input,j)] BY <1>1 DEF OrdinalRow
+<1>5. sr[D!Pos(sel)[j]] =
+      <<D!Slot(D!Pos(sel)[j]), <<"$", sw[D!Symbol(input,j)]>>>>
+  BY <1>2, <1>a DEF OrdinalRow
+<1>. QED BY <1>3, <1>4, <1>5
 ====
