@@ -2,6 +2,7 @@
 // --handoff checks the two-run guard and frames instead of the one-run interface.
 // --parse-value checks the conditional parsed-value step induction.
 // --import-key checks conditional import provenance and its paired read.
+// --allocated-read checks live allocation provenance and the single-run read.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,10 +12,11 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
-const mode = ['--handoff', '--import-key', '--parse-value'].includes(args[0]) ? args.shift() : undefined;
+const mode = ['--handoff', '--import-key', '--parse-value', '--allocated-read'].includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
+const allocatedRead = mode === '--allocated-read';
 const tla = args.shift() ?? process.env.TLA_TS;
 if (!tla || JSON.parse(readFileSync(join(tla, 'package.json'), 'utf8')).version !== '0.0.20') {
   throw new Error('Supply an installed tla-ts 0.0.20 package directory');
@@ -28,14 +30,31 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
 const handoffProof = 'RootFieldHandoff';
 const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
-const modules = parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = parseValue
+const allocated = 'ImportAllocatedRead';
+const modules = allocatedRead
+  ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
+  : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
+const staged = allocatedRead
+  ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
+    'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
+    'ReleaseValueRun', 'ImportKeyRead', proof, allocated]
+  : parseValue
   ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue']
   : importKey
   ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
   : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
-const controls = parseValue ? [
+const controls = allocatedRead ? [
+  { name: 'delivery-without-queue-provenance', file: allocated, module: allocated,
+    theorem: 'DeliveredPair', find: 'HI, QueueAllocation, Delivered(i)',
+    replace: 'HI, StartMatch, Delivered(i)' },
+  { name: 'installed-without-allocation-persistence', file: allocated, module: allocated,
+    theorem: 'AllocatedKeyStep', find: "[Next]_vars, Allocation \\subseteq Allocation'",
+    replace: '[Next]_vars' },
+  { name: 'read-without-chunk-identity', file: allocated, module: allocated,
+    theorem: 'FixedKeyWrite', find: 'ClientStep, dpc = "P2821", FieldId = i',
+    replace: 'ClientStep, dpc = "P2821"' },
+] : parseValue ? [
   { name: 'paired-write-without-key-read', file: 'RootParseValue', module: 'RootParseValue',
     theorem: 'SymbolStep', find: 'bdpc = "P2821", KeyRead,',
     replace: 'bdpc = "P2821",' },
@@ -113,7 +132,7 @@ function range(source, name) {
   return [line(headers[index].index), line(headers[index + 1]?.index ?? source.length) - 1];
 }
 
-function failedLines(output, start, end) {
+function obligationStatuses(output) {
   const proved = new Set();
   const failed = [];
   for (const [, block] of output.matchAll(/@!!BEGIN\n([\s\S]*?)@!!END/g)) {
@@ -122,9 +141,14 @@ function failedLines(output, start, end) {
     const line = Number(/@!!loc:(\d+)/.exec(block)?.[1]);
     const status = /@!!status:([a-z ]+)/.exec(block)?.[1];
     if (status === 'proved' || status === 'trivial') proved.add(id);
-    if (status === 'failed' && line >= start && line <= end) failed.push({ id, line });
+    if (status === 'failed') failed.push({ id, line });
   }
-  return [...new Set(failed.filter(({ id }) => !proved.has(id)).map(({ line }) => line))];
+  return { proved, failed: failed.filter(({ id }) => !proved.has(id)) };
+}
+
+function failedLines(output, start, end) {
+  const { failed } = obligationStatuses(output);
+  return [...new Set(failed.map(({ line }) => line).filter((line) => line >= start && line <= end))];
 }
 
 try {
@@ -135,10 +159,18 @@ try {
   }
   for (const module of modules) {
     const started = Date.now();
-    const result = await run(base, [`${module}.tla`]);
+    const result = await run(base, [...(allocatedRead ? ['--toolbox', '0', '0'] : []), `${module}.tla`]);
     const summary = await run(base, ['--summary', `${module}.tla`]);
-    const proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(result.output)?.[1];
-    const count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
+    let proved, count;
+    if (allocatedRead) {
+      // The 0.0.20 summary can overcount PICK. Use the actual toolbox total.
+      const statuses = obligationStatuses(result.output);
+      proved = statuses.proved.size && !statuses.failed.length && String(statuses.proved.size);
+      count = /@!!type:obligationsnumber\n@!!count:(\d+)/.exec(result.output)?.[1];
+    } else {
+      proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(result.output)?.[1];
+      count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
+    }
     const gaps = /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output);
     if (result.code !== 0 || summary.code !== 0 || !proved || proved !== count || gaps) {
       throw new Error(`FAIL ${module}\n${result.output}\n${summary.output}`);
