@@ -1488,3 +1488,11 @@ and wait frame. The audit reproduced 308 obligations. Live copy
 mutations are detected by the cited ReleaseValue obligations, not
 by rerunning the importing module alone. Combined live preservation,
 sample existence and coverage remain open.
+
+The audited one-step field-history composition in `b45814c` checks the
+live refs frame on non-done client actions and uses the separate wake
+history lemma on a done return. It preserves Committed and FieldHistory
+with explicit input frame and allocation monotonicity. The audit closed
+409 full obligations, including the 58 isolated refs obligations, and
+rejected deletion of the done-wake exclusion. The temporal lift and
+sample conclusion are not part of this step. No coverage unit closes.
