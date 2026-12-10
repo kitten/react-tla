@@ -59,3 +59,26 @@ of a resolved field, routed pending to P2821, compared exact statuses
 instead of classes, removed the status frame, removed the exact init
 guard from the write, or wrote slot 1 instead of the active slot. Each
 case took under 14 seconds in the focused run.
+
+## Retained root objects after parse
+
+`RootCommittedPair` separates the committed-state induction from value
+agreement. Its two client lifts use live RA, RI, RP and IDP. Its
+non-client lifts cover producers, arrival and return edges, and stutter.
+Later arrivals remain admitted. Neither a consumed read nor a unique
+regular row is required. The frame preserves both objects when there
+is no actual driver done return. SOK permits a follower wake step before done, but excludes a
+unilateral follower done return. PInv excludes the joint field-loop
+case when the follower is at wake, so any follower done return is
+paired with a driver done return.
+
+```sh
+node docs/support/runner-evaluation-tla-ts-proofs/root-field-write.mjs --committed-pair <tla-ts-0.0.20-package-dir>
+```
+
+These are symbolic product safety steps. They give no reachability,
+totality, completion, source transfer, finite cutoff, or Q62 conclusion.
+The audit proved all 60 obligations and rejected both controls: admitting
+a unilateral follower done return and using the frame on a driver done
+return. The phase-to-commit handoff and done-return composition are not
+checked here.

@@ -2,6 +2,7 @@
 // --handoff checks the two-run guard and frames instead of the one-run interface.
 // --parse-value checks the conditional parsed-value step induction.
 // --parse-phase checks its composition through both parse ends.
+// --committed-pair checks the two-run post-commit frame.
 // --post-parse checks the one-run committed-root frame.
 // --import-key checks conditional import provenance and its paired read.
 // --paired-allocated-read checks the retained-allocation handoff to paired reads.
@@ -16,10 +17,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
 const modes = ['--handoff', '--import-key', '--parse-value', '--parse-phase',
-  '--allocated-read', '--paired-allocated-read', '--post-parse'];
+  '--allocated-read', '--paired-allocated-read', '--post-parse', '--committed-pair'];
 const mode = modes.includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
 const parsePhase = mode === '--parse-phase';
+const committedPair = mode === '--committed-pair';
 const postParse = mode === '--post-parse';
 const handoff = mode === '--handoff';
 const importKey = mode === '--import-key';
@@ -41,10 +43,11 @@ const handoffDeps = ['RootAccount', 'RootRow', 'RootListProj'];
 const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
 const phase = 'RootParsePhase';
-const modules = postParse ? ['RootRow'] : paired ? ['RootAuthoredAllocation', 'RootLiveAllocation', pairedProof] : allocatedRead
+const committed = 'RootCommittedPair';
+const modules = committedPair ? [committed] : postParse ? ['RootRow'] : paired ? ['RootAuthoredAllocation', 'RootLiveAllocation', pairedProof] : allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
   : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
+const staged = committedPair ? [...handoffDeps, release, proof, 'RootAsyncValue', committed] : postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
     'ReleaseValueRun', 'ImportKeyRead', proof, allocated,
@@ -57,7 +60,12 @@ const staged = postParse ? [...handoffDeps, release, proof] : (allocatedRead || 
   ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
   : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
-const controls = paired ? [
+const controls = committedPair ? [
+  { name: 'follower-alone-done-return', file: 'RootListProj', module: committed, theorem: 'SmallReturnJoint',
+    find: '  \\/ sdpc = "wake" /\\ srpc # "done"\nJOK', replace: '  \\/ sdpc = "wake"\nJOK' },
+  { name: 'frame-with-done-return', file: committed, module: committed, theorem: 'NoReturnValue',
+    find: '[PNext]_pv, VA, ~BgReturn\n', replace: '[PNext]_pv, VA\n' },
+] : paired ? [
   { name: 'authored-without-row-origin', file: 'RootAuthoredAllocation', module: 'RootAuthoredAllocation',
     theorem: 'CapturedReadBinding', find: 'ReadOrigin == \\E r : prow = EncRowH(r) /\\ AuthoredRow(r,pi)',
     replace: 'ReadOrigin == \\E r : AuthoredRow(r,pi)' },
@@ -203,10 +211,10 @@ try {
     const source = readFileSync(join(base, file), 'utf8');
     const result = await run(base, [...(targeted
       ? ['--toolbox', String(range(source, 'CommitSeeds')[0]), String(source.split('\n').length)]
-      : allocatedRead || paired || postParse ? ['--toolbox', '0', '0'] : []), file]);
+      : allocatedRead || paired || postParse || committedPair ? ['--toolbox', '0', '0'] : []), file]);
     const summary = targeted ? { code: 0, output: '' } : await run(base, ['--summary', file]);
     let proved, count;
-    if (allocatedRead || paired || postParse) {
+    if (allocatedRead || paired || postParse || committedPair) {
       // The 0.0.20 summary can overcount PICK. Use the actual toolbox total.
       const statuses = obligationStatuses(result.output);
       proved = statuses.proved.size && !statuses.failed.length && String(statuses.proved.size);
