@@ -523,3 +523,22 @@ the minimal reproduction across everystate, both tla-ts
 versions and Java TLC. The old failing forms remain historical
 evidence. The targeted HostSchedule legacy exception is removed.
 The general `REACT_TLA_ENGINE=legacy` comparison flag remains.
+
+### Certificate quiescence optimization
+
+The audited `YieldFair` optimization uses the same certificate
+safety spec and replaces the four mapped weak-fairness conjuncts
+with eventual permanent producer quiescence. Within that spec
+each nonstuttering step strictly advances a bounded aggregate of
+the item cursor, wire length, read cursor and demand cursor.
+Every admitted behavior therefore has a constant suffix, where
+weak fairness is exactly disabledness of the framed actions.
+The audit checked the four state guards against the live actions.
+
+`unread-done` now reports the same YieldFair violation, exit 13,
+and 9,426 generated / 4,235 distinct states on both engines. Its
+default time went from 75.1 s on the integrated pre-optimization
+model to 11.4 s. `fair-three` passes on both, with 13,476 /
+5,980 states and 10.6 s on everystate. The expected failure,
+success properties and original controls remain. No full shell
+suite was rerun.

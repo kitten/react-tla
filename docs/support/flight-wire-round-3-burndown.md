@@ -706,3 +706,10 @@ wake the lemma unfolds to the release-value AL formula. The
 release-value proof does not yet import that result, and the
 joint step availability, key/value relation and completion
 remain open. No coverage unit closes.
+
+The audited certificate quiescence optimization resolves
+`unread-done` and `fair-three` on everystate. Both match legacy
+and finish in about 11 s. The audit checked the finite-progress
+argument that gives a constant suffix and the exact disabledness
+guards for all four retained weak-fairness obligations. Original
+controls remain in place. The change does not close any Q62 unit.
