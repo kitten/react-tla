@@ -346,3 +346,15 @@ probe, with an estimated eight to nine minutes. Its cost is evaluating
 the primed mapping on each transition. Both remain named runtime
 obstructions. The benchmark comparison is separate and does not change
 the proof checker or model checks.
+
+### Model-checker evaluation for end review
+
+Keep the current model-checking runners and pins. The
+[three-engine evaluation](runner-evaluation-everystate.md) at
+`8a1611d` matched verdicts, exit statuses and state counts wherever
+both engines finished. Everystate 0.4.7 cut split-service from 544 s
+to 217 s, but exact parity was not established on split-fair,
+two-records or demand-fair. Tla-ts 0.0.20 showed no speedup on the
+completed comparisons. Neither candidate meets the migration criteria.
+Continue working on mapped fairness and refinement costs. This is not
+a proof-checker decision; the separate 0.0.20 proof evaluation is pending.
