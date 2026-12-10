@@ -1374,3 +1374,11 @@ P2357 actions. The audit reproduced all 22 committed obligations.
 Changing the carrier for held or pv broke the corresponding fragments.
 This does not identify Init, full ClientStep, Next or temporal LP.
 No coverage unit closes.
+
+The audited written-wake proof in `e1eb1a9` and `325d8aa` binds
+every live parse slot to a written reference and frames the input and
+map on a completed-walk step. At a kept done return, the static KI
+witness, KeptWritten and KeptSources supply the retained allocation
+pair without reading the active wake row. The audit reproduced 73
+emitted obligations and five refutations. Neither one-run result
+supplies the paired temporal seed yet. No coverage unit closes.
