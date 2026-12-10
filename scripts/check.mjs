@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from './checker.mjs';
 import { deep } from './check-deep.mjs';
+import { detail, failureReport, modelVerdict, mutantVerdict, pool, stateCounts } from './check-report.mjs';
 import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, moduleLibraries, read } from './specs.mjs';
 
 // With no options this is the exhaustive check. --quick skips the deep
@@ -55,29 +56,17 @@ function compileModel(sourcePath, output, cfg, verify = false) {
   writeFileSync(cfg, config);
 }
 
-async function pool(items, width, task) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  async function worker() {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await task(items[index]);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(width, items.length) }, () => worker()));
-  return results;
-}
-
 const timings = [];
-async function timed(kind, key, run) {
-  const start = performance.now();
-  const result = await run();
-  const seconds = (performance.now() - start) / 1000;
-  timings.push({ kind, key, seconds: Math.round(seconds * 10) / 10 });
-  return { ...result, seconds };
+function timed(kind, key, run) {
+  return async () => {
+    const start = performance.now();
+    const result = await run();
+    const seconds = (performance.now() - start) / 1000;
+    timings.push({ kind, key, seconds: Math.round(seconds * 10) / 10, status: result.status, ...stateCounts(result.output) });
+    return { ...result, seconds };
+  };
 }
-const took = (result) => (options.timings ? ` (${result.seconds.toFixed(1)}s)` : '');
+const took = (result) => (options.timings ? ` (${detail(result)})` : '');
 
 // A selector matches a model by its cfg name or tree-relative cfg path,
 // and a mutant by its name, its key or the name of the model it checks.
@@ -185,32 +174,51 @@ try {
       console.log(`mutant\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${checked.name}`);
     }
   } else {
+    // Models and mutants share one pool. Each verdict prints as its check
+    // finishes; a failure is reported in full and the other checks go on.
     const models = prepared.filter(({ run }) => run);
-    const modelResults = await pool(models, jobs, ({ key, module, config, libraries }) =>
-      timed('model', key, () => checkModuleAsync(basename(module), basename(config), dirname(module), workers, libraries)));
-    models.forEach(({ name }, index) => {
-      const result = modelResults[index];
-      if (result.status !== 0 || !result.output.includes('No error has been found')) {
-        throw new Error(`${name}\n${result.output}`);
-      }
-      console.log(`PASS ${name}${took(result)}`);
-    });
-
     const running = mutants.filter(({ run }) => run);
-    const mutantResults = await pool(running, jobs, ({ key, moduleFile, config, libraries }) =>
-      timed('mutant', key, () => checkModuleAsync(basename(moduleFile), basename(config), dirname(moduleFile), workers, libraries)));
-    running.forEach(({ name, property, section, checked }, index) => {
-      const result = mutantResults[index];
-      const namedViolation = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
-      const unnamedViolation = section === 'PROPERTY' &&
-        /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(result.output);
-      if (result.status === 0 || (!namedViolation.test(result.output) && !unnamedViolation)) {
-        throw new Error(`${name}: expected violation of ${property}\n${result.output}`);
+    const cases = [
+      ...models.map((model) => ({
+        kind: 'model', key: model.key, label: model.name,
+        check: timed('model', model.key, () => checkModuleAsync(basename(model.module), basename(model.config),
+          dirname(model.module), workers, model.libraries)),
+        verdict: modelVerdict,
+        pass: (result) => `PASS ${model.name}${took(result)}`,
+      })),
+      ...running.map((mutant) => {
+        const { name, key, property, section, checked } = mutant;
+        return {
+          kind: 'mutant', key, label: `${name} against ${checked.name}`,
+          check: timed('mutant', key, () => checkModuleAsync(basename(mutant.moduleFile), basename(mutant.config),
+            dirname(mutant.moduleFile), workers, mutant.libraries)),
+          verdict: (result) => mutantVerdict(result, property, section),
+          pass: (result) => {
+            covered.get(checked.tla).add(property);
+            if (checked.alternate) altCovered.add(checked.cfg);
+            return `PASS ${name} caught by ${property}${checked.alternate ? ` (${checked.name})` : ''}${took(result)}`;
+          },
+        };
+      }),
+    ];
+    const failures = [];
+    let finished = 0;
+    await pool(cases, jobs, (item) => item.check(), (item, result) => {
+      finished += 1;
+      const verdict = result.error ? { pass: false, expected: 'the checker to run' } : item.verdict(result);
+      if (verdict.pass) {
+        console.log(item.pass(result));
+      } else {
+        failures.push(item);
+        console.log(failureReport({ ...item, expected: verdict.expected }, result));
+        console.log(`(${finished} of ${cases.length} checks done, ${failures.length} failed)`);
       }
-      covered.get(checked.tla).add(property);
-      if (checked.alternate) altCovered.add(checked.cfg);
-      console.log(`PASS ${name} caught by ${property}${checked.alternate ? ` (${checked.name})` : ''}${took(result)}`);
     });
+    if (options['timings-json']) writeFileSync(options['timings-json'], `${JSON.stringify(timings, null, 1)}\n`);
+    if (failures.length) {
+      throw new Error(`${failures.length} of ${cases.length} checks failed; coverage was not checked:\n` +
+        failures.map(({ kind, key }) => `  ${kind} ${key}`).join('\n'));
+    }
 
     // A partial check verifies that each property has a declared mutant; only
     // the exhaustive check verifies that each one was caught.
@@ -223,7 +231,6 @@ try {
         }
       }
     }
-    if (options['timings-json']) writeFileSync(options['timings-json'], `${JSON.stringify(timings, null, 1)}\n`);
     if (partial) {
       const skipped = [...prepared.filter(({ run }) => !run), ...mutants.filter(({ run }) => !run)];
       for (const { key, name, deep: isDeep } of skipped.filter(({ deep: isDeep }) => isDeep)) {
