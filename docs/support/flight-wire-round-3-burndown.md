@@ -1080,6 +1080,15 @@ pipe-ahead step preserves transport projection while leaving the
 follower idle. The proof does not establish eventual phase arrival,
 product totality or Q62.
 
+The audited caller ledger from `596cf1b` proves 155 obligations and
+three new controls, alongside the scheduler and root-commit checks.
+The saved equation is stable while the caller runs. The raw ledger
+accounts for the reservation charge before append and the root
+enqueue before raw completion. EndWalk commits using the saved
+cursor and switches the projection to the live queues. Queue typing,
+root synchronization, and the all-run join including BeginWalk
+remain separate. No delivery or coverage closure follows.
+
 The audited live-token lift from `f3dba42` proves the one-run
 TokenSource invariant under CP and discharges SourceToken at P2821
 from the frozen stored tokens. The audit checked 178 token, 176
