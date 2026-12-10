@@ -1415,3 +1415,11 @@ PInit assumption at the suffix boundary or retained-pair premise
 before the seed. The audit reproduced 45 join and 41 refactored
 commit obligations and both controls. Edge existence, progress and
 coverage stay open.
+
+The audited live-start lift in `411dace` maps Detached("imp") on
+the actual pair state to the typed, projected start of the finite
+tuple chain. Its existential conclusion is a sequence of values,
+not steps known to occur. The audit reproduced 41 emitted obligations,
+including 26 start mappings and 7 witness-application obligations.
+The summary lists 40 without the module-level support check. No
+paired execution, scheduling or coverage unit follows.
