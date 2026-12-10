@@ -42,7 +42,7 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireCount.tla',
   'WireCut.tla', 'WireCutOwe.tla', 'WireFlushFollow.tla', 'ImportFlushLatch.tla', 'WireCutMC.tla', 'WireCutMC.cfg',
-  'RootCloseProj.tla', 'RootCloseCount.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
+  'RootCloseProj.tla', 'RootCloseCount.tla', 'RootCloseSync.tla', 'DeliveryDebt.tla', 'RootDeliveryProj.tla',
   'IdpProvenance.tla', 'IdpProducer.tla', 'IdpClient.tla', 'ImportAllocation.tla', 'ImportQueueHead.tla', 'ImportQueueAllocation.tla'].map((name) => join(here, name));
 const modules = ['WireCount', 'WireCut', 'WireCutOwe', 'WireFlushFollow', 'ImportFlushLatch', 'RootCloseCount', 'RootCloseProj',
   'DeliveryDebt', 'RootDeliveryProj', 'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation'];
@@ -141,6 +141,15 @@ const controls = [
     replace: 'ASSUME Sq(imp), Sq(reg), SchedulePending,' },
   { name: 'close-count-no-pending-guard', file: 'FlightScalarSchedule.tla', module: 'RootCloseCount',
     theorem: 'LiveCloseIdleCount', find: 'IF pend = 0 /\\ dest', replace: 'IF dest' },
+  { name: 'import-flush-keeps-head', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
+    theorem: 'FlushImpPendingDelta', find: "imp' = Tail(imp)", replace: "imp' = imp" },
+  { name: 'regular-flush-keeps-head', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
+    theorem: 'FlushRegPendingDelta', find: "reg' = Tail(reg)", replace: "reg' = reg" },
+  { name: 'flush-keeps-pending', file: 'FlightScalarRunWake.tla', module: 'RootCloseCount',
+    theorem: 'FlushImpPendingDelta', find: "pend' = pend - 1", replace: "pend' = pend" },
+  { name: 'retry-root-completes-task', file: 'FlightScalarSchedule.tla', module: 'RootCloseSync',
+    theorem: 'SchedStatus', find: 'rs\' = "walking" /\\ ph\' = "walk"',
+    replace: 'rs\' = "done" /\\ ph\' = "walk"' },
   { name: 'projection-range-subset', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRCard',
     find: '{f[j] : j \\in Idx(sq)} = KIdx(bq)', replace: '{f[j] : j \\in Idx(sq)} \\subseteq KIdx(bq)' },
   { name: 'projection-unordered', file: 'WireProjDef.tla', module: 'WireCount', theorem: 'WRAppLast',
