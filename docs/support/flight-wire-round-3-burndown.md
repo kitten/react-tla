@@ -1292,3 +1292,12 @@ readiness for either import flush result after flow entry. The audit
 closed all 51 obligations in scoped checks with an enlarged Node stack
 and rejected both controls. Every selected action remains a premise.
 No successor existence, scheduling or coverage result follows.
+
+The audited retained-ID extension in `6d49122` extends partial
+injections to permutations fixing root 0 on H's existing ID domain.
+It applies to the retained ranks under explicit ID bounds and proves
+ID-based K2 from first closure. The audit reproduced 76 and 90 emitted
+obligations and all three controls. The summaries count 79 and 96,
+respectively, so these standalone results are not a pass of the
+summary-equality gate. The finite-pool rank bound and full static RowP
+remain unproved. No Q60 reduction or coverage closure follows.
