@@ -1480,3 +1480,11 @@ coverage with both wires framed, using projection at the later
 sample rather than forbidding intervening arrivals. The audit
 reproduced 117 obligations and both controls. Cross-driver debt
 equality, reachability, completion and coverage remain open.
+
+The audited field-history seed in `1113685` establishes FieldHistory'
+at the actual P1237 copy under CP and the parsed-slot prefix. Separate
+local lemmas preserve it at a done wake or with the unchanged object
+and wait frame. The audit reproduced 308 obligations. Live copy
+mutations are detected by the cited ReleaseValue obligations, not
+by rerunning the importing module alone. Combined live preservation,
+sample existence and coverage remain open.
