@@ -1136,3 +1136,17 @@ The audit reproduced all 142 client obligations, seven client controls,
 the join proof and three controls, and the unchanged profile and ten
 model controls. The scalar-only case, source transfer, reachability,
 liveness, completion and Q62 remain outside the result.
+
+The audited static input deletion in `3d386f9` constructs the retained
+input by copying descriptions through the increasing selector. Its
+inverse gives the kept positions and the construction gives identity
+on descriptions. K2 is needed to align first retained occurrences
+with first original occurrences. With an injective description-to-ID
+map and separate `sg`, the proof constructs aligned static rows. The
+two-field witness shows that deleting the preceding distinct symbol can
+move a retained ID from 2 to 1 without changing its description.
+Installed tla-ts 0.0.20 closed all 206 emitted obligations and rejected
+three reconstructed controls. The summary lists 213 slots, seven of
+which are not emitted. Live allocator correspondence, live parse-row
+identity with these static rows, wire and queue relations, K3, K4,
+product totality and Q62 remain outside this result.
