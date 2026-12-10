@@ -616,3 +616,10 @@ the core steps and constants to a live composition, including the
 entry-count identity and the excluded zero-definition record
 writer, remains separate. No fairness, source transfer or Q62
 closure is claimed.
+
+The audited K4 step lemmas from `0a0ec4d` reproduce 102, 75 and
+167 obligations and all 15 controls. The [K4 record](runner-evaluation-tla-ts-proofs-k4.md)
+distinguishes per-step K4W from B12's before-R guarantee. An audit
+probe reaches a drain after R with backpressure on a removed import
+while a kept import remains. The post-R path, driver frame to R,
+and follower flush availability remain open. No coverage closure.
