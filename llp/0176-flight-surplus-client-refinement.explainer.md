@@ -1088,3 +1088,11 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     seconds. The unchanged everystate 0.4.7 profiles passed with 27,806
     and 70,078 distinct states. The independent audit did not rerun
     the existing model mutants.
+19. **Positive-width record prefix.** `FlightSurplusRecordJoinProof`
+    certifies the live submitted `CRows(RIds(wire \o sub))` and
+    dispatched `CRows(dec)` under the ref-writer layout assumptions
+    with positive natural `RetP` and `RetText = FALSE`. The focused
+    tla-ts 0.0.20 audit proved 22 obligations and caught three controls.
+    The shared text join still proves 99 obligations and catches its
+    seven controls. Zero return width and record client safety are
+    outside this result.

@@ -938,3 +938,18 @@ without changing either wire or root object. The slot certificate can
 survive later driver steps without keeping that driver idle. An active
 follower that has not returned cannot take that retirement step yet.
 This does not establish a matching history, completion or Q62.
+
+The audited import queue invariant from `1f6e323` checks 206
+obligations and three new controls, alongside the seven total controls
+for the queue and allocation proofs. Under CP, live producer and client
+import rows carry allocated ID/key pairs. Import entry selects the
+client queue head, appending a flush cannot replace it, and E3745
+preserves the allocated tail. The per-ID delivery prefix and cross-run
+allocation map are not yet derived.
+
+The audited ref-writer prefix from `e1cf5be` checks 22 obligations
+and three controls for the live record composition with positive
+natural RetP and RetText false. The shared transport and layout proof
+keeps the text goal and all seven text controls. The submitted and
+dispatched live prefixes are certified, but record client laws, zero
+return width, source transfer, liveness and Q62 stay outside it.
