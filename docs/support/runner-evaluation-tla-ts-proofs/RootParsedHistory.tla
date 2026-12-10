@@ -116,6 +116,18 @@ LEMMA ParseCommitFrame ==
 <1>7. WaitSource(k)' /\ ParsedCell(k)' BY <1>4, <1>5, WaitFrame DEF ParsedHistory, ParsedCell
 <1>. QED BY <1>3, <1>4, <1>6, <1>7
 
+LEMMA ParseCommitHistory ==
+  ASSUME CP, HI, NEW CONSTANT k \in 1 .. NF, ParsedHistory(k), k < pi, ParseCommitEdge
+  PROVE FieldHistory(k)'
+<1>1. /\ obj'[FieldSlot(k)] = pv[k]
+      /\ dpc' \notin RvPs /\ UNCHANGED pv
+      /\ WaitSource(k)' /\ ParsedCell(k)'
+  BY ParseCommitFrame
+<1>2. obj'[FieldSlot(k)] = pv'[k] BY <1>1
+<1>3. SlotValue(k,pv[k])' BY <1>1 DEF ParsedCell
+<1>4. SlotValue(k,obj[FieldSlot(k)])' BY <1>2, <1>3
+<1>. QED BY <1>1, <1>4 DEF FieldHistory
+
 \* The cursor is past every slot once the loop has selected P1237.
 ParseCursor == dpc = "P1237" => pi > NF
 ActiveHistory(k) == ParsedHistory(k) /\ ParseCursor
@@ -175,8 +187,8 @@ LEMMA HistoryStep ==
 <1>. QED BY <1>1, <1>2 DEF HistoryBridge
 
 \* Action safety from actual entry until the commit edge. ParseCommitFrame
-\* states the local copy and frames at that edge, not a history invariant
-\* of the committed object or subsequent wake edges.
+\* states the local copy and frames used by ParseCommitHistory at that
+\* edge. LiveParsedHistory does not cover subsequent wake edges.
 THEOREM LiveParsedHistory ==
   ASSUME CP, NEW CONSTANT k \in 1 .. NF
   PROVE Spec => []HistoryBridge(k)
@@ -191,4 +203,47 @@ THEOREM LiveParsedHistory ==
        => HistoryBridge(k)
   BY HistoryStep
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, PTL DEF Spec
+
+\* Once committed, FieldHistory reduces to a source and object slot.
+LEMMA CommittedSlot ==
+  ASSUME Committed, NEW CONSTANT k
+  PROVE FieldHistory(k) <=> WaitSource(k) /\ SlotValue(k,obj[FieldSlot(k)])
+BY DEF Committed, FieldHistory, RvPs
+
+LEMMA WakeHistory ==
+  ASSUME CP, RA, RvVI, ClientStep, dpc = "wake", rpc = "done",
+         InstalledAllocation, Unique, NEW CONSTANT k \in 1 .. NF,
+         Committed, Committed', FieldHistory(k),
+         UNCHANGED in, Allocation \subseteq Allocation'
+  PROVE FieldHistory(k)'
+<1>1. WaitSource(k) /\ SlotValue(k,obj[FieldSlot(k)]) BY CommittedSlot
+<1>2. /\ obj'[FieldSlot(k)] =
+          IF RootWait(drid,k) THEN D!SymV(AuthoredKey(k)) ELSE obj[FieldSlot(k)]
+      /\ \A i \in D!Ids : RootWait(i,k)' <=> i # drid /\ RootWait(i,k)
+  BY WakeSlot
+<1>3. AuthoredKey(k)' = AuthoredKey(k) BY DEF AuthoredKey, FieldSlot
+<1>4. WaitSource(k)' BY <1>1, <1>2, <1>3 DEF WaitSource, HasPair
+<1>5. SlotValue(k,obj[FieldSlot(k)])'
+  <2>1. CASE RootWait(drid,k)
+    <3>1. obj'[FieldSlot(k)] = D!SymV(AuthoredKey(k)') BY <1>2, <1>3, <2>1
+    <3>. QED BY <3>1 DEF SlotValue
+  <2>2. CASE ~RootWait(drid,k)
+    <3>1. \A i \in D!Ids : RootWait(i,k)' <=> RootWait(i,k) BY <1>2, <2>2
+    <3>2. Owed(k)' <=> Owed(k) BY <3>1 DEF Owed
+    <3>3. obj'[FieldSlot(k)] = obj[FieldSlot(k)] BY <1>2, <2>2
+    <3>. QED BY <1>1, <1>3, <3>2, <3>3 DEF SlotValue
+  <2>. QED BY <2>1, <2>2
+<1>. QED BY <1>4, <1>5 DEF Committed, RvPs, FieldHistory
+
+LEMMA FrameCommittedHistory ==
+  ASSUME NEW CONSTANT k, Committed, Committed', FieldHistory(k),
+         UNCHANGED <<obj,refs,in>>, Allocation \subseteq Allocation'
+  PROVE FieldHistory(k)'
+<1>1. WaitSource(k) /\ SlotValue(k,obj[FieldSlot(k)]) BY CommittedSlot
+<1>2. WaitSource(k)' /\ \A x : SlotValue(k,x) => SlotValue(k,x)'
+  BY <1>1, WaitFrame
+<1>3. obj'[FieldSlot(k)] = obj[FieldSlot(k)] BY DEF FieldSlot
+<1>4. SlotValue(k,obj[FieldSlot(k)])' BY <1>1, <1>2, <1>3
+<1>. QED BY <1>2, <1>4 DEF Committed, RvPs, FieldHistory
+
 ====
