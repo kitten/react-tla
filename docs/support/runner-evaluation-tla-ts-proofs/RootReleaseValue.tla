@@ -18,8 +18,10 @@ EXTENDS Integers, FiniteSets, TLAPS
 \* renamed keys; a Bg wake of a key with no kept root reference keeps VA;
 \* the joint parse keeps the parsed kept values related (PVA) and the
 \* joint parse end gives VA. RootListProj's WakeSlotAlignment supplies AL
-\* at a paired wake in its conditional product. VR (the two import rows
-\* carry renamed keys) and the key renaming at P2821 remain premises.
+\* at a paired wake in its conditional product. RootWakeValue supplies VR
+\* for a matched kept import whose retained snapshots are framed from
+\* BeginRow, with vr fixing the kept key texts as in WireMatch. The key
+\* renaming at P2821 remains a premise.
 \* Nothing here shows that every Bg run has a matching Sm run, or
 \* completion, all IDs or Q62.
 CONSTANTS Pool, NFb, NFs, kept, pos, vr

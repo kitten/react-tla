@@ -37,7 +37,7 @@ if (version !== '0.0.20') throw new Error(`tla-ts ${version}; expected 0.0.20`);
 const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSchedule',
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
-const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WireProjMC.tla',
+const own = ['WireProjDef.tla', 'WireProj.tla', 'WireAlign.tla', 'WireMatch.tla', 'WakeKeys.tla', 'WireProjMC.tla',
   'WireProjMC.cfg', 'WireAlignMC.tla', 'WireAlignMC.nf2.cfg', 'WireAlignMC.nf3.cfg'].map((name) => join(here, name));
 const modules = ['WireProj', 'WireAlign', 'WireMatch'];
 
@@ -76,6 +76,9 @@ const controls = [
   { name: 'begin-row-swaps-queues', file: 'FlightScalarRunWake.tla', module: 'WireAlign', theorem: 'BeginRowQ',
     find: `chead' = IF Head(wire).tag = "imp" THEN Head(iq) ELSE Head(rq)`,
     replace: `chead' = IF Head(wire).tag = "imp" THEN Head(rq) ELSE Head(iq)` },
+  { name: 'e3745-wake-uses-other-row', file: 'FlightScalarRunWake.tla', module: 'WireAlign',
+    theorem: 'ImportSnapshotKeep', find: `dpc' = "wake" /\\ prow' = RowH`,
+    replace: `dpc' = "wake" /\\ prow' = D!SymRowJ(0)` },
   { name: 'import-rows-not-renamed', file: 'WireMatch.tla', module: 'WireMatch', theorem: 'BeginRowKept',
     find: 'Mt <- LAMBDA r, s : s.key = r.key /\\ s.id = sg[r.id]', replace: 'Mt <- LAMBDA r, s : s.key = r.key' },
   { name: 'no-key-id-bridge', file: 'WireMatch.tla', module: 'WireMatch', theorem: 'BeginRowKept',

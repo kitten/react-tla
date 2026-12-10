@@ -1,9 +1,8 @@
 ---- MODULE RootWakeValue ----
-EXTENDS RootListProj
+EXTENDS RootListProj, WakeKeys
 
 \* RootReleaseValue uses the same state variables and deletion map.
-\* The bridge uses kept/pos, not the separate value renaming vr.
-CONSTANT vr
+CONSTANTS vr, KK
 V == INSTANCE RootReleaseValue
 
 THEOREM KeptWakeAL ==
@@ -25,5 +24,13 @@ THEOREM RemovedWakeNoKept ==
 <1>4. IsFiniteSet(KPos(bwl)) BY <1>2, KCBound
 <1>5. KPos(bwl) = {} BY <1>3, <1>4, FS_EmptySet
 <1>. QED BY <1>5 DEF KPos, V!NoKept, V!Root, Root
+
+\* WireMatch preserves key text, not chunk IDs. A value renaming that
+\* implements that wire relation fixes the kept keys, independent of sg.
+THEOREM KeptWakeVR ==
+  ASSUME MatchedWakeKeys(KK, bprow, sprow, bchead, schead),
+         \A c \in KK : vr[c] = c
+  PROVE V!VR
+BY DEF MatchedWakeKeys, V!VR, V!B!RvC, V!Sm!RvC
 
 ====

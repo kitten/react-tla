@@ -1,5 +1,5 @@
 ---- MODULE WireMatch ----
-EXTENDS Integers, Sequences, FiniteSets, TLAPS
+EXTENDS Integers, Sequences, FiniteSets, TLAPS, WakeKeys
 
 \* Wire correspondence of the LLP 0173 B11 deletion for two live H runs:
 \* Bg with every field and Sm with the kept fields. KK is the set of kept
@@ -30,8 +30,9 @@ EXTENDS Integers, Sequences, FiniteSets, TLAPS
 \* guard is shown for BeginRow only: that the producer phases, the latch
 \* and the capacity let Sm flush when Bg does is open, and so is the
 \* reachability of these states in a deletion run. ENABLED is not used;
-\* BeginRowFollow states the guard conjuncts. Nothing here relates values,
-\* completion or Q62.
+\* BeginRowFollow states the guard conjuncts. The kept import snapshot
+\* frame relates the selected key texts, not the root's field values.
+\* No completion, Q60 cutoff or Q62 result is claimed.
 CONSTANTS Pool, NFb, NFs, KK, KI, sg
 
 ASSUME LinkConst == NFb \in Nat \ {0} /\ NFs \in Nat \ {0} /\ Cardinality(Pool) <= 3
@@ -365,6 +366,11 @@ THEOREM BeginRowFollow ==
 <1>5. Head(swire).tag = "reg" => srq # <<>> BY <1>0, <1>2, <1>3, SqIs, Sm!WG!WRHeadK
 <1>. QED BY <1>2, <1>4, <1>5
 
+PairedSnapshot ==
+  /\ B!ImportActive /\ Sm!ImportActive
+  /\ B!ImportSnapshot /\ Sm!ImportSnapshot
+  /\ bchead.key \in KK /\ schead.key = bchead.key
+
 \* Both runs take a kept head: the same tag, and the import entry has a
 \* kept Bg ID and its renamed Sm ID.
 THEOREM BeginRowKept ==
@@ -373,6 +379,7 @@ THEOREM BeginRowKept ==
          /\ sdlab' = bdlab' /\ bdpc' = "start" /\ sdpc' = "start"
          /\ bdlab' = "imp" => bdrid' \in KI /\ sdrid' = sg[bdrid']
          /\ bdlab' = "reg" => sdrid' = sg[bdrid']
+         /\ bdlab' = "imp" => PairedSnapshot'
 <1>0. /\ Sq(bwire) /\ Sq(swire) /\ Sq(biq) /\ Sq(siq) /\ Sq(brq) /\ Sq(srq)
   BY TySel
 <1>1. /\ bdpc = "idle" /\ bwire # <<>> /\ bwire' = Tail(bwire)
@@ -405,7 +412,12 @@ THEOREM BeginRowKept ==
         /\ B!SelR' = brq /\ Sm!SelR' = srq
     BY <1>1, <1>2, <1>3, <1>5 DEF B!SelI, B!SelR, Sm!SelI, Sm!SelR
   <2>6. IKq' BY <2>1, <2>5, <1>0, <1>4, IKeTail DEF IKq
-  <2>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <2>3, <2>4, <2>5, <2>6 DEF WRel, WRelP, IKp
+  <2>7. B!ImportActive' /\ B!ImportSnapshot' /\ bchead' = Head(biq)
+    BY <1>0, <1>5, <2>1, B!BeginImportSnapshot DEF Sq, B!Sq
+  <2>8. Sm!ImportActive' /\ Sm!ImportSnapshot' /\ schead' = Head(siq)
+    BY <1>0, <1>3, <1>5, <2>3, Sm!BeginImportSnapshot DEF Sq, Sm!Sq
+  <2>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8
+              DEF WRel, WRelP, IKp, PairedSnapshot
 <1>6. CASE Head(bwire).tag = "reg"
   <2>1. brq # <<>> BY <1>0, <1>1, <1>4, <1>6, SqIs, B!WG!WRHeadK
   <2>2. /\ srq # <<>> /\ Head(srq).id = sg[Head(brq).id] /\ WG!WR(Tail(brq), Tail(srq))
@@ -419,6 +431,23 @@ THEOREM BeginRowKept ==
     BY <1>1, <1>2, <1>3, <1>7 DEF B!SelI, B!SelR, Sm!SelI, Sm!SelR
   <2>. QED BY <1>1, <1>2, <1>3, <1>4, <1>7, <2>1 DEF WRel, WRelP, IKq, IKp
 <1>. QED BY <1>5, <1>6, <1>7
+
+\* Both snapshots belong to the same BeginRow pair while both imports
+\* remain active. Each side can take E3745 or advance its wake separately.
+THEOREM PairedSnapshotKeep ==
+  ASSUME PairedSnapshot, B!ImportActive', Sm!ImportActive',
+         [B!Next]_B!vars, [Sm!Next]_Sm!vars
+  PROVE PairedSnapshot'
+<1>1. B!ImportSnapshot' /\ bchead' = bchead
+  BY Inst, B!ImportSnapshotKeep DEF PairedSnapshot
+<1>2. Sm!ImportSnapshot' /\ schead' = schead
+  BY Inst, Sm!ImportSnapshotKeep DEF PairedSnapshot
+<1>. QED BY <1>1, <1>2 DEF PairedSnapshot
+
+THEOREM PairedWakeKeys ==
+  ASSUME PairedSnapshot, bdpc = "wake", sdpc = "wake"
+  PROVE MatchedWakeKeys(KK, bprow, sprow, bchead, schead)
+BY DEF PairedSnapshot, B!ImportSnapshot, Sm!ImportSnapshot, MatchedWakeKeys
 
 \* Bg takes a removed head alone: a removed import entry.
 THEOREM BeginRowRemoved ==

@@ -259,4 +259,56 @@ THEOREM AlStep == Al /\ CaseP /\ [Next]_vars => Al'
 THEOREM AlSpec == Spec /\ []CaseP => []Al
 BY AlInit, AlStep, PTL DEF Spec
 
+---- \* Retained import row
+
+ImportActive == dlab = "imp" /\ dpc \in {"start", "wake"}
+ImportSnapshot ==
+  IF dpc = "start" THEN Sq(iq) /\ iq # <<>> /\ chead = Head(iq)
+  ELSE prow[1][2][2] = chead.key
+
+LEMMA BeginImportSnapshot ==
+  ASSUME BeginRow, Head(wire).tag = "imp", Sq(iq), iq # <<>>
+  PROVE ImportActive' /\ ImportSnapshot' /\ chead' = Head(iq)
+BY DEF BeginRow, ImportActive, ImportSnapshot
+
+\* This frame stops when the import returns. Producers may append rows
+\* while it is active, but cannot replace the selected head or snapshot.
+THEOREM ImportSnapshotKeep ==
+  ASSUME ImportActive, ImportActive', ImportSnapshot, [Next]_vars
+  PROVE ImportSnapshot' /\ chead' = chead
+<1>1. CASE FlushImp
+  <2>1. UNCHANGED <<dpc, prow, chead>> /\ iq' = Append(iq, ImpRow(Head(imp)))
+    BY <1>1 DEF FlushImp, dlocals, Write
+  <2>2. CASE dpc = "start"
+    <3>1. WI!IsSeq(iq) /\ iq # <<>> /\ chead = Head(iq)
+      BY <2>2, SqIs DEF ImportSnapshot
+    <3>2. Len(iq) \in Nat /\ Len(iq) >= 1 /\ Head(iq) = iq[1] BY <3>1, WI!SeqFacts
+    <3>3. WI!IsSeq(iq') /\ Len(iq') = Len(iq) + 1 /\ iq'[1] = iq[1]
+      BY <2>1, <3>1, <3>2, WI!AppSeq DEF WI!Idx
+    <3>a. Len(iq') > 0 BY <3>2, <3>3
+    <3>b. Len(<<>>) = 0 BY EmptySeq
+    <3>c. iq' # <<>> BY <3>a, <3>b
+    <3>4. Head(iq') = iq'[1] BY <3>c, <3>3, WI!SeqFacts
+    <3>. QED BY <2>1, <2>2, <3>1, <3>2, <3>3, <3>c, <3>4, SqIs DEF ImportSnapshot
+  <2>3. CASE dpc # "start" BY <2>1, <2>3 DEF ImportSnapshot
+  <2>. QED BY <2>2, <2>3
+<1>2. CASE Sched \/ BeginWalk \/ CallerStep \/ EndWalk \/ FlushReg \/ Finished \/ UNCHANGED vars
+  <2>1. UNCHANGED <<dpc, iq, prow, chead>>
+    BY <1>2 DEF Sched, BeginWalk, Begin, CallerStep, EndWalk, FlushReg, Finished,
+                vars, clientV, joinV, dlocals, Write
+  <2>. QED BY <2>1 DEF ImportSnapshot
+<1>3. CASE ClientStep
+  <2>1. chead' = chead BY <1>3 DEF ClientStep, joinV
+  <2>2. E3745 \/ D!WakeStep
+    BY <1>3 DEF ClientStep, ImportActive, WakeRet, D!D1019, D!D1028, D!D1040,
+                D!T325, D!T370, P1344, D!P6542, D!P2672, D!P2695, D!P2821, P2357, P1237
+  <2>3. E3745 => dpc = "start" /\ dpc' = "wake" /\ prow' = D!SymRowJ(Head(iq).key)
+    BY <1>3 DEF E3745, ImportActive, RowH
+  <2>4. D!WakeStep => dpc = "wake" /\ dpc' = "wake" /\ prow' = prow
+    BY DEF D!WakeStep, D!locals
+  <2>. QED BY <2>1, <2>2, <2>3, <2>4 DEF ImportSnapshot, D!SymRowJ, D!SDef
+<1>4. CASE BeginRow \/ BeginRead \/ EndClient
+  BY <1>4 DEF BeginRow, BeginRead, EndClient, ImportActive
+<1>. QED BY <1>1, <1>2, <1>3, <1>4 DEF Next, Producer, Client
+
 ====

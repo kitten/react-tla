@@ -40,7 +40,7 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const proofs = ['RootAccount', 'RootRow', 'RootListProj', 'ReleaseValue', 'RootReleaseValue',
-  'RootWakeValue'].map((name) => join(here, `${name}.tla`));
+  'RootWakeValue', 'WakeKeys'].map((name) => join(here, `${name}.tla`));
 
 // Live controls break a restated statement effect in RootRow. Product
 // controls break the deletion argument in RootListProj.
@@ -75,6 +75,8 @@ const controls = [
     replace: 'bdrid \\in KI\n  PROVE AL' },
   { name: 'value-alignment-unmapped-slot', file: 'RootReleaseValue.tla', module: 'RootWakeValue', theorem: 'KeptWakeAL',
     find: 'Sm!RvListed(F(pos[k]))\n', replace: 'Sm!RvListed(F(k))\n' },
+  { name: 'wake-value-without-matched-key', file: 'WakeKeys.tla', module: 'RootWakeValue', theorem: 'KeptWakeVR',
+    find: 'bhead.key \\in keys /\\ shead.key = bhead.key', replace: 'bhead.key \\in keys' },
   { name: 'removed-wake-without-remz', file: 'RootListProj.tla', module: 'RootWakeValue', theorem: 'RemovedWakeNoKept',
     find: '/\\ PL /\\ RemZ /\\ CsK /\\ SlotProj\n  /\\ (bdpc', replace: '/\\ PL /\\ CsK /\\ SlotProj\n  /\\ (bdpc' },
   { name: 'bg-alone-kept-wake-return', file: 'RootListProj.tla', module: 'RootListProj', theorem: 'BOutside',
