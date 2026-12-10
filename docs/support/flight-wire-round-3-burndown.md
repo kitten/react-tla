@@ -1406,3 +1406,12 @@ results. The audit closes 39 value and 8 equation obligations, including
 the committed exclusions. The equation summary counts 7 because it
 does not list the module-level support check. There is no verified
 live initial-tuple lift, scheduling theorem or coverage closure.
+
+The audited join in `3ac1e55` derives phase and carry on the full
+conditional product and uses written wake allocation only from the
+changing joint P1344 seed onward. A later second commit establishes
+retained value agreement and the suffix preserves it. There is no
+PInit assumption at the suffix boundary or retained-pair premise
+before the seed. The audit reproduced 45 join and 41 refactored
+commit obligations and both controls. Edge existence, progress and
+coverage stay open.
