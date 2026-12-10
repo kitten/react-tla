@@ -953,3 +953,12 @@ natural RetP and RetText false. The shared transport and layout proof
 keeps the text goal and all seven text controls. The submitted and
 dispatched live prefixes are certified, but record client laws, zero
 return width, source transfer, liveness and Q62 stay outside it.
+
+The audited parse-value proof from `32ade9e` replaces the unverified
+draft's step chain. Joint P1344 establishes the empty parsed prefix.
+PVA and the exact-init guard persist through checked parse steps until
+Ready, using a paired KeyOf relation only at the kept P2821 write.
+The audit reproduced 222 obligations, both controls and the handoff
+regression. The row and product premises, per-run value invariants and
+paired key relation remain. There is no temporal lift, full product VA,
+totality, completion or coverage result.
