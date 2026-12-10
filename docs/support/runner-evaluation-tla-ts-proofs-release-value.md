@@ -186,3 +186,42 @@ The all-kept-fields condition and frame clauses must still be
 derived for the product, and the intermediate relation must be
 preserved by intervening actions. It does not establish the
 slot-set relation, full run-level value agreement or completion.
+
+## Follow-up: the live product between parse ends
+
+Q60 does not supply a cutoff for this gap. The proof is fieldwise and
+symbolic over the existing RootListProj product, including stuttering.
+It keeps the product's existing ID scope and makes no fairness or
+completion claim.
+
+`RootAsyncValue` ties the same parsed, mixed and object relations to
+`[PNext]_pv`. `EnterReady` derives the all-kept-fields comparison at
+joint loop exhaustion from `RowP`, `FPRel` and `PVA`. The two live
+`P6542` steps keep the parsed maps and move both clients to `P1237`.
+`FirstEnd` permits either first end and frames the other client. Each
+mixed case then preserves its relation until the other `P1237` step,
+which establishes `VA` in that step's post-state.
+
+The lagging client cannot take an edge or a joint step. The already
+ended client may reset its parse locals because the mixed relation on
+that side reads its object. The only admitted intervening write to
+that object is Bg's removed-key wake return. `RemovedWakeSlots` derives
+its kept-slot frame from `RemZ`, the wake's list snapshot and finiteness,
+without pair alignment or a fill invariant.
+
+The bridge takes `RowP` and `PVA` at loop exhaustion, `PInv`
+throughout, and field indices in their live object ranges. The step
+lemmas do not need `LP` directly. On a full `PSpec` history, the existing
+`PSpecInv` supplies `PInv` under its `[]LP` premise.
+`WidthsGiveSlots` obtains the index ranges from `RowP` when the row
+lengths match the configured widths. The gap lemmas need neither
+injectivity of the field map nor a separate all-kept-fields or frame
+premise. They do not derive the earlier paired parse values, transport
+key renaming, or alignment at a joint wake, and do not close Q62.
+
+With exact tla-ts 0.0.20, `release-value.mjs --jobs 4` passed all four
+modules and all 22 controls in 236 s. `RootAsyncValue` proved 296
+obligations with the same summary count in 57 s. Its three controls
+broke `EnterReady` by clearing the parsed values on loop exit,
+`bGapClient` by dropping the live wake's slot test, and `SmFirstStep`
+by admitting a solo Sm wake return.

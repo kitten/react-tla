@@ -1,4 +1,4 @@
-// Checks ReleaseValue, ReleaseValueRun and RootReleaseValue with the tlapm
+// Checks the released-value and async-root lemmas with the tlapm
 // of tla-ts 0.0.20 and runs their negative controls. A proof passes when
 // tlapm proves every obligation and the summary count equals the proved
 // count with no missing or omitted proof. Each control edits one module
@@ -41,8 +41,9 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose',
   'FlightRefRelease'].map((name) => join(repo, 'tree/l4/flight-wire', `${name}.tla`));
 const proofs = ['RootAccount', 'IdpProvenance', 'IdpProducer', 'IdpClient', 'IdpRootAccount',
-  'ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue'].map((name) => join(here, `${name}.tla`));
-const checked = ['ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue'];
+  'RootRow', 'RootListProj', 'ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue',
+  'RootAsyncValue'].map((name) => join(here, `${name}.tla`));
+const checked = ['ReleaseValue', 'ReleaseValueRun', 'RootReleaseValue', 'RootAsyncValue'];
 
 // Live controls break a statement that the value facts read. Proof
 // controls remove a premise or a clause that a theorem needs.
@@ -94,6 +95,17 @@ const controls = [
   { name: 'async-bg-end-no-premise', file: 'RootReleaseValue.tla', module: 'RootReleaseValue',
     theorem: 'BEndSecond', find: 'bdpc = "P1237", SmEnded, UNCHANGED sobj',
     replace: 'bdpc = "P1237", UNCHANGED sobj' },
+  { name: 'async-loop-exit-loses-values', file: 'FlightScalarDecodeCompose.tla',
+    module: 'RootAsyncValue', theorem: 'EnterReady',
+    find: `THEN cpc' = "P1237" /\\ UNCHANGED <<cs, pv, pi>>`,
+    replace: `THEN cpc' = "P1237" /\\ pv' = <<>> /\\ UNCHANGED <<cs, pi>>` },
+  { name: 'async-removed-wake-writes-kept', file: 'FlightScalarRunWake.tla',
+    module: 'RootAsyncValue', theorem: 'bGapClient',
+    find: 'wl[j].h = Root /\\ wl[j].s = s /\\ wfill[j] = D!R!Sym',
+    replace: 'wl[j].h = Root /\\ wfill[j] = D!R!Sym' },
+  { name: 'async-sm-wake-can-return-alone', file: 'RootListProj.tla',
+    module: 'RootAsyncValue', theorem: 'SmFirstStep',
+    find: '\\/ sdpc = "wake" /\\ srpc # "done"', replace: '\\/ sdpc = "wake"' },
 ];
 
 const jobs = Number(options.jobs);
@@ -142,7 +154,7 @@ function tlapm(dir, args) {
 
 async function prove(dir, module) {
   const started = Date.now();
-  const run = await tlapm(dir, [`${module}.tla`]);
+  const run = await tlapm(dir, ['--threads', threads, `${module}.tla`]);
   const summary = await tlapm(dir, ['--summary', `${module}.tla`]);
   const proved = /\[INFO\]: All (\d+) obligations? proved\./.exec(run.output);
   const count = /obligations_count = (\d+)/.exec(summary.output);
