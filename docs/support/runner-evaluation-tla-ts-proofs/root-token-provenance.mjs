@@ -21,6 +21,8 @@ const files = [
     'IdpClient', 'IdpProducer', 'IdpProvenance']],
 ];
 const controls = [
+  ['wrong-walk-label', 'FlightScalarRunWake', 'OtherTokenSource',
+    'Begin("walk", "R3668")', 'Begin("create", "R3668")'],
   ['wrong-publish-id', 'FlightSymbolReserveRefine', 'SymbolSource',
     'IF s = v THEN sid ELSE ws[s]', 'IF s = v THEN sid + 1 ELSE ws[s]'],
   ['wrong-stored-token', 'FlightScalarCallerCompose', 'StoreSource',
@@ -74,21 +76,35 @@ function statuses(output) {
   return { proved, failed: [...failed].filter(([id]) => !proved.has(id)).map(([, line]) => line) };
 }
 
+const lines = readFileSync(join(here, module), 'utf8').split('\n');
+const preservation = lines.findIndex((line) => line.startsWith('LEMMA StoredSourceFrame ==')) + 1;
+if (!preservation) throw new Error('Missing preservation split');
+
 const selected = new Set(process.argv.slice(2));
 const wants = (label) => !selected.size || selected.has(label);
 if (wants('base')) {
   const dir = stage('base');
-  const proof = await run(dir, 'base', '--toolbox', '0', '0');
-  const count = Number(/@!!type:obligationsnumber\n@!!count:(\d+)/.exec(proof.output)?.[1]);
-  const { proved, failed } = statuses(proof.output);
-  const summary = await run(dir, 'summary', '--summary');
-  if (proof.code !== 0 || !count || count !== proved.size || failed.length || summary.code !== 0 ||
-    /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
-    throw new Error(`Proof: ${proved.size}/${count}, failed lines ${failed}`);
+  let total = 0;
+  for (const [label, start, end] of [
+    ['caller', 1, preservation - 1],
+    ['preservation', preservation, lines.length],
+  ]) {
+    const proof = await run(dir, label, '--toolbox', String(start), String(end));
+    const count = Number(/@!!type:obligationsnumber\n@!!count:(\d+)/.exec(proof.output)?.[1]);
+    const { proved, failed } = statuses(proof.output);
+    if (proof.code !== 0 || !count || count !== proved.size || failed.length) {
+      throw new Error(`${label}: ${proved.size}/${count}, failed lines ${failed}`);
+    }
+    total += count;
+    console.log(`PASS ${label}: ${count} obligations`);
   }
-  console.log(`PASS ${module}: ${count} obligations`);
+  const summary = await run(dir, 'summary', '--summary');
+  const count = Number(/(?:^|\n)[ \t]*obligations_count = (\d+)/.exec(summary.output)?.[1]);
+  if (summary.code !== 0 || total !== count ||
+    /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
+    throw new Error(`Summary: checked ${total}/${count}\n${summary.output.slice(-1000)}`);
+  }
 }
-const lines = readFileSync(join(here, module), 'utf8').split('\n');
 for (const [name, file, lemma, before, after] of controls) {
   if (!wants(name)) continue;
   const dir = stage(name);

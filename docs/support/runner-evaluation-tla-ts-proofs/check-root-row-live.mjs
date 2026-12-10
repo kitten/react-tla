@@ -17,7 +17,7 @@ const live = ['FlightScalarRunWake', 'FlightScalarIndependence', 'FlightScalarSc
   'FlightScalarCallerCompose', 'FlightSymbolReserveRefine', 'FlightScalarDecodeCompose', 'FlightRefRelease'];
 const proofs = ['IdpProvenance', 'IdpProducer', 'IdpClient', 'RootAccount', 'ReleaseValue',
   'RootFieldWrite', 'RootRow', 'RootCapture', 'RootRowLive', 'RootLiveAllocation',
-  'RootAuthoredAllocation', 'ImportAllocatedRead', 'ImportQueueAllocation', 'ImportQueueHead',
+  'RootTokenProvenance', 'RootAuthoredAllocation', 'ImportAllocatedRead', 'ImportQueueAllocation', 'ImportQueueHead',
   'ImportAllocation', 'ImportKeyRead', 'ReleaseValueRun', 'IdpRootAccount'];
 const entries = ['RootRowLive', 'RootLiveAllocation'];
 const requested = process.argv.slice(2);
@@ -34,6 +34,8 @@ const controls = [
     "chead' = IF Head(wire).tag = \"imp\" THEN Head(iq) ELSE Head(rq)",
     "chead' = IF Head(wire).tag = \"imp\" THEN Head(iq) ELSE chead"],
   ['read-wrong-row', 'FlightScalarDecodeCompose', 'ClientIdentity', "prow' = crow[rid]", "prow' = <<>>"],
+  ['no-stored-source', 'RootLiveAllocation', 'CapturedSourceToken',
+    'HI, Complete, StoredSource, NEW j', 'HI, Complete, NEW j'],
   ['no-source-token', 'RootLiveAllocation', 'LiveReadOrigin',
     'RowIdentity, dpc = "P2821", SourceToken(pi)', 'RowIdentity, dpc = "P2821"'],
 ];
@@ -66,20 +68,34 @@ function check(dir, entry, ...flags) {
   });
 }
 
+function statuses(output) {
+  const proved = new Set(), failed = new Map();
+  for (const [, block] of output.matchAll(/@!!BEGIN\n([\s\S]*?)@!!END/g)) {
+    if (!block.includes('@!!type:obligation\n')) continue;
+    const id = /@!!id:(\d+)/.exec(block)?.[1];
+    const line = Number(/@!!loc:(\d+)/.exec(block)?.[1]);
+    if (/@!!status:(?:proved|trivial)\n/.test(block)) proved.add(id);
+    if (/@!!status:failed\n/.test(block)) failed.set(id, line);
+  }
+  return { proved, failed: [...failed].filter(([id]) => !proved.has(id)).map(([, line]) => line) };
+}
+
 try {
   const base = stage('base');
   for (const entry of selected) {
-    const baseline = await check(base, entry);
-    const proved = /All (\d+) obligations? proved/.exec(baseline.output)?.[1];
-    if (baseline.status !== 0 || !proved) {
-      throw new Error(entry + ': ' + baseline.output + '\nBaseline ' + baseline.seconds + ' s');
+    const baseline = await check(base, entry, '--toolbox', '0', '0');
+    const total = Number(/@!!type:obligationsnumber\n@!!count:(\d+)/.exec(baseline.output)?.[1]);
+    const { proved, failed } = statuses(baseline.output);
+    if (baseline.status !== 0 || !total || total !== proved.size || failed.length) {
+      throw new Error(entry + ': ' + proved.size + '/' + total + ', failed lines ' + failed +
+        ', proof ' + baseline.seconds + ' s\n' + baseline.output.slice(-2400));
     }
     const summary = await check(base, entry, '--summary');
-    const count = /obligations_count = (\d+)/.exec(summary.output)?.[1];
-    if (summary.status !== 0 || count !== proved || /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
-      throw new Error(summary.output);
+    const count = Number(/obligations_count = (\d+)/.exec(summary.output)?.[1]);
+    if (summary.status !== 0 || count !== total || /(?:missing|omitted)_proofs_count = [1-9]/.test(summary.output)) {
+      throw new Error(entry + ': checked ' + total + '/' + count + '\n' + summary.output.slice(-1000));
     }
-    console.log('PASS ' + entry + ' ' + proved + '/' + count + ', proof ' + baseline.seconds + ' s, summary ' + summary.seconds + ' s');
+    console.log('PASS ' + entry + ' ' + total + '/' + count + ', proof ' + baseline.seconds + ' s, summary ' + summary.seconds + ' s');
   }
   for (const [name, mod, theorem, before, after] of controls) {
     const entry = mod === 'RootLiveAllocation' ? mod : 'RootRowLive';
@@ -95,17 +111,7 @@ try {
     const next = lines.findIndex((line, i) => i > start && /^(?:THEOREM|LEMMA) /.test(line));
     const end = next < 0 ? lines.length : next;
     const run = await check(dir, entry, '--toolbox', String(start + 1), String(end));
-    const provedIds = new Set();
-    const failedIds = new Map();
-    for (const [, block] of run.output.matchAll(/@!!BEGIN\n([\s\S]*?)@!!END/g)) {
-      if (!block.includes('@!!type:obligation\n')) continue;
-      const id = /@!!id:(\d+)/.exec(block)?.[1];
-      const line = Number(/@!!loc:(\d+)/.exec(block)?.[1]);
-      if (/@!!status:(?:proved|trivial)\n/.test(block)) provedIds.add(id);
-      if (/@!!status:failed\n/.test(block)) failedIds.set(id, line);
-    }
-    const failed = [...failedIds].filter(([id, line]) => !provedIds.has(id) && line > start && line <= end)
-      .map(([, line]) => line);
+    const failed = statuses(run.output).failed.filter((line) => line > start && line <= end);
     if (run.signal || failed.length === 0) {
       console.error('FAIL ' + name + ' (' + run.seconds + ' s)\n' + run.output.slice(-4000));
       process.exitCode = 1;

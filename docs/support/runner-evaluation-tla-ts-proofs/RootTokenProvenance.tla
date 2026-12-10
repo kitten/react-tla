@@ -3,7 +3,6 @@ EXTENDS RootAuthoredAllocation
 
 Current == A!Order[rcur]
 Active == cpc \in {"sym", "R3686"}
-DoneTokens == rcur > NF
 
 \* Carry the current source through the symbol call, including the fresh
 \* publish/return boundary. Check every stored token, not just one witness.
@@ -116,26 +115,54 @@ LEMMA CallerTokenSource ==
   BY <1>5 DEF C!E7687, C!E7821, C!symVars, TokenSource, PendingSource, Active, StoredSource, WrittenRef, SourceSym
 <1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5 DEF CallerStep
 
-LEMMA OtherTokenFrame ==
-  ASSUME [Next]_vars, ~CallerStep
-  PROVE /\ UNCHANGED <<in,ws,rcur,rtoks,pc,v,sid,ret,tok>>
-        /\ (BeginWalk => lab' = "walk" /\ cpc' = "R3668")
-        /\ (EndWalk => cpc' = "idle")
-        /\ (~BeginWalk /\ ~EndWalk => UNCHANGED <<cpc,lab>>)
-<1>1. BeginWalk => lab' = "walk" /\ cpc' = "R3668" /\
-      UNCHANGED <<in,ws,rcur,rtoks,pc,v,sid,ret,tok>>
-  BY DEF BeginWalk, Begin
-<1>2. EndWalk => cpc' = "idle" /\
-      UNCHANGED <<in,ws,rcur,rtoks,pc,v,sid,ret,tok>>
-  BY DEF EndWalk
-<1>3. Sched \/ FlushImp \/ FlushReg \/ BeginRow \/ BeginRead \/ ClientStep
-        \/ EndClient \/ Finished \/ UNCHANGED vars =>
-      UNCHANGED <<in,ws,rcur,rtoks,pc,v,sid,ret,tok,cpc,lab>>
-  BY DEF Sched, FlushImp, FlushReg, BeginRow, BeginRead, ClientStep, EndClient,
-         Finished, vars, callerV
-<1>. QED BY <1>1, <1>2, <1>3 DEF Next, Producer, Client
+LEMMA StoredSourceFrame ==
+  ASSUME StoredSource, UNCHANGED <<in, ws, rtoks>>
+  PROVE StoredSource'
+BY DEF StoredSource, WrittenRef, SourceSym
+
+LEMMA PendingSourceFrame ==
+  ASSUME PendingSource, UNCHANGED <<in, ws, lab, cpc, rcur, pc, v, sid, ret, tok>>
+  PROVE PendingSource'
+BY DEF PendingSource, Active, Current, WrittenRef, SourceSym
+
+LEMMA OtherTokenSource ==
+  ASSUME TokenSource, [Next]_vars, ~CallerStep
+  PROVE TokenSource'
+<1>1. CASE BeginWalk
+  <2>1. UNCHANGED <<in, ws, rtoks>> BY <1>1 DEF BeginWalk, Begin
+  <2>2. lab' = "walk" /\ cpc' = "R3668" BY <1>1 DEF BeginWalk, Begin
+  <2>3. PendingSource' BY <2>2 DEF PendingSource, Active
+  <2>. QED BY <2>1, <2>3, StoredSourceFrame DEF TokenSource
+<1>2. CASE EndWalk
+  <2>1. UNCHANGED <<in, ws, rtoks>> /\ cpc' = "idle" BY <1>2 DEF EndWalk
+  <2>2. PendingSource' BY <2>1 DEF PendingSource, Active
+  <2>. QED BY <2>1, <2>2, StoredSourceFrame DEF TokenSource
+<1>3. CASE Sched \/ FlushImp \/ FlushReg \/ BeginRow \/ BeginRead \/ ClientStep \/ EndClient
+  <2>1. UNCHANGED <<in, ws, rtoks, lab, cpc, rcur, pc, v, sid, ret, tok>>
+    BY <1>3 DEF Sched, FlushImp, FlushReg, BeginRow, BeginRead, ClientStep, EndClient, callerV
+  <2>. QED BY <2>1, StoredSourceFrame, PendingSourceFrame DEF TokenSource
+<1>4. CASE Finished \/ UNCHANGED vars
+  <2>1. UNCHANGED <<in, ws, rtoks, lab, cpc, rcur, pc, v, sid, ret, tok>>
+    BY <1>4 DEF Finished, vars, callerV
+  <2>. QED BY <2>1, StoredSourceFrame, PendingSourceFrame DEF TokenSource
+<1>. QED BY <1>1, <1>2, <1>3, <1>4 DEF Next, Producer, Client
 
 LEMMA TokenSourceInit == Init => TokenSource
 BY DEF Init, TokenSource, PendingSource, Active, StoredSource
+
+LEMMA TokenSourceStep ==
+  ASSUME CP, HI, TokenSource, [Next]_vars
+  PROVE TokenSource'
+<1>1. CASE CallerStep BY <1>1, CallerTokenSource DEF HI
+<1>2. CASE ~CallerStep BY <1>2, OtherTokenSource
+<1>. QED BY <1>1, <1>2
+
+THEOREM TokenSourceSpec ==
+  ASSUME CP
+  PROVE Spec => []TokenSource
+<1>1. Spec => []HI BY HSpec
+<1>2. Init => TokenSource BY TokenSourceInit
+<1>3. HI /\ TokenSource /\ [Next]_vars => TokenSource' BY TokenSourceStep
+<1>. QED BY <1>1, <1>2, <1>3, PTL DEF Spec
 
 ====

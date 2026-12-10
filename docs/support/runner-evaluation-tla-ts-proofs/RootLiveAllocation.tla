@@ -1,8 +1,8 @@
 ---- MODULE RootLiveAllocation ----
-EXTENDS RootRowLive, RootAuthoredAllocation
+EXTENDS RootRowLive, RootTokenProvenance
 
-\* The open premise matches the source slot to its allocated ID before
-\* encoding. The witness for ReadOrigin is the actual frozen row.
+\* Match the source slot to its allocated ID before encoding.
+\* The witness for ReadOrigin is the actual frozen row.
 SourceToken(j) ==
   /\ SourceSym(A!Order[j]) \in DOMAIN ws
   /\ \A e \in Captured.toks : e[1] = A!Order[j] =>
@@ -41,4 +41,43 @@ THEOREM LiveReadAllocation ==
       SourcePair(A!Order[pi], FieldId)
   BY LiveReadOrigin, CapturedReadAllocation
 <1>. QED BY <1>1, <1>2, PTL
+LEMMA CapturedSourceToken ==
+  ASSUME CP, HI, Complete, StoredSource, NEW j \in 1 .. NF
+  PROVE SourceToken(j)
+<1>1. \E e \in Captured.toks : e[1] = A!Order[j]
+  BY CapturedKeys DEF Keys
+<1>2. Captured.toks = C!AbsToks(rtoks) BY DEF Captured, A!Row
+<1>3. \E e \in rtoks : e[1] = A!Order[j] BY <1>1, <1>2 DEF C!AbsToks
+<1>4. SourceSym(A!Order[j]) \in DOMAIN ws BY <1>3 DEF StoredSource, WrittenRef
+<1>5. ASSUME NEW e \in rtoks, e[1] = A!Order[j]
+      PROVE C!AbsTok(e[2]) = RefTok(ws[SourceSym(A!Order[j])])
+  <2>1. e[2] = C!B!ById(ws[SourceSym(A!Order[j])])
+    BY <1>5 DEF StoredSource, WrittenRef
+  <2>. QED BY <2>1 DEF C!AbsTok, C!B!AbsTok, C!B!ById, C!B!A!Tok, RefTok
+<1>6. ASSUME NEW e \in Captured.toks, e[1] = A!Order[j]
+      PROVE e[2] = RefTok(ws[SourceSym(A!Order[j])])
+  <2>1. \E raw \in rtoks : e = <<raw[1], C!AbsTok(raw[2])>>
+    BY <1>2, <1>6 DEF C!AbsToks
+  <2>. QED BY <1>5, <1>6, <2>1
+<1>. QED BY <1>4, <1>6 DEF SourceToken
+
+LEMMA LiveSourceToken ==
+  ASSUME CP, HI, RowIdentity, StoredSource, dpc = "P2821"
+  PROVE SourceToken(pi)
+<1>1. Complete /\ prow = EncRowH(Captured)
+  BY DEF RowIdentity, ParseS, Text
+<1>2. pi \in 1 .. NF BY <1>1 DEF HI, HC, EncRowH
+<1>. QED BY <1>1, <1>2, CapturedSourceToken
+
+THEOREM LiveStoredReadAllocation ==
+  ASSUME CP
+  PROVE Spec => [](dpc = "P2821" => SourcePair(A!Order[pi], FieldId))
+<1>1. Spec => [](HI /\ RowIdentity /\ StoredSource)
+  BY HSpec, LiveRowIdentity, TokenSourceSpec, PTL DEF TokenSource
+<1>2. HI /\ RowIdentity /\ StoredSource /\ dpc = "P2821" => SourceToken(pi)
+  BY LiveSourceToken
+<1>3. Spec => [](dpc = "P2821" /\ SourceToken(pi) => SourcePair(A!Order[pi], FieldId))
+  BY LiveReadAllocation
+<1>. QED BY <1>1, <1>2, <1>3, PTL
+
 ====
