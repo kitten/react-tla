@@ -1274,3 +1274,12 @@ local value and matched-wake assumptions, CommittedPair and VA are
 preserved from a supplied seed. The audit reproduced 65 obligations
 and all three controls. No arrival restrictions, follower existence,
 completion or coverage closure follow.
+
+The audited live parse-row binding in `b3b4b50` identifies every
+field of the actual P1344 row from the complete written ordinal map,
+including exact width. The row stays equal to the frozen encoding
+through parse. Under ordered first-closed deletion, two supplied full
+row snapshots have aligned kept slots and renamed reference IDs.
+The audit reproduced 232 obligations and both focused controls.
+The theorem does not establish full RowP, construct a paired run,
+or change Q62 coverage.
