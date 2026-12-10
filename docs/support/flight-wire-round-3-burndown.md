@@ -1063,6 +1063,15 @@ The audit reproduced 176 and 37 obligations and all seven controls.
 The frozen-text control took about 110 s. Cross-run BR/SR deletion
 and Q62 remain open.
 
+The audited scheduler ledger from `0e822cd` preserves SchedulePending
+under live FlushImp, FlushReg and the remaining scheduler actions,
+assuming the incoming equation and queue typing. Each write subtracts
+one from both pending and the corresponding queue, regardless of the
+capacity result. The audit reproduced 116 count obligations, 111
+close-sync obligations and all eleven controls. Caller/reservation and
+the EndWalk switch from saved to live queues remain outside the proof.
+There is no all-run pending invariant, delivery or coverage closure.
+
 The audited scalar-only prefix from `b9a37de` admits the zero-width
 ref writer with definition presence false. It certifies submitted and
 decoded prefixes of the live scalar demand entry word. The proof audit
