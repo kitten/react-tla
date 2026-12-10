@@ -2,8 +2,8 @@
 \* LLP 0179: the entry layout of the item blocks of a surplus producer. Item
 \* a of 1 .. N takes Width(a) entries, EStart(a) .. ELast(a); item 1 starts
 \* at entry 3, after the start and root model rows. FlightPublicationBlocks,
-\* FlightReturnDemand and FlightRecordReturnDemand instance it with NItems
-\* and ItemWidth. FlightItemLayoutProof proves the layout for every N.
+\* FlightReturnDemand and FlightSurplusEntryRows instance it with the item
+\* count and widths. FlightItemLayoutProof proves the layout for every N.
 EXTENDS Naturals
 
 CONSTANTS

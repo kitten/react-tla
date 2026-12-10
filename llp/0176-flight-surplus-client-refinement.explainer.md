@@ -21,7 +21,9 @@ module `FlightSurplusNext` under the live mapping `SN` (B2). B3 gives
 the checked step projections and the mutants. B4 records why no Q60
 cutoff applies. B5 gives the B13 laws on the image and the limits. B6 checks that the
 entry word of the shared item layout satisfies the producer certificate
-of [LLP 0178](0178-flight-surplus-producer-word.explainer.md).
+of [LLP 0178](0178-flight-surplus-producer-word.explainer.md). It also
+checks that the live rows of `FlightRecordReturnDemand` are that entry
+word.
 
 The result is a checked proof about two models. It does not show that
 a producer composition makes a word that meets the premise, and it
@@ -203,8 +205,9 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 **Not claimed.**
 
 - No producer word of a live composition. B6 checks the entry word of
-  the layout over abstract IDs and units. No composition of LLP 0155
-  B11 or B12 is shown to dispatch that word. The hand proofs of LLP
+  the layout over abstract IDs and units, and that the live rows of
+  `FlightRecordReturnDemand` are that word when its hypotheses hold. No
+  composition of LLP 0155 B11 or B12 is shown to dispatch that word. The hand proofs of LLP
   0155 B12 and B16 remain the link from the producer models to `SN`.
 - No source transfer. The link from `FlightSurplusClient` to the pinned
   client is the prose of LLP 0155 B2–B7.
@@ -291,27 +294,98 @@ fail, and each does:
 
 A failed proof shows only that the proof uses the edited text.
 
+**The live row link.** The live producer modules do not load in the
+pinned prover (LLP 0178 B6). `FlightSurplusEntryRows` holds the layout,
+the definition IDs and the row map `EntryRow` over the constants `M`,
+`Recs`, `Ret`, `PW`, `RetP`, `U` and `Units`. It has no `RECURSIVE`
+operator, so the prover loads it. Its `DefId(k)` counts the record
+definitions in `3 .. k`, as the live `DefId` does.
+`FlightRecordReturnDemand` instances it as `ER` with:
+
+- `M <- NItems` and `Recs <- {a \in 1 .. NItems : IsRec(a)}`;
+- `Ret <- IF RetText THEN "text" ELSE "ref"`;
+- `PW <- P`, `RetP <- RetP` and `U <- U`;
+- `Units <- LAMBDA k : Len(Chunks(k))`.
+
+It takes `EStart`, `ELast`, `ItemOf`, `RetStart`, `Writer`, `Done`,
+`RetId` and `RetIdSet` from `ER`. `DefId(k)` and `CRow(k)` read the
+tables `DefIds` and `CRowF` of `ER!DefId` and `ER!EntryRow` on
+`1 .. Done`, and `ER` directly elsewhere. So `CRow(k) = ER!EntryRow(k)`
+for each `k`, under that substitution, by definition and function
+application. The checker does not keep the values of definitions inside
+an instance, so the tables make it compute each row once.
+
+`LiveRow` of `FlightSurplusLiveRowProof`: assume `LiveRowConsts`. This
+is `LayoutWordConsts` with `DefId(k) = ER!DefId(k)` for each natural
+`k`, in place of natural `DefId`. Then `ER!Done = Done`, and
+`ER!EntryRow(k) = EntryRow(k)` for each `k` of `1 .. Done`. `DefIdNat`
+proves that each `ER!DefId(k)` is natural, so `LiveRowConsts` gives
+`LayoutWordConsts`. With `LayoutWord`, `LiveWord` gives `WriterConsts`
+and the producer invariant on each prefix of
+`[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. All 72 obligations are
+proved, with no `PICK` step.
+
+`surplus-live-row.proofs.mjs` pins the constants of
+`FlightSurplusEntryRows`, `ER` and `LiveRowConsts`, and the statement of
+`LiveWord`. `LayoutWord` and `Layout` must be the goals of their own
+checked entries. The prover does not load `FlightRecordReturnDemand`,
+so the runner pins by text its instance `ER`, its tables and its
+definitions of the ten operators above. A changed pin stops the run
+before any proof.
+
+Eight one-edit mutants must each make their named theorem fail, and
+each does:
+
+- shared row edits: a text item as `Y`; an owner that names its own
+  entry; `W` with the references of `C`; a return ID one too low
+  (`LiveRow`);
+- shared layout and ID edits: a record block one entry short
+  (`SameLayout`); `C` after `W` also for `"none"` (`SameDone`); IDs that
+  start below zero (`DefIdNat`);
+- hypothesis edit: free natural `DefId` in place of the live IDs
+  (`LiveRow`).
+
+The `"none"` edit does not change a row of `FlightRecordReturnDemand`.
+It tests proof dependence. B6 checks only that each definition ID is
+natural, not its value: the producer invariant reads the references of
+a `Y` row only to test that they are nonempty.
+
 **Hand steps that remain.**
 
-- The live producer modules still do not load in the pinned prover
-  (LLP 0178 B6). The step from each live `CRow` to `EntryRow` is by
-  hand. Under `Recs <- {a \in 1 .. NItems : IsRec(a)}`,
-  `PW <- P`, `DefId <- DefId`, `Units <- LAMBDA k : Len(Chunks(k))`
-  and `U <- U`, the item, return and writer entries agree for
-  `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
-  `FlightRecordReturnDemand` (`"ref"` with `RetP >= 1`, or `"text"` with `RetP = 1`). The live
-  record-return module also admits `"ref"` with zero definitions,
-  which this lemma does not cover.
-  For `FlightPublicationBlocks` (`"none"`, `RetP = 0`), `C` is at
+- `LiveRowConsts` under the live substitution is by hand. `ClientConsts`
+  and the writer references `WR` and `CR` are constants of the abstract
+  word, free for the instance. `K` is free. The other parts need these
+  facts:
+  - `P(a) >= 1` for each record, by the assumption on `Recs` of
+    `FlightYieldJobs`;
+  - `U = 2 + PTotal` is natural;
+  - `Len(Chunks(k))` is natural;
+  - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
+    `RetP = 1` by assumption. The live module also admits a record
+    writer with `RetP = 0`. `LiveRowConsts` is false for that profile,
+    so B6 does not cover it (LLP 0155 B12).
+- The obstruction to checking these facts is `RECURSIVE PBefore` in
+  `FlightYieldJobs`: a probe on 2026-12-10 that extends it fails at
+  load with `Failure("Expr.Anon: Recursive")`. In a scratch copy,
+  `PBefore` was replaced by the function `PBeforeF[i \in 0 .. NItems +
+  1]` and the three assumptions were named. Then that module loaded,
+  and the proof of `P(a) \in Nat /\ P(a) >= 1` for each record passed
+  (8 obligations, about 5 seconds). This change touches the four
+  modules that extend `FlightYieldJobs`. It needs their finite checks
+  again, so this LLP does not make it.
+- `FlightReturnDemand` (`"plain"`, `RetP = 0`) and
+  `FlightPublicationBlocks` (`"none"`) keep their own `CRow`. For them
+  the step to `EntryRow` is by hand, as before. The item, writer and
+  `C` entries of `FlightReturnDemand` agree under `Ret <- "plain"` and
+  `RetP <- 0`. `FlightPublicationBlocks` puts `C` at
   `EStart(NItems + 1)` with no references. Its local `ItemOf` chooses
   from `1 .. NItems + 1`. Below that entry it agrees with `LP!ItemOf`
   because the blocks do not overlap. That last step is not checked.
-- The hypotheses on the live constants are by hand: `P(a) >= 1` for a
-  record by the assumption on `Recs` of `FlightYieldJobs`, and natural
-  `DefId`, units and `U`. The record writer also needs positive `RetP`.
 - The read order of LLP 0178 B5 is not covered: B6 does not show that
   the client of a composition dispatches the entries in push order,
-  each once.
+  each once. B6 shows only that the entry word satisfies the producer
+  invariant. It does not show a producer transition, a run or a
+  dispatch of a composition.
 
 A full `check:proofs` run verifies these proof dependencies with
 their own entries. A focused `--only` run checks the selected entries,
@@ -336,6 +410,10 @@ module `FlightSurplusNext` as `SN`. `FlightSurplusClientLaws` extends
 and holds the proof of B5. `FlightSurplusLayoutWordProof` extends
 `FlightSurplusWordProof` of LLP 0178, instances `FlightItemLayoutProof`
 of LLP 0179 as `LP`, and holds the proof of B6.
+`FlightSurplusEntryRows` is the live row map of B6, and
+`FlightRecordReturnDemand` instances it. `FlightSurplusLiveRowProof`
+extends `FlightSurplusLayoutWordProof`, instances
+`FlightSurplusEntryRows` as `ER` and holds the live row link of B6.
 
 ## Rulings
 
@@ -366,8 +444,20 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    obligations of `FlightSurplusLayoutWordProof` of B6, and its nine
    mutants fail. On 2026-12-10, tla-ts 0.0.20 and 0.0.10 each took
    about 84 seconds for the ten items with `--jobs 4`.
-6. **Open.** The rest of the link from a producer composition to
-   `WordNext`: the checked step from each live `CRow` to `EntryRow`,
-   the live hypotheses of B6, and the read order. Until these are met,
+6. **Live row link.** `pnpm check:proofs` proves the 72 obligations of
+   `FlightSurplusLiveRowProof` of B6, and its eight mutants fail. On
+   2026-12-10, tla-ts 0.0.20 took about 53 seconds for the nine items
+   with `--jobs 4`. The finite checks of the live module did not change:
+   the quick record and text sections of
+   `check-flight-record-return.sh` (99 and 56 cases) and the 12 models
+   and 61 mutants of `pnpm check` that depend on
+   `FlightRecordReturnDemand` gave the same verdicts and state counts as
+   at the base commit. The deep cases were not run. With the tables,
+   the quick record section took 61 seconds, not 116 seconds, and the
+   `FlightSurplusRecordReturn` model took 4 seconds, not 18 seconds.
+7. **Open.** The rest of the link from a producer composition to
+   `WordNext`: the step from the live `CRow` of `FlightReturnDemand`
+   and `FlightPublicationBlocks` to `EntryRow`, the live hypotheses of
+   B6, and the read order. Until these are met,
    no composition is shown to meet B1, and no source transfer is
    claimed.

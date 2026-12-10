@@ -124,6 +124,13 @@ try {
         throw new Error(`${module}: proof premise changed in ${file}`);
       }
     }
+    // A live module that the prover cannot load is pinned by text: it takes
+    // the named operators from a staged module (LLP 0176 B6).
+    for (const { file, text } of entry.live ?? []) {
+      if (files.includes(file) || read(resolve(folder, file)).split(text).length !== 2) {
+        throw new Error(`${module}: live definition changed in ${file}`);
+      }
+    }
     if (entry.uses?.some(({ file }) => !files.includes(file))) {
       throw new Error(`${module}: a used theorem is not staged`);
     }

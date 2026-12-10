@@ -38,10 +38,12 @@ operator `Width(_)`. It has no assumption.
 - `ItemOf(k)` chooses an item `a` of `1 .. N` with
   `EStart(a) <= k <= ELast(a)`.
 
-`FlightReturnDemand` and `FlightRecordReturnDemand` instance it as `Lay`
-with `N <- NItems` and `Width <- ItemWidth`. They take `EStart`, `ELast`
-and `ItemOf` from `Lay`. Their own definitions of these three operators
-were the same text with `EStart` as a `RECURSIVE` operator.
+`FlightReturnDemand` instances it as `Lay` with `N <- NItems` and
+`Width <- ItemWidth`, and takes `EStart`, `ELast` and `ItemOf` from
+`Lay`. `FlightRecordReturnDemand` takes these three operators from
+`FlightSurplusEntryRows` (LLP 0176 B6), which instances the core with
+the same item count and widths. Their own definitions of these three
+operators were the same text with `EStart` as a `RECURSIVE` operator.
 `FlightPublicationBlocks` takes only `EStart` from `Lay`. Its `ELast` and
 `ItemOf` also cover the entry of `C` as item `NItems + 1`, so they stay
 local.

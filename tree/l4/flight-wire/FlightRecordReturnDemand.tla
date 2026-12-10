@@ -24,17 +24,22 @@ ASSUME RetText => RetP = 1
 \* the return pairs, the writer row and C.
 ASSUME NRoot = 2
 Stream == 1
-ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
-\* The layout facts of the blocks are proved in FlightItemLayoutProof.
-Lay == INSTANCE FlightItemLayout WITH N <- NItems, Width <- ItemWidth
-EStart(a) == Lay!EStart(a)
-ELast(a) == Lay!ELast(a)
-RetStart == EStart(NItems + 1)
-Writer == RetStart + RetP
-Done == Writer + 1
+U == 2 + PTotal
+\* The layout, the definition IDs and the certificate rows are those of
+\* FlightSurplusEntryRows (LLP 0176 B6). FlightItemLayoutProof proves the
+\* layout facts.
+ER == INSTANCE FlightSurplusEntryRows WITH
+        M <- NItems, Recs <- {a \in 1 .. NItems : IsRec(a)},
+        Ret <- IF RetText THEN "text" ELSE "ref", PW <- P, RetP <- RetP, U <- U,
+        Units <- LAMBDA k : Len(Chunks(k))
+EStart(a) == ER!EStart(a)
+ELast(a) == ER!ELast(a)
+RetStart == ER!RetStart
+Writer == ER!Writer
+Done == ER!Done
 QNReg == Done
 IsItemEntry(k) == k \in 3 .. RetStart - 1
-ItemOf(k) == Lay!ItemOf(k)
+ItemOf(k) == ER!ItemOf(k)
 IsOwner(k) == IsItemEntry(k) /\ IsRec(ItemOf(k)) /\ k = ELast(ItemOf(k))
 IsRetDef(k) == k \in RetStart .. Writer - 1
 QRPair == {k \in 3 .. RetStart - 1 : ~IsOwner(k)} \cup (RetStart .. Writer - 1)
@@ -57,25 +62,17 @@ Submitted(b) == \E j \in 1 .. Len(Out) : In(b, Out[j])
 CSubmitted == \E j \in 1 .. Len(wire) : wire[j] = <<"R", Done>>
 
 \* The certificate row of entry k.
-U == 2 + PTotal
 RObj == NItems + 1
 IsItemDef(k) == IsItemEntry(k) /\ k \in QRPair /\ IsRec(ItemOf(k))
 IsText(k) == IsItemEntry(k) /\ k \in QRPair /\ ~IsRec(ItemOf(k))
-DefId(k) == 1 + Cardinality({m \in 3 .. k : IsItemDef(m)})
-RetId(k) == U + k - RetStart + 1
-RetIdSet == {U + j : j \in 1 .. RetP}
-CRow(k) ==
-  IF k = 1 THEN Row(Stream, "X", {}, 0, 1)
-  ELSE IF k = 2 THEN Row(0, "M0", {}, 0, 1)
-  ELSE IF IsRetDef(k) THEN Row(RetId(k), "T", {}, RObj, 2)
-  ELSE IF k = Writer THEN Row(U, "W", RetIdSet, RObj, 1)
-  ELSE IF k = Done THEN Row(Stream, "C", {U}, RObj, 1)
-  ELSE IF ~IsItemEntry(k) THEN Row(0, "bad", {}, 0, 0)
-  ELSE IF ~IsRec(ItemOf(k)) THEN Row(Stream, "V", {}, ItemOf(k), Len(Chunks(k)))
-  ELSE IF IsOwner(k)
-    THEN Row(Stream, "Y", {DefId(m) : m \in EStart(ItemOf(k)) .. k - 1}, ItemOf(k),
-               Len(Chunks(k)))
-    ELSE Row(DefId(k), "T", {}, ItemOf(k), Len(Chunks(k)))
+\* DefIds and CRowF are tables of ER!DefId and ER!EntryRow on the entries,
+\* so the checker computes each value once.
+DefIds == [k \in 1 .. Done |-> ER!DefId(k)]
+DefId(k) == IF k \in 1 .. Done THEN DefIds[k] ELSE ER!DefId(k)
+RetId(k) == ER!RetId(k)
+RetIdSet == ER!RetIdSet
+CRowF == [k \in 1 .. Done |-> ER!EntryRow(k)]
+CRow(k) == IF k \in 1 .. Done THEN CRowF[k] ELSE ER!EntryRow(k)
 CRows(s) == [j \in 1 .. Len(s) |-> CRow(s[j])]
 
 VARIABLES

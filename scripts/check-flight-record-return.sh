@@ -74,8 +74,8 @@ dir=$root/tree/l4/flight-wire
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
-  "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldCertificate.tla" \
-  "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
+  "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightSurplusEntryRows.tla" \
+  "$dir/FlightYieldCertificate.tla" "$dir/FlightRecordReturnCertificate.tla" "$dir/FlightRecordReturnDemand.tla" \
   "$dir/FlightRecordReturnSplitCertificate.tla" "$dir/FlightRecordReturnSplitDemand.tla" \
   "$dir/FlightRecordReturnSplitInduction.tla" "$dir/FlightRecordReturnSplitRelation.tla" \
   "$dir/FlightHintResplit.tla" "$reports/"
