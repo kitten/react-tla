@@ -2,6 +2,7 @@
 // --handoff checks the two-run guard and frames instead of the one-run interface.
 // --parse-value checks the conditional parsed-value step induction.
 // --parse-phase checks its composition through both parse ends.
+// --commit-phase checks the one-flag bridge and the second P1237 edge.
 // --committed-pair checks the two-run post-commit frame.
 // --post-parse checks the one-run committed-root frame.
 // --import-key checks conditional import provenance and its paired read.
@@ -17,10 +18,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const wire = join(here, '../../../tree/l4/flight-wire');
 const args = process.argv.slice(2);
 const modes = ['--handoff', '--import-key', '--parse-value', '--parse-phase',
-  '--allocated-read', '--paired-allocated-read', '--post-parse', '--committed-pair'];
+  '--allocated-read', '--paired-allocated-read', '--post-parse', '--committed-pair', '--commit-phase'];
 const mode = modes.includes(args[0]) ? args.shift() : undefined;
 const parseValue = mode === '--parse-value';
 const parsePhase = mode === '--parse-phase';
+const commitPhase = mode === '--commit-phase';
 const committedPair = mode === '--committed-pair';
 const postParse = mode === '--post-parse';
 const handoff = mode === '--handoff';
@@ -44,10 +46,13 @@ const importProofs = ['ImportKeyRead', 'RootImportKey'];
 const allocated = 'ImportAllocatedRead';
 const phase = 'RootParsePhase';
 const committed = 'RootCommittedPair';
-const modules = committedPair ? [committed] : postParse ? ['RootRow'] : paired ? ['RootAuthoredAllocation', 'RootLiveAllocation', pairedProof] : allocatedRead
+const bridge = 'RootCommitPhase';
+const modules = commitPhase ? [bridge] : committedPair ? [committed] : postParse ? ['RootRow'] : paired ? ['RootAuthoredAllocation', 'RootLiveAllocation', pairedProof] : allocatedRead
   ? ['ImportAllocation', 'ImportQueueAllocation', 'ImportKeyRead', allocated]
   : parsePhase ? [phase] : parseValue ? ['RootParseValue'] : importKey ? importProofs : handoff ? [handoffProof] : [release, proof];
-const staged = committedPair ? [...handoffDeps, release, proof, 'RootAsyncValue', committed] : postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
+const staged = commitPhase
+  ? [...handoffDeps, handoffProof, release, proof, 'RootAsyncValue', 'RootParseValue', phase, committed, bridge]
+  : committedPair ? [...handoffDeps, release, proof, 'RootAsyncValue', committed] : postParse ? [...handoffDeps, release, proof] : (allocatedRead || paired)
   ? ['RootAccount', 'RootRow', 'IdpRootAccount', 'IdpClient', 'IdpProducer', 'IdpProvenance',
     'ImportAllocation', 'ImportQueueHead', 'ImportQueueAllocation', release,
     'ReleaseValueRun', 'ImportKeyRead', proof, allocated,
@@ -60,7 +65,12 @@ const staged = committedPair ? [...handoffDeps, release, proof, 'RootAsyncValue'
   ? [...handoffDeps, handoffProof, release, proof, 'ReleaseValueRun', 'IdpRootAccount',
     'IdpClient', 'IdpProducer', 'IdpProvenance', ...importProofs]
   : handoff ? [...handoffDeps, handoffProof, release, proof] : [release, proof];
-const controls = committedPair ? [
+const controls = commitPhase ? [
+  { name: 'first-flag-without-local-premises', file: bridge, module: bridge, theorem: 'BgFlagStep',
+    find: "  ASSUME LP, PInv, B!Committed, [PNext]_pv", replace: "  ASSUME PInv, B!Committed, [PNext]_pv" },
+  { name: 'second-end-without-phase', file: bridge, module: bridge, theorem: 'CarryExit',
+    find: '  ASSUME LP, PInv, [PNext]_pv, PhaseBridge,', replace: '  ASSUME LP, PInv, [PNext]_pv,' },
+] : committedPair ? [
   { name: 'follower-alone-done-return', file: 'RootListProj', module: committed, theorem: 'SmallReturnJoint',
     find: '  \\/ sdpc = "wake" /\\ srpc # "done"\nJOK', replace: '  \\/ sdpc = "wake"\nJOK' },
   { name: 'frame-with-done-return', file: committed, module: committed, theorem: 'NoReturnValue',
@@ -211,10 +221,10 @@ try {
     const source = readFileSync(join(base, file), 'utf8');
     const result = await run(base, [...(targeted
       ? ['--toolbox', String(range(source, 'CommitSeeds')[0]), String(source.split('\n').length)]
-      : allocatedRead || paired || postParse || committedPair ? ['--toolbox', '0', '0'] : []), file]);
+      : allocatedRead || paired || postParse || committedPair || commitPhase ? ['--toolbox', '0', '0'] : []), file]);
     const summary = targeted ? { code: 0, output: '' } : await run(base, ['--summary', file]);
     let proved, count;
-    if (allocatedRead || paired || postParse || committedPair) {
+    if (allocatedRead || paired || postParse || committedPair || commitPhase) {
       // The 0.0.20 summary can overcount PICK. Use the actual toolbox total.
       const statuses = obligationStatuses(result.output);
       proved = statuses.proved.size && !statuses.failed.length && String(statuses.proved.size);
