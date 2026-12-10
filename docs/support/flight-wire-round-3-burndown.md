@@ -1342,3 +1342,12 @@ under CP and a constant input binding throughout the live spec.
 The audit reproduced 249 obligations and both controls. The two-run
 LP lift remains unchecked. No arrival restriction, progress or
 coverage result follows.
+
+The audited allocation-based wake proof in `2e9739b` supplies VR on
+actual joint kept done returns without historical active snapshots.
+Per-run installed allocation and uniqueness identify wake texts with
+the retained pair, and vr fixes the witnessed kept description. The
+retained pair is still a premise on those edges. All 227 emitted
+obligations and three controls reproduced. The existing snapshot
+and commit endpoints are unchanged. No existence, scheduling or
+coverage result follows.
