@@ -1063,6 +1063,16 @@ The audit reproduced 176 and 37 obligations and all seven controls.
 The frozen-text control took about 110 s. Cross-run BR/SR deletion
 and Q62 remain open.
 
+The audited scalar-only prefix from `b9a37de` admits the zero-width
+ref writer with definition presence false. It certifies submitted and
+decoded prefixes of the live scalar demand entry word. The proof audit
+reproduced the four touched entries and both downstream client entries
+with their controls. The actual scalar record case passed on everystate
+0.4.7 and tla-ts 0.0.20 with 10,824 generated and 4,241 distinct states.
+The audit's separate plain replay is not evidence for this record case.
+The unchanged positive-width contracts still apply. Zero-width client
+refinement, source transfer, liveness and Q62 stay open.
+
 The audited caller token proof from `f80a0fe` checks 128 obligations
 and both controls. R3686 stores the allocated ID of the actual source
 symbol at the current field, and later caller steps preserve older
