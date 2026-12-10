@@ -930,3 +930,11 @@ branches and preserves membership of the remaining queue. It checks the
 queue update directly from E3745, bypassing the opaque instantiated
 action in the earlier InClient probe. Queue membership and head match
 are still pre-step premises. No all-run prefix or coverage claim follows.
+
+The audited retirement lag from `3160e13` checks 98 obligations
+and six controls. If the matched follower is already at ret, it can
+clear its slot after driver-only retirement and restore ActiveCover
+without changing either wire or root object. The slot certificate can
+survive later driver steps without keeping that driver idle. An active
+follower that has not returned cannot take that retirement step yet.
+This does not establish a matching history, completion or Q62.
