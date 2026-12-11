@@ -2251,3 +2251,10 @@ first f1 yield of four fixed programs. Both searches exhausted
 pinned traces conformed and two altered traces were rejected.
 The broader callback cells stay open, including native Promise
 jobs and cross-handle delivery. Counts are unchanged.
+
+The audited mixed closed-outline batch in `c098746` records the
+[LLP 0117 B4 slice](flight-closed-outline-bound.md). The fair graph
+exhausted 711 distinct states and all 13 controls fired. Both pinned
+2,281-byte words and four whole-row replays reproduced. Other
+authors, leaf classes, byte cuts and demand programs stay outside
+the slice. The broader producer row remains open. Counts are unchanged.
