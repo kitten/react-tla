@@ -241,6 +241,25 @@ Prose-only. Each of these is outside the family and stays open:
   covers values of this record family that are such strings);
 - every open branch of LLP 0145 B8 and LLP 0146 B9.
 
+### B9: Check the bounded direct-text yield and return seam
+
+TLA tree/l4/flight-wire/FlightTextYieldRecordBound.tla#TextYieldReturnSeam
+TLA tree/l4/flight-wire/FlightTextYieldRecordBound.tla#BoundedCompletion
+TLA tree/l4/flight-wire/FlightTextYieldRecordBound.tla#BoundedOwnership
+TLA tree/l4/flight-wire/FlightTextYieldRecordBound.tla#ExcludeMixedRoute
+TLA tree/l4/flight-wire/FlightTextYieldRecordBound.tla#ExcludeReservedRoute
+
+The profile has two direct-to-stream text yields, one nonempty and one
+empty. The third call is terminal, and initialization of its cell reads
+the return writer at ID 2.
+Neither item nor either surplus cell reads a return chunk.
+`BoundedOwnership` checks the mapped controller laws.
+`BoundedCompletion` checks joint transport and owed-site completion.
+The two exclusion properties support the mixed and delayed-attachment
+reachability controls. The
+[bounded check and pinned replay](../docs/support/flight-text-yield-return-bound.md)
+give the exact inputs, service premises and limits of this evidence.
+
 ## Boundary contract
 
 **Producer.** LLP 0145 for the generator and the hint site, B1 here
@@ -290,7 +309,7 @@ done row are a block of two (LLP 0146). The done cell initializes to
 
 ## Model
 
-No new module. The model of LLP 0146 omits row content, so the writer
+B9 adds the bounded controller composition. The block model of LLP 0146 omits row content, so the writer
 row of a record is one regular single entry, as for a scalar. Its
 profiles `two`, `two-wide` and `two-direct` run a block of two with a
 staged writer row, a writer row that fills the staged view and a
@@ -308,6 +327,6 @@ and no Q66 claim.
    0143, 0145 and 0146.
 2. **Regressions.** The LLP 0146 check script. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   committed archive. B9 adds the separate bounded production wire and
+   controller replay.
 3. **Gate grading.** Unchanged.

@@ -341,6 +341,25 @@ Prose-only. Each of these is outside the family and stays open:
   LLP 0148 B2 checks the steps that it adds.
 - Security, runtime, build, wire and boundary probes.
 
+### B9: Check the bounded direct-text yield and return seam
+
+TLA tree/l4/flight-wire/FlightTextYieldScalarBound.tla#TextYieldReturnSeam
+TLA tree/l4/flight-wire/FlightTextYieldScalarBound.tla#BoundedCompletion
+TLA tree/l4/flight-wire/FlightTextYieldScalarBound.tla#BoundedOwnership
+TLA tree/l4/flight-wire/FlightTextYieldScalarBound.tla#ExcludeMixedRoute
+TLA tree/l4/flight-wire/FlightTextYieldScalarBound.tla#ExcludeReservedRoute
+
+The profile has two direct-to-stream text yields, one nonempty and one
+empty. The third call is terminal, and initialization of its cell reads
+the return writer at ID 2.
+Neither item nor either surplus cell reads a return chunk.
+`BoundedOwnership` checks the mapped controller laws.
+`BoundedCompletion` checks joint transport and owed-site completion.
+The two exclusion properties support the mixed and delayed-attachment
+reachability controls. The
+[bounded check and pinned replay](../docs/support/flight-text-yield-return-bound.md)
+give the exact inputs, service premises and limits of this evidence.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for `E`, `S`, `d1..dk` and the yields, B1
@@ -464,6 +483,6 @@ next question.
 
    `pnpm check` runs the tree profile with its two mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   committed archive. B9 adds the separate bounded production wire and
+   controller replay.
 3. **Gate grading.** Unchanged.

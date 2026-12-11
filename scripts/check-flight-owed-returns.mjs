@@ -5,13 +5,16 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import completionMutants from '../tree/l4/flight-wire/owed-return-completion.mutants.mjs';
 import owedMutants from '../tree/l4/flight-wire/surplus-owed.mutants.mjs';
+import textYieldMutants from '../tree/l4/flight-wire/text-yield-return-bound.mutants.mjs';
 import transferMutants from '../tree/l4/flight-wire/surplus-transfer.mutants.mjs';
 
 const models = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const native = fileURLToPath(new URL('../node_modules/everystate/native/' +
   process.platform + '-' + process.arch + '/everystate', import.meta.url));
-const [out, checker = native] = process.argv.slice(2);
-assert(out, 'usage: check-flight-owed-returns.mjs <new report dir> [native-everystate]');
+const args = process.argv.slice(2);
+const direct = args[0] === '--text-yields';
+const [out, checker = native] = direct ? args.slice(1) : args;
+assert(out, 'usage: check-flight-owed-returns.mjs [--text-yields] <new report dir> [native-everystate]');
 const bin = resolve(checker);
 assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8' }).stdout, /^everystate 0\.4\.7 /);
 const reports = resolve(out);
@@ -33,7 +36,8 @@ function run(dir, model, cfg, expected, edit) {
   writeFileSync(join(path, 'check.cfg'), cfg);
   const remaining = deadline - Date.now();
   assert(remaining > 0, 'check batch deadline elapsed');
-  const result = spawnSync(bin, ['-workers', '4', '-coverage', '1', '-config', 'check.cfg', model + '.tla'],
+  const workers = direct && !cfg.startsWith('SPECIFICATION OFairSpec') ? 'auto' : '4';
+  const result = spawnSync(bin, ['-workers', workers, '-coverage', '1', '-config', 'check.cfg', model + '.tla'],
     { cwd: path, encoding: 'utf8', timeout: Math.min(120_000, remaining), killSignal: 'SIGKILL' });
   const log = result.stdout + result.stderr;
   writeFileSync(join(path, 'check.log'), log);
@@ -48,30 +52,51 @@ function run(dir, model, cfg, expected, edit) {
   console.log(dir + ': ' + (expected ? 'detected ' + expected : summary[0]));
 }
 
-for (const [label, family] of [['scalar', 'Return'], ['record-inline', 'Record'],
-  ['record-long', 'Record'], ['text', 'Text']]) {
-  const model = 'FlightSurplus' + family + 'Owed';
-  const base = readFileSync(join(models, model + '.cfg'), 'utf8');
-  const bounded = readFileSync(join(models, model + '.alt.cfg'), 'utf8');
-  let constants = bounded.match(/^CONSTANTS\n[\s\S]+?(?=^INVARIANTS )/m)[0];
-  if (label === 'record-inline') constants = constants.replace('RetP = 1', 'RetP = 0')
-    .replace('PBytes = {303, 503}', 'PBytes = {303}')
-    .replace('RBytes = {102, 203, 305, 404, 505, 606, 706}', 'RBytes = {102, 203, 305, 404, 506, 606}');
-  const configure = (spec, checks) =>
-    'SPECIFICATION ' + spec + '\n' + constants + checks + '\nCHECK_DEADLOCK FALSE\n';
-  const safety = family === 'Return' ? 'CSpec' : 'PSpec';
-  run(label + '-safety', model, configure(safety, 'INVARIANTS SurplusRelation ReturnOwnership'));
-  run(label + '-completion', model, configure('OFairSpec', 'PROPERTY CompletedProgram'));
-  for (const mutant of completionMutants.filter(m => m.module === model + '.tla')) {
-    const spec = mutant.property === 'CompletedProgram' ? 'OFairSpec' : safety;
-    const check = mutant.property === 'CompletedProgram' ? 'PROPERTY' : 'INVARIANT';
-    run(label + '-' + mutant.name, model, configure(spec, check + ' ' + mutant.property),
-      mutant.property, mutant);
+function checkTextYields() {
+  for (const label of ['Scalar', 'Record', 'Text']) {
+    const model = 'FlightTextYield' + label + 'Bound';
+    const safety = model + '.cfg';
+    const completion = model + '.alt.cfg';
+    const readConfig = name => readFileSync(join(models, name), 'utf8');
+    run(label + '-safety', model, readConfig(safety));
+    run(label + '-completion', model, readConfig(completion));
+    for (const mutant of textYieldMutants.filter(m => m.module === model + '.tla')) {
+      const cfg = readConfig(mutant.config)
+        .replace(/^(INVARIANTS?|PROPERT(?:Y|IES)) .*$/m, '$1 ' + mutant.property);
+      run(mutant.name, model, cfg, mutant.property, mutant);
+    }
   }
-  if (label !== 'record-inline') {
-    run(label + '-legacy', model, base);
-    for (const mutant of [...owedMutants, ...transferMutants].filter(m => (m.module ?? m.file) === model + '.tla')) {
-      run(mutant.name, model, base, mutant.property, mutant);
+}
+
+if (direct) checkTextYields();
+else checkRecordYields();
+
+function checkRecordYields() {
+  for (const [label, family] of [['scalar', 'Return'], ['record-inline', 'Record'],
+    ['record-long', 'Record'], ['text', 'Text']]) {
+    const model = 'FlightSurplus' + family + 'Owed';
+    const base = readFileSync(join(models, model + '.cfg'), 'utf8');
+    const bounded = readFileSync(join(models, model + '.alt.cfg'), 'utf8');
+    let constants = bounded.match(/^CONSTANTS\n[\s\S]+?(?=^INVARIANTS )/m)[0];
+    if (label === 'record-inline') constants = constants.replace('RetP = 1', 'RetP = 0')
+      .replace('PBytes = {303, 503}', 'PBytes = {303}')
+      .replace('RBytes = {102, 203, 305, 404, 505, 606, 706}', 'RBytes = {102, 203, 305, 404, 506, 606}');
+    const configure = (spec, checks) =>
+      'SPECIFICATION ' + spec + '\n' + constants + checks + '\nCHECK_DEADLOCK FALSE\n';
+    const safety = family === 'Return' ? 'CSpec' : 'PSpec';
+    run(label + '-safety', model, configure(safety, 'INVARIANTS SurplusRelation ReturnOwnership'));
+    run(label + '-completion', model, configure('OFairSpec', 'PROPERTY CompletedProgram'));
+    for (const mutant of completionMutants.filter(m => m.module === model + '.tla')) {
+      const spec = mutant.property === 'CompletedProgram' ? 'OFairSpec' : safety;
+      const check = mutant.property === 'CompletedProgram' ? 'PROPERTY' : 'INVARIANT';
+      run(label + '-' + mutant.name, model, configure(spec, check + ' ' + mutant.property),
+        mutant.property, mutant);
+    }
+    if (label !== 'record-inline') {
+      run(label + '-legacy', model, base);
+      for (const mutant of [...owedMutants, ...transferMutants].filter(m => (m.module ?? m.file) === model + '.tla')) {
+        run(mutant.name, model, base, mutant.property, mutant);
+      }
     }
   }
 }
