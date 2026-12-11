@@ -1076,3 +1076,8 @@ closes one word/blocks/slicing cell for LLPs 0145/0147/0148 at the
 exact landmark sets of the three words. The empty row dispatches
 only after its lookahead byte arrives and leaves that byte available
 to the next row. Arbitrary cuts and broader pressure remain open.
+
+[The LLP 0149 callback ruling](flight-long-fields-callback-evidence.md)
+closes one attachment/callback cell for the three exact long-field
+words at terminal ordinal two only. Other sites, broader programs
+and composition/Q61 stay outside the ruling.

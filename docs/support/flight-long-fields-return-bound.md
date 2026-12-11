@@ -4,8 +4,9 @@ At the profiles below, support **word, blocks and slicing at the explicit
 whole-row boundary**, **calls through the terminal ordinal**, **one surplus
 call**, and **completion of the fixed three-call program**. The slicing
 part of the first cell does not extend to arbitrary byte partitions.
-**Attachments and callbacks** and **composition and Q61** stay open. No
-Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
+The [separate callback ruling](flight-long-fields-callback-evidence.md)
+covers terminal ordinal two only. **Composition and Q61** stay open.
+No Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
 
 ## Exact profile and seam
 

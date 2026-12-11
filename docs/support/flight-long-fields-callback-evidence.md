@@ -1,6 +1,6 @@
-# Q69 evidence for callbacks on the LLP 0149 long-field return
+# Q69 finite ruling for callbacks on the LLP 0149 long-field return
 
-Eligible for **attachments and callbacks** only at ordinal two of the
+This ruling closes **attachments and callbacks** only at ordinal two of the
 [three exact LLP 0149 words](flight-long-fields-return-bound.md).
 Keep the pinned webpack Node production build, single-shot reader,
 one nonempty text yield, two repeated DNS calls producing one hint

@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 28 | 48 | 2 |
+| Iterator evidence cells | 78 | 27 | 49 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -25,7 +25,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0126 single-shot | 1 | 5 | 0 |
 | LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
 | LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
-| LLP 0149 long fields | 2 | 4 | 0 |
+| LLP 0149 long fields | 1 | 5 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
@@ -2156,3 +2156,12 @@ replay passed 3,967 landmark edges and three all-cuts paths, including
 the empty-row lookahead without consuming the next ID byte. Counts
 are 27 producer rows and 28 iterator cells open, eight bounded
 producer rows and 48 bounded cells closed, and two counted FAILs.
+
+The audited long-field callback batch in `1e987c8` closes one
+LLP 0149 cell at the [terminal-only ruling](flight-long-fields-callback-evidence.md).
+All six safety and service runs exhausted, the controls and two
+witnesses fired, and 15 pinned traces and 15 rejections reproduced.
+The same JavaScript result and ordered fields were asserted in the
+source samples, not inferred from the model labels. Counts are 27
+producer rows and 27 iterator cells open, eight bounded producer
+rows and 49 bounded cells closed, and two counted FAILs.
