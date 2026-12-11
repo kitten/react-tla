@@ -375,6 +375,14 @@ within the stated scope.
 
 ## Rulings
 
+[R-093](../docs/support/rulings.md#r-093) records an admitted pinned failure
+for the exact shared Map and Set authors that alternate bare-result-first
+and field-first publication. Bare-result-first reconstructs two collections
+while field-first preserves one. Both schedules retain the authored
+iteration. The failed premise is retained registration at the first
+constructor occurrence. The written admission test and observed alias
+partition stay in force for this case.
+
 Q1–Q61 and R-088 are unchanged. Q62 still has no qualified pass. The proof applies to all completing
 schedules for the named family and neither changes what is legal under
 Q62 nor supplies a cutoff or qualified pass. The [decision index](../docs/decisions.md) names the next question

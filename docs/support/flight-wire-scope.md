@@ -67,3 +67,19 @@ changes the observation without constructing an illegal stream order.
 The positive observations apply only to their inputs. They do not prove
 a total Q18 encoder or the general legal-order convergence conjunct. The bounded string/strong-thenable
 TLA properties still check only their original grammar.
+
+## Completed programs and collection identity
+
+Compare completed runs of the same designated consumer program, including
+every serviced outcome. A partial consumed cut qualifies only if that
+program ends there. [R-094](rulings.md#r-094) records the comparison.
+
+[R-093](rulings.md#r-093) records two pinned Map/Set failures where the
+same authored collection decodes with a different alias partition under
+legal publication orders. Those aliases remain in the comparison. The
+failure allowance applies only to the exact audited pairs.
+
+For the exact programs covered by [R-095](rulings.md#r-095), a serviced
+later submission may carry the complete immutable call list to React.
+The renderer uses the existing read syntax and fixed-input final-tree
+comparison.

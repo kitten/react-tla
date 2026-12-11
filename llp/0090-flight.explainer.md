@@ -26,15 +26,21 @@ Round 1 uses a controlled sink in place of the client.
 
 The wire round must check INV-WIRE. Decoding an encoded serialisable value
 must yield an equivalent value. All legal arrival orders must yield equal
-completed decoded models for fixed authored inputs and outcomes. Q63 includes
+completed decoded models for fixed authored inputs and outcomes. R-094
+compares completed runs of the same designated consumer program. A
+consumed cut counts only when that program ends there. Q63 includes
 every serviced consumer `next()` outcome, including beyond each reader’s first
 rejection and on late calls into retained slots. The audited rejecting
 repeatable iterable in LLP 0130 B6–B8 disagrees. Q64 allow-lists only this
 pinned failure. Under Q65, late and prompt `pipe()` are both admitted
 schedules. The audited LLP 0138 pair disagrees on an authored item, and
-Q65 allow-lists only that pinned failure. Q62 coverage remains open. With fixed
+Q65 allow-lists only that pinned failure. R-093 records two exact pinned
+Map/Set arrival-order failures. Their alias partitions remain observable.
+Q62 coverage remains open. With fixed
 render inputs, final rendered trees must also agree if the renderer does not
-retain delivery history (Q61, R-088). Under Q52, the value comparison alone
+retain delivery history (Q61, R-088). R-095 admits a serviced later
+submission of the completed immutable call list for exact programs with
+pinned React correspondence and unchanged renderer read syntax. Under Q52, the value comparison alone
 may ignore backing-buffer identity. Shared ArrayBuffer storage between
 typed arrays or DataViews, or between a buffer and a view, need not
 survive. Q53 also omits ordinary record identity and permits repeated
