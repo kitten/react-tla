@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 28 | 7 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 39 | 37 | 2 |
+| Iterator evidence cells | 78 | 36 | 40 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -32,7 +32,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0154 long text return | 3 | 3 | 0 |
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
-| LLP 0158 outcome Blob leaves | 6 | 0 | 0 |
+| LLP 0158 outcome Blob leaves | 3 | 3 | 0 |
 | LLP 0159 root Blob fields | 3 | 3 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
@@ -2052,4 +2052,14 @@ checks the exact words and observed code units in 8,392 replays.
 All six mutants, four witnesses and three source oracle controls
 reproduced. No wider cutoff follows. Totals are 28 producer rows
 and 39 iterator cells open, seven bounded producer rows and 37
+bounded cells closed, and two counted FAILs.
+
+The audited outcome Blob batch in `3b052d8` closes three LLP 0158
+cells at the [finite ruling](flight-outcome-blob-owed-bound.md#q69-finite-ruling).
+The two profiles exhausted 28,569 and 49,166 distinct states with
+fairness. All seven model negatives and five witnesses fired,
+including surplus settling while the return Blob is still owed.
+The pinned run reproduced 48 replays, 24 conforming projections
+and one rejected premature result. Counts are 28 producer rows
+and 36 iterator cells open, seven bounded producer rows and 40
 bounded cells closed, and two counted FAILs.

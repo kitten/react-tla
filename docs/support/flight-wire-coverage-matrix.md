@@ -1042,3 +1042,11 @@ one-reader profiles beside a direct root Blob and a Promise-of-Blob.
 Completion requires initialized cells or initialized fast-path
 results, not merely nonpending tags. Slicing, callback delivery,
 composition and Q61 stay open.
+
+### Q69 bounded outcome Blob iterator cells
+
+[LLP 0158 B35](flight-outcome-blob-owed-bound.md#q69-finite-ruling)
+closes terminal, surplus and owed initialized completion for a single
+reader, one Blob yield, one distinct Blob return and two surplus
+calls at the two exact read-window bounds. This does not close
+slicing, callback delivery, composition or Q61.

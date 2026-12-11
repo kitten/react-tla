@@ -7,7 +7,7 @@ native Blob yield, a distinct whole native Blob return, one reader,
 and no other fields. Both blobs have one positive read window in the
 primary profile and two in the alternate. Each read list ends in done.
 
-## Candidate Q69 cells
+## Q69 finite ruling
 
 | Iterator evidence cell | Bounded result |
 | --- | --- |
@@ -15,9 +15,8 @@ primary profile and two in the alternate. Each read list ends in done.
 | Surplus calls | `SurplusSafety` checks two more calls, including an extra reserved before the latch and initialized by the close fill or a later subscription, and a fresh post-close result with undefined value. The close loop is not held up by a blocked terminal result. |
 | Completion | `OwedCompletion` checks clean EOF plus all four actual result initializations, under the stated fairness and owed program. `WireSafety` checks the holder/definition/model seam, outline before C, and close and drain guards. |
 
-These are bounded candidates in LLP 0158 only. No ruling or ledger
-change is made here. Word and slicing, callbacks, and composition
-remain open. No proof of byte partitions, pressure, exact batch order,
+This ruling closes these three cells in LLP 0158 only, at the two checked
+profiles. Word and slicing, callbacks, and composition remain open. No proof of byte partitions, pressure, exact batch order,
 or equality of separate and composed runs is attempted. The profile
 adds no Q60 cutoff, no wider producer-role support and no Q61 lift.
 It does not cover X, multiple handles/readers/items, mixed roots,
