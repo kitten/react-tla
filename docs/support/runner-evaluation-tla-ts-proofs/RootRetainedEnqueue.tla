@@ -81,6 +81,41 @@ LEMMA AuthoredTokenRow ==
   <2>. QED BY <2>2, <2>3, <2>6, <2>7 DEF Text,EncRowH,e
 <1>. QED BY <1>2 DEF Text,EncRowH,TokenRow
 
+\* The producer-side row appended at this edge, before any flush.
+AppendedRoot == reg'[Len(reg)+1]
+AppendedText == EncRowH(C!AbsRow(AppendedRoot))
+
+EnqueueResult ==
+  /\ reg' = Append(reg, Authored) /\ Len(reg') = Len(reg)+1
+  /\ AppendedRoot.id = Root /\ C!AbsRow(AppendedRoot) = Captured
+  /\ UNCHANGED <<pend,imp,rdone,in,rcur,rtoks>>
+  /\ ~rdone' /\ cpc' = "E7821" /\ RootDebt = 1 /\ RootDebt' = 0
+  /\ CallerLedger' /\ WalkSync' /\ Sq(imp') /\ Sq(reg')
+
+LEMMA EnqueueCursor ==
+  ASSUME CP, HI, C!E7687, CursorBound
+  PROVE rcur = NF+1
+BY DEF CP,HI,HP,C!E7687,CursorBound
+
+\* E7687 pays the root debt with a regular row. E7821 is still ahead.
+LEMMA LiveRootEnqueue ==
+  ASSUME CP, HI, CallerStep, C!E7687, WalkSync, CallerLedger,
+         Sq(imp), Sq(reg), CursorBound, Completed(rcur,rtoks)
+  PROVE /\ EnqueueResult /\ rcur = NF+1
+        /\ AppendedText = TokenRow(NF,rtoks)
+<1>1. /\ reg' = Append(reg, Authored) /\ UNCHANGED <<pend,imp,rdone,in,rcur,rtoks>>
+       /\ ~rdone' /\ cpc' = "E7821" /\ RootDebt = 1 /\ RootDebt' = 0
+  BY DEF C!E7687,C!symVars,Authored,WalkSync,RootDebt
+<1>2. Len(reg') = Len(reg)+1 BY <1>1, AppendLength
+<1>3. AppendedRoot = Authored /\ Authored.id = Root /\ Captured = C!AbsRow(Authored)
+  BY Enqueue DEF AppendedRoot
+<1>4. rcur = NF+1 BY EnqueueCursor
+<1>5. CallerLedger' /\ Sq(imp') /\ Sq(reg') BY LiveCallerPending
+<1>6. NF \in Nat BY DEF CP
+<1>7. WalkSync' BY <1>6, CallerSync
+<1>8. Text = TokenRow(NF,rtoks) BY <1>4, AuthoredTokenRow
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>7, <1>8 DEF EnqueueResult, AppendedText, Text
+
 \* Only the driver enqueue is asserted. The smaller boundary supplies
 \* completed tokens, not an action, root ID, or transport state.
 THEOREM RetainedRootEnqueue ==
@@ -102,29 +137,19 @@ THEOREM RetainedRootEnqueue ==
              IN /\ Text[j][2][2] \in DOMAIN g
                 /\ TokenRow(m,small[3])[a] =
                      <<Ord!Slot(a),C!B!ById(g[Text[j][2][2]])>>
-<1>1. /\ reg' = Append(reg, Authored) /\ UNCHANGED <<pend,imp,rdone,in,rcur,rtoks>>
-       /\ ~rdone' /\ cpc' = "E7821" /\ RootDebt = 1 /\ RootDebt' = 0
-  BY DEF C!E7687,C!symVars,Authored,WalkSync,RootDebt
-<1>2. Len(reg') = Len(reg)+1 BY <1>1, AppendLength
-<1>3. reg'[Len(reg)+1] = Authored /\ Authored.id = Root /\ Captured = C!AbsRow(Authored)
-  BY Enqueue
-<1>a. rcur = NF+1 BY DEF CP,HI,HP,C!E7687,CursorBound
-<1>4. /\ reg'[Len(reg)+1].id = Root /\ EncRowH(C!AbsRow(reg'[Len(reg)+1])) = Text
-  BY <1>3 DEF Text
-<1>5. CallerLedger' BY LiveCallerPending
-<1>6. Completed(NF+1,rtoks) BY <1>a DEF RetainedPrefix
-<1>7. Text = TokenRow(NF,rtoks) BY <1>6, AuthoredTokenRow
-<1>8. NF \in Nat BY DEF CP
-<1>9. /\ small[2] = m+1
+<1>1. Completed(rcur,rtoks) BY DEF RetainedPrefix
+<1>2. EnqueueResult /\ rcur = NF+1 /\ AppendedText = TokenRow(NF,rtoks)
+  BY <1>1, LiveRootEnqueue
+<1>3. NF \in Nat BY DEF CP
+<1>4. /\ small[2] = m+1
        /\ \A j \in Ord!Keep(sel) :
             LET g == Ord!Sg(NF,in,sel)
                 a == Ord!Pos(sel)[j]
-            IN /\ Text[j][2][2] \in DOMAIN g
+            IN /\ AppendedText[j][2][2] \in DOMAIN g
                /\ TokenRow(m,small[3])[a] =
-                    <<Ord!Slot(a),C!B!ById(g[Text[j][2][2]])>>
-  BY <1>a, <1>7, <1>8, ExhaustedProjection
-<1>b. WalkSync' BY <1>8, CallerSync
-<1>c. RetainedPrefix(NF,in',sel,rcur',rtoks',small) BY <1>1
-<1>. QED BY <1>1, <1>2, <1>a, <1>4, <1>5, <1>9, <1>b, <1>c
+                    <<Ord!Slot(a),C!B!ById(g[AppendedText[j][2][2]])>>
+  BY <1>2, <1>3, ExhaustedProjection
+<1>5. RetainedPrefix(NF,in',sel,rcur',rtoks',small) BY <1>2 DEF EnqueueResult
+<1>. QED BY <1>2, <1>4, <1>5 DEF EnqueueResult, AppendedRoot, AppendedText, Text
 
 ====
