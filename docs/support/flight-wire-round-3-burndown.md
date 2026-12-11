@@ -2750,3 +2750,15 @@ in the completed comparison. Both pairs fail full decoded equality.
 The composition cell remains open for pinned renderer correspondence
 on the exact call list and actual React registrations. No renderer
 conformance or new Q61 credit is claimed for these rejecting programs.
+
+### Q69 mixed main callback and renderer service
+
+[LLP 0279](../../llp/0279-flight-serviced-main-callbacks.explainer.md#boundary-contract)
+joins passive callback service and stable primary commit for the seven-
+and ten-call main programs at the fixed LLP 0270 relay. The audit
+reproduced 342 and 489 states, all seven controls, 34 main replays,
+59 regressions, and 4,116 separate landmark edges. Prefix observers
+receive every designated outcome, including the shared retained cells.
+Deferred observers see the same values after the stable commit.
+Broader publication, flush, slice and callback programs remain open.
+The producer and iterator tallies are unchanged.
