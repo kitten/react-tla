@@ -79,6 +79,14 @@ same authored collection decodes with a different alias partition under
 legal publication orders. Those aliases remain in the comparison. The
 failure allowance applies only to the exact audited pairs.
 
+In the exact shared Blob/FormData root covered by [R-096](rulings.md#r-096),
+early demand leaves both repeated slots null after clean EOF. Post-EOF
+demand preserves both aliases. That completed comparison retains both
+slot values. In the audited ordinary FormData constructor path, the
+reader generates the File name `blob` and a receive-time
+`lastModified`. [R-097](rulings.md#r-097) records the authored metadata
+loss and retains the raw generated fields.
+
 For the exact programs covered by [R-095](rulings.md#r-095), a serviced
 later submission may carry the complete immutable call list to React.
 The renderer uses the existing read syntax and fixed-input final-tree

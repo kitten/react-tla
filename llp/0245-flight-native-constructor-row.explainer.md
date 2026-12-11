@@ -103,39 +103,21 @@ supplies no proof of full row convergence.
 pair. [R-097](../docs/support/rulings.md#r-097) records the separate File
 metadata finding.
 
-Proposed under Q4 by the implementation agent, pending coordinator review.
+The certified comparison retains values at every destination. The
+shared-root disagreement changes two native values to null under
+early demand, so the failed comparison includes both slot values and aliases.
+R-096 limits the allowance to the exact combined pinned pair.
 
-- **REACT-BUG under R-094 for the shared root.** On the exact audited
-  pinned production pair, both legal successful runs complete the same
-  consumer with different values in slots 1 and 4. Q53's ordinary-record
-  qualification is inapplicable. Even if native identity alone were
-  qualified, replacing a native value with null is a value difference.
-  The public caveat should say that early demand of this direct-root
-  arrangement can return null for its second Blob and FormData
-  references, including after complete receipt. If an allowance is
-  adopted, match this authored graph, its 243-byte pinned word, the
-  two demand timings and the actual slot outcomes above. Keep the
-  failed comparison visible. Leave other placements, partitions,
-  configurations and release modes outside the allowance.
-- **UNDOCUMENTED under Q4/Q54 for authored metadata.** State that for
-  these File entries Flight preserves the entry key, type and bytes,
-  and Node reconstructs a File with the default name and a receive-time
-  timestamp in place of both authored fields. Q54 gives no round-trip
-  waiver. For the receiver-generated fields, any separate R-094
-  correspondence would need to retain the raw observations and
-  explicitly permit different timestamps only when each falls within
-  that run's File construction window, with the exact generated name
-  and all remaining contents equal. This would leave authored
-  equivalence and both alias failures outstanding. No allowance is
-  enrolled here.
+The File observations remain separate. Any future correspondence for
+receiver-generated metadata must account for the raw timestamps and
+the exact generated name while retaining all remaining entry contents.
+The authored name and lastModified fields remain part of the authored
+comparison under R-097.
 
-**Q69 disposition.** The finite full successful role envelope is
-ineligible. Closure requires disposition of the exact same-program
-value mismatches, explicit treatment of receiver-generated metadata for
-completed comparison, and a Q4 resolution of authored File metadata
-loss. A bounded proof would then need matched model and source checks
-for the resulting admitted observations. The existing fresh,
-metadata-projected evidence remains the LLP 0098 slice.
+**Q69 disposition.** The ordinary constructor row stays open.
+The existing fresh, metadata-projected evidence remains the LLP 0098
+slice. Full closure requires checked source and model correspondence
+for the receiver fields and for the authored metadata observations.
 
 ## Verification and completion
 
