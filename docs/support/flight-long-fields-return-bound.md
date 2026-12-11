@@ -119,7 +119,26 @@ at `FieldValues`, replaying the return on surplus at `OrdinalResults`
 and removing owed request fairness at `OwedProgram`. No pressure-cut
 check or reachability witness is part of this batch.
 
-Native model checking is the evidence here. Native `conform` was not
-run because the available pinned build did not contain the production
-webpack Flight server/client bundles. The match from concrete payloads
-to row labels is source correspondence, not runtime trace evidence.
+## Pinned source replay
+
+With an existing stamped pinned `build:flight` artifact, run:
+
+```sh
+NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
+  scripts/check-flight-long-fields-return-source.mjs <local-.react-dir> \
+  <new-report-dir> <native-everystate>
+```
+
+Nine native `everystate conform` traces passed. For each of the three
+records, capture the exact production server bytes with the repeated
+`prefetchDNS` call and check the literal word, including the single
+hint row, both field ID and UTF-8 length where applicable, the ordered
+writer JSON and the done reference. Replay that word to the production
+client in complete rows. Check actual row dispatch and close probes,
+root value and all three observed results. Conform the projections with
+all demand early, mixed (terminal requested between the first definition
+and the writer, surplus after done), and all demand after EOF.
+
+These traces compare actual payloads before abstracting them to their
+labels. They corroborate the row-boundary safety seam, not arbitrary
+partitions, backpressure reachability, liveness or callback equivalence.
