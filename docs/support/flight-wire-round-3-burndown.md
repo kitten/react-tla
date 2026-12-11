@@ -2587,3 +2587,14 @@ pinned production pair a React bug. [R-097](rulings.md#r-097) records
 the separate undocumented File name and timestamp loss and receiver
 generation. The row stays open. Producer totals stay 17 open and
 18 bounded closed. The R-096 checker enrollment is tracked separately.
+
+### Q69 evaluated host and suspended child
+
+[LLP 0248](../../llp/0248-flight-evaluated-host-row.explainer.md#rulings)
+connects contextual producer retry, decoder chunk identity and
+readiness, and the final primary tree for twelve pinned production
+authors. The audit reproduced 1,321 distinct states in each bridge
+configuration, thirteen faults, 24 ordinary mounts, and 24 matched
+probe traces. The row remains open for broader contextual work and
+renderer programs. R-088 and the Q66 freeze stay in force. Producer
+totals remain 17 open and 18 bounded closed.
