@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 21 | 14 | See iterator ledger |
+| Producer and observed-role rows | 35 | 20 | 15 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2382,3 +2382,14 @@ The audited [LLP 0250 envelope](../../llp/0250-flight-async-sequence-row-bound.e
 records the profiles with same-author framing, ownership, observed roles
 and fair completion. The broader single-shot and repeatable rows remain
 open for the unruled callback, composition and rejection obligations.
+
+### Q69 addressable acyclic Map and Set
+
+The audited [LLP 0243 ruling](../../llp/0243-flight-addressable-collection-bound.explainer.md#rulings)
+closes the producer row at the 312 registered-home schedules from the
+revised `bddac9c` snapshot. Five dependency graphs exhausted 7,972 states.
+Three model faults and 936 observation perturbations were caught. All
+1,248 pinned positive replays passed. The bound covers thirteen positive
+16-byte binary kinds and leaves zero-width definitions, wider nesting,
+mixed kinds and other writer schedules open. The producer tally is 20
+open and 15 bounded closed.
