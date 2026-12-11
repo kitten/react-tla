@@ -1673,3 +1673,12 @@ live scheduling and stops before the L5374 return. The audit closed
 all 63 prior stage obligations. Its append and publication mutations
 left two and three obligations open respectively, including the
 corresponding action equivalences. No coverage unit closes.
+
+The audited return/store suffix in `ff0df57` gives exact selected
+L5374, SymRet and R3686 tuple equations and a value witness from the
+supplied published-first-symbol state. The first field stores ById(1)
+and the cursor becomes 2 without another queue append or publication.
+The audit closed 107 emitted obligations (summary 110, three internal
+PICK entries). The +2 cursor control leaves the R3686 equation and
+the store claim open. The live bridge is guarded, with no reachability
+or coverage claim.
