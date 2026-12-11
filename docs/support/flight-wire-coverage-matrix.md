@@ -1086,3 +1086,8 @@ and composition/Q61 stay outside the ruling.
 closes one shared LLP 0150–0151 attachment/callback cell for the three
 exact four-call programs, one observed record-yield ordinal per program.
 Other ordinals, programs, and composition/Q61 remain open.
+
+[The Blob-outcome callback ruling](flight-blob-outcome-callback-evidence.md)
+closes one LLP 0158 attachment/callback cell for the exact B36
+programs, observing ordinal one or two in separate runs. Cross-cell
+order, other programs, composition and Q61 remain outside the ruling.

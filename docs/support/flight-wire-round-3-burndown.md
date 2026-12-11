@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 26 | 50 | 2 |
+| Iterator evidence cells | 78 | 25 | 51 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -32,7 +32,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0154 long text return | 1 | 5 | 0 |
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
-| LLP 0158 outcome Blob leaves | 3 | 3 | 0 |
+| LLP 0158 outcome Blob leaves | 2 | 4 | 0 |
 | LLP 0159 root Blob fields | 3 | 3 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
@@ -2207,3 +2207,12 @@ witnesses and five mutants fired. The pinned replay verified
 11 words across 12 writer schedules and 24 reads. Invalid dates,
 other sentinel placements and larger graphs remain outside the
 bound. The ordinary Date and symbol row stays open. Counts are unchanged.
+
+The audited Blob-outcome callback batch in `be844e8` closes one
+LLP 0158 cell under the [selected-ordinal ruling](flight-blob-outcome-callback-evidence.md).
+Twenty-four safety and service searches exhausted, all 52 controls
+fired, and 60 pinned traces and 16 rejections reproduced. Each
+model run checks only one outcome owner. Native samples separately
+check the result identity, MIME and bytes. Counts are 27 producer
+rows and 25 iterator cells open, eight bounded producer rows and
+51 bounded cells closed, and two counted FAILs.
