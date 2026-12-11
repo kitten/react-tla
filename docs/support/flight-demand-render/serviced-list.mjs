@@ -7,12 +7,14 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { fixture, profiles } from '../../../scripts/flight-mixed-iterator-fixture.mjs';
+import { fixture, owedProfiles } from '../../../scripts/flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
+import { alternateFraming } from './alternate-framing.mjs';
 import { positionalRenderer } from './renderer.mjs';
 
-const [artifactArg, reportArg] = process.argv.slice(2);
-assert(artifactArg && reportArg, 'usage: serviced-list.mjs <offline worktree> <new report directory>');
+const [artifactArg, reportArg, mode] = process.argv.slice(2);
+assert(artifactArg && reportArg, 'usage: serviced-list.mjs <offline worktree> <new report directory> [alternate-callbacks]');
+assert(mode === undefined || mode === 'alternate-callbacks');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
 const artifacts = join(worktree, '.react');
@@ -32,10 +34,16 @@ const React = load('react');
 const App = positionalRenderer(React);
 const { createRoot } = load('react-dom/client');
 const capture = fileURLToPath(new URL('../../../scripts/check-flight-mixed-owed-source.mjs', import.meta.url));
-const model = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightServicedList.tla', import.meta.url));
+const mixed = mode === 'alternate-callbacks';
+const modelName = mixed ? 'FlightServicedAlternate' : 'FlightServicedList';
+const model = fileURLToPath(new URL(`../../../tree/l4/flight-wire/${modelName}.tla`, import.meta.url));
+const actions = mixed ? {
+  RootGrant: 'Grant', Issue: 'Call', Dispatch: 'Drain', EOFDelivery: 'End',
+  Submit: 'Render', ReadAll: 'Sample', Commit: 'Stable',
+} : {};
 mkdirSync(report);
 
-async function replay(handles, sites, bytes, rows, rootLength, cut) {
+async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
   const container = document.createElement('div');
   document.body.append(container);
   const react = createRoot(container);
@@ -43,11 +51,36 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
   let mutations = 0;
   const observer = new dom.window.MutationObserver(records => { mutations += records.length; });
   observer.observe(container, { subtree: true, childList: true, characterData: true });
-  const trace = [{ state: { cut } }];
+  const trace = [{ state: { cut, ...(mixed && { early }) } }];
+  function step(action, state) {
+    trace.push({ action: actions[action] ?? action, ...(state && { state }) });
+  }
   const status = [];
   const chunks = [];
   const keys = [];
   const dispatched = [];
+  const registered = [];
+  const callbacks = [];
+  const renderRegistrations = [];
+  const wrapped = new Set();
+  function attach(end, phase) {
+    while (registered.length < end) {
+      const i = registered.length;
+      const chunk = chunks[i];
+      if (phase === 'root') assert.equal(chunk.status, 'pending');
+      registered.push(i);
+      chunk.then(result => {
+        assert.equal(chunk.status, 'fulfilled');
+        assert.equal(chunk.value, result);
+        assert(!callbacks.some(observation => observation.i === i), 'duplicate callback');
+        callbacks.push({ i, result, phase: closes ? 'after-EOF' : 'suffix',
+          dispatch: dispatched.length });
+      }, error => { throw error; });
+    }
+  }
+  function servedKeys() {
+    return registered.filter(i => callbacks.some(call => call.i === i)).map(i => keys[i]);
+  }
   let readers, closes = 0;
   function issue(end) {
     while (chunks.length < end) {
@@ -57,7 +90,7 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
       chunks.push(chunk);
       keys.push(first < 0 ? chunks.length : first + 1);
       status.push(chunk.status);
-      trace.push({ action: 'Issue', state: { cells: [...keys] } });
+      step('Issue', { cells: [...keys] });
     }
   }
   globalThis.__rtlaFlightClient = (event, ...args) => {
@@ -77,9 +110,14 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
         });
       });
       assert.equal(new Set(readers.flat()).size, readers.flat().length);
-      trace.push({ action: 'RootGrant' });
+      step('RootGrant');
       issue(cut);
       assert(status.every(value => value === 'pending'));
+      if (early && cut > 0) {
+        attach(cut, 'root');
+        assert.equal(callbacks.length, 0);
+        step('AttachPrefix', { attached: cut });
+      }
     });
     const prefix = rows.slice(0, rootLength).reduce((n, row) => n + row.bytes.length, 0);
     assert(stream.write(bytes.subarray(0, prefix)));
@@ -87,24 +125,57 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
     assert.equal(dispatched.length, rootLength);
     assert(stream.write(bytes.subarray(prefix)));
     assert.deepEqual(dispatched, rows.map(({ id, tag, body }) => [id, tag, body]));
-    trace.push({ action: 'Dispatch' });
+    assert.equal(callbacks.length, early ? cut : 0);
+    for (const { i, phase, dispatch } of callbacks) {
+      const { field, ordinal, done } = sites[i];
+      const owner = row => row.id === field + 1;
+      const expected = done ? rows.find(row => owner(row) && row.role === 'close') :
+        rows.filter(row => owner(row) && row.role === 'item')[ordinal - 1];
+      assert(expected);
+      assert.equal(phase, 'suffix');
+      assert.equal(dispatch, rows.indexOf(expected) + 1);
+    }
+    step('Dispatch', mixed ? { served: servedKeys() } : undefined);
     const end = finished(stream, { signal: AbortSignal.timeout(3000) });
     stream.end();
     await end;
     assert.equal(closes, 1);
     assert(stream.writableFinished && stream.readableEnded);
-    trace.push({ action: 'EOFDelivery' });
+    step('EOFDelivery');
 
     await setImmediate();
     assert.equal(container.childNodes.length, 0);
     issue(sites.length);
     const beforeRender = chunks.map(chunk => chunk.status);
     assert(beforeRender.every(value => value === 'fulfilled' || value === 'resolved_model'));
-    assert(beforeRender.includes('resolved_model'));
+    if (!early) assert(beforeRender.includes('resolved_model'));
+    if (mixed) {
+      for (const chunk of new Set(chunks.filter(chunk => chunk.status === 'resolved_model'))) {
+        const then = chunk.then;
+        assert(!Object.hasOwn(chunk, 'then'));
+        wrapped.add(chunk);
+        Object.defineProperty(chunk, 'then', {
+          configurable: true,
+          value(resolve, reject) {
+            assert.equal(this, chunk);
+            const before = this.status;
+            let calls = 0;
+            const returnValue = then.call(this, result => {
+              calls++;
+              assert.equal(result, this.value);
+              resolve(result);
+            }, reject);
+            assert.equal(calls, 1);
+            renderRegistrations.push({ key: keys[chunks.indexOf(this)], before, after: this.status, calls });
+            return returnValue;
+          },
+        });
+      }
+    }
     const C = Object.freeze(chunks);
     const kinds = Object.freeze(sites.map(({ value }) => value && typeof value === 'object' ?
       'record' : typeof value));
-    trace.push({ action: 'Submit', state: { submitted: keys } });
+    step('Submit', { submitted: keys });
     react.render(React.createElement(App, { C, kinds }));
     assert.equal(container.childNodes.length, 0);
 
@@ -119,6 +190,13 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
     await until(() => container.querySelectorAll('main > p').length === C.length,
       'the full primary list did not commit');
     sample();
+    for (const chunk of wrapped) delete chunk.then;
+    const lazyKeys = new Set(beforeRender.flatMap((status, i) => status === 'resolved_model' ? [keys[i]] : []));
+    if (mixed) {
+      assert.deepEqual(new Set(renderRegistrations.filter(({ before }) => before === 'resolved_model')
+        .map(({ key }) => key)), lazyKeys);
+      assert(renderRegistrations.every(({ after }) => after === 'fulfilled'));
+    }
     const results = C.map(chunk => {
       assert.equal(chunk.status, 'fulfilled');
       return chunk.value;
@@ -133,7 +211,7 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
       assert.equal(results.indexOf(results[i]) + 1, keys[i]);
       return [results.indexOf(results[i]) + 1, [field + 1, ordinal]];
     });
-    trace.push({ action: 'ReadAll', state: { reads } });
+    step('ReadAll', { reads });
     observer.takeRecords();
     const committedMutations = mutations;
     await setImmediate();
@@ -141,9 +219,23 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
     assert.deepEqual(observer.takeRecords(), []);
     sample();
     C.forEach((chunk, i) => assert.equal(chunk.value, results[i]));
-    trace.push({ action: 'Commit', state: { committed: true } });
-    return { trace, sites, status, beforeRender, keys, text: expected };
+    step('Commit', { committed: true });
+    if (mixed) {
+      attach(C.length, 'after-render');
+      assert.equal(callbacks.length, C.length);
+      for (const { i, result, phase } of callbacks) {
+        assert.equal(result, results[i]);
+        assert.equal(phase, early && i < cut ? 'suffix' : 'after-EOF');
+      }
+      step('AttachRest', { attached: C.length, served: servedKeys() });
+      await setImmediate();
+      assert.equal(callbacks.length, C.length);
+      assert.equal(mutations, committedMutations);
+      sample();
+    }
+    return { trace, sites, status, beforeRender, keys, text: expected, callbacks, renderRegistrations };
   } finally {
+    for (const chunk of wrapped) delete chunk.then;
     delete globalThis.__rtlaFlightClient;
     observer.disconnect();
     stream.destroy();
@@ -152,31 +244,43 @@ async function replay(handles, sites, bytes, rows, rootLength, cut) {
   }
 }
 
-for (const [name, handles] of Object.entries(profiles)) {
+for (const [name, handles] of Object.entries(owedProfiles)) {
+  if (mixed && !name.endsWith('-alt')) continue;
   const { rows, rootLength } = fixture(handles);
   const author = { 'x-alt': 'single', 'X-alt': 'repeat' }[name] ?? name;
   const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
     capture, artifacts, author], { encoding: 'utf8', timeout: 8000 }), 'base64');
   assert.deepEqual(bytes, Buffer.concat(rows.map(row => row.bytes)));
-  // B41's repeatable alternate calls the long reader before the short one.
-  const program = name === 'X-alt' ? [{ ...handles[0], calls: [4, 1] }, handles[1]] : handles;
-  const sites = program.flatMap(({ items, ret, calls }, field) => calls.flatMap((count, reader) =>
+  const label = (name[0] === 'X' ? 'repeat-' : 'single-') + name.slice(2);
+  let replayRows = rows;
+  if (mixed) {
+    const prefix = rows.slice(0, rootLength).reduce((n, row) => n + row.bytes.length, 0);
+    const framed = alternateFraming(name, bytes, prefix, rootLength);
+    assert.deepEqual(framed.map(({ id, tag, body }) => [id, tag, body]),
+      rows.map(({ id, tag, body }) => [id, tag, body]));
+    replayRows = rows.map((row, i) => ({ ...row, role: framed[i].role }));
+    writeFileSync(join(report, label + '-framing.json'), JSON.stringify(framed, null, 2) + '\n');
+  }
+  const sites = handles.flatMap(({ items, ret, calls }, field) => calls.flatMap((count, reader) =>
     Array.from({ length: count }, (_, k) => ({
       field, reader, ordinal: k + 1, done: k >= items.length, surplus: k > items.length,
       value: k < items.length ? items[k] : k === items.length ? ret : undefined,
     }))));
-  const profileReport = join(report, (name[0] === 'X' ? 'repeat-' : 'single-') + name.slice(2));
+  const profileReport = join(report, label);
   mkdirSync(profileReport);
   const cfg = join(profileReport, 'trace.cfg');
-  writeFileSync(cfg, `CONSTANT Profile = "${name}"\nSPECIFICATION SafetySpec\nCHECK_DEADLOCK FALSE\n`);
-  for (let cut = 0; cut < sites.length; cut++) {
-    const evidence = await replay(program, sites, bytes, rows, rootLength, cut);
-    const path = join(profileReport, String(cut));
-    writeFileSync(path + '.json', JSON.stringify(evidence, null, 2) + '\n');
-    writeFileSync(path + '.jsonl', evidence.trace.map(step => JSON.stringify(step)).join('\n') + '\n');
-    const result = execFileSync(checker, ['conform', '-config', cfg, '-trace', path + '.jsonl', model],
-      { encoding: 'utf8', timeout: 8000 });
-    writeFileSync(path + '.log', result);
+  writeFileSync(cfg, `CONSTANT Profile = "${name}"\nSPECIFICATION ${mixed ? 'AltSafety' : 'SafetySpec'}\nCHECK_DEADLOCK FALSE\n`);
+  for (const early of mixed ? [true, false] : [false]) {
+    for (let cut = 0; cut < sites.length; cut++) {
+      const evidence = await replay(handles, sites, bytes, replayRows, rootLength, cut, early);
+      const path = join(profileReport, String(cut) + (early ? '-prefix-observers' : ''));
+      writeFileSync(path + '.json', JSON.stringify(evidence, null, 2) + '\n');
+      writeFileSync(path + '.jsonl', evidence.trace.map(step => JSON.stringify(step)).join('\n') + '\n');
+      const result = execFileSync(checker, ['conform', '-config', cfg, '-trace', path + '.jsonl', model],
+        { encoding: 'utf8', timeout: 8000 });
+      writeFileSync(path + '.log', result);
+    }
   }
-  console.log(name + ': ' + sites.length + ' pinned stable primary commits and conforming traces');
+  const count = sites.length * (mixed ? 2 : 1);
+  console.log(name + ': ' + count + ' pinned stable primary commits and conforming traces');
 }

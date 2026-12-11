@@ -20,6 +20,12 @@ export const profiles = {
   ],
 };
 
+// The owed and serviced programs name the long repeatable alternate reader first.
+export const owedProfiles = {
+  ...profiles,
+  'X-alt': [{ ...profiles['X-alt'][0], calls: [4, 1] }, profiles['X-alt'][1]],
+};
+
 export function fixture(handles) {
   const rows = [];
   let nextId = handles.length + 1;

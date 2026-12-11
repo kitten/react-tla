@@ -6542,6 +6542,13 @@ two passive registrations at any issued pair of sites, including the same
 site twice. The separately checked direct and native callback programs
 keep their original scope.
 
+### B47: Passive callbacks and render service under the serviced relay
+
+Prose-only transfer to [LLP 0275](0275-flight-serviced-alternate-callbacks.explainer.md)
+for the exact single-shot alternate. The bounded run checks the captured
+word and every proper call cut of LLP 0270, with one passive registration
+per site and an actual stable primary render in the same replay.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input

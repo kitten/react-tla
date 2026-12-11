@@ -2692,3 +2692,15 @@ and six witnesses. The positive runtime evidence is historical.
 The row remains open for a concrete admitted isolation path and
 same-program correspondence through both actual reader drains.
 Producer totals stay 17 open and 18 bounded closed.
+
+### Q69 mixed alternate callback and renderer service
+
+[LLP 0275](../../llp/0275-flight-serviced-alternate-callbacks.explainer.md#rulings)
+checks one passive observer per issued site and stable primary
+rendering together for the two alternate words at the LLP 0270
+two-write relay. The audit reproduced 216 distinct states per
+profile, five faults, 28 matched replays, and 31 baseline replays.
+The exact suffix covers the empty text successor byte in single-shot
+alternate, and repeatable alternate keeps the long-first reader
+order. Other attachment schedules, native adoption, broader framing
+and the general producer rows remain open. Tallies stay unchanged.
