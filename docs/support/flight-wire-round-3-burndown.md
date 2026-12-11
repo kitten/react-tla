@@ -1,9 +1,10 @@
 # Plan 9 round 3 formal-evidence burndown
 
 Baseline: `c63ffa9`, React `f732f2ad70f3`. Q66 keeps round 3 in Plan 9.
-Q67 changes what closes an obligation. An audited source argument is a
-refinement input, not a checked guarantee. Optional Q61 renderer
-read-syntax lifts are frozen. Q62 remains unmet, with no qualified pass.
+Q69 supersedes the TLAPS requirements in Q59, Q60, Q62 and Q67. An
+audited source argument is a refinement input, not a checked guarantee.
+Optional Q61 renderer read-syntax lifts are frozen. Q62 remains unmet,
+with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
@@ -47,12 +48,14 @@ recorded as formally closed.
 
 Record the property or proof identifier, exact scope and source
 correspondence, command and checked result, and detected mutants.
-For model checking, record the [Q60 justification](flight-wire-all-orders.md#q60-reduction-test)
-that preserves a violation at the checked bound. Fixed-size checks
-without that argument remain regressions. Where no justified bound is
-available, use a TLAPS proof checked under Q59. Prose explains and cites
-the checked artifact. Neither a source audit nor seal integrity changes
-the formal count.
+Use TLA+ model checking on everystate. Record the [Q60 justification](flight-wire-all-orders.md#q60-reduction-test)
+that preserves a violation at the checked bound. Where no cutoff
+argument holds, check a meaningful finite bound and record it as an
+explicit Q69 ruling, with the exact checked profiles, preserved
+obligations and excluded dimensions. This closes only the ruled
+bounded scope and does not claim an unbounded cutoff. Prose explains
+and cites the checked artifact. Neither a source audit nor seal
+integrity changes the formal count.
 
 Start with scalar data independence, per-leaf composition, and
 DEV/production noninterference. Source correspondence for composition
@@ -103,7 +106,8 @@ this sweep and remain for the full-repository reviews in Plans 12 and 14.
 - Identify optional or speculative lifts that add no checked guarantee.
 
 LLPs remain guidance and justification. A guarantee needs a TLA property
-checked at a Q60-justified bound or a checked Q59 TLAPS proof. Record
+checked on everystate at a Q60-justified bound or at a meaningful finite
+bound under an explicit Q69 ruling. Record
 open findings from all three rounds separately from the round 3 baseline
 counts above. Do not reopen decided questions.
 

@@ -138,3 +138,15 @@ Q55–Q60 were decided separately and are not available for reuse.
 | Q65 | Phil, 2026-12-06 17:18 GMT. Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](../llp/0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](support/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
 
 New questions start at Q66.
+
+## Q69 model-checking evidence
+
+Decided by Phil Pluckthun on 2026-12-11 at 09:26 GMT.
+
+> Q69: drop TLAPS project-wide; use TLA+ model checking with Q60 justified bounds, and record the checked bound as a ruling where no cutoff exists
+
+This supersedes the TLAPS requirements in Q59, Q60, Q62 and Q67.
+For Plan 9, use everystate for Q60-justified checks or, where no
+cutoff argument holds, check a meaningful finite bound and explicitly
+rule the checked scope. Existing TLAPS files remain untouched for now.
+The next free question is Q70.
