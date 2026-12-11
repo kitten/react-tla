@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -7,6 +9,18 @@ import { finished } from 'node:stream/promises';
 import { loadProductionFlight, rows, until } from './flight-production-replay.mjs';
 
 const artifacts = resolve(process.argv[2]);
+const checker = process.argv[3] && resolve(process.argv[3]);
+if (checker) assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
+const spec = new URL('../tree/l4/flight-wire/FlightPictureLazy.tla', import.meta.url);
+const scratch = checker && mkdtempSync(join(tmpdir(), 'flight-picture-lazy-'));
+
+function conform(trace, expected = 0) {
+  const path = join(scratch, 'trace.json');
+  writeFileSync(path, JSON.stringify(trace));
+  const result = spawnSync(checker, ['conform', '-trace', path, spec.pathname], { encoding: 'utf8' });
+  assert.ifError(result.error);
+  assert.equal(result.status, expected, result.stdout + result.stderr);
+}
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
 assert.equal(readFileSync(join(artifacts, 'dom.sha'), 'utf8').trim(), pin);
 const { react, renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
@@ -23,6 +37,19 @@ const finish = stream => finished(stream, { signal: AbortSignal.timeout(4000) })
 
 async function exercise(mode, parent, timing) {
   const contextual = parent === 'picture';
+  const trace = checker && contextual && mode !== 'sync' ? [] : null;
+  let state = {
+    mode: '', sent: [], received: [], prefix: false, owner: [], edge: [],
+    closed: false, demanded: false, root: false, released: false, mounted: false,
+    fallback: false, child: [], read: [], paths: [], host: [],
+  };
+  const log = (action, fields, params) => {
+    if (!trace) return;
+    state = { ...state, ...fields };
+    trace.push({ action, params, state: { st: state } });
+  };
+  const received = [];
+  log('Start', { mode }, [mode]);
   const childType = contextual ? 'img' : 'b';
   const siblingType = contextual ? 'source' : 'i';
   const gate = Promise.withResolvers();
@@ -71,15 +98,26 @@ async function exercise(mode, parent, timing) {
   assert.equal(rows(prefix).length, contextual ? 2 : 1, prefix.toString());
   if (mode !== 'sync') assert.match(prefix.toString(), /"\$L[0-9a-f]+"/);
 
+  const prefixFrames = rows(prefix);
+  if (trace) {
+    const [outline, root] = prefixFrames.map(frame => JSON.parse(frame.bytes.toString().slice(2)));
+    log('PublishRoot', {
+      sent: prefixFrames.map(frame => frame.id),
+      owner: [root[1], root[2], root[3].children],
+      edge: [outline[0][1], outline[0][2], outline[1]],
+    });
+  }
   const input = new PassThrough();
   const inputEnd = finish(input);
   const root = createFromNodeStream(input, manifest);
   let demandCalls = 0;
   let decoded;
   function demand() {
+    log('Demand', { demanded: true });
     root.then(value => {
       demandCalls++;
       decoded = value;
+      log('Deliver', { root: true });
       assert(client.isValidElement(value));
       assert.equal(value.type, parent);
       assert.equal(value.key, 'parent');
@@ -108,23 +146,56 @@ async function exercise(mode, parent, timing) {
   });
   const mount = () => {
     assert.equal(demandCalls, 1);
+    log('Mount', { mounted: true });
     flushSync(() => renderer.render(client.createElement(client.Suspense,
       { fallback: client.createElement('p', null, 'waiting') }, decoded)));
   };
+  // Record receipt at the LF before writing it, since the root callback runs inside write.
+  function receive(frame, bytewise) {
+    const prefix = frame.bytes.subarray(0, -1);
+    if (bytewise) for (const byte of prefix) input.write(Buffer.of(byte));
+    else input.write(prefix);
+    log('Prefix', { prefix: true });
+    if (timing === 'early' && mode !== 'sync' && frame.id === (contextual ? 2 : 1)) {
+      assert.equal(container.innerHTML, '<p>waiting</p>');
+    }
+    if (frame.id === 0 && timing === 'early') assert.equal(demandCalls, 0);
+    received.push(frame.id);
+    log('Receive', { prefix: false, received: [...received] }, [frame.id]);
+    input.write(frame.bytes.subarray(-1));
+    if (frame.id === 1 && contextual && timing === 'early') assert.equal(demandCalls, 0);
+  }
+
+  function readChild() {
+    if (!trace) return;
+    const resolved = [];
+    client.Children.forEach(decoded.props.children, child => resolved.push(child));
+    assert.equal(resolved.length, 2);
+    assert.equal(resolved[0], decoded.props.children[0]);
+    const leaf = resolved[1];
+    assert(client.isValidElement(leaf));
+    assert.equal(leaf.type, 'img');
+    assert.equal(leaf.key, 'component,host');
+    assert.deepEqual(leaf.props, leafProps(label));
+    log('Read', { read: [leaf.type, leaf.key, leaf.props.alt, leaf.props.src] });
+  }
+
   try {
     if (timing === 'early') {
       demand();
-      input.write(prefix.subarray(0, -1));
-      assert.equal(demandCalls, 0);
-      input.write(prefix.subarray(-1));
+      for (const frame of prefixFrames) receive(frame, false);
       mount();
-      if (mode !== 'sync') assert.equal(container.innerHTML, '<p>waiting</p>');
+      if (mode !== 'sync') {
+        assert.equal(container.innerHTML, '<p>waiting</p>');
+        log('Fallback', { fallback: true });
+      }
     }
 
     if (mode !== 'sync') {
       assert(!output.readableEnded);
       assert.equal(calls.length, 1, 'one entry before release');
     }
+    log('Release', { released: true });
     gate.resolve(label);
     await outputEnd;
     producing = false;
@@ -142,20 +213,25 @@ async function exercise(mode, parent, timing) {
     const expectedCalls = mode === 'lazy' ? [['load'], ['lazy', label]]
       : Array.from({ length: mode === 'use' ? 2 : 1 }, () => [mode, label]);
 
+    if (trace) {
+      const target = JSON.parse(frames[2].bytes.toString().slice(2));
+      log('PublishChild', {
+        sent: frames.map(frame => frame.id),
+        child: [target[1], target[2], target[3].alt.slice(1), target[3].src],
+      });
+    }
+    async function end() {
+      input.end();
+      await inputEnd;
+      log('End', { closed: true });
+    }
     if (timing === 'early') {
-      const rest = word.subarray(prefix.length);
-      if (rest.length) {
-        input.write(rest.subarray(0, -1));
-        assert.equal(container.innerHTML, '<p>waiting</p>');
-        input.write(rest.subarray(-1));
-      }
-      input.end();
-      await inputEnd;
+      for (const frame of frames.slice(prefixFrames.length)) receive(frame, false);
     } else {
-      for (const byte of word) input.write(Buffer.of(byte));
-      input.end();
-      await inputEnd;
+      for (const frame of frames) receive(frame, true);
+      await end();
       demand();
+      readChild();
       mount();
     }
     const expectedHTML = contextual
@@ -168,8 +244,37 @@ async function exercise(mode, parent, timing) {
     const host = container.firstElementChild;
     assert.equal(host.namespaceURI, namespace);
     for (const child of host.children) assert.equal(child.namespaceURI, namespace);
+    if (trace) {
+      const [source, img] = host.children;
+      log('Commit', {
+        paths: [host.localName, source.localName, img.localName],
+        host: [source.getAttribute('srcset'), source.getAttribute('type'),
+          img.getAttribute('data-child'), img.getAttribute('alt'), img.getAttribute('src')],
+      });
+      if (timing === 'early') readChild();
+    }
+    if (timing === 'early') await end();
     assert.equal(demandCalls, 1);
     assert.deepEqual(calls, expectedCalls);
+    if (trace) {
+      conform(trace);
+      console.log('CONFORMS', mode, timing);
+      if (mode === 'use' && timing === 'early') {
+        for (const [name, change] of [
+          ['detached-lazy-target', t => { t.find(o => o.action === 'PublishRoot').state.st.edge[2] = '$L3'; }],
+          ['child-read-at-root-delivery', t => {
+            const index = t.findIndex(o => o.action === 'Read');
+            t.splice(t.findIndex(o => o.action === 'Deliver') + 1, 0, ...t.splice(index, 1));
+          }],
+          ['reversed-host-order', t => { t.find(o => o.action === 'Commit').state.st.paths.reverse(); }],
+        ]) {
+          const altered = structuredClone(trace);
+          change(altered);
+          conform(altered, 20);
+          console.log('REJECTED', name);
+        }
+      }
+    }
     console.log(mode, parent, timing, frames.map(frame => frame.id).join(','), prefix.length, word.length);
   } finally {
     renderer.unmount();
@@ -185,4 +290,5 @@ try {
   }
 } finally {
   window.close();
+  if (scratch) rmSync(scratch, { recursive: true, force: true });
 }

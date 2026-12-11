@@ -11,8 +11,8 @@ Proposed Q69 disposition for the evaluated server elements/lazy
 components, client host elements and fixed render inputs row in the
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
 The row remains open. [LLP 0237](0237-flight-evaluated-host.explainer.md)
-checks a fixed synchronous tree. The additional public evidence below
-locates the first missing composition for a row-level bound.
+checks a fixed synchronous tree. This candidate adds a finite public
+correspondence for the successful suspended picture path.
 
 ## Behaviour
 
@@ -58,7 +58,7 @@ hydration. A fallback is an intermediate observation.
 
 ### B2: Distinguish delivery of the root from completion of its lazy child
 
-This is a prose-only proof gap. In LLP 0237 the root LF makes all observed
+This is a prose-only distinction between observation roles. In LLP 0237 the root LF makes all observed
 paths readable, so one decode step can be followed by the fixed host
 commit. Here the ordinary outline resolves the child-list reference
 used by the root. That list can already contain a lazy wrapper whose
@@ -68,31 +68,40 @@ A renderer opening that child path can suspend even though the root
 callback has successfully returned. EOF and final commit are separate
 events in this composition too.
 
-The first missing relation is from the producer's contextual child-list
-outline and suspended child task to the client's ordinary reference
-and lazy chunk at that same ordered path. It has to track the outline's
-format scope and registration, the retry's saved key path, slot and
-format scope, and the lazy target's pending, resolved and read states.
-In particular it must preserve the association between the lazy edge
-and the eventual element, whether delivery or the first render read
-initializes the target first, without charging root fulfillment as
-terminal child delivery. The public probes show this separation and
-observe the eventual host result. They sample cuts and do not establish
-that relation and its service across the admitted lazy and contextual
-work. The sync model's one-word ownership and decoder states cannot
-represent it. Increasing its byte or tree bound leaves the missing
-transitions absent.
+### B3: Preserve the owner and ordered child path through reveal
 
-[LLP 0111 B1–B4](0111-flight-quiescent-render.explainer.md#b1-every-decoded-read-factors-through-the-completed-equivalence)
-takes congruent completed reads and serviced commit correspondence as
-premises. The R-088 instance in
-[LLP 0111 B5](0111-flight-quiescent-render.explainer.md#b5-certify-the-r-088-primary-tree-on-the-pinned-dom-path)
-does not establish those premises for a lazy path under a contextual
-outline. Given the missing decoder relation, the remaining requirement
-would be to justify that the renderer reads the completed lazy result
-and replaces the fallback with the derived ordered host subtree under
-the admitted service. Equal sampled final DOMs cannot discharge those
-premises.
+TLA tree/l4/flight-wire/FlightPictureLazy.tla#Owners
+TLA tree/l4/flight-wire/FlightPictureLazy.tla#Reads
+TLA tree/l4/flight-wire/FlightPictureLazy.tla#Observed
+
+For the three fixed successful suspended picture outcomes, row 0 owns
+the ordinary reference to row 1. Row 1 carries the source at index 0
+and the lazy edge to row 2 at index 1. The producer publishes row 2
+after gate release. FIFO receipt and the root LF gate demand delivery,
+and full target receipt gates the completed read and host commit.
+
+The early replay receives the outline before finishing the root row,
+observes one fulfilled root callback, and mounts a fallback before
+release. The fallback stays visible across an incomplete target row.
+After the target LF, React DOM commits the ordered picture subtree
+while the input is still open. A public `React.Children.forEach` read
+of the same decoded children yields the unchanged source element and
+the actual resolved image element with key `component,host` and the
+fixed props. The late replay makes that read after EOF and before
+mounting, so the renderer sees a child that the public read has already
+opened. Both orders check the same ordered host path, attributes and
+HTML namespace.
+
+### B4: Service the producer, transport, read and render roles
+
+TLA tree/l4/flight-wire/FlightPictureLazy.tla#Service
+
+With weak fairness of producer progress (including release of the fixed
+gate), FIFO transport, demand and read, and render progress, the finite
+model reaches EOF, a completed child read and a completed host commit.
+The fallback is a possible intermediate commit for a mount while the
+child is still pending. The public runs witness both sides of EOF and
+the early fallback cut. The fairness assumptions apply to the model.
 
 ## Sources
 
@@ -113,29 +122,74 @@ premises.
   checks the stamped server, client and DOM path with ordinary FIFO
   delivery of the producer's words and normal end.
 
+## Invariants
+
+- INV-PICTURELAZY-OWNERS — TLA tree/l4/flight-wire/FlightPictureLazy.tla#Owners
+- INV-PICTURELAZY-READS — TLA tree/l4/flight-wire/FlightPictureLazy.tla#Reads
+- INV-PICTURELAZY-HOST — TLA tree/l4/flight-wire/FlightPictureLazy.tla#Observed
+
+## Model
+
+The trace projects each captured wire row onto its owner, reference,
+key and payload roles. Any proper nonempty prefix of the current row
+uses the same abstract state. The replay checks complete bytes and
+observes the target element and DOM independently. The model allows
+abstract ordering of demand, receipt, read, mount and EOF, and the
+six captured picture traces match steps of that model. The source of
+the contextual relation is the producer's outlined children and the
+consumer's ordinary-reference lookup followed by lazy chunk read.
+
+The public checkpoint for a pending target is the renderer's fallback.
+The completed public read exposes the resolved element, with the late
+run also exercising lookup after earlier receipt. Neither checkpoint
+exposes the producer task's saved slot, key path, format context or
+thenable state, or the consumer's intermediate chunk initialization
+and retry transitions. A correspondence for those internal states
+would need an additional source-level relation tracking task
+registration and restoration, lazy target identity through
+initialization and retries, and the renderer's serviced read at that
+path. The finite public projection also leaves arbitrary trees,
+contexts, inputs, multiple outstanding children and render histories
+outside the checked bound.
+
 ## Rulings
 
-**Proposed Q69 ruling.** Keep the evaluated elements and host observation
-row open. LLP 0237 retains its existing checked scope. The eight-author
-comparison is diagnostic evidence for the missing contextual
-outline–lazy task–render read composition. It supplies no additional
-bounded closure, cutoff, R-088 amendment or optional Q61 lift.
+**Proposed Q69 ruling.** Record the synchronous LLP 0237 slice and the
+successful suspended picture slice. The added bound is one fixed
+picture, one outlined two-child list, one lazy target, one successful
+gate resolution and one fresh mount for each of the three stipulated
+author outcomes. The broader matrix row stays open. This proposal
+preserves R-088 and supplies no optional Q61 lift or cutoff.
 
 ## Verification and completion
 
-From the lock-matched checkout with the prebuilt pinned bundles and
-Everystate 0.4.7 available:
+With lock-matched dependencies, prebuilt pinned bundles and
+Everystate 0.4.7:
 
 ```sh
-model=l4/flight-wire/FlightEvaluatedHost
+sync=l4/flight-wire/FlightEvaluatedHost
+picture=l4/flight-wire/FlightPictureLazy
 pnpm --config.verify-deps-before-run=false --offline check \
-  --only "$model.cfg" --only "$model.alt.cfg" --jobs 4 --workers 1
+  --only "$sync.cfg" --only "$sync.alt.cfg" \
+  --only "$picture.cfg" --only "$picture.alt.cfg" --jobs 4 --workers 1
+node scripts/check-flight-evaluated-host-witnesses.mjs
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-evaluated-host-boundary.mjs <stamped-.react-dir>
+  scripts/check-flight-evaluated-host.mjs <stamped-.react-dir>
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-evaluated-host-boundary.mjs <stamped-.react-dir> <everystate>
 ```
 
-Both existing configs passed and all five existing mutants failed their
-designated properties. The new replay passed 16 productions and mounts,
-with words of 170–231 bytes and producer row counts of one to three.
-These executions are public API samples. The checker's exhaustive
-result applies to the existing synchronous model.
+The picture checker exercises separate safety and liveness configs.
+Named controls detach the child target, deliver on the outline LF,
+reverse the ordered hosts and remove each role's service fairness.
+Captured trace controls detach the target, move the completed read to
+root delivery and reverse the ordered hosts. Those controls edit only
+the trace or model. All production inputs follow the successful path.
+
+Everystate 0.4.7 passed both safety and liveness configs for each
+model. All five synchronous controls and all seven picture model
+controls failed their designated properties. The synchronous replay
+passed 852 mounts and its six model reachability witnesses were
+reached. The boundary replay passed 16 mounts. Six captured picture
+traces conformed and all three edited trace controls were rejected.
+The LLP reference and pairing checks passed.
