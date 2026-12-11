@@ -2704,3 +2704,15 @@ The exact suffix covers the empty text successor byte in single-shot
 alternate, and repeatable alternate keeps the long-first reader
 order. Other attachment schedules, native adoption, broader framing
 and the general producer rows remain open. Tallies stay unchanged.
+
+### Q69 joint production under writable pressure
+
+[LLP 0276](../../llp/0276-flight-joint-production-pressure.explainer.md#rulings)
+checks accepting and backpressured words for two root-home joint
+authors. The independent audit reproduced four captures, eight
+replays, a 632,051-state combined graph, and both new faults. Under
+pressure the second result grants the retained Set before the first
+result's missing symbol arrives. Both first-result subscriptions then
+grant the same object. This supplements LLP 0249 for the fixed
+late-pipe pressure schedules. The broader joint row stays open.
+Producer totals remain 17 open and 18 bounded closed.
