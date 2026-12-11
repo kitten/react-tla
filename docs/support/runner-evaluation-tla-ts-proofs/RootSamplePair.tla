@@ -3,6 +3,8 @@ EXTENDS RootSampleHistory
 
 CONSTANTS SmallNF, kept, pos, vr
 
+ID == INSTANCE RootInputDeletion
+
 VARIABLES
   slab, sin, scpc, srcur, srtoks, srid, srdone, sptask, sdone, sreg, stid,
   stok, spc, sws, snci, spend, simp, sv, seid, ssid, sname, sret, sa0, sp0,
@@ -103,5 +105,61 @@ THEOREM TwoLiveSampleSafetyAt ==
 <1>5. SampleHistorySafety(j) /\ SH!SampleHistorySafety(pos[j]) => PairSampleSafety(j)
   BY LiftAuthoredPairAt
 <1>. QED BY <1>2, <1>4, <1>5, PTL
+
+\* The caller supplies both fixed inputs and an exact ordered deletion.
+\* No claim is made that the two initializations select these inputs.
+ExactDeletion(bigInput,smallInput,sel) ==
+  /\ ID!Input(NF,Pool,bigInput)
+  /\ ID!Ordered(NF,sel)
+  /\ DOMAIN sel = ID!Idx(SmallNF)
+  /\ smallInput = ID!Small(bigInput,sel)
+  /\ kept = ID!Keep(sel)
+  /\ pos = ID!Pos(sel)
+  /\ vr = [k \in Pool |-> k]
+
+LEMMA DeletionSlots ==
+  ASSUME NEW CONSTANT bigInput, NEW CONSTANT smallInput, NEW CONSTANT sel,
+         ExactDeletion(bigInput,smallInput,sel)
+  PROVE SlotsInRange
+BY ID!PositionMap DEF ExactDeletion, SlotsInRange, ID!Idx
+
+LEMMA DeletionSources ==
+  ASSUME CP, SH!CP,
+         NEW CONSTANT bigInput, NEW CONSTANT smallInput, NEW CONSTANT sel,
+         ExactDeletion(bigInput,smallInput,sel),
+         in = bigInput, sin = smallInput
+  PROVE KeptSources
+<1>1. SlotsInRange BY DeletionSlots
+<1>2. SmallNF \in Nat \ {0} /\ SH!Cardinality(Pool) <= 3 BY DEF SH!CP
+<1>3. ASSUME NEW CONSTANT j \in kept
+      PROVE SH!AuthoredKey(pos[j]) = vr[AuthoredKey(j)]
+  <2>1. j \in 1 .. NF /\ pos[j] \in 1 .. SmallNF BY <1>1 DEF SlotsInRange
+  <2>2. FieldSlot(j) = ID!Slot(j)
+    BY <2>1, FieldSlotShape DEF RvSlot, ID!Slot
+  <2>3. SH!FieldSlot(pos[j]) = ID!Slot(pos[j])
+    BY <2>1, <1>2, SH!FieldSlotShape DEF SH!RvSlot, ID!Slot
+  <2>4. ID!Desc(smallInput,pos[j]) = vr[ID!Desc(bigInput,j)]
+    BY ID!ExactDescription DEF ExactDeletion
+  <2>. QED BY <2>2, <2>3, <2>4 DEF AuthoredKey, SH!AuthoredKey, ID!Desc
+<1>. QED BY <1>3 DEF KeptSources
+
+FixedInputs(bigInput,smallInput) == in = bigInput /\ sin = smallInput
+
+\* Fixed input on both carriers is a behavior premise, not an Init or
+\* projection result. The comparison is guarded and asserts no endpoint,
+\* paired behavior, or alignment of schedules.
+THEOREM TwoFixedInputSampleSafetyAt ==
+  ASSUME CP, SH!CP,
+         NEW CONSTANT bigInput, NEW CONSTANT smallInput, NEW CONSTANT sel,
+         ExactDeletion(bigInput,smallInput,sel), NEW CONSTANT j \in kept
+  PROVE Spec /\ SH!Spec /\ []FixedInputs(bigInput,smallInput) =>
+        [](BgHistoryAt(j) /\ SmHistoryAt(j) =>
+            [](ReleasedSample => KeptSampleAt(j)))
+<1>1. SlotsInRange BY DeletionSlots
+<1>2. FixedInputs(bigInput,smallInput) => KeptSources
+  BY DeletionSources DEF FixedInputs
+<1>3. Spec /\ SH!Spec => PairSampleSafety(j)
+  BY <1>1, TwoLiveSampleSafetyAt
+<1>. QED BY <1>2, <1>3, PTL DEF PairSampleSafety
 
 ====
