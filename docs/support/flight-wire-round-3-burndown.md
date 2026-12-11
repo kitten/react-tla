@@ -1691,3 +1691,13 @@ frames apply to this store, not its preceding symbol publication.
 The audit closed 112 emitted obligations (summary 114) and the
 shifted next-position control left one open. No matched action
 existence, temporal extension or coverage closes.
+
+The audited retained-store step in `25a2342` derives the driver
+token from actual R3686 at a retained slot, uses exact written maps
+at the two store cursors to rename it by Sg, and preserves the
+completed-prefix relation. The smaller token, exact written map and
+one-slot post cursor are supplied, not derived from a second action.
+The audit closed 231 ordinal deletion and 208 retained-prefix
+obligations (summaries 237 and 211). Dropping first closure or
+advancing the small cursor twice leaves the respective obligation
+open. The removed-slot step is unchanged. No coverage closes.
