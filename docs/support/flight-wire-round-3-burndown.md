@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
+| Producer and observed-role rows | 35 | 26 | 9 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2311,3 +2311,14 @@ settings and three deliveries. Reading after both EOFs succeeds, but the app
 is already readable once both complete words arrive, even before either EOF.
 Joint service with active ledgers or other ordinary and sequence writers is
 still open. No producer-row or iterator-cell count changes.
+
+### Q69 ordinary Date and registry symbol
+
+The audited `531146d` evidence closes one producer and observed-role row
+at the [LLP 0133 ruling](../../llp/0133-flight-date-symbol.explainer.md#rulings).
+The bound is the union of B5, the five ordinary B6 profiles and B7. B7
+exhausted 15,960 distinct states, caught five registered mutants, and
+matched 48 pinned productions and 144 reads. The audit also reproduced B5
+and B6. R-092 continues to distinguish authored Date alias loss from decoded
+slot identity. Larger DAGs and combinations outside the ruled union remain
+outside the bound. The producer tally is 26 open and 9 bounded closed.
