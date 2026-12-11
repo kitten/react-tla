@@ -1,6 +1,6 @@
-# Q69 evidence for terminal callbacks after two direct text yields
+# Q69 finite ruling for terminal callbacks after two direct text yields
 
-Candidate evidence for a single cell of the shared LLP 0145/0147/0148
+This Q69 ruling closes one cell of the shared LLP 0145/0147/0148
 family: **attachments and callbacks**, at ordinal three only, for the
 three exact [direct-text yield and return profiles](flight-text-yield-return-bound.md).
 This is separate from the [ordinal-two record-yield ruling](flight-return-callback-evidence.md)

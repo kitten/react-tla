@@ -1059,3 +1059,8 @@ ordinal two in the four exact record-yield programs. TLA+ checks
 delivery and order on profile labels; pinned JavaScript checks decoded
 payload and identity. Other ordinals, the shared LLP 0145/0147/0148
 row, and composition/Q61 stay outside this ruling.
+
+[The shared text-yield callback ruling](flight-text-yield-return-callback-evidence.md)
+closes one attachment/callback cell for LLPs 0145/0147/0148 at ordinal
+three in the exact two-yield, five-call profiles. It checks only that
+listener site. Byte slicing and composition/Q61 remain open.

@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 33 | 43 | 2 |
+| Iterator evidence cells | 78 | 32 | 44 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -24,7 +24,7 @@ surplus-call cell of the rejecting-repeatable family.
 | --- | ---: | ---: | ---: |
 | LLP 0126 single-shot | 1 | 5 | 0 |
 | LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
-| LLPs 0145/0147/0148 returns | 3 | 3 | 0 |
+| LLPs 0145/0147/0148 returns | 2 | 4 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 2 | 4 | 0 |
@@ -2110,3 +2110,12 @@ and five mutants fired. Twelve pinned replays checked order, bytes,
 MIME and separate allocations. Shared constructor identity and
 authored File metadata remain outside this slice. The broader
 producer row stays open, and counts are unchanged.
+
+The audited text-yield callback batch in `a3d96c6` closes one shared
+LLPs 0145/0147/0148 cell at the [finite ruling](flight-text-yield-return-callback-evidence.md).
+All six exhaustive runs, 27 controls, 15 conforming pinned traces
+and 12 altered trace rejections reproduced. Only terminal ordinal
+three is observed, and concrete value and identity remain pinned
+source assertions. The ordinal-two ruling is unchanged. Counts are
+27 producer rows and 32 iterator cells open, eight bounded producer
+rows and 44 bounded cells closed, and two counted FAILs.

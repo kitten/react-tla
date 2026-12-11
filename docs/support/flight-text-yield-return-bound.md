@@ -3,8 +3,9 @@
 This ruling closes three bounded cells of the shared iterator-family row at the
 exact profiles below. The cells are terminal calls, surplus calls and
 completion. It does not close a producer row or the whole iterator
-family. Leave word/blocks/slicing, attachments/callbacks and
-composition/Q61 open.
+family. Word/blocks/slicing and composition/Q61 stay open. The
+[separate callback ruling](flight-text-yield-return-callback-evidence.md)
+covers only terminal ordinal three.
 There is no Q60 cutoff claim.
 
 ## Profiles and properties
