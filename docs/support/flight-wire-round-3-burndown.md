@@ -1860,3 +1860,10 @@ a source trace for these client products. Raw slicing, callback
 delivery, composition and Q61 stay outside the ruling. Totals are
 35 producer rows and 68 iterator cells open, eight bounded cells
 closed, and two counted FAILs.
+
+Registered the existing hint-demand fault shapes and the
+missing-request-fairness control in the shared runner. The focused
+everystate run passed both configs and caught all four registered
+mutants, including the alternate liveness config. No focused
+witness or control was removed. This is not a full check pass and
+does not change the coverage counts.
