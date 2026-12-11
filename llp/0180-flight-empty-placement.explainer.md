@@ -28,8 +28,11 @@ does not use EOF. Keep these results apart:
   at any size into the universe.
 - **Client composition (B5).** The later row supplies the byte that
   completes the empty row, before the owner row completes.
-- **Open (B6).** Source correspondence, other profiles, the success
-  and transport premises, and the byte-stream role.
+- **Open (B6).** General source correspondence, other profiles, the
+  success and transport premises, and the byte-stream role.
+- **Bounded delivery (B8).** A separate end-to-end observation for
+  direct empty ArrayBuffer items and undefined terminal demand in
+  one successful iterator, under explicit service premises.
 
 ## Behaviour
 
@@ -324,6 +327,69 @@ controller, FIFO, and progress to done are separate premises. This
 does not relate stream items to FlightDefinitionPublication, whose
 ID is instead a fresh definition slot. No Q62 or coverage change.
 
+### B8: Bounded delivered items and terminal demand
+
+Start after one stream has installed its controller and the root has
+handed it to the reader. Use production webpack Node main at the React
+pin, x or X with one iterator and stream ID 1. The server emits one or
+two direct fresh native empty ArrayBuffers and then fulfills done with
+undefined. The exact suffix is one or two copies of `1:A0,` followed
+by `1:C\n` (9 or 14 bytes). The reader attaches one non-reentrant
+fulfillment listener per call and makes exactly one call per item and
+one for the terminal. This extends the B7 statement seam with the
+controller's reserved-cell and retained-cell paths.
+
+- TLA tree/l4/flight-wire/FlightEmptyItemDemand.tla#Frame
+  checks the exact controller cell prefix and complete-row cursor
+  after each slice. At a comma cut the item is not written. Once the
+  next byte arrives, the item is written without consuming that byte.
+  The terminal is written only at its newline.
+- TLA tree/l4/flight-wire/FlightEmptyItemDemand.tla#Outcomes
+  checks that settled calls are the common prefix of the demand and
+  written ordinals. Each item resolves to a distinct empty native
+  ArrayBuffer with done false, represented by its fresh ordinal.
+  The last ordinal resolves to done true and undefined. A pending
+  call can be woken by a write, and a late call reads a retained cell.
+- TLA tree/l4/flight-wire/FlightEmptyItemDemand.tla#Completes
+  checks that every required call eventually settles under weak
+  fairness of producer emission, nonempty FIFO prefix delivery and
+  the next demand call. This is conditional service, not a guarantee
+  that React or its host supplies these schedules.
+
+The model keeps a complete-row cursor, not the pinned parser's
+intra-header cursor. While a row is partial, the received offset
+represents its fixed-byte prefix. At completion the pinned A dispatch
+uses the existing controller and the current byte remains available
+to parse the next row. Consecutive A rows and A followed by C both use
+that same byte-availability rule. The pinned controller writes at its
+write index and increments once per row. A next call reads at its own
+ordinal and reserves a pending cell if no write has reached it. Closing
+fills or retains the terminal recipe, whose undefined decode has no
+dependency. Observations are at completed Receive and Demand calls,
+not inside synchronous callbacks.
+
+Every legal model schedule interleaves the ordered emissions, any
+nonempty contiguous FIFO delivery of already emitted bytes, and the
+ordered next calls. A single slice may span multiple emitted rows.
+Stutters are allowed. Safety is checked without fairness, so it includes
+permanent producer, transport or demand stalls. This is a boundary
+schedule space, not a claim that every schedule is reachable in a
+particular Node host. Its independent run-level identity and completion
+observations have no Q60 cutoff argument. B4 reduces a different local
+property and B7 supplies only the local next-byte reduction.
+
+The pinned correspondence probe captures actual server bytes, installs
+the actual client controller with the unmodified prefix, then feeds the
+suffix to the pinned Node client. It maps captured rows to Emit,
+byte cuts to Receive and observed next calls to Demand. Actual
+fulfillments supply the delivered prefix, with prototype, length,
+fresh identity, done and undefined checked before normalization.
+Native everystate conformance checks every observed boundary without
+hidden steps. The probe deliberately captures before replay and tests
+one slice, each two-slice split and all single-byte slices, each with
+early, late and mixed demand. This is finite source correspondence,
+not a verified source-to-model refinement over all host schedules.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -367,10 +433,22 @@ ID is instead a fresh definition slot. No Q62 or coverage change.
   and `Source packages/react-client/src/ReactFlightClient.js:6312@f732f2ad70f3`
   complete an empty row at the next byte.
 
+B8 additionally uses:
+
+- `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`
+  for the retained or waiting item cell.
+- `Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:4171@f732f2ad70f3`
+  for publishing and advancing the terminal cell.
+- `Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`
+  for the next ordinal and pending cell.
+
 ## Invariants
 
-None. B2 and B3 check a premise for Q62 work. They are not a pass of
-the round-trip invariant.
+- INV-EMPTY-DELIVERY-FRAME — TLA tree/l4/flight-wire/FlightEmptyItemDemand.tla#Frame
+- INV-EMPTY-DELIVERY-CALLS — TLA tree/l4/flight-wire/FlightEmptyItemDemand.tla#Outcomes
+
+These apply only to B8. B2 and B3 remain placement premises.
 
 ## Model
 
@@ -408,10 +486,36 @@ change only the live operators:
 | `empty-drained-definition-after-walk` | As above, drained | `NoEofEmpty` |
 | `empty-drained-close-drops-row` | As above, drained | `NoEofEmpty` |
 
+For B8, the separate safety and liveness configurations use the same
+unconstrained graph at each item count. The coverage script runs both
+counts. The standard checker verifies the named controls at count two:
+
+| Control | Expected violation |
+| --- | --- |
+| Dispatch at the comma without a trigger, steal the trigger byte, merge item identity or return null | Frame |
+| Drop a pending wake or fail to return a retained result | Outcomes |
+| Omit any one of producer, transport or demand weak fairness | Completes |
+
 ## Rulings
 
 Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
+
+### Proposed Q69 bound for B8
+
+Resolve only direct empty ArrayBuffer item and undefined terminal
+delivery with demand in the exact one-stream, one-reader, one- and
+two-item B8 profiles and under the B8 schedule and service premises.
+Retain both safety invariants, the completion property and all nine
+controls. This proposal is not a ruling already made. Exclude other
+IDs and mixed rows, larger item counts, multiple handles or readers,
+surplus calls, reentrant callbacks, byte streams, typed views, nonempty
+buffers, definitions and ordinary own-slot placements, non-undefined
+returns, failure, abort, EOF-dependent dispatch, DEV, and host write
+backpressure or reachability. Root and start installation, native
+buffers, stable bytes and FIFO are premises. This proposal does not
+close row 52 or Q62 and does not modify the existing placement or
+length-framing evidence.
 
 ## Verification and completion
 
@@ -433,3 +537,32 @@ For the scoped B7 binding, using a local React object store:
 node scripts/check-flight-empty-item-source.mjs <local-react-checkout>
 pnpm --config.verify-deps-before-run=false --offline check:proofs --only FlightEmptyItemProof
 ```
+
+
+For B8, use the local pinned React build (with matching `built.sha`)
+and everystate 0.4.7:
+
+```sh
+sh scripts/check-flight-empty-demand.sh
+pnpm --config.verify-deps-before-run=false --offline check \
+  --only l4/flight-wire/FlightEmptyItemDemand.cfg \
+  --only l4/flight-wire/FlightEmptyItemDemand.alt.cfg
+NODE_ENV=production node scripts/check-flight-empty-demand-source.mjs <local-.react-dir> <everystate>
+```
+
+Each run exhausted its queue, including final liveness, in under a
+second per configuration. The one-item graph had 236 generated, 51
+distinct, depth 6. The two-item graph had 872 generated, 132 distinct,
+depth 8. Coverage below is everystate distinct : generated per action.
+No action in either scope was unreachable.
+
+| Items | Init | Emit | Receive | Demand |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1 : 1 | 2 : 21 | 14 : 180 | 34 : 34 |
+| 2 | 1 : 1 | 3 : 72 | 29 : 700 | 99 : 99 |
+
+All nine model controls produced the expected violation. The pinned
+client and server probe passed 150 traces. The focused standard check
+also passed the existing placement, length-run and length-step models
+and their 22 controls. The B7 source slice and all four source controls
+passed unchanged. No simulation was needed.
