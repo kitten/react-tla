@@ -2374,6 +2374,26 @@ by the close loop, and the fourth served after that loop finished.
 - TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#CompletedProgram
 - TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#ExcludeMixedCompletion
 
+### B19: Bounded FIFO byte slicing for the four record-yield returns
+
+Use the four B18 profiles without changing the producer word. Preserve the
+hint, stream and root rows, the item text definition and owner, and the
+optional return text definition followed by the writer and C. One normalized
+pair is one producer entry, but the byte transport can end a slice between
+its header and payload or within either. The FIFO receiver can also consume
+parts of multiple entries in one slice. For each admitted slice, dispatch
+exactly the newly completed prefix of rows, in order, without dispatching
+a definition until its byte length is satisfied.
+
+The [byte slicing evidence](../docs/support/flight-record-yield-slices.md)
+states the landmark set and the normalization to B18. A witness can stop
+in the length header, stop in a nonempty payload, dispatch multiple rows
+from one slice, or consume the entire capture. This evidence adds no
+terminal, callback, fairness or composition claim.
+
+- TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#SlicePrefix
+- TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#ExcludeSliceWitness
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
@@ -2515,5 +2535,7 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
    and `pnpm check:quick`. Run `pnpm check:proofs` for the checked
    proof of B13 and its ten proof mutants. B18 adds the scoped pinned
-   production source replay and Q69 checks in its runbook. It adds no callback-delivery claim.
+   production source replay and Q69 checks in its runbook. B19 adds the
+   normalized word and bounded byte checks, with the pinned slicing
+   replay in its evidence note. Neither adds a callback-delivery claim.
 3. **Gate grading.** Unchanged.

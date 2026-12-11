@@ -13,8 +13,9 @@ const native = fileURLToPath(new URL('../node_modules/everystate/native/' +
   process.platform + '-' + process.arch + '/everystate', import.meta.url));
 const args = process.argv.slice(2);
 const direct = args[0] === '--text-yields';
-const [out, checker = native] = direct ? args.slice(1) : args;
-assert(out, 'usage: check-flight-owed-returns.mjs [--text-yields] <new report dir> [native-everystate]');
+const wordOnly = args[0] === '--record-yield-word';
+const [out, checker = native] = direct || wordOnly ? args.slice(1) : args;
+assert(out, 'usage: check-flight-owed-returns.mjs [--text-yields|--record-yield-word] <new report dir> [native-everystate]');
 const bin = resolve(checker);
 assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8' }).stdout, /^everystate 0\.4\.7 /);
 const reports = resolve(out);
@@ -84,6 +85,10 @@ function checkRecordYields() {
     const configure = (spec, checks) =>
       'SPECIFICATION ' + spec + '\n' + constants + checks + '\nCHECK_DEADLOCK FALSE\n';
     const safety = family === 'Return' ? 'CSpec' : 'PSpec';
+    if (wordOnly) {
+      run(label + '-word', model, configure(safety, 'INVARIANT SurplusRelation'));
+      continue;
+    }
     run(label + '-safety', model, configure(safety, 'INVARIANTS SurplusRelation ReturnOwnership'));
     run(label + '-completion', model, configure('OFairSpec', 'PROPERTY CompletedProgram'));
     for (const mutant of completionMutants.filter(m => m.module === model + '.tla')) {
