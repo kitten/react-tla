@@ -1787,3 +1787,9 @@ Continue with independent Q60 family batches and bounded liveness
 probes. Starting totals are 35 open producer rows, 76 open iterator
 cells, zero units closed and two counted FAILs. Do not count existing
 focused runner parity as closure of a coverage unit.
+
+Use the [everystate runbook](runner-evaluation-everystate.md#q69-runbook-for-flight-and-server-actions)
+for remaining batches and Round 4. Separate slow liveness from
+parallel safety without dropping obligations. Record action coverage
+during bounded probes, prefer native conformance for new harnesses,
+and count simulation only as supplemental evidence.

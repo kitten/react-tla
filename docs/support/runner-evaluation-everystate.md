@@ -592,3 +592,21 @@ matching verdicts and recorded graph counts on the focused
 reruns above. Some cases still exceed the runtime target,
 and these comparisons do not constitute a full shell or
 JavaScript sweep after all changes.
+
+## Q69 runbook for Flight and Server Actions
+
+- When a liveness case is slow, give safety and liveness separate
+  configurations and run both. Keep all existing checks, witnesses and
+  mutants across the two runs. Run safety with `-workers auto` and justified
+  `SYMMETRY` where applicable. Run liveness without symmetry on the
+  tightest justified or explicitly ruled bound, preserving fairness.
+- Use `-coverage 1` or JSON coverage in bounded slow-case probes. Record
+  per-action distinct and generated counts, unreachable actions and
+  whether the bottleneck occurs in exploration or final liveness.
+- Prefer `everystate conform -trace <jsonl>` or the JavaScript
+  `conform(...)` API for new source-conformance adapters where partial
+  state observations, `-hidden N`, invariants and action properties
+  `[][A]_v` fit the seam.
+- If a larger scope cannot be exhausted, add a separately labeled
+  `-simulate num=N -seed S` check and record the seed and sample count.
+  Simulation never replaces the exhaustive check at the closed bound.
