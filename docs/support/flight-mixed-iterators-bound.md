@@ -1,6 +1,6 @@
 # Q69 bounded terminal and surplus calls in mixed iterator roots
 
-Four iterator evidence cells are eligible at the exact bounds below.
+This Q69 ruling closes four iterator evidence cells at the exact bounds below.
 They are terminal calls and surplus calls for LLP 0156 and the same two
 cells for LLP 0157. The properties are `TerminalAtClose` and
 `SurplusAtClose` in [LLP 0156 B40](../../llp/0156-flight-multiple-iterator-fields.explainer.md#b40-q69-bound-for-terminal-and-surplus-calls-at-dispatch-boundaries)

@@ -1024,3 +1024,12 @@ slicing, callback delivery, or composition and Q61.
   one observed ordinal at a time. The hint-model abstraction starts
   at regular-row dispatch; pinned replay uses the hint-first word.
   Other callback programs and composition/Q61 stay open.
+
+### Q69 bounded mixed-root terminal and surplus cells
+
+[LLP 0156 B40 and LLP 0157 B23](flight-mixed-iterators-bound.md) close
+terminal and surplus in each family for the exact main and alternate
+profiles. The model checks ordinal or private-result selection and
+outcome tags at dispatch boundaries. Pinned whole-row traces check
+retained and fresh identities and concrete results. Owed initialized
+completion, callbacks, slicing and composition/Q61 stay open.

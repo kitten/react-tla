@@ -233,7 +233,8 @@ Next ==`).replace(String.raw`\E p \in Readers : Call(p)`,
       } finally {
         delete globalThis.__rtlaFlightClient;
       }
-      const path = resolve(reports, label + '-' + mode);
+      const kind = label.startsWith('X') ? 'repeatable' : 'single-shot';
+      const path = resolve(reports, kind + '-' + label + '-' + mode);
       writeFileSync(path + '.jsonl', trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
       const output = execFileSync(resolve(bin), ['conform', '-config', cfg, '-trace', path + '.jsonl', tla],
         { encoding: 'utf8', timeout: 8000 });

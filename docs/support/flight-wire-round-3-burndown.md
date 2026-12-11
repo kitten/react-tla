@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 31 | 4 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 46 | 30 | 2 |
+| Iterator evidence cells | 78 | 42 | 34 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -30,8 +30,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0152 scalar return | 3 | 3 | 0 |
 | LLP 0153 record return | 3 | 3 | 0 |
 | LLP 0154 long text return | 3 | 3 | 0 |
-| LLP 0156 single-shot mixed roots | 6 | 0 | 0 |
-| LLP 0157 repeatable mixed roots | 6 | 0 | 0 |
+| LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
+| LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 6 | 0 | 0 |
 | LLP 0159 root Blob fields | 6 | 0 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
@@ -1988,3 +1988,14 @@ Only one observed ordinal and same-cell reentry are covered. The
 hint replay uses the tested hint-first word. Totals are 31 producer
 rows and 46 iterator cells open, four bounded producer rows and 30
 bounded cells closed, and two counted FAILs.
+
+The audited mixed-root batch in `74a1f8e` closes terminal and surplus
+in both LLP 0156 and LLP 0157 under the [finite ruling](flight-mixed-iterators-bound.md).
+The four profiles exhausted safety and separate fairness runs, all
+21 registered mutants were caught, ten witnesses were reached, and
+nine pinned whole-row traces conformed. A rerun retained separate files
+for the single-shot and repeatable traces. Owed initialization stays
+open: the fairness model checks nonpending tags, not initialization
+or callbacks. Totals are 31 producer rows and 42 iterator cells open,
+four bounded producer rows and 34 bounded cells closed, and two
+counted FAILs.
