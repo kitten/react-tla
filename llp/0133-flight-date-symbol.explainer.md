@@ -308,8 +308,9 @@ reservation. The client returns the symbol for that marker but
 also opens element initialization at key `0` and checks for
 the sentinel at the head of arrays. Thus a blanket theorem for
 all registry keys in all ordinary slots would need the special
-element behavior, not the proof above. No claim is made here
-about completion of sentinel-bearing graphs. Local and well-known
+element behavior, not the proof above. B6 checks completion only for
+the exact bare sentinel root and the non-head dense-array sentinel
+profile. Local and well-known
 nonregistry symbols are not admitted. These restrictions mark
 the proved scope, not exceptions to Q62.
 

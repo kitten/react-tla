@@ -2198,3 +2198,12 @@ controls and six witnesses under the explicit buffer-isolation
 premise. The combined native harness has no positive-only entry point,
 so the audit did not rerun it. The broader paired-stream row stays
 open. Counts are unchanged.
+
+The audited Date and registry-symbol residual batch in `2161461`
+records seven exact [B6 profiles](flight-ordinary-profiles.md) beside
+B5, including the B4 author and two exact sentinel placements.
+The model exhausted 4,147 states under fair service and all four
+witnesses and five mutants fired. The pinned replay verified
+11 words across 12 writer schedules and 24 reads. Invalid dates,
+other sentinel placements and larger graphs remain outside the
+bound. The ordinary Date and symbol row stays open. Counts are unchanged.
