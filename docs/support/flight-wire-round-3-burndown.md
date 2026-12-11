@@ -2191,3 +2191,10 @@ witnesses fired, and 223 pinned replays checked concatenation,
 variable default/BYOB segmentation and default terminal service
 before EOF. Empty BYOB demand pending at close, errors, cancellation
 and broader transports remain outside the ruling. Counts are unchanged.
+
+The candidate paired-stream batch `fa03a8e` remains unintegrated.
+The independent audit reproduced its 243,750-state model, ten fault
+controls and six witnesses under the explicit buffer-isolation
+premise. The combined native harness has no positive-only entry point,
+so the audit did not rerun it. The broader paired-stream row stays
+open. Counts are unchanged.
