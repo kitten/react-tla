@@ -9735,6 +9735,53 @@ leaves, other outcome shapes, other window counts, abnormal paths and
 development. See the [verification record](../docs/support/flight-outcome-blob-owed-bound.md)
 for the checked results and separate runtime observations.
 
+### B36: Check attachments and callbacks for the two Blob outcomes
+
+Use exactly the one-window and two-window B35 roots, with four
+zero-argument calls on one retained reader. Select either the yield
+(first call) or the explicit return (second call), in separate programs.
+Only the selected result participates in the callback program. Use the
+LLP 0126 B13 registrations `f, marker, f`, with one nested same-cell
+registration during the first `f` and one native Promise assimilation
+and reaction. Callbacks return normally and do not drive input or
+modify the client. The direct registrations and native subscription
+can straddle dispatches or occur after EOF.
+
+The yield row writes the first recipe. The return outline only
+provides the target for C, which writes the second recipe. If an
+attachment parses its recipe before its own Blob model arrives, the
+cell is blocked until that model dispatch. The other Blob's model and
+the selected model's byte definitions cannot grant it. Dispatch of the
+selected model without a listener still leaves an unparsed recipe.
+With waiting listeners, initialization and the direct wake occupy one
+dispatch step. Nested attachment sees the initialized result inline.
+The native reaction is a separate job, even when native assimilation
+joined the same waiting list.
+
+- TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobBoundary checks
+  the distinction between a pending write, an unparsed recipe, a blocked
+  parse and a ready result at the selected ordinal.
+- TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobDelivery checks
+  grants and the symbolic done bit and Blob owner.
+- TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobOrder checks
+  nested delivery, per-registration multiplicity and native reaction ordering.
+- TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobCallbacksCompleted
+  checks completion of this callback program under weak fairness. Once
+  the rows and calls finish, outstanding registrations and jobs remain
+  enabled until they are served.
+- TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobWitness is
+  enabled in separate controls for a blocked list, unparsed recipe with
+  its model already present, post-EOF reaction and split delivery.
+
+This is finite evidence for the **Attachments and callbacks** cell
+only, with every permitted cut of this program over the three B35
+logical words. Each run selects one ordinal, never two simultaneous
+callback programs. The parse and wake are atomic except for the
+specified same-cell nested attachment. The source samples check actual
+outcomes and object identity, which the model represents symbolically.
+See the [verification record](../docs/support/flight-blob-outcome-callback-evidence.md)
+for the profiles and limits.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
@@ -9977,7 +10024,7 @@ the readers of an `X` share the Blob of a designated cell.
 
 ## Model
 
-B35 checks a finite slice of B12. For the prose composition, the order facts O1–O4
+B35 and B36 check finite slices of B12. For the prose composition, the order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
 No model run checks the full `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
@@ -10023,8 +10070,9 @@ counted failures.
 
 Keep three results apart.
 
-1. **Checked abstract rules.** B35 at its two finite profiles.
+1. **Checked abstract rules.** B35 at its two finite profiles and B36 at
+   its selected-ordinal callback programs.
 2. **Source correspondence.** B2–B9 and B12–B34 with the cited source lines
-   and family LLPs, with separate pinned replay for B35. Run `pnpm check:llp-refs` and
+   and family LLPs, with separate pinned replay for B35 and B36. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

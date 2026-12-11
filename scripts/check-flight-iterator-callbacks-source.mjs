@@ -10,12 +10,16 @@ import { fileURLToPath } from 'node:url';
 
 import { profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
 
+import { loadProductionFlight } from './flight-production-replay.mjs';
+import { produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
+
+const blobs = process.argv[2] === '--blob-outcomes';
 const recordYields = process.argv[2] === '--record-yields';
 const longFields = process.argv[2] === '--long-fields';
 const textYields = process.argv[2] === '--text-yield-returns';
 const returns = longFields || textYields || process.argv[2] === '--returns';
-const [artifacts, out, capture] = process.argv.slice(returns || recordYields ? 3 : 2);
-assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns|--long-fields|--record-yields] <.react dir> <new report dir>');
+const [artifacts, out, capture] = process.argv.slice(returns || recordYields || blobs ? 3 : 2);
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns|--long-fields|--record-yields|--blob-outcomes] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const source = resolve(artifacts, 'source');
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -106,7 +110,7 @@ function conform(label, config, trace, expected = 0) {
   writeFileSync(file, trace.map(entry => JSON.stringify(entry)).join('\n') + '\n');
   const remaining = deadline - Date.now();
   assert(remaining > 0, 'source batch deadline elapsed');
-  const run = spawnSync(checker, ['conform', '-config', config, '-trace', file, model], {
+  const run = spawnSync(checker, ['conform', ...(blobs ? ['-hidden', '0'] : []), '-config', config, '-trace', file, model], {
     cwd: report, encoding: 'utf8', timeout: Math.min(10_000, remaining), killSignal: 'SIGKILL',
   });
   assert.ifError(run.error);
@@ -114,15 +118,17 @@ function conform(label, config, trace, expected = 0) {
   assert.equal(run.status, expected, run.stdout + run.stderr);
 }
 
-async function replay(bytes, rows, focus, mode, terminal, recordYield) {
+async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {
   const trace = [{}], calls = [], dispatched = [], rejects = [];
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
-  const want = recordYield ? 4 : terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const want = recordYield || blob ? 4 : terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const requested = [];
+  let offset = 0, rowIndex = 0, deliveredBlob;
   let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
   function snap(action) {
     const phase = cell ? ({
-      pending: 'pending', resolved_model: 'recipe', fulfilled: 'ready',
+      pending: 'pending', resolved_model: 'recipe', fulfilled: 'ready', blocked: 'blocked',
     })[cell.status] : 'absent';
     assert(phase, cell?.status);
     trace.push({ action, state: { front, issued, eof, phase, calls: structuredClone(calls) } });
@@ -134,10 +140,19 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
     const value = args[0];
     result ??= value;
     assert.equal(value, result);
-    assert.equal(value, cell.value);
+    if (!blob) assert.equal(value, cell.value);
     assert.equal(typeof value.done, 'boolean');
     let token = value.value;
-    if (terminal) {
+    if (blob) {
+      assert.deepEqual(Object.keys(value), ['done', 'value']);
+      assert.equal(value.done, focus === 2);
+      assert(value.value instanceof Blob);
+      deliveredBlob ??= value.value;
+      assert.equal(value.value, deliveredBlob);
+      assert.notEqual(value.value, blob.blobs.Y);
+      assert.notEqual(value.value, blob.blobs.U);
+      token = [value.done, focus === 1 ? 'Y' : 'U'];
+    } else if (terminal) {
       assert.deepEqual(value, { done: true, value: terminal.value });
       assert(Object.hasOwn(value, 'value'));
       if (longFields) {
@@ -195,6 +210,7 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
   function issue(n) {
     while (issued < n) {
       const next = sequence.next();
+      if (blob) requested.push(next);
       if (++issued === focus) cell = next;
       snap('Issue');
     }
@@ -207,9 +223,22 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
   try {
     for (let i = 0; i < bytes.length; i++) {
       const prev = dispatched.length;
+      const before = calls.length;
       input.write(bytes.subarray(i, i + 1));
+      if (blob && i + 1 !== offset + blob.emitted[rowIndex].bytes.length) {
+        assert.equal(calls.length, before, 'delivery inside an incomplete row');
+        assert.equal(dispatched.length, prev);
+        continue;
+      }
       assert(dispatched.length - prev <= 1, 'bytewise fixture unexpectedly grouped dispatches');
-      if (dispatched.length === prev) continue;
+      if (blob) {
+        const row = blob.emitted[rowIndex++];
+        offset += row.bytes.length;
+        if (row.binary) {
+          assert.equal(dispatched.length, prev);
+          dispatched.push([row.id, 111, row.payload]);
+        } else assert.equal(dispatched.length, prev + 1);
+      } else if (dispatched.length === prev) continue;
       const [id, tag] = dispatched.at(-1);
       if (id === 0 && tag === 0) {
         assert.equal(root.then(value => { if (longFields) assert.equal(value.h, null); sequence = value.sequence; }, reject), undefined);
@@ -218,9 +247,9 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
         snap('Root');
         if (mode !== 'late') {
           issue(longFields && mode === 'writer' ? focus : want);
-          if (mode !== 'writer' && mode !== 'deferred' && mode !== 'definition') await attachProgram(mode);
+          if (mode !== 'writer' && mode !== 'deferred' && mode !== 'definition' && mode !== 'blob-definition') await attachProgram(mode);
         }
-      } else if (front >= 0 && (terminal || recordYield || (id === 1 && tag !== 120))) {
+      } else if (front >= 0 && (terminal || recordYield || blob || (id === 1 && tag !== 120))) {
         front++;
         snap('Fill');
         if (mode === 'writer' && id === terminal.writerId && tag === 0) {
@@ -232,7 +261,11 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
           assert.equal(cell.status, 'pending');
           await attachProgram(mode);
         }
-        if (mode === 'deferred' && (recordYield ? front === recordYield.fill : tag === 67)) {
+        if (mode === 'blob-definition' && front === blob.modelAt - 1) {
+          assert.equal(tag, 111);
+          await attachProgram(mode);
+        }
+        if (mode === 'deferred' && (blob ? front === blob.writeAt : recordYield ? front === recordYield.fill : tag === 67)) {
           assert.equal(cell.status, 'resolved_model');
           await attachProgram(mode);
         }
@@ -262,6 +295,22 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield) {
     }
     if (longFields && mode === 'writer') issue(want);
     await reaction;
+    if (blob) {
+      // Only the selected ordinal is part of the traced callback program.
+      // Read the other retained cell after that program to compare identity.
+      const other = await Promise.resolve(requested[focus === 1 ? 1 : 0]);
+      assert.notEqual(result, other);
+      assert.notEqual(result.value, other.value);
+      for (const [index, outcome] of (focus === 1 ? [result, other] : [other, result]).entries()) {
+        const authored = blob.blobs[index === 0 ? 'Y' : 'U'];
+        assert.equal(outcome.done, index === 1);
+        assert(outcome.value instanceof Blob);
+        assert.notEqual(outcome.value, blob.blobs.Y);
+        assert.notEqual(outcome.value, blob.blobs.U);
+        assert.equal(outcome.value.type, authored.type);
+        assert.deepEqual(await outcome.value.arrayBuffer(), await authored.arrayBuffer());
+      }
+    }
     assert.deepEqual(rejects, []);
     assert.deepEqual(calls.map(entry => entry[0]).sort(), [0, 1, 2, 3, 5, 6]);
     return trace;
@@ -373,7 +422,58 @@ async function recordYieldTraces() {
   console.log(conforming + ' conforming record-yield traces, ' + rejected + ' rejected controls');
 }
 
-if (recordYields) await recordYieldTraces();
+async function blobTraces() {
+  const { renderToPipeableStream } = loadProductionFlight(artifacts);
+  let conforming = 0, rejected = 0;
+  for (const windows of [1, 2]) for (const [order, steps] of [
+    ['early', ['Yield', 'Y', 'Return', 'U']],
+    ['yu', ['Yield', 'Return', 'Y', 'U']],
+    ['uy', ['Yield', 'Return', 'U', 'Y']],
+  ]) {
+    const produced = await produceOutcomeBlobs(renderToPipeableStream, windows, steps);
+    const bytes = Buffer.concat(produced.emitted.map(row => row.bytes));
+    const expected = produced.emitted.map(({ id, binary, payload }) => {
+      if (binary) return [id, 111, payload];
+      if (payload === 'x') return [id, 120, ''];
+      if (payload.startsWith('C')) return [id, 67, payload.slice(1)];
+      return [id, 0, payload];
+    });
+    for (const focus of [1, 2]) {
+      const profile = 'blob-' + windows + '-' + order;
+      const label = profile + '-' + focus;
+      const config = join(report, label + '.cfg');
+      writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + profile + '"')
+        .replace('Focus = 1', 'Focus = ' + focus));
+      const blob = { ...produced,
+        writeAt: produced.labels.indexOf(focus === 1 ? 'Yield' : 'C') - 1,
+        modelAt: produced.labels.indexOf(focus === 1 ? 'Y' : 'U') - 1,
+      };
+      for (const mode of ['early', 'deferred', 'blob-definition', 'split', 'late']) {
+        const trace = await replay(bytes, expected, focus, mode, undefined, undefined, blob);
+        conform(label + '-' + mode, config, trace);
+        conforming++;
+        if (mode !== 'early' || order !== (focus === 1 ? 'uy' : 'yu')) continue;
+        const at = trace.findIndex(event => event.action === 'Fill' && event.state.front === blob.modelAt);
+        assert.deepEqual(trace[at].state.calls.map(([id]) => id), [1, 3, 0, 6, 2]);
+        for (const [name, edit] of [
+          ['on-definition', copy => { copy[at - 1].state.calls = copy[at].state.calls; }],
+          ['missing-repeat', copy => { copy[at].state.calls.pop(); }],
+          ['wrong-blob', copy => { copy[at].state.calls[0][1][1] = focus === 1 ? 'U' : 'Y'; }],
+          ['reaction-inside-wake', copy => { copy[at].state.calls.push([5, [focus === 2, focus === 1 ? 'Y' : 'U']]); }],
+        ]) {
+          const copy = structuredClone(trace);
+          edit(copy);
+          conform(label + '-' + name, config, copy, 20);
+          rejected++;
+        }
+      }
+    }
+  }
+  console.log(conforming + ' conforming Blob outcome traces, ' + rejected + ' rejected controls');
+}
+
+if (blobs) await blobTraces();
+else if (recordYields) await recordYieldTraces();
 else if (returns) await returnTraces();
 else await legacyTraces();
 

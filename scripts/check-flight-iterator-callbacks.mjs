@@ -10,17 +10,20 @@ import textYieldMutants from '../tree/l4/flight-wire/text-yield-return-callbacks
 import longFieldsMutants from '../tree/l4/flight-wire/long-fields-callbacks.mutants.mjs';
 import recordYieldMutants from '../tree/l4/flight-wire/record-yield-callbacks.mutants.mjs';
 
+import blobMutants from '../tree/l4/flight-wire/blob-outcome-callbacks.mutants.mjs';
+
+const blobs = process.argv[2] === '--blob-outcomes';
 const longFields = process.argv[2] === '--long-fields';
 const recordYields = process.argv[2] === '--record-yields';
 const textYields = process.argv[2] === '--text-yield-returns';
 const returns = longFields || textYields || process.argv[2] === '--returns';
 const base = 'FlightIteratorCallbacks';
 const returnModel = 'FlightReturnCallbacks';
-const model = recordYields ? 'FlightRecordYieldCallbacks' : longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
+const model = blobs ? 'FlightBlobOutcomeCallbacks' : recordYields ? 'FlightRecordYieldCallbacks' : longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
 const dir = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const bin = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
-const [out] = process.argv.slice(returns || recordYields ? 3 : 2);
-assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields|--record-yields] <new report dir>');
+const [out] = process.argv.slice(returns || recordYields || blobs ? 3 : 2);
+assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields|--record-yields|--blob-outcomes] <new report dir>');
 const report = resolve(out);
 mkdirSync(report);
 const deadline = Date.now() + 8 * 60_000;
@@ -70,7 +73,21 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
   }
 }
 
-if (recordYields) {
+if (blobs) {
+  for (const windows of [1, 2]) for (const order of ['early', 'yu', 'uy']) for (const focus of [1, 2]) {
+    const profile = 'blob-' + windows + '-' + order;
+    const label = profile + '-' + focus;
+    run(label, profile, focus);
+    run(label + '-live', profile, focus, { live: true });
+    // Exercise controls on the two canonical cuts, with the other model
+    // arriving first and the selected recipe exposed before its model.
+    if ((focus === 1 && order === 'uy') || (focus === 2 && order === 'yu')) {
+      for (const edit of blobMutants) {
+        run(label + '-' + edit.name, profile, focus, { live: Boolean(edit.config), property: edit.property, edit });
+      }
+    }
+  }
+} else if (recordYields) {
   for (const [profile, focus] of [['one-record', 1], ['adjacent-records', 2], ['record-text', 1]]) {
     run(profile, profile, focus);
     run(profile + '-live', profile, focus, { live: true });

@@ -5,10 +5,28 @@ CONSTANTS Profile, Focus
 TextYieldWord == Profile \in {"text-yield-scalar", "text-yield-record", "text-yield-text"}
 RecordYieldWord == Profile \in {"one-record", "adjacent-records", "record-text"}
 LongFieldsWord == Profile \in {"long-fields-one", "long-fields-distinct", "long-fields-equal"}
+BlobWord == Profile \in {"blob-1-early", "blob-1-yu", "blob-1-uy",
+                         "blob-2-early", "blob-2-yu", "blob-2-uy"}
+BlobDefs == IF Profile \in {"blob-1-early", "blob-1-yu", "blob-1-uy"} THEN 1 ELSE 2
+BlobBlock(b) == [i \in 1..(BlobDefs + 1) |-> <<b, i>>]
+BlobRows ==
+  LET y == <<"Y", 0>>
+      r == <<<<"U", 0>>, <<"close", 0>>>>
+      yb == BlobBlock("Y")
+      ub == BlobBlock("U")
+  IN CASE Profile \in {"blob-1-early", "blob-2-early"} -> <<y>> \o yb \o r \o ub
+       [] Profile \in {"blob-1-yu", "blob-2-yu"} -> <<y>> \o r \o yb \o ub
+       [] OTHER -> <<y>> \o r \o ub \o yb
+BlobOwner == IF Focus = 1 THEN "Y" ELSE "U"
+BlobAt(row) == CHOOSE i \in 1..Len(BlobRows) : BlobRows[i] = row
+BlobWriteAt == IF Focus = 1 THEN 1 ELSE BlobAt(<<"close", 0>>)
+ModelAt == IF BlobWord THEN BlobAt(<<BlobOwner, BlobDefs + 1>>) ELSE 0
+CanInitialize(n) == n >= ModelAt
 TwoFields == LongFieldsWord /\ Profile # "long-fields-one"
 ReturnWord == TextYieldWord \/ LongFieldsWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
 HasReturnDef == Profile \in {"record-long", "text", "text-yield-text"}
-Items == CASE TextYieldWord -> <<"long-item", "empty">>
+Items == CASE BlobWord -> <<"Y">>
+           [] TextYieldWord -> <<"long-item", "empty">>
            [] LongFieldsWord -> <<"item">>
            [] Profile = "one-record" -> <<"record-item">>
            [] Profile = "adjacent-records" -> <<"record-first", "record-second">>
@@ -18,7 +36,7 @@ Items == CASE TextYieldWord -> <<"long-item", "empty">>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
-Want == IF RecordYieldWord THEN 4 ELSE Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
+Want == IF RecordYieldWord \/ BlobWord THEN 4 ELSE Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
 \* Regular dispatches after the root: text item, definitions, writer 2, C"$2".
 LongFieldsDefinitions ==
   IF TwoFields THEN <<"dollar-text", IF Profile = "long-fields-equal" THEN "dollar-text" ELSE "unicode-text">>
@@ -29,21 +47,25 @@ LongFieldsValue ==
   [i \in 1..Len(WriterSlots) |->
     LET slot == WriterSlots[i]
     IN <<slot[1], IF slot[2] = 0 THEN "null" ELSE LongFieldsDefinitions[slot[2] - 2]>>]
-Outcome == CASE LongFieldsWord -> <<"done", LongFieldsValue>>
+Outcome == CASE BlobWord -> <<Focus = Terminal, BlobOwner>>
+             [] LongFieldsWord -> <<"done", LongFieldsValue>>
              [] Focus < Terminal -> Items[Focus]
              [] ReturnWord /\ Focus = Terminal -> Profile
              [] OTHER -> "done"
 \* Older return words have two item dispatches and at most one return definition.
-CloseAt == IF LongFieldsWord THEN 3 + Len(LongFieldsDefinitions)
+CloseAt == IF BlobWord THEN BlobAt(<<"close", 0>>)
+           ELSE IF LongFieldsWord THEN 3 + Len(LongFieldsDefinitions)
            ELSE IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal + (CASE Profile = "adjacent-records" -> 3
                                 [] RecordYieldWord -> 1
                                 [] OTHER -> 0)
-DirectText == IF LongFieldsWord THEN FALSE ELSE Outcome \in {"empty", "utf8"}
+DirectText == IF LongFieldsWord \/ BlobWord THEN FALSE ELSE Outcome \in {"empty", "utf8"}
 RecordAt == IF Profile = "adjacent-records" THEN 5 ELSE 2
-WriteAt == IF ReturnWord
+WriteAt == IF BlobWord THEN BlobWriteAt
+           ELSE IF ReturnWord
            THEN CloseAt
            ELSE IF RecordYieldWord THEN RecordAt
            ELSE IF Focus < Terminal THEN Focus ELSE Terminal
+EndAt == IF BlobWord THEN Len(BlobRows) ELSE CloseAt
 ASSUME Focus \in 1..Want /\ (ReturnWord => Focus = Terminal)
 
 VARIABLES front, issued, eof, phase, regs, waiting, calls, grants, native, jobEOF
@@ -92,26 +114,32 @@ Issue ==
   /\ UNCHANGED <<front, eof, regs, waiting, calls, grants, native, jobEOF>>
 
 Fill ==
-  /\ front \in 0..(CloseAt - 1)
+  /\ front \in 0..(EndAt - 1)
   /\ front' = front + 1
-  /\ IF front' = WriteAt /\ phase = "pending"
-        THEN /\ phase' = IF waiting # <<>> \/ DirectText
-                         THEN "ready" ELSE "recipe"
-             /\ waiting' = <<>>
-             /\ calls' = calls \o Wake(waiting)
-             /\ grants' = grants \o waiting
-             /\ native' = Resolve(waiting)
+  /\ IF (front' = WriteAt /\ phase = "pending") \/
+        (phase = "blocked" /\ CanInitialize(front'))
+        THEN IF waiting = <<>> /\ ~DirectText
+             THEN /\ phase' = "recipe"
+                  /\ UNCHANGED <<waiting, calls, grants, native>>
+             ELSE IF CanInitialize(front')
+                  THEN /\ phase' = "ready"
+                       /\ waiting' = <<>>
+                       /\ calls' = calls \o Wake(waiting)
+                       /\ grants' = grants \o waiting
+                       /\ native' = Resolve(waiting)
+                  ELSE /\ phase' = "blocked"
+                       /\ UNCHANGED <<waiting, calls, grants, native>>
         ELSE UNCHANGED <<phase, waiting, calls, grants, native, jobEOF>>
   /\ UNCHANGED <<issued, eof, regs, jobEOF>>
 
 Attach(id) ==
   /\ issued >= Focus
   /\ regs' = Append(regs, id)
-  /\ IF phase = "pending"
+  /\ IF phase \in {"pending", "blocked"} \/ (phase = "recipe" /\ ~CanInitialize(front))
         THEN /\ waiting' = Append(waiting, id)
              /\ UNCHANGED <<calls, grants>>
              /\ native' = IF id = 4 THEN "waiting" ELSE native
-             /\ phase' = phase
+             /\ phase' = IF phase = "recipe" THEN "blocked" ELSE phase
         ELSE /\ calls' = calls \o Grant(id)
              /\ grants' = Append(grants, id)
              /\ native' = IF id = 4 THEN "react" ELSE native
@@ -139,7 +167,7 @@ Reaction ==
   /\ UNCHANGED <<front, issued, eof, phase, regs, waiting, grants>>
 
 End ==
-  /\ front = CloseAt
+  /\ front = EndAt
   /\ ~eof
   /\ eof' = TRUE
   /\ UNCHANGED <<front, issued, phase, regs, waiting, calls, grants, native, jobEOF>>
