@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 23 | 12 | See iterator ledger |
+| Producer and observed-role rows | 35 | 22 | 13 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2353,3 +2353,15 @@ continues to admit the author. The source registration premise for a
 bare Promise result is open. LLP 0117 B4 keeps its two-word bound, and
 LLP 0096 B3 keeps its distinct four-word bound under the registered-home
 premise. The open-row tally and counted failures are unchanged.
+
+### Q69 Error as data
+
+The audited `746fe5b` evidence closes the Error-as-data row at the
+[LLP 0246 ruling](../../llp/0246-flight-error-data-bound.explainer.md#rulings).
+The three credited graphs preserve their mode-specific values and admitted
+aliases in development and production. The graph exhausted 592 states
+with fair completion and rejected four faults. Twenty pinned captures and
+over 11,900 public replays passed. The exact development replay count varies
+with the diagnostic time-origin prefix width. Unhomed and cause-first
+placements are controls outside the credited graphs. The producer tally
+is 22 open and 13 bounded closed.
