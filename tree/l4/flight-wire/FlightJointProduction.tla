@@ -7,10 +7,14 @@ vars == <<word, latePipe, program, piped, published, received, eof, ready, asked
 Fault == "none"
 Rows == JointProductionWords[word].rows
 Role == JointProductionWords[word].role
+TransportProfile == JointProductionWords[word].transport
+Extended == TransportProfile # "ordinary"
+Pressure == TransportProfile = "pressure"
 RootHome == JointProductionWords[word].home = "root"
 N == Len(Rows)
 Pos(kind) == CHOOSE r \in 1..N : Rows[r].kind = kind
 Owner(kind) == Rows[Pos(kind)].id
+ExtraSymbols == {r \in 1..N : Rows[r].kind \in {"long symbol", "short symbol"}}
 SequenceRoles == Role # "none"
 Calls == IF Role = "X" THEN 5..10 ELSE IF Role = "x" THEN 5..7 ELSE {}
 Sites == (1..4) \cup Calls
@@ -21,8 +25,9 @@ Seen == {s \in Sites : ledger[s] # Missing}
 
 Init ==
   /\ word \in 1..Len(JointProductionWords)
-  /\ latePipe \in BOOLEAN
-  /\ program \in (IF SequenceRoles THEN {"results early", "calls early", "all late"}
+  /\ latePipe \in (IF Extended THEN {TRUE} ELSE BOOLEAN)
+  /\ program \in (IF Extended THEN {"both early", "all late"}
+                  ELSE IF SequenceRoles THEN {"results early", "calls early", "all late"}
                   ELSE {"results early", "all late"})
   /\ piped = ~latePipe
   /\ published = 0
@@ -54,10 +59,12 @@ End ==
   /\ UNCHANGED <<piped, published, received, ready, asked, ledger>>
 
 Groups == {{1}, {2, 3, 4}} \cup (IF SequenceRoles THEN {Calls} ELSE {})
+EarlyResults == program \in {"results early", "both early"}
+EarlyCalls == program \in {"calls early", "both early"}
 CanAsk(group) ==
   IF group = {1} THEN eof
   ELSE 1 \in Seen /\
-    (eof \/ (IF group = Calls THEN program = "calls early" ELSE program = "results early")
+    (eof \/ (IF group = Calls THEN EarlyCalls ELSE EarlyResults)
          \/ Fault = "late demand")
 
 Demand(group) ==
@@ -66,8 +73,15 @@ Demand(group) ==
   /\ asked' = asked \cup group
   /\ UNCHANGED <<piped, published, received, eof, ready, ledger>>
 
+InitNeeds(r) ==
+  CASE Pressure /\ r = Pos("result") /\ Fault = "ignore short symbol" ->
+         Rows[r].need \ {Pos("short symbol")}
+    [] Pressure /\ r = Pos("alias") /\ Fault = "wait for first result" ->
+         Rows[r].need \cup {Pos("result")}
+    [] OTHER -> Rows[r].need
+
 Initialize(r) ==
-  /\ r \notin ready /\ (Rows[r].need \subseteq ready \/ Fault = "ignore dependency")
+  /\ r \notin ready /\ (InitNeeds(r) \subseteq ready \/ Fault = "ignore dependency")
   /\ ready' = ready \cup {r}
   /\ UNCHANGED <<piped, published, received, eof, asked, ledger>>
 
@@ -129,9 +143,11 @@ Owners ==
            \cup (IF SequenceRoles THEN {Pos("start")} ELSE {})
   /\ Rows[Pos("result")].need =
        {1, Pos("root"), Pos("set")} \cup (IF RootHome THEN {} ELSE {Pos("map")})
+         \cup (IF Extended THEN ExtraSymbols ELSE {})
   /\ Rows[Pos("alias")].need = {Pos(CollectionHome)}
   /\ \A r \in 1..N :
-       /\ Rows[r].need \subseteq 1..(r - 1)
+       /\ Rows[r].need \subseteq
+            (1..(r - 1) \cup (IF Pressure /\ r = Pos("result") THEN ExtraSymbols ELSE {}))
        /\ Rows[r].end > (IF r = 1 THEN 0 ELSE Rows[r - 1].end)
        /\ \A t \in 1..(r - 1) :
             Rows[t].id = Rows[r].id =>
@@ -140,6 +156,7 @@ Owners ==
        /\ Owner("start") = Owner("alias") + 1
        /\ Owner("item") = Owner("start") /\ Owner("terminal") = Owner("start")
        /\ Owner("return") = Owner("start") + 1 +
+            (IF Extended THEN 7 ELSE 0) +
             (IF ~RootHome /\ Pos("result") < Pos("terminal") THEN 2 ELSE 0)
        /\ Pos("return") + 1 = Pos("terminal")
        /\ Rows[Pos("item")].need = {Pos("start")}
@@ -161,8 +178,8 @@ ServiceRoles ==
   /\ asked \ {1} # {} => 1 \in Seen
   /\ ~eof =>
        /\ program = "all late" => asked = {}
-       /\ program # "results early" => asked \cap {2, 3, 4} = {}
-       /\ program # "calls early" => asked \cap Calls = {}
+       /\ ~EarlyResults => asked \cap {2, 3, 4} = {}
+       /\ ~EarlyCalls => asked \cap Calls = {}
   /\ Seen \subseteq asked
   /\ \A s \in Seen :
        /\ Source(s) \in ready
@@ -177,6 +194,20 @@ Observed ==
        CASE Ordinal(s) = 1 -> ledger[s] = <<Pos("item"), "item">>
          [] Ordinal(s) = 2 -> ledger[s] = <<Owner("return"), "done">>
          [] OTHER -> ledger[s] = <<0, "surplus">>
+
+(* @ref LLP 0276#b2 @invariant INV-JOINT-PRESSURE-READINESS *)
+PressureReadiness ==
+  IF ~Extended THEN TRUE ELSE
+    LET short == Pos("short symbol")
+        first == Pos("result")
+        second == Pos("alias")
+    IN /\ IF Pressure
+          THEN /\ first + 2 = second /\ second + 1 = short
+               /\ ExtraSymbols \ (1..first) = {first + 1, short}
+          ELSE ExtraSymbols \subseteq 1..(Pos("root") - 1)
+       /\ Pressure /\ received = second =>
+            /\ first \notin ready
+            /\ InitNeeds(second) = {Pos("root")}
 
 (* @ref LLP 0249#b4 *)
 Finishes == <>(eof /\ Seen = Sites)

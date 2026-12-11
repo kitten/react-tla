@@ -112,8 +112,8 @@ word and program reaches EOF and grants each designated site. Transport
 publishes and receives the complete FIFO word, attaches the late pipe
 after publication, and delivers EOF after full receipt. Service
 initializes received dependency-ready rows and grants requested sites.
-Each group performs finitely many steps. At full receipt, backward
-dependencies allow initialization to finish in row order, and each
+Each group performs finitely many steps. At full receipt, the backward
+dependencies of these words allow initialization in row order. Each
 remaining demand or grant then has a finite chain of prerequisites.
 
 ## Boundary contract
@@ -204,10 +204,12 @@ mixed-root roles from the original row. The checked programs fix
 one item, one explicit return, one or two readers, and three calls
 per reader. Other outcome trees, stream lengths, placements,
 reader counts and call timings require producer and retained
-service correspondence. All captured words place the symbol
-definition first. Late import writers under other flush cuts,
-backpressure, other byte partitions and schedules, and the
-general fair completion argument remain beyond this evidence.
+service correspondence. The 52 ordinary words place the symbol
+definition first.
+[LLP 0276](0276-flight-joint-production-pressure.explainer.md) extends
+the model with four matched root-field-home words that test positive
+backpressure and late symbol delivery. Other flush cuts, byte
+partitions and schedules remain open.
 The proposed ruling carries neither a Q60 cutoff nor a
 renderer or Q62 grade.
 
@@ -230,7 +232,7 @@ with 33 partitions each. The 48 ten-row words use 357–383 bytes and
 have three programs with 513 partitions each.
 
 The replay matched 52 words across 104 captures and completed
-74,136 positive replays. The paired model covers 304 initial
+74,136 positive replays. The original paired model covered 304 initial
 word, pipe and demand combinations. Everystate generated
 1,204,952 states and exhausted 337,624 distinct states.
 The fault checks violate FIFO on unpublished receipt and ignored

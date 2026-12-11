@@ -8,6 +8,8 @@ export default [
   ['alias identity', 'Observed'],
   ['split result', 'Observed'],
   ['split retained item', 'Observed'],
+  ['ignore short symbol', 'PressureReadiness'],
+  ['wait for first result', 'PressureReadiness'],
   ['unfair service', 'Finishes'],
 ].map(([fault, property]) => ({
   name: 'joint-production-' + fault.replaceAll(' ', '-'),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { PassThrough } from 'node:stream';
+import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { loadProductionFlight, until } from './flight-production-replay.mjs';
@@ -80,7 +80,7 @@ function certificate({ home, indexed, role, order }) {
   return batches;
 }
 
-async function produce({ home, indexed, role, order }, batches, late) {
+function author({ home, indexed, role, transport }) {
   const p = Promise.withResolvers(), q = Promise.withResolvers();
   const item = Promise.withResolvers(), terminal = Promise.withResolvers();
   const x = [7], y = [7];
@@ -97,11 +97,19 @@ async function produce({ home, indexed, role, order }, batches, late) {
     ...(role ? { sequence: role === 'x' ? generate() : { [Symbol.asyncIterator]: generate } } : {}),
   };
   const jobs = {
-    result: () => p.resolve({ ...slots(indexed, symbol, new Date(iso)), set, map, node: x, q: q.promise }),
+    result: () => p.resolve({
+      ...slots(indexed, symbol, new Date(iso)), set, map, node: x, q: q.promise,
+      ...(transport ? { pressure: pressureKeys(role).map(Symbol.for) } : {}),
+    }),
     alias: () => q.resolve(set),
     item: item.resolve,
     terminal: terminal.resolve,
   };
+  return { root, jobs };
+}
+
+async function produce(profile, batches, late) {
+  const { root, jobs } = author(profile);
   const sink = new PassThrough();
   const end = finished(sink, { signal: AbortSignal.timeout(5000) });
   const chunks = [];
@@ -122,7 +130,7 @@ async function produce({ home, indexed, role, order }, batches, late) {
   }
   if (!late) request.pipe(sink);
   await publish('root');
-  for (const job of order) {
+  for (const job of profile.order) {
     assert(!sink.writableEnded);
     jobs[job]();
     await publish(job);
@@ -132,6 +140,82 @@ async function produce({ home, indexed, role, order }, batches, late) {
   const bytes = Buffer.concat(chunks);
   assert.deepEqual(bytes, Buffer.from(expected));
   return bytes;
+}
+
+function pressureKeys(role) {
+  const long = Array.from({ length: role ? 6 : 5 },
+    (_, index) => 'q69.joint.long.' + index + '.' + 'L'.repeat(1500));
+  return [...long, 'q69.joint.short'];
+}
+
+function pressureCertificate(profile) {
+  const batches = certificate(profile);
+  const [initialSymbol, ...boot] = batches.get('root');
+  const keys = pressureKeys(profile.role);
+  const firstId = profile.role ? 7 : 6;
+  const ids = keys.map((_, index) => firstId + index);
+  const imports = keys.map((key, index) =>
+    [index === keys.length - 1 ? 'short symbol' : 'long symbol', model(ids[index], '$S' + key)]);
+  const [original] = batches.get('result');
+  const result = model(4, { ...JSON.parse(original.slice('4:'.length)), pressure: ids.map(ref) });
+  const bootKinds = ['set', 'map', ...(profile.role ? ['start'] : []), 'root'];
+  const regular = [
+    ...boot.map((line, index) => [bootKinds[index], line]),
+    ['result', result],
+    ['alias', batches.get('alias')[0]],
+  ];
+  const short = imports.pop();
+  assert.equal(imports.length, regular.length);
+  const entries = profile.transport === 'pressure'
+    ? [['symbol', initialSymbol], ...imports.flatMap((entry, index) => [entry, regular[index]]), short]
+    : [['symbol', initialSymbol], ...imports, short, ...regular];
+  if (profile.role) {
+    const returnId = ids.at(-1) + 1;
+    entries.push(
+      ['item', batches.get('item')[0]],
+      ['return', model(returnId, 'done')],
+      ['terminal', row(6, 'C' + JSON.stringify(ref(returnId)))],
+    );
+  }
+  return entries;
+}
+
+async function producePressure(profile, entries) {
+  const { root, jobs } = author(profile);
+  const pressure = profile.transport === 'pressure';
+  const chunks = [];
+  let falseWrites = 0, drains = 0;
+  const sink = new Writable({
+    highWaterMark: pressure ? 1024 : 16384,
+    write(chunk, _, done) {
+      chunks.push(Buffer.from(chunk));
+      globalThis.setImmediate(done);
+    },
+  });
+  const write = sink.write.bind(sink);
+  sink.write = (...args) => {
+    const accepted = write(...args);
+    if (!accepted) falseWrites++;
+    return accepted;
+  };
+  sink.on('drain', () => { drains++; });
+  const end = finished(sink, { signal: AbortSignal.timeout(5000) });
+  const request = renderToPipeableStream(root, {}, { onError(error) { sink.destroy(error); } });
+  // Use the same gated release turns as the ordinary late-pipe capture.
+  for (const job of ['root', ...profile.order]) {
+    jobs[job]?.();
+    await setImmediate();
+    await setImmediate();
+  }
+  request.pipe(sink);
+  await end;
+  const wire = Buffer.concat(chunks);
+  const expected = Buffer.from(entries.map(([, line]) => line).join(''));
+  const ids = bytes => bytes.toString().trimEnd().split('\n').map(line => line.split(':', 1)[0]);
+  assert(wire.equals(expected), 'producer row IDs: ' + ids(wire) + '; expected: ' + ids(expected));
+  assert.equal(falseWrites > 0, pressure);
+  assert.equal(drains > 0, pressure);
+  return { wire, falseWrites, drains };
 }
 
 function checkSlots(value, indexed) {
@@ -157,7 +241,7 @@ function checkCollections({ set, map }, x) {
   assert.equal(key1, x);
 }
 
-async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
+async function replay({ home, indexed, role, transport }, wire, offsets, cuts, program) {
   const input = new PassThrough();
   const end = finished(input, { signal: AbortSignal.timeout(5000) });
   const root = createFromNodeStream(input, manifest);
@@ -169,10 +253,14 @@ async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
   const fail = error => { throw error; };
   const rootHome = home === 'root';
   const scalarKeys = indexed ? ['slots'] : ['symbol', 'date'];
+  const resultReady = Math.max(offsets.result, offsets['short symbol'] ?? 0);
+  const earlyResults = program === 'results early' || program === 'both early';
+  const earlyCalls = program === 'calls early' || program === 'both early';
   function subscribe() {
     for (const handle of [value.p, value.again]) handle.then(output => {
-      assert(at >= offsets.result);
-      assert.deepEqual(Object.keys(output), [...scalarKeys, 'set', 'map', 'node', 'q']);
+      assert(at >= resultReady);
+      assert.deepEqual(Object.keys(output), [...scalarKeys, 'set', 'map', 'node', 'q', ...(transport ? ['pressure'] : [])]);
+      if (transport) assert.deepEqual(output.pressure, pressureKeys(role).map(Symbol.for));
       assert.notEqual(checkSlots(output, indexed), date);
       assert.equal(output.node, value.dag[0]);
       assert.equal(output.q, value.q);
@@ -187,6 +275,7 @@ async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
     }, fail);
     value.q.then(output => {
       assert(at >= offsets.alias);
+      if (rootHome) assert.equal(output, value.set);
       alias = output;
       counts.alias++;
     }, fail);
@@ -237,8 +326,8 @@ async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
       assert.equal(typeof value.q.then, 'function');
       assert.equal(value.p, value.again);
       assert.notEqual(value.p, value.q);
-      if (program === 'results early') subscribe();
-      if (program === 'calls early') next();
+      if (earlyResults) subscribe();
+      if (earlyCalls) next();
     }, fail);
   }
   if (program !== 'all late') demand();
@@ -248,9 +337,9 @@ async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
     input.write(wire.subarray(from, at));
     await setImmediate();
     assert.equal(Boolean(value), program !== 'all late' && at >= offsets.root);
-    assert.equal(counts.result, program === 'results early' && at >= offsets.result ? 2 : 0);
-    assert.equal(counts.alias, program === 'results early' && at >= offsets.alias ? 1 : 0);
-    if (program === 'calls early' && at >= offsets.root) {
+    assert.equal(counts.result, earlyResults && at >= resultReady ? 2 : 0, `first result at byte ${at}`);
+    assert.equal(counts.alias, earlyResults && at >= offsets.alias ? 1 : 0, `second result at byte ${at}`);
+    if (role && earlyCalls && at >= offsets.root) {
       assert.equal(calls.length, role === 'X' ? 2 : 1);
       for (const grants of calls) {
         assert.equal(grants.length, at >= offsets.terminal ? 3 : at >= offsets.item ? 1 : 0);
@@ -262,8 +351,8 @@ async function replay({ home, indexed, role }, wire, offsets, cuts, program) {
   await end;
   if (program === 'all late') demand();
   assert(value);
-  if (program !== 'results early') subscribe();
-  if (program !== 'calls early') next();
+  if (!earlyResults) subscribe();
+  if (!earlyCalls) next();
   const readers = role === 'X' ? 2 : Number(Boolean(role));
   await until(() => counts.result === 2 && counts.alias === 1 &&
     calls.length === readers && calls.every(grants => grants.length === 3), 'observations after EOF');
@@ -281,47 +370,44 @@ function* deliveries(rowCuts, length) {
 
 // Project the byte-checked certificate onto complete rows. Strong handles
 // reserve an owner without requiring its settlement to initialize the model.
-function modelWord(profile, batches, hash) {
+function modelWord(profile, rows, hash) {
   const positions = new Map();
+  for (const [index, [, text]] of rows.entries()) {
+    const id = Number.parseInt(text.split(':', 1)[0], 16);
+    if (!positions.has(id)) positions.set(id, index + 1);
+  }
   const entries = [];
   let end = 0, itemPosition;
-  for (const [job, batch] of batches) {
-    for (const [index, text] of batch.entries()) {
-      const colon = text.indexOf(':');
-      const id = Number.parseInt(text.slice(0, colon), 16);
-      const payload = text.slice(colon + 1, -1);
-      const last = index === batch.length - 1;
-      const kind = last ? job : payload === profile.role ? 'start' :
-        job === 'terminal' ? 'return' : id === 1 ? 'symbol' :
-        (job === 'root' ? index === 2 : index === 1) ? 'map' : 'set';
-      const needs = new Set();
-      function reference(value) {
-        if (typeof value === 'string') {
-          const match = /^\$(?:[WQ])?([0-9a-f]+)(?::|$)/.exec(value);
-          if (match) {
-            const target = Number.parseInt(match[1], 16);
-            // A root-local path reads a slot of the model being initialized.
-            if (kind === 'root' && target === id) return;
-            const position = positions.get(target);
-            assert(position, value);
-            needs.add(position);
-          }
-        } else if (value && typeof value === 'object') {
-          Object.values(value).forEach(reference);
+  for (const [kind, text] of rows) {
+    const colon = text.indexOf(':');
+    const id = Number.parseInt(text.slice(0, colon), 16);
+    const payload = text.slice(colon + 1, -1);
+    const needs = new Set();
+    function reference(value) {
+      if (typeof value === 'string') {
+        const match = /^\$(?:[WQ])?([0-9a-f]+)(?::|$)/.exec(value);
+        if (match) {
+          const target = Number.parseInt(match[1], 16);
+          // A root-local path reads a slot of the model being initialized.
+          if (kind === 'root' && target === id) return;
+          const position = positions.get(target);
+          assert(position, value);
+          needs.add(position);
         }
+      } else if (value && typeof value === 'object') {
+        Object.values(value).forEach(reference);
       }
-      if (kind !== 'start') reference(JSON.parse(kind === 'terminal' ? payload.slice(1) : payload));
-      if (kind === 'item' || kind === 'terminal') needs.add(positions.get(id));
-      if (kind === 'item') itemPosition = entries.length + 1;
-      if (kind === 'terminal') needs.add(itemPosition);
-      end += Buffer.byteLength(text);
-      entries.push(`[kind |-> "${kind}", id |-> ${id}, end |-> ${end}, need |-> {${[...needs].sort((a, b) => a - b).join(', ')}}]`);
-      if (!positions.has(id)) positions.set(id, entries.length);
     }
+    if (kind !== 'start') reference(JSON.parse(kind === 'terminal' ? payload.slice(1) : payload));
+    if (kind === 'item' || kind === 'terminal') needs.add(positions.get(id));
+    if (kind === 'item') itemPosition = entries.length + 1;
+    if (kind === 'terminal') needs.add(itemPosition);
+    end += Buffer.byteLength(text);
+    entries.push(`[kind |-> "${kind}", id |-> ${id}, end |-> ${end}, need |-> {${[...needs].sort((a, b) => a - b).join(', ')}}]`);
   }
   return [
-    `  \\* ${profile.home}/${profile.indexed ? 'index' : 'field'}/${profile.role ?? 'none'}/${profile.order.join('/')} sha256 ${hash}`,
-    `  [home |-> "${profile.home}", indexed |-> ${profile.indexed ? 'TRUE' : 'FALSE'}, role |-> "${profile.role ?? 'none'}",`,
+    `  \\* ${profile.home}/${profile.indexed ? 'index' : 'field'}/${profile.role ?? 'none'}/${profile.order.join('/')}${profile.transport ? '/' + profile.transport : ''} sha256 ${hash}`,
+    `  [home |-> "${profile.home}", indexed |-> ${profile.indexed ? 'TRUE' : 'FALSE'}, role |-> "${profile.role ?? 'none'}", transport |-> "${profile.transport ?? 'ordinary'}",`,
     `   rows |-> <<${entries.join(',\n              ')}>>]`,
   ].join('\n');
 }
@@ -353,7 +439,15 @@ for (const home of ['root', 'result']) {
           }
           words++;
           const hash = createHash('sha256').update(wire).digest('hex');
-          if (modelWords) projections.push(modelWord(profile, batches, hash));
+          if (modelWords) {
+            const rows = [...batches].flatMap(([job, batch]) => batch.map((line, index) => {
+              const kind = index === batch.length - 1 ? job :
+                job === 'terminal' ? 'return' : line.split(':')[1] === role + '\n' ? 'start' :
+                  job === 'root' ? ['symbol', 'set', 'map'][index] : ['set', 'map'][index];
+              return [kind, line];
+            }));
+            projections.push(modelWord(profile, rows, hash));
+          }
           console.log(label, rowCuts.length, 'rows', at, 'bytes', hash);
         } catch (error) {
           throw new Error(label, { cause: error });
@@ -365,6 +459,31 @@ for (const home of ['root', 'result']) {
 assert.equal(words, 52);
 assert.equal(replays, 74136);
 console.log(words, 'words,', words * 2, 'captures,', replays, 'replays');
+
+for (const role of [null, 'X']) {
+  for (const transport of ['control', 'pressure']) {
+    const profile = { home: 'root', indexed: false, role, transport,
+      order: role ? withIterator[0] : resultOnly[0] };
+    const entries = pressureCertificate(profile);
+    const { wire, falseWrites, drains } = await producePressure(profile, entries);
+    let at = 0;
+    const offsets = {};
+    const cuts = [];
+    for (const [kind, line] of entries) {
+      at += Buffer.byteLength(line);
+      offsets[kind] = at;
+      if (kind === 'short symbol') cuts.push(at - 1);
+      cuts.push(at);
+    }
+    assert.equal(at, wire.length);
+    await replay(profile, wire, offsets, cuts, 'both early');
+    await replay(profile, wire, offsets, [at], 'all late');
+    const hash = createHash('sha256').update(wire).digest('hex');
+    if (modelWords) projections.push(modelWord(profile, entries, hash));
+    console.log('root/field/' + (role ?? 'none') + '/' + transport, entries.length, 'rows',
+      at, 'bytes', falseWrites, 'false writes', drains, 'drains', hash);
+  }
+}
 
 if (modelWords) {
   writeFileSync(modelWords, [
