@@ -2898,3 +2898,12 @@ retained rejection under the stated service premises. The model
 allows row dispatch to interleave within a received slice. Concrete
 host checkpoints and producer-to-demand correspondence remain open.
 Q64 and Q65 retain their original programs and counted FAILs.
+
+### Row 70 runtime verification obstruction
+
+[R-100](rulings.md#r-100) records that automatic safety review stopped
+runtime verification. Row 70 stays open with the conditional LLP 0259
+bound. Closure needs an admitted public delivery path enforcing
+isolation and a completed trace of both actual default-reader drains
+under the same designated consumer program. This obstruction is
+listed for end review. No tally change.

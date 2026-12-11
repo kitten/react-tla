@@ -1142,3 +1142,14 @@ bridge audit reproduced 1,321 distinct states in each configuration,
 13 faults, 24 ordinary mounts, and 24 matched probe traces. R-088 and
 the Q66 freeze stay in force. Other context and renderer programs,
 deeper trees, and multiple or repeated suspensions remain open.
+
+## R-100
+
+Plan 9 round 3 coordinator. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
+The conditional isolation bound in
+[LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md)
+stands. Automatic safety review stopped the delegated runtime check.
+Closure still needs an admitted public delivery path that enforces
+the isolation premise and a completed trace of both actual default
+reader drains under the same designated consumer program. Row 70 is
+open with this obstruction for Phil's end review.
