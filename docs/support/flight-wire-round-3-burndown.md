@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 30 | 5 | See iterator ledger |
+| Producer and observed-role rows | 35 | 29 | 6 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 42 | 34 | 2 |
 
@@ -2010,3 +2010,16 @@ mutants were caught. The pinned run conformed 360 projections from
 and B13 backpressure remain open. Totals are 30 producer rows and 42
 iterator cells open, five bounded producer rows and 34 bounded cells
 closed, and two counted FAILs.
+
+The audited inline-token batch in `7a6f2d7` closes one producer row
+at the [LLP 0189 finite ruling](../../llp/0189-flight-inline-tokens.explainer.md#rulings).
+The 15 authors include 13 scalar roots, one record-and-array word,
+and one Promise fulfilling to undefined. The model exhausts receipt
+and demand, not JavaScript values. The pinned adapter independently
+checks bytes, SameValue, string code units and ordered own keys on
+1,372 replays. Record fields reviving to undefined are omitted under
+R-087 while array indices and Promise results remain observable.
+Four witnesses, five model mutants and six value-oracle controls
+reproduced. Totals are 29 producer rows and 42 iterator cells open,
+six bounded producer rows and 34 bounded cells closed, and two
+counted FAILs.
