@@ -117,7 +117,7 @@ and B1.
 
 ## Rulings
 
-Proposed Q69 credit is conditional evidence for this one fixed author,
+Q69 credit is conditional evidence for this one fixed author,
 its two witnessed successful producer schedules, and the finite
 105-order default-reader abstraction under B1 and accepting service.
 The original report records 628 isolated positive replays across the
@@ -128,7 +128,7 @@ supply an isolation contract for arbitrary raw Node delivery.
 
 The matrix row stays open. Its wider author and delivery scope needs
 the B1 API contract or proof and corresponding writer, observation and
-service coverage. This proposal does not extend to BYOB, shared writers
+service coverage. This bound does not extend to BYOB, shared writers
 or identities, additional endpoints, active metadata, pressure, errors,
 or cancellation. LLP 0257 supplies separate native byte-stream
 evidence.

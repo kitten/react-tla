@@ -2681,3 +2681,14 @@ obligation until it can read the committed Map. The audit reproduced
 and detected all five registered faults. The concrete evidence is
 source-derived. Cyclic cut eligibility and writer readiness remain
 open. Producer totals are 17 open and 18 bounded closed.
+
+### Q69 paired stream isolation
+
+[LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md#rulings)
+records conditional evidence for two witnessed successful words and a
+105-order default-reader abstraction under exclusive backing storage.
+The abstract audit reproduced 243,750 distinct states, ten faults,
+and six witnesses. The positive runtime evidence is historical.
+The row remains open for a concrete admitted isolation path and
+same-program correspondence through both actual reader drains.
+Producer totals stay 17 open and 18 bounded closed.
