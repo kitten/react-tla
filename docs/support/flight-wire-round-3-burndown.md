@@ -1752,3 +1752,11 @@ receipt content, not FIFO membership or position. The audit closed
 130 flush and 99 paired obligations and reproduced the missing
 head and wrong capture controls. Arrival at the head, parsing,
 delivery and coverage remain outside the result.
+
+The audited receipt-position proof in `e1ac5c6` starts at the actual
+append index and tracks occurrences even for equal cell values.
+Writes and unchanged-wire steps keep the index; a supplied BeginRow
+decrements it or captures the tracked head at index one. The finite
+interval takes the dequeue tally and its bounds as premises. The
+audit closed 168 emitted obligations (summary 170) and reproduced
+five controls. No eventual head, paired schedule or coverage follows.
