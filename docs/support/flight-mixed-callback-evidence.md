@@ -170,3 +170,79 @@ general callback contract. Excluded are sibling adoptions, additional
 ordinals or programs, concurrent adoptions, cross-handle order,
 reentrant calls to `next()`, rejection, development and arbitrary
 partition or composition claims.
+
+## Two designated adoptions
+
+At local base `b75d2b4`, LLP 0156 B45 and LLP 0157 B27 provide
+attachment/callback evidence eligible for these exact positive programs
+only. Every run keeps the B42 call sequence, the three direct
+registrations and the nested registration on the first f1 yield.
+It schedules exactly two `Promise.resolve` calls, first on site 1
+and then on the site below. Sites are one-based indexes in the
+existing call sequence.
+
+| Profile | Competing second site and outcome | Aliased second site |
+| --- | --- | --- |
+| MultiHandle main | 5, f2 first yield (long text) | — |
+| MultiHandle alternate | 4, f2 terminal (long text) | — |
+| RepeatableReaders main | 8, f2 first yield (21) | 4, B1 |
+| RepeatableReaders alternate | 6, f2 terminal (no own value) | 5, short-1 |
+
+`FlightMixedCallbackPair` reuses the same root grant, program, keys,
+producer block merges and direct callbacks from `FlightMixedCallbacks`.
+The old native state stays idle in this spec. Each new adoption has
+its own status and reaction slot, indexed by registration rather than
+chunk. The queue keeps only the two designated promises' J1 and J2
+jobs. J1 either waits for the selected result or appends J2. A row
+that readies a waiting result appends its J2, and only J2 records the
+user reaction. The model permits caller and dispatch actions between
+projected jobs. That interleaving is a safety overapproximation, not
+a claim that every step can be isolated by a native microtask fence.
+Service assumes weak fairness for root grant, dispatch, issue, direct attachment,
+EOF, both schedules in order, and processing the queue head.
+
+Each reaction must have the selected result key, done label, payload
+label and own-value flag. Same-cell adoptions retain two jobs and two
+reaction slots with the same result, with the earlier registration
+served first. Different handles retain separate results. The model
+asserts no schedule-invariant cross-handle order. In particular, the
+f2 return writer in the single-shot alternate does not release the f2
+reaction. Only f2's C does. The separate service check requires both
+reactions and the original completion condition.
+
+Everystate 0.4.7 exhausted all six initial profile/variant combinations
+at 124,781 generated and 34,605 distinct states in each of the safety
+and fair passes, with no symmetry or state constraints. Six fault
+controls detect a wrong key, wrong payload, release by the wrong
+handle, alias deduplication, reversed alias wake and missing queue
+service. Five named witnesses reach both adoptions pending on different
+handles, either handle reacting first while the other waits, a shared
+dispatch wake and an alias scheduled after EOF after the first reaction.
+
+The pinned replay checks 24 traces with no hidden actions. It samples
+both J1s waiting, dispatch before J1, both adoptions after EOF, and
+either a staggered alias or a sibling-first delivery. It captures and
+verifies the existing field-order producer bytes, then for sibling-first
+samples swaps the two complete handle blocks on client input. This is
+a client-side replay of the captured rows, not a second producer capture.
+The public native promises' reactions are localized by fences and
+checked against the result objects from direct reads after the sampled
+program. No chunk method is replaced. In the competing sample, changing
+the second reaction to the first result is rejected. In the alias
+sample, losing the second reaction is rejected. The 18 direct and 57
+single-adoption traces and their four negative controls still pass.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check \
+  --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
+  --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-mixed-callbacks-source.mjs <pinned-.react> <new-report-dir> --pair
+```
+
+Residual for the broader attachments/callbacks cells includes direct
+listeners on siblings, other ordinal pairs (including simultaneous
+surplus adoptions), further reader programs and larger groups of
+adoptions. The bound does not address reentrant demand, rejection,
+development, arbitrary partitions or cross-buffer behavior, and
+does not extend composition or Q61.

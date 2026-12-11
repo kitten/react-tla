@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from './flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight } from './flight-production-replay.mjs';
 
-const [artifacts, report] = process.argv.slice(2);
-assert(artifacts && report, 'usage: check-flight-mixed-callbacks-source.mjs <pinned .react> <new report dir>');
+const [artifacts, report, selection] = process.argv.slice(2);
+assert(artifacts && report && [undefined, '--pair'].includes(selection), 'usage: check-flight-mixed-callbacks-source.mjs <pinned .react> <new report dir> [--pair]');
 const flight = loadProductionFlight(artifacts);
 const dir = resolve(report);
 mkdirSync(dir);
@@ -18,12 +18,12 @@ const models = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url)
 const bin = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
 assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8', timeout: 2000 }), /^everystate 0\.4\.7 /);
 const deadline = Date.now() + 120_000;
-function conform(name, trace, expected = 0) {
+function conform(name, trace, expected = 0, paired = false) {
   const file = resolve(dir, name + '.jsonl');
   writeFileSync(file, trace.map(e => JSON.stringify(e)).join('\n') + '\n');
   const remaining = deadline - Date.now();
   assert(remaining > 0);
-  const run = spawnSync(bin, ['conform', '-hidden', '0', '-trace', file, 'FlightMixedCallbacks'],
+  const run = spawnSync(bin, ['conform', '-hidden', '0', '-trace', file, paired ? 'FlightMixedCallbackPair' : 'FlightMixedCallbacks'],
     { cwd: models, encoding: 'utf8', timeout: Math.min(8000, remaining), killSignal: 'SIGKILL' });
   const log = run.stdout + run.stderr;
   writeFileSync(resolve(dir, name + '.log'), log);
@@ -32,11 +32,11 @@ function conform(name, trace, expected = 0) {
   if (expected) assert.match(log, /Trace does not conform.*cannot be matched/);
 }
 
-async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeTiming) {
+async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeTiming, paired) {
   const { rows, rootLength, blocks } = word;
   const input = new PassThrough();
   const root = flight.createFromNodeStream(input, flight.manifest);
-  const trace = [{ state: { Profile: profile } }];
+  const trace = [{ state: { Profile: profile, ...(paired && { pair: paired.kind }) } }];
   const seen = [];
   let offset = 0, closes = 0;
   const delivered = [], selected = [], sites = [];
@@ -46,11 +46,14 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
   let regs = 0;
   let adoption = 0, job = 'idle', reaction = [];
   let nativeResult;
+  const jobs = ['idle', 'idle'], queue = [], results = [[], []];
+  const pairValues = [], pairPromises = [], observedOrder = [];
   let active = false;
   let actualResult;
   const reject = e => { throw e; };
   const snap = (action, state = {}) => trace.push({
-    action, state: structuredClone({ selected, regs, delivered, adoption, job, reaction, ...state }),
+    action: paired && ['Root', 'Issue', 'Attach', 'End'].includes(action) ? 'Caller' : action,
+    state: structuredClone({ selected, regs, delivered, adoption, job, reaction, ...(paired && { jobs, queue, results }), ...state }),
   });
   globalThis.__rtlaFlightClient = (event, ...args) => {
     if (event === 'row') seen.push(args);
@@ -196,11 +199,77 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
       await reactionFence();
     }
 
+    const pairTargets = [0, paired?.kind === 'alias' ? second : program.findIndex(s => s.h === 1)];
+    const pairReady = id => {
+      const { h } = sites[pairTargets[id - 1]];
+      return pos[h] >= (h === 0 ? firstWrite : blocks[h][0]);
+    };
+    function schedulePair(id) {
+      const chunk = sites[pairTargets[id - 1]].chunk;
+      const promise = Promise.resolve(chunk);
+      assert.notEqual(promise, chunk);
+      assert.equal(Object.getPrototypeOf(promise), Promise.prototype);
+      assert(!pairPromises.includes(promise));
+      pairPromises.push(promise);
+      promise.then(function (...args) {
+        assert.equal(this, undefined);
+        assert.equal(args.length, 1);
+        assert(!Object.hasOwn(pairValues, id));
+        pairValues[id] = args[0];
+        observedOrder.push(id);
+      }, reject);
+      assert(!Object.hasOwn(pairValues, id));
+      jobs[id - 1] = 'scheduled';
+      queue.push(['J1', id]);
+      snap('PairSchedule');
+    }
+
+    async function drainPair() {
+      let consumed = observedOrder.length;
+      while (queue.length) {
+        // Jobs already queued run before this fence. Jobs enqueued by
+        // that batch can only run on a later turn, after this fence.
+        const batch = [...queue];
+        await Promise.resolve();
+        const ran = observedOrder.slice(consumed);
+        assert.deepEqual(ran, batch.filter(([kind]) => kind === 'J2').map(([, id]) => id));
+        consumed += ran.length;
+        for (const [kind, id] of batch) {
+          queue.shift();
+          if (kind === 'J1') {
+            assert(!Object.hasOwn(pairValues, id));
+            jobs[id - 1] = pairReady(id) ? 'queued' : 'waiting';
+            if (jobs[id - 1] === 'queued') queue.push(['J2', id]);
+            snap('PairJ1');
+          } else {
+            const site = sites[pairTargets[id - 1]];
+            const { items, ret } = handles[site.h];
+            const done = items.length === 0, value = done ? ret : items[0];
+            const own = value !== undefined;
+            const result = pairValues[id];
+            assert.deepEqual(result, own ? { done, value } : { done });
+            assert.equal(Object.hasOwn(result, 'value'), own);
+            jobs[id - 1] = 'reacted';
+            const label = value === undefined ? 'undefined' : typeof value === 'object' ? 'record-A' :
+              typeof value === 'string' ? 'long' : String(value);
+            results[id - 1] = [site.key, [done, label, own]];
+            snap('PairJ2');
+          }
+        }
+      }
+    }
+
     if (mode !== 'late' && mode !== 'recipe') {
       issueUntil(mode === 'retained' ? second : program.length);
       // retained calls only the first reader on f1 before C, not its peer.
       attachUntil(mode === 'pending' ? 3 : 1);
       assert.equal(sites[0].chunk.status, 'pending');
+    }
+
+    if (paired && mode !== 'late') {
+      schedulePair(1);
+      if (paired.timing !== 'staggered') schedulePair(2);
+      if (paired.timing !== 'before-j1') await drainPair();
     }
 
     if (nativeTiming === 'pending' || nativeTiming === 'before-j1') {
@@ -216,7 +285,8 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
     }
 
     let n = rootLength;
-    for (const [h, sizes] of blocks.entries()) {
+    for (const h of word.order ?? blocks.map((_, i) => i)) {
+      const sizes = blocks[h];
       for (const [block, size] of sizes.entries()) {
         for (let i = 0; i < size; i++) {
           const before = delivered.length;
@@ -233,7 +303,15 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
           const adoptionWrite = nativeTarget && h === 0 && pos[h] === write;
           if (adoptionWrite && job === 'waiting') job = 'queued';
           assert.equal(nativeResult !== undefined, job === 'reacted');
-          snap('Dispatch', { pos, frozen });
+          if (paired) {
+            for (const id of [1, 2]) if (jobs[id - 1] === 'waiting' && pairReady(id)) {
+              jobs[id - 1] = 'queued';
+              queue.push(['J2', id]);
+            }
+            assert.equal(observedOrder.length, jobs.filter(j => j === 'reacted').length);
+          }
+          snap(paired ? 'PairDispatch' : 'Dispatch', { pos, frozen });
+          if (paired && queue.length && paired.timing !== 'before-j1') await drainPair();
           if (adoptionWrite) {
             if (nativeTiming === 'pending') await reactionFence();
             if (nativeTiming === 'before-j1') await readyAssimilationFence();
@@ -255,6 +333,7 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
       }
     }
     assert.equal(offset, bytes.length);
+    if (paired && queue.length) await drainPair();
     const end = finished(input, { signal: AbortSignal.timeout(3000) });
     input.end();
     await end;
@@ -262,6 +341,11 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
     snap('End', { eof: true });
     issueUntil(program.length);
     if (mode === 'late') assert.equal(sites[0].chunk.status, 'resolved_model');
+    if (paired && (mode === 'late' || paired.timing === 'staggered')) {
+      if (mode === 'late') schedulePair(1);
+      schedulePair(2);
+      await drainPair();
+    }
     if (nativeTiming === 'late') {
       schedule();
       await readyAssimilationFence();
@@ -272,6 +356,13 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
       if (target === 0 || target === second) assert.equal(nativeResult, actualResult);
     }
     assert.deepEqual(delivered.map(e => e[0]), [1, 0, 4, 2, 3]);
+    if (paired) {
+      const secondWins = paired.kind === 'compete' && word.order && paired.timing === 'pending';
+      assert.deepEqual(observedOrder, secondWins ? [2, 1] : [1, 2]);
+      assert.deepEqual(jobs, ['reacted', 'reacted']);
+      assert.equal(pairValues[1], actualResult);
+      assert.equal(pairValues[1] === pairValues[2], paired.kind === 'alias');
+    }
 
     // Read observations after the matched program. These probes cannot influence
     // which cell was selected or when a checked callback ran.
@@ -279,6 +370,9 @@ async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeT
     for (const s of sites) {
       let result;
       s.chunk.then(v => { result = v; }, reject);
+      if (paired) for (const [i, target] of pairTargets.entries()) {
+        assert.equal(pairValues[i + 1] === result, sites[target].chunk === s.chunk);
+      }
       const { items, ret } = handles[s.h];
       assert.deepEqual([result.done, result.value],
         [s.k > items.length, s.k <= items.length ? items[s.k - 1] :
@@ -299,6 +393,40 @@ for (const [profile, handles] of Object.entries(profiles)) {
   const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
     capture, artifacts, dir, bin, profile], { encoding: 'utf8', timeout: 8000 }), 'base64');
   assert.deepEqual(bytes, Buffer.concat(word.rows.map(r => r.bytes)), profile);
+  if (selection === '--pair') {
+    // Rearrange whole producer jobs for a client-side replay. The bytes
+    // and IDs come from the verified field-order capture, not a new capture.
+    let index = word.rootLength;
+    const perHandle = word.blocks.map(sizes => {
+      const start = index;
+      index += sizes.reduce((sum, size) => sum + size, 0);
+      return word.rows.slice(start, index);
+    });
+    const order = handles.map((_, i) => i);
+    [order[0], order[1]] = [1, 0];
+    const reversed = { ...word, order,
+      rows: [...word.rows.slice(0, word.rootLength), ...order.flatMap(h => perHandle[h])] };
+    const reverseBytes = Buffer.concat(reversed.rows.map(r => r.bytes));
+    for (const kind of ['compete', ...(handles[0].repeat ? ['alias'] : [])]) {
+      for (const timing of ['pending', 'before-j1', 'late', kind === 'alias' ? 'staggered' : 'sibling-first']) {
+        const reverse = timing === 'sibling-first';
+        const name = [profile, kind, timing].join('-');
+        const trace = await replay(profile, handles, reverse ? reversed : word, reverse ? reverseBytes : bytes,
+          timing === 'late' ? 'late' : 'pending', undefined, undefined,
+          { kind, timing: reverse ? 'pending' : timing });
+        conform(name, trace, 0, true);
+        if (profile === 'X-main' && timing === 'pending') {
+          const changed = structuredClone(trace);
+          const step = changed.find(e => e.action === 'PairJ2' && e.state.jobs[1] === 'reacted');
+          if (kind === 'compete') step.state.results[1] = step.state.results[0];
+          else step.state.results[1] = [];
+          conform('rejected-pair-' + kind, changed, 20, true);
+        }
+        console.log(name, 'pinned callback pair conforms');
+      }
+    }
+    continue;
+  }
   for (const mode of ['pending', 'split', 'recipe', 'late', ...(profile.startsWith('X') ? ['retained'] : [])]) {
     const trace = await replay(profile, handles, word, bytes, mode);
     conform(profile + '-' + mode, trace);

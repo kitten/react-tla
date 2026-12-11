@@ -2808,6 +2808,14 @@ get different chunks and different result objects. The alternate has
 no peer surplus call. These statements distinguish cell identity,
 not an order between reactions on these sites.
 
+### B27: Two native adoptions at competing or aliased sites
+
+Prose-only transfer of LLP 0156 B45 to the two exact B23 repeatable
+programs. The competing variant selects f1 and f2. The alias variant
+selects A1 and B1 in main, and long-1 and short-1 in the alternate.
+The retained f1 chunk and its result object are shared, but the two
+native promises and their reaction obligations are distinct.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the

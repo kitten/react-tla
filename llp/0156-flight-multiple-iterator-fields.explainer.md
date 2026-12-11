@@ -6510,6 +6510,30 @@ TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeDelivery
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeService
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeWitnessExcluded
 
+### B45: Two designated adoptions in the same callback program
+
+Use the four B42 programs with the same direct registrations. Schedule
+two distinct native promises in call order, first on the first f1 yield
+and then on the first f2 result. The first f2 result is a yield in both
+main profiles and a terminal result in both alternates. In the two X
+programs also check the separate variant replacing the f2 site with the
+peer f1 yield site. Each promise has its own assimilation and reaction
+even when the sites select one retained chunk.
+
+Both jobs use one FIFO projection. A ready J1 enqueues its J2. A pending
+J1 registers on its selected cell and the row that readies that cell
+enqueues its J2. When both wait on the alias, that row enqueues both
+in registration order. User reactions cannot run during dispatch.
+Each reaction must observe its own result key and outcome. Across
+distinct handles, either result can arrive first. The check does not
+impose a schedule-invariant cross-handle log. The
+[two-adoption evidence](../docs/support/flight-mixed-callback-evidence.md#two-designated-adoptions)
+records the exact sites, sampled timing and residual scope.
+
+TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairDelivery
+TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairCompleted
+TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairWitnessExcluded
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
