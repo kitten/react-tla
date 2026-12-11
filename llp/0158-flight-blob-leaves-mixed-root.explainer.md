@@ -79,7 +79,8 @@ at root fields and Promise results, also at the end of fresh nested
 record and array paths and in fresh Maps and Sets at root fields, at
 the end of such paths or as the whole result of a Promise.
 
-This is a source proof in prose for every finite number of fields,
+B35 adds checked evidence for a finite single-shot slice of B12.
+The rest is a source proof in prose for every finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
 advances Q62 coverage for this class only. The Q62 coverage requirement
 is still unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -9665,6 +9666,75 @@ no ruling.
 - **Order, count and byte claims.** As in the limits of B31, with every
   handle.
 
+### B35: Check single-shot Blob outcomes with terminal and surplus demand
+
+Take the B12 single-shot class in the pinned production webpack Node
+main path without authored ledger use. The eager root is
+`{sequence: g}` with no other fields. The generator yields one whole
+native Blob and returns a second, distinct whole native Blob. Every
+Blob has a short normalized MIME type and either one positive read
+window (primary profile) or two (alternate profile), then done. The
+program owes four calls with no argument and one subscription to each
+result. Calls stay in ordinal order, but subscriptions can occur in any
+order after their own call. They can occur before the corresponding
+row or after EOF. The program does not reenter the client's controller
+during dispatch, and cannot stop short of the owed program for the
+completion property.
+
+This finite profile uses B2–B6 and B12. It uses the B8 FIFO receipt
+seam of LLP 0166, with a real return outline before `C` rather than
+that seam's undefined return. As in the LLP 0159 B37 controller
+profile, a reserved surplus reads its own loop-filled cell while a
+post-close surplus bypasses the buffer. Here, neither the root nor a
+surplus cell waits for a Blob. The item parse reads one model and the
+terminal parse follows its outline to the other model. Because the
+outline is already dispatched at `C`, its dependency on the return
+Blob is projected into the terminal cell. The model records installation
+of a model *recipe*, not eager creation of a Blob. In particular, a
+cell can be resolved with its model already received and still await
+its own subscription. Only a subscribed parse may initialize a result,
+or leave it blocked for the release by its own model. The close dispatch
+groups the terminal write and the surplus loop because there is no
+program observation inside them in this profile (B6 and B12).
+
+- TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#WireSafety checks FIFO
+  receipt, the outline before `C`, holder and definitions before Blob
+  installation, and writable close and EOF only after the applicable
+  debt and receipt obligations.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#OutcomeSafety checks
+  terminal and item ordinals, owner-local blocking and settlement,
+  and the done bit and symbolic payload of every initialized result.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#SurplusSafety checks
+  the reserved and fast paths and the undefined surplus value even
+  with an explicit return.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#OwedCompletion checks
+  that EOF and all four initialized results are eventually permanent.
+  Weak fairness is on the union of steps. Appending the finite word,
+  advancing the read, flush, receipt and call counters, setting closure
+  flags and advancing subscription or cell phases cannot form a
+  nonstuttering cycle. At a noncomplete sink, a missing writer, read,
+  retry, flush, receipt, EOF, call or subscription would still be
+  enabled. Neither closure nor receipt is a substitute for that final
+  subscription.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#ExcludeWitness is
+  enabled for separate reachability controls of out-of-order item and
+  terminal settlement, surplus settlement before the return Blob,
+  mixed surplus paths and a reserved extra left unparsed through EOF.
+
+The two profiles retain an item and an explicit return so that each can
+wait independently, and two surplus calls so that one program can use
+both paths. They quantify over logical row flush and receipt cuts and
+the permitted call and subscription cuts, including arbitrary cross-Blob
+ordering after each holder. The word permits different retry orders
+after read completion, without claiming that each such order is realized
+by the native ping batches (B3). This is a finite check, not a Q60
+projection or cutoff. Callback order and wake reentrancy, byte slicing
+and pressure, value/byte transport proof and composition equality
+remain outside the model, as do more fields or readers, more items or
+leaves, other outcome shapes, other window counts, abnormal paths and
+development. See the [verification record](../docs/support/flight-outcome-blob-owed-bound.md)
+for the checked results and separate runtime observations.
+
 ## Boundary contract
 
 The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
@@ -9907,9 +9977,9 @@ the readers of an `X` share the Blob of a designated cell.
 
 ## Model
 
-Prose-only composition. No new finite model. The order facts O1–O4
+B35 checks a finite slice of B12. For the prose composition, the order facts O1–O4
 are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
-No model run checks `MB1` of B12, the several Blob leaves of B13,
+No model run checks the full `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
 classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
 `MB1+SDT` of B21, `MB1+TP` of B22, `MBTP` of B23, `MBSDTP` and
@@ -9953,8 +10023,8 @@ counted failures.
 
 Keep three results apart.
 
-1. **Checked abstract rules.** None. This LLP has no model.
+1. **Checked abstract rules.** B35 at its two finite profiles.
 2. **Source correspondence.** B2–B9 and B12–B34 with the cited source lines
-   and family LLPs. No model run checks it. Run `pnpm check:llp-refs` and
+   and family LLPs, with separate pinned replay for B35. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
