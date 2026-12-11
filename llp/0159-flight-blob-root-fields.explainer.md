@@ -6448,6 +6448,44 @@ ordering and the LLP 0126 B13 callback driver. Public pinned replay
 checks actual result and Blob identity and contents before any trace
 projection. See [the bounded check and replay evidence](../docs/support/flight-root-blob-callback-evidence.md).
 This is a candidate for the attachment/callback cell only.
+### B39: Check the word, publication blocks and byte slices for B37
+
+Keep only the two exact B37 positive owned-buffer profiles. The root
+job publishes the iterator start and row 0. The Promise retry publishes
+its marker before its Blob block. Each Blob retry publishes adjacent
+Uint8Array definitions in read order followed by its Blob model. The
+iterator publishes inline records in order and then the payload-free
+C. The direct Blob model grants the eagerly subscribed root. The
+Promise-result Blob model makes its result ready independently of that
+grant. Neither binary definition nor partial owner row releases a holder.
+
+- TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#Publication checks
+  job dependencies, adjacent definition blocks, distinct non-iterator
+  IDs, and monotone FIFO availability and receipt through the full word.
+- TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#SlicePrefix checks
+  independent framing, dispatch at complete rows, retained binary
+  length and remaining payload, and the two distinct readiness cuts.
+  Atoms preserve the framing landmarks, every positive binary byte,
+  and the first and last byte of each model body. Ending a slice
+  retains parser state. Continuing the slice can dispatch more rows.
+- TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#ExcludeSliceWitness
+  checks that the length-digit and interior binary cuts, coalesced
+  dispatch, C before root grant, both owner-readiness orders, and full
+  receipt through EOF are reachable.
+
+B2–B6 supply the job and holder rules. The server pairs the binary
+header and payload in the regular queue
+(`Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`,
+`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`).
+The client retains the framing registers between input chunks and
+dispatches a positive length row at exhaustion, not at its comma
+(`Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`).
+A binary row may install an input view or a copy depending on the cut
+(`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`).
+The check observes installed definitions and Blob bytes, not that
+representation. See the [finite profiles and replay evidence](../docs/support/flight-root-blob-slices.md).
+Only this word/blocks/slicing cell is added. No Q60 cutoff, Q61,
+composition, callback timing or new gate claim follows.
 
 ## Boundary contract
 
@@ -6782,7 +6820,7 @@ as one ID or a Set, and they are never sent.
 ## Model
 
 B1–B36 are prose composition. B37 checks the finite grant and controller.
-B38 checks selected-yield attachments and callbacks separately. The source order facts are
+B38 checks selected-yield attachments and callbacks separately. B39 checks word and slicing safety at the stated landmarks. The source order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
@@ -6864,9 +6902,9 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** B37 at its two stated profiles and B38 at
-   its single callback profile.
+   its single callback profile. B39 checks the six words and their landmarks.
 2. **Source correspondence.** B2–B9, B12–B17 and B19–B36 with the cited
-   source lines and family LLPs. B37 links its separate replay evidence. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-   committed archive.
+   source lines and family LLPs. B37–B39 link their separate
+   replay evidence. Run `pnpm check:llp-refs` and `pnpm check:pairing`
+   on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

@@ -9,7 +9,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight } from './flight-production-replay.mjs';
-import { produceRootBlob, value } from './flight-root-blob-fixture.mjs';
+import { produceRootBlob, profiles, sourceOrders, value } from './flight-root-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: NODE_ENV=production node scripts/check-flight-root-blob-source.mjs <local .react directory>');
@@ -130,13 +130,8 @@ try {
   let replays = 0;
   let traces = 0;
   let control;
-  for (const [items, windows] of [[1, 2], [2, 1]]) {
-    const ys = Array.from({ length: items }, (_, i) => i);
-    for (const order of [
-      ['direct', ...ys, items, 'q', 'result'],
-      [...ys, 'q', items, 'direct', 'result'],
-      ['q', 'result', ...ys, 'direct', items],
-    ]) {
+  for (const [items, windows] of profiles) {
+    for (const order of sourceOrders(items)) {
       const produced = await produceRootBlob({ renderToPipeableStream }, items, windows, order);
       for (const mode of ['mixed', 'eof']) for (const fragment of [false, true]) {
         const trace = await replay(produced, items, windows, mode, fragment);

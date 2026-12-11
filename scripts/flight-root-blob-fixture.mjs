@@ -6,6 +6,17 @@ import { rows, until } from './flight-production-replay.mjs';
 export const value = i => ({ n: i });
 const roles = ['direct', 'result'];
 
+export const profiles = [[1, 2], [2, 1]];
+
+export function sourceOrders(items) {
+  const ys = Array.from({ length: items }, (_, i) => i);
+  return [
+    ['direct', ...ys, items, 'q', 'result'],
+    [...ys, 'q', items, 'direct', 'result'],
+    ['q', 'result', ...ys, 'direct', items],
+  ];
+}
+
 export async function produceRootBlob({ renderToPipeableStream }, items, windows, order) {
   const blobs = roles.map((b, i) => new Blob([Uint8Array.of(58, 10, 0, 250 + i)], { type: 'text/x-' + b }));
   const parts = await Promise.all(blobs.map(async blob => {
@@ -57,8 +68,8 @@ export async function produceRootBlob({ renderToPipeableStream }, items, windows
     const emitted = available();
     assert.equal(emitted.reduce((n, row) => n + row.bytes.length, 0), Buffer.concat(buffers).length);
     const [start, root] = emitted;
-    assert.deepEqual([start.id, start.payload, root.id, JSON.parse(root.payload)],
-      [1, 'X', 0, { sequence: '$1', direct: '$B2', result: '$@3' }]);
+    assert.deepEqual([start.id, start.payload, root.id, root.payload],
+      [1, 'X', 0, '{"sequence":"$1","direct":"$B2","result":"$@3"}']);
     let cursor = 2;
     let nextId = 4;
     let resultId;
@@ -67,7 +78,7 @@ export async function produceRootBlob({ renderToPipeableStream }, items, windows
       if (step === 'q') {
         const row = emitted[cursor++];
         resultId = nextId++;
-        assert.deepEqual([row.id, JSON.parse(row.payload)], [3, '$B' + resultId.toString(16)]);
+        assert.deepEqual([row.id, row.payload], [3, JSON.stringify('$B' + resultId.toString(16))]);
         labels.push('q');
       } else if (roles.includes(step)) {
         const i = roles.indexOf(step);
@@ -81,7 +92,7 @@ export async function produceRootBlob({ renderToPipeableStream }, items, windows
           labels.push('def');
         }
         const row = emitted[cursor++];
-        assert.deepEqual([row.id, JSON.parse(row.payload)], [i === 0 ? 2 : resultId, [blobs[i].type, ...refs]]);
+        assert.deepEqual([row.id, row.payload], [i === 0 ? 2 : resultId, JSON.stringify([blobs[i].type, ...refs])]);
         labels.push(step);
       } else {
         const row = emitted[cursor++];
@@ -90,7 +101,12 @@ export async function produceRootBlob({ renderToPipeableStream }, items, windows
       }
     }
     assert.equal(cursor, emitted.length);
-    return { emitted, blobs, labels };
+    const bytes = Buffer.concat(buffers);
+    const canonical = Buffer.concat(emitted.flatMap(({ id, binary, payload }) => binary
+      ? [Buffer.from(id.toString(16) + ':o' + payload.length.toString(16) + ','), payload]
+      : [Buffer.from(id.toString(16) + ':' + payload + '\n')]));
+    assert.deepEqual(bytes, canonical);
+    return { emitted, blobs, labels, bytes };
   } finally {
     sink.destroy();
     Blob.prototype.stream = stream;
