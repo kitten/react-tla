@@ -1,19 +1,13 @@
 ------------------------- MODULE FlightWireConstructors -------------------------
-EXTENDS Naturals, Sequences
+EXTENDS Naturals, FlightConstructorValues
 
 CONSTANTS Budget, Texts, Types, Fault
 VARIABLES text, mime, cursor, parts, entries, result
 vars == <<text, mime, cursor, parts, entries, result>>
 
 Word == [i \in 1..Budget |-> i]
-BlobValue(typ, bytes) == <<"blob", typ, bytes>>
-FileValue(typ, bytes) == <<"file", typ, bytes>>
-StringValue(s) == <<"string", s>>
 Expected == <<<<"dup", StringValue(text)>>, <<"other", StringValue("")>>,
               <<"dup", FileValue(mime, Word)>>, <<"dup", StringValue("tail")>>>>
-
-RECURSIVE Flatten(_)
-Flatten(xs) == IF xs = <<>> THEN <<>> ELSE Head(xs) \o Flatten(Tail(xs))
 
 Init ==
   /\ text \in Texts

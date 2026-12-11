@@ -48,6 +48,40 @@ This is about an interrupted transport, not permission to drop rows
 from a successful delivery or to treat other binary tags as byte
 operations.
 
+### B4: Successful reads publish parts before the Blob input model
+
+TLA tree/l4/flight-wire/FlightNativeConstructors.tla#ReadDelivery
+TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Complete
+
+In the bounded ordinary root, two Blob slots and one file-valued
+FormData entry each start a reader for a separate authored allocation.
+The FormData list is outlined synchronously before the root row.
+Each successful read extends its own Blob input model. Only done pings
+that task. Its retry publishes the Uint8Array definitions followed by
+the model that names them. A zero-byte Blob publishes just its type
+model. The root and entry list refer to those models, not to part
+definition IDs or to each other's constructor destinations.
+
+This is the ordinary read/service instance of LLP 0159 B2, B5 and B8.
+The Blob task's pending unit prevents an early server end and normal
+FIFO service drains the complete regular queue before end. Client EOF
+neither fulfills the demanded root nor invalidates a complete received
+recipe. Early demand waits for dependencies and late demand initializes
+from retained rows.
+
+### B5: Construct the root slots from their own completed inputs
+
+TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Payload
+TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Identity
+
+For the two dense roots below, resolve the direct Blob fields and
+the FormData recipe before granting the root. Each Blob is a fresh
+allocation even when another slot has equal content. The FormData
+constructor creates its own destination and appends the ordered entries.
+The intermediate Blob for the file is not the File inserted by append.
+This proves the allocation distinction between separately authored
+direct Blobs, not a shared-constructor identity theorem.
+
 ## Sources
 
 - `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
@@ -77,11 +111,24 @@ operations.
   and `Source packages/react-client/src/ReactFlightClient.js:4057@f732f2ad70f3`
   take the global close path and error still-open streams.
 
+- `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`
+  creates and synchronously retries the FormData outline.
+  `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
+  queues the binary definition before its reference is written.
+  `Source packages/react-server/src/ReactFlightServer.js:8001@f732f2ad70f3`
+  flushes the regular FIFO and ends the destination only when pending
+  work and queued output are drained.
+
 ## Invariants
 
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireConstructors.tla#BytePrefix
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireConstructors.tla#ConstructorContent
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireConstructors.tla#Completes
+
+- INV-WIRE TLA tree/l4/flight-wire/FlightNativeConstructors.tla#ReadDelivery
+- INV-WIRE TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Complete
+- INV-WIRE TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Payload
+- INV-WIRE TLA tree/l4/flight-wire/FlightNativeConstructors.tla#Identity
 
 ## Model
 
@@ -123,6 +170,52 @@ reordering duplicates, changing the file MIME type and reconstructing
 a file entry as a string are separate faults. This checks the abstract
 constructor step and does not implement the wire parser.
 
+### Bounded ordinary root correspondence
+
+Use the pinned webpack Node production path and unmodified Node native
+constructors. The exact public-API author is a dense root `[a, b, form]`.
+The separately allocated Blobs `a` and `b` have type
+`application/octet-stream`. Both have two ordered parts `[1,58]`
+and `[2,44]` in main or no parts in alt. The FormData entries are
+`dup → α, other → "", dup → file, dup → ω`. The file has type
+`text/plain`, ordered parts `[4,10]` and `[5]`, authored name
+`authored.txt` and authored lastModified 123. The model uses the
+symbols `alpha` and `omega` for the two Unicode strings. The part
+counts are the Node 24.22.3 profile observed by the wire check, not a
+contract of the Blob API.
+
+The row-level quotient permits any order of independent reader
+progress, done and task retries. It appends each task's regular rows
+as a block but delivers them individually in FIFO order. It does not
+claim that all quotient schedules (for example the file batch first
+in main) occur on Node. The root and FormData list occupy the
+fixed prefix, since synchronous outline work runs in the root retry
+before a successful read's asynchronous done. IDs may vary with
+the batch order. The module names each binary definition by reader
+and part ordinal and checks the constructor reads those definitions
+in the sequence named by the input model. The native driver checks
+the concrete reference chain and the ordered role-word against the
+same recipe, rather than assuming a fixed set of binary IDs.
+
+LLP 0100 supplies framing for complete legal rows under byte cuts.
+All binary definitions here are small and nonempty, their payloads
+stay stable until construction, and each has a later reader. There
+is no direct length-result or disputed terminal empty binary frame.
+Under those premises collapse byte steps within a row to its receipt
+event. Collapse synchronous constructor work to writes and a root
+grant enabled after all slots are available. For demand before
+delivery the granted root can be delayed by unresolved outline
+dependencies. For demand after EOF all these rows are retained.
+The quotient permits deferred construction and grant but does not
+model callback ordering against other work.
+
+Every non-stuttering action advances a finite stage: append read
+parts, mark done, enqueue a batch, close, deliver a row, record EOF,
+demand, construct or grant. Until EOF and grant, a productive
+successor exists under successful service. Weak fairness of Next
+therefore suffices here, without designating which independent reader
+runs first.
+
 ### EOF boundary
 
 The terminal replay takes a successful capture containing a byte-stream
@@ -163,6 +256,19 @@ inputs reconstruct with the same default name and a receive-time
 timestamp rather than their authored metadata. Q1–Q54 and standing
 rulings are unchanged. Q61 governs the separate final-tree implication.
 
+For the two exact authors and normal successful service above,
+B4–B5 give the bounded Q69 constructor-content and distinct-allocation
+slice of the ordinary matrix row. The claim is across the admitted
+completed FIFO role words and their byte partitions under the
+framing and stability premises, not arbitrary wire rewrites. It
+does not close shared aliases, native File metadata equivalence,
+other entry lists and placements, pressure, aborted reads,
+development builds or iterator outcome profiles. A separate shared-Blob
+control `[a, a, b, form, form]` at the same pin produced a
+`$0:0` reference whose alias slot was null when demand preceded
+whole-word delivery. With post-EOF demand, both slots held the same
+Blob. The fresh-author bound does not waive that discrepancy.
+
 ## Verification and completion
 
 ```sh
@@ -172,6 +278,24 @@ NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs release
 NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs release
 ```
+
+For the bounded ordinary root, run the standalone native checker and
+production replay with the stamped artifacts:
+
+```sh
+node scripts/check-flight-native-constructors.mjs "$new_report_dir" "$everystate"
+NODE_ENV=production node scripts/check-flight-native-constructors-source.mjs "$react_artifacts"
+```
+
+Everystate 0.4.7 exhausts 2,378 distinct states in the two-part
+profile and 1,102 in the empty-Blob profile with safety, weak fairness
+and coverage of all productive actions. Named witnesses reach early
+blocked demand, delivery between file parts, file-first publication,
+a grant before EOF and EOF before demand. Alt mutants reject early
+close, reversed file parts, a wrong duplicate entry, merged equal
+Blobs and lost retained demand. The native check replays 229-byte
+and 181-byte words (11 and 7 rows) in one chunk, at every row boundary
+and byte by byte, with early and post-EOF demand each time.
 
 Each target and mode checks both producer settlement orders, live and
 fragmented transport, and retained demand. It compares native values

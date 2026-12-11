@@ -9,6 +9,8 @@ reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 model=$root/tree/l4/flight-wire/FlightWireConstructors
 cp "$model.tla" "$reports/"
+cp "$root/tree/l4/flight-wire/FlightConstructorValues.tla" "$reports/"
+
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
 cp "$root/scripts/FlightWireConstructors.zero.cfg" "$reports/zero.cfg"
