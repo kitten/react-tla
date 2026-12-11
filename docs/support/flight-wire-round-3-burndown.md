@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 18 | 58 | 2 |
+| Iterator evidence cells | 78 | 16 | 60 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -30,8 +30,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
-| LLP 0156 single-shot mixed roots | 2 | 4 | 0 |
-| LLP 0157 repeatable mixed roots | 2 | 4 | 0 |
+| LLP 0156 single-shot mixed roots | 1 | 5 | 0 |
+| LLP 0157 repeatable mixed roots | 1 | 5 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
 | LLP 0159 root Blob fields | 1 | 5 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
@@ -2414,3 +2414,14 @@ service each exhausted 13,127 states. Six faults were detected.
 The pinned replays matched 3,312 root/iterator and 1,344 Promise runs.
 The row remains open for other definition naming and reservation
 routes and ordinary empty definitions. The tally is unchanged.
+
+### Q69 mixed-root attachment and callback cells
+
+The audited `025e352` evidence closes the LLP 0156 and LLP 0157 attachment
+and callback cells at the [LLP 0253 ruling](../../llp/0253-flight-mixed-site-pair-callback-bound.explainer.md#rulings).
+The exact programs admit two passive top-level registrations per run.
+All 556 configurations exhausted 879,683 TLA+ states, seven faults were
+caught, and 3,000 pinned replays conformed. Native callbacks were observed
+in checkpoint batches. Earlier reentry and one-adoption evidence keeps
+its separate scope. The iterator tally is 16 open, 60 bounded closed,
+and two counted FAILs.

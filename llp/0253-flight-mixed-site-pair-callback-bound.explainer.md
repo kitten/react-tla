@@ -73,16 +73,16 @@ chunk and result identity.
 
 ## Rulings
 
-**Proposed LLP 0156 Q69 ruling.** Close the successful attachment and
+**LLP 0156 Q69 ruling.** Close the successful attachment and
 callback cells for the main and alternate single-shot programs with
 seven call sites each, under B1–B3.
 
-**Proposed LLP 0157 Q69 ruling.** Close the successful attachment and
+**LLP 0157 Q69 ruling.** Close the successful attachment and
 callback cells for the repeatable main and alternate programs with ten
 and seven call sites respectively, under B1–B3. This includes a retained
 surplus shared by two readers in main and distinct post-close fast calls.
 
-The proposal covers exactly two passive top-level registrations per
+The bound covers exactly two passive top-level registrations per
 execution. The existing designated one-adoption programs and the direct
 program with reentrant same-cell attachment retain their separately checked
 scope in LLP 0156 B42 and B44 and LLP 0157 B24 and B26. The earlier designated
