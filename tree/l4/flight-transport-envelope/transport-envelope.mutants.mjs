@@ -1,0 +1,22 @@
+const file = 'FlightTransportEnvelope.tla';
+export default [
+  { name: 'transport-envelope-grant-without-receipt', file,
+    find: '/\\ received >= 1\n  /\\ ~granted', replace: '/\\ ~granted',
+    property: 'ReceiptAndEffects' },
+  { name: 'transport-envelope-receive-after-end', file,
+    find: '/\\ ended = "open"\n  /\\ received < Full', replace: '/\\ received < Full',
+    property: 'EndFreezesReceipt' },
+  { name: 'transport-envelope-wrong-item', file,
+    find: 'Fault = "wrong item"', replace: 'TRUE', property: 'StreamCertificate' },
+  { name: 'transport-envelope-payload-is-done', file,
+    find: 'Fault = "payload is done"', replace: 'TRUE', property: 'StreamCertificate' },
+  { name: 'transport-envelope-skip-grant', file,
+    find: 'Fault = "skip grant"', replace: 'TRUE', property: 'OrdinaryCertificate' },
+  { name: 'transport-envelope-reorder-observations', file,
+    find: 'Append(items, IF Fault = "wrong item"\n                                          THEN Units[2] ELSE Units[consumed\'])',
+    replace: '<<Units[consumed\']>> \\o items', property: 'ObservationsPersist' },
+  { name: 'transport-envelope-unfair-stream-service', file,
+    find: 'Fault = "unfair stream service"', replace: 'TRUE', property: 'PostEndStreamService' },
+  { name: 'transport-envelope-unfair-ordinary-service', file,
+    find: 'WF_vars(ServeOrdinary)', replace: 'TRUE', property: 'PostEndOrdinaryService' },
+];

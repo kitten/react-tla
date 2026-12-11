@@ -7,9 +7,8 @@
 
 ## Intent and status
 
-Check per-run observations and conditional service in the finite
-incomplete-transport envelope. The INV-WIRE comparison class and the
-incomplete-transport row remain open.
+Check per-run observations, conditional service, and completed-program
+comparison in the finite incomplete-transport envelope.
 
 ## Behaviour
 
@@ -55,11 +54,32 @@ unconstrained by fairness.
 TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#PostEndStreamService
 TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#PostEndOrdinaryService
 
+### B4: Compare runs that complete the same consumer program
+
+Fix the FIFO, including the certified producer terminal, and the
+designated consumer program. The pair model issues one ordinary request
+and either a fixed list of one, two, or three serial stream reads or a
+loop through the first terminal. The envelope issues no reads after a
+terminal. The fixed list owes any unserved positions even if a terminal
+has already settled. The loop completes its stream work at that terminal.
+Both programs also require the ordinary result. At an interrupted cut,
+completion therefore depends on the program and its serviced outcomes.
+
+Each side keeps all serviced stream results in call order, including the
+terminal if serviced, and its ordinary result. Receipt, effect timing,
+and consumed counts are evidence for the cut. For two completed runs,
+compare the ordinary result and the entire stream result sequence.
+A difference is a completed-pair disagreement. If either side owes service,
+retain both observations and classify the pair as unpaid.
+
+TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ProgramCertificate
+TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ComparisonCertificate
+
 ## Sources
 
 [LLP 0108](0108-flight-lifecycle.explainer.md) gives the complete-transport
 receipt, effect, and service argument and the interruption boundary.
-[LLP 0090](0090-flight-wire-contract.explainer.md) defines INV-WIRE.
+[LLP 0090](0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice) defines INV-WIRE.
 
 ## Invariants
 
@@ -78,11 +98,47 @@ the unread suffix. End is a separate transition from terminal effect and
 service. The finite number of units and requests bounds the local work
 that can precede both final observations.
 
+The pair checks each run at an ended transport cut, including cuts with
+pending demand. It saves the first run's observation, resets the local
+envelope, and explores a second run with the same FIFO and program.
+The two schedules vary independently. This is a safety check of
+classification and comparison. B3's conditional liveness check remains
+on the original through-terminal envelope.
+
 ## Rulings
 
-The model checks interrupted and certified observations against their own
-certificates. The project comparison rule for interrupted runs and the
-concrete refinement required to close the row remain open.
+The abstract witnesses establish which observations owe service and
+which complete the chosen program. They supply classification evidence
+for the existing coverage matrix. Counting a concrete completed pair
+requires archived correspondence for both runs, including the same
+authored input and outcomes, the designated program, and every serviced
+result in its concrete observation.
+
+- The archived ordinary missing-slot rejection and retained-model
+  controls support the ordinary result distinction at EOF. A program
+  that designates only that ordinary result can complete when it is
+  serviced. A combined program still owes its designated stream
+  outcomes. See [LLP 0092](0092-flight-client.explainer.md).
+- The failing object-stream evidence supports retention of fulfilled
+  reads and rejection from the certified producer error. For a
+  corresponding read-through-rejection pair, differing fulfilled
+  prefixes count as a disagreement once both runs complete. The local
+  post-close cancel control has its own call program and local done
+  outcome. See [LLP 0094 B1 and B4](0094-flight-ordered-terminal.explainer.md).
+- The interrupted byte-stream controls support early byte-prefix
+  delivery and late rejection at their archived cuts. A prefix counts
+  toward a completed comparison only when it covers the designated
+  program, including any required rejection. Any concrete comparison
+  retains the byte offsets and read observations required by the
+  archived byte-stream contract. The two opaque units in this model
+  provide no byte-offset or BYOB correspondence. See
+  [LLP 0094 B5–B6](0094-flight-ordered-terminal.explainer.md) and
+  [LLP 0098 B3](0098-flight-wire-constructors.explainer.md#b3-a-byte-stream-row-is-not-a-successful-stream-terminal).
+
+The mixed ordinary/stream interruption witness has abstract scope.
+The archived controls establish individual local distinctions. A
+concrete paired refinement for the failed/incomplete transport row
+remains open.
 
 ## Verification and completion
 
@@ -100,3 +156,18 @@ both units with the certified terminal absent, or serve the ordinary result
 before grant. Each violates its observation invariant. Removing only
 stream-service fairness admits an ended run with a pending stream read and
 no terminal answer.
+
+The paired check explores 144,896 distinct states. At the same receipt
+cut with both payload units present and the terminal absent, the
+three-read list can have an unpaid side that observed only interruption
+and a completed side that observed both units and interruption. The
+through-terminal loop makes both of those observations complete and
+reports them as different. The one-read list can complete with an item
+on both sides, or disagree when one side instead reads interruption.
+Additional witnesses cover a pending cut and two complete certified
+drains.
+
+The shared mutant runner registers controls for every configured property
+of both modules. The paired controls exercise premature completion,
+dropping the item prefix, and ignoring items, stream terminals, or the
+ordinary result in comparison.

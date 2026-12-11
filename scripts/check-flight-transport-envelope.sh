@@ -52,3 +52,14 @@ check payload-is-done 'payload is done' 'INVARIANT StreamCertificate' 'Invariant
 check skip-grant 'skip grant' 'INVARIANT OrdinaryCertificate' 'Invariant OrdinaryCertificate is violated'
 check unfair-stream-service 'unfair stream service' 'PROPERTY PostEndStreamService' \
   'Temporal propert(ies were|y PostEndStreamService was) violated'
+
+module=FlightTransportPair
+model=$root/tree/l4/flight-transport-envelope/$module
+cp "$model.tla" "$reports/"
+run pair "$model.cfg" pass
+witness unpaid-unequal-cuts NoUnpaidUnequalCuts
+witness completed-disagreement NoCompletedDisagreement
+witness completed-short-program NoCompletedShortProgram
+witness completed-drain NoCompletedDrain
+witness completed-unequal-cuts NoCompletedUnequalCuts
+witness unpaid-pending NoPendingPair
