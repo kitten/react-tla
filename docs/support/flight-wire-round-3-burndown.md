@@ -1534,3 +1534,11 @@ or K2. The audit reproduced all 59 obligations and three controls.
 Both input bindings and the two live specs remain premises.
 No initialization or schedule construction, sample occurrence or
 coverage closure follows.
+
+The audited input frame in `5d805d1` preserves the chosen initial
+input on every live H step including stutter. Both supplied specs
+therefore supply the fixed-input invariants for the released-sample
+comparison. The audit reproduced 173 and 68 obligations and rejected
+removal of an initial binding, the follower spec and the actual
+deletion equation. Exact ordered deletion, a pair of supplied runs
+and the sample guard remain premises. No coverage unit closes.
