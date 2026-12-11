@@ -1,0 +1,186 @@
+# Flight dense Promise capture family at a finite bound
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Flight webpack Node production, bit ledger, ordinary model wire
+**Date:** 2026-12-11
+
+## Intent and status
+
+Give Q69 model and pinned-source evidence for a finite slice of the
+multi-capture producer and observed-role row of LLP 0112 B12. This is
+separate from the exact one-capture B15/B16 cases and from B13 pressure.
+
+## Behaviour
+
+### B1: Exhaust two overlapping three-capture authors
+
+Use LLP 0112 B12's upstream pin, experimental non-profiling webpack
+Node production path, one bit ledger, empty maps, native Promises, normal
+close, non-reentrant FIFO service and staging condition. In both layouts
+`d1` and `d2` capture `p1`, and `d3` captures `p2`. Each `ti` is the
+total for `di`. The capture calls are made in order 1, 2, 3, outside
+render. Each Promise fulfills successfully once with the short B12
+string or a fresh keyless and refless element of a synchronous server
+function that writes the same bit twice and returns that string. The
+two write choices are independent. There is one root registration and
+one successful fulfillment registration per root position.
+
+| Layout | Authored dense root | Fresh capture model | Promise owners in authored order | Totals in capture order | Reuse units in discovery order |
+| --- | --- | --- | --- | --- | --- |
+| A | `[d1,d2,p1,p2,d3,t1,t2,t3]` | `d1 → 3` | `4,7` | `2,5,8` | `6,9` |
+| B | `[t2,p2,d3,t1,d2,d1,p1,p2,t3,t2]` | `d2 → 7` | `8,3` | `6,2,4` | `5,9` |
+
+B distinguishes capture call order from discovery of the wrapper and
+declaration of its total. It also discovers the directly authored
+Promise first, repeats a total and buffers two different root references.
+In both layouts a total on the fresh capture reaches the first
+Promise unit by a creator/child edge if it writes. The overlapping reuse
+capture reaches that same Promise by an `F` edge, even if the target is
+only a placeholder. The third total reaches the other Promise by a
+different `F` edge. With independent bits, the total vector in capture
+order is `(w1,w1,w2)`, gated on EOF. The mixed cases distinguish a lost
+child, a misdirected reuse edge and a write leaking between owners.
+
+- TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Wire checks allocation
+  roles, unique row keys, model reservation and payment, FIFO in both
+  lanes, ledger ahead of models in each flush, and close after the final
+  complete offered word.
+- TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Graph checks that the
+  declared types, totals, units, references and bit rows at each
+  dispatched prefix retain the matching ownership and prerequisites.
+- TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Roles checks the full
+  root handle vector and the focused slot's result against the authored
+  identity and write choices. Model exposure, Promise fulfillment and
+  ledger EOF are distinct conditions.
+- TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Ready checks that a
+  registered root needs no EOF or later model, a registered Promise
+  slot needs just its result row, and a registered total needs EOF.
+- TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Service checks eventual
+  clean EOF and service under the stated fair progress assumption.
+
+## Sources
+
+LLP 0112 B9–B12 give the pinned staging, task discovery, creator,
+declaration, ledger service and client reduction source correspondence.
+LLP 0100 gives newline framing for the byte reader. The source adapter
+checks actual production build stamps and checkout HEAD, and records
+server and client bundle hashes. It captures both the original and
+read-only probed server and compares their hooks and exact bytes. The
+probe records actual created units, creator IDs and totals, queued rows,
+retry jobs, next ID and debt at batch boundaries, flush samples and
+close. The row dictionary uses complete line contents, not just IDs or
+tags. The server write component makes two calls but produces just one
+bit row per writing Promise.
+
+On replay, the pinned client checks the exact dispatch sequence against
+the captured bytes. Read-only identity hooks stamp the actual retained
+model and total chunk IDs. Both the original and probed clients must
+agree on the complete identity partition, dispatch, callbacks and
+values. The adapter separately checks callback timing, including that
+already registered Promise callbacks happen before EOF and that total
+callbacks do not. Conformance checks one projected trace per focus
+position, keeping the complete stamped root handle vector in each.
+
+## Invariants
+
+- INV-CAPFAMILY-WIRE — TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Wire
+- INV-CAPFAMILY-GRAPH — TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Graph
+- INV-CAPFAMILY-ROLES — TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Roles
+- INV-CAPFAMILY-READY — TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Ready
+
+## Model
+
+The two atomic first walks are fixed by B12's source correspondence.
+The model starts at one root reservation and installs the walked unit
+topology, first ledger queue and two first-pass model rows on
+`RootBatch`. Settlement, ping and attachment are separate. A retry batch
+consumes the outstanding FIFO pings and appends its ledger and regular
+rows to their respective queues. Each flush pays only regular rows.
+There is no assumption that a root work batch already flushed when it
+finishes, nor that a ping happens at settlement. The model may defer a
+flush after attachment and admits arbitrary ordering of reactions to
+pre-settled Promises. These are safe overapproximations of Node service,
+not claims that every model trace is reachable on the host. Concrete
+coalesced pre-settled retries follow discovery order, whereas resolving
+both after discovery can reverse it.
+
+The checked delivery state is the **dispatched row prefix** of the
+offered word. Every admitted write stages complete newline-framed rows.
+An incomplete UTF-8 sequence or incomplete row cannot install a graph
+or expose a new model. LLP 0100 yields the same complete rows at LF
+for every byte partition. Erase partial-row steps and split coalesced
+receipts at each dispatch in order. This maps every receipt to
+successive `Dispatch` actions without moving EOF ahead of any dispatch.
+The projection lets demand and reactions interleave at more points
+than the synchronous scanner does, so it need not reconstruct a
+concrete partition from every model execution. It checks row-order
+effects, not byte-buffer states. The adapter checks concrete bytewise
+receipt (including interiors of the four-byte pear) and full coalesced
+receipt independently.
+
+The observation projection keeps one arbitrary focal position, chosen in
+`Init`, in addition to the full shared root vector. Independent direct
+registrations do not alter received rows, reachability, retained role
+identity, or anyone else's value or readiness. They may initialize a
+retained recipe once, which the projection erases since subsequent
+registrations receive the same settled value. Other callbacks do not
+register further demand or mutate the response. Thus a violation of an
+individual callback's value or readiness projects to its position
+without multiplying all callback histories together. The source
+replay also registers through all positions in one run, including
+the repeated total in B. No claim is made about relative notification
+order or arbitrary interdependent demand.
+
+For service, every nonstuttering action advances a finite frontier
+permanently. The premise is that continuously available progress
+eventually runs, including successful settlement, FIFO work, offered
+delivery, normal EOF and serviced demand for the selected role. Weak
+fairness of the union of progress actions suffices because enabled
+work cannot be postponed by infinitely many other genuine advances.
+The safety run imposes no fairness.
+
+## Rulings
+
+Q69 finite ruling for the B12 producer and observed roles at **these two
+authors and four write vectors each**. In `00,01,10,11` order, A emits
+171, 194, 209, 232 bytes and B emits 187, 210, 225, 248 bytes.
+The root rows are 51 and 63 ASCII units including LF. Under the stated
+host and observation premises, the row projection covers all successful
+settlement and service schedules and all admissible byte partitions for
+this bound. This is eligibility for one bounded producer/observed-role
+row, not two rows for two layouts and not a cutoff for all B12 authors.
+
+Other author shapes, capture counts, ID widths, environments, write
+patterns, ledger types, nesting, forwarding, renderer demand, abnormal
+close and B13 backpressure are not certified by this ruling. The B12
+family argument outside the explicit bound stays source-only.
+
+## Verification and completion
+
+Everystate 0.4.7, exhaustive split safety and temporal checks, each
+generated 345,676 states and exhausted 139,144 distinct states. There
+were 72 initial states covering layout, write vector and focal position.
+Every named progress action has nonzero coverage in both checks. The
+shared mutants detect paid ledger rows, model before same-flush ledger
+rows, wrong reuse ownership, loss of the fresh child, split alias,
+foreign-bit leakage, Promise readiness gated on EOF, and missing fair
+service, each against its named property. The alternate configuration
+is used for the temporal mutant.
+
+Five producer timings per layout/write vector give 40 captured and
+replayed sessions: two staggered early-pipe retry orders, pipe after the
+first retry, pre-settled late pipe, and both reactions in a batch after
+discovery with late pipe. Native `everystate conform` accepts 360
+focused projections, comprising all eight positions of each A session
+and ten of each B session. It rejects four individually changed
+observations at the changed step: detached alias, extra reuse debt,
+wrong creator and total served before EOF. Finite conformance is
+source correspondence, not the proof of temporal service.
+
+Run [the model and mutant check](../scripts/check-flight-capture-family.mjs)
+and [the pinned-source check](../scripts/check-flight-capture-family-source.mjs)
+with separate new report directories and the existing native checker
+from a workspace with the same lockfile. The production source script
+also takes the pinned `.react` artifacts. Check LLP refs and pairing
+using the project scripts.
