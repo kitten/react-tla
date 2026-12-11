@@ -6,7 +6,7 @@ native Promise-of-Blob root field, on the pinned webpack Node main
 production path, ledgers on without authored ledger use. The base is
 `5baac2a` and the React pin is `f732f2ad70f3`.
 
-## Exact scope eligible for Q69
+## Q69 finite ruling
 
 | Iterator cell | Checked slice |
 | --- | --- |

@@ -1033,3 +1033,12 @@ profiles. The model checks ordinal or private-result selection and
 outcome tags at dispatch boundaries. Pinned whole-row traces check
 retained and fresh identities and concrete results. Owed initialized
 completion, callbacks, slicing and composition/Q61 stay open.
+
+### Q69 bounded root Blob-field iterator cells
+
+[LLP 0159 B37](flight-root-blob-owed-bound.md#q69-finite-ruling) closes
+terminal, surplus, and owed initialized completion for the two exact
+one-reader profiles beside a direct root Blob and a Promise-of-Blob.
+Completion requires initialized cells or initialized fast-path
+results, not merely nonpending tags. Slicing, callback delivery,
+composition and Q61 stay open.

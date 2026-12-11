@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 29 | 6 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 42 | 34 | 2 |
+| Iterator evidence cells | 78 | 39 | 37 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -33,7 +33,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 6 | 0 | 0 |
-| LLP 0159 root Blob fields | 6 | 0 | 0 |
+| LLP 0159 root Blob fields | 3 | 3 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
 Baseline triage of the open cells: 29 prose-only, 11 hand proofs over
@@ -2023,3 +2023,13 @@ Four witnesses, five model mutants and six value-oracle controls
 reproduced. Totals are 29 producer rows and 42 iterator cells open,
 six bounded producer rows and 34 bounded cells closed, and two
 counted FAILs.
+
+The audited root Blob-field batch in `ba3cc86` closes three LLP 0159
+cells at the [finite ruling](flight-root-blob-owed-bound.md#q69-finite-ruling).
+The two exhaustive profiles reached 197,351 and 2,096,412 distinct
+states. All nine controls were caught. The pinned run reproduced
+24 replays, 12 conforming traces and one rejected early-grant
+control. The Date–Blob B8 regression retained both delivery checks,
+six controls and the pinned replay. Totals are 29 producer rows and
+39 iterator cells open, six bounded producer rows and 37 bounded
+cells closed, and two counted FAILs.
