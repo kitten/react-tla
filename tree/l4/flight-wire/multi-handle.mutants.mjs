@@ -33,4 +33,9 @@ export default [
   { name: 'multi-close-loop-skips-extra', file,
     find: 'IF j > w THEN Done ELSE b[j]', replace: 'IF j > w THEN b[j] ELSE b[j]',
     property: 'EventuallyCompletes' },
+  { name: 'multi-terminal-drops-return', file,
+    find: 'ELSE Ret(h)\n', replace: 'ELSE Done\n', property: 'TerminalAtClose' },
+  { name: 'multi-alt-close-leaves-reserved', file, config: alt,
+    find: 'IF j > w THEN Done ELSE b[j]', replace: 'IF j > w THEN b[j] ELSE b[j]',
+    property: 'SurplusAtClose' },
 ];

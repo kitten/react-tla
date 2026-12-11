@@ -6395,6 +6395,25 @@ ruling.
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
 
+### B40: Q69 bound for terminal and surplus calls at dispatch boundaries
+
+In the two fixed single-shot profiles of B8, each designated terminal
+call selects its own handle's terminal cell. It is pending before
+dispatch of that handle's `C` and owns the return after it. A surplus
+call either takes its ordinal cell, pending before `C` and done with
+undefined afterward, or takes the fast path beyond the closed buffer.
+A reader does not reacquire a surplus cell it reserved on an earlier call.
+The bound covers the bare stop and the outline writer forms in these
+profiles, with dispatch of whole rows and no wake reentry.
+
+TLA tree/l4/flight-wire/FlightMultiHandle.tla#TerminalAtClose
+TLA tree/l4/flight-wire/FlightMultiHandle.tla#SurplusAtClose
+
+The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
+give the exact native fixtures, source correspondence, checks and exclusions.
+Neither this rule nor the earlier abstract completion property checks
+initialization of every owed result. Owed completion remains open.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input

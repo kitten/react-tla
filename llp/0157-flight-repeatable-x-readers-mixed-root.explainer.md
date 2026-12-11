@@ -2732,6 +2732,26 @@ shape and no ruling.
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
 
+### B23: Q69 bound for terminal and surplus calls at dispatch boundaries
+
+In the two fixed profiles of B9, each designated terminal call
+selects the handle's terminal cell, shared across its readers. The cell
+is pending before dispatch of that handle's `C` and owns the return
+afterward. A surplus cell is pending before `C` and done with undefined
+afterward. A fast result is done with undefined and has its own site,
+past the frozen buffer length. A lagging reader in main can select a
+surplus cell reserved by another reader. Alt has only one surplus
+reader on the repeatable handle, so it exercises both routes but not
+cross-reader sharing of that ordinal.
+
+TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#TerminalAtClose
+TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#SurplusAtClose
+
+The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
+give the exact native fixtures, source correspondence, checks and exclusions.
+Neither this rule nor the earlier abstract completion property checks
+initialization of every owed result. Owed completion remains open.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the

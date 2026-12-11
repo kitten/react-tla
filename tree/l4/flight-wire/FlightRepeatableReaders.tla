@@ -117,7 +117,8 @@ Next == Producer \/ Dispatch \/ \E p \in Readers : Call(p)
 
 \* Producer, delivery and call service are premises, not source facts.
 Fairness == WF_vars(Producer) /\ WF_vars(Dispatch) /\ \A p \in Readers : WF_vars(Call(p))
-Spec == Init /\ [][Next]_vars /\ Fairness
+SafetySpec == Init /\ [][Next]_vars
+Spec == SafetySpec /\ Fairness
 
 Outcome(p, k) ==
   LET s == sel[p][k] IN
@@ -176,6 +177,22 @@ CompletedAgrees ==
 \* @ref LLP 0157#b6
 EventuallyCompletes == <>Completed
 
+\* @ref LLP 0157#b23
+TerminalAtClose ==
+  \A p \in Readers :
+    T(p[1]) <= calls[p] =>
+      /\ sel[p][T(p[1])] = Cell(p[1], T(p[1]))
+      /\ Outcome(p, T(p[1])) = IF p[1] \in latched THEN Ret(p[1]) ELSE Pend
+
+\* @ref LLP 0157#b23
+SurplusAtClose ==
+  \A p \in Readers : \A k \in (T(p[1]) + 1) .. calls[p] :
+    LET h == p[1] IN
+    IF sel[p][k] = Fast(p, k)
+    THEN h \in latched /\ k > lenC[h] /\ Outcome(p, k) = Done
+    ELSE /\ sel[p][k] = Cell(h, k) /\ k <= Len(buf[h])
+         /\ Outcome(p, k) = IF h \in latched THEN Done ELSE Pend
+
 \* Witnesses. A violation shows the abstract scenario is reachable in this
 \* model, not that a concrete author and schedule produce it.
 \* A call after the latch reads a surplus cell that another reader reserved.
@@ -193,4 +210,11 @@ SurplusAlwaysShared ==
     p # q /\ p[1] = q[1] =>
       \A k \in (T(p[1]) + 1) .. 4 :
         k <= calls[p] /\ k <= calls[q] => sel[p][k] = sel[q][k]
+\* The alternate has no second surplus reader for X. Witness each route
+\* separately on X, rather than borrowing the neighboring x's surplus.
+NoXReservedSurplus == Len(buf[1]) <= T(1)
+NoXFastSurplus ==
+  \A p \in Readers : p[1] = 1 =>
+    \A k \in (T(1) + 1) .. calls[p] : sel[p][k] # Fast(p, k)
+
 =============================================================================

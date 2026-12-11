@@ -168,7 +168,8 @@ Next == Producer \/ Consumer
 
 \* Producer, delivery and call service are premises, not source facts.
 Fairness == WF_vars(Producer) /\ WF_vars(Dispatch) /\ \A h \in Handles : WF_vars(Call(h))
-Spec == Init /\ [][Next]_vars /\ Fairness
+SafetySpec == Init /\ [][Next]_vars
+Spec == SafetySpec /\ Fairness
 
 \* A selection outside the buffer is no slot of this handle.
 Outcome(h, k) == IF sel[h][k] = 0 THEN Done
@@ -237,6 +238,21 @@ CompletedAgrees ==
 \* @ref LLP 0156#b7
 EventuallyCompletes == <>Completed
 
+\* @ref LLP 0156#b40
+TerminalAtClose ==
+  \A h \in Handles :
+    T(h) <= calls[h] =>
+      /\ sel[h][T(h)] = T(h)
+      /\ Outcome(h, T(h)) = IF h \in latched THEN Ret(h) ELSE Pend
+
+\* @ref LLP 0156#b40
+SurplusAtClose ==
+  \A h \in Handles : \A k \in (T(h) + 1) .. calls[h] :
+    IF sel[h][k] = 0
+    THEN h \in latched /\ k > Len(buf[h]) /\ Outcome(h, k) = Done
+    ELSE /\ sel[h][k] = k /\ k <= Len(buf[h])
+         /\ Outcome(h, k) = IF h \in latched THEN Done ELSE Pend
+
 \* Witnesses. A violation shows the abstract scenario is reachable in this
 \* model, not that a concrete author and writable produce it.
 NoInterleave ==
@@ -244,4 +260,5 @@ NoInterleave ==
     k < m /\ m < j /\ wire[k].kind = "item" /\ wire[j].kind \in {"item", "term"}
       /\ wire[k].h = wire[j].h => wire[m].h \in {0, wire[k].h}
 NoReservedSurplus == \A h \in Handles : Len(buf[h]) <= T(h)
+NoFastSurplus == \A h \in Handles : 0 \notin {sel[h][k] : k \in 1 .. calls[h]}
 =============================================================================

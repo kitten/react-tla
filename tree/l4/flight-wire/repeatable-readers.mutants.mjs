@@ -32,4 +32,9 @@ export default [
   { name: 'rr-close-skips-extra', file, config: alt,
     find: 'IF j > w THEN Done ELSE b[j]', replace: 'IF j > w THEN b[j] ELSE b[j]',
     property: 'EventuallyCompletes' },
+  { name: 'rr-terminal-drops-return', file,
+    find: 'ELSE Ret(h))\n', replace: 'ELSE Done)\n', property: 'TerminalAtClose' },
+  { name: 'rr-alt-close-leaves-reserved', file, config: alt,
+    find: 'IF j > w THEN Done ELSE b[j]', replace: 'IF j > w THEN b[j] ELSE b[j]',
+    property: 'SurplusAtClose' },
 ];
