@@ -2752,6 +2752,10 @@ give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
 initialization of every owed result. Owed completion remains open.
 
+[LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-two-fixed-mixed-root-programs)
+checks one fixed seven-call program on the repeatable alternate. The
+broader owed-completion cell stays open.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the

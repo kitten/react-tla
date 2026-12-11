@@ -147,8 +147,7 @@ Expected(h,k) ==
          [] h = 3 /\ k = 1 -> Value(FALSE,"")
          [] OTHER -> Value(TRUE,U)
 
-\* @ref LLP 0156#b7
-\* @ref LLP 0157#b6
+\* @ref LLP 0156#b41 @invariant INV-MIXEDOWED
 OwedSafety ==
   /\ \A j \in 1..Len(sites) :
        /\ LET h == Readers[Program[j]]
@@ -164,8 +163,7 @@ OwedSafety ==
 Ready == eof /\ Len(sites) = Len(Program) /\ \A j \in 1..Len(sites) : At(j)[1] # "pending"
 Complete == Ready /\ attached = Len(Program) /\ \A j \in 1..Len(sites) : At(j)[1] = "value"
 
-\* @ref LLP 0156#b7
-\* @ref LLP 0157#b6
+\* @ref LLP 0156#b41
 EventuallyInitialized == <>Complete
 
 NoReadyUninitialized == ~(Ready /\ \E j \in 1..Len(sites) : At(j)[1] = "model")

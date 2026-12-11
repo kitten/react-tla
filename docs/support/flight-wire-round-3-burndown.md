@@ -2137,3 +2137,13 @@ matched 4,478 landmark edges plus four all-cuts paths. The bound
 covers those cuts, not arbitrary partitions or pressure schedules.
 Counts are 27 producer rows and 29 iterator cells open, eight bounded
 producer rows and 47 bounded cells closed, and two counted FAILs.
+
+The audited mixed-root owed-initialization batch in `66755d6`
+records two fixed seven-call alternate programs under [LLP 0156
+B41](../../llp/0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-two-fixed-mixed-root-programs).
+The checks exhausted 155,832 and 8,306 states and reproduced four
+mutants, ten witnesses and four pinned public-API samples.
+A resolved terminal after EOF still needs its delayed attachment
+to initialize. Both programs and all four service mutants are
+paired and registered in the shared checker. The broader completion
+cells and composition remain open. Counts are unchanged.

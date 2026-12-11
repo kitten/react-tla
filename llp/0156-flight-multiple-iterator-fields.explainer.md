@@ -6414,6 +6414,16 @@ give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
 initialization of every owed result. Owed completion remains open.
 
+### B41: Initialize the owed results in two fixed mixed-root programs
+
+For the two exact seven-call alternate programs with separate attachments,
+check site and outcome accounting and eventual initialization after clean
+EOF under the stated dispatch and attachment service. The [finite evidence](../docs/support/flight-mixed-owed-evidence.md)
+includes the repeatable alternate from LLP 0157. It does not close either
+broader completion cell or establish callback order.
+TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety.
+TLA tree/l4/flight-wire/FlightMixedOwed.tla#EventuallyInitialized.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
@@ -6572,6 +6582,8 @@ known cases. The lists are not complete.
   task is pending (B16).
 
 ## Invariants
+
+- INV-MIXEDOWED TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety
 
 Each reservation takes a fresh ID of the one counter. The word has each
 start row before the root, each definition before its reader, and the
