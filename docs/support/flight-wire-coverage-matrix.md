@@ -1111,3 +1111,8 @@ composition/Q61 remain outside the ruling.
 covers only the first `f1` yield in the four exact programs. The
 broader LLP 0156 and LLP 0157 cells stay open for other ordinals,
 cross-handle order and native Promise jobs.
+
+[The mixed-root slicing ruling](flight-mixed-iterator-slices.md)
+closes one word/blocks/slicing cell each in LLPs 0156–0157 for the
+two exact field-gated main words at the stated landmarks. Alternate
+profiles, different publication orders and pressure stay outside.

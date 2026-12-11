@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 22 | 54 | 2 |
+| Iterator evidence cells | 78 | 20 | 56 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -30,8 +30,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
-| LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
-| LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
+| LLP 0156 single-shot mixed roots | 3 | 3 | 0 |
+| LLP 0157 repeatable mixed roots | 3 | 3 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
 | LLP 0159 root Blob fields | 1 | 5 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
@@ -2258,3 +2258,12 @@ exhausted 711 distinct states and all 13 controls fired. Both pinned
 2,281-byte words and four whole-row replays reproduced. Other
 authors, leaf classes, byte cuts and demand programs stay outside
 the slice. The broader producer row remains open. Counts are unchanged.
+
+The audited mixed-root slicing batch in `0789a5f` closes two
+cells at the [field-gated main ruling](flight-mixed-iterator-slices.md).
+The combined graph exhausted 201,025 distinct states, with three
+faults caught and 18 witnesses reached. Pinned replay matched
+3,081 single-shot edges and 1,035 repeatable edges, with both
+all-cuts traces retained under distinct names. Counts are 27
+producer rows and 20 iterator cells open, eight bounded producer
+rows and 56 bounded cells closed, and two counted FAILs.

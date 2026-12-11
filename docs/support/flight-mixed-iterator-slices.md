@@ -1,6 +1,6 @@
 # Captured main words and landmark slicing for mixed iterator roots
 
-Candidate evidence for the Q69 word/blocks/slicing cells in
+This Q69 ruling closes the bounded word/blocks/slicing cells in
 [LLP 0156 B43](../../llp/0156-flight-multiple-iterator-fields.explainer.md#b43-landmark-slicing-of-the-captured-main-word)
 and [LLP 0157 B25](../../llp/0157-flight-repeatable-x-readers-mixed-root.explainer.md#b25-landmark-slicing-of-the-captured-main-word).
 This is limited to the two exact main profiles from the
