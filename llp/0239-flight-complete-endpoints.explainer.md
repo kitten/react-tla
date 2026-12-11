@@ -108,6 +108,9 @@ Q69 evidence is limited to the exact split greeting and the twelve sampled
 deliveries above. The complete endpoint row remains open, in particular for
 joint service with active ledgers or other ordinary or sequence writers.
 This is not a cutoff and does not change the producer-row tally.
+[LLP 0244](0244-flight-split-joint-service.explainer.md#rulings) proposes a
+bounded row ruling that adds two joint profiles with a Promise, an
+iterator and a bit ledger.
 
 ## Verification and completion
 
