@@ -2621,3 +2621,14 @@ report with zero unexpected failures and zero unused allowances.
 The exact allowance preserves all previous report rows. The two
 R-093 producer FAILs and this one R-096 FAIL span two open producer
 rows. The two iterator FAILs remain Q64 and Q65.
+
+### Q69 cyclic ownership and completed demand
+
+[R-098](rulings.md#r-098) gives bounded credit to five captured
+cyclic authors. The audit reproduced the five finite graphs and six
+specialized faults, plus 372 matched replay schedules. These include
+the five captured producer orders and separate decoder permutations.
+The side-last decoder witness preserves R-091: first notice can
+precede the off-root write. General producer-order comparison and
+larger handler graphs stay open. Producer totals are 17 open and
+18 bounded closed.

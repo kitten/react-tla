@@ -1110,3 +1110,19 @@ the raw generated fields in the observations. Q54 gives no equivalence
 waiver. The [LLP 0245 evidence](../../llp/0245-flight-native-constructor-row.explainer.md)
 records this separately from R-096. A checked receiver-field
 correspondence and a full authored metadata result remain open.
+
+## R-098
+
+Plan 9 round 3 coordinator, Q69. FIXED CYCLIC GRAPHS. The five
+[captured cyclic authors](flight-cyclic-row-bound.md) support bounded
+ownership and completed-observation correspondence for the audited
+self-row knot, ring, root-branched ring, closed petals, and petals
+with off-root side debt. For those words, observe after all reachable
+writes and synchronous drain. R-091 still governs first root notice.
+The captured off-root side-debt word delivers the side row before the
+root. The side-last schedule is separate decoder evidence. Alternate
+row orders do not establish additional producer choices. The audited
+source mapping applies at the checked stable destinations, including
+both parser-local self-row writes. General producer-order comparison,
+repeated row pairs, and multiple handlers or shells per chunk remain
+open. There is no cutoff.
