@@ -1542,3 +1542,10 @@ comparison. The audit reproduced 173 and 68 obligations and rejected
 removal of an initial binding, the follower spec and the actual
 deletion equation. Exact ordered deletion, a pair of supplied runs
 and the sample guard remain premises. No coverage unit closes.
+
+The audited initial-state witness in `69f88a0` constructs a complete
+live H Init for the nonempty ordered deleted input. Initial wire and
+decoder queues, empty reference maps and producer counters match the
+startup interface. The audit reproduced 73 obligations and both
+negative controls. The witness ends at Init, not a run extension,
+temporal product invariant, scheduling result or coverage closure.
