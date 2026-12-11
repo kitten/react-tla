@@ -139,7 +139,7 @@ of the Promise result when the final owner arrives.
 
 ## Rulings
 
-**Proposed Q69 ruling.** Accept one bounded ancillary-role matrix row
+Q69 closes one bounded ancillary-role matrix row
 for the joint B1 family and B2 observations under B3 service. The bound
 covers eight authored words and both replay settings. Its role identity
 and ledger value apply across the admitted FIFO schedules. The pin and

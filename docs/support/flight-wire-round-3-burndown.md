@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 20 | 15 | See iterator ledger |
+| Producer and observed-role rows | 35 | 19 | 16 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2393,3 +2393,14 @@ Three model faults and 936 observation perturbations were caught. All
 16-byte binary kinds and leaves zero-width definitions, wider nesting,
 mixed kinds and other writer schedules open. The producer tally is 20
 open and 15 bounded closed.
+
+### Q69 in-band metadata and ledger roles
+
+The audited `4fc6863` evidence closes the metadata and ledger row at the
+[LLP 0251 ruling](../../llp/0251-flight-metadata-ledger-bound.explainer.md#rulings).
+Eight exact inline and split authors passed 128 pinned deliveries. The
+fair graph exhausted 4,392 states, caught five faults and reached five
+witnesses. The total is gated by main EOF even when the Promise still
+waits on its debug owner. The pinned client boundary uses ordinary
+outlined references. Temporary references and broader topologies remain
+open. The producer tally is 19 open and 16 bounded closed.
