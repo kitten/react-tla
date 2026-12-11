@@ -9,8 +9,8 @@ with no qualified pass.
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | See iterator ledger |
-| Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 16 | 60 | 2 |
+| Iterator families | 13 | 10 | 3 | See cells below |
+| Iterator evidence cells | 78 | 13 | 63 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -22,11 +22,11 @@ surplus-call cell of the rejecting-repeatable family.
 
 | Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
 | --- | ---: | ---: | ---: |
-| LLP 0126 single-shot | 1 | 5 | 0 |
-| LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
+| LLP 0126 single-shot | 0 | 6 | 0 |
+| LLPs 0143–0144 hint/text yields | 0 | 6 | 0 |
 | LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
 | LLP 0149 long fields | 1 | 5 | 0 |
-| LLPs 0150–0151 record yields | 1 | 5 | 0 |
+| LLPs 0150–0151 record yields | 0 | 6 | 0 |
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
@@ -2434,3 +2434,17 @@ authors, with default and admitted minimum-one BYOB programs, ordered
 payload receipt, and local completion. The native audit reproduced
 177,159 schedules and 457 controls. The full row stays open for error,
 cancellation and the remaining service cases. The tally is unchanged.
+
+### Q69 renderer composition for single-shot, hint and record yields
+
+The audited [LLP 0254 ruling](../../llp/0254-flight-demand-render.explainer.md#rulings)
+closes the LLP 0126 and LLPs 0143–0144 composition cells at the three
+exact modeled profiles. The pinned replay matched 69 runs, including
+intermediate and post-EOF demand and admitted hint erasure and re-splitting.
+The audited [LLP 0267 ruling](../../llp/0267-flight-record-yield-render.explainer.md#rulings)
+closes the LLPs 0150–0151 composition cell at its three exact four-call
+programs. The 36 replays matched ordered writer readiness, renderer wake
+registrations and primary commit. Combined user callbacks remain outside
+that composition bound. Each ruling uses the existing final-tree
+projection and conditional React service. The iterator tally is 13 open,
+63 bounded closed, and two counted FAILs.
