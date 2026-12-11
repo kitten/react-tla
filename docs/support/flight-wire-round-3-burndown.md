@@ -1627,3 +1627,12 @@ audit closed 133 dispatch and 138 updated walk obligations (summaries
 134 and 139). The destination mutation it reproduced left the
 attached idle image equality open. These are local action
 equivalences and a tuple witness, not a scheduler or coverage result.
+
+The audited first-field dispatch in `44257a2` gives the exact R3668
+edge to L5352 from either startup walk-entry tuple, retaining each
+path's scheduler and ghost frames. The deleted first field comes
+from original slot sel[1]. A removed prefix changes the source slot
+but need not change its symbol key. The audit closed 85 emitted
+obligations (summary 87) and skipping L5352 left the edge equality
+open. Lookup execution, temporal matching and coverage stay outside
+this result.
