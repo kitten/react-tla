@@ -2336,7 +2336,7 @@ the pinned replay matched 1,092 reads. The producer tally is 24 open and
 
 ### Q69 capture families under write pressure
 
-The audited `2dfcc73` evidence, renumbered to
+The audited evidence in `477f002` is filed under
 [LLP 0241](../../llp/0241-flight-capture-pressure-bound.explainer.md#rulings),
 closes the B13 row at its explicit finite bound. Safety and service each
 exhausted 1,401,240 distinct states. All 12 selected controls fired. Six
@@ -2425,3 +2425,12 @@ caught, and 3,000 pinned replays conformed. Native callbacks were observed
 in checkpoint batches. Earlier reentry and one-adoption evidence keeps
 its separate scope. The iterator tally is 16 open, 60 bounded closed,
 and two counted FAILs.
+
+### Q69 successful native byte streams
+
+The audited [LLP 0257 bound](../../llp/0257-flight-native-byte-row-bound.explainer.md#rulings)
+in `bea18a5` and `cda79ba` extends the successful evidence to four
+authors, with default and admitted minimum-one BYOB programs, ordered
+payload receipt, and local completion. The native audit reproduced
+177,159 schedules and 457 controls. The full row stays open for error,
+cancellation and the remaining service cases. The tally is unchanged.
