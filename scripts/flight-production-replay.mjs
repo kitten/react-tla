@@ -36,7 +36,7 @@ export function loadPinnedFlight(artifacts) {
     'react-server-dom-webpack-server.node', { react, 'react-dom': reactDOM });
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
-  return { renderToPipeableStream, createFromNodeStream, manifest };
+  return { react, renderToPipeableStream, createFromNodeStream, manifest };
 }
 
 // The bounded alphabet is ordinary model lines, X, x, C, and 'o' (Uint8Array).
