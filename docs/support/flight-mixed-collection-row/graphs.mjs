@@ -16,7 +16,7 @@ for (const scenario of cases) {
   first |-> ${first}, discover |-> ${scenario.rootHandles ? 1 : first},
   mapList |-> ${positions.get(word.map)}, setList |-> ${positions.get(word.set)}, setWriter |-> ${setWriter}]`);
 }
-assert.equal(cases.length, 16);
+assert.equal(cases.length, 18);
 assert.equal(graphs.size, 8);
 export const moduleText = `---- MODULE MixedCollectionGraphs ----
 MixedCollectionGraphs == {

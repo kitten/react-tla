@@ -7,10 +7,12 @@
 
 ## Intent and status
 
-Bound eight authored products and both writer orders in the
+Bound nine authored products and both writer orders in the
 [mixed collection evidence](../docs/support/flight-mixed-collection-row.md).
 The Set is first visited under a registered Map pair or under a registered
-result field. A later record observes both writers through retained paths.
+result field. In the key-first variant, the Map places both Promise pairs
+before the Set pair. A later record observes both writers through retained
+paths.
 
 ## Boundary contract
 
@@ -45,9 +47,11 @@ TLA tree/l4/flight-wire/FlightMixedCollectionRow.tla#Roles
 
 ### B4: Retain the registered Set destination and serve the alias record
 
-The constructor destination is the Map pair value in the Map-first word and
-the result field in the Set-first word. The alias record needs both writers'
-initialized rows. It can grant before either writer is publicly demanded.
+The constructor destination is the registered Map pair value in the
+Map-first word and the result field in the Set-first word. In the Map-first
+word the pair is at index 0 for member-first and index 2 for key-first.
+The alias record needs both writers' initialized rows. It can grant before
+either writer is publicly demanded.
 
 TLA tree/l4/flight-wire/FlightMixedCollectionRow.tla#Alias
 
@@ -79,8 +83,9 @@ the row-completion projection.
 
 Eight dependency graphs retain append positions, strong reads, binary
 installation, the Set writer, and the grant exposing the two key handles.
-The replay checks complete producer bytes, ordered native values and
-allocation identity on the pinned public APIs.
+The key-first words share the append-position graphs of their member-first
+counterparts. The replay checks complete producer bytes, ordered native
+values and allocation identity on the pinned public APIs.
 
 ## Rulings
 

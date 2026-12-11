@@ -137,7 +137,7 @@ function checkObservation(fixture, root, results) {
   }), { message: /^Retained identity\b/ });
 }
 
-async function replay(fixture, word, captured, mode) {
+async function replay(fixture, word, captured, mode, keyFirst) {
   const stream = new PassThrough();
   const end = finished(stream);
   const model = createFromNodeStream(stream, { moduleMap: {}, serverModuleMap: null, moduleLoading: null });
@@ -155,8 +155,7 @@ async function replay(fixture, word, captured, mode) {
       tickets[role].resolve(value);
     }, tickets[role].reject);
   };
-  const requestKeys = set => {
-    const [, , h, i] = set;
+  const requestKeys = (h, i) => {
     request('h', h);
     request('i', i);
   };
@@ -165,7 +164,13 @@ async function replay(fixture, word, captured, mode) {
     for (const role of ['a', 'b']) {
       request(role, root[role], result => {
         if (!reserved && role === word.phases[1].role) {
-          requestKeys(role === 'a' ? result.map.get('set') : result.set);
+          if (role === 'a' && keyFirst) {
+            const [h, i] = result.map.keys();
+            requestKeys(h, i);
+          } else {
+            const [, , h, i] = role === 'a' ? result.map.get('set') : result.set;
+            requestKeys(h, i);
+          }
         }
       });
     }
@@ -232,7 +237,7 @@ for (const scenario of cases) {
     const captured = await capture(fixture, word);
     fingerprint.update(digest(Buffer.concat(captured)) + '\n');
     for (const mode of ['byte', 'retained', 'alias-first']) {
-      await replay(fixture, word, captured, mode);
+      await replay(fixture, word, captured, mode, scenario.keyFirst);
       replays++;
     }
   } finally {

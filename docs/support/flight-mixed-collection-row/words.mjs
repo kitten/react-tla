@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 const text = 'λ'.repeat(1024);
 const bytes = Buffer.from([10, 255, 44, 58, 0, 1, 128, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
+const writerOrders = [['a', 'b'], ['b', 'a']];
 export const cases = [false, true].flatMap(rootArrays =>
   [false, true].flatMap(rootHandles =>
     [Uint8Array, DataView].flatMap(Kind =>
-      [['a', 'b'], ['b', 'a']].map(order => ({ rootArrays, rootHandles, Kind, order })))));
+      writerOrders.map(order => ({ rootArrays, rootHandles, Kind, order })))));
+cases.push(...writerOrders.map(order => ({
+  rootArrays: false, rootHandles: false, Kind: Uint8Array, order, keyFirst: true,
+})));
 
-export function author({ rootArrays, rootHandles, Kind }) {
+export function author({ rootArrays, rootHandles, Kind, keyFirst }) {
   const names = ['a', 'b', 'alias', 'h', 'i'];
   const tasks = Object.fromEntries(names.map(name => [name, Promise.withResolvers()]));
   const { a, b, alias, h, i } = Object.fromEntries(names.map(name => [name, tasks[name].promise]));
@@ -18,7 +22,9 @@ export function author({ rootArrays, rootHandles, Kind }) {
   backing.set(bytes, 3);
   const window = new Kind(backing.buffer, 3, 16);
   const set = new Set([y, x, h, i, text]);
-  const map = new Map([['set', set], [x, window], [y, undefined], [h, 'first'], [i, 'second']]);
+  const memberPairs = [['set', set], [x, window], [y, undefined]];
+  const keyPairs = [[h, 'first'], [i, 'second']];
+  const map = new Map(keyFirst ? [...keyPairs, ...memberPairs] : [...memberPairs, ...keyPairs]);
   const root = { a, b, alias, ...(rootArrays && { x, y }), ...(rootHandles && { h, i }) };
   const marker = [8];
   const results = {
@@ -32,7 +38,7 @@ const hex = id => id.toString(16);
 const ref = (id, path = '') => '$' + hex(id) + path;
 const handle = id => '$@' + hex(id);
 
-export function recipe({ rootArrays, rootHandles, Kind, order }) {
+export function recipe({ rootArrays, rootHandles, Kind, order, keyFirst }) {
   // Assign IDs in reservation order, then place rows in append order.
   const aFirst = order[0] === 'a';
   let next = 4;
@@ -42,8 +48,12 @@ export function recipe({ rootArrays, rootHandles, Kind, order }) {
     i = next++;
   }
   const earlyMap = aFirst ? next++ : null;
+  if (!rootHandles && aFirst && keyFirst) {
+    h = next++;
+    i = next++;
+  }
   const set = next++;
-  if (!rootHandles) {
+  if (h === undefined) {
     h = next++;
     i = next++;
   }
@@ -53,7 +63,7 @@ export function recipe({ rootArrays, rootHandles, Kind, order }) {
   const ids = { root: 0, a: 1, b: 2, alias: 3, h, i };
   const x = rootArrays ? ref(0, ':x') : ref(set, ':1');
   const y = rootArrays ? ref(0, ':y') : ref(set, ':0');
-  const setHome = aFirst ? ref(map, ':0:1') : ref(2, ':set');
+  const setHome = aFirst ? ref(map, keyFirst ? ':2:1' : ':0:1') : ref(2, ':set');
   const mapHome = ref(1, ':map');
   function references(value) {
     if (value && typeof value === 'object') return Object.values(value).flatMap(references);
@@ -73,10 +83,11 @@ export function recipe({ rootArrays, rootHandles, Kind, order }) {
     raw(unicode, 'T', Buffer.from(text)),
     model(set, [rootArrays ? y : [7], rootArrays ? x : [7], handle(h), handle(i), ref(unicode)]),
   ];
+  const memberPairs = [['set', aFirst ? '$W' + hex(set) : setHome], [x, ref(binary)], [y, '$undefined']];
+  const keyPairs = [[handle(h), 'first'], [handle(i), 'second']];
   const mapRows = [
     raw(binary, Kind === DataView ? 'V' : 'o', bytes),
-    model(map, [['set', aFirst ? '$W' + hex(set) : setHome], [x, ref(binary)],
-      [y, '$undefined'], [handle(h), 'first'], [handle(i), 'second']]),
+    model(map, keyFirst ? [...keyPairs, ...memberPairs] : [...memberPairs, ...keyPairs]),
     model(1, { map: '$Q' + hex(map) }),
   ];
   const b = model(2, { set: aFirst ? setHome : '$W' + hex(set), marker: [8] });
