@@ -1,7 +1,7 @@
 # Flight split endpoint service with a Promise, iterator and bit ledger
 
 **Type:** Explainer
-**Status:** Draft
+**Status:** Active
 **Systems:** Q69, pinned experimental webpack Node development Flight
 **Date:** 2026-12-11
 
@@ -16,7 +16,7 @@ destination, synchronous main pipe, and a client attached to both readers.
 
 ### B1: Account for one joint author in two ledger profiles
 
-Prose-only. A root record exposes the data and total of one
+Prose-only for byte recognition and ID relationships. A root record exposes the data and total of one
 `captureLedgers` wrapper around `Greeting`. The component returns an
 unkeyed `span` with text `hello`, one successful native Promise prop
 fulfilling to `{value: 'ordinary'}`, and one single-shot async iterator
@@ -48,7 +48,7 @@ of each endpoint in FIFO order.
 
 ### B2: Observe each role at its service cut
 
-Prose-only. The adapter partitions the checked captures as follows.
+The adapter partitions the checked captures as follows.
 EOF is a separate action after a reader's last input.
 
 | Reader | Ordered delivery actions |
@@ -84,6 +84,26 @@ whose prerequisite already arrived is serviced from retained input.
   both EOFs. The internal call to close the response is a source
   correspondence under LLP 0095 B1.
 
+TLA tree/l4/flight-wire/FlightSplitJoint.tla#GrantCut checks that each grant
+is available only at its designated cut and is present by the end of that
+turn. TLA tree/l4/flight-wire/FlightSplitJoint.tla#GrantValue checks the
+values and the reserved versus post-C surplus shape.
+TLA tree/l4/flight-wire/FlightSplitJoint.tla#ReplayCut checks the debug
+suffix and single marker at W in both replay settings.
+TLA tree/l4/flight-wire/FlightSplitJoint.tla#EndCut checks main EOF total
+readiness and the second-end response close.
+
+### B3: Drain the joint obligations
+
+The response retains received milestones until demand. A turn services all
+eligible app observations before advancing either endpoint. Host traversal
+starts the Promise and total subscriptions and all three calls together.
+Once a grant is made, later deliveries preserve it. With weak fairness of
+the finite advancing steps, each open turn settles and both readers end
+with every app grant observed.
+TLA tree/l4/flight-wire/FlightSplitJoint.tla#JointService checks turn
+service and completion for the joint response.
+
 ## Boundary contract
 
 Only the two original complete words per author are delivered. The
@@ -113,24 +133,42 @@ authored graphs follow from the finite shuffle.
 
 ## Invariants
 
-No new paired TLA property. LLP 0095 covers the abstract endpoint close
-and independent publication rules under its fixed-graph premises.
-LLP 0119 covers the split greeting model used by LLP 0239.
+- INV-SPLITJOINT-GRANT TLA tree/l4/flight-wire/FlightSplitJoint.tla#GrantCut
+- INV-SPLITJOINT-VALUE TLA tree/l4/flight-wire/FlightSplitJoint.tla#GrantValue
+- INV-SPLITJOINT-REPLAY TLA tree/l4/flight-wire/FlightSplitJoint.tla#ReplayCut
+- INV-SPLITJOINT-END TLA tree/l4/flight-wire/FlightSplitJoint.tla#EndCut
+- INV-SPLITJOINT-SERVICE TLA tree/l4/flight-wire/FlightSplitJoint.tla#JointService
 
 ## Model
 
-A trace is a shuffle of seven main actions and five debug actions with
-their local orders preserved. Choosing the seven main positions
-determines each trace uniquely, giving 792 schedules per author and replay
-setting. The adapter runs each schedule against a fresh public decoder
-and checks the readiness predicates and values at every cut. It runs two
-additional schedules per author and replay setting with app demand
-deferred until both ends. This gives 3,176 deliveries, all successful.
-The existing split greeting model was rerun with everystate 0.4.7.
-Its main, alternate and zero configurations reached 72, 256 and 28
-distinct states, and all nine registered controls gave their expected
-violations. That model covers the LLP 0239 greeting, while the new
-enumeration exercises the joint roles directly in the pinned decoder.
+The model starts with the words recognized by `cuts` in
+[scripts/check-flight-split-joint-source.mjs](../scripts/check-flight-split-joint-source.mjs).
+Its two reader cursors advance through the seven main and five debug
+milestones in B2. Early demand permits each of the 792 FIFO shuffles.
+The two late policies choose an endpoint to finish first and start app
+demand after both ends. Each policy runs with both ledger authors and
+both replay settings. Histories with identical retained facts, grants,
+host demand cut and reader cursors share a state.
+
+| Model role | Native observation or correspondence |
+| --- | --- |
+| Retained root and host stack | Successful `React.Children.forEach` and the host type, key and text |
+| Ordinary row | Fulfillment of the host's ordinary Promise subscription |
+| Item head and complete item | Pending first call at the split T frame and its fulfillment on the final payload bytes |
+| Return row and C | Pending second and third calls through the return model, then their fulfillment at C |
+| Host demand cut | Whether the third call reserved a result before C, observed via presence of its own value member |
+| Debug comma, alias and W | No marker until W, followed by the single marker with an empty Uint8Array when enabled. The intermediate suffix fact represents the recognized same-reader input |
+| Optional bit and main EOF | False or true total read through the root's total subscription, with readiness at the main end |
+| Second EOF | Internal response close by source correspondence |
+| Settled turn | The adapter's observation after delivery, host probing and normal turn service |
+
+The model splits a turn into grant steps to check joint owed service.
+The adapter observes settled cuts. The model abstracts the order of
+callbacks inside a turn. This row-level model assumes the recognizer's
+wire references, positive authored API and producer capture order. It
+leaves arbitrary byte partitions, writer scheduling, additional app
+demand patterns, additional authored graphs and wider ledger topology
+outside the checked domain.
 
 ## Rulings
 
@@ -152,12 +190,20 @@ Use lock-matched dependencies and the existing stamped Flight variants.
 The Node v24.22.3 run produced 230 and 241 main bytes respectively.
 Debug lengths and hashes incorporate diagnostic time and source
 locations. The script prints the endpoint cuts, hashes, build hashes and
-delivery counts.
+delivery counts. The native joint adapter checked 3,176 deliveries.
+Everystate 0.4.7 checked 1,620 distinct states for the paired model.
+The independent controls cover cross-reader suffix, main-gated or
+unconditional replay, missing host stack, replay-gated host, ordinary
+waiting for C, partial item, premature terminal, erased reserved shape,
+first-EOF response close, debug-EOF total, total waiting for both ends,
+dropped bit and stranded ordinary service. The legacy greeting's main,
+alternate and zero checks and nine controls remain in its own runner.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline run check:pairing
-pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-greeting.sh "$report_dir"
+pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-joint.sh "$joint_report_dir"
+pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-greeting.sh "$greeting_report_dir"
 NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
 NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-split-joint-source.mjs "$artifact_dir"
 ```
