@@ -1809,3 +1809,13 @@ and six controls. It supplies the client chunk and does not run
 terminal emission or actual Blob wire delivery, so terminal and
 drain remain open. Counts remain 35 producer rows and 76 iterator
 cells open, zero closed, two counted FAILs.
+
+The audited binary batch in `e067b12` records the explicit
+[Q69 B8 ruling](../../llp/0180-flight-empty-placement.explainer.md#q69-ruling-for-b8).
+The one- and two-item safety and fairness graphs exhausted at 51
+and 132 distinct states. All nine mutants and 150 production
+conformance traces reproduced. This rules one open production
+iterator with a single reader, empty ArrayBuffer items and an
+undefined terminal, under the stated transport and service premises.
+It does not close native-binary row 52. Totals remain 35 producer
+rows and 76 iterator cells open, zero closed, two counted FAILs.

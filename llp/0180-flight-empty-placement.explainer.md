@@ -501,19 +501,19 @@ counts. The standard checker verifies the named controls at count two:
 Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
-### Proposed Q69 bound for B8
+### Q69 ruling for B8
 
 Resolve only direct empty ArrayBuffer item and undefined terminal
 delivery with demand in the exact one-stream, one-reader, one- and
 two-item B8 profiles and under the B8 schedule and service premises.
 Retain both safety invariants, the completion property and all nine
-controls. This proposal is not a ruling already made. Exclude other
+controls. This ruling applies only at the audited finite bound. Exclude other
 IDs and mixed rows, larger item counts, multiple handles or readers,
 surplus calls, reentrant callbacks, byte streams, typed views, nonempty
 buffers, definitions and ordinary own-slot placements, non-undefined
 returns, failure, abort, EOF-dependent dispatch, DEV, and host write
 backpressure or reachability. Root and start installation, native
-buffers, stable bytes and FIFO are premises. This proposal does not
+buffers, stable bytes and FIFO are premises. This ruling does not
 close row 52 or Q62 and does not modify the existing placement or
 length-framing evidence.
 
