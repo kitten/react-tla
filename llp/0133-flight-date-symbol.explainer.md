@@ -261,6 +261,31 @@ to each schedule of a fixed author. The physical home of H is not part
 of the equality claim. See the [checked-bound evidence](../docs/support/flight-ordinary-date-symbol-bound.md)
 for the abstraction, control verdicts and pinned source replay.
 
+### B6: Check the fixed B4 author and ordinary whole-value and root roles
+
+With an accepting writable, check the exact B4 author and six additional
+profiles. The same dense handle layout also admits two bare Date results
+sharing an authored Date, or two bare results with the same registry
+symbol. The standalone roots are a Date, a registry symbol, the element
+sentinel itself, and a dense array with two Date slots, two ordinary
+symbol slots and a non-head sentinel. The sentinel evidence is limited
+to these two public placements. It does not extend B2's key reservation
+law or admit a sentinel at an array head. All Dates are valid.
+
+TLA tree/l4/flight-wire/FlightOrdinaryProfiles.tla#Accounting checks
+one writer per reserved ID, independent symbol and result charges,
+regular order and the exact completed FIFO row orders.
+TLA tree/l4/flight-wire/FlightOrdinaryProfiles.tla#Observation checks
+ordered slots, retained handle and shared-record roles, Date allocation
+keys and epochs separately, and registry and sentinel identity.
+TLA tree/l4/flight-wire/FlightOrdinaryProfiles.tla#Completes checks that
+all designated sites publish under fair service, with independent
+demand through the repeated handle positions.
+
+See the [exact profiles and replay](../docs/support/flight-ordinary-profiles.md)
+for the explicit service seam and remaining bounds. This adds evidence
+apart from B5 and does not change the B5 ruling or R-092.
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -331,7 +356,9 @@ including Date identities, across the admitted schedules.
 
 B1–B4 give source correspondence by task walk, FIFO framing, destination
 ownership and retained dependency service. B5 gives the finite checked
-producer and service model. It does not supply a Q60 cutoff.
+producer and service model for queue cuts. B6 checks seven exact accepting
+profiles and independent repeated-position demand. Neither supplies a
+Q60 cutoff.
 
 ## Rulings
 
