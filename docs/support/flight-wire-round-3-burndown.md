@@ -2092,3 +2092,13 @@ reproduced. The model checks profile-token delivery and order;
 decoded payload, own keys and identity are pinned source assertions.
 Totals are 27 producer rows and 33 iterator cells open, eight bounded
 producer rows and 43 bounded cells closed, and two counted FAILs.
+
+The audited B13 pressure slice in `928f1cd` records the [LLP 0193
+single direct-root-stop bound](../../llp/0193-flight-capture-root-pressure.explainer.md#rulings).
+Safety and fair service exhausted 184,878 states each. Both
+witnesses and all four mutants fired. Sixteen pinned sessions
+used a real drain, 144 projections conformed, and seven changed
+observations were rejected. The root pays once and two result rows
+are still owed after the stop. The existing Q48 checks remain
+intact. B13 stays open for ledger-row stops, staging overflow,
+repeated stops and other authors. Counts are unchanged.
