@@ -1556,3 +1556,13 @@ scheduler actions. Input and empty queues are preserved. The audit
 reproduced 47 obligations and rejected both controls. Pipe and
 BeginRead remain possible outside that subset. No follower successor,
 full startup matching or coverage unit is proved.
+
+The audited converse in `b567be3` equates the selected startup edge at
+live Init with the full RunFirst post tuple, including the wrapper
+frames and projected counters. It constructs corresponding deleted
+follower pre/post tuples without scheduling an edge. The audit closed
+all 82 emitted obligations (summary 83). A wrong follower schedule
+left two open and dropping the post tuple's join component left one
+open. Changing the inner initial snapshot did not fail the proof and
+is not a verified control. Pipe and BeginRead remain outside this
+startup fragment. No run extension or coverage unit is proved.
