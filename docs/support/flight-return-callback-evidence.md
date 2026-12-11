@@ -1,6 +1,7 @@
-# Q69 evidence for callbacks on successful record-yield returns
+# Q69 finite ruling for callbacks on successful record-yield returns
 
-This is evidence for the **attachments and callbacks** dimension only,
+This ruling closes the **attachments and callbacks** cell in each of
+LLPs 0152–0154 only
 at the terminal ordinal of the four exact programs below. It uses the
 author, host and writer ownership of the
 [owed-return profiles](flight-owed-returns-bound.md) and the selected-cell
@@ -16,7 +17,7 @@ the item row at stream 1, the writer at ID 3, and the terminal row is
 `1:C"$3"`. One retained reader issues four zero-argument `next()`
 calls, in order. Only the ordinal-two cell receives attachments.
 
-| Candidate family cell | Terminal own `value` | Writer at 3 | Optional text at 4 |
+| Bounded family cell | Terminal own `value` | Writer at 3 | Optional text at 4 |
 | --- | --- | --- | --- |
 | LLP 0152 | `42` | `42` | No |
 | LLP 0153 | fresh `{leaf: 42}` | `{"leaf":42}` | No |

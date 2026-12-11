@@ -1050,3 +1050,12 @@ closes terminal, surplus and owed initialized completion for a single
 reader, one Blob yield, one distinct Blob return and two surplus
 calls at the two exact read-window bounds. This does not close
 slicing, callback delivery, composition or Q61.
+
+### Q69 bounded return-writer callbacks
+
+[The return-callback ruling](flight-return-callback-evidence.md) closes
+one attachment/callback cell each in LLPs 0152–0154, at terminal
+ordinal two in the four exact record-yield programs. TLA+ checks
+delivery and order on profile labels; pinned JavaScript checks decoded
+payload and identity. Other ordinals, the shared LLP 0145/0147/0148
+row, and composition/Q61 stay outside this ruling.

@@ -1149,13 +1149,14 @@ With no resolve list at C, the first later attachment parses the
 recipe. With a list at C, parsing finishes before any grant.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#TerminalBoundary.
 
-Use the B13 delivery and order laws on the terminal result, whose
-`done` is true and whose own `value` is the decoded scalar, record
-or long text, not the writer's reference text. The direct and native
-callbacks at the selected site receive the same result object, with
-same-cell reentry synchronous and native reaction separate.
+At the selected terminal site, the model checks the B13 delivery and
+order laws on the profile token, including synchronous same-cell
+reentry and a separate native reaction.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#ReturnDelivery.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#ReturnOrder.
+The pinned source replay separately checks `done` true, an own `value`
+equal to the decoded payload rather than the writer reference text,
+and one shared result object for callbacks on that cell.
 
 Under weak fairness of the modeled service and program steps, all
 four calls and EOF occur and every callback on the selected cell has

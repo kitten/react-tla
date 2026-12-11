@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 36 | 40 | 2 |
+| Iterator evidence cells | 78 | 33 | 43 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -27,9 +27,9 @@ surplus-call cell of the rejecting-repeatable family.
 | LLPs 0145/0147/0148 returns | 3 | 3 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
-| LLP 0152 scalar return | 3 | 3 | 0 |
-| LLP 0153 record return | 3 | 3 | 0 |
-| LLP 0154 long text return | 3 | 3 | 0 |
+| LLP 0152 scalar return | 2 | 4 | 0 |
+| LLP 0153 record return | 2 | 4 | 0 |
+| LLP 0154 long text return | 2 | 4 | 0 |
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 3 | 3 | 0 |
@@ -2083,3 +2083,12 @@ Other graphs, pressure and general callback interleavings are outside
 the ruling. Totals are 27 producer rows and 36 iterator cells open,
 eight bounded producer rows and 40 bounded cells closed, and two
 counted FAILs.
+
+The audited return-callback batch in `6254265` closes three
+attachment/callback cells under the [finite ruling](flight-return-callback-evidence.md).
+The four words use terminal ordinal two. Eight model searches,
+36 controls, 20 conforming pinned traces and 12 rejected traces
+reproduced. The model checks profile-token delivery and order;
+decoded payload, own keys and identity are pinned source assertions.
+Totals are 27 producer rows and 33 iterator cells open, eight bounded
+producer rows and 43 bounded cells closed, and two counted FAILs.
