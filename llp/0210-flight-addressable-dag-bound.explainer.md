@@ -127,7 +127,7 @@ fairness or arbitrary user callback behavior.
 
 ## Rulings
 
-Propose Q69 bounded eligibility for only the two authors and four words
+Q69 records bounded producer and observed-role closure for only the two authors and four words
 above, their FIFO row-prefix schedules, and the five designated
 observations under normal accepting Node service. This is separate
 from a cutoff for the matrix row. It neither changes the shared ruling

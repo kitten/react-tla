@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 28 | 7 | See iterator ledger |
+| Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 36 | 40 | 2 |
 
@@ -2071,3 +2071,15 @@ fired, and 72 pinned replays checked the shared retained cursor
 or separate fresh array drains, as applicable. First-seen object
 yields on the distinct branch remain outside the bound. Neither
 broader producer row closes. Counts are unchanged.
+
+The audited ordinary DAG batch in `241e034` closes the producer
+and observed-role row only at the [LLP 0210 bound](../../llp/0210-flight-addressable-dag-bound.explainer.md#rulings).
+Both the floating and rooted shared allocation profiles exhausted
+1,334 states over modeled row prefixes and owed observations.
+Five mutants and five witnesses reproduced. Eight pinned producer
+runs and 726 reader replays checked the four words, role identity,
+and the distinction between shared and equal-content local objects.
+Other graphs, pressure and general callback interleavings are outside
+the ruling. Totals are 27 producer rows and 36 iterator cells open,
+eight bounded producer rows and 40 bounded cells closed, and two
+counted FAILs.
