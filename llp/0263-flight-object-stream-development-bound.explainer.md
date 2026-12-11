@@ -10,7 +10,7 @@
 At base `dbc0942`, the successful ordinary object ReadableStream row
 has two production bounds. This evidence adds a finite model for
 [LLP 0163 B7](0163-flight-stream-ready-successors.explainer.md#b7-development-osr-d-enqueues-in-ordinal-order-then-closes)
-and successful observations from the available patched development build.
+and successful observations from patched and unpatched development builds.
 
 ## Behaviour
 
@@ -104,7 +104,7 @@ reads, a complete in-order wire, and reader demand through done.
 | --- | --- | --- |
 | Production first-head record followed by one nonempty direct text or one positive-length direct view, plus the no-head nonempty text control | LLP 0163 B8. Three Blob placements per head author | 14 captures and 56 conforming replays |
 | Production six-item author with a ready-model prefix, a later head, two nonempty direct items, and two ready-model successors | [LLP 0252 B1](0252-flight-object-stream-ready-model-bound.explainer.md#b1-admit-distinct-item-owners-through-local-done-and-normal-transport-end). Six Blob placements | 12 captures and 48 conforming replays |
-| Development B7 author with a ready-model prefix, a later head, and two nonempty direct successors | B1. Four Blob placements, each with timing on and timing off | Eight patched captures and 48 conforming replays. Every capture has N and no D |
+| Development B7 author with a ready-model prefix, a later head, and two nonempty direct successors | B1. Four Blob placements, each with timing on and timing off | Eight captures and 48 conforming replays per build. All captures have N. All unpatched captures have D |
 
 ### Source correspondence across the profiles
 
@@ -154,17 +154,6 @@ EOF drains the retained ordinals and then observes done.
 
 ### Remaining evidence
 
-- **Unpatched timing-on B7.** Match the four modeled Blob placements
-  with the unpatched pinned NODE_DEV pair, main only, console replay
-  off and no authored ledger use. Capture N, R and the root, and
-  the inline scalar timing D at the outstanding Blob ID before its
-  part and input, including the placement after C. Establish complete
-  D receipt without a head enqueue or premature close, then ordered
-  Promise-job enqueues and close upon Blob service. Exercise live
-  demand and first demand after EOF. The R attachment and the C
-  decrement need the pinned source correspondence alongside the
-  public trace. Patched development and the model's timing-on branch
-  supply different parts of this evidence.
 - **Empty handle items.** For each of empty direct text (T) and empty
   direct Uint8Array (o), cover a nonfinal item followed by later
   nonempty input and a final item completed by the first bytes of C
@@ -225,7 +214,63 @@ The development server and client bundle SHA-256 digests are
 and `c5b2bfd8584fcaf5dba0a356ae49ae45ef0c2f747743c58a78b4fb6ec4425d3b`,
 respectively.
 
-For the unpatched timing-on check, use the same command with
-`--development-timing` and a separately verified unpatched pinned
-bundle pair. The probe requires D in every capture before replaying
-that word. The patched bundles above fail this check.
+### Unpatched timing-on build and replay
+
+The positive probe ran at coordinator base `ae0df445130c408a6b62631b418e2d7ca5050b1b`.
+The isolated React source was exported from commit
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, tree
+`9ff4191010e20f6195017a743780ed0fedd81215`. The source status and diff
+against HEAD were clean before and after Rollup. Corepack 0.36.0 ran
+Yarn 1.22.22 inside the React checkout with the frozen lockfile and an
+isolated copy of the offline cache. Node 24.22.3 ran the build on Darwin
+arm64 with the workspace Java wrapper.
+
+```sh
+corepack yarn install --offline --production=false --frozen-lockfile --non-interactive --cache-folder "$yarn_cache"
+RELEASE_CHANNEL=experimental node scripts/rollup/build.js react/index,react-dom/index,react.react-server,react-dom.react-server,react-server-dom-webpack-server.node,react-server-dom-webpack-client.node --type=NODE_DEV
+```
+
+This uses the repository's experimental release channel and the pinned
+development flag policy in LLP 0163 B7 and LLP 0093. NODE_DEV sets
+`__DEV__` and `__PROFILE__`, and the shared flag source enables the
+profiler timer and component performance track. Flight weak thenables,
+object references and ledgers follow `__EXPERIMENTAL__`. The probe
+authors no ledger data and uses the main stream alone. It passes no client
+options, so the built Node entry point defaults console replay off.
+
+After the build, both provenance stamps (`built.sha` and `flight.sha`)
+were written with the React pin in the isolated artifact directory.
+The loader verified both stamps and the source HEAD and resolved the
+bundles from `source/build/node_modules`. The development CJS SHA-256
+digests were:
+
+| Bundle | SHA-256 |
+| --- | --- |
+| `react.development.js` | `85db90f776d8d09efa7cb971edc04b1f82e4a5eceea22eef08c2d99f5c6e2e1b` |
+| `react.react-server.development.js` | `3a08c5b1888ae4bc1fcb97fa6c9fdc1a461905b505550085201fbc2365693b2b` |
+| `react-dom.development.js` | `e4ca31557a0d93a3750438e2f78905d0ce39eff1391a6ff6df12de3a2c332f11` |
+| `react-dom.react-server.development.js` | `c6d4d2d243ca23f890f0bd5f23e679fd7d7ac88361a1eb975458942d3fa73480` |
+| `react-server-dom-webpack-server.node.development.js` | `76a75b78af415f94900fd061c883ef5b5a144a98ba182e795a327e7007aff3d5` |
+| `react-server-dom-webpack-client.node.development.js` | `4cabcbb0121304b83b6cb71528a134b7dd115dea6804cdd170001722c3818832` |
+
+From the coordinator checkout, with lock-matched Everystate 0.4.7
+available on PATH, the probe exited zero:
+
+```sh
+NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --development-timing
+```
+
+```text
+Pinned development: 8 captures (8 with D), 48 conforming reader replays
+```
+
+Each capture had N, R and the root. The scalar D targeted the outstanding
+Blob ID and preceded its part and input in all four placements,
+including after C. The two Writable high-water marks were 1 and 65,536.
+Row and byte cuts checked that full D receipt left the live head read
+pending until Blob input, including when C had already arrived. Row,
+byte and burst replays observed the prefix, head, text, view and done
+in order with both live and first post-EOF demand. The conditional R
+debug attachment, C pending decrement and Promise-job service follow
+the pinned source correspondence in LLP 0163 B7. The public probe
+observes row receipt and reader settlement.
