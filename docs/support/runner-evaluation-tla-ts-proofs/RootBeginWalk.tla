@@ -43,6 +43,49 @@ LEMMA StartupOverrideValues ==
 <1>8. [i \in 1 .. Len(reg) |-> C!AbsRow(reg[i])] = <<>> BY <1>2
 <1>. QED BY <1>1, <1>4, <1>5, <1>6, <1>7, <1>8 DEF b
 
+LEMMA SingletonEmptyConcat ==
+  ASSUME NEW r
+  PROVE <<r>> \o <<>> = <<r>>
+OBVIOUS
+
+LEMMA StartupRegularQueue ==
+  ASSUME callerV = InitialCaller(in)
+  PROVE (IF rdone THEN <<>> ELSE <<C!A!Row("model", rid, C!AbsToks(rtoks), 0)>>)
+        \o [i \in 1 .. Len(reg) |-> C!AbsRow(reg[i])]
+        = <<C!A!Row("model", 0, {}, 0)>>
+<1>1. /\ ~rdone /\ rid = 0 /\ C!AbsToks(rtoks) = {}
+      /\ [i \in 1 .. Len(reg) |-> C!AbsRow(reg[i])] = <<>>
+  BY StartupOverrideValues
+<1>2. (IF rdone THEN <<>> ELSE <<C!A!Row("model", rid, C!AbsToks(rtoks), 0)>>)
+      = <<C!A!Row("model", 0, {}, 0)>>
+  BY <1>1
+<1>. QED BY <1>1, <1>2, SingletonEmptyConcat
+
+LEMMA StartupCallerAbstraction ==
+  ASSUME callerV = InitialCaller(in)
+  PROVE C!AbsC = A!Init0
+<1>1. rdone = FALSE BY CallerComponents
+<1>2. /\ rcur = 1 /\ rdone = FALSE
+      /\ C!B!AbsSt(ws, nci, imp).next = 1
+      /\ C!B!AbsSt(ws, nci, imp).wr = {}
+      /\ C!B!AbsSt(ws, nci, imp).impQ = <<>>
+      /\ [s \in C!A!PSlots |-> IF ptask[s] = C!Undef THEN 0 ELSE ptask[s]] = EmptyFn
+      /\ {j \in 1 .. 0 : done[<<"p", j>>]} = {}
+      /\ (IF rdone THEN <<>> ELSE <<C!A!Row("model", rid, C!AbsToks(rtoks), 0)>>)
+         \o [i \in 1 .. Len(reg) |-> C!AbsRow(reg[i])]
+         = <<C!A!Row("model", 0, {}, 0)>>
+  BY <1>1, StartupOverrideValues, StartupRegularQueue
+<1>3. C!AbsC =
+  [C!A!Init0 EXCEPT !.cur = 1, !.walked = FALSE, !.next = 1, !.wr = {},
+     !.impQ = <<>>, !.pid = EmptyFn, !.settled = {},
+     !.regQ = <<C!A!Row("model", 0, {}, 0)>>]
+  BY <1>2 DEF C!AbsC, C!A!Init0
+<1>4. [C!A!Init0 EXCEPT !.cur = 1, !.walked = FALSE, !.next = 1, !.wr = {},
+         !.impQ = <<>>, !.pid = EmptyFn, !.settled = {},
+         !.regQ = <<C!A!Row("model", 0, {}, 0)>>] = C!A!Init0
+  BY DEF C!A!Init0, C!A!PSlots, EmptyFn
+<1>. QED BY <1>3, <1>4, StartupCopies
+
 THEOREM LiveBeginWalkEdge == BeginWalk => Next
 BY DEF Next, Producer
 
@@ -80,5 +123,85 @@ THEOREM BusyProjections ==
       /\ Kcs' = Ids0("none") /\ Krefs' = Ids0(<<>>)
   BY <1>7 DEF WireImp, WireReg, Taken, Kcs, Krefs, KC
 <1>. QED BY <1>1, <1>4, <1>5, <1>6, <1>7, <1>8
+
+\* The selected BeginWalk edge changes the caller label and program
+\* counter. At this source, the committed snapshot already has the
+\* fields that BeginWalk saves, as do the initial a0 and p0 values.
+WalkEntry(input) ==
+  <<[InitialCaller(input) EXCEPT ![1] = "walk", ![3] = "R3668"],
+    WalkSchedule, InitialClient, InitialJoin, InitialGhost>>
+
+WalkEntryTuple(pre, post) ==
+  LET input == InitialInput(pre) IN
+    /\ input \in InputsH
+    /\ pre = AtSchedule(input, WalkSchedule)
+    /\ post = WalkEntry(input)
+
+LEMMA WalkStartupSave ==
+  ASSUME Ready(in, WalkSchedule)
+  PROVE /\ ck = Snap /\ a0 = C!AbsC /\ p0 = pend
+<1>1. /\ callerV = InitialCaller(in) /\ joinV = InitialJoin BY ReadyParts
+<1>2. /\ a0 = A!Init0 /\ p0 = 1 /\ pend = 1 BY <1>1, CallerComponents
+<1>3. ck = Snap
+  BY <1>1 DEF joinV, InitialJoin, callerV, InitialCaller, Snap
+<1>. QED BY <1>1, <1>2, <1>3, StartupCallerAbstraction
+
+LEMMA WalkEntryComponents ==
+  ASSUME Ready(in, WalkSchedule)
+  PROVE BeginWalk <=>
+    /\ callerV' = [InitialCaller(in) EXCEPT ![1] = "walk", ![3] = "R3668"]
+    /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
+<1>1. /\ cpc = "idle" /\ ph = "walk"
+  <2>1. schedV = WalkSchedule BY ReadyParts
+  <2>. QED BY ReadyAlignment, <2>1 DEF schedV, WalkSchedule
+<1>2. /\ ck = Snap /\ a0 = C!AbsC /\ p0 = pend BY WalkStartupSave
+<1>3. BeginWalk <=>
+    /\ lab' = "walk" /\ cpc' = "R3668"
+    /\ UNCHANGED <<in, rcur, rtoks, rid, rdone, ptask, done, reg, tid, tok,
+                   pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
+    /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
+  BY <1>1, <1>2 DEF BeginWalk, Begin, joinV
+<1>4. callerV = InitialCaller(in) BY ReadyParts
+<1>. QED BY <1>3, <1>4 DEF callerV, InitialCaller
+
+THEOREM WalkEntryEdge ==
+  Ready(in, WalkSchedule) => (BeginWalk <=> WalkEntryTuple(vars, vars'))
+<1>1. InitialInput(vars) = in BY DEF InitialInput, vars, callerV
+<1>2. ASSUME Ready(in, WalkSchedule)
+      PROVE BeginWalk <=> vars' = WalkEntry(in)
+  <2>1. /\ schedV = WalkSchedule /\ clientV = InitialClient
+        /\ joinV = InitialJoin /\ ghostV = InitialGhost
+    BY ReadyParts, <1>2
+  <2>2. BeginWalk <=>
+      /\ callerV' = [InitialCaller(in) EXCEPT ![1] = "walk", ![3] = "R3668"]
+      /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
+    BY WalkEntryComponents, <1>2
+  <2>. QED BY <2>1, <2>2 DEF vars, WalkEntry
+<1>. QED BY <1>1, <1>2 DEF Ready, WalkEntryTuple
+
+THEOREM DeletedWalkEntry ==
+  ASSUME NEW n, NEW input, NEW sel, ID!Input(n,Pool,input),
+         ID!Ordered(n,sel), DOMAIN sel = ID!Idx(NF)
+  PROVE \E pre, first, walk, busy :
+    /\ FirstTuple(pre, first) /\ RetryTuple(first, walk)
+    /\ WalkEntryTuple(walk, busy)
+    /\ InitialInput(busy) = ID!Small(input,sel)
+    /\ \A j \in ID!Keep(sel) :
+         InitialInput(busy)[ID!Slot(ID!Pos(sel)[j])] = input[ID!Slot(j)]
+<1>1. PICK pre, first, walk :
+      /\ FirstTuple(pre, first) /\ RetryTuple(first, walk)
+      /\ InitialInput(walk) = ID!Small(input,sel)
+      /\ \A j \in ID!Keep(sel) :
+           InitialInput(walk)[ID!Slot(ID!Pos(sel)[j])] = input[ID!Slot(j)]
+  BY DeletedDispatch
+<1>2. /\ InitialInput(walk) = InitialInput(first)
+      /\ InitialInput(walk) \in InputsH
+      /\ walk = AtSchedule(InitialInput(walk), WalkSchedule)
+  BY <1>1 DEF RetryTuple, AtSchedule, InitialInput, InitialCaller
+<1>3. DEFINE busy == WalkEntry(InitialInput(walk))
+<1>4. /\ WalkEntryTuple(walk, busy) /\ InitialInput(busy) = InitialInput(walk)
+  BY <1>2 DEF WalkEntryTuple, busy, WalkEntry, InitialInput, InitialCaller
+<1>5. WITNESS pre, first, walk, busy
+<1>. QED BY <1>1, <1>4
 
 ====
