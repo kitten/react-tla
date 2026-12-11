@@ -2343,3 +2343,13 @@ exhausted 1,401,240 distinct states. All 12 selected controls fired. Six
 native schedules cover direct root and ledger stops, staging overflow,
 and repeated real drains. Q48 carries the separate intra-row sticky
 capacity obligation. The producer tally is 23 open and 12 bounded closed.
+
+### Q69 mixed closed-outline collection admission
+
+The audited `deedd33` account identifies an admitted Map/Set author whose
+completed alias partition differs between two legal settlement orders.
+Both orders preserve iteration and complete. The documented input test
+continues to admit the author. The source registration premise for a
+bare Promise result is open. LLP 0117 B4 keeps its two-word bound, and
+LLP 0096 B3 keeps its distinct four-word bound under the registered-home
+premise. The open-row tally and counted failures are unchanged.
