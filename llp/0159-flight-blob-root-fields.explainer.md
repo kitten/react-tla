@@ -6366,6 +6366,9 @@ No model run checks `MRAMQXD`.
 
 ### B37: Check the root-Blob grant with a finite successful iterator program
 
+[LLP 0271](0271-flight-blob-render.explainer.md) checks the bounded
+Composition and Q61 cell under R-095 at these profiles.
+
 Add one direct Blob field and one exact native Promise-of-Blob field to
 the one-`X` base `MX1` of LLP 0157 B12. Use one reader, non-reentrant
 program steps, inline record items without definitions, and an absent

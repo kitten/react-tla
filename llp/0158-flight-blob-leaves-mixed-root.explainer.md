@@ -9668,6 +9668,9 @@ no ruling.
 
 ### B35: Check single-shot Blob outcomes with terminal and surplus demand
 
+[LLP 0271](0271-flight-blob-render.explainer.md) checks the bounded
+Composition and Q61 cell under R-095 at these profiles.
+
 Take the B12 single-shot class in the pinned production webpack Node
 main path without authored ledger use. The eager root is
 `{sequence: g}` with no other fields. The generator yields one whole
