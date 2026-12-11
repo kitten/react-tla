@@ -1,0 +1,142 @@
+# Buffer isolation for successful paired Flight streams
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Experimental webpack Node Flight, production, one main FIFO
+**Date:** 2026-12-11
+
+## Intent and status
+
+Assess the successful paired byte and two-item object stream
+[matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+at `cda79ba`, using the audit recorded by `7ad0398`. The projection
+below is conditional on isolation at decoder delivery.
+
+## Behaviour
+
+### B1: Each byte handoff has exclusive backing storage
+
+This rule is prose-only. At each handoff to the native byte controller,
+let A be the backing allocation of the offered view. The host transfers
+A. At that point no parser suffix, buffered fragment, installed
+definition, delayed writer input, queued object item or designated
+retained object observation may still depend on A. The transport and
+producer must also have relinquished any later use of A. Test
+disjointness by backing allocation, including views of disjoint ranges
+and values whose readers have already completed. Retain the separate
+premises for stable source windows, successful allocations and no
+external mutation.
+
+A sufficient decoder-input contract for the fixed family uses fresh
+backing storage for each delivered slice and requires a slice boundary
+at the start of every byte payload frame, including its header. Within
+such a slice the scanner can transfer the input allocation at a partial
+byte payload or a byte payload ending at the slice end. No preceding
+ordinary row or fragment in that slice can have kept a view of the
+allocation. This argument uses the fixed family's positive payload
+lengths and full in-order delivery. If a byte payload ends with input still to parse, the
+scanner passes a fresh copy to the controller. In either case previously
+delivered allocations are disjoint from the current one. The contract
+applies at the actual parser callback boundary, so an upstream grouping
+guarantee needs a proof that the intervening delivery path preserves it.
+
+Alternatively, a receiver contract could require isolated storage for
+every offered byte fragment before enqueue, preserving the exact view
+window, FIFO order and parser state. To apply either contract to the
+actual row, identify the public API or admitted adapter that enforces
+it, or prove the backing allocation condition for every admitted word
+and delivery cut on the pinned path. LLP 0104's disjoint controller and
+writer roles and ownership of a whole callback buffer do not establish
+this condition.
+
+### B2: Isolated delivery preserves both local prefixes
+
+This rule is prose-only. Project delivery onto the published FIFO and
+consumed wire offset. Keep the root and installed handle roles, the byte
+read prefix and unread queue, and the object definition, writer and
+ordered-effect state. Object observations retain the allocation-site
+identity relation and stable values specified by LLP 0104 B1.
+
+Initially both prefixes are empty. In parser order, each byte fragment
+extends the received byte prefix by the next payload bytes only. B1
+preserves every live ordinary input and retained value at each handoff.
+Ordinary dispatch installs a named input, adds the next object
+obligation, or releases the obligations in order when the head's writer
+is ready. A contiguous callback projects to these ordered receipt
+steps without inserting any public read steps inside the callback.
+Normalize a default byte read to a positive prefix removed from the
+queue. The concatenation of bytes read and queued is always the payload
+prefix received. An object read advances the observed prefix of the
+ordered effects. The direct item and close stay behind the head even
+when their rows arrive before the Blob input.
+
+Local byte C permits done after the byte queue empties. Object C adds
+the ordered terminal obligation after the two values. Normal EOF
+follows delivery of the complete sealed FIFO and supplies neither a
+writer input nor a terminal effect. With accepting producer, delivery,
+writer and reader service, the finite obligations discharge and the two
+default drains reach actual done. The completed observation consists of
+the role-named root and distinct handles, concatenated byte word, ordered
+object values and their retained identities, and both done results.
+
+## Sources
+
+- [LLP 0104](0104-flight-byte-object-product.explainer.md) gives the
+  authored roles, local projection and service premises. [LLP 0163 B8](0163-flight-stream-ready-successors.explainer.md#b8-a-bounded-production-reader-preserves-the-delivery-readiness-and-completion-roles)
+  gives the blocked-head and ready-successor case.
+- `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
+  and `Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`
+  distinguish the copied and transferable byte fragments.
+  `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
+  supplies the retained definition case.
+- The [paired audit entry](../docs/support/flight-wire-round-3-burndown.md)
+  records independent model verification. The explainer at `fa03a8e`
+  records the candidate's existing positive source evidence.
+
+## Invariants
+
+B2 gives the abstract prefix argument under B1. The prior audited model
+checks FIFO and handle roles, both prefixes, local service and
+completion. Buffer allocations are a premise of that model.
+
+## Model
+
+The existing finite product fixes one root with two byte windows and a
+two-item object stream with a Blob and retained view in the head and
+direct text second. It uses three ordered byte groups, three ordered
+object groups and one writer group after the head. There are three
+positions for that writer among the object groups and 35 interleavings
+with the byte chain, giving 105 abstract orders. Among them are the two
+captured 156-byte words. Other orders and intermediate per-byte steps
+are overapproximations of publication and receipt. A native isolated
+delivery maps to successive modeled byte receipts, with original public
+read effects only where native service actually occurs. The checker
+erases native allocation and default-read segmentation. Blob contents,
+view stability and application identity rely on the source projection
+and B1.
+
+## Rulings
+
+Proposed Q69 credit is conditional evidence for this one fixed author,
+its two witnessed successful producer schedules, and the finite
+105-order default-reader abstraction under B1 and accepting service.
+The original report records 628 isolated positive replays across the
+two words and 314 additional positive byte-first replays. These
+representative executions support the source bridge for the captured
+words. They do not certify other producer orders as reachable or
+supply an isolation contract for arbitrary raw Node delivery.
+
+The matrix row stays open. Its wider author and delivery scope needs
+the B1 API contract or proof and corresponding writer, observation and
+service coverage. This proposal does not extend to BYOB, shared writers
+or identities, additional endpoints, active metadata, pressure, errors,
+or cancellation. LLP 0257 supplies separate native byte-stream
+evidence.
+
+## Verification and completion
+
+The audit recorded 243,750 distinct states, ten fault controls and six
+witnesses with Everystate 0.4.7 under its isolation premise. This
+proposal reuses those results and gives a prose projection. The
+positive runtime evidence is historical and the audit did not
+independently rerun the native harness.
