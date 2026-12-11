@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { Session } from 'node:inspector/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -10,7 +11,8 @@ import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
 
-const [artifactArg, reportArg] = process.argv.slice(2);
+const [artifactArg, reportArg, mode] = process.argv.slice(2);
+const composition = mode === '--composition';
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
@@ -44,10 +46,10 @@ const inputs = [
   ].map(([name, yields]) => ({ name, yields, terminal: undefined,
     surplus: name.startsWith('hint-') ? 1 : 2,
     bytes: capture('check-flight-iterator-callbacks-source.mjs', [artifacts, report, name]) })),
-  ...[['scalar', 42], ['record-inline', { leaf: 42 }], ['text', longReturn]]
+  ...(composition ? [] : [['scalar', 42], ['record-inline', { leaf: 42 }], ['text', longReturn]]
     .map(([name, terminal]) => ({ name, yields: [longYield, ''], terminal, surplus: 2,
       bytes: capture('check-flight-owed-returns-source.mjs',
-        [artifacts, report, 'unused-in-capture', '--text-yields', name]) })),
+        [artifacts, report, 'unused-in-capture', '--text-yields', name]) }))),
 ];
 
 function frames(bytes) {
@@ -214,24 +216,203 @@ async function replay(input, recipe, cuts, policy) {
   }
 }
 
-let pairs = 0;
-for (const input of inputs) {
-  const recipe = frames(input.bytes);
-  const prefix = recipe.find(entry => entry.row[0] === 0 && entry.row[1] === 0).end;
-  const shapes = {
-    prefix: [prefix, input.bytes.length],
-    frames: recipe.map(({ end }) => end),
-    landmarks: [...new Set(recipe.flatMap(({ end, dispatch }) =>
-      [end - 1, end, dispatch]))].sort((a, b) => a - b),
-  };
-  for (const [shape, cuts] of Object.entries(shapes)) {
-    const early = await replay(input, recipe, cuts, 'root');
-    const late = await replay(input, recipe, cuts, 'EOF');
-    assert.deepEqual(early.rows, late.rows);
-    assert.deepEqual(early.text, late.text);
-    writeFileSync(join(report, input.name + '-' + shape + '.json'),
-      JSON.stringify({ cuts, early, late }, null, 2) + '\n');
-    pairs++;
+// V8 coverage observes the production paths without replacing a chunk's
+// then, modifying React, or adding a listener to an iterator position.
+async function checkComposition() {
+  const inspector = new Session();
+  inspector.connect();
+  await inspector.post('Profiler.enable');
+  await inspector.post('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+  async function rendererPaths() {
+    const { result } = await inspector.post('Profiler.takePreciseCoverage');
+    const renderer = result.find(({ url }) => url.endsWith('/react-dom-client.production.js'));
+    return Object.fromEntries((renderer?.functions ?? [])
+      .filter(({ functionName }) => ['trackUsedThenable', 'attachContextPreservingListener',
+        'pingSuspendedRoot', 'resolveRetryWakeable'].includes(functionName))
+      .map(({ functionName, ranges }) => [functionName, ranges[0].count]));
   }
+
+  async function render(input, slices, dispatches, policy) {
+    const { yields, surplus } = input;
+    const count = yields.length + 1 + surplus;
+    const kinds = [...yields.map(value => Array.isArray(value) ? 'array' : 'string'),
+      ...Array(1 + surplus).fill('undefined')];
+    const expected = [...yields.map(value => ['p', 'yield:' + value]),
+      ...Array(1 + surplus).fill(['p', 'done:'])];
+    const container = document.createElement('div');
+    document.body.append(container);
+    const react = createRoot(container);
+    const stream = new PassThrough();
+    const mutations = new dom.window.MutationObserver(() => {});
+    mutations.observe(container, { subtree: true, childList: true, characterData: true });
+    const cells = [];
+    const rows = [];
+    const demand = [];
+    let root, frame = -1, regular = 0, eof = false, submitted = false, suspended;
+    const closeRow = 3 + yields.length;
+    const pending = policy === 'root' || policy === 'intermediate';
+    function request(n) {
+      while (cells.length < n) {
+        cells.push(root.sequence.next());
+        demand.push({ ordinal: cells.length, frame, regular, eof });
+      }
+    }
+    function submit() {
+      assert.equal(cells.length, count);
+      assert.equal(new Set(cells).size, count);
+      assert(!submitted);
+      submitted = true;
+      react.render(h(App, { C: Object.freeze(cells), kinds }));
+    }
+    globalThis.__rtlaFlightClient = (event, ...args) => {
+      if (event === 'row') {
+        if (args[1] !== 72) regular++;
+        rows.push([frame, args]);
+      }
+      if (event === 'close') eof = true;
+    };
+    try {
+      await rendererPaths();
+      createFromNodeStream(stream, manifest).then(value => {
+        root = value;
+        if (policy === 'root') {
+          request(count);
+          submit();
+        }
+      });
+      for (const [index, bytes] of slices.entries()) {
+        frame = index;
+        if (bytes.length) stream.write(bytes);
+        assert.equal(mutations.takeRecords().length, 0);
+        if (!root) continue;
+        if (policy === 'intermediate' && regular === 2) request(1);
+        if (policy === 'intermediate' && !submitted && regular === 3 && regular < closeRow) {
+          request(count);
+          submit();
+        }
+        if (policy === 'split-EOF' && regular === 2) request(1);
+        if (policy === 'close' && regular === closeRow && !submitted) {
+          request(count);
+          submit();
+        }
+        if (pending && submitted && !suspended) {
+          await until(() => container.querySelector('main > i'), 'owed fallback did not commit');
+          suspended = await rendererPaths();
+          assert(suspended.trackUsedThenable > 0);
+          assert(suspended.attachContextPreservingListener > 0);
+          assert.equal(suspended.pingSuspendedRoot ?? 0, 0);
+        }
+      }
+      const closed = finished(stream, { signal: AbortSignal.timeout(2000) });
+      stream.end();
+      await closed;
+      assert(eof && root);
+      if (!submitted) {
+        assert.equal(cells.length, policy === 'split-EOF' ? 1 : 0);
+        assert.equal(container.childNodes.length, 0);
+        request(count);
+        submit();
+      }
+      await until(() => container.querySelectorAll('main > p').length === count,
+        'owed primary tree did not commit');
+      const paths = await rendererPaths();
+      if (pending) assert(paths.pingSuspendedRoot > 0 || paths.resolveRetryWakeable > 0);
+      assert(paths.trackUsedThenable > 0);
+      assert.deepEqual(rows, dispatches);
+      assert.equal(container.children.length, 1);
+      assert.equal(container.firstElementChild.localName, 'main');
+      const tree = Array.from(container.firstElementChild.children, node =>
+        [node.localName, node.textContent]);
+      assert.deepEqual(tree, expected);
+      return { demand, rows, suspended, paths, tree };
+    } finally {
+      delete globalThis.__rtlaFlightClient;
+      mutations.disconnect();
+      stream.destroy();
+      react.unmount();
+      container.remove();
+    }
+  }
+
+  function split(bytes, cuts) {
+    return cuts.map((end, i) => bytes.subarray(cuts[i - 1] ?? 0, end));
+  }
+
+  function dispatches(recipe, slices) {
+    let end = 0;
+    const cuts = slices.map(bytes => end += bytes.length);
+    return recipe.map(({ dispatch, row }) => [cuts.findIndex(cut => cut >= dispatch), row]);
+  }
+
+  let runs = 0;
+  try {
+    for (const input of inputs) {
+      const recipe = frames(input.bytes);
+      const cuts = [...new Set(recipe.flatMap(({ end, dispatch }) => [end, dispatch]))].sort((a, b) => a - b);
+      const original = split(input.bytes, cuts);
+      const variants = [['authored', original]];
+      if (input.name.startsWith('hint-')) {
+        const hint = recipe.findIndex(({ row }) => row[1] === 72);
+        assert.equal(hint, 0);
+        assert.equal(original[0].length, recipe[hint].end);
+        variants.push(['erased', [Buffer.alloc(0), ...original.slice(1)]]);
+        // The admitted client placement after the empty header uses the
+        // same captured legal rows. Move the C row's first byte into
+        // the vacated hint callback when erasing that successor.
+        const [hintBytes, ...regular] = original;
+        const close = Buffer.concat(regular.slice(-2));
+        assert.equal(close.toString(), '1:C\n');
+        const prefix = regular.slice(0, -2);
+        variants.push(['successor', [...prefix, hintBytes, close.subarray(0, 1), close.subarray(1)]]);
+        variants.push(['resplit', [...prefix, close.subarray(0, 1), Buffer.alloc(0), close.subarray(1)]]);
+      }
+      for (const policy of ['root', 'intermediate', 'close', 'split-EOF', 'EOF']) {
+        if (input.name === 'zero' && policy === 'intermediate') continue;
+        const results = {};
+        for (const [name, slices] of variants) {
+          results[name] = await render(input, slices,
+            dispatches(frames(Buffer.concat(slices)), slices), policy);
+          runs++;
+        }
+        for (const [a, b] of [['authored', 'erased'], ['successor', 'resplit']]) {
+          if (!results[b]) continue;
+          assert.deepEqual(results[a].rows.filter(([, row]) => row[1] !== 72), results[b].rows);
+          assert.deepEqual(results[a].demand, results[b].demand);
+          assert.deepEqual(results[a].tree, results[b].tree);
+        }
+        writeFileSync(join(report, input.name + '-' + policy + '.json'),
+          JSON.stringify(results, null, 2) + '\n');
+      }
+    }
+  } finally {
+    await inspector.post('Profiler.stopPreciseCoverage');
+    inspector.disconnect();
+  }
+  console.log(runs + ' pinned Flight/React DOM composition replays passed');
 }
-console.log(pairs + ' paired pinned Flight/React DOM replays passed');
+
+if (composition) {
+  await checkComposition();
+} else {
+  let pairs = 0;
+  for (const input of inputs) {
+    const recipe = frames(input.bytes);
+    const prefix = recipe.find(entry => entry.row[0] === 0 && entry.row[1] === 0).end;
+    const shapes = {
+      prefix: [prefix, input.bytes.length],
+      frames: recipe.map(({ end }) => end),
+      landmarks: [...new Set(recipe.flatMap(({ end, dispatch }) =>
+        [end - 1, end, dispatch]))].sort((a, b) => a - b),
+    };
+    for (const [shape, cuts] of Object.entries(shapes)) {
+      const early = await replay(input, recipe, cuts, 'root');
+      const late = await replay(input, recipe, cuts, 'EOF');
+      assert.deepEqual(early.rows, late.rows);
+      assert.deepEqual(early.text, late.text);
+      writeFileSync(join(report, input.name + '-' + shape + '.json'),
+        JSON.stringify({ cuts, early, late }, null, 2) + '\n');
+      pairs++;
+    }
+  }
+  console.log(pairs + ' paired pinned Flight/React DOM replays passed');
+}

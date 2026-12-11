@@ -1,5 +1,8 @@
 # Direct render evidence for the three bounded Composition and Q61 cells
 
+The [bounded composition ruling](../../../llp/0254-flight-demand-render.explainer.md)
+supersedes the LLP 0126 and LLP 0143–0144 dispositions below.
+
 Base `b583540`. Follow-up to the transfer gap recorded in `c10d424`.
 Proposed ruling: retain the existing LLP 0162 source lifts and keep each
 bounded **Composition and Q61** cell open. The direct replays establish
@@ -121,3 +124,28 @@ NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
 ```
 
 Expect 24 JSON reports and `24 paired pinned Flight/React DOM replays passed`.
+
+## Bounded composition replay
+
+[LLP 0254](../../../llp/0254-flight-demand-render.explainer.md) gives
+the subsequent finite ruling for the LLP 0126 and LLP 0143–0144 rows.
+Its companion replay uses no iterator witnesses. It issues demand in
+the root grant, on both sides of the first yield where available,
+after the close row, across EOF, and wholly after EOF. V8 precise
+coverage observes actual renderer wake registration and ping or
+retry in the pending render cases without modifying Flight chunks.
+
+For each hint author it tests the captured hint-first word and its
+erasure at the same callback boundaries. It also replays the same
+legal rows with the hint immediately after the empty header, then
+erases the hint and moves the close ID byte to the vacated callback.
+That placement exercises the admitted client re-split, independently
+of the author's captured flush placement.
+
+```sh
+scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir>
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --composition
+```
+
+Expect three exhausted graphs and 69 positive composition replays.

@@ -1,0 +1,142 @@
+---- MODULE FlightDemandRender ----
+EXTENDS Naturals, Sequences
+
+CONSTANT Profile
+ASSUME Profile \in {"zero", "mixed", "hint"}
+
+H == INSTANCE FlightHintDemand WITH NReg <- 4, EmptyRows <- {3},
+  NHint <- 1, RLen <- 2, HLen <- 1, Want <- 3, Fault <- "none",
+  logs <- <<>>, cursor <- 0, recv <- <<>>, issued <- 0, result <- <<>>, eof <- FALSE
+S == INSTANCE FlightSingleShot WITH
+  Profile <- IF Profile = "zero" THEN "zero" ELSE "mixed",
+  Fault <- "none", offset <- 0, parser <- <<>>, events <- <<>>, buffer <- <<>>,
+  read <- 0, issued <- 0, results <- <<>>, eof <- FALSE
+
+Hint == Profile = "hint"
+Last == IF Hint THEN 4 ELSE S!Last
+Want == IF Hint THEN 3 ELSE S!Want
+Sites == 1..Want
+Due(i) == IF Hint THEN H!Due(i) ELSE S!Due(i)
+Pending == <<"pending", FALSE>>
+Uncalled == <<"uncalled", FALSE>>
+
+\* Keep nonempty regular dispatch groups. Empty callbacks have no
+\* renderer or demand effect under the inert-dispatcher premises.
+Groups(log) == SelectSeq(log, LAMBDA rows : rows # <<>>)
+Pair(p, cuts) ==
+  LET logs == H!PairLogs(p, cuts)
+  IN <<Groups(logs["hinted"]), Groups(logs["base"])>>
+F == INSTANCE FlightHintResplit WITH NReg <- 4, EmptyRows <- {3},
+  NHint <- 1, RLen <- 2, HLen <- 1, pl <- <<>>, si <- <<>>, w <- <<>>
+Pairs == {Pair(p, cuts) : p \in F!Placements, cuts \in F!CutChoices}
+
+VARIABLES pair, slot, frame, rows, eof, issued, cells, submitted,
+          reg, kind, grant, job, reads, host
+vars == <<pair, slot, frame, rows, eof, issued, cells, submitted,
+          reg, kind, grant, job, reads, host>>
+
+Init ==
+  /\ pair \in (IF Hint THEN Pairs ELSE {<<<<>>, <<>>>>})
+  /\ slot \in Sites
+  /\ frame = 0 /\ rows = 0 /\ eof = FALSE /\ issued = 0
+  /\ cells = [i \in Sites |-> Uncalled]
+  /\ submitted = FALSE
+  /\ reg = "none" /\ kind = "none" /\ grant = Uncalled /\ job = FALSE
+  /\ reads = <<>> /\ host = <<>>
+
+Writer(i) == IF i + 2 < Last THEN i + 2 ELSE Last
+Answer(n, i) == IF n >= Writer(i) THEN Due(i) ELSE Pending
+
+Slice ==
+  /\ rows < Last
+  /\ frame' = frame + 1
+  /\ IF Hint THEN rows' = rows + Len(pair[1][frame'])
+             ELSE rows' \in (rows + 1)..Last
+  /\ cells' = [i \in Sites |->
+       IF cells[i] = Pending THEN Answer(rows', i) ELSE cells[i]]
+  /\ IF reg = "waiting" /\ cells'[slot] # Pending
+     THEN /\ reg' = "granted" /\ grant' = cells'[slot]
+     ELSE UNCHANGED <<reg, grant>>
+  /\ UNCHANGED <<pair, slot, eof, issued, submitted, kind, job, reads, host>>
+
+Request ==
+  /\ rows >= 2 /\ issued < Want
+  /\ issued' = issued + 1
+  /\ cells' = [cells EXCEPT ![issued'] = Answer(rows, issued')]
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, submitted, reg, kind, grant, job, reads, host>>
+
+EOF ==
+  /\ rows = Last /\ ~eof
+  /\ eof' = TRUE
+  /\ UNCHANGED <<pair, slot, frame, rows, issued, cells, submitted, reg, kind, grant, job, reads, host>>
+
+Submit ==
+  /\ issued = Want /\ ~submitted
+  /\ submitted' = TRUE
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, issued, cells, reg, kind, grant, job, reads, host>>
+
+\* Follow one arbitrary actual B3 registration at one arbitrary ordinal.
+\* A ready recipe can grant inside then; a fulfilled direct use has no
+\* registration. Other inert registrations are projected out.
+Register ==
+  /\ submitted /\ reg = "none"
+  /\ kind' \in {"noop", "onResolution", "settle"}
+  /\ IF cells[slot] = Pending
+     THEN /\ reg' = "waiting" /\ grant' = Uncalled
+     ELSE /\ reg' = "granted" /\ grant' = cells[slot]
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, issued, cells, submitted, job, reads, host>>
+
+Reaction ==
+  /\ kind = "settle" /\ reg = "granted" /\ ~job
+  /\ job' = TRUE
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, issued, cells, submitted, reg, kind, grant, reads, host>>
+
+ReadPrimaries ==
+  /\ submitted /\ reads = <<>>
+  /\ \A i \in Sites : cells[i] # Pending
+  /\ reads' = cells
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, issued, cells, submitted, reg, kind, grant, job, host>>
+
+View(values) == <<"main", [i \in Sites |-> <<"p", values[i]>>]>>
+
+Commit ==
+  /\ reads # <<>> /\ host = <<>>
+  /\ host' = View(reads)
+  /\ UNCHANGED <<pair, slot, frame, rows, eof, issued, cells, submitted, reg, kind, grant, job, reads>>
+
+Next == Slice \/ Request \/ EOF \/ Submit \/ Register \/ Reaction \/ ReadPrimaries \/ Commit
+Spec == Init /\ [][Next]_vars
+        /\ WF_vars(Slice) /\ WF_vars(Request) /\ WF_vars(EOF) /\ WF_vars(Submit)
+        /\ WF_vars(Reaction) /\ WF_vars(ReadPrimaries) /\ WF_vars(Commit)
+
+\* @ref LLP 0254#b1
+DispatchTransfer ==
+  Hint =>
+    /\ pair[1] = pair[2]
+    /\ F!Flat(pair[1]) = <<1, 2, 3, 4>>
+    /\ rows = Len(F!Flat(SubSeq(pair[1], 1, frame)))
+
+\* @ref LLP 0254#b2
+RegistrationTransfer ==
+  /\ \A i \in Sites :
+       cells[i] = IF i <= issued THEN Answer(rows, i) ELSE Uncalled
+  /\ submitted => issued = Want
+  /\ reg = "waiting" => submitted /\ cells[slot] = Pending /\ grant = Uncalled
+  /\ reg = "granted" => submitted /\ grant = cells[slot] /\ grant = Due(slot)
+  /\ job => kind = "settle" /\ reg = "granted"
+
+\* @ref LLP 0254#b2
+StableDelivery ==
+  [][(reg = "granted" => UNCHANGED <<reg, grant>>) /\
+     (\A i \in Sites : cells[i] = Due(i) => cells'[i] = cells[i])]_vars
+
+\* @ref LLP 0254#b3
+CommitTransfer ==
+  /\ reads # <<>> => submitted /\ reads = cells /\ reads = [i \in Sites |-> Due(i)]
+  /\ host # <<>> => host = View([i \in Sites |-> Due(i)])
+
+\* @ref LLP 0254#b3
+OwedCommit == <>(eof /\ host # <<>>)
+              /\ (reg = "waiting" ~> reg = "granted")
+              /\ ((kind = "settle" /\ reg = "granted") ~> job)
+====
