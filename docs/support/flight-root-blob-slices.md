@@ -1,7 +1,7 @@
 # Q69 finite word, blocks and slicing evidence for root Blob fields
 
 [LLP 0159 B39](../../llp/0159-flight-blob-root-fields.explainer.md#b39-check-the-word-publication-blocks-and-byte-slices-for-b37)
-adds one word/blocks/slicing cell to the two previously ruled B37
+closes one bounded word/blocks/slicing cell to the two previously ruled B37
 profiles. The task base is `a2369cc`, and the production webpack Node
 pin is `f732f2ad70f3`. One `X` iterator yields one or two inline
 `{"n":i}` records and a payload-free C. An eagerly subscribed root

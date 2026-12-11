@@ -1101,3 +1101,8 @@ registration are distinct. Other ordinals and composition/Q61 stay open.
 closes one LLP 0158 word/blocks/slicing cell for the six B37 words
 and their positive FIFO landmarks. It does not cover arbitrary cuts,
 pressure, unobserved producer orders or composition/Q61.
+
+[The root Blob-field slicing ruling](flight-root-blob-slices.md)
+closes one LLP 0159 word/blocks/slicing cell at the six B39 words
+and modeled FIFO landmarks. Live pressure, other cuts and
+composition/Q61 remain outside the ruling.

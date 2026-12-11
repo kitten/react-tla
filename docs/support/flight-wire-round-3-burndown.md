@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 23 | 53 | 2 |
+| Iterator evidence cells | 78 | 22 | 54 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -33,7 +33,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
-| LLP 0159 root Blob fields | 2 | 4 | 0 |
+| LLP 0159 root Blob fields | 1 | 5 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
 Baseline triage of the open cells: 29 prose-only, 11 hand proofs over
@@ -2234,3 +2234,12 @@ paths. The integrated fixture also passed the earlier B35 and B36
 source replays. Counts are 27 producer rows and 23 iterator cells
 open, eight bounded producer rows and 53 bounded cells closed,
 and two counted FAILs.
+
+The audited root Blob slicing batch in `9dd81ad` closes one
+LLP 0159 cell at the [six-word ruling](flight-root-blob-slices.md).
+The normalized graphs exhausted 80,285 and 153,325 distinct states
+and all ten controls fired. The integrated pinned fixture passed
+12,492 landmark edges, six all-cuts paths and 12 conforming projections.
+The same fixture also passed the earlier owed and callback replays.
+Counts are 27 producer rows and 22 iterator cells open, eight bounded
+producer rows and 54 bounded cells closed, and two counted FAILs.
