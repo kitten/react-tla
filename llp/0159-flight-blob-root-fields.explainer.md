@@ -6408,6 +6408,47 @@ production bytes and native Blob payloads. They do not establish its
 refinement for all byte partitions, host or application schedules.
 See [the checked profiles and replay record](../docs/support/flight-root-blob-owed-bound.md).
 
+### B38: Deliver callbacks at the second yield of the bounded root
+
+Use just the two-item, one-window-per-Blob author of B37. Eagerly
+subscribe to the root. The single reader calls twice and retains the
+second cell. Attach callbacks to that cell only. Observe the first
+result separately, after the callback program. Direct registrations
+are the same function twice with a marker in between. On its first
+invocation the function attaches a nested direct callback and then
+resumes. An independent native Promise assimilation of the cell has
+its own registration and subsequent reaction. No other calls,
+registrations or re-entry are varied.
+
+- TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobGate separates
+  root grant, made by the direct Blob model, from receipt of either
+  holder, either byte definition and the Promise-result model. No
+  `next()` precedes the grant, but either item and C can precede it.
+- TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobDelivery
+  checks the selected ordinal separately. Only the second item
+  makes it eligible for fulfillment. A pending registration waits.
+  An unlistened model is an initialization recipe until an attachment.
+  The FIFO direct wake delivers the selected result in registration
+  order.
+- TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobOrder checks
+  callback uniqueness, synchronous nested attachment, and the native
+  reaction only after assimilation has been granted. The wake runs synchronously, so a native job
+  cannot interleave with its nested callbacks.
+- TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobCompleted
+  checks that normal EOF and all owed program steps and deliveries
+  complete under weak fairness.
+- TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobWitness
+  exercises root still blocked after C and the result Blob, pending
+  listeners after the first item, a reaction before the result Blob,
+  an unlistened recipe, a post-EOF reaction before direct attachments,
+  and a reaction between early and late direct registrations.
+
+The check begins at logical-row receipt and reuses the B37 writer
+ordering and the LLP 0126 B13 callback driver. Public pinned replay
+checks actual result and Blob identity and contents before any trace
+projection. See [the bounded check and replay evidence](../docs/support/flight-root-blob-callback-evidence.md).
+This is a candidate for the attachment/callback cell only.
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
@@ -6740,8 +6781,8 @@ as one ID or a Set, and they are never sent.
 
 ## Model
 
-B1–B36 are prose composition. B37 has the finite grant and controller
-model stated there. The source order facts are
+B1–B36 are prose composition. B37 checks the finite grant and controller.
+B38 checks selected-yield attachments and callbacks separately. The source order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
 classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
@@ -6822,7 +6863,8 @@ counted failures.
 
 Keep three results apart.
 
-1. **Checked abstract rules.** B37 only, at its two stated profiles.
+1. **Checked abstract rules.** B37 at its two stated profiles and B38 at
+   its single callback profile.
 2. **Source correspondence.** B2–B9, B12–B17 and B19–B36 with the cited
    source lines and family LLPs. B37 links its separate replay evidence. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact

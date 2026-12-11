@@ -2,6 +2,7 @@
 EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS Profile, Focus
+RootBlobWord == Profile = "root-blob-two"
 TextYieldWord == Profile \in {"text-yield-scalar", "text-yield-record", "text-yield-text"}
 RecordYieldWord == Profile \in {"one-record", "adjacent-records", "record-text"}
 LongFieldsWord == Profile \in {"long-fields-one", "long-fields-distinct", "long-fields-equal"}
@@ -25,7 +26,8 @@ CanInitialize(n) == n >= ModelAt
 TwoFields == LongFieldsWord /\ Profile # "long-fields-one"
 ReturnWord == TextYieldWord \/ LongFieldsWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
 HasReturnDef == Profile \in {"record-long", "text", "text-yield-text"}
-Items == CASE BlobWord -> <<"Y">>
+Items == CASE RootBlobWord -> <<"n=0", "n=1">>
+           [] BlobWord -> <<"Y">>
            [] TextYieldWord -> <<"long-item", "empty">>
            [] LongFieldsWord -> <<"item">>
            [] Profile = "one-record" -> <<"record-item">>
@@ -36,7 +38,7 @@ Items == CASE BlobWord -> <<"Y">>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
-Want == IF RecordYieldWord \/ BlobWord THEN 4 ELSE Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
+Want == IF RootBlobWord THEN 2 ELSE IF RecordYieldWord \/ BlobWord THEN 4 ELSE Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
 \* Regular dispatches after the root: text item, definitions, writer 2, C"$2".
 LongFieldsDefinitions ==
   IF TwoFields THEN <<"dollar-text", IF Profile = "long-fields-equal" THEN "dollar-text" ELSE "unicode-text">>

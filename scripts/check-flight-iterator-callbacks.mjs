@@ -9,21 +9,23 @@ import textYieldMutants from '../tree/l4/flight-wire/text-yield-return-callbacks
 
 import longFieldsMutants from '../tree/l4/flight-wire/long-fields-callbacks.mutants.mjs';
 import recordYieldMutants from '../tree/l4/flight-wire/record-yield-callbacks.mutants.mjs';
+import rootBlobMutants from '../tree/l4/flight-wire/root-blob-callbacks.mutants.mjs';
 
 import blobMutants from '../tree/l4/flight-wire/blob-outcome-callbacks.mutants.mjs';
 
 const blobs = process.argv[2] === '--blob-outcomes';
+const rootBlob = process.argv[2] === '--root-blob';
 const longFields = process.argv[2] === '--long-fields';
 const recordYields = process.argv[2] === '--record-yields';
 const textYields = process.argv[2] === '--text-yield-returns';
 const returns = longFields || textYields || process.argv[2] === '--returns';
 const base = 'FlightIteratorCallbacks';
 const returnModel = 'FlightReturnCallbacks';
-const model = blobs ? 'FlightBlobOutcomeCallbacks' : recordYields ? 'FlightRecordYieldCallbacks' : longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
+const model = rootBlob ? 'FlightRootBlobCallbacks' : blobs ? 'FlightBlobOutcomeCallbacks' : recordYields ? 'FlightRecordYieldCallbacks' : longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
 const dir = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const bin = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
-const [out] = process.argv.slice(returns || recordYields || blobs ? 3 : 2);
-assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields|--record-yields|--blob-outcomes] <new report dir>');
+const [out] = process.argv.slice(returns || recordYields || blobs || rootBlob ? 3 : 2);
+assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields|--record-yields|--blob-outcomes|--root-blob] <new report dir>');
 const report = resolve(out);
 mkdirSync(report);
 const deadline = Date.now() + 8 * 60_000;
@@ -73,7 +75,14 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
   }
 }
 
-if (blobs) {
+if (rootBlob) {
+  const profile = 'root-blob-two';
+  run(profile, profile, 2);
+  run(profile + '-live', profile, 2, { live: true });
+  for (const edit of rootBlobMutants) {
+    run(edit.name, profile, 2, { live: Boolean(edit.config), property: edit.property, edit });
+  }
+} else if (blobs) {
   for (const windows of [1, 2]) for (const order of ['early', 'yu', 'uy']) for (const focus of [1, 2]) {
     const profile = 'blob-' + windows + '-' + order;
     const label = profile + '-' + focus;
