@@ -9,8 +9,8 @@ with no qualified pass.
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | 2 exact R-093 cases in one open row |
-| Iterator families | 13 | 9 | 4 | See cells below |
-| Iterator evidence cells | 78 | 12 | 64 | 2 |
+| Iterator families | 13 | 7 | 6 | See cells below |
+| Iterator evidence cells | 78 | 10 | 66 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -30,8 +30,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
-| LLP 0156 single-shot mixed roots | 1 | 5 | 0 |
-| LLP 0157 repeatable mixed roots | 1 | 5 | 0 |
+| LLP 0156 single-shot mixed roots | 0 | 6 | 0 |
+| LLP 0157 repeatable mixed roots | 0 | 6 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
 | LLP 0159 root Blob fields | 1 | 5 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
@@ -2479,3 +2479,14 @@ while a read-through-terminal program has completed. The checked
 comparison retains every serviced result and can witness disagreement
 between completed runs. Concrete same-program transfer for failure,
 cancellation and configured partial responses remains open.
+
+### R-095 mixed-root immutable call lists
+
+The audited [LLP 0270 bound](../../llp/0270-flight-serviced-immutable-list.explainer.md)
+in `dbdc9e3` closes two composition cells for the four exact LLP 0156/0157
+programs. The safety and fair graphs each exhausted at 98 distinct states
+for three profiles and 170 for repeatable main. All 26 controls fired.
+Each of the 31 pinned replays retained the actual chunks and committed
+its frozen list. Repeatable-main surplus stays shared when reserved and
+distinct when fresh. The iterator tally is 10 open, 66 bounded closed
+and two counted FAILs.
