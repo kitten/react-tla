@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 25 | 51 | 2 |
+| Iterator evidence cells | 78 | 24 | 52 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -33,7 +33,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 2 | 4 | 0 |
-| LLP 0159 root Blob fields | 3 | 3 | 0 |
+| LLP 0159 root Blob fields | 2 | 4 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
 Baseline triage of the open cells: 29 prose-only, 11 hand proofs over
@@ -2216,3 +2216,12 @@ model run checks only one outcome owner. Native samples separately
 check the result identity, MIME and bytes. Counts are 27 producer
 rows and 25 iterator cells open, eight bounded producer rows and
 51 bounded cells closed, and two counted FAILs.
+
+The audited root Blob callback batch in `9f5e586` closes one
+LLP 0159 cell at the [second-yield ruling](flight-root-blob-callback-evidence.md).
+Both searches exhausted 570 states. All 14 controls, six pinned
+conforms and two trace rejections reproduced after integration.
+The merged callback module also passed the selected shared checks
+for the earlier Blob-outcome and base profiles. Counts are 27
+producer rows and 24 iterator cells open, eight bounded producer
+rows and 52 bounded cells closed, and two counted FAILs.

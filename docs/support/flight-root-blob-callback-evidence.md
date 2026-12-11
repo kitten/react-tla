@@ -1,6 +1,6 @@
 # Bounded callbacks on a root-Blob iterator
 
-This is a Q69 candidate for one LLP 0159 attachment/callback cell.
+This Q69 ruling closes one bounded LLP 0159 attachment/callback cell.
 [LLP 0159 B38](../../llp/0159-flight-blob-root-fields.explainer.md#b38-deliver-callbacks-at-the-second-yield-of-the-bounded-root)
 uses the two-item, one-window B37 fixture at local base `7ad0398` and
 React pin `f732f2ad70f3`. The production webpack Node root holds the

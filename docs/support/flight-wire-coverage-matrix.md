@@ -1091,3 +1091,8 @@ Other ordinals, programs, and composition/Q61 remain open.
 closes one LLP 0158 attachment/callback cell for the exact B36
 programs, observing ordinal one or two in separate runs. Cross-cell
 order, other programs, composition and Q61 remain outside the ruling.
+
+[The root Blob-field callback ruling](flight-root-blob-callback-evidence.md)
+closes one LLP 0159 attachment/callback cell for the second yield
+of the exact two-item one-window program. The root grant and callback
+registration are distinct. Other ordinals and composition/Q61 stay open.
