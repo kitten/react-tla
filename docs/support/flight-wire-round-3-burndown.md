@@ -1566,3 +1566,13 @@ left two open and dropping the post tuple's join component left one
 open. Changing the inner initial snapshot did not fail the proof and
 is not a verified control. Pipe and BeginRead remain outside this
 startup fragment. No run extension or coverage unit is proved.
+
+The audited dispatch in `9dd0527` equates the wrapped RetryRoot edge
+from the exact RunFirst image with its full walk tuple. Only phase,
+batch and root status change in the scheduler tuple. It constructs a
+deleted follower Init/first/walk tuple chain preserving the retained
+input, without asserting a live run extension. The audit closed 83
+dispatch and 80 startup obligations (summaries 84 and 81). Retaining
+the root in the batch left both directions open. Omitting the join
+component broke the follower witness. Early Pipe and BeginRead remain
+possible outside this match. No coverage unit closes.
