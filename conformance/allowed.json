@@ -50,5 +50,17 @@
     "reason": "Pinned Ordinary Rejecting X gives different serviced outcomes for the same call when only pipe() time differs (LLP 0138 B6).",
     "citation": "Q65",
     "finding": "A's second next() fulfills with null when pipe() precedes the first pass but rejects when pipe() follows the queued error in the audited LLP 0138 pair."
+  },
+  {
+    "id": "flight-wire/map-bare-field-alias/main/production/mutation",
+    "reason": "The exact authored collection pair has unequal alias partitions across the two schedules audited in R-093.",
+    "citation": "R-093",
+    "finding": "For the audited shared Map pair, bare-result-first splits the alias and field-first preserves it, with authored iteration intact in both orders."
+  },
+  {
+    "id": "flight-wire/set-bare-field-alias/main/production/mutation",
+    "reason": "The exact authored collection pair has unequal alias partitions across the two schedules audited in R-093.",
+    "citation": "R-093",
+    "finding": "For the audited shared Set pair, bare-result-first splits the alias and field-first preserves it, with authored iteration intact in both orders."
   }
 ]

@@ -2,6 +2,17 @@ const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 export const rejectingRepeatableId = 'flight-wire/rejecting-repeatable-surplus-next/main/production/mutation';
 export const latePipeOwedItemId = 'flight-wire/late-pipe-owed-item/main/production/mutation';
 
+const collectionAliasRows = new Map(['Map', 'Set'].map((collection) => {
+  const id = `flight-wire/${collection.toLowerCase()}-bare-field-alias/main/production/mutation`;
+  return [id, {
+    id,
+    rest: {
+      ruling: 'R-093',
+      finding: `For the audited shared ${collection} pair, bare-result-first splits the alias and field-first preserves it, with authored iteration intact in both orders.`,
+    },
+  }];
+}));
+
 // Source-backed counterexamples, not replays or grades for the whole leaf.
 // The webpack Node binding is independent of reconciler host mode. Count each once.
 function pinnedFinding(variant, sha, row) {
@@ -56,6 +67,20 @@ export function matchesLatePipeOwedItemFailure(check, reports) {
   return matchesPinnedFailure(check, reports, latePipeOwedItemId, latePipeOwedItemFinding);
 }
 
+export function isCollectionAliasId(id) {
+  return collectionAliasRows.has(id);
+}
+
+export function matchesCollectionAliasFailure(check, reports) {
+  const row = collectionAliasRows.get(check.id);
+  return row !== undefined && matchesPinnedFailure(check, reports, row.id,
+    (variant, sha) => pinnedFinding(variant, sha, row));
+}
+
 export function pinnedFlightFindings(variant, sha) {
-  return [rejectingRepeatableFinding(variant, sha), latePipeOwedItemFinding(variant, sha)].filter(Boolean);
+  return [
+    rejectingRepeatableFinding(variant, sha),
+    latePipeOwedItemFinding(variant, sha),
+    ...Array.from(collectionAliasRows.values(), (row) => pinnedFinding(variant, sha, row)),
+  ].filter(Boolean);
 }
