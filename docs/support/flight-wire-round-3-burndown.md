@@ -1617,3 +1617,13 @@ attached; only the local fd clears. All 70 obligations closed. A wrong
 destination in the attached tuple left the initial Pipe equivalence
 open. The path is conditional on the selected steps, not a scheduling
 or arrival-order result. No coverage unit closes.
+
+The audited attached dispatch in `e517cd2` gives the exact selected
+RunFirst, RetryRoot and BeginWalk successors after the attached empty
+flush. The attached and unattached paths share the saved walk payload
+and startup projection, without equating their physical states. The
+eight-state deleted-input witness preserves the kept-slot map. The
+audit closed 133 dispatch and 138 updated walk obligations (summaries
+134 and 139). The destination mutation it reproduced left the
+attached idle image equality open. These are local action
+equivalences and a tuple witness, not a scheduler or coverage result.
