@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 32 | 44 | 2 |
+| Iterator evidence cells | 78 | 29 | 47 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -27,9 +27,9 @@ surplus-call cell of the rejecting-repeatable family.
 | LLPs 0145/0147/0148 returns | 2 | 4 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
-| LLP 0152 scalar return | 2 | 4 | 0 |
-| LLP 0153 record return | 2 | 4 | 0 |
-| LLP 0154 long text return | 2 | 4 | 0 |
+| LLP 0152 scalar return | 1 | 5 | 0 |
+| LLP 0153 record return | 1 | 5 | 0 |
+| LLP 0154 long text return | 1 | 5 | 0 |
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
 | LLP 0158 outcome Blob leaves | 3 | 3 | 0 |
@@ -2128,3 +2128,12 @@ reader replays and one rejected premature read. The two capacities
 exercise the capture sink; the model has no Writable capacity state.
 Empty items, ready-model successors and broader authors still lie
 outside the bound. The producer row stays open. Counts are unchanged.
+
+The audited record-yield slicing batch in `95849cd` closes three
+cells under the [landmark-cut ruling](flight-record-yield-slices.md).
+The byte model exhausted 1,330 distinct states, all six controls
+fired and the four normalized producer checks passed. Pinned replay
+matched 4,478 landmark edges plus four all-cuts paths. The bound
+covers those cuts, not arbitrary partitions or pressure schedules.
+Counts are 27 producer rows and 29 iterator cells open, eight bounded
+producer rows and 47 bounded cells closed, and two counted FAILs.

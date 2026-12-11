@@ -1,6 +1,6 @@
 # Byte slicing for the four record-yield returns
 
-Candidate Q69 evidence for **word/blocks/slicing** in LLPs 0152–0154,
+This Q69 ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
 only for the four exact B18 profiles in the
 [owed return runbook](flight-owed-returns-bound.md) and the bounded cuts
 below. The two LLP 0153 profiles share one family cell. This evidence

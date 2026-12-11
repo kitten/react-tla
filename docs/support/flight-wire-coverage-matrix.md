@@ -1064,3 +1064,9 @@ row, and composition/Q61 stay outside this ruling.
 closes one attachment/callback cell for LLPs 0145/0147/0148 at ordinal
 three in the exact two-yield, five-call profiles. It checks only that
 listener site. Byte slicing and composition/Q61 remain open.
+
+[The record-yield slicing ruling](flight-record-yield-slices.md) closes
+word, blocks and slicing in LLPs 0152–0154 for the four B18 words at
+the exact landmark cut sets. Transport blocks are checked separately
+at normalized lengths. Arbitrary partitions, wider pressure schedules
+and composition/Q61 remain outside the ruling.
