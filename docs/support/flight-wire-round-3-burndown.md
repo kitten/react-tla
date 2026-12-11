@@ -2119,3 +2119,12 @@ three is observed, and concrete value and identity remain pinned
 source assertions. The ordinal-two ruling is unchanged. Counts are
 27 producer rows and 32 iterator cells open, eight bounded producer
 rows and 44 bounded cells closed, and two counted FAILs.
+
+The audited object-stream batch in `526f396` records the LLP 0163 B8
+slice for three exact successful nonempty production authors. The
+model exhausted 644 distinct states. All five mutants and six
+witnesses fired. Fourteen pinned captures produced 56 conforming
+reader replays and one rejected premature read. The two capacities
+exercise the capture sink; the model has no Writable capacity state.
+Empty items, ready-model successors and broader authors still lie
+outside the bound. The producer row stays open. Counts are unchanged.
