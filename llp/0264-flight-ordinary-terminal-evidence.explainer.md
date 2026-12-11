@@ -183,8 +183,10 @@ checking remain outside this ruling.
 
 **Bounded Q69 credit for accepted abort.** The three-sibling envelope
 checks the terminal classes for the fixed accepted partition and one
-issued subscription per site. For the audited scalar family, use the
-source premises in the boundary contract. The class comparison erases
+issued subscription per site. Source transfer uses the boundary contract
+and admits only scalar kinds with neither a separate definition nor a
+readiness dependency. Registry symbols require a separate import row
+and remain outside this bound. The class comparison erases
 success payloads, abort reason details including digest, and Error
 identity. The general bridge for additional diagnostics, coupled results,
 other result families, and incomplete transport remains open. The
