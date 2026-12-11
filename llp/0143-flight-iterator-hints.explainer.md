@@ -537,6 +537,11 @@ three-call owed program finishes on both sides. The comparison is
 of readiness and `{done, value}`, not the raw chunk status, object
 identity or listener delivery.
 
+The one-empty-yield profile of B11 also has an independent callback
+check in [LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-and-deliver-callbacks-independently-of-demand).
+It operates on dispatched regular rows and does not require a fixed
+position for the hint in the byte word.
+
 ## Boundary contract
 
 **Producer.** The LLP 0126 B1 profile and premises for `g`, the

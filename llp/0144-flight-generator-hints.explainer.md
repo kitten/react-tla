@@ -241,6 +241,11 @@ Prose-only. Each of these is outside the family and stays open:
 - Every open branch of LLP 0143 B10 other than the calls of B1.
 - A generator call that throws, or whose result the body uses.
 
+The joined two-call profiles of B4 use the same callback check as
+[LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-and-deliver-callbacks-independently-of-demand).
+Moving either admitted call to the generator does not change the
+regular dispatch interface. The check excludes B6.
+
 ## Boundary contract
 
 **Producer.** LLP 0143 B1 for `E`, `S` and the yields and return of

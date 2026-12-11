@@ -1,0 +1,246 @@
+// LLP 0126 B13: pinned Node client, real direct then and native Promise jobs.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { PassThrough } from 'node:stream';
+import { finished } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
+
+const [artifacts, out, capture] = process.argv.slice(2);
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs <.react dir> <new report dir>');
+assert.equal(process.env.NODE_ENV, 'production');
+const source = resolve(artifacts, 'source');
+const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+for (const stamp of ['built.sha', 'flight.sha']) {
+  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
+}
+assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
+const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const href = 'https://example.test';
+const hinted = label => label.startsWith('hint-');
+
+if (capture) {
+  const { createElement } = load('react');
+  const { prefetchDNS } = load('react-dom');
+  const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
+  function Hint() {
+    for (let i = 0; i < 2 - Number(capture.at(-1)); i++) prefetchDNS(href);
+    return null;
+  }
+  async function* authored() {
+    if (hinted(capture)) {
+      for (let i = 0; i < Number(capture.at(-1)); i++) prefetchDNS(href);
+      yield '';
+    } else if (capture === 'mixed') {
+      yield [1];
+      yield '';
+      yield 'é';
+    }
+  }
+  const sink = new PassThrough();
+  const bytes = [];
+  sink.on('data', data => bytes.push(data));
+  const end = finished(sink, { signal: AbortSignal.timeout(3000) });
+  const sequence = authored();
+  renderToPipeableStream(hinted(capture) ? { h: createElement(Hint), sequence } : { sequence }, {}, {
+    onError(error) { sink.destroy(error); },
+  }).pipe(sink);
+  await end;
+  process.stdout.write(Buffer.concat(bytes).toString('base64'));
+  process.exit(0);
+}
+
+const report = resolve(out);
+mkdirSync(report);
+const model = fileURLToPath(new URL('../tree/l4/flight-wire/FlightIteratorCallbacks.tla', import.meta.url));
+const cfg = readFileSync(model.replace(/\.tla$/, '.cfg'), 'utf8');
+const checker = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
+const deadline = Date.now() + 8 * 60_000;
+const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
+const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
+const insert = {
+  zero: [],
+  mixed: [[1, 0, '[1]'], [1, 84, ''], [1, 84, 'é']],
+  hint: [[1, 84, '']],
+};
+function wire([id, tag, body]) {
+  if (tag === 72) return ':' + 'H' + body + '\n';
+  if (tag === 84) return id + ':T' + Buffer.byteLength(body).toString(16) + ',' + body;
+  return id + ':' + (tag ? String.fromCharCode(tag) : '') + body + '\n';
+}
+
+function conform(label, config, trace, expected = 0) {
+  const file = join(report, label + '.jsonl');
+  writeFileSync(file, trace.map(entry => JSON.stringify(entry)).join('\n') + '\n');
+  const remaining = deadline - Date.now();
+  assert(remaining > 0, 'source batch deadline elapsed');
+  const run = spawnSync(checker, ['conform', '-config', config, '-trace', file, model], {
+    cwd: report, encoding: 'utf8', timeout: Math.min(10_000, remaining), killSignal: 'SIGKILL',
+  });
+  assert.ifError(run.error);
+  writeFileSync(join(report, label + '.log'), run.stdout + run.stderr);
+  assert.equal(run.status, expected, run.stdout + run.stderr);
+}
+
+async function replay(bytes, rows, focus, mode) {
+  const trace = [{}], calls = [], dispatched = [], rejects = [];
+  const input = new PassThrough();
+  const root = createFromNodeStream(input, manifest);
+  const want = rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
+  function snap(action) {
+    const phase = cell ? ({
+      pending: 'pending', resolved_model: 'recipe', fulfilled: 'ready',
+    })[cell.status] : 'absent';
+    assert(phase, cell?.status);
+    trace.push({ action, state: { front, issued, eof, phase, calls: structuredClone(calls) } });
+  }
+  const reject = error => rejects.push(error);
+  function record(id, receiver, args) {
+    assert.equal(receiver, undefined);
+    assert.equal(args.length, 1);
+    const value = args[0];
+    result ??= value;
+    assert.equal(value, result);
+    assert.equal(value, cell.value);
+    assert.equal(typeof value.done, 'boolean');
+    let token = value.value;
+    if (value.done) {
+      assert.equal(token, undefined);
+      token = 'done';
+    } else if (Array.isArray(token)) {
+      assert.deepEqual(token, [1]);
+      token = 'array';
+    } else {
+      assert(token === '' || token === 'é');
+      token = token === '' ? 'empty' : 'utf8';
+    }
+    calls.push([id, token]);
+  }
+  function same(...args) {
+    const id = ++seen;
+    record(id, this, args);
+    if (id === 1) {
+      assert.equal(cell.then(function (...nested) { record(3, this, nested); }, reject), undefined);
+      record(0, this, args);
+    }
+    return 'ignored';
+  }
+  function attach(action) {
+    const callback = action === 'Marker' ? function (...args) { record(6, this, args); } : same;
+    assert.equal(cell.then(callback, reject), undefined);
+    snap(action);
+  }
+  function subscribe() {
+    reaction = Promise.resolve(cell).then(function (...args) {
+      record(5, this, args);
+      snap('Reaction');
+    }, reject);
+    snap('Subscribe');
+  }
+  function issue(n) {
+    while (issued < n) {
+      const next = sequence.next();
+      if (++issued === focus) cell = next;
+      snap('Issue');
+    }
+  }
+
+  globalThis.__rtlaFlightClient = (event, ...args) => {
+    if (event === 'row') dispatched.push(args);
+    if (event === 'close') closes++;
+  };
+  try {
+    for (let i = 0; i < bytes.length; i++) {
+      const prev = dispatched.length;
+      input.write(bytes.subarray(i, i + 1));
+      assert(dispatched.length - prev <= 1, 'bytewise fixture unexpectedly grouped dispatches');
+      if (dispatched.length === prev) continue;
+      const [id, tag] = dispatched.at(-1);
+      if (id === 0 && tag === 0) {
+        assert.equal(root.then(value => { sequence = value.sequence; }, reject), undefined);
+        assert.equal(sequence[Symbol.asyncIterator](), sequence);
+        front = 0;
+        snap('Root');
+        if (mode !== 'late') {
+          issue(want);
+          attach('First');
+          if (mode === 'early') {
+            attach('Marker');
+            attach('Second');
+          }
+          subscribe();
+          await Promise.resolve();
+          snap('Assimilate');
+        }
+      } else if (id === 1 && tag !== 120) {
+        front++;
+        snap('Fill');
+        if (mode === 'split' && cell.status === 'fulfilled' && seen === 1) {
+          await reaction;
+          attach('Marker');
+          attach('Second');
+        }
+      }
+    }
+    assert.deepEqual(dispatched, rows);
+    const end = finished(input, { signal: AbortSignal.timeout(2000) });
+    input.end();
+    await end;
+    assert.equal(closes, 1);
+    eof = true;
+    snap('End');
+    if (mode === 'late') {
+      issue(want);
+      subscribe();
+      await Promise.resolve();
+      snap('Assimilate');
+      await reaction;
+      attach('First');
+      attach('Marker');
+      attach('Second');
+    }
+    await reaction;
+    assert.deepEqual(rejects, []);
+    assert.deepEqual(calls.map(entry => entry[0]).sort(), [0, 1, 2, 3, 5, 6]);
+    return trace;
+  } finally {
+    delete globalThis.__rtlaFlightClient;
+    input.destroy();
+  }
+}
+
+let total = 0;
+for (const label of ['zero', 'mixed', 'hint-0', 'hint-1', 'hint-2']) {
+  const profile = hinted(label) ? 'hint' : label;
+  const rows = [
+    ...(hinted(label) ? [[0, 72, 'D' + JSON.stringify(href)]] : []),
+    [1, 120, ''], [0, 0, hinted(label) ? '{"h":null,"sequence":"$1"}' : '{"sequence":"$1"}'],
+    ...insert[profile], [1, 67, ''],
+  ];
+  const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
+    fileURLToPath(import.meta.url), artifacts, out, label], { timeout: 8000, encoding: 'utf8' }), 'base64');
+  assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
+  for (let focus = 1; focus <= insert[profile].length + (profile === 'hint' ? 2 : 3); focus++) {
+    const stem = label + '-' + focus;
+    const config = join(report, stem + '.cfg');
+    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + profile + '"')
+      .replace('Focus = 1', 'Focus = ' + focus));
+    for (const mode of ['early', 'split', 'late']) {
+      const trace = await replay(bytes, rows, focus, mode);
+      conform(stem + '-' + mode, config, trace);
+      total++;
+      if (label !== 'mixed' || focus !== 1 || mode !== 'early') continue;
+      const reordered = structuredClone(trace);
+      const wake = reordered.find(step => step.action === 'Fill');
+      [wake.state.calls[1], wake.state.calls[3]] = [wake.state.calls[3], wake.state.calls[1]];
+      conform('reordered-nested', config, reordered, 20);
+      const lost = structuredClone(trace);
+      lost.find(step => step.action === 'Fill').state.calls.pop();
+      conform('missing-duplicate-registration', config, lost, 20);
+    }
+  }
+}
+console.log(total + ' conforming traces, two rejected controls');

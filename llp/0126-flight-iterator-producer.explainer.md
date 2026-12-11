@@ -1100,6 +1100,43 @@ TLA tree/l4/flight-wire/FlightSingleShot.tla#OwedProgram.
 This is a bounded result with the specified host and observation
 premises, not a Q60 cutoff or a lift of B1–B11.
 
+### B13: Register and deliver callbacks independently of demand
+
+At the exact B12 words, independently choose one observed ordinal of
+the owed program. Issue the same calls as in B12. Once that call has
+returned, let the program attach a direct function, a distinct marker
+and the first function again, in that order, independently of row
+receipt. The first invocation of the repeated function registers a
+nested direct listener on the same cell before returning. Independently
+subscribe once through native `Promise.resolve(cell).then` (LLP 0141
+B7, path N). The other calls have no listeners. The same checked
+interface applies to the exact three-call profile of LLP 0143 B11
+and the joined sites of LLP 0144 B4. See the
+[callback evidence](../docs/support/flight-iterator-callback-evidence.md)
+for the profile, projection and exclusions.
+
+An unattached model write leaves a recipe. The first attachment to
+that recipe parses it immediately. A pending attachment only appends
+and does not deliver. A write that finds a list first initializes the
+cell, then wakes the detached list. There is one fulfillment with the
+correct result per registration, not per function. The successful
+paths never dispatch a reject function.
+TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#Delivery.
+
+Wake order follows the detached list. The nested same-cell grant is
+synchronous and finishes before its parent returns and before the
+next list entry. The native reaction requires the assimilation job
+and the native resolve grant, and is not part of the synchronous
+wake. Attachment and row timing can move that job relative to other
+callbacks or EOF. The result does not imply schedule-independent order.
+TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#Order.
+
+Under weak service fairness for the modeled host and program steps,
+including both native jobs, all these callbacks are owed and delivered.
+TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#OwedCallbacks.
+This is a bounded attachment/callback check, not a new result about
+terminal routing, surplus settlement, parsing, or renderer behaviour.
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:
@@ -1136,6 +1173,7 @@ premises, not a Q60 cutoff or a lift of B1–B11.
 
 ## Invariants
 
+- INV-FLIGHTITERATORCALLBACKS — TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#Delivery
 - INV-FLIGHTSINGLEFRAME — TLA tree/l4/flight-wire/FlightSingleShot.tla#FramePrefix
 - INV-FLIGHTSINGLEORDINALS — TLA tree/l4/flight-wire/FlightSingleShot.tla#OrdinalResults
 
