@@ -2738,3 +2738,15 @@ Q64 A3 and Q65 A2, and checks cell binding, common error reason, optional
 callback silence, and separate native jobs. Broader attachment programs
 and reentrant error delivery remain open. The iterator tally stays
 four open, 72 bounded closed, and two counted FAILs.
+
+### Q69 rejecting renderer boundary
+
+The four archived schedules retain the full call vectors checked by
+[LLP 0278](../../llp/0278-flight-rejecting-x-callbacks.explainer.md).
+A renderer with fixed reads of A1 and B1 would see the same fulfilled
+values within each pair under the existing read syntax and primary
+service premises. The differing Q64 A3 and Q65 A2 observations remain
+in the completed comparison. Both pairs fail full decoded equality.
+The composition cell remains open for pinned renderer correspondence
+on the exact call list and actual React registrations. No renderer
+conformance or new Q61 credit is claimed for these rejecting programs.
