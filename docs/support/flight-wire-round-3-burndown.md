@@ -2695,7 +2695,7 @@ Producer totals stay 17 open and 18 bounded closed.
 
 ### Q69 mixed alternate callback and renderer service
 
-[LLP 0275](../../llp/0275-flight-serviced-alternate-callbacks.explainer.md#rulings)
+[LLP 0275](../../llp/0275-flight-serviced-alternate-callbacks.explainer.md#boundary-contract)
 checks one passive observer per issued site and stable primary
 rendering together for the two alternate words at the LLP 0270
 two-write relay. The audit reproduced 216 distinct states per
