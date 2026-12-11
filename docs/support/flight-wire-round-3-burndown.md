@@ -2887,3 +2887,14 @@ fulfill the tail, observe EOF, discard the unread second value, and
 then return done with undefined. The audit reproduced 16 distinct
 states and five faults. Row 66's concrete pair and wider cancellation
 obligations remain open. No tally change.
+
+### Abstract two-call repeatable reader certificate
+
+[LLP 0288](../../llp/0288-flight-rejecting-x-two-calls.explainer.md)
+checks a separate two-call-per-reader program under the accepting
+word certificate. It retains all four site outcomes and both
+passive registrations. Both readers receive the same item and
+retained rejection under the stated service premises. The model
+allows row dispatch to interleave within a received slice. Concrete
+host checkpoints and producer-to-demand correspondence remain open.
+Q64 and Q65 retain their original programs and counted FAILs.
