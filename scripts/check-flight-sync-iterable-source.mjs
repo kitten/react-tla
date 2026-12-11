@@ -7,10 +7,11 @@ import { dirname, join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { compileFunction } from 'node:vm';
+import { boundProfiles } from './flight-sync-iterable-bound.mjs';
 import { leaves, profiles } from './flight-sync-iterable-profiles.mjs';
 
-const [arg] = process.argv.slice(2);
-assert(arg, 'usage: NODE_ENV=production node scripts/check-flight-sync-iterable-source.mjs <pinned .react directory>');
+const [arg, mode] = process.argv.slice(2);
+assert(arg, 'usage: NODE_ENV=production node scripts/check-flight-sync-iterable-source.mjs <pinned .react directory> [--row-bound]');
 assert.equal(process.env.NODE_ENV, 'production');
 const artifacts = resolve(arg);
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -61,6 +62,7 @@ async function produce(profile, latePipe) {
 }
 
 function observe(profile, root) {
+  if (profile.observe) return profile.observe(root);
   const { shape, self } = profile;
   const { sequence, alias } = root;
   assert.deepEqual(Reflect.ownKeys(root),
@@ -140,7 +142,9 @@ async function replay(profile, word, ends, timing) {
 }
 
 let replays = 0;
-for (const profile of profiles) {
+assert(mode === undefined || mode === '--row-bound');
+const suite = mode ? boundProfiles : profiles;
+for (const profile of suite) {
   const word = await produce(profile, false);
   const late = await produce(profile, true);
   const parts = [
@@ -148,18 +152,26 @@ for (const profile of profiles) {
     [1, word.length - 1, word.length],
     Array.from({ length: word.length }, (_, i) => i + 1),
   ];
-  if (profile.self) {
+  if (mode) {
+    let offset = 0;
+    for (const row of profile.rows.slice(0, -1)) {
+      offset += row.length;
+      parts.push([offset, word.length], [offset - 1, offset + 1, word.length]);
+    }
+  } else if (profile.self) {
     const boundary = profile.rows[0].length;
     parts.push([boundary, word.length], [boundary - 1, boundary + 1, word.length]);
   }
   for (const ends of parts) {
     for (const timing of ['early', 'late-root', 'late-drain']) {
-      await replay(profile, timing === 'late-root' ? late : word, ends, timing);
-      replays++;
+      for (const bytes of mode ? [word, late] : [timing === 'late-root' ? late : word]) {
+        await replay(profile, bytes, ends, timing);
+        replays++;
+      }
     }
   }
 }
 for (const file of [serverFile, clientFile]) {
   console.log(file.split('/').at(-1), createHash('sha256').update(readFileSync(file)).digest('hex'));
 }
-console.log(profiles.length + ' fixed authors, ' + replays + ' decoded replays');
+console.log(suite.length + ' fixed authors, ' + replays + ' decoded replays');
