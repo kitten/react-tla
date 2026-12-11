@@ -2812,3 +2812,17 @@ reproduced 3,962 distinct states and eight faults. The historical
 word receives the definition before the forwarding row. The reverse
 order is abstract only. Public-author reachability remains open,
 and producer totals remain 15 open and 20 bounded closed.
+
+### Q69 ordinary-only incomplete transport
+
+[LLP 0092](../../llp/0092-flight-client.explainer.md#b1-a-row-is-not-a-read)
+and the archived client checks support an ordinary-only program
+that observes a fulfilled root and then its child callback. With
+the same authored fulfillment, a retained complete child row
+supplies that fulfillment. The root-only receipt cut completes
+the callback with the missing-slot transport error. An explicit
+authored E retains its own rejection when received. The analogous
+omitted-E comparison is source-derived. This bounds ordinary-slot
+service under normal non-partial EOF. The mixed ordinary/stream
+comparison in [LLP 0262](../../llp/0262-flight-transport-envelope.explainer.md)
+still needs concrete correspondence. No tally change.
