@@ -2284,3 +2284,11 @@ exhausted 29,196 states. Fifteen faults and 12 witnesses fired, and
 schedules one adoption and observes assimilation separately from its
 user reaction. Competing adoptions and cross-handle order remain
 outside the scope. Counts are unchanged.
+
+The audited two-adoption batch in `e9d96a4` records six fixed
+[mixed-root programs](flight-mixed-callback-evidence.md).
+Both graphs exhausted 34,605 states, six faults and five witnesses
+fired, 24 new traces conformed and two altered traces were rejected.
+The 75 earlier traces still conform. The wider callback cells stay
+open for other ordinal pairs, sibling listeners and larger adoption
+groups. Counts are unchanged.

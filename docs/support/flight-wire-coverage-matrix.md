@@ -1109,9 +1109,10 @@ composition/Q61 remain outside the ruling.
 
 [The mixed-root direct callback slice](flight-mixed-callback-evidence.md)
 covers only the first `f1` yield in the four exact programs. The
-same evidence note also records one native adoption at selected
-LLP 0156 and LLP 0157 sites. Other ordinals, competing adoptions
-and cross-handle order keep the broader cells open.
+same evidence note also records single adoptions and six exact
+two-adoption programs at selected LLP 0156 and LLP 0157 sites.
+Other ordinal pairs, direct sibling listeners and larger adoption
+groups keep the broader cells open.
 
 [The mixed-root slicing ruling](flight-mixed-iterator-slices.md)
 closes one word/blocks/slicing cell each in LLPs 0156–0157 for the
