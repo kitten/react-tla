@@ -1,0 +1,204 @@
+# Bounded joint ordinary Flight production and observation
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Q69, pinned experimental webpack Node main production Flight
+**Date:** 2026-12-11
+
+## Intent and status
+
+Propose bounded Q69 eligibility for the successful joint main-only
+production row of the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+The bound crosses registered homes, scalar placements and iterator
+roles in complete responses. It builds on
+[Joint Root 9](0238-flight-joint-root-bound.explainer.md) and tests the
+producer and observed roles from
+[LLP 0134 B1–B6](0134-flight-producer-word-certificate.explainer.md#b1-classify-every-occurrence-before-scheduling)
+together.
+
+## Behaviour
+
+### B1: Cross two registration homes with two scalar placements
+
+Prose-only. Use distinct arrays X and Y, each `[7]`. A Set contains
+X then Y. A Map maps Y to `'right'` and X to `'left'` in that order.
+The root has `dag: [X, X]`, two fields `p, again` for one native
+Promise, and `q` for a distinct native Promise. The first Promise
+fulfills with a record containing the Set, Map, X and the same
+`q` handle. After that record is published, `q` fulfills with the
+Set itself.
+
+- **Root-field home.** Root registers the Set and Map in that
+  order before the DAG. X and Y first appear in the Set outline.
+  The Map keys read that outline. Both results read the constructor
+  destinations in the closed root.
+- **Result-field home.** Root registers X in the first DAG slot.
+  The first Promise's result record registers the Set and Map.
+  The Set outline reads X from the closed root and defines Y.
+  The Map outline reads X from the closed root and Y from the
+  completed Set outline. The second result reads the Set
+  destination in the first result record.
+
+In each home, the root and the first result have separate Dates at
+`2001-02-03T04:05:06.000Z` and share `Symbol.for('q69.joint.family')`.
+The field placement uses ordered `symbol, date` fields first in each
+record. The index placement uses one initial `slots: [date, symbol]`
+field. Symbol registration is shared. Both Date slots serialize as
+inline values and revive as distinct allocations with equal epochs.
+
+### B2: Cross the homes and placements with three sequence roles
+
+Prose-only. Each of the four combinations in B1 has a variant with
+no sequence, one with a native single-shot async generator (`x`),
+and one with a repeatable async iterable (`X`). The sequence, if
+present, is the final root field. In both sequence variants the
+producer yields one fresh `{value: '$🍐'}` record and returns
+`'done'`. Iterator outcomes have fresh object identities disjoint
+from the ordinary graph.
+
+Release the two settlements in order and, when present, the item
+before the return. Enumerate all six order-preserving merges of the
+settlement and sequence pairs. A separate production turn services
+each release. Use both pipe before the gated releases and pipe after
+all releases. This gives 12 authors, 52 distinct complete words
+and 104 captures. The independent row recipes specify the prefix,
+owner IDs, the outline contents and lookup paths, both Promise model
+rows, and the iterator start, item, return outline and referencing
+close. Every word has one import-first symbol definition. Each
+sequence reuses its start ID for the item and close, with a separate
+return outline immediately before the close. The capture must
+match every byte and reach normal producer end.
+
+### B3: Observe retained identities and service through clean EOF
+
+Prose-only. Each replay subscribes to the root once, through both
+sites of the first Promise and through the second Promise. It
+compares field order, scalar values and native brands, the ordered
+Set and Map entries, the distinct equal arrays and their aliases
+through the DAG and result, both Date allocations, the registry
+symbol, both distinct strong handles and their repeated sites,
+the first result's shared allocation, and the bare result's
+identity with the registered Set.
+
+The single-shot program calls the one self cursor three times.
+The repeatable program gets two distinct self cursors from the
+factory and calls each three times. Within each group the calls
+are consecutive, zero-argument and issued without waiting. Each
+reader grants in call order: the item, the explicit return and a
+surplus `done: true` with undefined value. The repeatable readers
+observe the same retained item allocation. The surplus check
+projects `done` and `value`.
+
+For each word, exercise every partition at complete-row boundaries
+and one bytewise partition. Drain with root and result demand issued
+early and calls after EOF, root and calls issued early and result
+demand after EOF, or everything after EOF. The no-sequence variant
+uses early result demand and all-late demand. Early groups start
+in the root grant. After each delivery step the driver verifies
+which early grants have occurred, including absence of a root
+before its complete row, absence of each result before its row,
+and absence of the terminal and surplus before the close. Every
+run completes the designated demand.
+
+## Boundary contract
+
+Use the pinned production server and public Node main client,
+same-realm native values, a healthy accepting writable, independent
+gates, unchanged bytes, successful transport and normal EOF. The
+pinned build enables Flight ledgers and the authors emit no ledger,
+hint or diagnostic rows. Each replay waits one event-loop turn
+between offers. Row partitions enumerate the ways to batch the
+fixed complete rows, and the bytewise run checks cuts inside their
+headers and bodies, including the UTF-8 item. The producer schedules
+isolate the releases and the consumer schedules fix the demand sites.
+
+## Sources
+
+[LLP 0238 B1–B3](0238-flight-joint-root-bound.explainer.md#b1-produce-three-fifo-words-for-a-fixed-author)
+gives the exact predecessor with one result and one `x` handle.
+[LLP 0134 B8–B9](0134-flight-producer-word-certificate.explainer.md#b8-close-the-joint-domain-by-two-inductions)
+gives the reservation and rank arguments and their family premises.
+[LLP 0157 B8](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b8-the-ledger-flag-bridge-extends-to-mx)
+covers the mixed repeatable source bridge.
+The [closed-outline admission audit](../docs/support/flight-collection-row-boundary.md)
+identifies when successful publication fails to create an actual
+retained registration. Here the exact backward paths through
+`$0:set` and the first result's `:set` field establish the two
+registered destinations before the bare result reads them.
+
+## Invariants
+
+The source checker asserts the complete word, release prefixes on
+the early pipe, delivery-boundary grants, ordered observations,
+alias identities and drain described in B1–B3.
+
+## Model
+
+Joint Root 9's existing formal model covers its three exact words
+and fair row-prefix interleavings. The new checker enumerates the
+finite source and public-demand programs in B1–B3. Its certificate
+has distinct reservations for the two strong Promise owners and
+each private outline, a single symbol definition, and one start
+owner when a sequence is present. Constructor aliases name
+registered destinations and model aliases name the first ordinary
+slot or private list member. The checked recipes and observation
+oracle are independent of the capture. The broader token and rank
+reasoning of LLP 0134 still depends on the registration premise
+of its family argument.
+
+## Rulings
+
+**Proposed Q69 row ruling.** Grant bounded positive producer and
+observed-role eligibility for the successful joint main-only
+production row at exactly the B1–B3 family. Keep the original
+matrix row open beyond that bound. Preserve Joint Root 9's
+separate formal scope and the existing Q64 and Q65 counts.
+
+The immediate source residual is first materialization of a shared
+Map or Set as a whole Promise result without a retained source
+registration. The audited bare-first and field-first orders both
+complete and preserve contents, with different alias partitions.
+The written closed-outline task-root admission test can admit that
+author, so a completed earlier model cannot serve as the general
+registration premise for LLP 0134. A general producer argument
+needs to characterize actual registration, including the bare
+constructor marker branch, or explicitly repair admission.
+B1 uses a registered field before every bare result lookup.
+
+Even in the registered fragment, remaining successful cases include
+other DAG shapes and outline orders, first-discovered nested
+Promises, further Date and symbol slots and identity patterns,
+binary and long-text reservations, and any applicable extended
+mixed-root roles from the original row. The checked programs fix
+one item, one explicit return, one or two readers, and three calls
+per reader. Other outcome trees, stream lengths, placements,
+reader counts and call timings require producer and retained
+service correspondence. All captured words place the symbol
+definition first. Late import writers under other flush cuts,
+backpressure, other byte partitions and schedules, and the
+general fair completion argument remain beyond this evidence.
+The proposed ruling carries neither a Q60 cutoff nor a
+renderer or Q62 grade.
+
+## Verification and completion
+
+At local base `6034b1b`, use lock-matched offline dependencies,
+native everystate 0.4.7 and stamp-matched artifacts for
+[react.sha](../react.sha). From the evidence checkout with those
+dependencies available:
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightJointRoot --timings
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-joint-production-source.mjs <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline check:pairing
+```
+
+The Joint Root 9 model exhausted 60,767 generated and 12,192
+distinct states. The new [source checker](../scripts/check-flight-joint-production-source.mjs)
+matched 104 captures and completed 74,136 replays. The four
+six-row words use 299–325 UTF-8 bytes and have two programs with
+33 partitions each. The 48 ten-row words use 357–383 bytes and
+have three programs with 513 partitions each. The checker prints
+each exact word's byte length and SHA-256.
