@@ -3,18 +3,22 @@ EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS Profile, Focus
 TextYieldWord == Profile \in {"text-yield-scalar", "text-yield-record", "text-yield-text"}
+RecordYieldWord == Profile \in {"one-record", "adjacent-records", "record-text"}
 LongFieldsWord == Profile \in {"long-fields-one", "long-fields-distinct", "long-fields-equal"}
 TwoFields == LongFieldsWord /\ Profile # "long-fields-one"
 ReturnWord == TextYieldWord \/ LongFieldsWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
 HasReturnDef == Profile \in {"record-long", "text", "text-yield-text"}
 Items == CASE TextYieldWord -> <<"long-item", "empty">>
            [] LongFieldsWord -> <<"item">>
+           [] Profile = "one-record" -> <<"record-item">>
+           [] Profile = "adjacent-records" -> <<"record-first", "record-second">>
+           [] Profile = "record-text" -> <<"record-item", "utf8">>
            [] ReturnWord -> <<"record-item">>
            [] Profile = "zero" -> <<>>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
-Want == Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
+Want == IF RecordYieldWord THEN 4 ELSE Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
 \* Regular dispatches after the root: text item, definitions, writer 2, C"$2".
 LongFieldsDefinitions ==
   IF TwoFields THEN <<"dollar-text", IF Profile = "long-fields-equal" THEN "dollar-text" ELSE "unicode-text">>
@@ -31,10 +35,14 @@ Outcome == CASE LongFieldsWord -> <<"done", LongFieldsValue>>
              [] OTHER -> "done"
 \* Older return words have two item dispatches and at most one return definition.
 CloseAt == IF LongFieldsWord THEN 3 + Len(LongFieldsDefinitions)
-           ELSE IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal
+           ELSE IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal + (CASE Profile = "adjacent-records" -> 3
+                                [] RecordYieldWord -> 1
+                                [] OTHER -> 0)
 DirectText == IF LongFieldsWord THEN FALSE ELSE Outcome \in {"empty", "utf8"}
+RecordAt == IF Profile = "adjacent-records" THEN 5 ELSE 2
 WriteAt == IF ReturnWord
            THEN CloseAt
+           ELSE IF RecordYieldWord THEN RecordAt
            ELSE IF Focus < Terminal THEN Focus ELSE Terminal
 ASSUME Focus \in 1..Want /\ (ReturnWord => Focus = Terminal)
 

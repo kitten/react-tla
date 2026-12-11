@@ -986,6 +986,35 @@ The script also runs `done-missing-settlement` as a liveness control:
   not a TLAPS proof. It is not a link to source. The source facts are
   prose. It supplies no Q60 bound and no Q62 qualified pass.
 
+### B14: Callback delivery at a selected record yield
+
+The [bounded callback evidence](../docs/support/flight-record-yield-callback-evidence.md)
+covers one selected record-yield site per program in the shared
+LLP 0150/0151 attachment and callback cell. Definitions for that
+record are already dispatched when its model row writes the cell.
+Before the model row, a reserved cell stays pending. After the
+model row, the cell holds a resolved recipe until an independent
+attachment initializes it, unless an earlier attachment already
+caused eager initialization and delivery.
+TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordBoundary.
+
+The three direct registrations are independent even when the first
+and last use the same function. The pending list detaches, and its
+direct entries run in registration order. The nested registration
+on the initialized cell runs before the first callback returns.
+The native reaction follows the grant to the assimilating resolver
+and cannot run inside the synchronous wake.
+TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordDelivery.
+TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordOrder.
+
+Under weak service for the modeled actions, the bounded calls and
+EOF occur and the selected callback program finishes.
+TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordCallbacksCompleted.
+Exclusion controls witness the pending list at the last definition,
+a written unattached recipe, a native reaction after EOF, and a
+native reaction between the first direct wake and later attachments.
+TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordWitness.
+
 ## Q69 bounded evidence for record yields
 
 **Q69 ruling.** The following checks close the listed dimensions only for the

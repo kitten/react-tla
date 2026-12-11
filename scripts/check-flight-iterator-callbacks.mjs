@@ -8,17 +8,19 @@ import returnMutants from '../tree/l4/flight-wire/return-callbacks.mutants.mjs';
 import textYieldMutants from '../tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs';
 
 import longFieldsMutants from '../tree/l4/flight-wire/long-fields-callbacks.mutants.mjs';
+import recordYieldMutants from '../tree/l4/flight-wire/record-yield-callbacks.mutants.mjs';
 
 const longFields = process.argv[2] === '--long-fields';
+const recordYields = process.argv[2] === '--record-yields';
 const textYields = process.argv[2] === '--text-yield-returns';
 const returns = longFields || textYields || process.argv[2] === '--returns';
 const base = 'FlightIteratorCallbacks';
 const returnModel = 'FlightReturnCallbacks';
-const model = longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
+const model = recordYields ? 'FlightRecordYieldCallbacks' : longFields ? 'FlightLongFieldsCallbacks' : textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
 const dir = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const bin = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
-const [out] = process.argv.slice(returns ? 3 : 2);
-assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields] <new report dir>');
+const [out] = process.argv.slice(returns || recordYields ? 3 : 2);
+assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns|--long-fields|--record-yields] <new report dir>');
 const report = resolve(out);
 mkdirSync(report);
 const deadline = Date.now() + 8 * 60_000;
@@ -68,7 +70,15 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
   }
 }
 
-if (returns) {
+if (recordYields) {
+  for (const [profile, focus] of [['one-record', 1], ['adjacent-records', 2], ['record-text', 1]]) {
+    run(profile, profile, focus);
+    run(profile + '-live', profile, focus, { live: true });
+    for (const edit of recordYieldMutants) {
+      run(profile + '-' + edit.name, profile, focus, { live: Boolean(edit.config), property: edit.property, edit });
+    }
+  }
+} else if (returns) {
   const profiles = longFields ? ['long-fields-one', 'long-fields-distinct', 'long-fields-equal'] :
     textYields ? ['text-yield-scalar', 'text-yield-record', 'text-yield-text'] :
     ['scalar', 'record-inline', 'record-long', 'text'];

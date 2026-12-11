@@ -10,11 +10,12 @@ import { fileURLToPath } from 'node:url';
 
 import { profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
 
+const recordYields = process.argv[2] === '--record-yields';
 const longFields = process.argv[2] === '--long-fields';
 const textYields = process.argv[2] === '--text-yield-returns';
 const returns = longFields || textYields || process.argv[2] === '--returns';
-const [artifacts, out, capture] = process.argv.slice(returns ? 3 : 2);
-assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns|--long-fields] <.react dir> <new report dir>');
+const [artifacts, out, capture] = process.argv.slice(returns || recordYields ? 3 : 2);
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns|--long-fields|--record-yields] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const source = resolve(artifacts, 'source');
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -26,18 +27,42 @@ const load = createRequire(join(source, 'build/node_modules/react/package.json')
 const href = 'https://example.test';
 const hinted = label => label.startsWith('hint-');
 
+const firstLeaf = '$' + 'a'.repeat(1365);
+const secondLeaf = 'é'.repeat(1366);
+const thirdLeaf = 'b'.repeat(1366);
+const recordProfiles = {
+  'one-record': {
+    items: [{ leaf: firstLeaf }], focus: 1, label: 'record-item', fill: 2,
+    rows: [[2, 84, firstLeaf], [1, 0, '{"leaf":"$2"}']],
+  },
+  'adjacent-records': {
+    items: [{ x: firstLeaf, y: secondLeaf }, { leaf: thirdLeaf }],
+    focus: 2, label: 'record-second', fill: 5,
+    rows: [[2, 84, firstLeaf], [3, 84, secondLeaf], [1, 0, '{"x":"$2","y":"$3"}'],
+      [4, 84, thirdLeaf], [1, 0, '{"leaf":"$4"}']],
+  },
+  'record-text': {
+    items: [{ leaf: firstLeaf }, 'é'], focus: 1, label: 'record-item', fill: 2,
+    rows: [[2, 84, firstLeaf], [1, 0, '{"leaf":"$2"}'], [1, 84, 'é']],
+  },
+};
+
 if (capture) {
   const { createElement } = load('react');
   const { prefetchDNS } = load('react-dom');
   const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
   function Hint() {
-    for (let i = 0; i < 2 - Number(capture.at(-1)); i++) prefetchDNS(href);
+    const calls = recordYields ? 1 : 2 - Number(capture.at(-1));
+    for (let i = 0; i < calls; i++) prefetchDNS(href);
     return null;
   }
   async function* authored() {
     if (hinted(capture)) {
       for (let i = 0; i < Number(capture.at(-1)); i++) prefetchDNS(href);
       yield '';
+    } else if (recordYields) {
+      await null;
+      for (const value of recordProfiles[capture].items) yield value;
     } else if (capture === 'mixed') {
       yield [1];
       yield '';
@@ -49,7 +74,7 @@ if (capture) {
   sink.on('data', data => bytes.push(data));
   const end = finished(sink, { signal: AbortSignal.timeout(3000) });
   const sequence = authored();
-  renderToPipeableStream(hinted(capture) ? { h: createElement(Hint), sequence } : { sequence }, {}, {
+  renderToPipeableStream(hinted(capture) || recordYields ? { h: createElement(Hint), sequence } : { sequence }, {}, {
     onError(error) { sink.destroy(error); },
   }).pipe(sink);
   await end;
@@ -89,11 +114,11 @@ function conform(label, config, trace, expected = 0) {
   assert.equal(run.status, expected, run.stdout + run.stderr);
 }
 
-async function replay(bytes, rows, focus, mode, terminal) {
+async function replay(bytes, rows, focus, mode, terminal, recordYield) {
   const trace = [{}], calls = [], dispatched = [], rejects = [];
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
-  const want = terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const want = recordYield ? 4 : terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
   let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
   function snap(action) {
     const phase = cell ? ({
@@ -120,6 +145,10 @@ async function replay(bytes, rows, focus, mode, terminal) {
         assert.deepEqual(Object.keys(value.value), Object.keys(terminal.value));
         token = ['done', fieldSlots(value.value)];
       } else token = terminal.label;
+    } else if (recordYield) {
+      assert.deepEqual(value, { done: false, value: recordYield.items[focus - 1] });
+      assert(Object.hasOwn(value, 'value'));
+      token = recordYield.label;
     } else if (value.done) {
       assert.equal(token, undefined);
       token = 'done';
@@ -189,16 +218,21 @@ async function replay(bytes, rows, focus, mode, terminal) {
         snap('Root');
         if (mode !== 'late') {
           issue(longFields && mode === 'writer' ? focus : want);
-          if (mode !== 'writer' && mode !== 'deferred') await attachProgram(mode);
+          if (mode !== 'writer' && mode !== 'deferred' && mode !== 'definition') await attachProgram(mode);
         }
-      } else if (front >= 0 && (terminal || (id === 1 && tag !== 120))) {
+      } else if (front >= 0 && (terminal || recordYield || (id === 1 && tag !== 120))) {
         front++;
         snap('Fill');
         if (mode === 'writer' && id === terminal.writerId && tag === 0) {
           assert.equal(cell.status, 'pending');
           await attachProgram(mode);
         }
-        if (mode === 'deferred' && tag === 67) {
+        if (mode === 'definition' && front === recordYield.fill - 1) {
+          assert.equal(tag, 84);
+          assert.equal(cell.status, 'pending');
+          await attachProgram(mode);
+        }
+        if (mode === 'deferred' && (recordYield ? front === recordYield.fill : tag === 67)) {
           assert.equal(cell.status, 'resolved_model');
           await attachProgram(mode);
         }
@@ -301,7 +335,46 @@ async function returnTraces() {
   console.log(conforming + ' conforming terminal traces, ' + rejected + ' rejected controls');
 }
 
-if (returns) await returnTraces();
+async function recordYieldTraces() {
+  let conforming = 0, rejected = 0;
+  for (const [label, profile] of Object.entries(recordProfiles)) {
+    const rows = [
+      [0, 72, 'D' + JSON.stringify(href)],
+      [1, 120, ''], [0, 0, '{"h":null,"sequence":"$1"}'],
+      ...profile.rows, [1, 67, ''],
+    ];
+    const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
+      fileURLToPath(import.meta.url), '--record-yields', artifacts, out, label],
+    { timeout: 8000, encoding: 'utf8' }), 'base64');
+    assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
+    const config = join(report, label + '.cfg');
+    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + label + '"')
+      .replace('Focus = 1', 'Focus = ' + profile.focus));
+    for (const mode of ['early', 'definition', 'deferred', 'split', 'late']) {
+      const trace = await replay(bytes, rows, profile.focus, mode, undefined, profile);
+      conform(label + '-' + mode, config, trace);
+      conforming++;
+      if (mode !== 'early') continue;
+      const at = trace.findIndex(step => step.action === 'Fill' && step.state.front === profile.fill);
+      assert.deepEqual(trace[at].state.calls.map(([id]) => id), [1, 3, 0, 6, 2]);
+      for (const [name, edit] of [
+        ['on-definition', copy => { copy[at - 1].state.calls = copy[at].state.calls; }],
+        ['missing-repeat', copy => { copy[at].state.calls.pop(); }],
+        ['out-of-order-reentry', copy => { copy[at].state.calls.reverse(); }],
+        ['reaction-inside-wake', copy => { copy[at].state.calls.push([5, profile.label]); }],
+      ]) {
+        const copy = structuredClone(trace);
+        edit(copy);
+        conform(label + '-' + name, config, copy, 20);
+        rejected++;
+      }
+    }
+  }
+  console.log(conforming + ' conforming record-yield traces, ' + rejected + ' rejected controls');
+}
+
+if (recordYields) await recordYieldTraces();
+else if (returns) await returnTraces();
 else await legacyTraces();
 
 async function legacyTraces() {
