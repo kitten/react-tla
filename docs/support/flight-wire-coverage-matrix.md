@@ -1096,3 +1096,8 @@ order, other programs, composition and Q61 remain outside the ruling.
 closes one LLP 0159 attachment/callback cell for the second yield
 of the exact two-item one-window program. The root grant and callback
 registration are distinct. Other ordinals and composition/Q61 stay open.
+
+[The Blob-outcome slicing ruling](flight-outcome-blob-slices.md)
+closes one LLP 0158 word/blocks/slicing cell for the six B37 words
+and their positive FIFO landmarks. It does not cover arbitrary cuts,
+pressure, unobserved producer orders or composition/Q61.

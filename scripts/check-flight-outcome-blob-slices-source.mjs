@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { loadProductionFlight } from './flight-production-replay.mjs';
-import { orders, owners, produce } from './flight-outcome-blob-fixture.mjs';
+import { orders, owners, produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: check-flight-outcome-blob-slices-source.mjs <local .react dir>');

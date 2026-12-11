@@ -1,7 +1,7 @@
 # Positive FIFO slices of the fixed Blob outcome words
 
 [LLP 0158 B37](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md#b37-check-the-fixed-blob-outcome-words-at-positive-fifo-cuts)
-supplies evidence for the Q69 word/blocks/slicing cell on base `dad1d84`.
+records the Q69 word/blocks/slicing ruling for the exact scope below, checked on base `dad1d84`.
 Use React `f732f2ad70f3`, production webpack Node, the single-shot
 root `{sequence: g}` without authored ledger use, and one whole Blob
 yield and a distinct whole Blob return. Each Blob has one positive

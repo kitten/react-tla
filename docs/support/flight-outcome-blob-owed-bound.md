@@ -17,8 +17,9 @@ primary profile and two in the alternate. Each read list ends in done.
 
 This ruling closes these three cells in LLP 0158 only, at the two checked
 profiles. The [separate callback ruling](flight-blob-outcome-callback-evidence.md)
-covers one selected ordinal at a time. Word and slicing and composition
-remain open. No proof of byte partitions, pressure, exact batch order,
+covers one selected ordinal at a time. The [separate slicing ruling](flight-outcome-blob-slices.md)
+covers six exact words and their landmarks. Composition remains open.
+No proof of arbitrary byte partitions, pressure, exact batch order,
 or equality of separate and composed runs is attempted. The profile
 adds no Q60 cutoff, no wider producer-role support and no Q61 lift.
 It does not cover X, multiple handles/readers/items, mixed roots,

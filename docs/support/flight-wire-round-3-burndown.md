@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 24 | 52 | 2 |
+| Iterator evidence cells | 78 | 23 | 53 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -32,7 +32,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0154 long text return | 1 | 5 | 0 |
 | LLP 0156 single-shot mixed roots | 4 | 2 | 0 |
 | LLP 0157 repeatable mixed roots | 4 | 2 | 0 |
-| LLP 0158 outcome Blob leaves | 2 | 4 | 0 |
+| LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
 | LLP 0159 root Blob fields | 2 | 4 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
@@ -2225,3 +2225,12 @@ The merged callback module also passed the selected shared checks
 for the earlier Blob-outcome and base profiles. Counts are 27
 producer rows and 24 iterator cells open, eight bounded producer
 rows and 52 bounded cells closed, and two counted FAILs.
+
+The audited Blob-outcome slicing batch in `8e48801` closes one
+LLP 0158 cell at the [six-word ruling](flight-outcome-blob-slices.md).
+The byte graph exhausted 3,262 states and all nine controls fired.
+Pinned replay matched 10,341 landmark edges plus six all-cuts
+paths. The integrated fixture also passed the earlier B35 and B36
+source replays. Counts are 27 producer rows and 23 iterator cells
+open, eight bounded producer rows and 53 bounded cells closed,
+and two counted FAILs.
