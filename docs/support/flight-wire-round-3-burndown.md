@@ -1682,3 +1682,12 @@ The audit closed 107 emitted obligations (summary 110, three internal
 PICK entries). The +2 cursor control leaves the R3686 equation and
 the store claim open. The live bridge is guarded, with no reachability
 or coverage claim.
+
+The audited retained-prefix step in `119d4b3` preserves the
+renamed completed-token relation across a supplied driver-only R3686
+at a removed slot. If the next driver cursor is kept, its selector
+position equals the unchanged smaller cursor. Allocator and queue
+frames apply to this store, not its preceding symbol publication.
+The audit closed 112 emitted obligations (summary 114) and the
+shifted next-position control left one open. No matched action
+existence, temporal extension or coverage closes.
