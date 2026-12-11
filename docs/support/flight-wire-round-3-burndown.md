@@ -9,8 +9,8 @@ with no qualified pass.
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | See iterator ledger |
-| Iterator families | 13 | 10 | 3 | See cells below |
-| Iterator evidence cells | 78 | 13 | 63 | 2 |
+| Iterator families | 13 | 9 | 4 | See cells below |
+| Iterator evidence cells | 78 | 12 | 64 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -25,7 +25,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0126 single-shot | 0 | 6 | 0 |
 | LLPs 0143–0144 hint/text yields | 0 | 6 | 0 |
 | LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
-| LLP 0149 long fields | 1 | 5 | 0 |
+| LLP 0149 long fields | 0 | 6 | 0 |
 | LLPs 0150–0151 record yields | 0 | 6 | 0 |
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
@@ -2470,3 +2470,13 @@ projection and conditional React service. The iterator tally is 13 open,
 These are separate decisions. The two counted failures remain the exact
 Q64 and Q65 pairs. A bounded ruling or an abstract proof of an individual
 obligation does not change the Round 3 exit criterion.
+
+### Q69 long-field return composition
+
+[LLP 0149 B14](../../llp/0149-flight-iterator-record-long-fields.explainer.md)
+closes the composition cell for the three exact successful complete-row
+programs. The fair graphs exhausted at 1,038, 1,302 and 1,302 distinct
+states. Swapping the distinct field definitions violates `LongFieldReadiness`.
+The 36 pinned replays matched, and the merged checker reproduced the
+earlier 69 composition and 36 record-yield replays. The iterator tally
+is 12 open, 64 bounded closed, and two counted FAILs.
