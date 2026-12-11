@@ -53,15 +53,18 @@ ToSet(q) == {q[i] : i \in DOMAIN q}
 CountModels(q) == Cardinality({i \in DOMAIN q: q[i] \in Models})
 Ends == Len(s.wire) = Len(RootLedger) + 4 + Len(RetryLedger(1)) + Len(RetryLedger(2))
 
-Init ==
-  \E profile \in {1, 2}, a,b \in BOOLEAN:
-    \E slot \in (IF profile = 1 THEN 1..8 ELSE 1..10):
-      s = [profile |-> profile, write |-> <<a,b>>, slot |-> slot,
+Initial(profile, a, b, slot) ==
+  [profile |-> profile, write |-> <<a,b>>, slot |-> slot,
            settled |-> {}, pings |-> <<>>, tried |-> <<>>, piped |-> FALSE,
            nextId |-> 1, created |-> {<<0,-1,0>>}, debt |-> 1, ledger |-> <<>>, models |-> <<>>,
            wire |-> <<>>, flushEnds |-> <<>>, received |-> 0, closed |-> FALSE, eof |-> FALSE,
            kind |-> FALSE, totals |-> {}, units |-> {}, edges |-> {}, bits |-> {},
            rootDemand |-> FALSE, handles |-> <<>>, demand |-> FALSE, result |-> ""]
+
+Init ==
+  \E profile \in {1, 2}, a,b \in BOOLEAN:
+    \E slot \in (IF profile = 1 THEN 1..8 ELSE 1..10):
+      s = Initial(profile, a, b, slot)
 
 Settle(j) ==
   /\ j \in Ps \ s.settled

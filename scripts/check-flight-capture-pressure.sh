@@ -6,7 +6,9 @@ set -- "$jar" "$engine_out"
 mkdir "$2"
 reports=$(cd "$2" && pwd)
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-model=$root/tree/l4/flight-wire/FlightCapturePressure
+models=$root/tree/l4/flight-wire
+module=FlightCapturePressure
+model=$models/$module
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
@@ -15,7 +17,7 @@ cd "$reports"
 
 run() {
   label=$1 expected=$2 status=0
-  engine_tlc 1 "$label.states" "$label.cfg" FlightCapturePressure >"$label.log" 2>&1 || status=$?
+  engine_tlc 1 "$label.states" "$label.cfg" "$module" >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
   case $expected in
     pass)
@@ -74,3 +76,11 @@ control keephanded '' '' NoDuplicateOrLoss
 fault bypass main
 sed -e 's/^INVARIANTS .*/INVARIANT LedgerFirst/' -e '/^PROPERTIES/d' bypass-main.cfg >bypass-main-rejected.cfg
 run bypass-main-rejected LedgerFirst
+
+# Exact root-stop witnesses, separate from the abstract staging witness set.
+module=FlightCaptureRootPressure
+cp "$models/$module.tla" "$models/FlightCaptureFamily.tla" .
+for w in NoRetainedResults NoDetachedRetry; do
+  sed "s/^INVARIANTS .*/INVARIANT $w/" "$models/$module.cfg" >"witness-$w.cfg"
+  run "witness-$w" "$w"
+done
