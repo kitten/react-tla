@@ -224,6 +224,43 @@ authored shared Date identity across separate materialized slots
 in the ordinary production domain. It changes neither this
 completed-pair observation nor the proof.
 
+### B5: Check the joint producer and service seam at a finite bound
+
+The checked input has dense root `[P, Q, P, R]` and three distinct
+strong Promises which fulfill once. The root row has been written before
+any result retry. Let `H = {d, s: t}`, with `d` a valid Date, `s` and `t`
+distinct ordinary registry symbols, and `e` either `d`, a distinct Date
+at the same epoch, or a distinct Date one millisecond later. The ordered
+results are `P → {s, h: H, d, again: t}`,
+`Q → {s: t, h: H, d, e, again: s}` and `R → d` or `R → s`.
+The six author profiles check every retry permutation, both physical
+homes for H, both key reservation orders, queue cuts, FIFO row receipt
+and demand before or after receipt/EOF. At the bound each completed word
+has four regular model rows and two symbol definition rows.
+
+- TLA tree/l4/flight-wire/FlightOrdinaryDateSymbol.tla#ProducerAccounting
+  checks unique row IDs, first-key charges, pending conservation,
+  both queue orders and normal close.
+- TLA tree/l4/flight-wire/FlightOrdinaryDateSymbol.tla#OrderedObservation
+  checks ordered own slots, row routing, designated result values and
+  the unmodified slots during pending-symbol and foreign-path writes.
+- TLA tree/l4/flight-wire/FlightOrdinaryDateSymbol.tla#AliasObservation
+  checks the shared H and its one Date slot, Date identity loss across
+  distinct materializations even for shared authored d, and no merge
+  of equal-epoch, distinct Dates. Symbol equality is checked by the
+  fixed key at each occurrence in OrderedObservation.
+- TLA tree/l4/flight-wire/FlightOrdinaryDateSymbol.tla#Completes
+  checks fair drain, EOF and publication of all designated owners.
+- The deliberately false coverage probes `NoAdversarial`, `NoLate`
+  and `NoImmediateReverse` require a result with a
+  pending symbol after import fallthrough, a clean EOF before demand,
+  and the reverse H home with both symbols available at receipt.
+
+The same ordered-role and allocation-slot oracle applies independently
+to each schedule of a fixed author. The physical home of H is not part
+of the equality claim. See the [checked-bound evidence](../docs/support/flight-ordinary-date-symbol-bound.md)
+for the abstraction, control verdicts and pinned source replay.
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -292,9 +329,9 @@ including Date identities, across the admitted schedules.
 
 ## Model
 
-Source proof by task walk, FIFO framing, destination ownership and
-retained dependency service. No new model, Q60 cutoff, runtime,
-wire or boundary probe.
+B1–B4 give source correspondence by task walk, FIFO framing, destination
+ownership and retained dependency service. B5 gives the finite checked
+producer and service model. It does not supply a Q60 cutoff.
 
 ## Rulings
 
@@ -302,6 +339,12 @@ R-092 applies standing Q53 to the scoped authored Date round trip.
 Q1–Q64 and prior rulings are unchanged. Q64 remains a counted FAIL with
 its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
+
+Proposed Q69 ruling for B5: close the producer row at the six exact B5
+profiles and the stated row/service seam after accepting the checked
+bound. No claim of a violation-preserving cutoff or closure for a
+larger ordinary DAG is made. Keep the existing R-092 authored loss,
+the full completed-pair observation and the producer-row remainder.
 
 ## Verification and completion
 
