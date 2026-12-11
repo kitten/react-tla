@@ -1769,3 +1769,17 @@ live drop at index one captures the tracked occurrence. The audit
 closed 133 obligations (summary 134) and reproduced three controls.
 It does not show that the path or that dequeue occurs. No coverage
 unit closes.
+
+## Q60-first pivot
+
+The serial Family H proof chain pauses at the audited capture and FIFO
+receipt boundaries above. We have conditional authored observations
+for supplied released samples, and local bridges from supplied producer
+and client edges. We do not have a follower run matching every legal
+arrival order, nor a derivation that the supplied FIFO path or its
+consuming edge occurs. No coverage unit closes from this chain.
+
+Continue with independent Q60 family batches and bounded liveness
+probes. Starting totals are 35 open producer rows, 76 open iterator
+cells, zero units closed and two counted FAILs. Do not count existing
+focused runner parity as closure of a coverage unit.
