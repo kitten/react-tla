@@ -20,7 +20,8 @@ together.
 
 ### B1: Cross two registration homes with two scalar placements
 
-Prose-only. Use distinct arrays X and Y, each `[7]`. A Set contains
+TLA tree/l4/flight-wire/FlightJointProduction.tla#Owners.
+Use distinct arrays X and Y, each `[7]`. A Set contains
 X then Y. A Map maps Y to `'right'` and X to `'left'` in that order.
 The root has `dag: [X, X]`, two fields `p, again` for one native
 Promise, and `q` for a distinct native Promise. The first Promise
@@ -48,7 +49,8 @@ inline values and revive as distinct allocations with equal epochs.
 
 ### B2: Cross the homes and placements with three sequence roles
 
-Prose-only. Each of the four combinations in B1 has a variant with
+TLA tree/l4/flight-wire/FlightJointProduction.tla#FIFO.
+Each of the four combinations in B1 has a variant with
 no sequence, one with a native single-shot async generator (`x`),
 and one with a repeatable async iterable (`X`). The sequence, if
 present, is the final root field. In both sequence variants the
@@ -71,7 +73,9 @@ match every byte and reach normal producer end.
 
 ### B3: Observe retained identities and service through clean EOF
 
-Prose-only. Each replay subscribes to the root once, through both
+TLA tree/l4/flight-wire/FlightJointProduction.tla#ServiceRoles and
+TLA tree/l4/flight-wire/FlightJointProduction.tla#Observed.
+Each replay subscribes to the root once, through both
 sites of the first Promise and through the second Promise. It
 compares field order, scalar values and native brands, the ordered
 Set and Map entries, the distinct equal arrays and their aliases
@@ -99,6 +103,18 @@ which early grants have occurred, including absence of a root
 before its complete row, absence of each result before its row,
 and absence of the terminal and surplus before the close. Every
 run completes the designated demand.
+
+### B4: Complete the designated demand under fair service
+
+TLA tree/l4/flight-wire/FlightJointProduction.tla#Finishes.
+With weak fairness of transport, demand and service, every selected
+word and program reaches EOF and grants each designated site. Transport
+publishes and receives the complete FIFO word, attaches the late pipe
+after publication, and delivers EOF after full receipt. Service
+initializes received dependency-ready rows and grants requested sites.
+Each group performs finitely many steps. At full receipt, backward
+dependencies allow initialization to finish in row order, and each
+remaining demand or grant then has a finite chain of prerequisites.
 
 ## Boundary contract
 
@@ -132,19 +148,34 @@ The source checker asserts the complete word, release prefixes on
 the early pipe, delivery-boundary grants, ordered observations,
 alias identities and drain described in B1–B3.
 
+- INV-JOINT-PRODUCTION-OWNERS TLA tree/l4/flight-wire/FlightJointProduction.tla#Owners checks backward dependencies, fresh reservations and sequence owner reuse.
+- INV-JOINT-PRODUCTION-FIFO TLA tree/l4/flight-wire/FlightJointProduction.tla#FIFO checks publication, attachment, receipt, initialization and EOF order.
+- INV-JOINT-PRODUCTION-SERVICE TLA tree/l4/flight-wire/FlightJointProduction.tla#ServiceRoles checks demand phases and call readiness and order.
+- INV-JOINT-PRODUCTION-IDENTITY TLA tree/l4/flight-wire/FlightJointProduction.tla#Observed checks shared result, Set and retained item owners and the three projected call outcomes.
+
 ## Model
 
-Joint Root 9's existing formal model covers its three exact words
-and fair row-prefix interleavings. The new checker enumerates the
-finite source and public-demand programs in B1–B3. Its certificate
-has distinct reservations for the two strong Promise owners and
-each private outline, a single symbol definition, and one start
-owner when a sequence is present. Constructor aliases name
-registered destinations and model aliases name the first ordinary
-slot or private list member. The checked recipes and observation
-oracle are independent of the capture. The broader token and rank
-reasoning of LLP 0134 still depends on the registration premise
-of its family argument.
+The [word table](../tree/l4/flight-wire/JointProductionWords.tla)
+is generated from the independent recipes after matching both captures
+and checking all replay programs. Each entry records its author and
+release order, exact word SHA-256, complete-row byte endpoints, row
+kinds, physical owner IDs and backward initialization dependencies.
+The model advances one complete row at a time, the prefix quotient
+of row partitions and bytewise delivery. Incomplete rows leave that
+prefix unchanged. Initialization and grants can interleave with prefix
+advances. Replay separately checks the grants expected at each offered
+cut after an event-loop turn.
+
+The service ledger distinguishes the root, the two subscription sites
+on the same first Promise, the second Promise, and three ordered call
+sites on each designated cursor. The result-home alias resolves
+through the first result, and the root-home alias resolves through
+the root. Each cursor reads the one retained item, the explicit return
+outline and the surplus completion. Scalars, ordered entries, lookup
+paths inside a row and native JS identity are checked by replay.
+The TLA+ model checks the corresponding owner, readiness, demand and
+grant projection. The broader token and rank arguments in LLP 0134
+depend on the registration premise of that family.
 
 ## Rulings
 
@@ -182,23 +213,29 @@ renderer or Q62 grade.
 
 ## Verification and completion
 
-At local base `6034b1b`, use lock-matched offline dependencies,
-native everystate 0.4.7 and stamp-matched artifacts for
-[react.sha](../react.sha). From the evidence checkout with those
-dependencies available:
+On base `04267da`, use lock-matched offline dependencies, native
+everystate 0.4.7 and stamp-matched artifacts for [react.sha](../react.sha).
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightJointRoot --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-joint-production-source.mjs <stamped-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+NODE_ENV=production node scripts/check-flight-joint-production-source.mjs \
+  <stamped-.react-dir> /tmp/JointProductionWords.tla
+cmp /tmp/JointProductionWords.tla tree/l4/flight-wire/JointProductionWords.tla
+node scripts/check.mjs --only FlightJointProduction --timings
+node scripts/check-llp-refs.mjs
+node scripts/check-pairing.mjs
 ```
 
-The Joint Root 9 model exhausted 60,767 generated and 12,192
-distinct states. The new [source checker](../scripts/check-flight-joint-production-source.mjs)
-matched 104 captures and completed 74,136 replays. The four
-six-row words use 299–325 UTF-8 bytes and have two programs with
-33 partitions each. The 48 ten-row words use 357–383 bytes and
-have three programs with 513 partitions each. The checker prints
-each exact word's byte length and SHA-256.
+The four six-row words use 299–325 UTF-8 bytes and have two programs
+with 33 partitions each. The 48 ten-row words use 357–383 bytes and
+have three programs with 513 partitions each.
+
+The replay matched 52 words across 104 captures and completed
+74,136 positive replays. The paired model covers 304 initial
+word, pipe and demand combinations. Everystate generated
+1,204,952 states and exhausted 337,624 distinct states.
+The fault checks violate FIFO on unpublished receipt and ignored
+initialization dependencies, ServiceRoles on premature late demand
+and a surplus grant before the terminal grant, and Observed on a
+wrong Set owner, split first-result identity and split retained item.
+Removing only service fairness violates Finishes with transport
+and demand fairness still enabled.
