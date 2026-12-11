@@ -329,6 +329,9 @@ renderer work.
 
 ## Rulings
 
+Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
+only. Both broader producer rows stay open.
+
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with its
 exact allowance. Q62 still has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.

@@ -263,7 +263,7 @@ order, scalar data and the alias partition in both directions.
 
 The finite walk, reservation accounting, byte-framing composition,
 local patch proof and native cursor induction are a source proof.
-No new model, runtime, wire or boundary probe, or Q60 cutoff.
+There is no Q60 cutoff for that broader source claim.
 
 [LLP 0131 B6](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
 adds bounded shared model and public API evidence for three exact
@@ -274,6 +274,9 @@ records already homed in earlier root fields. This is a finite slice
 and does not give first-seen object yields a home or extend B1–B5.
 
 ## Rulings
+
+Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
+only. Both broader producer rows stay open.
 
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
 its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question

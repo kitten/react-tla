@@ -2063,3 +2063,11 @@ The pinned run reproduced 48 replays, 24 conforming projections
 and one rejected premature result. Counts are 28 producer rows
 and 36 iterator cells open, seven bounded producer rows and 40
 bounded cells closed, and two counted FAILs.
+
+The audited synchronous iterable batch in `f72bf96` records the
+six exact LLP 0131 B6 authors under Q69. The model exhausted 986
+states with fair completion. All 11 mutants and nine witnesses
+fired, and 72 pinned replays checked the shared retained cursor
+or separate fresh array drains, as applicable. First-seen object
+yields on the distinct branch remain outside the bound. Neither
+broader producer row closes. Counts are unchanged.
