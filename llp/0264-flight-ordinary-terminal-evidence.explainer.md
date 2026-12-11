@@ -8,9 +8,9 @@
 ## Intent and status
 
 This document reviews two ordinary task terminal rows and checks their
-abstract envelopes. The bound concerns one subscription per site and
-the terminal class. The source bridge uses the existing pinned source
-audits and observations.
+abstract envelopes. The accepted-abort check projects terminal classes.
+The explicit rejection check also retains fixed mode-specific reason
+fields and admits two subscriptions per task slot.
 
 ## Behaviour
 
@@ -93,9 +93,72 @@ TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#ReceivedService
 and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#PostCloseService
 check the three service conditions.
 
+### B6: Independent Promise tasks publish at their original slots
+
+After root acquisition, two independent pending native Promises own two
+different ordinary task slots. Fix each authored plain Error and its
+returned digest. Preparation converts the original task unit into one
+output obligation. Publication spends that obligation on the same-slot E
+row. Both publication orders are admitted. The acquired root exposes the
+handles, without granting either task result.
+
+TLA tree/l4/flight-wire/FlightPromiseRejection.tla#OwnersAndAccounting
+checks ownership and unique publication. Outstanding, prepared and
+published units are represented by membership in the prepared set and
+published word.
+
+### B7: Complete receipt enables the retained mode-specific rejection
+
+Only dispatch at row completion advances the FIFO receipt prefix.
+Before it, the slot has no authored terminal available to its
+subscribers. A grant requires that complete receipt. The answer carries
+the original slot and owner, with Error name, authored message and digest
+in development, and Error name, redacted message class and digest in
+production. Normal EOF follows both complete receipts and preserves the
+grants and registration state.
+
+TLA tree/l4/flight-wire/FlightPromiseRejection.tla#ReceiptAndGrant,
+TLA tree/l4/flight-wire/FlightPromiseRejection.tla#ProjectedAnswers
+and TLA tree/l4/flight-wire/FlightPromiseRejection.tla#CloseIsSilent
+check the receipt premise, answers and close.
+
+### B8: Fair local work answers each issued subscription
+
+Weak fairness applies separately to each grant and each registration's
+service. A subscription pending when its row completes can settle while
+input stays open. A first or second subscription issued after normal
+EOF uses the same retained terminal. In the completed comparison, the
+answer of each issued subscription is fixed by its owner and mode.
+Both publication orders give the same per-registration projection in
+a fixed mode. Callback ordering and timing are outside that projection.
+
+TLA tree/l4/flight-wire/FlightPromiseRejection.tla#ReceivedService
+and TLA tree/l4/flight-wire/FlightPromiseRejection.tla#PostCloseService
+check conditional service.
+
 ## Boundary contract
 
-The model starts after root preparation, with original sibling sites
+For B6–B8, the model starts with the plain root already acquired.
+The [public replay](../docs/support/flight-promise-rejection/replay.mjs)
+adapts the deferred native Promise and plain Error from
+`string-rejected-child` and uses the two independent root fields of the
+server audit. The producer's public root write gates settlement, and
+the first E write gates the second settlement. The client receives the
+unmodified producer bytes, with the terminal newlines delivered
+separately. These checkpoints link the modeled publication, prefix and
+complete dispatch to this fixture. Separate grant and service steps
+abstract local installation and callbacks.
+
+The replay uses the retained handles for a pending subscription and
+post-EOF subscriptions on both slots. Swapping the pending slot and
+optionally subscribing to the other slot while input is still open
+covers first demand after receipt with input open, first demand after
+EOF, and repeated demand across EOF. The existing client audit
+distinguishes missing-slot close from direct E. The checked model
+represents absence by the lack of a complete receipt and therefore of
+an authored grant. EOF is restricted to complete input here.
+
+For B2–B5, the model starts after root preparation, with original sibling sites
 reserved and the root implicit. `Prepare` denotes a completed retry
 that has produced a success recipe. An outstanding site covers the
 ordinary pending task, including a task that has settled or pinged
@@ -136,6 +199,10 @@ those additional dependencies before projecting a kept result as ready.
 - INV-ABORTGRANT TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#GrantRequiresReceipt
 - INV-ABORTANSWER TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#IssuedAnswers
 
+- INV-PROMISEREJECTIONOWNERS TLA tree/l4/flight-wire/FlightPromiseRejection.tla#OwnersAndAccounting
+- INV-PROMISEREJECTIONRECEIPT TLA tree/l4/flight-wire/FlightPromiseRejection.tla#ReceiptAndGrant
+- INV-PROMISEREJECTIONANSWERS TLA tree/l4/flight-wire/FlightPromiseRejection.tla#ProjectedAnswers
+
 The existing models supply ownership and unique logical publication,
 FIFO delivery, retained explicit-error answers, silent complete close,
 and conditional service at their respective boundaries. The properties
@@ -169,17 +236,23 @@ remain paired with LLPs 0091, 0092 and 0108.
   retained siblings with one cancelled sibling. The configuration also
   admits all-outstanding and all-prepared cuts.
 
+- [FlightPromiseRejection](../tree/l4/flight-wire/FlightPromiseRejection.tla)
+  checks B6–B8 over two slots, two registrations per slot, two modes, and
+  both FIFO terminal orders. It assumes fair local grant and service.
+  Preparation, publication, receipt, subscription and close are
+  unconstrained by fairness.
+
 ## Rulings
 
-**Proposed Q69 credit for explicit per-slot rejection.** Accept the
-one-task lifecycle envelope for a fixed failed certificate and one
-issued subscription, using the ordinary direct-E bridge in B1. Pending
-and first-late demand, receipt before grant and silence of complete
-close are covered at the checked bound. The endpoint checks support the
-bridge separately. The bound covers the projected terminal class and
-requires complete FIFO dispatch for post-close service. Full reason
-payload, error identity, and joint byte-level producer/client model
-checking remain outside this ruling.
+**Proposed Q69 closure for explicit per-slot rejection at B6–B8.**
+Accept per-registration agreement for the pinned webpack Node fixture
+with two independent native Promise tasks and the two fixed benign
+Error/digest pairs. The mode-specific projection and distinct owners
+survive both terminal orders and normal EOF under complete FIFO receipt
+and fair local service. This extends the one-task terminal-class bound.
+Source correspondence is limited to the observed author and its replay
+checkpoints. Stack, environment, cause, Error identity, arbitrary
+partition correspondence and a cutoff for larger families remain open.
 
 **Bounded Q69 credit for accepted abort.** The three-sibling envelope
 checks the terminal classes for the fixed accepted partition and one
@@ -229,3 +302,30 @@ pnpm --config.verify-deps-before-run=false --offline check --only FlightAccepted
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
+
+
+The B6–B8 evidence uses exact local base
+`7f3295c905ac786ad244e6c55d876ff4bbca0fcf`, the existing React pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, and lock-matched offline
+Everystate 0.4.7. The public replay passed 16 cases across the two modes,
+two rejection orders, two choices of pending slot and two choices of
+whether to issue a late-open subscription. Each case receives both
+complete E rows and ends normally. The replay reports loaded bundle
+hashes alongside its observations.
+
+The new configuration exhausted 9,702 generated and 2,696 distinct
+states at depth 20. The named controls cover foreign ownership, grant
+on a fragment, wrong digest, grant at close, missing grant fairness,
+and missing service fairness.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
+  -config tree/l4/flight-wire/FlightPromiseRejection.cfg tree/l4/flight-wire/FlightPromiseRejection.tla
+NODE_ENV=development node --conditions=react-server \
+  docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
+NODE_ENV=production node --conditions=react-server \
+  docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
+```
+
+Set `artifact_checkout` to the local checkout containing the stamped
+pinned build under `.react/source/build/node_modules`.
