@@ -1526,3 +1526,11 @@ matched wake snapshot. The audit reproduced all 26 obligations and
 both controls. The source map and simultaneous released sample stay
 conditions, not conclusions. No schedule, paired-run existence or
 coverage closure follows.
+
+The audited fixed-input lift in `935e1b0` derives the kept-source
+map from ordered deletion and identity on key texts. The guarded
+released-sample theorem compares authored symbols without FirstClosed
+or K2. The audit reproduced all 59 obligations and three controls.
+Both input bindings and the two live specs remain premises.
+No initialization or schedule construction, sample occurrence or
+coverage closure follows.
