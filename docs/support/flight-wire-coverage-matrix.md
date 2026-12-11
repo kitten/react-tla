@@ -1070,3 +1070,9 @@ word, blocks and slicing in LLPs 0152–0154 for the four B18 words at
 the exact landmark cut sets. Transport blocks are checked separately
 at normalized lengths. Arbitrary partitions, wider pressure schedules
 and composition/Q61 remain outside the ruling.
+
+[The shared text-yield slicing ruling](flight-text-yield-slices.md)
+closes one word/blocks/slicing cell for LLPs 0145/0147/0148 at the
+exact landmark sets of the three words. The empty row dispatches
+only after its lookahead byte arrives and leaves that byte available
+to the next row. Arbitrary cuts and broader pressure remain open.

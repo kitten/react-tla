@@ -1,6 +1,6 @@
 # Byte slicing for the shared direct-text yield returns
 
-This is evidence for one bounded Q69 word/blocks/slicing cell shared by
+This Q69 ruling closes one bounded word/blocks/slicing cell shared by
 LLPs 0145, 0147 and 0148. Use only the three existing five-call profiles
 of the [direct-text yield bound](flight-text-yield-return-bound.md), with
 React `f732f2ad70f3`, webpack Node production and one reader. This check
@@ -20,10 +20,11 @@ for each profile.
 
 Keep the existing normalized producer evidence from LLPs 0145 B3 and B5,
 0147 B3 and B5, and 0148 B4–B6. For the same bound configs, check
-`SurplusRelation` in isolation. Its `WordRel` requires intact ordered
-blocks in the submitted and delivered words and the remaining regular
-entries in FIFO order. Its `ReadRel` requires a complete-block read
-prefix. That normalized read is not pinned parsing. In particular,
+`SurplusRelation` in isolation. The scalar invariant is `WordRel /\ ReadRel /\ ReturnClientRel`.
+The record and text invariants use `ZRel`, which is
+`SRelTransport /\ SRelRead /\ ClientRel`. The transport and read
+conjuncts check FIFO order, intact submitted blocks and a complete-block
+read prefix. Each run checks its client conjunct too. That normalized read is not pinned parsing. In particular,
 `Chunks` represents the second yield as a header and a zero-byte
 content component of a single entry. The regular entries are start,
 root, nonempty text pair, empty text pair, optional text definition
@@ -61,7 +62,8 @@ The model exhausts all receives among these landmarks and the
 availability advances. It checks the ordered dispatch prefix and
 partial framing at the relevant cuts. The fourth field in each
 dispatch tuple is the earliest received offset permitting that
-dispatch, not a byte consumed by the row. In pinned
+dispatch. For nonempty rows it is the end offset of the completing
+byte. For the empty row it is the later, unconsumed lookahead byte. In pinned
 `processBinaryChunk` (ReactFlightClient.js:6188), the comma sets the
 length-body state. The next loop iteration runs only if a byte
 remains. With zero length it dispatches and resets while leaving

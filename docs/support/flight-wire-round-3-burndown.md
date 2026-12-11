@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 29 | 47 | 2 |
+| Iterator evidence cells | 78 | 28 | 48 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -24,7 +24,7 @@ surplus-call cell of the rejecting-repeatable family.
 | --- | ---: | ---: | ---: |
 | LLP 0126 single-shot | 1 | 5 | 0 |
 | LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
-| LLPs 0145/0147/0148 returns | 2 | 4 | 0 |
+| LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 1 | 5 | 0 |
@@ -2147,3 +2147,12 @@ A resolved terminal after EOF still needs its delayed attachment
 to initialize. Both programs and all four service mutants are
 paired and registered in the shared checker. The broader completion
 cells and composition remain open. Counts are unchanged.
+
+The audited shared text-yield slicing batch in `f822228` closes one
+cell under the [finite ruling](flight-text-yield-slices.md). The byte
+graph exhausted 1,171 states. All three faults and eight witnesses
+fired, and the three normalized producer checks passed. Pinned
+replay passed 3,967 landmark edges and three all-cuts paths, including
+the empty-row lookahead without consuming the next ID byte. Counts
+are 27 producer rows and 28 iterator cells open, eight bounded
+producer rows and 48 bounded cells closed, and two counted FAILs.
