@@ -173,3 +173,32 @@ NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
 ```
 
 Expect three exhausted graphs and 36 positive composition replays.
+
+## Long-field return composition
+
+[LLP 0149 B14](../../../llp/0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer)
+rules on the one-field, distinct two-field and equal two-field
+programs at the complete-row boundary. Use the lock-matched pinned
+offline worktree and everystate 0.4.7.
+
+```sh
+scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --long-fields
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --long-fields
+```
+
+The one-field graph exhausts 2362 generated and 1038 distinct states
+at depth 16. Both two-field graphs exhaust 3211 generated and 1302
+distinct states at depth 17. The model explores prefix advances and
+independent demand, submission and renderer jobs. The selected
+registration represents one actual entry at an arbitrary ordinal.
+
+The 36 positive replays cover all three records and six call
+schedules on the captured and hint-erased words. They include root
+capture, demand split around the item, demand between the first
+definition and writer, capture at C, calls straddling C and EOF, and
+demand entirely after EOF. The pending runs check renderer
+registration coverage and terminal and surplus fallback through
+writer receipt. Each replay checks the ordered row payloads and
+the final primary text. V8 coverage corroborates the renderer paths
+and B14 supplies the per-registration argument.

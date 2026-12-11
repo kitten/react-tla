@@ -11,10 +11,12 @@ import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { recordProfiles } from '../../../scripts/flight-record-yield-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
+import { longFieldsRows, profiles } from '../../../scripts/flight-long-fields-fixture.mjs';
 
 const [artifactArg, reportArg, mode] = process.argv.slice(2);
 const recordYields = mode === '--record-yields';
-const composition = mode === '--composition' || recordYields;
+const longFields = mode === "--long-fields";
+const composition = mode === '--composition' || recordYields || longFields;
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
@@ -41,7 +43,10 @@ function capture(runner, args) {
 
 const longYield = 'é'.repeat(2048);
 const longReturn = 'é'.repeat(1366);
-const inputs = recordYields ? Object.entries(recordProfiles).map(([name, profile]) => ({
+const inputs = longFields ? Object.entries(profiles).map(([name, terminal]) => ({
+  name, yields: ['item'], terminal, surplus: 1,
+  bytes: capture('check-flight-long-fields-return-source.mjs', [artifacts, report, 'capture', name]),
+})) : recordYields ? Object.entries(recordProfiles).map(([name, profile]) => ({
   name, yields: profile.items, surplus: 3 - profile.items.length, profile,
   bytes: capture('check-flight-iterator-callbacks-source.mjs',
     ['--record-yields', artifacts, report, name]),
@@ -80,6 +85,10 @@ function frames(bytes) {
   return entries;
 }
 
+function longFieldText(first, middle, last) {
+  return first + '|' + (middle === null ? 'null' : 'unexpected middle') + last;
+}
+
 function Position({ chunk, kind }) {
   const result = use(chunk);
   let value;
@@ -88,6 +97,10 @@ function Position({ chunk, kind }) {
   if (kind === 'record') value = String(result.value.leaf);
   if (kind === 'xy') value = result.value.x + '|' + result.value.y;
   if (kind === 'string') value = result.value;
+  if (kind === 'one-field' || kind === 'two-fields') {
+    value = longFieldText(result.value.first, result.value.middle,
+      kind === 'two-fields' ? '|' + result.value.last : '');
+  }
   return h('p', null, (result.done ? 'done:' : 'yield:') + (kind === 'undefined' ? '' : value));
 }
 
@@ -249,15 +262,18 @@ async function checkComposition() {
   }
 
   async function render(input, slices, dispatches, policy) {
-    const { yields, surplus, profile } = input;
+    const { yields, surplus, profile, terminal } = input;
     const count = yields.length + 1 + surplus;
+    const terminalKind = longFields ? (input.name === 'one' ? 'one-field' : 'two-fields') : 'undefined';
     const kinds = Object.freeze([...yields.map(value =>
       Array.isArray(value) ? 'array' : typeof value === 'string' ? 'string' :
         Object.hasOwn(value, 'leaf') ? 'record' : 'xy'),
-      ...Array(1 + surplus).fill('undefined')]);
+      terminalKind, ...Array(surplus).fill('undefined')]);
+    const terminalText = longFields ? longFieldText(terminal.first, terminal.middle,
+      input.name === 'one' ? '' : '|' + terminal.last) : '';
     const expected = [...yields.map((value, i) => ['p', 'yield:' +
       (kinds[i] === 'record' ? value.leaf : kinds[i] === 'xy' ? value.x + '|' + value.y : value)]),
-      ...Array(1 + surplus).fill(['p', 'done:'])];
+      ['p', 'done:' + terminalText], ...Array(surplus).fill(['p', 'done:'])];
     const container = document.createElement('div');
     document.body.append(container);
     const react = createRoot(container);
@@ -268,9 +284,9 @@ async function checkComposition() {
     const rows = [];
     const demand = [];
     let root, frame = -1, regular = 0, eof = false, submitted = false, suspended;
-    const closeRow = 3 + (profile?.rows.length ?? yields.length);
+    const closeRow = longFields ? dispatches.filter(([, row]) => row[1] !== 72).length : 3 + (profile?.rows.length ?? yields.length);
     const writer = profile && 2 + profile.fill;
-    const pending = ['root', 'intermediate', 'definition'].includes(policy);
+    const pending = ['root', 'intermediate', 'definition', 'writer'].includes(policy);
     const wakes = [];
     let sequence;
     function request(n) {
@@ -291,11 +307,17 @@ async function checkComposition() {
         if (args[1] !== 72) regular++;
         rows.push([frame, args]);
       }
-      if (event === 'close') eof = true;
+      if (event === 'close') {
+        assert(!eof);
+        assert.equal(regular, closeRow);
+        eof = true;
+      }
     };
     try {
       await rendererPaths();
       createFromNodeStream(stream, manifest).then(value => {
+        assert.equal(root, undefined);
+        if (longFields) assert.equal(value.h, null);
         root = value;
         sequence = root.sequence;
         if (policy === 'root') {
@@ -330,7 +352,14 @@ async function checkComposition() {
         }
         if ((policy === 'definition' && regular === writer - 1) ||
             (policy === 'model' && regular === writer)) submit();
+
+        if (policy === 'writer' && regular === 4) request(2);
+        if (policy === 'writer' && regular === closeRow - 1 && !submitted) {
+          request(count);
+          submit();
+        }
         if (policy === 'split-EOF' && regular === 2) request(1);
+        if (longFields && policy === 'split-EOF' && regular === closeRow) request(2);
         if (policy === 'close' && regular === closeRow && !submitted) {
           request(count);
           submit();
@@ -344,19 +373,25 @@ async function checkComposition() {
           assert(suspended.attachContextPreservingListener > 0);
           assert.equal(suspended.pingSuspendedRoot ?? 0, 0);
         }
+        if (longFields && pending && submitted && regular === closeRow - 1) {
+          const positions = container.querySelector('main')?.children;
+          assert.equal(positions?.[1]?.localName, 'i', 'terminal visible before C');
+          assert.equal(positions?.[2]?.localName, 'i', 'surplus visible before C');
+        }
       }
       const closed = finished(stream, { signal: AbortSignal.timeout(2000) });
       stream.end();
       await closed;
       assert(eof && root);
       if (!submitted) {
-        assert.equal(cells.length, policy === 'split-EOF' ? 1 : 0);
+        assert.equal(cells.length, policy === 'split-EOF' ? (longFields ? 2 : 1) : 0);
         assert.equal(container.childNodes.length, 0);
         request(count);
         submit();
       }
       await until(() => container.querySelectorAll('main > p').length === count,
         'owed primary tree did not commit');
+      if (longFields) await setTimeout(0);
       const paths = await rendererPaths();
       if (pending) assert([paths, ...wakes].some(sample =>
         sample.pingSuspendedRoot > 0 || sample.resolveRetryWakeable > 0));
@@ -391,9 +426,14 @@ async function checkComposition() {
   try {
     for (const input of inputs) {
       const recipe = frames(input.bytes);
+      if (longFields) assert.deepEqual(recipe.map(({ row }) => row), longFieldsRows(input.terminal));
       const cuts = [...new Set(recipe.flatMap(({ end, dispatch }) => [end, dispatch]))].sort((a, b) => a - b);
       const original = split(input.bytes, cuts);
       const variants = [['authored', original]];
+      if (longFields) {
+        assert.equal(recipe[0].row[1], 72);
+        variants.push(['erased', [Buffer.alloc(0), ...original.slice(1)]]);
+      }
       if (recordYields) {
         assert.deepEqual(recipe.map(({ row }) => row), [
           [0, 72, 'D"https://example.test"'],
@@ -418,6 +458,7 @@ async function checkComposition() {
       }
       const policies = recordYields ? ['root', 'definition', 'model', 'close', 'split-EOF', 'EOF'] :
         ['root', 'intermediate', 'close', 'split-EOF', 'EOF'];
+      if (longFields) policies.push('writer');
       for (const policy of policies) {
         if (input.name === 'zero' && policy === 'intermediate') continue;
         const results = {};

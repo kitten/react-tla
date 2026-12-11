@@ -3,7 +3,8 @@ EXTENDS Naturals, Sequences
 
 CONSTANT Profile
 Records == Profile \in {"one-record", "adjacent-records", "record-text"}
-ASSUME Records \/ Profile \in {"zero", "mixed", "hint"}
+Long == Profile \in {"long-one", "long-distinct", "long-equal"}
+ASSUME Records \/ Long \/ Profile \in {"zero", "mixed", "hint"}
 
 R == INSTANCE FlightIteratorCallbacks WITH Focus <- 1,
   front <- 0, issued <- 0, eof <- FALSE, phase <- "absent",
@@ -19,11 +20,25 @@ S == INSTANCE FlightSingleShot WITH
   read <- 0, issued <- 0, results <- <<>>, eof <- FALSE
 
 Hint == Profile = "hint"
-Last == IF Records THEN 2 + R!CloseAt ELSE IF Hint THEN 4 ELSE S!Last
-Want == IF Records THEN R!Want ELSE IF Hint THEN 3 ELSE S!Want
+FieldCount == IF Profile = "long-one" THEN 1 ELSE 2
+L == INSTANCE FlightLongFieldsReturn WITH
+  RetP <- FieldCount, Equal <- (Profile = "long-equal"), Fault <- "none",
+  received <- 0, hint <- FALSE, defs <- <<>>, writer <- <<>>,
+  initialized <- <<>>, issued <- 0, results <- <<>>, eof <- FALSE
+
+Definitions(n) == [d \in 3..(2 + FieldCount) |->
+  IF n >= d + 1 /\ L!Rows!EntryRow(d + 1).k = "T" /\ L!Rows!EntryRow(d + 1).id = d
+  THEN L!SourceText(d - 2) ELSE "none"]
+WriterEntry == L!Rows!EntryRow(L!Rows!Writer)
+CloseEntry == L!Rows!EntryRow(L!Rows!Done)
+Recipe(n) == IF n >= L!Rows!Writer /\ WriterEntry.k = "W"
+             THEN L!WriterRecipe ELSE <<>>
+Last == IF Long THEN L!Rows!Done ELSE IF Records THEN 2 + R!CloseAt ELSE IF Hint THEN 4 ELSE S!Last
+Want == IF Records THEN R!Want ELSE IF Hint \/ Long THEN 3 ELSE S!Want
 Sites == 1..Want
 Due(i) ==
-  IF Records THEN
+  IF Long THEN L!Answer(i, Last, L!Expected)
+  ELSE IF Records THEN
     IF i < R!Terminal THEN <<"yield", R!Items[i]>> ELSE <<"done", FALSE>>
   ELSE IF Hint THEN H!Due(i) ELSE S!Due(i)
 Pending == <<"pending", FALSE>>
@@ -59,11 +74,16 @@ DefinitionRows ==
     [] Profile = "record-text" -> <<<<3>>, <<>>>>
     [] OTHER -> <<>>
 Writer(i) ==
-  IF Records THEN
+  IF Long /\ i > 1 THEN Last
+  ELSE IF Records THEN
     IF i = 1 THEN (IF Profile = "adjacent-records" THEN 5 ELSE 4)
     ELSE IF i < R!Terminal THEN R!CloseAt + 1 ELSE Last
   ELSE IF i + 2 < Last THEN i + 2 ELSE Last
-Answer(n, i) == IF n >= Writer(i) THEN Due(i) ELSE Pending
+Answer(n, i) ==
+  IF n < Writer(i) THEN Pending
+  ELSE IF Long /\ i = 2
+       THEN L!Answer(i, n, L!Decode(Recipe(n), Definitions(n)))
+       ELSE Due(i)
 
 Slice ==
   /\ rows < Last
@@ -133,6 +153,19 @@ DispatchTransfer ==
     /\ pair[1] = pair[2]
     /\ F!Flat(pair[1]) = <<1, 2, 3, 4>>
     /\ rows = Len(F!Flat(SubSeq(pair[1], 1, frame)))
+
+\* @ref LLP 0149#b14 @invariant INV-LONGRENDERREADY
+LongFieldReadiness ==
+  Long =>
+    /\ \A d \in 3..(2 + FieldCount) :
+         Definitions(rows)[d] = IF rows >= d + 1 THEN L!SourceText(d - 2) ELSE "none"
+    /\ (Recipe(rows) # <<>>) = (rows >= L!Rows!Writer)
+    /\ rows >= L!Rows!Writer => L!Decode(Recipe(rows), Definitions(rows)) = L!Expected
+    /\ L!Rows!Writer < Last
+    /\ WriterEntry.id = 2 /\ WriterEntry.refs = 3..(2 + FieldCount)
+    /\ CloseEntry.k = "C" /\ CloseEntry.id = 1 /\ CloseEntry.refs = {WriterEntry.id}
+    /\ rows < Last => /\ cells[2] \in {Pending, Uncalled}
+                       /\ cells[3] \in {Pending, Uncalled}
 
 \* @ref LLP 0254#b2
 RegistrationTransfer ==

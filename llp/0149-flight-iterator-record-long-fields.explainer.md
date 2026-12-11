@@ -471,6 +471,72 @@ payloads to ordered field labels.
 - `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsWriterWitness`
 - `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsDeferredWitness`
 
+### B14: Compose the exact three-call programs with the positional renderer
+
+TLA tree/l4/flight-wire/FlightDemandRender.tla#LongFieldReadiness
+
+Apply LLP 0254 B1–B3 to the three exact B11–B13 profiles at the
+[complete-row boundary](../docs/support/flight-long-fields-return-bound.md).
+Keep LLP 0162 B1–B8's default production root, job, write, read and
+service premises. The host owes the three calls independently of
+settlement and hint effects. It stores the actual chunks returned by
+those calls in ordinal order and submits once with the complete stable
+array. React uses those chunks directly.
+
+1. **Dispatch.** B11 and the transport certificate give the same
+   regular word with or without the inert hint. Each regular entry
+   completes at its own row end, including the nonempty text item and
+   definitions. At the complete-row boundary, deleting a hint changes
+   neither the prefix at any call or registration nor any fill within
+   a group. Keep the regular rows grouped as received. A hint-only
+   callback projects to an unchanged prefix. A synchronous root grant
+   inside a group can issue calls or submit at prefix two. The later
+   rows in that group follow before any React job. As in LLP 0254 B1,
+   a split at that prefix represents those synchronous operations.
+   The model allows every advance to a greater regular prefix, with
+   EOF separate after the last row. Transport service owes the hint on
+   the hinted side and normal EOF on both sides.
+2. **Readiness and demand.** At the item row ordinal one becomes
+   readable. Before C, each completed text definition at ID 3 and
+   optionally 4 supplies its exact string and writer 2 supplies the
+   ordered recipe. Neither definition nor writer fills ordinal two.
+   At C the terminal cell gets its recipe and any reserved surplus gets
+   the empty done recipe. B4 proves that initializing the terminal
+   recipe can resolve writer 2 and substitute all referenced text
+   synchronously. This holds for distinct and equal strings because the
+   ordered references remain separate even in the equal profile. A
+   call after C takes the parked item or terminal site for its ordinal,
+   or the undefined fast path for surplus. EOF preserves both
+   initialized values and readable recipes. The model uses readiness
+   tokens for recipes that may still await their first read, so the
+   atomic readers of B12 supply the ordinal values without imposing
+   their initialization times on React.
+3. **Actual registrations.** For each actual registration, follow its
+   captured site and its resolve-list entry as in LLP 0254 B2 and
+   LLP 0162 B3. Pending entries are delivered with that site's result
+   during its item or C dispatch. Initialization for a waiting list
+   and the synchronous wake are one step. A later `then` can parse a
+   readable recipe and grant inside that call. For a fulfilled chunk
+   `use` can read the value without registering. LLP 0160 B2–B4 gives
+   one delivery of the stable result to each `noop`, `onResolution`
+   or `settle` entry. The callbacks return normally and have no
+   Flight effect, so erasing the other entries preserves the selected
+   grant even with repeated attempts. A `settle` grant precedes the
+   native reaction. Submitting from the root grant or a later host
+   continuation only enqueues React work. This gives LLP 0162 B9
+   L1–L3 at every admitted submission point, including after EOF.
+4. **Reads and commit.** Use one Suspense boundary per ordinal and the
+   LLP 0162 B5–B7 reads of `done`, the item string, and literal keys
+   `first`, `middle` and, in the two-field programs, `last` on the
+   returned record. The surplus uses literal text. The declared reads
+   determine each primary's text from the ordinal result. Earlier
+   fulfilled reads stay stable, so final reads and the all-primary
+   commit can be collected as in LLP 0254 B3. Flight service owes
+   dispatch, EOF and each request. Host service owes submission,
+   native reactions and React render and commit service. Under those
+   premises the checked system eventually commits the primary tree.
+   Actual fallback history and registration multiplicity may vary.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here
@@ -511,6 +577,8 @@ depend on host hint effects.
 
 ## Invariants
 
+- INV-LONGRENDERREADY TLA tree/l4/flight-wire/FlightDemandRender.tla#LongFieldReadiness
+
 - INV-LONGDEFINITIONCHAIN — TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#DefinitionChain
 - INV-LONGREADYCHAIN — TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#ReadyChain
 
@@ -536,6 +604,12 @@ B13 is a separate bounded check with [callback evidence](../docs/support/flight-
 
 ## Rulings
 
+The bounded **Composition and Q61** cell for the three exact
+complete-row LLP 0149 programs is satisfied by B14 for the positional
+renderer and its declared container observation. The direct transfer
+uses the existing read and service premises. Optional Q61 lifts
+remain frozen.
+
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
@@ -554,4 +628,5 @@ and no Q66 claim.
    `pnpm check:llp-refs` and `pnpm check:pairing`
    on the exact committed archive. For the additional B13 model and
    pinned source runs see the callback evidence.
-3. **Gate grading.** Unchanged.
+3. **B14 composition.** Run the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).
+4. **Gate grading.** Unchanged.
