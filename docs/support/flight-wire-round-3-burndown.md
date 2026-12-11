@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 34 | 1 | See iterator ledger |
+| Producer and observed-role rows | 35 | 33 | 2 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 51 | 25 | 2 |
 
@@ -1932,3 +1932,17 @@ both settle in one four-call program. The ruling does not cover
 byte slicing, callback delivery or composition/Q61. Totals are
 34 producer rows and 51 iterator cells open, one bounded producer
 row and 25 bounded cells closed, and two counted FAILs.
+
+The audited captured-Promise reuse batch in `0f29bd5` closes one
+producer and observed-role row under [LLP 0112 B15](../../llp/0112-flight-ordinary-end-to-end.explainer.md#b15-exhaust-captured-promise-reuse-with-one-bit-ledger).
+The exact `[p, d, t]` root captures a previously discovered Promise.
+At 80 and 103 FIFO bytes, both safety and fair service exhausted
+7,310 distinct states. All eight model mutants were caught, six
+pinned production traces conformed, and three altered traces were
+rejected. Both aliases deliver the fixed value without waiting for
+EOF. The total is gated on normal EOF and reflects the no-write or
+one-write case. Model reservation accounting and the reconstructed
+unit graph are projections, not private fields probed by the adapter.
+This ruling is not a Q60 cutoff. Totals are 33 producer rows and 51
+iterator cells open, two bounded producer rows and 25 bounded cells
+closed, and two counted FAILs.
