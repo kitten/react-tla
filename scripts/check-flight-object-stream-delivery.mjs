@@ -9,8 +9,9 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight, until } from './flight-production-replay.mjs';
 
-const [artifacts] = process.argv.slice(2);
-assert(artifacts, 'usage: NODE_ENV=production node scripts/check-flight-object-stream-delivery.mjs <pinned .react directory>');
+const [artifacts, mode] = process.argv.slice(2);
+assert(mode === undefined || mode === '--ready-models');
+assert(artifacts, 'usage: NODE_ENV=production node scripts/check-flight-object-stream-delivery.mjs <pinned .react directory> [--ready-models]');
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
 const text = 'ready:🍐\n';
 const view = () => Uint8Array.of(58, 10, 0, 128, 255);
@@ -51,13 +52,21 @@ function scan(wire) {
 
 async function capture(profile, order, highWaterMark) {
   const control = profile === 'control';
-  const values = control ? [text] : [head(), profile === 'text' ? text : view()];
+  const mixed = profile === 'mixed';
+  const values = mixed ? [
+    { before: Uint8Array.of(1) },
+    head(),
+    text,
+    { slots: [null, true, 7, '🍐'.repeat(512), Uint8Array.of(2, 10)] },
+    view(),
+    { last: Uint8Array.of(3), name: 'last' },
+  ] : control ? [text] : [head(), profile === 'text' ? text : view()];
   const chunks = [];
   let drains = 0;
   let i = 0;
   const authored = new ReadableStream({
     async pull(controller) {
-      if ((order === 'before-successor' && i === 1) || (order === 'before-C' && i === 2)) {
+      if ((order === 'before-successor' && i === 1) || (order === 'before-C' && i === 2) || order === i) {
         await until(() => scan(Buffer.concat(chunks)).rows.some(row => row.tag === '['), 'await Blob row before next producer read');
       }
       if (i < values.length) controller.enqueue(values[i++]);
@@ -85,6 +94,8 @@ async function capture(profile, order, highWaterMark) {
   assert.deepEqual(JSON.parse(root.payload), { stream: '$' + start.id });
   const roles = new Map([[start, 'R'], [root, 'root']]);
   const local = rows.filter(row => row.id === start.id).slice(1);
+  if (mixed) return classifyMixed(rows, roles, local, values, order);
+
   const close = local.at(-1);
   assert.equal(close.payload, 'C');
   roles.set(close, 'C');
@@ -98,20 +109,15 @@ async function capture(profile, order, highWaterMark) {
     const [item] = local;
     roles.set(item, 'head');
     const { blob, view: ref } = JSON.parse(item.payload);
-    const definition = (id, tag) => {
-      const hits = rows.filter(row => row.id === id && row.tag === tag);
-      assert.equal(hits.length, 1);
-      return hits[0];
-    };
     assert.match(ref, /^\$[0-9a-f]+$/);
     assert.match(blob, /^\$B[0-9a-f]+$/);
-    const ownedView = definition(ref.slice(1), 'o');
-    const outline = definition(blob.slice(2), '[');
+    const ownedView = definition(rows, ref.slice(1), 'o');
+    const outline = definition(rows, blob.slice(2), '[');
     const [type, partRef, ...extra] = JSON.parse(outline.payload);
     assert.equal(type, values[0].blob.type);
     assert.deepEqual(extra, [], 'finite profile has one Blob part');
     assert.match(partRef, /^\$[0-9a-f]+$/);
-    const part = definition(partRef.slice(1), 'o');
+    const part = definition(rows, partRef.slice(1), 'o');
     assert.equal(new Set([start.id, root.id, ownedView.id, outline.id, part.id]).size, 5);
     assert.deepEqual(ownedView.payload, Buffer.from(values[0].view));
     assert.deepEqual(part.payload, Buffer.from(blobContents));
@@ -132,11 +138,89 @@ async function capture(profile, order, highWaterMark) {
   return { rows, word, values };
 }
 
+function definition(rows, id, tag) {
+  const hits = rows.filter(row => row.id === id && row.tag === tag);
+  assert.equal(hits.length, 1);
+  return hits[0];
+}
+
+function classifyMixed(rows, roles, local, values, order) {
+  const [prefix, item, directText, first, directView, last, close] = local;
+  assert.equal(local.length, 7);
+  for (const [row, role] of [
+    [prefix, 'prefix'], [item, 'head'], [directText, 'text'], [first, 'first'],
+    [directView, 'view'], [last, 'last'], [close, 'C'],
+  ]) roles.set(row, role);
+
+  const ids = new Set(rows.slice(0, 2).map(row => row.id));
+  function bind(ref, tag, role, marker = '') {
+    assert.match(ref, new RegExp('^\\$' + marker + '[0-9a-f]+$'));
+    const id = ref.slice(1 + marker.length);
+    assert(!ids.has(id), 'fresh definition destination for ' + role);
+    ids.add(id);
+    const row = definition(rows, id, tag);
+    roles.set(row, role);
+    return row.payload;
+  }
+
+  const before = JSON.parse(prefix.payload);
+  assert.deepEqual(Object.keys(before), ['before']);
+  assert.deepEqual(bind(before.before, 'o', 'prefix-view'), Buffer.from(values[0].before));
+
+  const decodedHead = JSON.parse(item.payload);
+  assert.deepEqual(Object.keys(decodedHead), ['blob', 'view']);
+  assert.deepEqual(bind(decodedHead.view, 'o', 'head-view'), Buffer.from(values[1].view));
+  const [type, part, ...extra] = JSON.parse(bind(decodedHead.blob, '[', 'blob', 'B'));
+  assert.equal(type, values[1].blob.type);
+  assert.deepEqual(extra, []);
+  assert.deepEqual(bind(part, 'o', 'part'), Buffer.from(blobContents));
+
+  const successor = JSON.parse(first.payload);
+  assert.deepEqual(Object.keys(successor), ['slots']);
+  assert.equal(successor.slots.length, 5);
+  assert.deepEqual(successor.slots.slice(0, 3), values[3].slots.slice(0, 3));
+  assert.deepEqual(bind(successor.slots[3], 'T', 'first-text'), Buffer.from(values[3].slots[3]));
+  assert.deepEqual(bind(successor.slots[4], 'o', 'first-view'), Buffer.from(values[3].slots[4]));
+  const final = JSON.parse(last.payload);
+  assert.deepEqual(Object.keys(final), ['last', 'name']);
+  assert.equal(final.name, values[5].name);
+  assert.deepEqual(bind(final.last, 'o', 'last-view'), Buffer.from(values[5].last));
+
+  assert.equal(directText.tag, 'T');
+  assert.deepEqual(directText.payload, Buffer.from(values[2]));
+  assert.equal(directView.tag, 'o');
+  assert.deepEqual(directView.payload, Buffer.from(values[4]));
+  assert.equal(close.payload, 'C');
+
+  const blocks = [
+    ['R', 'root'], ['prefix-view', 'prefix'], ['head-view', 'head'], ['text'],
+    ['first-text', 'first-view', 'first'], ['view'], ['last-view', 'last'], ['C'],
+  ];
+  blocks.splice(order === 'after-C' ? 8 : order + 1, 0, ['part', 'blob']);
+  const word = rows.map(row => roles.get(row));
+  assert.deepEqual(word, blocks.flat());
+  return { rows, word, values };
+}
+
+function checkFresh(value, authored, seen) {
+  if (value === null || typeof value !== 'object') return;
+  assert.notEqual(value, authored);
+  assert(!seen.has(value), 'distinct allocations at all observed sites');
+  seen.add(value);
+  if (value instanceof Uint8Array || value instanceof Blob) return;
+  for (const key of Object.keys(value)) checkFresh(value[key], authored[key], seen);
+}
+
 async function replay(profile, fixture, partition, live) {
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
   const { rows, word, values } = fixture;
-  const trace = [{ state: { profile } }, { state: { word, cursor: 0, pending: false } }];
+  const trace = [
+    { state: profile === 'mixed' ? {} : { profile } },
+    { state: { word, cursor: 0, pending: false } },
+  ];
+  const owners = profile === 'mixed' ? ['prefix', 'blob', 'text', 'first', 'view', 'last', 'C']
+    : profile === 'control' ? ['text', 'C'] : ['blob', profile, 'C'];
   const seen = new Set();
   const observed = [];
   let reader;
@@ -152,7 +236,6 @@ async function replay(profile, fixture, partition, live) {
     while (request) {
       await setImmediate();
       if (request.error) throw request.error;
-      const owners = profile === 'control' ? ['text', 'C'] : ['blob', profile, 'C'];
       const expected = owners.slice(0, observed.length+1).every(role => seen.has(role));
       assert.equal(Boolean(request.result), expected, 'read settlement at ' + [...seen]);
       if (!expected) break;
@@ -196,9 +279,11 @@ async function replay(profile, fixture, partition, live) {
   }
 
   assert.equal(observed.length, values.length+1);
+  const allocations = new Set();
   for (const [i, value] of values.entries()) {
     const result = observed[i];
     assert.equal(result.done, false);
+    if (profile === 'mixed') checkFresh(result.value, value, allocations);
     if (value?.blob) {
       assert.notEqual(result.value, value);
       assert.notEqual(result.value.blob, value.blob);
@@ -210,17 +295,18 @@ async function replay(profile, fixture, partition, live) {
       assert.deepEqual(result.value.view, value.view);
     } else if (value instanceof Uint8Array) {
       assert.equal(result.value.constructor, Uint8Array);
-      assert.notEqual(result.value, observed[0].value.view);
+      assert.notEqual(result.value, observed[profile === 'mixed' ? 1 : 0].value.view);
       assert.notEqual(result.value, value);
       assert.deepEqual(result.value, value);
-    } else assert.equal(result.value, value);
+    } else assert.deepEqual(result.value, value);
   }
   assert.deepEqual(observed.at(-1), { done: true, value: undefined });
   reader.releaseLock();
   return trace;
 }
 
-const model = fileURLToPath(new URL('../tree/l4/flight-wire/FlightObjectStream.tla', import.meta.url));
+const moduleName = mode === '--ready-models' ? 'FlightObjectStreamModels' : 'FlightObjectStream';
+const model = fileURLToPath(new URL('../tree/l4/flight-wire/' + moduleName + '.tla', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'flight-object-stream-'));
 function conform(trace, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
@@ -235,8 +321,10 @@ try {
   let captures = 0;
   let replays = 0;
   let witness;
-  for (const profile of ['text', 'view', 'control']) {
-    for (const order of profile === 'control' ? ['no-blob'] : ['before-successor', 'before-C', 'after-C']) {
+  for (const profile of mode === '--ready-models' ? ['mixed'] : ['text', 'view', 'control']) {
+    const orders = profile === 'mixed' ? [2, 3, 4, 5, 6, 'after-C']
+      : profile === 'control' ? ['no-blob'] : ['before-successor', 'before-C', 'after-C'];
+    for (const order of orders) {
       for (const highWaterMark of [1, 65536]) {
         const fixture = await capture(profile, order, highWaterMark);
         captures++;
@@ -252,15 +340,19 @@ try {
     }
   }
 
-  assert(witness);
-  const early = structuredClone(witness);
-  const first = early.find(item => item.action === 'Read');
-  first.state.cursor -= 1; // Claim a first read after only the partial Blob input.
-  const from = early.indexOf(first);
-  early.splice(from, 1);
-  early.splice(from-1, 0, first);
-  conform(early, 20);
-  console.log(`Pinned production: ${captures} captures, ${replays} conforming reader replays, 1 rejected early-read trace`);
+  if (mode === '--ready-models') {
+    console.log(`Pinned production: ${captures} mixed captures, ${replays} conforming reader replays`);
+  } else {
+    assert(witness);
+    const early = structuredClone(witness);
+    const first = early.find(item => item.action === 'Read');
+    first.state.cursor -= 1; // Claim a first read after only the partial Blob input.
+    const from = early.indexOf(first);
+    early.splice(from, 1);
+    early.splice(from-1, 0, first);
+    conform(early, 20);
+    console.log(`Pinned production: ${captures} captures, ${replays} conforming reader replays, 1 rejected early-read trace`);
+  }
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
