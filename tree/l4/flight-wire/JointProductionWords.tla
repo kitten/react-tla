@@ -674,6 +674,36 @@ JointProductionWords == <<
               [kind |-> "short symbol", id |-> 13, end |-> 9559, need |-> {}],
               [kind |-> "item", id |-> 6, end |-> 9580, need |-> {7}],
               [kind |-> "return", id |-> 14, end |-> 9589, need |-> {}],
-              [kind |-> "terminal", id |-> 6, end |-> 9597, need |-> {7, 15, 16}]>>]
+              [kind |-> "terminal", id |-> 6, end |-> 9597, need |-> {7, 15, 16}]>>],
+  \* root/field/X/result/other/alias/item/terminal sha256 7fdab145e78bccf6a7910b176279b0e7a428f2554378705e2837225b2de3ea64
+  [home |-> "root", indexed |-> FALSE, role |-> "X", transport |-> "shared",
+   rows |-> <<[kind |-> "symbol", id |-> 1, end |-> 23, need |-> {}],
+              [kind |-> "set", id |-> 2, end |-> 35, need |-> {}],
+              [kind |-> "map", id |-> 3, end |-> 72, need |-> {2}],
+              [kind |-> "start", id |-> 7, end |-> 76, need |-> {}],
+              [kind |-> "root", id |-> 0, end |-> 240, need |-> {1, 2, 3, 4}],
+              [kind |-> "binary", id |-> 8, end |-> 250, need |-> {}],
+              [kind |-> "text", id |-> 9, end |-> 3329, need |-> {}],
+              [kind |-> "result", id |-> 4, end |-> 3473, need |-> {1, 2, 5, 6, 7}],
+              [kind |-> "other", id |-> 6, end |-> 3498, need |-> {8}],
+              [kind |-> "alias", id |-> 5, end |-> 3509, need |-> {5}],
+              [kind |-> "item", id |-> 7, end |-> 3530, need |-> {4}],
+              [kind |-> "return", id |-> 10, end |-> 3539, need |-> {}],
+              [kind |-> "terminal", id |-> 7, end |-> 3547, need |-> {4, 11, 12}]>>],
+  \* root/field/X/other/result/alias/item/terminal sha256 1b9a10e2f4e501aaee95ed85cb4cd8abddc611c18a8353dad80dbd3af7830efc
+  [home |-> "root", indexed |-> FALSE, role |-> "X", transport |-> "shared",
+   rows |-> <<[kind |-> "symbol", id |-> 1, end |-> 23, need |-> {}],
+              [kind |-> "set", id |-> 2, end |-> 35, need |-> {}],
+              [kind |-> "map", id |-> 3, end |-> 72, need |-> {2}],
+              [kind |-> "start", id |-> 7, end |-> 76, need |-> {}],
+              [kind |-> "root", id |-> 0, end |-> 240, need |-> {1, 2, 3, 4}],
+              [kind |-> "binary", id |-> 8, end |-> 250, need |-> {}],
+              [kind |-> "text", id |-> 9, end |-> 3329, need |-> {}],
+              [kind |-> "other", id |-> 6, end |-> 3369, need |-> {6, 7}],
+              [kind |-> "result", id |-> 4, end |-> 3498, need |-> {1, 2, 5, 8}],
+              [kind |-> "alias", id |-> 5, end |-> 3509, need |-> {5}],
+              [kind |-> "item", id |-> 7, end |-> 3530, need |-> {4}],
+              [kind |-> "return", id |-> 10, end |-> 3539, need |-> {}],
+              [kind |-> "terminal", id |-> 7, end |-> 3547, need |-> {4, 11, 12}]>>]
 >>
 ====

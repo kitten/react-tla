@@ -8,7 +8,8 @@ Fault == "none"
 Rows == JointProductionWords[word].rows
 Role == JointProductionWords[word].role
 TransportProfile == JointProductionWords[word].transport
-Extended == TransportProfile # "ordinary"
+Shared == TransportProfile = "shared"
+Extended == TransportProfile \in {"control", "pressure"}
 Pressure == TransportProfile = "pressure"
 RootHome == JointProductionWords[word].home = "root"
 N == Len(Rows)
@@ -17,7 +18,8 @@ Owner(kind) == Rows[Pos(kind)].id
 ExtraSymbols == {r \in 1..N : Rows[r].kind \in {"long symbol", "short symbol"}}
 SequenceRoles == Role # "none"
 Calls == IF Role = "X" THEN 5..10 ELSE IF Role = "x" THEN 5..7 ELSE {}
-Sites == (1..4) \cup Calls
+Results == (2..4) \cup (IF Shared THEN {11} ELSE {})
+Sites == {1} \cup Results \cup Calls
 Ordinal(s) == IF s <= 7 THEN s - 4 ELSE s - 7
 ReceivedRows == 1..received
 Missing == <<0, "pending">>
@@ -27,6 +29,7 @@ Init ==
   /\ word \in 1..Len(JointProductionWords)
   /\ latePipe \in (IF Extended THEN {TRUE} ELSE BOOLEAN)
   /\ program \in (IF Extended THEN {"both early", "all late"}
+                  ELSE IF Shared THEN {"both early", "results early", "calls early", "all late"}
                   ELSE IF SequenceRoles THEN {"results early", "calls early", "all late"}
                   ELSE {"results early", "all late"})
   /\ piped = ~latePipe
@@ -58,7 +61,7 @@ End ==
   /\ eof' = TRUE
   /\ UNCHANGED <<piped, published, received, ready, asked, ledger>>
 
-Groups == {{1}, {2, 3, 4}} \cup (IF SequenceRoles THEN {Calls} ELSE {})
+Groups == {{1}, Results} \cup (IF SequenceRoles THEN {Calls} ELSE {})
 EarlyResults == program \in {"results early", "both early"}
 EarlyCalls == program \in {"calls early", "both early"}
 CanAsk(group) ==
@@ -73,11 +76,20 @@ Demand(group) ==
   /\ asked' = asked \cup group
   /\ UNCHANGED <<piped, published, received, eof, ready, ledger>>
 
+FirstVisitor == IF Pos("result") < Pos("other") THEN "result" ELSE "other"
+OtherVisitor == IF FirstVisitor = "result" THEN "other" ELSE "result"
+SharedNeeds(kind) ==
+  IF ~Shared THEN {}
+  ELSE IF kind = FirstVisitor THEN {Pos("binary"), Pos("text")}
+  ELSE {Pos(FirstVisitor)}
+
 InitNeeds(r) ==
   CASE Pressure /\ r = Pos("result") /\ Fault = "ignore short symbol" ->
          Rows[r].need \ {Pos("short symbol")}
     [] Pressure /\ r = Pos("alias") /\ Fault = "wait for first result" ->
          Rows[r].need \cup {Pos("result")}
+    [] Shared /\ r = Pos(OtherVisitor) /\ Fault = "ignore shared owner" ->
+         Rows[r].need \ {Pos(FirstVisitor)}
     [] OTHER -> Rows[r].need
 
 Initialize(r) ==
@@ -89,6 +101,7 @@ Source(s) ==
   CASE s = 1 -> Pos("root")
     [] s \in {2, 3} -> Pos("result")
     [] s = 4 -> Pos("alias")
+    [] s = 11 -> Pos("other")
     [] Ordinal(s) = 1 -> Pos("item")
     [] OTHER -> Pos("terminal")
 
@@ -101,6 +114,7 @@ Payload(s) ==
       Rows[Source(s)].kind>>
   ELSE IF s = 4 THEN
     <<IF Fault = "alias identity" THEN Owner("alias") ELSE Rows[AliasHome].id, "set">>
+  ELSE IF s = 11 THEN <<Owner("other"), "other">>
   ELSE CASE Ordinal(s) = 1 ->
            <<IF Fault = "split retained item" /\ s = 8 THEN N + 1 ELSE Pos("item"), "item">>
          [] Ordinal(s) = 2 -> <<Owner("return"), "done">>
@@ -112,7 +126,7 @@ EarlySurplus(s) ==
 Grant(s) ==
   /\ s \in asked \ Seen
   /\ (Source(s) \in ready \/ EarlySurplus(s))
-  /\ (s <= 4 \/ Ordinal(s) = 1 \/ s - 1 \in Seen \/ EarlySurplus(s))
+  /\ (s \notin Calls \/ Ordinal(s) = 1 \/ s - 1 \in Seen \/ EarlySurplus(s))
   /\ ledger' = [ledger EXCEPT ![s] = Payload(s)]
   /\ UNCHANGED <<piped, published, received, eof, ready, asked>>
 
@@ -143,7 +157,7 @@ Owners ==
            \cup (IF SequenceRoles THEN {Pos("start")} ELSE {})
   /\ Rows[Pos("result")].need =
        {1, Pos("root"), Pos("set")} \cup (IF RootHome THEN {} ELSE {Pos("map")})
-         \cup (IF Extended THEN ExtraSymbols ELSE {})
+         \cup (IF Extended THEN ExtraSymbols ELSE {}) \cup SharedNeeds("result")
   /\ Rows[Pos("alias")].need = {Pos(CollectionHome)}
   /\ \A r \in 1..N :
        /\ Rows[r].need \subseteq
@@ -153,15 +167,30 @@ Owners ==
             Rows[t].id = Rows[r].id =>
               Rows[t].kind \in {"start", "item"} /\ Rows[r].kind \in {"item", "terminal"}
   /\ IF SequenceRoles THEN
-       /\ Owner("start") = Owner("alias") + 1
+       /\ Owner("start") = Owner("alias") + 1 + (IF Shared THEN 1 ELSE 0)
        /\ Owner("item") = Owner("start") /\ Owner("terminal") = Owner("start")
        /\ Owner("return") = Owner("start") + 1 +
-            (IF Extended THEN 7 ELSE 0) +
+            (IF Extended THEN 7 ELSE IF Shared THEN 2 ELSE 0) +
             (IF ~RootHome /\ Pos("result") < Pos("terminal") THEN 2 ELSE 0)
        /\ Pos("return") + 1 = Pos("terminal")
        /\ Rows[Pos("item")].need = {Pos("start")}
        /\ Rows[Pos("terminal")].need = {Pos("start"), Pos("item"), Pos("return")}
      ELSE TRUE
+
+(* @ref LLP 0249#b5 @invariant INV-JOINT-PRODUCTION-SHARED *)
+SharedDefinitions ==
+  IF ~Shared THEN TRUE ELSE
+    /\ RootHome /\ Role = "X"
+    /\ Owner("other") = Owner("alias") + 1
+    /\ Owner("binary") = Owner("start") + 1
+    /\ Owner("text") = Owner("binary") + 1
+    /\ Pos("root") < Pos("binary")
+    /\ Pos("binary") + 1 = Pos("text")
+    /\ Pos("text") + 1 = Pos(FirstVisitor)
+    /\ Pos(OtherVisitor) = Pos(FirstVisitor) + 1
+    /\ Pos(OtherVisitor) < Pos("alias")
+    /\ Rows[Pos("other")].need = SharedNeeds("other")
+    /\ Rows[Pos("binary")].need = {} /\ Rows[Pos("text")].need = {}
 
 (* @ref LLP 0249#b2 @invariant INV-JOINT-PRODUCTION-FIFO *)
 FIFO ==
@@ -178,7 +207,7 @@ ServiceRoles ==
   /\ asked \ {1} # {} => 1 \in Seen
   /\ ~eof =>
        /\ program = "all late" => asked = {}
-       /\ ~EarlyResults => asked \cap {2, 3, 4} = {}
+       /\ ~EarlyResults => asked \cap Results = {}
        /\ ~EarlyCalls => asked \cap Calls = {}
   /\ Seen \subseteq asked
   /\ \A s \in Seen :

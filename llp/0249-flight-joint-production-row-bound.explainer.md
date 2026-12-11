@@ -116,6 +116,32 @@ Each group performs finitely many steps. At full receipt, the backward
 dependencies of these words allow initialization in row order. Each
 remaining demand or grant then has a finite chain of prerequisites.
 
+### B5: Charge a shared binary identity and outlined text slot to the first result visitor
+
+TLA tree/l4/flight-wire/FlightJointProduction.tla#SharedDefinitions.
+Extend the B1 root-field home with field scalars and the B2 successful
+repeatable sequence. Keep `q` as the bare Set result. Add a third
+distinct Promise, `other`, just before the sequence field. Its result
+has one `shared` field. The first Promise's result appends a field with
+the same name and the same authored record. That record holds one
+`Uint8Array` with bytes `[0, 10, 44, 58, 255]` and one text slot holding
+1,024 copies of `梨`.
+
+Release `p` and `other` in separate turns in both orders, then release
+`q`, the item and the return. The first visit registers the record
+under its result field and walks the two leaves. The `o5,` and `Tc00,`
+definitions take IDs 8 and 9 and immediately precede that result.
+The later visit reuses the registered path, `$4:shared` or `$6:shared`.
+It reserves neither definition again. The equal text observations
+come from one authored slot on the shared record.
+
+The independent recipes match both pipe schedules for each order.
+Replay all B3 observations and the added result on the same schedule
+as the existing result group. Check its separate handle, grant after
+its row, record alias, binary brand and exact contents, and decoded
+text. Exercise all complete-row partitions and bytewise delivery
+with the three B3 programs and with both groups early.
+
 ## Boundary contract
 
 Use the pinned production server and public Node main client,
@@ -142,6 +168,14 @@ retained registration. Here the exact backward paths through
 `$0:set` and the first result's `:set` field establish the two
 registered destinations before the bare result reads them.
 
+For B5, the ordinary path lookup and registration in
+`Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`
+determine which visit reaches the leaves. The native binary reservation
+is at `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`.
+The string threshold and reservation are at
+`Source packages/react-server/src/ReactFlightServer.js:5265@f732f2ad70f3`
+and `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`.
+
 ## Invariants
 
 The source checker asserts the complete word, release prefixes on
@@ -152,6 +186,8 @@ alias identities and drain described in B1–B3.
 - INV-JOINT-PRODUCTION-FIFO TLA tree/l4/flight-wire/FlightJointProduction.tla#FIFO checks publication, attachment, receipt, initialization and EOF order.
 - INV-JOINT-PRODUCTION-SERVICE TLA tree/l4/flight-wire/FlightJointProduction.tla#ServiceRoles checks demand phases and call readiness and order.
 - INV-JOINT-PRODUCTION-IDENTITY TLA tree/l4/flight-wire/FlightJointProduction.tla#Observed checks shared result, Set and retained item owners and the three projected call outcomes.
+
+- INV-JOINT-PRODUCTION-SHARED TLA tree/l4/flight-wire/FlightJointProduction.tla#SharedDefinitions checks the first visitor's fresh adjacent definition IDs and the later result's dependency on that visitor.
 
 ## Model
 
@@ -176,6 +212,12 @@ paths inside a row and native JS identity are checked by replay.
 The TLA+ model checks the corresponding owner, readiness, demand and
 grant projection. The broader token and rank arguments in LLP 0134
 depend on the registration premise of that family.
+
+The B5 entries add one result site to the original result demand group.
+The first visitor depends on the two complete definition rows and the
+second visitor depends on the first visitor's model. Replay checks the
+actual shared JS record identity, binary and text, including offers cut
+inside the binary and multibyte text payloads.
 
 ## Rulings
 
@@ -241,3 +283,10 @@ and a surplus grant before the terminal grant, and Observed on a
 wrong Set owner, split first-result identity and split retained item.
 Removing only service fairness violates Finishes with transport
 and demand fairness still enabled.
+
+B5 adds two 13-row words of 3,547 bytes each, four captures and
+32,776 public replays. Their exact byte hashes and dependencies are
+recorded in the generated table.
+Everystate 0.4.7 exhausted the extended graph with 3,526,532 generated
+and 721,345 distinct states. All 11 controls were caught. Removing the
+later visitor's dependency on the first visitor violates FIFO.

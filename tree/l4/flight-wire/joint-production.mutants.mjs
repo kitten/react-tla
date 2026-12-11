@@ -3,6 +3,7 @@ const file = 'FlightJointProduction.tla';
 export default [
   ['unpublished', 'FIFO'],
   ['ignore dependency', 'FIFO'],
+  ['ignore shared owner', 'FIFO'],
   ['late demand', 'ServiceRoles'],
   ['early surplus', 'ServiceRoles'],
   ['alias identity', 'Observed'],

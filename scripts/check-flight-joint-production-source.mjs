@@ -11,6 +11,8 @@ assert(artifacts, 'usage: NODE_ENV=production node scripts/check-flight-joint-pr
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
 const name = 'q69.joint.family';
 const symbol = Symbol.for(name);
+const sharedBytes = [0, 10, 44, 58, 255];
+const sharedText = '梨'.repeat(1024);
 const iso = '2001-02-03T04:05:06.000Z';
 const model = (id, value) => row(id, JSON.stringify(value));
 const ref = id => '$' + id.toString(16);
@@ -33,11 +35,12 @@ function slots(indexed, marker, date) {
 }
 
 // Recipe computed from the authored axes, independently of the capture.
-function certificate({ home, indexed, role, order }) {
+function certificate({ home, indexed, role, order, shared }) {
   const rootHome = home === 'root';
   const p = rootHome ? 4 : 2;
   const q = p + 1;
-  const handle = q + 1;
+  const other = q + 1;
+  const handle = other + Number(Boolean(shared));
   const scalar = slots(indexed, '$1', '$D' + iso);
   const x = rootHome ? '$2:0' : '$0:dag:0';
   function collections(id) {
@@ -57,19 +60,37 @@ function certificate({ home, indexed, role, order }) {
     model(0, {
       ...scalar, ...(rootHome ? collections(2) : {}),
       dag: [rootHome ? x : [7], x], p: '$@' + p, again: '$@' + p, q: '$@' + q,
+      ...(shared ? { other: '$@' + other } : {}),
       ...(role ? { sequence: ref(handle) } : {}),
     }),
   ]);
-  let next = q + 1 + Number(Boolean(role));
+  let next = handle + Number(Boolean(role));
+  const firstVisitor = order[0];
+  const sharedPath = ref(firstVisitor === 'result' ? p : other) + ':shared';
+  const bytesId = next;
+  const textId = bytesId + 1;
+  const fields = job => ({
+    shared: job === firstVisitor ? { bytes: ref(bytesId), text: ref(textId) } : sharedPath,
+  });
+  const definitions = shared ? [
+    Buffer.concat([Buffer.from(bytesId.toString(16) + ':o' + sharedBytes.length.toString(16) + ','), Buffer.from(sharedBytes)]),
+    textId.toString(16) + ':T' + Buffer.byteLength(sharedText).toString(16) + ',' + sharedText,
+  ] : [];
+  next += definitions.length;
   for (const job of order) {
     if (job === 'result') {
       const values = rootHome ? { set: '$0:set', map: '$0:map' } : collections(next);
       batches.set(job, [
         ...(rootHome ? [] : outlines(next)),
-        model(p, { ...scalar, ...values, node: x, q: '$@' + q }),
+        ...(shared && job === firstVisitor ? definitions : []),
+        model(p, { ...scalar, ...values, node: x, q: '$@' + q, ...(shared ? fields(job) : {}) }),
       ]);
       if (!rootHome) next += 2;
     }
+    if (job === 'other') batches.set(job, [
+      ...(job === firstVisitor ? definitions : []),
+      model(other, fields(job)),
+    ]);
     if (job === 'alias') batches.set(job, [model(q, ref(rootHome ? 0 : p) + ':set')]);
     if (job === 'item') batches.set(job, [model(handle, { value: '$$🍐' })]);
     if (job === 'terminal') {
@@ -80,8 +101,10 @@ function certificate({ home, indexed, role, order }) {
   return batches;
 }
 
-function author({ home, indexed, role, transport }) {
+function author({ home, indexed, role, transport, shared }) {
   const p = Promise.withResolvers(), q = Promise.withResolvers();
+  const other = shared ? Promise.withResolvers() : undefined;
+  const holder = shared ? { bytes: new Uint8Array(sharedBytes), text: sharedText } : undefined;
   const item = Promise.withResolvers(), terminal = Promise.withResolvers();
   const x = [7], y = [7];
   const set = new Set([x, y]), map = new Map([[y, 'right'], [x, 'left']]);
@@ -94,14 +117,17 @@ function author({ home, indexed, role, transport }) {
   const root = {
     ...slots(indexed, symbol, new Date(iso)), ...(home === 'root' ? { set, map } : {}),
     dag: [x, x], p: p.promise, again: p.promise, q: q.promise,
+    ...(shared ? { other: other.promise } : {}),
     ...(role ? { sequence: role === 'x' ? generate() : { [Symbol.asyncIterator]: generate } } : {}),
   };
   const jobs = {
     result: () => p.resolve({
       ...slots(indexed, symbol, new Date(iso)), set, map, node: x, q: q.promise,
       ...(transport ? { pressure: pressureKeys(role).map(Symbol.for) } : {}),
+      ...(shared ? { shared: holder } : {}),
     }),
     alias: () => q.resolve(set),
+    other: () => other.resolve({ shared: holder }),
     item: item.resolve,
     terminal: terminal.resolve,
   };
@@ -115,16 +141,16 @@ async function produce(profile, batches, late) {
   const chunks = [];
   sink.on('data', chunk => chunks.push(chunk));
   const request = renderToPipeableStream(root, {}, { onError(error) { sink.destroy(error); } });
-  let expected = '';
+  const expected = [];
   async function publish(job) {
-    expected += batches.get(job).join('');
+    expected.push(...batches.get(job).map(text => Buffer.from(text)));
     if (late) {
       // Keep each gated release in its own production turn before attaching the sink.
       await setImmediate();
       await setImmediate();
       return;
     }
-    const bytes = Buffer.from(expected);
+    const bytes = Buffer.concat(expected);
     await until(() => Buffer.concat(chunks).length >= bytes.length, job + ' publication');
     assert.deepEqual(Buffer.concat(chunks), bytes);
   }
@@ -138,7 +164,7 @@ async function produce(profile, batches, late) {
   if (late) request.pipe(sink);
   await end;
   const bytes = Buffer.concat(chunks);
-  assert.deepEqual(bytes, Buffer.from(expected));
+  assert.deepEqual(bytes, Buffer.concat(expected));
   return bytes;
 }
 
@@ -241,11 +267,11 @@ function checkCollections({ set, map }, x) {
   assert.equal(key1, x);
 }
 
-async function replay({ home, indexed, role, transport }, wire, offsets, cuts, program) {
+async function replay({ home, indexed, role, transport, shared }, wire, offsets, cuts, program) {
   const input = new PassThrough();
   const end = finished(input, { signal: AbortSignal.timeout(5000) });
   const root = createFromNodeStream(input, manifest);
-  let at = 0, value, date, outcome, alias;
+  let at = 0, value, date, outcome, alias, other;
   const counts = { result: 0, alias: 0 };
   const calls = [];
   const cursors = [];
@@ -259,7 +285,7 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
   function subscribe() {
     for (const handle of [value.p, value.again]) handle.then(output => {
       assert(at >= resultReady);
-      assert.deepEqual(Object.keys(output), [...scalarKeys, 'set', 'map', 'node', 'q', ...(transport ? ['pressure'] : [])]);
+      assert.deepEqual(Object.keys(output), [...scalarKeys, 'set', 'map', 'node', 'q', ...(transport ? ['pressure'] : []), ...(shared ? ['shared'] : [])]);
       if (transport) assert.deepEqual(output.pressure, pressureKeys(role).map(Symbol.for));
       assert.notEqual(checkSlots(output, indexed), date);
       assert.equal(output.node, value.dag[0]);
@@ -272,6 +298,12 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
       outcome ??= output;
       assert.equal(outcome, output);
       counts.result++;
+    }, fail);
+    if (shared) value.other.then(output => {
+      assert(at >= offsets.other);
+      assert.equal(other, undefined);
+      assert.deepEqual(Object.keys(output), ['shared']);
+      other = output;
     }, fail);
     value.q.then(output => {
       assert(at >= offsets.alias);
@@ -317,7 +349,7 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
       date = checkSlots(value, indexed);
       assert.deepEqual(Object.keys(value), [
         ...scalarKeys, ...(rootHome ? ['set', 'map'] : []), 'dag', 'p', 'again', 'q',
-        ...(role ? ['sequence'] : []),
+        ...(shared ? ['other'] : []), ...(role ? ['sequence'] : []),
       ]);
       assert.deepEqual(value.dag, [[7], [7]]);
       assert.equal(value.dag[0], value.dag[1]);
@@ -326,6 +358,11 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
       assert.equal(typeof value.q.then, 'function');
       assert.equal(value.p, value.again);
       assert.notEqual(value.p, value.q);
+      if (shared) {
+        assert.equal(typeof value.other.then, 'function');
+        assert.notEqual(value.other, value.p);
+        assert.notEqual(value.other, value.q);
+      }
       if (earlyResults) subscribe();
       if (earlyCalls) next();
     }, fail);
@@ -339,6 +376,7 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
     assert.equal(Boolean(value), program !== 'all late' && at >= offsets.root);
     assert.equal(counts.result, earlyResults && at >= resultReady ? 2 : 0, `first result at byte ${at}`);
     assert.equal(counts.alias, earlyResults && at >= offsets.alias ? 1 : 0, `second result at byte ${at}`);
+    if (shared) assert.equal(Boolean(other), earlyResults && at >= offsets.other);
     if (role && earlyCalls && at >= offsets.root) {
       assert.equal(calls.length, role === 'X' ? 2 : 1);
       for (const grants of calls) {
@@ -354,9 +392,17 @@ async function replay({ home, indexed, role, transport }, wire, offsets, cuts, p
   if (!earlyResults) subscribe();
   if (!earlyCalls) next();
   const readers = role === 'X' ? 2 : Number(Boolean(role));
-  await until(() => counts.result === 2 && counts.alias === 1 &&
+  await until(() => counts.result === 2 && counts.alias === 1 && (!shared || other !== undefined) &&
     calls.length === readers && calls.every(grants => grants.length === 3), 'observations after EOF');
   assert.equal(alias, outcome.set);
+  if (shared) {
+    assert.notEqual(other, outcome);
+    assert.equal(other.shared, outcome.shared);
+    assert.deepEqual(Object.keys(other.shared), ['bytes', 'text']);
+    assert(other.shared.bytes instanceof Uint8Array);
+    assert.deepEqual([...other.shared.bytes], sharedBytes);
+    assert.equal(other.shared.text, sharedText);
+  }
   if (role === 'X') assert.equal(seenItems[0], seenItems[1]);
 }
 
@@ -373,14 +419,14 @@ function* deliveries(rowCuts, length) {
 function modelWord(profile, rows, hash) {
   const positions = new Map();
   for (const [index, [, text]] of rows.entries()) {
-    const id = Number.parseInt(text.split(':', 1)[0], 16);
+    const id = Number.parseInt(text.toString().split(':', 1)[0], 16);
     if (!positions.has(id)) positions.set(id, index + 1);
   }
   const entries = [];
   let end = 0, itemPosition;
   for (const [kind, text] of rows) {
     const colon = text.indexOf(':');
-    const id = Number.parseInt(text.slice(0, colon), 16);
+    const id = Number.parseInt(text.toString().slice(0, colon), 16);
     const payload = text.slice(colon + 1, -1);
     const needs = new Set();
     function reference(value) {
@@ -398,7 +444,7 @@ function modelWord(profile, rows, hash) {
         Object.values(value).forEach(reference);
       }
     }
-    if (kind !== 'start') reference(JSON.parse(kind === 'terminal' ? payload.slice(1) : payload));
+    if (!['start', 'binary', 'text'].includes(kind)) reference(JSON.parse(kind === 'terminal' ? payload.slice(1) : payload));
     if (kind === 'item' || kind === 'terminal') needs.add(positions.get(id));
     if (kind === 'item') itemPosition = entries.length + 1;
     if (kind === 'terminal') needs.add(itemPosition);
@@ -407,7 +453,7 @@ function modelWord(profile, rows, hash) {
   }
   return [
     `  \\* ${profile.home}/${profile.indexed ? 'index' : 'field'}/${profile.role ?? 'none'}/${profile.order.join('/')}${profile.transport ? '/' + profile.transport : ''} sha256 ${hash}`,
-    `  [home |-> "${profile.home}", indexed |-> ${profile.indexed ? 'TRUE' : 'FALSE'}, role |-> "${profile.role ?? 'none'}", transport |-> "${profile.transport ?? 'ordinary'}",`,
+    `  [home |-> "${profile.home}", indexed |-> ${profile.indexed ? 'TRUE' : 'FALSE'}, role |-> "${profile.role ?? 'none'}", transport |-> "${profile.shared ? 'shared' : profile.transport ?? 'ordinary'}",`,
     `   rows |-> <<${entries.join(',\n              ')}>>]`,
   ].join('\n');
 }
@@ -483,6 +529,39 @@ for (const role of [null, 'X']) {
     console.log('root/field/' + (role ?? 'none') + '/' + transport, entries.length, 'rows',
       at, 'bytes', falseWrites, 'false writes', drains, 'drains', hash);
   }
+}
+
+for (const visitors of [['result', 'other'], ['other', 'result']]) {
+  const profile = { home: 'root', indexed: false, role: 'X', shared: true,
+    order: [...visitors, 'alias', 'item', 'terminal'] };
+  const batches = certificate(profile);
+  const wire = await produce(profile, batches, false);
+  await produce(profile, batches, true);
+  let at = 0;
+  const offsets = {}, rowCuts = [];
+  for (const [job, batch] of batches) {
+    for (const text of batch) rowCuts.push(at += Buffer.byteLength(text));
+    offsets[job] = at;
+  }
+  assert.equal(at, wire.length);
+  const entries = [...batches].flatMap(([job, batch]) => {
+    const kinds = job === 'root' ? ['symbol', 'set', 'map', 'start', 'root'] :
+      job === visitors[0] ? ['binary', 'text', job] :
+      job === 'terminal' ? ['return', 'terminal'] : [job];
+    assert.equal(kinds.length, batch.length);
+    return batch.map((line, index) => [kinds[index], line]);
+  });
+  let checked = 0;
+  for (const program of ['both early', 'results early', 'calls early', 'all late']) {
+    for (const cuts of deliveries(rowCuts, at)) {
+      await replay(profile, wire, offsets, cuts, program);
+      checked++;
+    }
+  }
+  const hash = createHash('sha256').update(wire).digest('hex');
+  if (modelWords) projections.push(modelWord(profile, entries, hash));
+  console.log('shared definitions', visitors.join('/'), rowCuts.length, 'rows', at, 'bytes',
+    checked, 'replays', hash);
 }
 
 if (modelWords) {
