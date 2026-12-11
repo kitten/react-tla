@@ -10,10 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { loadPinnedFlight, loadProductionFlight, until } from './flight-production-replay.mjs';
 
 const [artifacts, mode] = process.argv.slice(2);
-const dev = mode === '--development';
+const requireTiming = mode === '--development-timing';
+const dev = mode === '--development' || requireTiming;
 assert(dev || mode === undefined || mode === '--ready-models');
 if (dev) assert.equal(process.env.NODE_ENV, 'development');
-assert(artifacts, 'usage: NODE_ENV=<mode> node scripts/check-flight-object-stream-delivery.mjs <pinned .react directory> [--ready-models | --development]');
+assert(artifacts, 'usage: NODE_ENV=<mode> node scripts/check-flight-object-stream-delivery.mjs <pinned .react directory> [--ready-models | --development | --development-timing]');
 const { renderToPipeableStream, createFromNodeStream, manifest } = (dev ? loadPinnedFlight : loadProductionFlight)(artifacts);
 const text = 'ready:🍐\n';
 const view = () => Uint8Array.of(58, 10, 0, 128, 255);
@@ -378,6 +379,7 @@ try {
     for (const order of orders) {
       for (const highWaterMark of [1, 65536]) {
         const fixture = await capture(profile, order, highWaterMark);
+        if (requireTiming) assert(fixture.timing, 'Expected a timing D row in the positive development capture');
         captures++;
         if (fixture.timing) timingCaptures++;
         for (const partition of dev ? ['rows', 'bytes', 'burst'] : ['rows', 'bytes']) {

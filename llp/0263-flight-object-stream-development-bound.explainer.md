@@ -224,3 +224,8 @@ The development server and client bundle SHA-256 digests are
 `9a9dd7eb4564c4c9269f6480ca6512775c752e5891e6568fc946ff05484f0b36`
 and `c5b2bfd8584fcaf5dba0a356ae49ae45ef0c2f747743c58a78b4fb6ec4425d3b`,
 respectively.
+
+For the unpatched timing-on check, use the same command with
+`--development-timing` and a separately verified unpatched pinned
+bundle pair. The probe requires D in every capture before replaying
+that word. The patched bundles above fail this check.
