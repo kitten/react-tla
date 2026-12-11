@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 17 | 18 | 2 exact R-093 cases in one open row |
+| Producer and observed-role rows | 35 | 17 | 18 | 3 exact cases across two open rows (R-093 and R-096) |
 | Iterator families | 13 | 1 | 12 | See cells below |
 | Iterator evidence cells | 78 | 4 | 72 | 2 |
 
@@ -2611,3 +2611,13 @@ illustrates a completed notification program with a row still
 undispatched. A concrete final-empty dispatch correspondence remains
 open. The iterator tally stays four open, 72 bounded closed, and two
 counted FAILs.
+
+### R-096 exact failure enrollment
+
+The pinned production report retains one combined ordinary
+Blob/FormData FAIL under [R-096](rulings.md#r-096). The audit
+reproduced ten checker tests and graded the committed 2,638-row
+report with zero unexpected failures and zero unused allowances.
+The exact allowance preserves all previous report rows. The two
+R-093 producer FAILs and this one R-096 FAIL span two open producer
+rows. The two iterator FAILs remain Q64 and Q65.
