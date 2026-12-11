@@ -1636,3 +1636,11 @@ but need not change its symbol key. The audit closed 85 emitted
 obligations (summary 87) and skipping L5352 left the edge equality
 open. Lookup execution, temporal matching and coverage stay outside
 this result.
+
+The audited publication facts in `9c4c11b` use FirstClosed to make
+sel[1] the first original occurrence of its key. The supplied small
+lookup misses and a separately supplied first publication writes
+ID 1. Original publication uses its own occurrence rank. The audit
+closed 72 obligations plus 17 in the changed rank interface. Removing
+FirstClosed left one of 26 focused obligations open. No composed
+lookup-to-publication path, Sg bridge or coverage result is claimed.
