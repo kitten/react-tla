@@ -26,9 +26,9 @@ for the `NODE_PROD` bundles of the webpack Node server and client
 (`Source scripts/rollup/bundles.js:462@f732f2ad70f3`,
 `Source scripts/rollup/bundles.js:504@f732f2ad70f3`). Those bundles set
 `__DEV__` to false (`Source scripts/rollup/build.js:438@f732f2ad70f3`).
-No model run, harness, runtime probe or gate is part of this LLP.
 B7 adds a separate source proof for the `NODE_DEV` bundles and the
-subclass `OSR-D`.
+subclass `OSR-D`. B8 adds finite production evidence for three exact
+authors. It does not change the scope of either source proof.
 
 ### The class `OSR`
 
@@ -204,6 +204,34 @@ evidence, and that evidence does not prove the class. B7 does not
 change the Q62 outcome. B7 does not cover a ready model after the
 head, console replay, a debug channel or split output.
 
+### B8: A bounded production reader preserves the delivery, readiness and completion roles
+
+TLA tree/l4/flight-wire/FlightObjectStream.tla#Delivery
+TLA tree/l4/flight-wire/FlightObjectStream.tla#Ready
+TLA tree/l4/flight-wire/FlightObjectStream.tla#Ordered
+TLA tree/l4/flight-wire/FlightObjectStream.tla#Completes
+
+Use three fixed ordinary object ReadableStream authors. The first two
+give a head record with one native Blob and one nested positive-length
+Uint8Array, then either a nonempty direct text or a positive-length
+direct Uint8Array, then normal C. The Blob has one positive-length
+part. The control gives just the same nonempty direct text, then C.
+The text includes a multibyte scalar and LF. The views and Blob part
+include delimiter bytes. None of these items is an ordinary task
+result. The fresh binary definitions supply the head view and Blob
+part but do not own stream effects. The direct successors and C
+obtain their own grants on dispatch even while the head waits. Those
+grants cannot bypass the head in controller effects. In the control,
+the text owns ordinal 1 and C owns ordinal 2.
+
+The pinned production correspondence uses the public Node server and
+client and the default native reader, with neither parser nor
+controller instrumentation. A reader with a pending request observes
+no item before the head is ready, then sees the item ordinals in order.
+The final read yields done with undefined. Late demand drains retained
+values and done after transport EOF. Live demand also demonstrates
+that C closes before EOF when its predecessor obligations are met.
+
 ## Boundary contract
 
 1. The producer premises are those of B1. The owner of an item is its
@@ -331,9 +359,11 @@ head, console replay, a debug channel or split output.
 
 ## Invariants
 
-No new checked invariants. B1–B6 are prose arguments over the pinned
-source and the committed LLPs 0093, 0094 and 0100–0103.
-B7 also uses LLPs 0113, 0114 and 0148.
+B1–B7 remain prose arguments. The B8 checks are:
+
+- INV-OBJECT-STREAM-DELIVERY TLA tree/l4/flight-wire/FlightObjectStream.tla#Delivery
+- INV-OBJECT-STREAM-READY TLA tree/l4/flight-wire/FlightObjectStream.tla#Ready
+- INV-OBJECT-STREAM-PREFIX TLA tree/l4/flight-wire/FlightObjectStream.tla#Ordered
 
 ## Model
 
@@ -513,6 +543,41 @@ clear the tail before the job of the model's own enqueue. A dispatch
 between these two jobs would then take the null-tail fast path. `OSR-D`
 excludes that case.
 
+### Finite production correspondence for B8
+
+The model publishes fixed row roles independently of receiving them.
+The head view and referring model are published as a block. The Blob
+part and input model are a second block, permitted before the
+successor, between the successor and C, or after C. Receipt advances
+one abstract piece at a time in FIFO order. The two pieces of a row
+stand for the prefix before its final byte and the final byte itself,
+not two actual bytes. Interior prefix cuts leave all modeled roles
+unchanged. A delivery crossing several row boundaries projects to
+successive receipt steps with no intervening reader actions. B2 is
+the framing premise for that projection. The model does not prove the
+parser's behavior on arbitrary byte words or model Writable capacity.
+
+The owed list is the blocked head and its direct/close listeners.
+There is no chained model successor in this scope. Its wake commits
+the list in order in the same abstract dispatch step. The independent
+readiness predicate compares each grant with the complete rows.
+The prefix predicate compares controller effects with the consecutive
+granted ordinals and reader results with the controller prefix. The
+reader can demand at any cut after the root, with at most one
+outstanding read. The completion property assumes fair progress of
+publication, delivery, EOF and demand/service. EOF cannot satisfy a
+grant or create a controller effect.
+
+The public check classifies unmodified server bytes by their handle
+and definition destinations and checks native read settlement at
+each delivery cut. Whole-row and byte-by-byte replay are samples,
+not the basis of the exhaustive claim. Values, constructors and
+distinct object/view allocations are checked outside TLA. Backing
+buffer identity and offset are not compared. Conformance projects
+the captured word, receipt cursor, issued demand, settled read
+ordinals and EOF into the TLA state. It does not observe the internal
+grant or owed list. It checks a finite trace, not fairness.
+
 ## Rulings
 
 Q1–Q65, R-087 and R-088 are unchanged, and the pin and its fidelity
@@ -524,8 +589,33 @@ a final tree under Q61.
 ## Verification and completion
 
 Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-snapshot. They check the citations and the prose-only rules. No TLA
-module, config, mutant or harness belongs to this LLP.
+snapshot. B8 is registered in the shared model and mutant discovery
+through its config and mutant list. With the lock-matched local tools
+and the previously built pinned artifacts, run:
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --jobs 4 --workers 1
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 tree/l4/flight-wire/FlightObjectStream.tla
+node scripts/check-flight-object-stream-witnesses.mjs <new-report-directory>
+NODE_ENV=production node scripts/check-flight-object-stream-delivery.mjs <pinned-.react-directory>
+```
+
+Everystate 0.4.7 exhausts the three profiles with 1,270 generated and
+644 distinct states. Five mutants detect Blob publication before the
+head, dispatch of partial rows, bypass of the waiting head, omission
+of owed close, and loss of terminal reader service. The witness
+checker reaches the three Blob placements, a partial view with live
+demand, retention through EOF before demand, and control done before
+EOF. These are model reachability checks. Separately, the production
+probe captured each of the three Blob placements for each head
+profile at both Writable capacities, plus the two control captures.
+All 56 reader traces conformed, and the trace claiming first-read
+settlement on a partial Blob input was rejected.
+
+B8 adds no evidence for empty views or text, arbitrary payload sizes,
+multiple Blob parts, ready models, a head at a later ordinal, more
+successors, byte streams, BYOB, or other build profiles. It does not
+establish a Q60 bound, qualify a Q62 pass or lift to Q61.
 
 Remaining obligations include a second item that can wait (a
 retargeted tail), heads other than the LLP 0101 first item, successors
