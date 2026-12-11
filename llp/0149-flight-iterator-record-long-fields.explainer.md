@@ -481,6 +481,9 @@ depend on host hint effects.
 
 ## Invariants
 
+- INV-LONGDEFINITIONCHAIN — TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#DefinitionChain
+- INV-LONGREADYCHAIN — TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#ReadyChain
+
 The done job pushes the pairs at IDs `3, …, p + 2` in field order, the
 writer row `2:{…}` with the member `"$" + tj` at field `kfj`, and the
 done row `1:C"$2"`, in this order, in one job, with `1 + 2p` pending

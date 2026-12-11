@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 35 | 0 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 64 | 12 | 2 |
+| Iterator evidence cells | 78 | 60 | 16 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -25,7 +25,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0126 single-shot | 2 | 4 | 0 |
 | LLPs 0143–0144 hint/text yields | 2 | 4 | 0 |
 | LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
-| LLP 0149 long fields | 6 | 0 | 0 |
+| LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 6 | 0 | 0 |
 | LLP 0153 record return | 6 | 0 | 0 |
@@ -1887,3 +1887,15 @@ conformed, including six with the delayed-definition wait. These are
 not the full ordinary DAG producer row, which remains open. Totals
 remain 35 producer rows and 64 iterator cells open, twelve bounded
 cells closed, two counted FAILs.
+
+
+The audited long-field batch in `2ecc44e` and `b40696c` closes
+four LLP 0149 cells at the [whole-row finite ruling](flight-long-fields-return-bound.md).
+The ten exhaustive model runs, three controls and nine pinned
+whole-row conformance traces reproduced. Concrete payload checks
+are in the native adapter; conform checks the projected labels.
+The shared runner passes all four configs and four registered
+mutants, with the focused two-field swap control retained.
+Arbitrary byte slicing, callbacks and composition/Q61 stay open.
+Totals are 35 producer rows and 60 iterator cells open, sixteen
+bounded cells closed, and two counted FAILs.

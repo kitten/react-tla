@@ -34,7 +34,7 @@ TransportNext ==
 TransportSafety == DInit /\ [][TransportNext]_dvars
 TransportFair == TransportSafety /\ Service
 
-\* @ref LLP 0149#b11
+\* @ref LLP 0149#b11 @invariant INV-LONGDEFINITIONCHAIN
 DefinitionChain ==
   /\ QD!QIdsMonotone /\ QD!QReturnRefs /\ QD!QDebit
   /\ U = 2 /\ Writer = 4 + RetP /\ Done = 5 + RetP
@@ -42,7 +42,7 @@ DefinitionChain ==
   /\ CRow(Writer).id = 2 /\ CRow(Done).id = 1
   /\ \A j \in 1 .. RetP : CRow(3 + j).id = 2 + j /\ CRow(3 + j).k = "T"
 
-\* @ref LLP 0149#b11
+\* @ref LLP 0149#b11 @invariant INV-LONGREADYCHAIN
 ReadyChain == QMWriterReady /\ QMDefsReady /\ QMDoneCell
 
 \* @ref LLP 0149#b12

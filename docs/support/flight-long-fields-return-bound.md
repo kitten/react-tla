@@ -1,12 +1,11 @@
-# Proposed Q69 ruling for LLP 0149
+# Q69 ruling for LLP 0149
 
 At the profiles below, support **word, blocks and slicing at the explicit
 whole-row boundary**, **calls through the terminal ordinal**, **one surplus
 call**, and **completion of the fixed three-call program**. The slicing
 part of the first cell does not extend to arbitrary byte partitions.
 **Attachments and callbacks** and **composition and Q61** stay open. No
-Q60 cutoff, full LLP 0149 coverage, shared-ledger change or new producer
-grade is proposed.
+Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
 
 ## Exact profile and seam
 
@@ -23,7 +22,7 @@ testing UTF-8 byte lengths, arbitrary fields or cross-wire object identity.
 
 Two admitted short hint calls use the same key and produce one actual hint
 row. For one field both calls run at the root hint component. For two
-fields the second call is the repeat and runs in the generator before
+fields the second call also repeats the first and runs in the generator before
 its first suspension. Use the host, allocation, flag, inert hint
 effects and service premises of LLP 0149. Use an ordinary non-reentering
 consumer with no dependency on the hint. Demand is exactly three
