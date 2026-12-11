@@ -2670,3 +2670,14 @@ reserved read cell retain their separate roles. The audit reproduced
 public replays. The remaining reservation routes and ordinary empty
 definitions keep row 52 open. Producer totals are 17 open and
 18 bounded closed.
+
+### Q69 acyclic deferred writer correspondence
+
+The [B17 acyclic bound](flight-deferred-successor-bound.md) ties the
+production FIFO word and six complete-row decoder orders to the
+original slot writer. A transferred reference keeps its unpaid
+obligation until it can read the committed Map. The audit reproduced
+48 and 25 distinct states in the existing abstract configurations
+and detected all five registered faults. The concrete evidence is
+source-derived. Cyclic cut eligibility and writer readiness remain
+open. Producer totals are 17 open and 18 bounded closed.
