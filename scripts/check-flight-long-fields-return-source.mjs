@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { href, profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
 
 const [artifacts, reports, checker, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,
@@ -19,15 +20,6 @@ for (const stamp of ['built.sha', 'flight.sha']) {
 }
 assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
 const load = createRequire(join(source, 'build/node_modules/react/package.json'));
-
-const href = 'https://example.test';
-const first = '$' + 'a'.repeat(1365);
-const last = 'é'.repeat(1366);
-const profiles = {
-  one: { first, middle: null },
-  distinct: { first, middle: null, last },
-  equal: { first, middle: null, last: first },
-};
 
 if (capture) {
   const React = load('react');
@@ -68,8 +60,7 @@ if (capture) {
     assert.equal(Object.getPrototypeOf(value), Object.prototype);
     assert.deepEqual(Object.keys(value), Object.keys(record));
     assert.deepEqual(value, record);
-    return ['done', Object.entries(value).map(([key, text]) =>
-      [key, text === null ? 'null' : text === first ? 'dollar-text' : 'unicode-text'])];
+    return ['done', fieldSlots(value)];
   }
 
   let traces = 0;
@@ -79,17 +70,11 @@ if (capture) {
       fileURLToPath(import.meta.url), artifacts, reports, checker, label],
     { encoding: 'utf8', timeout: 8000 });
     const bytes = Buffer.from(captured, 'base64');
-    const text = (id, value) => [id, 84, value, id + ':T' + Buffer.byteLength(value).toString(16) + ',' + value];
-    const writer = p === 1 ? '{"first":"$3","middle":null}' : '{"first":"$3","middle":null,"last":"$4"}';
-    const rows = [
-      [0, 72, 'D' + JSON.stringify(href), ':HD' + JSON.stringify(href) + '\n'],
-      [1, 120, '', '1:x\n'],
-      [0, 0, '{"h":null,"sequence":"$1"}', '0:{"h":null,"sequence":"$1"}\n'],
-      text(1, 'item'), text(3, first),
-      ...(p === 1 ? [] : [text(4, record.last)]),
-      [2, 0, writer, '2:' + writer + '\n'],
-      [1, 67, '"$2"', '1:C"$2"\n'],
-    ];
+    const rows = longFieldsRows(record).map(([id, tag, body]) => [
+      id, tag, body, tag === 72 ? ':H' + body + '\n' :
+        tag === 84 ? id + ':T' + Buffer.byteLength(body).toString(16) + ',' + body :
+          id + ':' + (tag ? String.fromCharCode(tag) : '') + body + '\n',
+    ]);
     assert.deepEqual(bytes, Buffer.from(rows.map(row => row[3]).join('')));
     const config = resolve(reports, label + '.cfg');
     writeFileSync(config, base.replace('RetP = 1', 'RetP = ' + p)

@@ -3,19 +3,36 @@ EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS Profile, Focus
 TextYieldWord == Profile \in {"text-yield-scalar", "text-yield-record", "text-yield-text"}
-ReturnWord == TextYieldWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
+LongFieldsWord == Profile \in {"long-fields-one", "long-fields-distinct", "long-fields-equal"}
+TwoFields == LongFieldsWord /\ Profile # "long-fields-one"
+ReturnWord == TextYieldWord \/ LongFieldsWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
 HasReturnDef == Profile \in {"record-long", "text", "text-yield-text"}
 Items == CASE TextYieldWord -> <<"long-item", "empty">>
+           [] LongFieldsWord -> <<"item">>
            [] ReturnWord -> <<"record-item">>
            [] Profile = "zero" -> <<>>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
-Want == Terminal + IF Profile = "hint" THEN 1 ELSE 2
-Outcome == IF Focus < Terminal THEN Items[Focus] ELSE IF ReturnWord /\ Focus = Terminal THEN Profile ELSE "done"
-\* Two item dispatches (definition + item or two direct texts),
-\* then optional return definition, writer U and C.
-CloseAt == IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal
+Want == Terminal + IF Profile = "hint" \/ LongFieldsWord THEN 1 ELSE 2
+\* Regular dispatches after the root: text item, definitions, writer 2, C"$2".
+LongFieldsDefinitions ==
+  IF TwoFields THEN <<"dollar-text", IF Profile = "long-fields-equal" THEN "dollar-text" ELSE "unicode-text">>
+  ELSE <<"dollar-text">>
+WriterSlots ==
+  <<<<"first", 3>>, <<"middle", 0>>>> \o (IF TwoFields THEN <<<<"last", 4>>>> ELSE <<>>)
+LongFieldsValue ==
+  [i \in 1..Len(WriterSlots) |->
+    LET slot == WriterSlots[i]
+    IN <<slot[1], IF slot[2] = 0 THEN "null" ELSE LongFieldsDefinitions[slot[2] - 2]>>]
+Outcome == CASE LongFieldsWord -> <<"done", LongFieldsValue>>
+             [] Focus < Terminal -> Items[Focus]
+             [] ReturnWord /\ Focus = Terminal -> Profile
+             [] OTHER -> "done"
+\* Older return words have two item dispatches and at most one return definition.
+CloseAt == IF LongFieldsWord THEN 3 + Len(LongFieldsDefinitions)
+           ELSE IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal
+DirectText == IF LongFieldsWord THEN FALSE ELSE Outcome \in {"empty", "utf8"}
 WriteAt == IF ReturnWord
            THEN CloseAt
            ELSE IF Focus < Terminal THEN Focus ELSE Terminal
@@ -62,7 +79,7 @@ Issue ==
   /\ issued' = issued + 1
   /\ phase' = IF issued' # Focus THEN phase
                ELSE IF front < WriteAt THEN "pending"
-               ELSE IF Focus > Terminal \/ Outcome \in {"empty", "utf8"}
+               ELSE IF Focus > Terminal \/ DirectText
                     THEN "ready" ELSE "recipe"
   /\ UNCHANGED <<front, eof, regs, waiting, calls, grants, native, jobEOF>>
 
@@ -70,7 +87,7 @@ Fill ==
   /\ front \in 0..(CloseAt - 1)
   /\ front' = front + 1
   /\ IF front' = WriteAt /\ phase = "pending"
-        THEN /\ phase' = IF waiting # <<>> \/ Outcome \in {"empty", "utf8"}
+        THEN /\ phase' = IF waiting # <<>> \/ DirectText
                          THEN "ready" ELSE "recipe"
              /\ waiting' = <<>>
              /\ calls' = calls \o Wake(waiting)

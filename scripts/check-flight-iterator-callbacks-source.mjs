@@ -8,10 +8,13 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
+import { profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
+
+const longFields = process.argv[2] === '--long-fields';
 const textYields = process.argv[2] === '--text-yield-returns';
-const returns = textYields || process.argv[2] === '--returns';
+const returns = longFields || textYields || process.argv[2] === '--returns';
 const [artifacts, out, capture] = process.argv.slice(returns ? 3 : 2);
-assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns] <.react dir> <new report dir>');
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns|--long-fields] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const source = resolve(artifacts, 'source');
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -90,7 +93,7 @@ async function replay(bytes, rows, focus, mode, terminal) {
   const trace = [{}], calls = [], dispatched = [], rejects = [];
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
-  const want = terminal ? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const want = terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
   let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
   function snap(action) {
     const phase = cell ? ({
@@ -112,7 +115,11 @@ async function replay(bytes, rows, focus, mode, terminal) {
     if (terminal) {
       assert.deepEqual(value, { done: true, value: terminal.value });
       assert(Object.hasOwn(value, 'value'));
-      token = terminal.label;
+      if (longFields) {
+        assert.equal(Object.getPrototypeOf(value.value), Object.prototype);
+        assert.deepEqual(Object.keys(value.value), Object.keys(terminal.value));
+        token = ['done', fieldSlots(value.value)];
+      } else token = terminal.label;
     } else if (value.done) {
       assert.equal(token, undefined);
       token = 'done';
@@ -176,12 +183,12 @@ async function replay(bytes, rows, focus, mode, terminal) {
       if (dispatched.length === prev) continue;
       const [id, tag] = dispatched.at(-1);
       if (id === 0 && tag === 0) {
-        assert.equal(root.then(value => { sequence = value.sequence; }, reject), undefined);
+        assert.equal(root.then(value => { if (longFields) assert.equal(value.h, null); sequence = value.sequence; }, reject), undefined);
         assert.equal(sequence[Symbol.asyncIterator](), sequence);
         front = 0;
         snap('Root');
         if (mode !== 'late') {
-          issue(want);
+          issue(longFields && mode === 'writer' ? focus : want);
           if (mode !== 'writer' && mode !== 'deferred') await attachProgram(mode);
         }
       } else if (front >= 0 && (terminal || (id === 1 && tag !== 120))) {
@@ -219,6 +226,7 @@ async function replay(bytes, rows, focus, mode, terminal) {
       attach('Marker');
       attach('Second');
     }
+    if (longFields && mode === 'writer') issue(want);
     await reaction;
     assert.deepEqual(rejects, []);
     assert.deepEqual(calls.map(entry => entry[0]).sort(), [0, 1, 2, 3, 5, 6]);
@@ -232,18 +240,18 @@ async function replay(bytes, rows, focus, mode, terminal) {
 async function returnTraces() {
   const item = '$' + 'a'.repeat(1365);
   const text = 'é'.repeat(1366);
-  const values = { scalar: 42, 'record-inline': { leaf: 42 }, 'record-long': { leaf: text }, text };
-  const captureScript = fileURLToPath(new URL('./check-flight-owed-returns-source.mjs', import.meta.url));
+  const values = longFields ? profiles : { scalar: 42, 'record-inline': { leaf: 42 }, 'record-long': { leaf: text }, text };
+  const captureScript = fileURLToPath(new URL(longFields ? './check-flight-long-fields-return-source.mjs' : './check-flight-owed-returns-source.mjs', import.meta.url));
   if (textYields) delete values['record-long'];
   const focus = textYields ? 3 : 2;
-  const writerId = textYields ? 2 : 3;
+  const writerId = textYields || longFields ? 2 : 3;
   const definitionId = writerId + 1;
   let conforming = 0, rejected = 0;
   for (const [label, value] of Object.entries(values)) {
-    const token = textYields ? 'text-yield-' + (label === 'record-inline' ? 'record' : label) : label;
+    const token = longFields ? 'long-fields-' + label : textYields ? 'text-yield-' + (label === 'record-inline' ? 'record' : label) : label;
     const writer = label === 'record-long' ? '{"leaf":"$4"}' :
       label === 'text' ? JSON.stringify('$' + definitionId) : JSON.stringify(value);
-    const rows = [
+    const rows = longFields ? longFieldsRows(value) : [
       [0, 72, 'D' + JSON.stringify(href)],
       ...(textYields ? [[0, 72, 'D"https://second.test"']] : []),
       [1, 120, ''], [0, 0, '{"h":null,"sequence":"$1"}'],
@@ -253,14 +261,14 @@ async function returnTraces() {
       [writerId, 0, writer], [1, 67, JSON.stringify('$' + writerId)],
     ];
     const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-      captureScript, artifacts, out, checker, textYields ? '--text-yields' : 'record-yield', label],
+      captureScript, artifacts, out, checker, ...(longFields ? [label] : [textYields ? '--text-yields' : 'record-yield', label])],
     { timeout: 8000, encoding: 'utf8' }), 'base64');
     assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
     const config = join(report, label + '.cfg');
     writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + token + '"')
       .replace('Focus = 1', 'Focus = ' + focus));
     for (const mode of ['early', 'writer', 'deferred', 'split', 'late']) {
-      const trace = await replay(bytes, rows, focus, mode, { label: token, value, writerId });
+      const trace = await replay(bytes, rows, focus, mode, { label: token, value, writerId, want: longFields ? 3 : undefined });
       conform(label + '-' + mode, config, trace);
       conforming++;
       if (mode !== 'early') continue;
@@ -276,10 +284,16 @@ async function returnTraces() {
       premature[closure - 1].state.calls = premature[closure].state.calls;
       conform(label + '-delivery-on-writer', config, premature, 20);
       rejected += 3;
-      if (textYields) {
+      if (textYields || longFields) {
         const earlyReaction = structuredClone(trace);
-        earlyReaction[closure].state.calls.push([5, token]);
+        earlyReaction[closure].state.calls.push([5, longFields ? ['done', fieldSlots(value)] : token]);
         conform(label + '-reaction-inside-wake', config, earlyReaction, 20);
+        rejected++;
+      }
+      if (longFields) {
+        const wrongField = structuredClone(trace);
+        wrongField[closure].state.calls[0][1][1][0][1] = 'unicode-text';
+        conform(label + '-wrong-field-payload', config, wrongField, 20);
         rejected++;
       }
     }

@@ -428,8 +428,8 @@ after the root row, each with its reader. The ordinals are the text
 item, the explicit done cell with the returned record, and one surplus
 done with undefined. The last two are pending if issued before the done
 row and readable if issued after it. EOF is not a prerequisite for
-either. The writer is not initialized without terminal demand. No
-callback scheduling or attachment alone is modeled.
+either. The writer is not initialized without terminal demand. B12 does not
+model callback scheduling or attachment alone. B13 checks these separately.
 
 Transport service owes producer, flush, drain and row read steps.
 Row-boundary service owes delivery of every row, the hint and EOF.
@@ -440,6 +440,36 @@ the common row layout, not an integrated runtime composition.
 - `TLA tree/l4/flight-wire/FlightLongFieldsReturn.tla#OrdinalResults`
 - `TLA tree/l4/flight-wire/FlightLongFieldsReturn.tla#OwedProgram`
 - `TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#TransportDone`
+
+### B13: Attach and deliver on the bounded terminal result
+
+For the B11–B12 one-field and distinct/equal two-field words, focus on
+ordinal two of a retained single-shot reader with three zero-argument
+calls. Text definitions are dispatched before the writer at ID 2.
+Its ordered slots reference 3 and, for two fields, 4 even when the
+strings are equal. The writer does not fill the selected cell.
+The done row installs its return recipe. An attached list triggers
+initialization and FIFO delivery in the same dispatch. Without a list,
+initialization is deferred until a direct attachment or native
+assimilation. EOF is separate from both paths.
+
+Use the callback program of LLP 0126 B13–B15 on that cell only.
+The first direct function registers on the cell again synchronously.
+The nested callback runs before the first invocation returns. A
+distinct marker separates the two registrations of the same function
+when both are pending at dispatch. Native assimilation registers
+separately from the native reaction. All observed callbacks agree on
+the done result and the ordered field payloads. The pinned samples
+also check result object identity across invocations. The model treats
+synchronous initialization and wake as atomic, and abstracts the
+payloads to ordered field labels.
+
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsDelivery`
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsOrder`
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsBoundary`
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsCompleted`
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsWriterWitness`
+- `TLA tree/l4/flight-wire/FlightLongFieldsCallbacks.tla#LongFieldsDeferredWitness`
 
 ## Boundary contract
 
@@ -502,6 +532,7 @@ and the dispatcher. The proof is B2–B8. A pass shows only that the
 finite profiles satisfy the rules. B11–B12 add the finite transport and
 row-boundary checks described in the
 [Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
+B13 is a separate bounded check with [callback evidence](../docs/support/flight-long-fields-callback-evidence.md).
 
 ## Rulings
 
@@ -521,6 +552,6 @@ and no Q66 claim.
 
    `pnpm check` runs the tree profile with its mutants. Run
    `pnpm check:llp-refs` and `pnpm check:pairing`
-   on the exact committed archive. No runtime, wire or boundary probe
-   is part of this LLP.
+   on the exact committed archive. For the additional B13 model and
+   pinned source runs see the callback evidence.
 3. **Gate grading.** Unchanged.
