@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 35 | 0 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 76 | 0 | 2 |
+| Iterator evidence cells | 78 | 72 | 4 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -23,7 +23,7 @@ surplus-call cell of the rejecting-repeatable family.
 | Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
 | --- | ---: | ---: | ---: |
 | LLP 0126 single-shot | 6 | 0 | 0 |
-| LLPs 0143–0144 hint/text yields | 6 | 0 | 0 |
+| LLPs 0143–0144 hint/text yields | 2 | 4 | 0 |
 | LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
 | LLP 0149 long fields | 6 | 0 | 0 |
 | LLPs 0150–0151 record yields | 6 | 0 | 0 |
@@ -1819,3 +1819,13 @@ iterator with a single reader, empty ArrayBuffer items and an
 undefined terminal, under the stated transport and service premises.
 It does not close native-binary row 52. Totals remain 35 producer
 rows and 76 iterator cells open, zero closed, two counted FAILs.
+
+
+The audited hint/text batch in `b36d4837` closes four LLP 0143–0144
+cells under the [explicit Q69 ruling](flight-hint-demand-bound.md):
+word/blocks/slicing, calls through terminal, one surplus and the
+owed three-call completion. The audit reproduced all six exhaustive
+runs, five controls and four demand witnesses. Attachments/callbacks
+and composition/Q61 remain open. There is no all-size closure or
+Q60 cutoff. Totals are now 35 producer rows open, 72 iterator cells
+open, four cells closed at the ruled bound, and two counted FAILs.

@@ -1,6 +1,6 @@
-# Proposed Q69 ruling for LLPs 0143–0144
+# Q69 ruling for LLPs 0143–0144
 
-Accept the bounded evidence below for four iterator ledger cells only.
+The evidence below closes four iterator ledger cells at the audited bound only.
 There is no Q60 cutoff. More rows, hints, byte categories or call sites
 can introduce new cuts, completions or outstanding obligations.
 
@@ -129,3 +129,15 @@ also passed, but its other profiles are not part of this ruling.
 - **Attachments and callbacks** and **Composition and Q61** stay open.
   The model is paired at the slice seam, but does not check a delivery
   or renderer composition.
+
+
+The audit does not count the profile's vacuous `NoHintStop` or
+`HintsFirst` checks as priority evidence. The imported
+`A!HintsFirst` is checked separately. The three gap profiles have
+equal graph counts but need not have identical reachable states.
+The transport and demand checks share the four-row word at the
+slice seam, not a joint live flush-to-demand trace. The normalized
+view size can admit an extra regular write not present at the
+concrete 4096-byte view. None of these checks extends the ruling to
+other hint lengths, cuts inside a longer remainder, or a second
+surplus call.
