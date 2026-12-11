@@ -6456,6 +6456,19 @@ TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Delivery
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Completed
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#WitnessExcluded
 
+### B43: Landmark slicing of the captured main word
+
+For the two field-gated main captures in the
+[mixed iterator slicing evidence](../docs/support/flight-mixed-iterator-slices.md),
+the dispatch prefix follows the literal word at every certified FIFO
+landmark cut. Jobs and FIFO entries are normalized, not physical Node
+writes. In the single-shot main word, the empty text item remains
+undispatched at its comma and dispatches upon the following byte.
+The bound includes the repeatable main of LLP 0157 B25.
+
+TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#SlicePrefix
+TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#ExcludeWitness
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input

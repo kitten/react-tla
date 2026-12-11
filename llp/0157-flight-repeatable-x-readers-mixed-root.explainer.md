@@ -2778,6 +2778,14 @@ cross-reader surplus pair. The
 [callback evidence](../docs/support/flight-mixed-callback-evidence.md)
 separates logical keys from observed JS chunk and result identity.
 
+### B25: Landmark slicing of the captured main word
+
+Prose-only here. LLP 0156 B43 also checks this main capture, with the
+repeatable start on field 1 and single-shot start on field 2. Unlike
+the projected reader model, the capture and landmark model retain
+both scalar writer rows before their respective C rows. This is a
+bound on the fixed successful word, not on reader scheduling.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the
