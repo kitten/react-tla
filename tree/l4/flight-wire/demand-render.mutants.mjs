@@ -1,10 +1,17 @@
 export default [
-  ['different-dispatch', 'DispatchTransfer', '.alt', 'Groups(logs["base"])', '<<>>'],
+  ['different-dispatch', 'DispatchTransfer', '', 'Groups(logs["base"])', '<<>>'],
   ['wrong-grant', 'RegistrationTransfer', '', "grant' = cells[slot]", "grant' = Uncalled"],
   ['lost-stability', 'StableDelivery', '',
     'cells[i] = Pending THEN Answer(rows\', i) ELSE cells[i]',
     'cells[i] = Pending THEN Answer(rows\', i) ELSE IF cells[i] = Due(i) THEN Uncalled ELSE cells[i]'],
   ['wrong-container', 'CommitTransfer', '', 'host\' = View(reads)', "host' = <<\"div\", reads>>"],
+  ['wrong-reservation', 'ReturnRoutes', '.alt', "issued' >= Surplus", "issued' > Surplus"],
+  ['reordered-submission', 'SubmissionOrder', '.alt',
+    'Ordinals(issued)>>', 'Append(Tail(Ordinals(issued)), 1)>>'],
+  ['second-submission', 'StableSubmission', '.alt',
+    'issued = Capture /\\ ~Submitted', 'issued = Capture'],
+  ['exclude-mixed-submission', 'ExcludeMixedSubmission', '.alt',
+    'WitnessMixed == FALSE', 'WitnessMixed == TRUE'],
   ['unfair-commit', 'OwedCommit', '', ' /\\ WF_vars(Commit)', ''],
 ].map(([fault, property, variant, find, replace]) => ({
   name: 'demand-render-' + fault,

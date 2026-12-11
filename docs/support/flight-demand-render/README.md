@@ -202,3 +202,24 @@ registration coverage and terminal and surplus fallback through
 writer receipt. Each replay checks the ordered row payloads and
 the final primary text. V8 coverage corroborates the renderer paths
 and B14 supplies the per-registration argument.
+
+## Outlined return composition
+
+[LLP 0269](../../../llp/0269-flight-text-yield-return-render.explainer.md)
+supersedes the open disposition above for the three fixed direct-text
+profiles and gives the corresponding transfer for the four B18
+record-yield profiles. The same positional renderer accepts the original
+immutable list from a serviced host continuation after local close or
+EOF. Each mode checks full and prefix captures, both surplus routes,
+actual wake paths and stable primary commits.
+
+```sh
+scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --text-yield-returns
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --text-yield-returns
+```
+
+Expect three exhausted graphs, three mixed-submission witnesses, one
+reorder control and 108 pinned replays. Repeat both commands with
+`--record-yield-returns` for four exhausted graphs, four witnesses,
+one reorder control and 72 pinned replays.

@@ -9,8 +9,8 @@ with no qualified pass.
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | 2 exact R-093 cases in one open row |
-| Iterator families | 13 | 7 | 6 | See cells below |
-| Iterator evidence cells | 78 | 10 | 66 | 2 |
+| Iterator families | 13 | 3 | 10 | See cells below |
+| Iterator evidence cells | 78 | 6 | 70 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -24,12 +24,12 @@ surplus-call cell of the rejecting-repeatable family.
 | --- | ---: | ---: | ---: |
 | LLP 0126 single-shot | 0 | 6 | 0 |
 | LLPs 0143–0144 hint/text yields | 0 | 6 | 0 |
-| LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
+| LLPs 0145/0147/0148 returns | 0 | 6 | 0 |
 | LLP 0149 long fields | 0 | 6 | 0 |
 | LLPs 0150–0151 record yields | 0 | 6 | 0 |
-| LLP 0152 scalar return | 1 | 5 | 0 |
-| LLP 0153 record return | 1 | 5 | 0 |
-| LLP 0154 long text return | 1 | 5 | 0 |
+| LLP 0152 scalar return | 0 | 6 | 0 |
+| LLP 0153 record return | 0 | 6 | 0 |
+| LLP 0154 long text return | 0 | 6 | 0 |
 | LLP 0156 single-shot mixed roots | 0 | 6 | 0 |
 | LLP 0157 repeatable mixed roots | 0 | 6 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
@@ -2490,3 +2490,14 @@ Each of the 31 pinned replays retained the actual chunks and committed
 its frozen list. Repeatable-main surplus stays shared when reserved and
 distinct when fresh. The iterator tally is 10 open, 66 bounded closed
 and two counted FAILs.
+
+### R-095 outlined returns and mixed surplus
+
+The audited [LLP 0269 bound](../../llp/0269-flight-text-yield-return-render.explainer.md#rulings)
+closes the shared LLP 0145/0147/0148 composition cell and the three
+LLP 0152–0154 composition cells. Seven outlined-return graphs exhausted,
+seven mixed-route witnesses were reached, and nine shared faults were
+caught. All 180 outlined-return replays preserved the actual captured
+chunks and reached stable primary commit. The merged checker also
+passed 141 existing composition replays. The iterator tally is 6 open,
+70 bounded closed and two counted FAILs.
