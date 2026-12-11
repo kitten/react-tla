@@ -1,0 +1,159 @@
+# Passive callback service on the archived rejecting X schedules
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Pinned webpack Node main production Flight, React f732f2ad70f3, Node v24.12.0
+
+## Intent and status
+
+Check two independently timed passive registrations on the four archived
+normal-service Q64 and Q65 schedules. Start at root grant after dispatch
+of X and root. Use the remaining logical rows from LLP 0277.
+
+## Behaviour
+
+### B1: Bind every call to its receiver-local cell and outcome
+
+TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#SiteOutcomes
+
+A and B have separate read cursors into one response's shared storage.
+Each call selects its cursor position, reserving a pending cell if
+necessary. At the closed boundary it returns a fresh chunk with a
+done/undefined wrapper and leaves its cursor in place. E fills the
+pending suffix with one decoded Error and ensures at least one rejected
+cell after the items received before E. An owed item after E appends
+beyond the rejection frontier.
+
+Each numbered cell denotes one chunk within the response. Item, string,
+and null denote the fulfilled wrappers with `done: false` and values
+1, the archived string of 1360 euro signs, and null, respectively.
+`reason` denotes the same decoded Error with digest `fixed-digest`
+within a response, including when several distinct chunks carry it.
+A fresh chunk and its wrapper are identified by their call site.
+Each profile represents a separate response.
+
+| Schedule | Calls in A order | Calls in B order | Storage after dispatch |
+| --- | --- | --- | --- |
+| Q64 early | 1 item, 2 reason, 3 reason | 1 item, 2 reason | item, reason, reason |
+| Q64 late | 1 item, 2 reason, fresh done/undefined | 1 item, 2 reason | item, reason |
+| Q65 prompt | 1 string, 2 null | 1 string | string, null, reason |
+| Q65 late | 1 string, 2 reason | 1 string | string, reason, null |
+
+In Q64 early, A makes all three calls before the item dispatches and B
+makes both calls after E. In Q64 late, both readers call after both
+remaining rows dispatch. In Q65 both readers call after normal EOF.
+The model keeps order within a reader and permits any between-reader
+order consistent with these milestones. It checks storage after full
+dispatch and each issued site's binding and settled outcome.
+
+### B2: Observe a site through either registration path
+
+TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#RegistrationOutcomes
+
+Each registration can select any issued site, including the same site
+as the other registration. The check uses unordered pairs of site/kind
+assignments and explores either order of the corresponding actions.
+A direct registration can supply both functions, fulfillment only,
+rejection only, or neither. A native registration represents a separate
+adoption with its own J1 and J2. The host runs the head of the modeled
+FIFO queue. J1 attaches its resolver pair according to the cell state
+at J1. Native settlement stores the outcome in the J2 job. J2 delivers
+that stored outcome.
+
+A settled direct registration calls its matching function inline if
+present. For a pending cell, the model retains the registration until
+settlement, preserving each matching listener list's order. The
+logical list also carries entries whose matching function is absent
+so the model can record their silence. These entries have no callback
+effect. Wake order is increasing cell index across E and FIFO within
+a cell. Each registration has one final stage, delivered or silent.
+Delivery carries the selected site's outcome, and silence requires a
+missing matching function. Slot aliasing preserves independent
+registrations and independent native promises.
+
+### B3: Complete under normal service
+
+TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#NormalService
+
+Assume the archived producer and writable schedules, successful FIFO
+sink completions and drain where required, full FIFO receipt and normal
+end. LLP 0277 covers framing of those complete words. The application
+executes its finite calls and both designated registrations. Native
+service requires LLP 0141 B7's promise semantics, inert fulfillment
+wrappers and FIFO host job service.
+
+The projection uses normally returning passive recorders and native
+resolvers, admitted pending or settled chunks and successful
+initialization of dependency-free scalar recipes. It folds that
+initialization into settlement or the first observation that needs it.
+During E, the source visits cells in order. The recorders do not
+register, call `next()` or alter storage during a wake. Native resolve
+and reject can enqueue reactions, whose code runs after the synchronous
+stack. Thus the intermediate states of the loop cannot change a
+registration or selection in this program, and the ordered wakes and
+job appends can be represented by one E action.
+
+Weak fairness supplies dispatch, normal end, the designated calls and
+registrations, and each FIFO head job. Each contributes only finitely
+many state changes. Completion requires normal end, every call, both
+final registration states, and empty waiting and job queues. Full
+receipt alone supplies neither demand nor native job service.
+
+## Sources
+
+- LLP 0277 B1–B3 supplies the complete archived words and their
+  full-dispatch boundary. LLP 0272 B1–B3 derives the Q65 normal-service
+  word orders and the post-EOF call sites.
+- LLP 0130 B6–B10 and LLP 0139 B4–B6 supply the Q64 demand milestones,
+  cursor rule, cell identity and error frontier.
+- LLP 0141 B3–B10 supplies the direct and native service rules and
+  their source and host premises.
+- [Q64 archived evidence](../docs/support/react-bug-q64-draft.md) and
+  [Q65 archived evidence](../docs/support/react-bug-q65-draft.md)
+  specify the exact cases.
+
+## Invariants
+
+`SiteOutcomes` in B1 checks cell bindings, settled call outcomes and
+complete storage. `RegistrationOutcomes` in B2 checks delivery and
+silence by registration. `NormalService` in B3 requires every run
+under the service premises to reach completion.
+
+## Model
+
+This is a forward source projection after root grant. One input slice
+may dispatch several logical rows synchronously. Modeling each
+remaining row as its own step allows extra placements of calls,
+registrations and jobs between rows. The model's FIFO covers the
+designated jobs and permits extra checkpoints. Concrete Node turn
+reachability would also require slice atomicity, the host's checkpoint
+rules and the surrounding application. The extra interleavings widen
+the check within the designated milestones.
+
+## Rulings
+
+Q63 retains every outcome in B1, including both A3 outcomes and the
+late Q65 A2 rejection. Q64 remains one exact counted FAIL at A3
+(rejection versus done/undefined). Q65 remains one exact counted FAIL
+at A2 (null versus rejection). A direct registration with both
+functions and a native registration each expose the corresponding
+difference. The bound covers the four archived normal-service
+schedules and passive two-registration programs described here.
+
+## Verification and completion
+
+Run with the native Everystate 0.4.7 from a local offline worktree
+whose lockfile matches this checkout. Set `offline_worktree` to its path.
+
+```sh
+NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
+  --only FlightRejectingXCallbacks --workers 1 --timings
+NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
+NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
+```
+
+The targeted model generated 98,580 states and exhausted 43,614
+distinct states. The named controls collapse a reserved cell, split
+the shared reason, overwrite A2 with the owed null, notify an absent
+handler, silence a matching handler, drop one registration on an
+aliased cell, or omit fairness for J1 or J2.
