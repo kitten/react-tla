@@ -1137,6 +1137,38 @@ TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#OwedCallbacks.
 This is a bounded attachment/callback check, not a new result about
 terminal routing, surplus settlement, parsing, or renderer behaviour.
 
+### B14: Deliver callbacks on a successful outlined return
+
+Apply the B13 callback program to ordinal two only, at the four
+record-yield words of [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers).
+All four zero-argument calls are owed, but the item and two surplus
+sites have no listeners. LLPs 0152–0154 B4 establish that the
+definition and writer rows precede the C row, and only C writes this
+cell. A reserved cell remains pending even after the writer dispatch.
+With no resolve list at C, the first later attachment parses the
+recipe. With a list at C, parsing finishes before any grant.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#TerminalBoundary.
+
+Use the B13 delivery and order laws on the terminal result, whose
+`done` is true and whose own `value` is the decoded scalar, record
+or long text, not the writer's reference text. The direct and native
+callbacks at the selected site receive the same result object, with
+same-cell reentry synchronous and native reaction separate.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#ReturnDelivery.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#ReturnOrder.
+
+Under weak fairness of the modeled service and program steps, all
+four calls and EOF occur and every callback on the selected cell has
+run. This projection does not recheck transport liveness or settlement
+at unobserved sites.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#CompletedCallbacks.
+
+Negative reachability controls distinguish a pending list after the
+writer from an unattached recipe after C and before EOF.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoWriterPendingList.
+TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoDeferredRecipe.
+See the [bounded evidence](../docs/support/flight-return-callback-evidence.md).
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:

@@ -2,14 +2,21 @@
 EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS Profile, Focus
-Items == CASE Profile = "zero" -> <<>>
+ReturnWord == Profile \in {"scalar", "record-inline", "record-long", "text"}
+HasReturnDef == Profile \in {"record-long", "text"}
+Items == CASE ReturnWord -> <<"record-item">>
+           [] Profile = "zero" -> <<>>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
 Want == Terminal + IF Profile = "hint" THEN 1 ELSE 2
-Outcome == IF Focus < Terminal THEN Items[Focus] ELSE "done"
-WriteAt == IF Focus < Terminal THEN Focus ELSE Terminal
-ASSUME Focus \in 1..Want
+Outcome == IF Focus < Terminal THEN Items[Focus] ELSE IF ReturnWord /\ Focus = Terminal THEN Profile ELSE "done"
+\* The item definition, item, optional return definition, writer U and C.
+CloseAt == IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal
+WriteAt == IF ReturnWord
+           THEN CloseAt
+           ELSE IF Focus < Terminal THEN Focus ELSE Terminal
+ASSUME Focus \in 1..Want /\ (ReturnWord => Focus = Terminal)
 
 VARIABLES front, issued, eof, phase, regs, waiting, calls, grants, native, jobEOF
 vars == <<front, issued, eof, phase, regs, waiting, calls, grants, native, jobEOF>>
@@ -57,7 +64,7 @@ Issue ==
   /\ UNCHANGED <<front, eof, regs, waiting, calls, grants, native, jobEOF>>
 
 Fill ==
-  /\ front \in 0..(Terminal - 1)
+  /\ front \in 0..(CloseAt - 1)
   /\ front' = front + 1
   /\ IF front' = WriteAt /\ phase = "pending"
         THEN /\ phase' = IF waiting # <<>> \/ Outcome \in {"empty", "utf8"}
@@ -104,7 +111,7 @@ Reaction ==
   /\ UNCHANGED <<front, issued, eof, phase, regs, waiting, grants>>
 
 End ==
-  /\ front = Terminal
+  /\ front = CloseAt
   /\ ~eof
   /\ eof' = TRUE
   /\ UNCHANGED <<front, issued, phase, regs, waiting, calls, grants, native, jobEOF>>

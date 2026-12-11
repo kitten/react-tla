@@ -1,4 +1,4 @@
-// LLP 0126 B13: pinned Node client, real direct then and native Promise jobs.
+// LLP 0126 B13–B14: pinned Node client, real direct then and native Promise jobs.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,8 +8,9 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const [artifacts, out, capture] = process.argv.slice(2);
-assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs <.react dir> <new report dir>');
+const returns = process.argv[2] === '--returns';
+const [artifacts, out, capture] = process.argv.slice(returns ? 3 : 2);
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const source = resolve(artifacts, 'source');
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -84,11 +85,11 @@ function conform(label, config, trace, expected = 0) {
   assert.equal(run.status, expected, run.stdout + run.stderr);
 }
 
-async function replay(bytes, rows, focus, mode) {
+async function replay(bytes, rows, focus, mode, terminal) {
   const trace = [{}], calls = [], dispatched = [], rejects = [];
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
-  const want = rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const want = terminal ? 4 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
   let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
   function snap(action) {
     const phase = cell ? ({
@@ -107,7 +108,11 @@ async function replay(bytes, rows, focus, mode) {
     assert.equal(value, cell.value);
     assert.equal(typeof value.done, 'boolean');
     let token = value.value;
-    if (value.done) {
+    if (terminal) {
+      assert.deepEqual(value, { done: true, value: terminal.value });
+      assert(Object.hasOwn(value, 'value'));
+      token = terminal.label;
+    } else if (value.done) {
       assert.equal(token, undefined);
       token = 'done';
     } else if (Array.isArray(token)) {
@@ -140,6 +145,16 @@ async function replay(bytes, rows, focus, mode) {
     }, reject);
     snap('Subscribe');
   }
+  async function attachProgram(mode) {
+    attach('First');
+    if (mode !== 'split') {
+      attach('Marker');
+      attach('Second');
+    }
+    subscribe();
+    await Promise.resolve();
+    snap('Assimilate');
+  }
   function issue(n) {
     while (issued < n) {
       const next = sequence.next();
@@ -166,18 +181,19 @@ async function replay(bytes, rows, focus, mode) {
         snap('Root');
         if (mode !== 'late') {
           issue(want);
-          attach('First');
-          if (mode === 'early') {
-            attach('Marker');
-            attach('Second');
-          }
-          subscribe();
-          await Promise.resolve();
-          snap('Assimilate');
+          if (mode !== 'writer' && mode !== 'deferred') await attachProgram(mode);
         }
-      } else if (id === 1 && tag !== 120) {
+      } else if (front >= 0 && (terminal || (id === 1 && tag !== 120))) {
         front++;
         snap('Fill');
+        if (mode === 'writer' && id === 3) {
+          assert.equal(cell.status, 'pending');
+          await attachProgram(mode);
+        }
+        if (mode === 'deferred' && tag === 67) {
+          assert.equal(cell.status, 'resolved_model');
+          await attachProgram(mode);
+        }
         if (mode === 'split' && cell.status === 'fulfilled' && seen === 1) {
           await reaction;
           attach('Marker');
@@ -212,35 +228,82 @@ async function replay(bytes, rows, focus, mode) {
   }
 }
 
-let total = 0;
-for (const label of ['zero', 'mixed', 'hint-0', 'hint-1', 'hint-2']) {
-  const profile = hinted(label) ? 'hint' : label;
-  const rows = [
-    ...(hinted(label) ? [[0, 72, 'D' + JSON.stringify(href)]] : []),
-    [1, 120, ''], [0, 0, hinted(label) ? '{"h":null,"sequence":"$1"}' : '{"sequence":"$1"}'],
-    ...insert[profile], [1, 67, ''],
-  ];
-  const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-    fileURLToPath(import.meta.url), artifacts, out, label], { timeout: 8000, encoding: 'utf8' }), 'base64');
-  assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
-  for (let focus = 1; focus <= insert[profile].length + (profile === 'hint' ? 2 : 3); focus++) {
-    const stem = label + '-' + focus;
-    const config = join(report, stem + '.cfg');
-    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + profile + '"')
-      .replace('Focus = 1', 'Focus = ' + focus));
-    for (const mode of ['early', 'split', 'late']) {
-      const trace = await replay(bytes, rows, focus, mode);
-      conform(stem + '-' + mode, config, trace);
-      total++;
-      if (label !== 'mixed' || focus !== 1 || mode !== 'early') continue;
+async function returnTraces() {
+  const item = '$' + 'a'.repeat(1365);
+  const text = 'é'.repeat(1366);
+  const values = { scalar: 42, 'record-inline': { leaf: 42 }, 'record-long': { leaf: text }, text };
+  const captureScript = fileURLToPath(new URL('./check-flight-owed-returns-source.mjs', import.meta.url));
+  for (const [label, value] of Object.entries(values)) {
+    const writer = label === 'record-long' ? '{"leaf":"$4"}' :
+      label === 'text' ? '"$4"' : JSON.stringify(value);
+    const rows = [
+      [0, 72, 'D' + JSON.stringify(href)],
+      [1, 120, ''], [0, 0, '{"h":null,"sequence":"$1"}'],
+      [2, 84, item], [1, 0, '{"leaf":"$2"}'],
+      ...(label === 'record-long' || label === 'text' ? [[4, 84, text]] : []),
+      [3, 0, writer], [1, 67, '"$3"'],
+    ];
+    const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
+      captureScript, artifacts, out, checker, 'record-yield', label],
+    { timeout: 8000, encoding: 'utf8' }), 'base64');
+    assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
+    const config = join(report, label + '.cfg');
+    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + label + '"')
+      .replace('Focus = 1', 'Focus = 2'));
+    for (const mode of ['early', 'writer', 'deferred', 'split', 'late']) {
+      const trace = await replay(bytes, rows, 2, mode, { label, value });
+      conform(label + '-' + mode, config, trace);
+      if (mode !== 'early') continue;
       const reordered = structuredClone(trace);
-      const wake = reordered.find(step => step.action === 'Fill');
+      const wake = reordered.find(step => step.action === 'Fill' && step.state.calls.length);
       [wake.state.calls[1], wake.state.calls[3]] = [wake.state.calls[3], wake.state.calls[1]];
-      conform('reordered-nested', config, reordered, 20);
+      conform(label + '-reordered-nested', config, reordered, 20);
       const lost = structuredClone(trace);
-      lost.find(step => step.action === 'Fill').state.calls.pop();
-      conform('missing-duplicate-registration', config, lost, 20);
+      lost.find(step => step.action === 'Fill' && step.state.calls.length).state.calls.pop();
+      conform(label + '-missing-duplicate', config, lost, 20);
+      const premature = structuredClone(trace);
+      const closure = premature.findIndex(step => step.action === 'Fill' && step.state.calls.length);
+      premature[closure - 1].state.calls = premature[closure].state.calls;
+      conform(label + '-delivery-on-writer', config, premature, 20);
     }
   }
+  console.log('20 conforming terminal traces, 12 rejected controls');
 }
-console.log(total + ' conforming traces, two rejected controls');
+
+if (returns) await returnTraces();
+else await legacyTraces();
+
+async function legacyTraces() {
+  let total = 0;
+  for (const label of ['zero', 'mixed', 'hint-0', 'hint-1', 'hint-2']) {
+    const profile = hinted(label) ? 'hint' : label;
+    const rows = [
+      ...(hinted(label) ? [[0, 72, 'D' + JSON.stringify(href)]] : []),
+      [1, 120, ''], [0, 0, hinted(label) ? '{"h":null,"sequence":"$1"}' : '{"sequence":"$1"}'],
+      ...insert[profile], [1, 67, ''],
+    ];
+    const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
+      fileURLToPath(import.meta.url), artifacts, out, label], { timeout: 8000, encoding: 'utf8' }), 'base64');
+    assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
+    for (let focus = 1; focus <= insert[profile].length + (profile === 'hint' ? 2 : 3); focus++) {
+      const stem = label + '-' + focus;
+      const config = join(report, stem + '.cfg');
+      writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + profile + '"')
+        .replace('Focus = 1', 'Focus = ' + focus));
+      for (const mode of ['early', 'split', 'late']) {
+        const trace = await replay(bytes, rows, focus, mode);
+        conform(stem + '-' + mode, config, trace);
+        total++;
+        if (label !== 'mixed' || focus !== 1 || mode !== 'early') continue;
+        const reordered = structuredClone(trace);
+        const wake = reordered.find(step => step.action === 'Fill');
+        [wake.state.calls[1], wake.state.calls[3]] = [wake.state.calls[3], wake.state.calls[1]];
+        conform('reordered-nested', config, reordered, 20);
+        const lost = structuredClone(trace);
+        lost.find(step => step.action === 'Fill').state.calls.pop();
+        conform('missing-duplicate-registration', config, lost, 20);
+      }
+    }
+  }
+  console.log(total + ' conforming traces, two rejected controls');
+}
