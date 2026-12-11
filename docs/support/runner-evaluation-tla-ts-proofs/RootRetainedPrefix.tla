@@ -112,4 +112,111 @@ THEOREM RemovedSlotStore ==
 <1>f. UNCHANGED <<in,ws,nci,pend,imp,reg>> BY <1>4 DEF C!symVars
 <1>g. OccurrenceIds' BY <1>e, <1>f, OccurrenceFrame
 <1>. QED BY <1>3, <1>4, <1>a, <1>b, <1>c, <1>d, <1>e, <1>f, <1>g
+
+\* Extract the actual action boundary, with the pending token's written ID.
+LEMMA StoreBoundary ==
+  ASSUME CP, TokenSource, OccurrenceIds, C!R3686,
+         Completed(rcur,rtoks)
+  PROVE /\ rcur' = rcur + 1 /\ in' = in
+        /\ Ord!ExactWritten(in,ws,rcur)
+        /\ tok = C!B!ById(ws[Ord!Symbol(in,rcur)])
+        /\ rtoks' = rtoks \cup {<<Ord!Slot(rcur),tok>>}
+        /\ \E i \in 1 .. rcur : First(i) /\ At(i) = At(rcur) /\ tok = C!B!ById(Ordinal(i))
+<1>1. cpc = "R3686" /\ rcur \in 1 .. NF /\ WrittenRef(Current,tok)
+  BY DEF C!R3686, TokenSource, PendingSource, Active
+<1>2. Current = Ord!Slot(rcur) /\ At(rcur) = Ord!Symbol(in,rcur)
+  BY <1>1 DEF Current, At, A!Order, CP, Ord!Slot, SourceSym,
+     C!B!Sym, Ord!Symbol, Ord!SourceSym, Ord!Desc
+<1>4. /\ cpc' = "ret" /\ rcur' = rcur + 1
+       /\ rtoks' = rtoks \cup {<<Current,tok>>} /\ in' = in
+  BY OrderEq DEF C!R3686, Current
+<1>5. Cut = rcur BY <1>1 DEF Cut, CurrentWritten
+<1>6. Ord!ExactWritten(in,ws,rcur) BY <1>1, <1>5, WrittenInterface, WrittenAtExact
+<1>7. tok = C!B!ById(ws[Ord!Symbol(in,rcur)])
+  BY <1>1, <1>2 DEF WrittenRef, At, Current
+<1>8. PICK i \in 1 .. rcur : First(i) /\ At(i) = At(rcur)
+       /\ <<Current,C!B!ById(Ordinal(i))>> \in rtoks' BY StoreOrdinal
+<1>9. Current \notin CompletedSlots(rcur) BY <1>1, <1>2 DEF CompletedSlots, Ord!Slot
+<1>a. \A e \in rtoks : e[1] # Current BY <1>9 DEF Completed
+<1>b. \E i \in 1 .. rcur : First(i) /\ At(i) = At(rcur) /\ tok = C!B!ById(Ordinal(i))
+  BY <1>4, <1>8, <1>a
+<1>. QED BY <1>2, <1>4, <1>6, <1>7, <1>b
+
+LEMMA RetainedAdvance ==
+  ASSUME NEW n, NEW input, NEW sel, Ord!Ordered(n,sel),
+         NEW k \in Ord!Keep(sel), NEW t, NEW small,
+         RetainedPrefix(n,input,sel,k,t,small),
+         NEW id \in DOMAIN Ord!Sg(n,input,sel)
+  PROVE RetainedPrefix(n,input,sel,k+1,t \cup {<<Ord!Slot(k),C!B!ById(id)>>},
+          <<small[1],small[2]+1,
+            small[3] \cup {<<Ord!Slot(small[2]),C!B!ById(Ord!Sg(n,input,sel)[id])>>}>>)
+<1> DEFINE l == small[2]
+           g == Ord!Sg(n,input,sel)
+           e == <<Ord!Slot(k),C!B!ById(id)>>
+           f == <<Ord!Slot(l),C!B!ById(g[id])>>
+<1>1. Ord!Pos(sel)[k] = l BY AtRetainedBoundary DEF RetainedPrefix,l
+<1>2. l \in DOMAIN sel /\ sel[l] = k BY <1>1, Ord!Position
+<1>3. \A a \in DOMAIN sel : sel[a] \in Nat BY DEF Ord!Ordered,Ord!Idx
+<1>4. \A a \in DOMAIN sel : sel[a] = k <=> a = l BY <1>2, Ord!OrderReflects
+<1>5. {a \in DOMAIN sel : sel[a] < k+1} = {a \in DOMAIN sel : sel[a] < k} \cup {l}
+  BY <1>2, <1>3, <1>4
+<1>6. k \in Nat \ {0} /\ l \in Nat \ {0} /\ Completed(k,t) /\ Completed(l,small[3])
+  BY DEF RetainedPrefix,l
+<1>7. {a \in DOMAIN sel : sel[a] < k+1} = 1 .. l BY <1>5, <1>6 DEF RetainedPrefix,l
+<1>8. KeptTokens(sel,t \cup {e}) = KeptTokens(sel,t) \cup {e} BY DEF KeptTokens,e
+<1>9. Renamed(sel,g,KeptTokens(sel,t \cup {e})) = Renamed(sel,g,KeptTokens(sel,t)) \cup {f}
+  BY <1>1, <1>8 DEF Renamed,e,f,C!B!ById,Ord!Slot
+<1>a. Completed(k+1,t \cup {e}) /\ Completed(l+1,small[3] \cup {f})
+  BY <1>6, CompleteStore DEF e,f
+<1>b. \A x \in KeptTokens(sel,t \cup {e}) : x[2][2] \in DOMAIN g
+  BY <1>8 DEF RetainedPrefix,g,e,C!B!ById
+<1>. QED BY <1>6, <1>7, <1>9, <1>a, <1>b DEF RetainedPrefix,l,g,e,f
+
+\* The small edge is supplied through StoreBoundary's projection. In
+\* particular its exact written map is for the pre-store cut, not its
+\* completed-token cursor after the store.
+THEOREM RetainedSlotStore ==
+  ASSUME CP, TokenSource, OccurrenceIds, C!R3686,
+         NEW sel, NEW small, NEW m \in Nat,
+         Ord!Input(NF,Pool,in), Ord!Ordered(NF,sel), DOMAIN sel = Ord!Idx(m),
+         Ord!FirstClosed(NF,in,sel), rcur \in Ord!Keep(sel),
+         RetainedPrefix(NF,in,sel,rcur,rtoks,small),
+         NEW sw, Ord!ExactWritten(small[1],sw,small[2]),
+         NEW st, NEW smallAfter,
+         st = C!B!ById(sw[Ord!Symbol(small[1],small[2])]),
+         smallAfter = <<small[1],small[2]+1,small[3] \cup {<<Ord!Slot(small[2]),st>>}>>
+  PROVE /\ rcur' = rcur + 1
+        /\ small[2] = Ord!Pos(sel)[rcur] /\ smallAfter[2] = small[2] + 1
+        /\ tok[2] \in DOMAIN Ord!Sg(NF,in,sel)
+        /\ st[2] = Ord!Sg(NF,in,sel)[tok[2]]
+        /\ RetainedPrefix(NF,in',sel,rcur',rtoks',smallAfter)
+<1>1. /\ Completed(rcur,rtoks)
+       /\ small[1] = Ord!Small(in,sel)
+       /\ {a \in DOMAIN sel : sel[a] < rcur} = 1 .. (small[2] - 1)
+       /\ small[2] \in Nat \ {0}
+  BY DEF RetainedPrefix
+<1>2. small[2] = Ord!Pos(sel)[rcur] BY <1>1, AtRetainedBoundary
+<1>3. /\ rcur' = rcur + 1 /\ in' = in
+       /\ Ord!ExactWritten(in,ws,rcur)
+       /\ tok = C!B!ById(ws[Ord!Symbol(in,rcur)])
+       /\ rtoks' = rtoks \cup {<<Ord!Slot(rcur),tok>>}
+  BY <1>1, StoreBoundary
+<1>4. /\ NF \in Nat /\ Ord!IsFiniteSet(Pool) BY DEF CP, Ord!IsFiniteSet, IsFiniteSet
+<1>5. /\ Ord!ExactWritten(Ord!Small(in,sel),sw,Ord!Pos(sel)[rcur])
+       /\ st = C!B!ById(sw[Ord!Symbol(Ord!Small(in,sel),Ord!Pos(sel)[rcur])])
+  BY <1>1, <1>2
+<1>6. /\ Ord!Ordered(NF,sel) /\ Ord!FirstClosed(NF,in,sel) /\ rcur \in Ord!Keep(sel)
+       /\ \E k \in Nat : \E pool : Ord!Input(NF,pool,in) /\ DOMAIN sel = Ord!Idx(k)
+                                  /\ Ord!IsFiniteSet(pool)
+  BY <1>4
+<1>7. /\ ws[Ord!Symbol(in,rcur)] \in DOMAIN Ord!Sg(NF,in,sel)
+       /\ sw[Ord!Symbol(Ord!Small(in,sel),Ord!Pos(sel)[rcur])] =
+            Ord!Sg(NF,in,sel)[ws[Ord!Symbol(in,rcur)]]
+  BY ONLY <1>3, <1>4, <1>5, <1>6, Ord!WrittenCutAlignment
+<1>8. /\ tok[2] \in DOMAIN Ord!Sg(NF,in,sel)
+       /\ st[2] = Ord!Sg(NF,in,sel)[tok[2]]
+  BY ONLY <1>3, <1>5, <1>7 DEF C!B!ById
+<1>9. RetainedPrefix(NF,in',sel,rcur',rtoks',smallAfter)
+  BY <1>3, <1>8, RetainedAdvance DEF C!B!ById
+<1>. QED BY <1>2, <1>3, <1>8, <1>9
 ====

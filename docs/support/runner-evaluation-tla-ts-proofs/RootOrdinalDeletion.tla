@@ -115,7 +115,7 @@ LEMMA SmallFirst ==
          Ordered(n,sel), DOMAIN sel = Idx(m), NEW i \in Firsts(n,input,sel)
   PROVE FirstAt(Small(input,sel),Pos(sel)[i],Idx(m))
 <1>1. i \in Keep(sel) /\ FirstAt(input,i,Idx(n)) BY DEF Firsts
-<1>2. Keep(sel) \subseteq Idx(n) BY PositionMap
+<1>2. Keep(sel) \subseteq Idx(n) BY DEF Ordered, Keep
 <1>3. FirstAt(input,i,Keep(sel)) BY <1>1, <1>2 DEF FirstAt
 <1>4. Pos(sel)[i] \in DOMAIN sel /\ sel[Pos(sel)[i]] = i BY <1>1, Position
 <1>. QED BY <1>3, <1>4, FirstKept
@@ -137,6 +137,51 @@ LEMMA SgOrder ==
   BY <1>5, <1>6, <1>7, RankStrict
 <1>. QED BY <1>1, <1>2, <1>8, SgAtFirst
 
+\* The maps need only cover the written cuts at the two current slots.
+LEMMA WrittenCutAlignment ==
+  ASSUME NEW n \in Nat, NEW input, NEW sel, NEW j \in Keep(sel),
+         NEW bw, NEW sw, ExactWritten(input,bw,j),
+         ExactWritten(Small(input,sel),sw,Pos(sel)[j]),
+         Ordered(n,sel), FirstClosed(n,input,sel),
+         \E m \in Nat : \E pool : Input(n,pool,input) /\ DOMAIN sel = Idx(m) /\ IsFiniteSet(pool)
+  PROVE /\ bw[Symbol(input,j)] \in DOMAIN Sg(n,input,sel)
+        /\ sw[Symbol(Small(input,sel),Pos(sel)[j])] = Sg(n,input,sel)[bw[Symbol(input,j)]]
+<1> DEFINE si == Small(input,sel)
+           p == Pos(sel)
+<1>m. PICK m \in Nat : \E pool : Input(n,pool,input) /\ DOMAIN sel = Idx(m) /\ IsFiniteSet(pool)
+  OBVIOUS
+<1>pool. PICK pool : Input(n,pool,input) /\ DOMAIN sel = Idx(m) /\ IsFiniteSet(pool) BY <1>m
+<1>1. PICK i \in Keep(sel) : i <= j /\ Desc(input,i) = Desc(input,j)
+       /\ FirstAt(input,i,Idx(n)) BY DEF FirstClosed
+<1>2. i \in Firsts(n,input,sel) BY <1>1 DEF Firsts
+<1>3. /\ i \in Idx(j) /\ Idx(j) \subseteq Idx(n)
+       /\ p[i] \in Idx(p[j]) /\ Idx(p[j]) \subseteq Idx(m)
+  <2>1. i \in Idx(n) /\ j \in Idx(n) BY <1>1 DEF Ordered, Keep
+  <2>2. p[i] \in Idx(m) /\ p[j] \in Idx(m) /\ p[i] <= p[j]
+    <3>1. p[i] \in DOMAIN sel /\ p[j] \in DOMAIN sel BY <1>1, Position DEF p
+    <3>2. i < j => p[i] < p[j] BY <1>1, Position DEF p
+    <3>. QED BY <1>pool, <1>1, <2>1, <3>1, <3>2 DEF Idx
+  <2>. QED BY <1>1, <2>1, <2>2 DEF Idx
+<1>4. FirstAt(si,p[i],Idx(m)) BY <1>pool, <1>2, SmallFirst DEF si,p
+<1>5. /\ FirstAt(input,i,Idx(j)) /\ FirstAt(si,p[i],Idx(p[j]))
+  BY <1>1, <1>3, <1>4 DEF FirstAt
+<1>6. si[Slot(p[i])] = input[Slot(i)]
+  <2>1. p[i] \in DOMAIN sel /\ sel[p[i]] = i BY <1>1, Position DEF p
+  <2>. QED BY <2>1 DEF si, Small, Slot
+<1>7. Symbol(si,p[i]) = Symbol(input,i) /\ Symbol(input,i) = Symbol(input,j)
+  BY <1>1, <1>6 DEF Symbol, Desc
+<1>8. /\ bw[Symbol(input,i)] = RankAt(input,i)
+       /\ sw[Symbol(si,p[i])] = RankAt(si,p[i])
+  BY <1>3, <1>5, ExactAtFirst DEF si,p
+<1>9. /\ RankAt(input,i) \in DOMAIN Sg(n,input,sel)
+       /\ Sg(n,input,sel)[RankAt(input,i)] = RankAt(si,p[i])
+  BY <1>pool, <1>2, SgAtFirst DEF si,p
+<1>a. si[Slot(p[j])] = input[Slot(j)]
+  <2>1. p[j] \in DOMAIN sel /\ sel[p[j]] = j BY Position DEF p
+  <2>. QED BY <2>1 DEF si, Small, Slot
+<1>b. Symbol(si,p[j]) = Symbol(input,j) BY <1>a DEF Symbol, Desc
+<1>. QED BY <1>7, <1>8, <1>9, <1>b DEF si,p
+
 \* Both exact interfaces are premises. No step matching or run existence.
 THEOREM WrittenAlignment ==
   ASSUME NEW n \in Nat, NEW m \in Nat, NEW pool, NEW input, NEW sel, Input(n,pool,input),
@@ -153,9 +198,8 @@ THEOREM WrittenAlignment ==
   BY <1>1 DEF Firsts, FirstAt
 <1>3. Pos(sel)[i] \in Idx(m) BY <1>1, Position
 <1>4. FirstAt(Small(input,sel),Pos(sel)[i],Idx(m)) BY <1>2, SmallFirst
-<1>a. \A k \in Keep(sel) : Small(input,sel)[Slot(Pos(sel)[k])] = input[Slot(k)]
-  BY ExactInput
-<1>5. Small(input,sel)[Slot(Pos(sel)[i])] = input[Slot(i)] BY <1>a
+<1>a. Pos(sel)[i] \in DOMAIN sel /\ sel[Pos(sel)[i]] = i BY <1>1, Position
+<1>5. Small(input,sel)[Slot(Pos(sel)[i])] = input[Slot(i)] BY <1>a DEF Small, Slot
 <1>6. Symbol(Small(input,sel),Pos(sel)[i]) = Symbol(input,i)
       /\ Symbol(input,i) = Symbol(input,j) BY <1>1, <1>5 DEF Symbol, Desc
 <1>7. Symbol(input,i) \in Prefix(input,n)
