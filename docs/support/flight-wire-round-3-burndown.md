@@ -2511,3 +2511,15 @@ were reached, and 54 pinned replays matched. The shared checker reproduced
 the primary and alternate configurations and caught all six registered
 controls, including omitted commit fairness. The iterator tally is 4 open,
 72 bounded closed and two counted FAILs.
+
+### Q69 mixed collections with moving registered homes
+
+[LLP 0247](../../llp/0247-flight-mixed-collection-row-bound.explainer.md)
+adds eight authored products in both writer orders. The Set home moves
+between the private Map pair list and a registered result field. The
+checked words combine distinct Promise keys and members with equal
+fulfillments, retained array aliases, outlined text, and positive 16-byte
+Uint8Array or DataView windows. The audit reproduced 78,768 distinct
+states, six model faults, 16 producer words, 48 public replays, and 48
+observation controls. The mixed producer row stays open, with both exact
+R-093 FAILs retained. The producer tally is 19 open and 16 bounded closed.
