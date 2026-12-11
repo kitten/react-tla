@@ -2469,3 +2469,13 @@ projection and conditional React service. The iterator tally is 13 open,
 
 These dispositions leave the closure counts pending their corresponding
 checks and leave the two Q64/Q65 allowances as recorded.
+
+### R-094 checked transport certificates
+
+The audited [LLP 0262 envelope](../../llp/0262-flight-transport-envelope.explainer.md)
+exhausted 1,134 per-run and 144,896 paired states. Thirteen registered
+faults were caught. A receipt cut can leave a fixed-list program unpaid
+while a read-through-terminal program has completed. The checked
+comparison retains every serviced result and can witness disagreement
+between completed runs. Concrete same-program transfer for failure,
+cancellation and configured partial responses remains open.
