@@ -38,6 +38,10 @@ receive the fixed string, even when first demanded after clean EOF.
 
 TLA tree/l4/flight-wire/FlightDensePromise.tla#Ledger
 
+TLA tree/l4/flight-wire/FlightDensePromise.tla#BufferedEdge
+
+TLA tree/l4/flight-wire/FlightDensePromise.tla#Undeclared
+
 TLA tree/l4/flight-wire/FlightDensePromise.tla#Fifo
 
 TLA tree/l4/flight-wire/FlightDensePromise.tla#Alias
@@ -57,7 +61,11 @@ derives the pinned call paths and regular output word.
   reaction can interrupt it. Settlement can precede discovery, but
   notification and result publication cannot. Null declarations make
   both ledger completion sites inert, so the retained edge is not
-  a third writer and never participates in close.
+  a third writer and never participates in close. `refs` projects the
+  dirty-unit list and its buffered targets to ordered source–target
+  pairs. It is independent of the two published Promise tokens.
+  `declarations` lists declared units, while `nextId` and `debt`
+  track `nextChunkId` and `pendingChunks`.
 - `Offer` pays the regular FIFO prefix available to a flush. The complete
   word fits the real Node view. `End` abstracts normal server close,
   after the second row is paid. The queue between server offer and
@@ -90,6 +98,8 @@ derives the pinned call paths and regular output word.
 ## Invariants
 
 - INV-DENSEPROMISELEDGER TLA tree/l4/flight-wire/FlightDensePromise.tla#Ledger
+- INV-DENSEPROMISEEDGE TLA tree/l4/flight-wire/FlightDensePromise.tla#BufferedEdge
+- INV-DENSEPROMISEUNDECLARED TLA tree/l4/flight-wire/FlightDensePromise.tla#Undeclared
 - INV-DENSEPROMISEFIFO TLA tree/l4/flight-wire/FlightDensePromise.tla#Fifo
 - INV-DENSEPROMISEALIAS TLA tree/l4/flight-wire/FlightDensePromise.tla#Alias
 - INV-DENSEPROMISEOBSERVATION TLA tree/l4/flight-wire/FlightDensePromise.tla#Observation
@@ -118,23 +128,21 @@ can leave that callback unfulfilled.
 ## Rulings
 
 The checked producer and demanded observations above are accepted at
-this Q69 bound. The matrix producer row remains open: the internal
-buffered foreign-unit edge is not a model variable or a probe field. No broader Q60 cutoff is asserted. Repeated unbounded client
-subscriptions, arbitrary consumer code, other strings, larger arrays,
+this Q69 bound. The producer evidence now includes the internal
+buffered foreign-unit edge. No broader Q60 cutoff is asserted. Repeated
+unbounded client subscriptions, arbitrary consumer code, other strings, larger arrays,
 distinct tasks, changed configs and hosts, pressure cuts, abnormal or
 partial end, declared/active ledgers and subsequent rendering are not
 part of the ruling. In particular this does not close any capture
-profile. The source bridge for the no-declaration arm does not expose
-private ledger fields in probes. It uses B8's pinned source argument
-plus observation of allocations, published models and the complete
-output with no additional row.
+profile.
 
 ## Verification and completion
 
 Use local stamped artifacts and the existing native everystate 0.4.7.
 The model runner saves each generated config and log. The source
-runner saves the loaded bundle hashes and JSONL observations and
-checks them with `everystate conform`, with no hidden steps.
+runner saves the loaded bundle hashes, producer snapshots and JSONL
+observations and checks the traces with `everystate conform`, with no
+hidden steps.
 
 ```sh
 pnpm --offline --config.verify-deps-before-run=false exec node \
@@ -161,12 +169,15 @@ reported by the engine:
 | ExposeRoot | 29 / 29 | Demand | 93 / 128 |
 | Initialize | 6 / 9 | NotifyOne | 12 / 18 |
 
-There are no unexercised positive actions. Controls reject a declared
-edge with extra debt, wrong-role publication, early end, cloned handle,
-equal aliases to the wrong role, wrong result, loss of an
-undemanded recipe at EOF, and unowed second-slot demand. They fail
-respectively at Ledger, Fifo, Fifo, Alias, Observation, Observation,
-Observation and Complete.
+There are no unexercised positive actions. The independent producer
+controls omit the buffered edge, declare unit 0 without adding debt,
+and add debt without declaring a unit. They fail at BufferedEdge,
+Undeclared and Ledger respectively. The prior combined declaration
+and extra debt control still fails at Ledger. The prior wrong-role
+publication, early end, cloned handle, equal aliases to the wrong
+role, wrong result, loss of an undemanded recipe at EOF, and unowed
+second-slot demand controls still fail at Fifo, Fifo, Alias,
+Observation, Observation, Observation and Complete respectively.
 
 The stamped Node run conformed 87 traces. Three producer schedules
 cover pre-settlement, attach before result publication, and attach
@@ -180,8 +191,24 @@ after EOF, both before receipt, both after receipt but before EOF,
 and first root demand after EOF. The client checks the actual row
 dispatch, status and one-time initialization, exact JS array identity
 partition, both callback values and clean close. Corrupting a
-conformance observation to split the alias is rejected. These finite
-traces validate the pinned seam, not the schedule quantification.
+conformance observation to split the alias is rejected at root
+exposure. Independently corrupting the edge, declaration or debt
+observation is rejected at root publication.
+
+The producer probe evaluates an in-memory copy of the stamped Node
+production bundle with read-only hooks and unchanged dependency
+resolution. The ordinary trace and bytes match the
+original stamped bundle run without the added hooks. The hooks verify that task 1's
+creator is the actual root unit and that the foreign-reference arm
+changes the dirty-unit buffer from empty to exactly `[[0, 1]]`.
+The edge operation leaves the next ID and pending debt at 2, without
+a declaration table, declared unit, forwarded total or queued ledger
+chunk. Those checks continue at model publication, ledger completion,
+flush and normal close. The edge remains buffered at close, when the
+ordinary debt is zero. The root publication, flush and close trace
+observations use the sampled fields, not values reconstructed from
+the wire tokens. These finite traces validate the pinned seam, not
+the schedule quantification.
 
 Checker SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.

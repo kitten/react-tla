@@ -13,7 +13,7 @@ Rows(n) == IF n < 16 THEN 0 ELSE IF n < 27 THEN 1 ELSE 2
 
 Init ==
   s = [settled |-> FALSE, pinged |-> FALSE, attached |-> FALSE,
-       nextId |-> 1, debt |-> 1, refs |-> {}, declarations |-> {},
+       nextId |-> 1, debt |-> 1, refs |-> <<>>, declarations |-> <<>>,
        published |-> <<>>, offered |-> 0, ended |-> FALSE,
        bytes |-> 0, cell |-> "absent", value |-> "none", eof |-> FALSE,
        rootDemand |-> FALSE, roles |-> <<>>, issued |-> {},
@@ -31,9 +31,9 @@ PublishRoot ==
   /\ Len(s.published) = 0
   /\ s' = [s EXCEPT !.published = <<Root(IF Fault = "wrong-role" THEN <<2, 2>> ELSE <<1, 1>>)>>,
               !.nextId = 2,
-              !.refs = {1},
-              !.declarations = IF Fault = "edge-debt" THEN {0} ELSE {},
-              !.debt = IF Fault = "edge-debt" THEN 3 ELSE 2]
+              !.refs = IF Fault = "omit-edge" THEN <<>> ELSE << <<0, 1>> >>,
+              !.declarations = IF Fault \in {"edge-debt", "declare-edge"} THEN <<0>> ELSE <<>>,
+              !.debt = IF Fault \in {"edge-debt", "add-debt"} THEN 3 ELSE 2]
 
 Ping ==
   /\ s.settled /\ Len(s.published) = 1 /\ ~s.pinged
@@ -96,10 +96,17 @@ Safety == Init /\ [][Next]_s
 (* @ref LLP 0188#b1
    @invariant INV-DENSEPROMISELEDGER *)
 Ledger ==
-  /\ s.declarations = {}
-  /\ s.refs = (IF Len(s.published) = 0 THEN {} ELSE {1})
   /\ s.nextId = (IF Len(s.published) = 0 THEN 1 ELSE 2)
   /\ s.debt + s.offered = s.nextId
+
+(* @ref LLP 0188#b1
+   @invariant INV-DENSEPROMISEEDGE *)
+BufferedEdge ==
+  s.refs = (IF Len(s.published) = 0 THEN <<>> ELSE << <<0, 1>> >>)
+
+(* @ref LLP 0188#b1
+   @invariant INV-DENSEPROMISEUNDECLARED *)
+Undeclared == s.declarations = <<>>
 
 (* @ref LLP 0188#b1
    @invariant INV-DENSEPROMISEFIFO *)

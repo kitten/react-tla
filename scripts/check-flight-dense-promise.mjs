@@ -44,10 +44,11 @@ const fair = readFileSync(model.replace(/\.tla$/, '.alt.cfg'), 'utf8');
 run('safety', base);
 run('service', fair);
 for (const [fault, property] of [
-  ['edge-debt', 'Ledger'], ['wrong-role', 'Fifo'], ['early-end', 'Fifo'], ['copy-handle', 'Alias'],
+  ['edge-debt', 'Ledger'], ['omit-edge', 'BufferedEdge'],
+  ['declare-edge', 'Undeclared'], ['add-debt', 'Ledger'], ['wrong-role', 'Fifo'], ['early-end', 'Fifo'], ['copy-handle', 'Alias'],
   ['wrong-role', 'Observation'], ['wrong-result', 'Observation'], ['drop-on-eof', 'Observation'],
 ]) {
   run(fault + '-' + property, base.replace('"none"', JSON.stringify(fault))
-    .replace('INVARIANTS Ledger Fifo Alias Observation', 'INVARIANT ' + property), property, 12);
+    .replace(/^INVARIANTS .*$/m, 'INVARIANT ' + property), property, 12);
 }
 run('unowed', fair.replace('"none"', '"unowed"'), 'Complete', 13);
