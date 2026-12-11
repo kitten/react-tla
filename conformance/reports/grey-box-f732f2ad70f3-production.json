@@ -162365,6 +162365,17 @@
       "finding": "For the audited shared Set pair, bare-result-first splits the alias and field-first preserves it, with authored iteration intact in both orders."
     },
     {
+      "id": "flight-wire/blob-formdata-root-alias/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "FAIL",
+      "ruling": "R-096",
+      "finding": "For the audited shared root [a, a, b, form, form] and its 243-byte word (SHA-256 8a392bf3b0add8abe3495008a00998db4673de4d855916f72cd37e660bfbc62a), the same consumer retains [Blob A, null, Blob B, FormData F, null] after clean EOF when demand starts before the first byte, and [Blob A, Blob A, Blob B, FormData F, FormData F] when demand starts after clean EOF. The surviving values retain their bytes and entry order."
+    },
+    {
       "id": "update-queue/generated/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",

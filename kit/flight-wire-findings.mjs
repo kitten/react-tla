@@ -1,6 +1,7 @@
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 export const rejectingRepeatableId = 'flight-wire/rejecting-repeatable-surplus-next/main/production/mutation';
 export const latePipeOwedItemId = 'flight-wire/late-pipe-owed-item/main/production/mutation';
+export const nativeConstructorAliasId = 'flight-wire/blob-formdata-root-alias/main/production/mutation';
 
 const collectionAliasRows = new Map(['Map', 'Set'].map((collection) => {
   const id = `flight-wire/${collection.toLowerCase()}-bare-field-alias/main/production/mutation`;
@@ -12,6 +13,14 @@ const collectionAliasRows = new Map(['Map', 'Set'].map((collection) => {
     },
   }];
 }));
+
+const nativeConstructorAliasRow = {
+  id: nativeConstructorAliasId,
+  rest: {
+    ruling: 'R-096',
+    finding: 'For the audited shared root [a, a, b, form, form] and its 243-byte word (SHA-256 8a392bf3b0add8abe3495008a00998db4673de4d855916f72cd37e660bfbc62a), the same consumer retains [Blob A, null, Blob B, FormData F, null] after clean EOF when demand starts before the first byte, and [Blob A, Blob A, Blob B, FormData F, FormData F] when demand starts after clean EOF. The surviving values retain their bytes and entry order.',
+  },
+};
 
 // Source-backed counterexamples, not replays or grades for the whole leaf.
 // The webpack Node binding is independent of reconciler host mode. Count each once.
@@ -77,10 +86,16 @@ export function matchesCollectionAliasFailure(check, reports) {
     (variant, sha) => pinnedFinding(variant, sha, row));
 }
 
+export function matchesNativeConstructorAliasFailure(check, reports) {
+  return matchesPinnedFailure(check, reports, nativeConstructorAliasId,
+    (variant, sha) => pinnedFinding(variant, sha, nativeConstructorAliasRow));
+}
+
 export function pinnedFlightFindings(variant, sha) {
   return [
     rejectingRepeatableFinding(variant, sha),
     latePipeOwedItemFinding(variant, sha),
     ...Array.from(collectionAliasRows.values(), (row) => pinnedFinding(variant, sha, row)),
+    pinnedFinding(variant, sha, nativeConstructorAliasRow),
   ].filter(Boolean);
 }

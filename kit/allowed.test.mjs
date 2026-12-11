@@ -237,3 +237,59 @@ test('R-093 retains two FAIL rows in the exact pinned report', async () => {
   expect(pinnedFlightFindings(variant, pin.slice(0, 12))).toEqual([]);
   expect(pinnedFlightFindings({ ...variant, source: 'release' }, pin)).toEqual([]);
 });
+
+test('R-096 retains one combined FAIL for the exact pinned Blob/FormData pair', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { nativeConstructorAliasId, pinnedFlightFindings } = await import('./flight-wire-findings.mjs');
+  const { evaluateAllowList } = await import('./allowed.mjs');
+  const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+  const pin = (await read('../react.sha')).trim();
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const report = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  const failures = report.checks.filter(({ ruling }) => ruling === 'R-096');
+  expect(failures).toEqual(pinnedFlightFindings(variant, pin).filter(({ id }) => id === nativeConstructorAliasId));
+  expect(failures.map(({ id, status }) => [id, status])).toEqual([[nativeConstructorAliasId, 'FAIL']]);
+  const [failure] = failures;
+  const { build } = report;
+  const owner = { build, checks: [failure] };
+  const grade = (check, reports = [{ build, checks: [check] }]) =>
+    evaluateGate([check], { reports, variants: [variant] });
+
+  expect(await grade(failure, [report])).toEqual({ unexpected: [], unused: [] });
+  expect(await grade({ ...failure, status: 'PASS' })).toEqual({ unexpected: [], unused: [failure.id] });
+
+  for (const reports of [
+    null,
+    [{ ...owner, build: { ...build, sha: pin.slice(0, 12) } }],
+    [{ ...owner, build: { ...build, sha: '0'.repeat(40) } }],
+    [{ ...owner, build: { ...build, mode: 'development' } }],
+    [{ ...owner, build: { ...build, source: 'release' } }],
+    [{ ...owner, build: { ...build, observation: 'black-box' } }],
+    [{ ...owner, checks: [failure, failure] }],
+    [owner, { build: { ...build, source: 'release' }, checks: [failure] }],
+    [owner, { build, checks: [] }],
+    [{ ...owner, checks: [{ ...failure }] }],
+  ]) {
+    expect(await grade(failure, reports)).toEqual({ unexpected: [failure.id], unused: [failure.id] });
+  }
+
+  for (const changed of [
+    { ...failure, source: 'release' },
+    { ...failure, mode: 'development' },
+    { ...failure, hostMode: 'persistence' },
+    { ...failure, ruling: 'R-097' },
+    { ...failure, finding: 'File.lastModified differs between receiving windows.' },
+  ]) {
+    expect((await grade(changed)).unexpected).toEqual([changed.id]);
+  }
+
+  const entry = JSON.parse(await read('../conformance/allowed.json')).find(({ id }) => id === failure.id);
+  const assess = (check, allowed) => evaluateAllowList([check], [allowed], new Set(['R-096', 'R-097']), {
+    reports: [{ build, checks: [check] }],
+  });
+  const otherId = 'flight-wire/other-root-alias/main/production/mutation';
+  expect(assess({ ...failure, id: otherId }, { ...entry, id: otherId }).unexpected).toEqual([otherId]);
+  expect(assess(failure, { ...entry, finding: undefined }).unexpected).toEqual([failure.id]);
+  expect(assess({ ...failure, ruling: 'R-097' }, { ...entry, citation: 'R-097' }).unexpected).toEqual([failure.id]);
+  expect(() => assess(failure, { ...entry, id: 'R-096', finding: undefined })).toThrow(/requires an exact Flight fixture/);
+});

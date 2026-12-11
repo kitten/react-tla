@@ -5,6 +5,7 @@ import { transitionPositions } from '../harness/transition-counter.mjs';
 import {
   isCollectionAliasId, matchesCollectionAliasFailure,
   latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,
+  matchesNativeConstructorAliasFailure, nativeConstructorAliasId,
 } from './flight-wire-findings.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -54,7 +55,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     }
     const scopes = new Map();
     if (rulingId.test(id)) {
-      if (id === 'R-093') throw new Error('R-093 requires an exact Flight fixture');
+      if (id === 'R-093' || id === 'R-096') throw new Error(`${id} requires an exact Flight fixture`);
       if (id !== citation || !Array.isArray(scope) || !scope.length) {
         throw new Error(`Generated class ${id} requires a scoped list of minimized witnesses`);
       }
@@ -96,11 +97,14 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       const q64 = id === rejectingRepeatableId || entry?.citation === 'Q64';
       const q65 = id === latePipeOwedItemId || entry?.citation === 'Q65';
       const collectionAlias = isCollectionAliasId(id) || entry?.citation === 'R-093';
+      const nativeConstructorAlias = id === nativeConstructorAliasId || entry?.citation === 'R-096' || ruling === 'R-096';
       if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
           (q64 && (entry.citation !== 'Q64' || !matchesRejectingRepeatableFailure(check, reports))) ||
           (q65 && (entry.citation !== 'Q65' || !matchesLatePipeOwedItemFailure(check, reports))) ||
-          (collectionAlias && (entry.citation !== 'R-093' || !matchesCollectionAliasFailure(check, reports)))) unexpected.push(id);
+          (collectionAlias && (entry.citation !== 'R-093' || !matchesCollectionAliasFailure(check, reports))) ||
+          (nativeConstructorAlias && (entry.citation !== 'R-096' || entry.finding !== check.finding ||
+            !matchesNativeConstructorAliasFailure(check, reports)))) unexpected.push(id);
       else used.add(id);
     }
   }
