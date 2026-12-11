@@ -2449,34 +2449,20 @@ that composition bound. Each ruling uses the existing final-tree
 projection and conditional React service. The iterator tally is 13 open,
 63 bounded closed, and two counted FAILs.
 
-### Open project decisions after the Q69 composition batch
+### Round 3 observation and capture rulings
 
-- **Interrupted observations.** The consumed prefix can differ at the same
-  receipt cut. Decide whether completed-pair equality requires certified
-  completion, or admits interrupted programs and compares them within a
-  specified consumed cut and terminal class. Keep producer error, interrupt
-  and discard distinct when accounting for completed obligations.
-- **Shared constructors.** The written LLP 0117 admission test accepts the
-  author in the [collection audit](flight-collection-row-boundary.md). The
-  two settlement orders can produce different alias partitions. A producer
-  repair or an explicit ruling on that admitted case is needed. A physically
-  retained registration is a stronger premise than a syntactic task root.
-- **Later renderer submission.** Programs that issue calls on both sides of
-  local close cannot capture the complete list in the synchronous root
-  callback. Decide whether the exact bounded programs may submit their
-  immutable list later under an explicit service premise. The existing
-  renderer read syntax can stay fixed.
+- [R-093](rulings.md#r-093) rules the pinned mixed closed-outline Map/Set
+  disagreement as a React bug. The alias partition stays observable.
+  The exact audited pairs are unpassed, with an allowance limited to
+  those pairs. Release verification and checker enrollment are separate.
+- [R-094](rulings.md#r-094) compares completed runs of the same designated
+  consumer program and retains every serviced outcome, including the
+  consumed prefix and terminal when designated. An unpaid interrupted
+  program remains outside completed-pair equality.
+- [R-095](rulings.md#r-095) admits serviced later immutable-list submission
+  for exact programs with pinned React correspondence. Checked
+  composition must carry each actual returned chunk and registration
+  through stable primary commit with existing read syntax.
 
-These are separate decisions. The two counted failures remain the exact
-Q64 and Q65 pairs. A bounded ruling or an abstract proof of an individual
-obligation does not change the Round 3 exit criterion.
-
-### Q69 long-field return composition
-
-[LLP 0149 B14](../../llp/0149-flight-iterator-record-long-fields.explainer.md)
-closes the composition cell for the three exact successful complete-row
-programs. The fair graphs exhausted at 1,038, 1,302 and 1,302 distinct
-states. Swapping the distinct field definitions violates `LongFieldReadiness`.
-The 36 pinned replays matched, and the merged checker reproduced the
-earlier 69 composition and 36 record-yield replays. The iterator tally
-is 12 open, 64 bounded closed, and two counted FAILs.
+These dispositions leave the closure counts pending their corresponding
+checks and leave the two Q64/Q65 allowances as recorded.

@@ -1029,3 +1029,53 @@ This refutes treating first root fulfillment as a complete observation
 for this domain. It is not a Q53 identity exception, a Q54 round-trip loss,
 or a waiver of arrival-order comparison at complete delivery. No public
 contract or finding closure changes.
+
+## R-093
+
+Plan 9 round 3, Q53 and Q63. REACT-BUG at the pinned webpack Node
+production build. For the exact shared Map and Set authors in the
+[collection admission audit](flight-collection-row-boundary.md), bare
+Promise result first reconstructs two collections and field first
+preserves one. Both legal orders finish with the authored iteration.
+The written LLP 0117 admission test covers both. Bare-result publication
+can skip retained registration of the constructor result. INV-WIRE
+keeps the alias partition observable. The allowance applies only to
+these two authored pairs and their audited schedules. The check must
+retain the disagreement and record it as a failure. Release behavior
+and checker enrollment are tracked separately. No change to producer
+behavior or the Q64 and Q65 allowances.
+
+## R-094
+
+Plan 9 round 3, Q61–Q63. COMPLETED OBSERVATION. Compare runs of the same
+designated consumer program when both complete, retaining every
+serviced outcome. A partial consumed cut enters that comparison only
+when the program ends there. EOF cannot supply a missing certified
+producer outcome. For object streams retain the consumed items in order
+and the serviced terminal. For byte streams retain the concatenated
+consumed bytes and the serviced terminal. Compare completed observations
+even when the consumed cuts differ. A disagreement needs its own ruling.
+The [archived EOF observations](../../llp/0098-flight-wire-constructors.explainer.md)
+show why an identical receipt cut or rejection alone cannot establish
+equality. The [lifecycle contract](../../llp/0108-flight-lifecycle.explainer.md)
+separates receipt, effects and owed service.
+
+## R-095
+
+Plan 9 round 3, Q61, Q66 and Q69. SERVICED LATER SUBMISSION. A fixed
+consumer program may submit its complete immutable list of returned
+chunks after the root callback when pinned React conformance checks
+establish the later submission and primary commit for that program.
+The application submits once, after capture is complete. The list
+retains each actual returned chunk, including reserved and fresh
+surplus positions. React service and retained reachability are
+premises. The renderer keeps the existing read syntax and final-tree
+projection. The existing root-callback rules continue to apply to
+root-callback submissions.
+
+The fixed five-call text-yield return evidence in `1ace79c` (LLP 0269)
+checked three graphs and 48 pinned React DOM replays, including calls
+that span C and EOF, followed by later submission and stable primary
+commit. The ruling admits the observed submission policy. Each cell
+still requires checked correspondence for its own call program and
+actual registrations. Optional Q61 read-syntax lifts remain frozen.
