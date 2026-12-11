@@ -278,7 +278,11 @@ exit code agree, and the probes show equal reachable graphs. Each
 engine's counterexample was not checked against the other engine. No
 script change follows.
 
-#### Unfinished comparisons
+#### Initially unfinished comparisons
+
+This table records the original capped runs. All ten comparisons
+subsequently produced the recorded matching outcomes. See [Current disposition](#current-disposition-at-86eaf0c)
+for the live checks and remaining runtime work.
 
 | Case | Legacy | everystate | Graph without properties | Ruling |
 | --- | --- | --- | --- | --- |
@@ -302,9 +306,9 @@ gives that verdict until the model or engine is fixed. The next four
 are liveness obstructions on both engines. The graphs are small and
 equal, so the cost is in the temporal properties. For
 `split-refines-two`, the graph and its five invariants finish on both
-engines. The cost is the `QSRefines` action property alone. All ten
-remain open under the runtime rule. None is counted as parity, and no
-check was removed.
+engines. The cost was the `QSRefines` action property alone. At this
+stage, none of the ten could count as a parity result. No check was
+removed.
 
 ## JavaScript runner and dependency migration
 
@@ -592,6 +596,62 @@ matching verdicts and recorded graph counts on the focused
 reruns above. Some cases still exceed the runtime target,
 and these comparisons do not constitute a full shell or
 JavaScript sweep after all changes.
+
+### Current disposition at 86eaf0c
+
+The early caps above are historical. The live model and script files
+for these comparisons are unchanged from `fc2edea`. The table uses the
+exact profiles from [yield-induction](../../scripts/check-flight-yield-induction.sh)
+and [record-return](../../scripts/check-flight-record-return.sh), with
+unlisted constants and deadlock settings inherited from their base
+configs. Three current everystate profiles were rerun and agree in
+verdict and generated/distinct counts with older legacy results, not
+a same-revision legacy rerun. The other seven carry forward prior
+focused parity evidence. A named violation has exit 13, and a pass has
+exit 0.
+
+| Case | Live spec and profile | Live checks | Matched outcome and counts | Everystate wall |
+| --- | --- | --- | --- | ---: |
+| `fair-main` | `BlocksFairSpec`, tree | `YieldFair YDrained` | pass, 9,446 / 4,248 | 5.9 s |
+| `fair-three` | `BlocksFairSpec`, `three` | `YieldFair YDrained` | pass, 13,476 / 5,980 | 10.6 s |
+| `unread-done` | `BlocksFairSpec`, tree with done-row read blocked | `YieldRefines YieldFair` | YieldFair, 9,426 / 4,235 | 11.4 s |
+| `demand-fair-short` | `DFairSpec`, demand with `Want = 2` | `DDrained DProducerFair` | pass, 26,456 / 9,860 | 9.2 s |
+| `demand-short-fair` | same short profile | `DDemandFair` | DDemandFair, 26,456 / 9,860 | 8.9 s |
+| `demand-fair` | `DFairSpec`, demand with `Want = 4` | `DCompletes DDrained DTerminates DDoneFair` | pass, 51,078 / 18,376 | 17.1 s |
+| `demand-fair-items` | `DFairSpec`, demand with `Want = 3` | `DCompletes DDemandFair DDrained DProducerFair` | pass, 38,583 / 14,042 | 26.0 s |
+| `demand-items-donefair` | same item profile | `DDoneFair` | DDoneFair, 38,583 / 14,042 | 12.8 s |
+| `demand-four-fair` | `DFairSpec`, `fourl` (four items, no hints, accepting), `Want = 5` | `DCompletes DDemandFair DDrained DProducerFair DTerminates DDoneFair` | pass, 26,258 / 10,319 | 33 s |
+| `split-refines-two` | `CacheSpec`, split `two` | `CacheRefines` and the five `Cache*` invariants | pass, 660,324 / 170,040 | 53.5 s |
+
+The audit reran `fair-main`, `demand-fair-short` and
+`demand-short-fair` offline on everystate 0.4.7 with four workers and
+a 170 s cap. Each finished in under ten seconds. They exhausted the
+queue at depths 51, 50 and 50 respectively. The other seven timings
+are prior focused evidence, not new benchmarks.
+
+The common obstruction was certificate mapped weak fairness.
+`43c2e12` and `32f217b` had already replaced it with equivalent
+constant-suffix conditions under the same mapped certificate safety
+spec. That change also applies to the current short-demand cases,
+so their older 71–133 s and 101 s results are not current runtime
+targets. `d1be75a` made the same six fairness obligations explicit
+through the aggregate in the full-demand profile. The concrete
+fairness assumptions, completion properties, companion refinement,
+witnesses and mutants are unchanged by this reconciliation.
+
+The cached split case is also closed for parity and under one minute
+in its existing audit. It is the longest measured individual case in
+this batch, but it is not an outstanding liveness obstruction and was
+not rerun. These results settle the originally unfinished comparisons,
+not whole-script throughput.
+
+The unchanged yield-induction script schedules 115 cases including
+34 mutants. It expects 35 passes, 56 invariant violations, 7 action
+property violations and 17 temporal property violations. The
+implementation reported a 463.8 s suite run, but no retained log was
+available to the audit, which did not rerun that suite. Whole-script
+throughput remains a separate measurement from the ten-case
+reconciliation.
 
 ## Q69 runbook for Flight and Server Actions
 

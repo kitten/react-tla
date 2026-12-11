@@ -1793,3 +1793,10 @@ for remaining batches and Round 4. Separate slow liveness from
 parallel safety without dropping obligations. Record action coverage
 during bounded probes, prefer native conformance for new harnesses,
 and count simulation only as supplemental evidence.
+
+The liveness reconciliation reproduces three current everystate
+verdicts in under ten seconds each. Those counts match older legacy
+runs; seven other cases carry prior focused parity evidence. The
+reported full-suite time lacks a retained audit log, so it is not
+an audited throughput result. No coverage changes: 35 producer
+rows and 76 iterator cells open, zero closed, two counted FAILs.
