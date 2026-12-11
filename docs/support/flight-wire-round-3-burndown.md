@@ -1654,3 +1654,12 @@ including the prior full-map and snapshot endpoints. Only the
 deletion summary differs (175). Wrong target rank, cursor and
 first-closure controls leave obligations open. There is no path
 construction, temporal matching or coverage result.
+
+The audited first-symbol stages check each supplied caller action
+from L5352 through L5373. ID 1 is reserved before the import append,
+the append leaves the written map empty, and publication makes the
+written entry visible. All 63 committed obligations closed. Early
+publication and skipping publication each left the appropriate edge
+open. The separate 52-obligation bounded probe is not in the commit.
+The stages are partial predicates, not full successor tuples or a
+proof that the actions are enabled or scheduled. No coverage closes.
