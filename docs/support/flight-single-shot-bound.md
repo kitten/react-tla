@@ -1,7 +1,7 @@
 # LLP 0126 B12 finite Q69 bound
 
-This is a proposed bounded disposition for independent audit. It does not
-change the shared ledger or rulings. There is no Q60 cutoff.
+This is the audited Q69 ruling for the exact profiles below. There is no
+Q60 cutoff.
 
 ## Exact scope
 
@@ -62,7 +62,7 @@ array holding 1, not a wrapper or identity observation.
   final fragment on dispatch, or resets. The independent word grammar
   supplies expected completion offsets, IDs, tags and body bytes.
 - Row `x` installs its controller before the root lookup
-  (`ReactFlightClient.js` 3906, 4065–4089, 4226–4231). The array recipe
+  (`ReactFlightClient.js` 6079–6081, 4096, 3906, 4225–4231). The array recipe
   is readable without a foreign writer. Direct text supplies a native
   value at dispatch. The model projects the fill-or-append steps at
   4106–4151, the close and reserved-suffix fill at 4152–4175, and the

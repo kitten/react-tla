@@ -1136,6 +1136,9 @@ premises, not a Q60 cutoff or a lift of B1–B11.
 
 ## Invariants
 
+- INV-FLIGHTSINGLEFRAME — TLA tree/l4/flight-wire/FlightSingleShot.tla#FramePrefix
+- INV-FLIGHTSINGLEORDINALS — TLA tree/l4/flight-wire/FlightSingleShot.tla#OrdinalResults
+
 Exactly one start and one explicit terminal per handle, one item
 occurrence per authored yield, and one model input for a non-undefined
 return. All by-value definition reads follow installation. The terminal

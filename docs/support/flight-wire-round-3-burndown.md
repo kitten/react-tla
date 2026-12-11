@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 35 | 0 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 68 | 8 | 2 |
+| Iterator evidence cells | 78 | 64 | 12 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -22,7 +22,7 @@ surplus-call cell of the rejecting-repeatable family.
 
 | Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
 | --- | ---: | ---: | ---: |
-| LLP 0126 single-shot | 6 | 0 | 0 |
+| LLP 0126 single-shot | 2 | 4 | 0 |
 | LLPs 0143–0144 hint/text yields | 2 | 4 | 0 |
 | LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
 | LLP 0149 long fields | 6 | 0 | 0 |
@@ -1867,3 +1867,15 @@ everystate run passed both configs and caught all four registered
 mutants, including the alternate liveness config. No focused
 witness or control was removed. This is not a full check pass and
 does not change the coverage counts.
+
+
+The audited single-shot batch in `7b55f46` closes four LLP 0126
+cells at the [B12 finite ruling](flight-single-shot-bound.md):
+word/slicing, through-terminal, two surplus calls, and owed
+completion. The audit reproduced eight positive runs, six mutants,
+five witnesses and 18 native conformance traces. The two invariant
+pairings and pinned installer citation are corrected. Both shared
+runner configs and their six registered mutants pass the focused
+runner with refs and pairing. Attachments/callbacks and
+composition/Q61 stay open. Totals are 35 producer rows and 64
+iterator cells open, twelve bounded cells closed and two counted FAILs.

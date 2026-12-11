@@ -109,7 +109,7 @@ Spec == Init /\ [][Next]_vars
 Transport == Spec /\ WF_vars(Slice) /\ WF_vars(EOF)
 Fair == Transport /\ WF_vars(Request)
 
-\* @ref LLP 0126#b12
+\* @ref LLP 0126#b12 @invariant INV-FLIGHTSINGLEFRAME
 FramePrefix ==
   /\ Len(events) <= Last
   /\ \A j \in 1..Last :
@@ -120,7 +120,7 @@ FramePrefix ==
 Assigned == IF Len(events) < 2 THEN 0 ELSE Len(events) - 2
 Max(a,b) == IF a >= b THEN a ELSE b
 
-\* @ref LLP 0126#b12
+\* @ref LLP 0126#b12 @invariant INV-FLIGHTSINGLEORDINALS
 OrdinalResults ==
   /\ \A i \in Calls :
         results[i] = IF i > issued THEN Uncalled
