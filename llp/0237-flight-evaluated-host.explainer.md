@@ -139,8 +139,9 @@ all abstract prefix progressions, not all concrete host schedules.
 
 ## Rulings
 
-No new ruling. R-088 and the matrix row remain unchanged. This evidence is
-for exactly two synchronous component calls, three fixed HTML host
+This Q69 ruling records a slice only. R-088 is unchanged and the broader
+matrix row stays open. The bound is exactly two synchronous component
+calls, three fixed HTML host
 elements, the one 141-byte word and one fresh successful mount on this
 pin. It is not a cutoff. Lazy statuses, suspend/retry, errors, abort,
 format-context transitions, general props or component inputs, active

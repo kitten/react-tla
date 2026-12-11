@@ -2165,3 +2165,11 @@ The same JavaScript result and ordered fields were asserted in the
 source samples, not inferred from the model labels. Counts are 27
 producer rows and 27 iterator cells open, eight bounded producer
 rows and 49 bounded cells closed, and two counted FAILs.
+
+The audited evaluated-host batch in `3d4b033` records the LLP 0237
+Q69 slice for two keyed synchronous components producing three
+fixed host elements in a 141-byte row. Both model graphs exhausted
+306 states, all five mutants and six witnesses fired, and 852
+pinned production replays checked the decoded roles and actual
+DOM. Lazy work, contextual paths, broader producers and general
+renderer factorization remain outside the bound. Counts are unchanged.
