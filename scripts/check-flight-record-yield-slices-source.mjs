@@ -7,9 +7,11 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const [artifacts, checker] = process.argv.slice(2);
+const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker,
-  'usage: check-flight-record-yield-slices-source.mjs <local .react dir> <native-everystate>');
+  'usage: check-flight-record-yield-slices-source.mjs <local .react dir> <native-everystate> [--text-yields]');
+assert(mode === undefined || mode === '--text-yields');
+const direct = mode === '--text-yields';
 assert.equal(process.env.NODE_ENV, 'production');
 const capture = fileURLToPath(new URL('./check-flight-owed-returns-source.mjs', import.meta.url));
 const load = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
@@ -19,19 +21,22 @@ const text = 'é'.repeat(1366);
 const line = (id, tag, body) => ({ id, tag, body, header: (tag === 72 ? '' : id) + ':' + (tag ? String.fromCharCode(tag) : ''), tail: '\n' });
 const def = (id, body) => ({ id, tag: 84, body,
   header: id + ':T' + Buffer.byteLength(body).toString(16) + ',', tail: '' });
-const writers = { scalar: '42', 'record-inline': '{"leaf":42}', 'record-long': '{"leaf":"$4"}', text: '"$4"' };
+const writers = { scalar: '42', 'record-inline': '{"leaf":42}',
+  ...(!direct && { 'record-long': '{"leaf":"$4"}' }), text: direct ? '"$3"' : '"$4"' };
 
 for (const [label, writer] of Object.entries(writers)) {
   // This entry point verifies the build stamps and source HEAD before capture.
   const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server', capture,
-    artifacts, '-', checker, 'record-yield', label], { encoding: 'utf8', timeout: 8000 }), 'base64');
+    artifacts, '-', checker, direct ? mode : 'record-yield', label], { encoding: 'utf8', timeout: 8000 }), 'base64');
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
   const rows = [
-    line(0, 72, 'D"https://example.test"'), line(1, 120, ''),
+    line(0, 72, 'D"https://example.test"'),
+    ...(direct ? [line(0, 72, 'D"https://second.test"')] : []),
+    line(1, 120, ''),
     line(0, 0, '{"h":null,"sequence":"$1"}'),
-    def(2, item), line(1, 0, '{"leaf":"$2"}'),
-    ...(label === 'record-long' || label === 'text' ? [def(4, text)] : []),
-    line(3, 0, writer), line(1, 67, '"$3"'),
+    ...(direct ? [def(1, 'é'.repeat(2048)), def(1, '')] : [def(2, item), line(1, 0, '{"leaf":"$2"}')]),
+    ...(label === 'record-long' || label === 'text' ? [def(direct ? 3 : 4, text)] : []),
+    line(direct ? 2 : 3, 0, writer), line(1, 67, direct ? '"$2"' : '"$3"'),
   ];
   assert.deepEqual(bytes, Buffer.from(rows.map(row => row.header + row.body + row.tail).join('')), label);
 
@@ -46,7 +51,9 @@ for (const [label, writer] of Object.entries(writers)) {
       cuts.push(end += n);
     }
     if (row.tail) cuts.push(++end);
-    row.end = end;
+    // The zero-length row dispatches only once input extends beyond the
+    // comma. It does not consume that following byte.
+    row.dispatch = end + Number(row.tag === 84 && n === 0);
   }
   assert.equal(new Set(cuts).size, cuts.length);
   assert.equal(end, bytes.length);
@@ -66,7 +73,7 @@ for (const [label, writer] of Object.entries(writers)) {
       let from = 0;
       for (const to of offsets) {
         input.write(bytes.subarray(from, to));
-        assert.deepEqual(pending.splice(0), rows.filter(row => from < row.end && row.end <= to)
+        assert.deepEqual(pending.splice(0), rows.filter(row => from < row.dispatch && row.dispatch <= to)
           .map(({ id, tag, body }) => [id, tag, body]), label + ' slice ' + from + '..' + to);
         assert.equal(closes, 0);
         from = to;

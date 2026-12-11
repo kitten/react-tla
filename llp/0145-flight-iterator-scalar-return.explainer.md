@@ -360,6 +360,26 @@ reachability controls. The
 [bounded check and pinned replay](../docs/support/flight-text-yield-return-bound.md)
 give the exact inputs, service premises and limits of this evidence.
 
+### B10: Bound byte slicing for the shared direct-text yield words
+
+Use only the exact profiles of LLPs 0145 B9, 0147 B9 and 0148 B12.
+The normalized transport submits a text header and its content as one
+entry. The pinned byte stream can cut inside that entry or receive
+several entries in one slice. At the admitted byte landmarks, preserve
+the dispatch prefix and the partial framing state. The empty direct
+text row waits for a later byte even at its complete publication
+boundary. On that byte it dispatches without consuming the successor's
+first ID digit.
+
+The [slicing evidence](../docs/support/flight-text-yield-slices.md)
+defines the landmarks and witnesses. The latter cover a partial
+header, each nonempty text body role, a pending empty row and both
+successor roles, coalesced dispatch and receipt of the full word.
+These are transport checks only.
+
+- TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#SlicePrefix
+- TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#ExcludeSliceWitness
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for `E`, `S`, `d1..dk` and the yields, B1

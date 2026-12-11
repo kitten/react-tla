@@ -562,6 +562,12 @@ reachability controls. The
 [bounded check and pinned replay](../docs/support/flight-text-yield-return-bound.md)
 give the exact inputs, service premises and limits of this evidence.
 
+### B13: Bounded byte slicing for this return profile
+
+Use the shared word and byte landmark check of LLP 0145 B10. It checks
+this exact return profile, including the empty direct-text row and its
+successor. It extends no controller or composition claim. Prose-only.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here

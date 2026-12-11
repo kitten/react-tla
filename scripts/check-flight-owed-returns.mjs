@@ -12,10 +12,11 @@ const models = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url)
 const native = fileURLToPath(new URL('../node_modules/everystate/native/' +
   process.platform + '-' + process.arch + '/everystate', import.meta.url));
 const args = process.argv.slice(2);
-const direct = args[0] === '--text-yields';
+const directWord = args[0] === '--text-yield-word';
+const direct = args[0] === '--text-yields' || directWord;
 const wordOnly = args[0] === '--record-yield-word';
 const [out, checker = native] = direct || wordOnly ? args.slice(1) : args;
-assert(out, 'usage: check-flight-owed-returns.mjs [--text-yields|--record-yield-word] <new report dir> [native-everystate]');
+assert(out, 'usage: check-flight-owed-returns.mjs [--text-yields|--text-yield-word|--record-yield-word] <new report dir> [native-everystate]');
 const bin = resolve(checker);
 assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8' }).stdout, /^everystate 0\.4\.7 /);
 const reports = resolve(out);
@@ -59,6 +60,10 @@ function checkTextYields() {
     const safety = model + '.cfg';
     const completion = model + '.alt.cfg';
     const readConfig = name => readFileSync(join(models, name), 'utf8');
+    if (directWord) {
+      run(label + '-word', model, readConfig(safety).replace(/^INVARIANTS .*$/m, 'INVARIANT SurplusRelation'));
+      continue;
+    }
     run(label + '-safety', model, readConfig(safety));
     run(label + '-completion', model, readConfig(completion));
     for (const mutant of textYieldMutants.filter(m => m.module === model + '.tla')) {
