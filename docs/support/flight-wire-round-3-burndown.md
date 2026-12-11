@@ -1911,3 +1911,13 @@ runner, in addition to the native controls. No cutoff or general
 renderer or active-ledger claim follows. Totals are 34 producer rows
 and 60 iterator cells open, one bounded producer row and sixteen
 bounded cells closed, and two counted FAILs.
+
+The audited dense Promise batch in `0d2253d` records the exact
+[LLP 0188 bound](../../llp/0188-flight-dense-promise-alias.explainer.md#rulings).
+Both searches exhausted 414 states and 87 native traces conformed.
+Both shared configs and all eight registered controls pass the
+focused runner. The checks cover the consequences of undeclared
+ledger use, not the buffered foreign-unit edge itself, so the
+producer row stays open. Totals remain 34 producer rows and 60
+iterator cells open, one bounded producer row and sixteen bounded
+cells closed, and two counted FAILs.

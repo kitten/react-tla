@@ -117,9 +117,9 @@ can leave that callback unfulfilled.
 
 ## Rulings
 
-The exact producer and fixed demanded observations above are closed
-under Q69, with exhaustive scheduling and FIFO byte delivery at this
-bound. No broader Q60 cutoff is asserted. Repeated unbounded client
+The checked producer and demanded observations above are accepted at
+this Q69 bound. The matrix producer row remains open: the internal
+buffered foreign-unit edge is not a model variable or a probe field. No broader Q60 cutoff is asserted. Repeated unbounded client
 subscriptions, arbitrary consumer code, other strings, larger arrays,
 distinct tasks, changed configs and hosts, pressure cuts, abnormal or
 partial end, declared/active ledgers and subsequent rendering are not
