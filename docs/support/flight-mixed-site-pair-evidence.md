@@ -1,7 +1,8 @@
 # Proposed finite ruling for mixed iterator attachments and callbacks
 
-At local base `b583540`, close both the attachments and callbacks cells
-for LLP 0156 and LLP 0157 at the following Q69 bound. Use the four
+The [two Q69 proposals](../../llp/0253-flight-mixed-site-pair-callback-bound.explainer.md)
+start from unpublished base `3c6f50c` and cover the successful attachment
+and callback cells for LLPs 0156 and 0157. Use the four
 successful production webpack Node main roots and fixed call programs
 of the [owed-initialization ruling](flight-mixed-owed-evidence.md).
 The four programs have 7, 7, 10 and 7 sites respectively. A site is one
@@ -20,9 +21,9 @@ passive with respect to Flight and scheduling: attachment timing is
 independently designated, and observers only record the received
 result and synchronous return order. In particular they do not issue
 calls, mutate the value or chunk, schedule further adoptions or use one
-observation to decide another registration. The observer list is finite.
+observation to decide another registration.
 
-Check at most two distinguished top-level registrations, each with its
+Check exactly two top-level registrations, each with its
 own site and kind. Include the diagonal so two registrations may use a
 single site. Both registration orders are explored after the relevant
 sites are issued. The one-registration case is the prefix or erasure of
@@ -31,7 +32,7 @@ nested attachment and return marker. Erasing those two events gives the
 passive direct-only variant. This bound keeps all calls and rows even
 when their observations are erased.
 
-## Pair reduction and source correspondence
+## Source correspondence
 
 - **Cell selection survives erasure.** Calls and dispatch alone
   determine reservations and the frozen length. A retained chunk is
@@ -73,23 +74,25 @@ when their observations are erased.
   The abstract scheduler permits caller and row steps between projected
   jobs, giving a safety overapproximation of native turns.
 
-These restrictions preserve the event projection for the selected
-registrations. A wrong result, wrong route, missing delivery or duplicate
-delivery has a single-registration witness. Wrong aliasing, a wrong
-relative order and a lost registration through coalescing have a pair
-witness. A nested event's order relative to its parent and return marker
-is kept within the parent registration. Weak fairness for enabled issue,
-registration, dispatch, EOF and service of the projected FIFO head suffices
-for completion: every omitted job ahead of a retained one belongs to a
-finite list and can delay it only until serviced. Each abstract
-nonstuttering step increases a bounded rank, and every reachable sink
-has both registrations served, all calls issued and EOF. This gives
-per-registration completion for the finite observer list under the
-stated service. It does not claim a reduction for effects that change
-the call program, queue more work or make future registrations depend
-on observations.
+The list and queue correspondence explains the two-registration model.
+It supplies no observer-list cutoff.
 
 ## Checks
+
+[FlightMixedSitePairs](../../tree/l4/flight-wire/FlightMixedSitePairs.tla)
+checks selection against a frozen high-water mark, wake order against
+an independent ordinal-interval walk, delivery against the pre-step queue
+and listener obligations, and completion under weak fairness. Each of
+the 556 initial configurations fixes two sites and two kinds. Everystate
+0.4.7 exhausted 879,683 distinct states and generated 2,366,838 states
+including duplicate visits. The model stores the last step's delivery
+events, accounting for the extra distinct states relative to the JS graph.
+
+The TLA+ controls substitute registration order for close order in each
+profile, drop the retained-surplus lookup in repeatable main, omit a J2
+delivery marker, and remove fairness of FIFO service. The first four
+violate Order, the lookup fault violates Selection, the missing delivery
+violates Delivery, and the unfair service run violates Complete.
 
 The [pair checker](../../scripts/check-flight-mixed-site-pairs.mjs)
 executes a finite graph search in JavaScript, using the shared producer
@@ -125,12 +128,18 @@ program, exact result shape and payload, one callback argument and its
 receiver, inline nested delivery, distinct native promises and reaction
 order across service checkpoints. A fresh surplus has an own `value`
 of undefined. A retained surplus has no own `value`. Native jobs are
-observed in batches at checkpoints. The earlier 18 direct, 57
+observed in batches at checkpoints. The replay advances the projected
+J1/J2 steps in FIFO order and checks their combined delivery events
+against the observed batch. It checks each complete projected trace
+against the TLA+ spec with zero hidden steps.
+The earlier 18 direct, 57
 one-adoption and 24 designated two-adoption traces also replayed
 against their existing everystate 0.4.7 specifications with zero hidden
 actions. Those checks include the original three-direct case.
 
 ```sh
+pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-mixed-site-pairs-tla.mjs <everystate-0.4.7> 6
 pnpm --config.verify-deps-before-run=false --offline exec node \
   scripts/check-flight-mixed-site-pairs.mjs
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
@@ -12,9 +15,11 @@ const [artifacts, bin] = process.argv.slice(2);
 assert(artifacts && bin, 'usage: check-flight-mixed-site-pairs-source.mjs <pinned .react> <everystate>');
 assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
 const flight = loadProductionFlight(artifacts);
+const model = fileURLToPath(new URL('../tree/l4/flight-wire/FlightMixedSitePairs.tla', import.meta.url));
+const actionNames = { issue: 'Issue', register: 'Register', job: 'Service', row: 'Row', eof: 'End' };
 const capture = fileURLToPath(new URL('./check-flight-mixed-iterators-source.mjs', import.meta.url));
 
-async function replay(profile, handles, program, word, observers, mode) {
+async function replay(profile, handles, program, word, observers, mode, traceFile) {
   const { root: rootRows, lanes } = word;
   const order = lanes.map((_, h) => h);
   if (mode === 'reverse') order.reverse();
@@ -25,6 +30,19 @@ async function replay(profile, handles, program, word, observers, mode) {
   const seen = [], actual = [], expected = [], chunks = [], values = [], promises = [];
   let offset = 0, carried = 0, closes = 0;
   let state = initial(lanes);
+  const trace = [];
+  const snapshot = (action, events) => {
+    const { pos, lock, eof, keys, jobs, listeners, queue } = state;
+    trace.push({
+      ...(action && { action: actionNames[action[0]] }),
+      state: {
+        profile, sites: observers.map(o => o.site + 1), kinds: observers.map(o => o.kind),
+        s: { pos, lock: lock + 1, eof, keys: keys.map(([h, k]) => [h + 1, k + Number(h < 0)]),
+          jobs, listeners, queue }, events,
+      },
+    });
+  };
+  snapshot(null, []);
   globalThis.__rtlaFlightClient = (event, ...args) => {
     if (event === 'row') seen.push(args);
     if (event === 'close') closes++;
@@ -41,6 +59,7 @@ async function replay(profile, handles, program, word, observers, mode) {
     const next = transition(lanes, program, observers, state, action);
     state = next.state;
     expected.push(...next.events);
+    snapshot(action, next.events);
   };
   const compare = () => assert.deepEqual(actual, expected, JSON.stringify({ profile, observers, mode }));
   const flush = async () => {
@@ -138,24 +157,33 @@ async function replay(profile, handles, program, word, observers, mode) {
       assert.deepEqual(result, resultFor(handles, program[j], state.keys[j][0] === -1));
       for (const [i, { site }] of observers.entries()) assert.equal(values[i + 1] === result, chunks[site] === chunk);
     }
+    writeFileSync(traceFile, trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
+    const output = execFileSync(bin, ['conform', '-hidden', '0', '-trace', traceFile, model],
+      { encoding: 'utf8', timeout: 8000 });
+    assert.match(output, /Trace conforms/);
   } finally {
     delete globalThis.__rtlaFlightClient;
     input.destroy();
   }
 }
 
-for (const [profile, handles] of Object.entries(profiles)) {
-  const program = programFor(profile, handles);
-  const word = lanesFor(handles);
-  const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-    capture, artifacts, '.', bin, profile], { encoding: 'utf8', timeout: 8000 }), 'base64');
-  assert.deepEqual(bytes, Buffer.concat([...word.root, ...word.lanes.flat()].map(row => row.bytes)));
-  let count = 0;
-  for (const observers of pairs(program)) {
-    for (const mode of ['early', 'reverse', 'before-j1', 'ready', 'late', ...(profile === 'X-main' ? ['retained'] : [])]) {
-      await replay(profile, handles, program, word, observers, mode);
-      count++;
+const scratch = mkdtempSync(join(tmpdir(), 'flight-mixed-site-pairs-'));
+try {
+  for (const [profile, handles] of Object.entries(profiles)) {
+    const program = programFor(profile, handles);
+    const word = lanesFor(handles);
+    const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
+      capture, artifacts, '.', bin, profile], { encoding: 'utf8', timeout: 8000 }), 'base64');
+    assert.deepEqual(bytes, Buffer.concat([...word.root, ...word.lanes.flat()].map(row => row.bytes)));
+    let count = 0;
+    for (const observers of pairs(program)) {
+      for (const mode of ['early', 'reverse', 'before-j1', 'ready', 'late', ...(profile === 'X-main' ? ['retained'] : [])]) {
+        await replay(profile, handles, program, word, observers, mode, join(scratch, 'trace.jsonl'));
+        count++;
+      }
     }
+    console.log(profile, count, 'pinned site-pair replays conform (zero hidden steps)');
   }
-  console.log(profile, count, 'pinned site-pair replays matched');
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
 }

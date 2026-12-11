@@ -6534,6 +6534,14 @@ TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairDelivery
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairCompleted
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairWitnessExcluded
 
+### B46: Q69 attachment and callback bound for the single-shot site pairs
+
+Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
+to this LLP's exact main and alternate programs. The Q69 proposal uses
+two passive registrations at any issued pair of sites, including the same
+site twice. The separately checked direct and native callback programs
+keep their original scope.
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input

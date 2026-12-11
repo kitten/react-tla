@@ -2816,6 +2816,14 @@ selects A1 and B1 in main, and long-1 and short-1 in the alternate.
 The retained f1 chunk and its result object are shared, but the two
 native promises and their reaction obligations are distinct.
 
+### B28: Q69 attachment and callback bound for the repeatable site pairs
+
+Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
+to this LLP's exact main and alternate programs. The Q69 proposal uses
+two passive registrations at any issued pair of sites, including the same
+site twice. The separately checked direct and native callback programs
+keep their original scope.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the
