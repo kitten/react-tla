@@ -1709,3 +1709,11 @@ and the existing retained-prefix endpoint is unchanged. The audit
 closed 27 paired and 211 prefix obligations with matching summaries.
 Replacing Sg with literal ID equality left one obligation open.
 No matching action existence, schedule or coverage is proved.
+
+The audited enqueue projection in `a85ff7d` joins the exhausted
+retained prefix to actual driver E7687. It identifies the appended
+regular row and its smaller encoded shape under Pos and Sg. The
+append clears root debt, not the root task, and leaves pending and
+imports unchanged. The audit closed 118 obligations and the literal
+ID control left one open. The smaller boundary is supplied; no
+smaller enqueue, wire correspondence or coverage is inferred.
