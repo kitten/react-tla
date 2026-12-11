@@ -2300,3 +2300,14 @@ and three 345-byte words with 27 pinned replays reproduced.
 The checked observation joins the ordinary identities and iterator
 results in one response. The broader joint-root row, late symbol
 delivery and pressure remain open. Counts are unchanged.
+
+### Q69 complete development endpoints
+
+[LLP 0239](../../llp/0239-flight-complete-endpoints.explainer.md#rulings)
+records the audited split greeting slice. The existing abstract checks
+exhausted 72, 256 and 28 distinct states. The pinned development replay
+passed twelve positive schedules across two argument profiles, two replay
+settings and three deliveries. Reading after both EOFs succeeds, but the app
+is already readable once both complete words arrive, even before either EOF.
+Joint service with active ledgers or other ordinary and sequence writers is
+still open. No producer-row or iterator-cell count changes.

@@ -50,8 +50,10 @@ EOF, and with debug alone it waits through debug EOF. Where W has arrived but
 S has not, the replay-enabled console sink can already see the marker, while
 the app observation still waits. The chosen cut after the empty-frame comma
 has neither observation. On both endpoint-first schedules the app projection
-is readable before second EOF. The late-read schedule first successfully
-reads it after both EOFs.
+is readable before the second EOF. The late-read schedule defers its read
+until after both EOFs. A separate audit read the app successfully after both
+complete words and before either EOF, for both arguments and replay settings.
+EOF is not required for this app value to become readable.
 
 The client source coordinates two EOFs over one response, with main's
 ledger-total callback distinct from debug end. The fixture observes reader
@@ -102,9 +104,10 @@ across the two captures, with replay on and off.
 
 ## Rulings
 
-No matrix, ledger or ruling changes. The complete endpoint row remains open
-beyond the exact split greeting slice, in particular for joint service with
-other active development and ordinary or sequence writers.
+Q69 evidence is limited to the exact split greeting and the twelve sampled
+deliveries above. The complete endpoint row remains open, in particular for
+joint service with active ledgers or other ordinary or sequence writers.
+This is not a cutoff and does not change the producer-row tally.
 
 ## Verification and completion
 
