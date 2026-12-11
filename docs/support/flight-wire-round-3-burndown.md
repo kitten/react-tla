@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 27 | 49 | 2 |
+| Iterator evidence cells | 78 | 26 | 50 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -26,7 +26,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
 | LLPs 0145/0147/0148 returns | 1 | 5 | 0 |
 | LLP 0149 long fields | 1 | 5 | 0 |
-| LLPs 0150–0151 record yields | 2 | 4 | 0 |
+| LLPs 0150–0151 record yields | 1 | 5 | 0 |
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
@@ -2173,3 +2173,13 @@ fixed host elements in a 141-byte row. Both model graphs exhausted
 pinned production replays checked the decoded roles and actual
 DOM. Lazy work, contextual paths, broader producers and general
 renderer factorization remain outside the bound. Counts are unchanged.
+
+The audited record-yield callback batch in `fefefc8` closes one
+shared LLP 0150–0151 cell under the [finite ruling](flight-record-yield-callback-evidence.md).
+All six model runs, 12 witnesses, 21 faults, 15 pinned conforms and
+12 trace rejections reproduced. Integration preserved the concurrent
+long-field profiles and reran the record-yield and three prior
+return callback batches. The shared check passed both configs and
+all 11 registered controls. Counts are 27 producer rows and 26
+iterator cells open, eight bounded producer rows and 50 bounded
+cells closed, and two counted FAILs.

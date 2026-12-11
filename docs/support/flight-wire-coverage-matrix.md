@@ -1081,3 +1081,8 @@ to the next row. Arbitrary cuts and broader pressure remain open.
 closes one attachment/callback cell for the three exact long-field
 words at terminal ordinal two only. Other sites, broader programs
 and composition/Q61 stay outside the ruling.
+
+[The record-yield callback ruling](flight-record-yield-callback-evidence.md)
+closes one shared LLP 0150–0151 attachment/callback cell for the three
+exact four-call programs, one observed record-yield ordinal per program.
+Other ordinals, programs, and composition/Q61 remain open.

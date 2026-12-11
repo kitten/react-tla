@@ -1,6 +1,6 @@
 # Q69 bounded callbacks on successful record yields
 
-This evidence is eligible for one shared **Attachments and callbacks**
+This Q69 ruling closes one shared **Attachments and callbacks**
 cell in LLPs 0150–0151, only for the following exact programs. The
 profile shapes are taken from the earlier finite evidence for
 [LLP 0151](../../llp/0151-flight-iterator-record-yields.explainer.md#q69-bounded-evidence-for-record-yields).
