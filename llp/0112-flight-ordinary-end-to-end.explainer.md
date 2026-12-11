@@ -764,7 +764,7 @@ three authors to a finite family and lists the remaining obligations.
 
 ### B11: A capture before discovery owns the Promise task through a child edge
 
-Prose-only. Use B10's pin, `NODE_PROD` profile, public pipe/reader
+Use B10's pin, `NODE_PROD` profile, public pipe/reader
 pair, empty maps, absent options, host, async-context and FIFO service
 premises, and B10's imports. The author makes one fresh bit ledger `L`
 and calls `captureLedgers(p, [L])` once, outside any render, giving the
@@ -883,7 +883,50 @@ the root depends on EOF. With normal EOF, `T` fulfills with `true`.
 If `W` did not write, unit 3 would never be dirty or an ancestor of a
 dirty unit. `Q3` would not be sent and record 2 would have no capture
 unit. `T` would then fulfill with `false` after normal EOF. This
-variant is a source note only.
+variant is the fixed no-write control below.
+
+**Q69 finite ruling.** Close the exact writing author above for pinned
+experimental webpack Node production and ordinary FIFO service, with the
+no-write fixed-string author as a false-total control. This is not the
+`[p,d,t]` case. Model one root task, one capture task and one child
+Promise task at fixed IDs 0, 3 and 4, with one successful retry and no
+other work. The capture and nested reservation actions refine one
+synchronous root pass. A pipe is allowed before or after publication,
+but cannot flush a partial root pass. If piped when the root batch is
+ready it flushes that batch before the retry. Otherwise the two batches
+may coalesce. Ledger rows pay no debt. Only the three models discharge
+the three pending chunks.
+
+The wire alphabet fixes the line contents above and their exact byte
+lengths, up to 110 bytes (72 for the no-write control). Receipt advances
+by any positive available prefix, including splits within UTF-8 and
+before LF. Dispatch can lag receipt but is FIFO and requires a complete
+line. Client scope is one root observation and one demand per slot, in
+any order available after the root, before or after their readiness.
+The graph has one total record and only the declared units plus the
+root reference to the Promise unit. The reduction is specialized to
+this graph: the bit is reachable from capture 3 only through creator
+edge 3→4. It does not traverse the unrelated root reference. Promise
+readiness is independent of EOF. Fair progress includes successful
+settlement, pipe, receipt, dispatch, normal EOF and demand for each
+site. Without the normal EOF premise the total remains pending.
+
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Producer
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Wire
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Graph
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Roles
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Ready
+TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Service
+
+The model does not implement the generic byte scanner, arbitrary
+ledger reduction, React scheduling, renderer demand or a transport.
+The stamped replay checks the concrete bytes, task allocation and
+publication order, line dispatch and client observations. Creator and
+graph state correspond through the exact `Q` and `F` rows, not through
+instrumentation of the internal maps. Other ledger kinds, multiple or
+nested captures, async or cache writes, forwarded totals, stopped
+ledger lanes, failures or abnormal close and development builds remain
+outside this ruling.
 
 ### B12: A finite family of captures of native Promise work
 
@@ -1744,6 +1787,11 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
 - INV-CAPREUSE-GRAPH TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Graph
 - INV-CAPREUSE-ROLES TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Roles
 - INV-CAPREUSE-READY TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Ready
+- INV-CAPFIRST-PRODUCER TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Producer
+- INV-CAPFIRST-WIRE TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Wire
+- INV-CAPFIRST-GRAPH TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Graph
+- INV-CAPFIRST-ROLES TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Roles
+- INV-CAPFIRST-READY TLA tree/l4/flight-wire/FlightCaptureBeforeDiscovery.tla#Ready
 
 - INV-REPLAYOWNERS TLA tree/l4/flight-wire/FlightR088.tla#Owners
 - INV-REPLAYROLES TLA tree/l4/flight-wire/FlightR088.tla#Roles
@@ -1827,6 +1875,38 @@ add no model, runtime, wire or boundary probe. The corrections move the
 B10 notification citation from line 1807, the default thenable arm, to
 line 1849, which assigns the task model. They also replace B9's appeal
 to acceptance with the sub-4096 flush derivation.
+
+For the B11 Q69 ruling, run the standalone checker and source adapter
+against existing dependencies and locally stamped hooked bundles:
+
+```sh
+pnpm --offline --config.verify-deps-before-run=false exec node \
+  scripts/check-flight-capture-before-discovery.mjs <new-report-directory>
+NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
+  scripts/check-flight-capture-before-discovery-source.mjs <pinned-.react-directory>
+```
+
+Everystate 0.4.7 exhausted safety (auto workers) and fair service (one
+worker, no symmetry), each with 233,119 generated and 7,706 distinct
+states, no states left, depth 28. Both runs reached every progress
+action. The ten isolated controls reject doubled Promise debt, a fresh
+alias ID, paid ledger debt, late models ahead of ledger rows, lost root
+reference, disconnected child despite a live root reference, split
+handle, pre-EOF total, EOF-gated root and unfair service.
+
+At `f732f2ad70f3334c7631b4cf7da413b0471521ea`, the production server
+bundle SHA-256 was
+`4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
+and client bundle SHA-256 was
+`a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`.
+Six traces conform (each of write and no-write, with early pipe and
+both alias demands before the retry, late pipe and one alias demand
+after EOF, and already settled with all demands after EOF). The first
+two schedules feed one byte at a time, the third feeds the full buffer.
+Three altered traces are rejected for split handle, service before EOF
+and dispatch before the root LF. These are concrete schedules, not
+exhaustive execution of React. No TLC or TLAPS run is part of the Q69
+ruling.
 
 For B12, use committed React blobs, the verified B11 seal (SHA256SUMS
 digest `14dbcbeb21f534b726304490ee54280142fe65870622d130accd4bfbab605497`),
