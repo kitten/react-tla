@@ -8,6 +8,12 @@ import { compileFunction } from 'node:vm';
 
 export function loadProductionFlight(artifacts) {
   assert.equal(process.env.NODE_ENV, 'production');
+  return loadPinnedFlight(artifacts);
+}
+
+export function loadPinnedFlight(artifacts) {
+  const mode = process.env.NODE_ENV;
+  assert(['production', 'development'].includes(mode));
   const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
   for (const stamp of ['built', 'flight']) {
     assert.equal(readFileSync(resolve(artifacts, stamp + '.sha'), 'utf8').trim(), pin);
@@ -16,7 +22,7 @@ export function loadProductionFlight(artifacts) {
   assert.equal(execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
   const load = createRequire(resolve(repo, 'build/node_modules'));
   function serverBundle(pkg, name, imports = {}) {
-    const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
+    const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.' + mode + '.js');
     const require = createRequire(file);
     const module = { exports: {} };
     compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
