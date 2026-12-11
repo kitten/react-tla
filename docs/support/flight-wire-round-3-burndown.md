@@ -2536,3 +2536,17 @@ The audit reproduced 2,696 distinct states, six named faults, and 16
 pinned public replays. Other reason graphs, dependencies, and iterator
 rejection are outside this bound. The producer tally is 18 open and
 17 bounded closed.
+
+### Q69 joint ordinary production
+
+[LLP 0249 B1–B3](../../llp/0249-flight-joint-production-row-bound.explainer.md#rulings)
+adds bounded positive credit for 12 joint authors with registered
+collection homes, sequence-free or with one successful single-shot or
+repeatable sequence. The audit reproduced 52 words over 104 captures
+and 74,136 public replays. The paired model exhausted 337,624 distinct
+states and caught all eight faults. Joint Root 9 keeps its own scope.
+First materialization as a bare shared collection result remains outside
+the positive bound, with both exact R-093 failures retained. The joint
+producer row stays open for broader registration and schedules, including
+late symbol writers and flush pressure. The tally stays at 18 open and
+17 bounded closed.
