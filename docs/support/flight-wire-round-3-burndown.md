@@ -2727,3 +2727,14 @@ positive contiguous offer of those words. Broader publication and
 final-empty dispatch remain open. All serviced outcomes stay in the
 comparison, and the iterator tally stays four open, 72 bounded closed,
 and two counted FAILs.
+
+### Q69 archived rejecting callback service
+
+[LLP 0278](../../llp/0278-flight-rejecting-x-callbacks.explainer.md#rulings)
+checks two passive direct or native registrations on the four archived
+Q64/Q65 schedules. The audit reproduced 43,614 distinct states and all
+eight faults. The projection retains every designated outcome, including
+Q64 A3 and Q65 A2, and checks cell binding, common error reason, optional
+callback silence, and separate native jobs. Broader attachment programs
+and reentrant error delivery remain open. The iterator tally stays
+four open, 72 bounded closed, and two counted FAILs.
