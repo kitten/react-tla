@@ -2826,3 +2826,10 @@ omitted-E comparison is source-derived. This bounds ordinary-slot
 service under normal non-partial EOF. The mixed ordinary/stream
 comparison in [LLP 0262](../../llp/0262-flight-transport-envelope.explainer.md)
 still needs concrete correspondence. No tally change.
+
+The row 65 artifact inventory found no verified unpatched timing-on
+pair at the pin. The three distinct stamped local trees had matching
+patched development bundles, with the component performance track
+disabled. Omission of D is therefore expected in the 48 recorded
+development replays. The timing-on model still needs a matched
+runtime observation for the four nonempty B7 placements.
