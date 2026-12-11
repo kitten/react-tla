@@ -2183,3 +2183,11 @@ return callback batches. The shared check passed both configs and
 all 11 registered controls. Counts are 27 producer rows and 26
 iterator cells open, eight bounded producer rows and 50 bounded
 cells closed, and two counted FAILs.
+
+The audited native byte-stream batch in `d309345` records the
+LLP 0211 slice for two successful two-window authors. The two fair
+graphs exhausted 1,199 and 630 states, all four mutants and six
+witnesses fired, and 223 pinned replays checked concatenation,
+variable default/BYOB segmentation and default terminal service
+before EOF. Empty BYOB demand pending at close, errors, cancellation
+and broader transports remain outside the ruling. Counts are unchanged.
