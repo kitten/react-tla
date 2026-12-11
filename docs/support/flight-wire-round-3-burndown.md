@@ -2598,3 +2598,16 @@ configuration, thirteen faults, 24 ordinary mounts, and 24 matched
 probe traces. The row remains open for broader contextual work and
 renderer programs. R-088 and the Q66 freeze stay in force. Producer
 totals remain 17 open and 18 bounded closed.
+
+### Q69 archived Q65 owed service
+
+[LLP 0272](../../llp/0272-flight-rejecting-x-owed.explainer.md#rulings)
+joins receipt, dispatch, and direct callback service for the three
+designated post-EOF calls in the archived Q65 pair. Both schedules
+deliver all three notifications and keep the differing second outcome.
+The independent audit reproduced the 68-state paired check, the
+20-state abstract residual control, and all five faults. The residual
+illustrates a completed notification program with a row still
+undispatched. A concrete final-empty dispatch correspondence remains
+open. The iterator tally stays four open, 72 bounded closed, and two
+counted FAILs.
