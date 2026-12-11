@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 33 | 2 | See iterator ledger |
+| Producer and observed-role rows | 35 | 32 | 3 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 51 | 25 | 2 |
 
@@ -1946,3 +1946,16 @@ unit graph are projections, not private fields probed by the adapter.
 This ruling is not a Q60 cutoff. Totals are 33 producer rows and 51
 iterator cells open, two bounded producer rows and 25 bounded cells
 closed, and two counted FAILs.
+
+The audited buffered-edge batch in `dc7c79e` closes the exact
+`[p, p]` producer and observed-role row under [LLP 0188](../../llp/0188-flight-dense-promise-alias.explainer.md#rulings).
+Safety and fair service both exhausted 414 distinct states at the
+27-byte bound, and 87 pinned production traces conformed. The native
+probe observes root unit 0 buffer its reference to Promise task
+unit 1 without a declaration, new reservation, or new debt. The
+edge remains buffered at normal close. Independent edge-omission,
+declaration, and extra-debt controls fail at root publication.
+The ruling excludes declared or active ledgers and other authors.
+Totals are 32 producer rows and 51 iterator cells open, three
+bounded producer rows and 25 bounded cells closed, and two counted
+FAILs.
