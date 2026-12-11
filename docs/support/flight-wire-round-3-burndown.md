@@ -2033,3 +2033,12 @@ control. The Date–Blob B8 regression retained both delivery checks,
 six controls and the pinned replay. Totals are 29 producer rows and
 39 iterator cells open, six bounded producer rows and 37 bounded
 cells closed, and two counted FAILs.
+
+The audited Map/Set batch in `e1681ee` records the LLP 0096 B3
+four-word Q69 slice. The checker exhausted 3,136 distinct row-receipt
+states including weak-fair completion, and all seven mutants were
+caught. Sixteen pinned replays check order, distinct equal-content
+allocations and path aliases. The byte partition claim uses the LLP
+0100 row projection; concrete replays sample bytewise, phase and
+whole-word delivery. Other graphs, binary leaves and pressure stay
+outside the ruling. The producer row stays open. Counts are unchanged.
