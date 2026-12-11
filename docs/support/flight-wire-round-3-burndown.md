@@ -1839,3 +1839,13 @@ settlement before an earlier Blob-dependent item. The two-item
 model profile is not a native run. No whole unit closes. Totals
 remain 35 producer rows and 72 iterator cells open, four bounded
 cells closed and two counted FAILs.
+
+The audited binary definition batch in `4b67116` rules the four
+[LLP 0181 profiles](../../llp/0181-flight-binary-definition-alias.explainer.md#q69-ruling-for-b1b4).
+The two searches each exhausted 1,360 distinct states. All 17
+mutants were caught and 900 pinned conformance traces passed.
+The bound separates equal bytes from identity across the root
+and the later Promise demand, including after EOF. It does not
+close the broader native-binary row 52. Totals remain 35 producer
+rows and 72 iterator cells open, four bounded cells closed and
+two counted FAILs.

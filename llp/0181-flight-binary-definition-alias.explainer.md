@@ -159,7 +159,7 @@ contents. Seventeen controls exercise the live operators.
 
 ## Rulings
 
-### Proposed Q69 ruling for B1–B4
+### Q69 ruling for B1–B4
 
 Accept only the four exact nonempty, two-definition, one-root and
 one-strong-Promise profiles in B1 under the stated source and FIFO seam.
@@ -168,7 +168,7 @@ controls at this bound. There is no Q60 cutoff argument. Exclude other
 kinds, lengths, words, IDs, placements, inputs with mutations or effects,
 streams, other counts or shapes of handles and aliases, extra demand,
 abnormal close, host backpressure or reachability, and other builds or
-channels. The proposal does not change B8, the stopped ordinary empty
+channels. This ruling does not change B8, the stopped ordinary empty
 Uint8Array extraction, row 52's overall status, or Q62.
 
 ## Verification and completion
