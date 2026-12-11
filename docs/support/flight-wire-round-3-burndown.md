@@ -1701,3 +1701,11 @@ The audit closed 231 ordinal deletion and 208 retained-prefix
 obligations (summaries 237 and 211). Dropping first closure or
 advancing the small cursor twice leaves the respective obligation
 open. The removed-slot step is unchanged. No coverage closes.
+
+The audited live-store adapter in `e58d377` derives the small
+pre-store map and post-store tuple from its own supplied R3686
+action and provenance premises. Both live actions stay premises,
+and the existing retained-prefix endpoint is unchanged. The audit
+closed 27 paired and 211 prefix obligations with matching summaries.
+Replacing Sg with literal ID equality left one obligation open.
+No matching action existence, schedule or coverage is proved.
