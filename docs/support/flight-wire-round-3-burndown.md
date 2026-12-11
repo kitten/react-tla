@@ -2854,3 +2854,14 @@ item outcomes, authored error provenance and digest, every surplus
 call, and normal EOF. It leaves diagnostic equivalence, framing
 and general producer delivery outside the slot certificate. Row 67
 remains open alongside its separate successful bound.
+
+### Q69 fresh File metadata correspondence
+
+[LLP 0285](../../llp/0285-flight-fresh-file-metadata.explainer.md)
+checks the same encoded recipe for two authored metadata pairs
+and retains the raw generated name and timestamp at both sampled
+clock values. The fresh values agree on ordered entries, MIME,
+and bytes. The full authored fields and the two clock samples
+differ in the respective literal comparisons. The audit reproduced
+all four states, and the shared checker caught four registered faults.
+R-097 retains the raw observations. Row 55 remains open.
