@@ -94,6 +94,22 @@ LEMMA SgAtFirst ==
   <2>. QED BY <2>1, <2>2
 <1>. QED BY <1>1, <1>3 DEF Sg, r
 
+\* The original rank may exceed 1 when the selector drops a prefix.
+LEMMA SgAtFirstRetained ==
+  ASSUME NEW n \in Nat, NEW pool, NEW input, NEW sel, Input(n,pool,input),
+         Ordered(n,sel), IsFiniteSet(pool), 1 \in DOMAIN sel,
+         sel[1] \in Firsts(n,input,sel)
+  PROVE /\ RankAt(input,sel[1]) \in DOMAIN Sg(n,input,sel)
+        /\ Sg(n,input,sel)[RankAt(input,sel[1])] = 1
+<1>1. /\ RankAt(input,sel[1]) \in DOMAIN Sg(n,input,sel)
+      /\ Sg(n,input,sel)[RankAt(input,sel[1])] =
+           RankAt(Small(input,sel),Pos(sel)[sel[1]])
+  BY SgAtFirst
+<1>2. Pos(sel)[sel[1]] = 1 BY Position
+<1>3. Prefix(Small(input,sel),1 - 1) = {} BY DEF Prefix, Idx
+<1>4. RankAt(Small(input,sel),1) = 1 BY <1>3, FS_EmptySet DEF RankAt
+<1>. QED BY <1>1, <1>2, <1>4
+
 LEMMA SmallFirst ==
   ASSUME NEW n \in Nat, NEW m \in Nat, NEW pool, NEW input, NEW sel, Input(n,pool,input),
          Ordered(n,sel), DOMAIN sel = Idx(m), NEW i \in Firsts(n,input,sel)

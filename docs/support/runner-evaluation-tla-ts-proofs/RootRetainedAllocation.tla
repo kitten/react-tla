@@ -69,4 +69,22 @@ THEOREM SmallFirstPublish ==
 <1>1. Ord!RankAt(in,1) = 1 BY FirstRankOne
 <1>. QED BY <1>1, PublishFirstRank
 
+\* The supplied small edge contributes smallId = 1 via SmallFirstPublish.
+\* The original edge is supplied at the origin of that first small slot.
+THEOREM FirstRetainedPublishSg ==
+  ASSUME CP, PublishFacts, PublishEdge, NEW m \in Nat \ {0}, NEW sel,
+         Ord!Input(NF,Pool,in), Ord!Ordered(NF,sel), DOMAIN sel = Ord!Idx(m),
+         Ord!FirstClosed(NF,in,sel), Ord!IsFiniteSet(Pool),
+         rcur = sel[1], NEW smallId, smallId = 1
+  PROVE /\ sid \in DOMAIN Ord!Sg(NF,in,sel)
+        /\ smallId = Ord!Sg(NF,in,sel)[sid]
+<1>1. NF \in Nat BY DEF CP
+<1>2. 1 \in DOMAIN sel BY DEF Ord!Idx
+<1>3. sel[1] \in Ord!Firsts(NF,in,sel) BY FirstRetained
+<1>4. /\ Ord!RankAt(in,sel[1]) \in DOMAIN Ord!Sg(NF,in,sel)
+      /\ Ord!Sg(NF,in,sel)[Ord!RankAt(in,sel[1])] = 1
+  BY <1>1, <1>2, <1>3, Ord!SgAtFirstRetained
+<1>5. sid = Ord!RankAt(in,sel[1]) BY PublishFirstRank
+<1>. QED BY <1>4, <1>5
+
 ====
