@@ -1608,3 +1608,12 @@ tuple, including the caller and decoder snapshots and the latched
 demand. The audit closed 54 obligations and left one open when the
 live decoder snapshot was corrupted. This is a local tuple witness,
 not a general arrival reordering, temporal extension or coverage result.
+
+The audited Pipe-first startup branch in `71838fb` gives the exact
+initial Pipe successor. The flow job blocks immediate RunFirst even
+with firstQ set. Selected empty ImpDone, RegDone and FlushEnd steps
+restore Idle and firstQ while pend stays 1 and the destination remains
+attached; only the local fd clears. All 70 obligations closed. A wrong
+destination in the attached tuple left the initial Pipe equivalence
+open. The path is conditional on the selected steps, not a scheduling
+or arrival-order result. No coverage unit closes.
