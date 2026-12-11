@@ -177,23 +177,121 @@ These checks are regressions. They have no Q60 argument.
 
 ### B5: Limits
 
-Prose-only. Each limit names its first missing fact where it is known.
+Prose-only. B7 checks only abstract completed slot tags and parse count
+across schedules. It is not completed agreement for the complete
+pinned-source observations. B6 checks the local source interfaces that
+supply a cell and its Blob writer models, not how every live transport
+execution reaches those interfaces.
 
-- **Base agreement.** The rule relates a Date run to its base run under
-  one schedule. Completed agreement of the base across schedules is
-  LLP 0158 B7 and B12, a source argument, not checked here.
-- **Date identity at every size.** One Date per site is the fixed-size
-  regression `Completed`. The first missing fact for every size is an
-  inductive one-parse-per-cell invariant of the model.
-- **Other families.** Not instantiated: `MB1UT`, `MB1YUT`, `X` fields,
-  several fields, Promise fields, ordinary parts and symbols. The first
-  missing fact for each is a model of its owner steps and shared
-  locations.
-- **Development, failure, abort, malformed input, bytes and flush cut
-  positions.** Not modelled.
-- **Source refinement.** The table of B1 cites the audited source
-  argument of LLP 0158 B15. No refinement mapping or trace validation
-  checks it.
+- **Producer and client transport.** Retry encoding and dispatch of Blob
+  definitions and model rows into the actual chunk table are not in B6.
+  Neither are controller ordinals, the terminal/return path, partitions,
+  normal EOF and fair drain. The current run has one positive uniform
+  window count, not the source's per-Blob counts, including zero.
+- **Value identity and content.** The abstract safe result is a leaf tag
+  and parse count, not a representation of native content or aliases.
+  B6 checks allocation and content at the supplied local boundaries.
+- **Other families.** B6 and B7 do not instantiate `MB1UT`, `MB1YUT`,
+  `X` fields, several fields, Promise fields, ordinary parts, symbols,
+  development, abort or failure.
+
+### B6: Executable pinned item and cell interfaces
+
+Prose-only as a TLA rule. The source-side check is
+`scripts/check-flight-inline-date-source.mjs`. It loads the local Git
+object at the React pin and uses React's build-time Flow stripper. It
+runs the pinned item reservation and frame through the recursive model
+walk and regular row append. It checks the leaf markers, ID and pending
+increments, Blob dedupe entry, frame restore and read completion to the
+ping boundary. The source for item reservation is
+`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`.
+Normalizing the concrete frame to B1 puts the item charge at `Emit`
+rather than at frame entry. No flush consumes the intermediate count in
+this slice.
+
+On the client the check calls the pinned cell fill, model
+initialization, parser and wake operators. It supplies the cell at the
+correct ordinal and Blob input chunks keyed by the server's IDs, with
+the writer models collected from the server reads. The chunk input is
+either ready or made ready by the driver after parsing. The two
+subscription orders distinguish a fill that parses from a first
+subscription that parses. The check observes the number of Date
+allocations, the retained cell, dependency charges and slot writes,
+and compares the Date epoch and Blob MIME type and bytes with the
+authored leaves after wake. It does not execute the wire decoder from
+the Blob retry through these chunk inputs. The cell transition comes
+from `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
+and the parse from `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`.
+
+Locality explains the two-site probes and their controls: the walk
+visits one own slot at a time, the Date charge is additive and the
+frame restores the incoming charge. A Blob takes the next ID and
+starts a separate host read. A client parse either gets that writer
+immediately or waits at one key, and a wake may be observed at that
+key or at a second key whose earlier value should be retained. The
+probes cover both ISO lengths and record, array and nested holders.
+This is executable correspondence at supplied boundaries. It is not
+a Q60 reduction for whole pinned-source histories.
+
+### B7: Completed cell observations in the abstract runs
+
+TLA tree/l4/flight-wire/FlightInlineDateObserve.tla#CellObservation
+
+When an item cell is done in either run, it has parsed once and its
+slot tags equal the respective authored projection. Two completing
+schedules on the same input therefore agree on these observations,
+including in the base where Dates are replaced by nulls. No global
+close is assumed in this implication.
+
+**Q60 scope and projection.** To reduce an abstract violation, retain
+one done item, its call, its item row, and the slot whose value differs
+(or any slot for a wrong parse count). Keep a second slot if it is the
+source of the same-cell wake being witnessed. Keep the site's owning
+item and slot kinds in both runs. Unused slots can be filled with null.
+Remove all other items and calls, the terminal, close, and the Blob
+rows and work outside the retained slots. Reduce each retained Blob's
+reads to one, its definition block to one definition and its model
+row, and reassign IDs in allocation order. This does not project the
+absolute IDs, unit total or read count. The original schedule orders
+the retained events. More precisely:
+
+1. Open, walk and emit the retained item, walking retained slots in
+   their original order. The erased queue prefixes leave a FIFO of
+   the retained rows, and consumed prefixes can be removed with
+   them. A retained ping and retry still follow the corresponding
+   walk and a complete read. Their order relative to the item and
+   each other is unchanged. Redispatching retained model rows still
+   makes exactly the same retained sites ready at the selected
+   parse, since item/model dispatch order does not depend on
+   definition counts. Idleness of the original locks implies
+   idleness of the projected locks at the retained step boundaries.
+2. Only the retained call and item dispatch can begin its parse.
+   Their relative order, and whether the parse starts from a
+   subscription or a recipe, are preserved. The parse lock keeps
+   dispatch out of the walk, so omitted parse steps do not insert
+   any wake into it. The parse count is preserved because only those
+   two start cases write it. Both runs keep the same call and row
+   order under B2.
+3. A retained slot is changed only by its own parse or, for a Blob
+   slot, its own wait's wake. Recompute debt from retained waits
+   rather than preserving the original count. ParseEnd or the last
+   retained wait may make the cell done earlier in the projection,
+   but cannot postpone done past the corresponding original
+   observation. The cell cannot parse again after done: its item
+   row has been consumed, its only call has been made and later
+   wakes have no wait on that cell. Thus the projected observation
+   is done and preserves the slot value and parse count. A padding
+   null slot adds no debt and can be walked and parsed within the
+   retained frames.
+
+This argument uses the indexed writes, FIFO operations, locks and
+count tests of `FlightInlineDateRun`. At the bound, controls fail
+for the subscribed fill counted twice, a ready Blob returning null,
+and a pending Blob wake clobbering another slot. The latter keeps
+both the observed slot and the writer slot, not just the writer.
+Neither this reduction nor B3 proves fair completion, the concrete
+chunk-arrival premise of B6 or convergence of byte and identity
+observations for an entire source response.
 
 ## Sources
 
@@ -201,7 +299,8 @@ Prose-only. Each limit names its first missing fact where it is known.
 |---|---|---|
 | B1 | Source | LLP 0158 B2-B6 and B15 at `c63ffa9`, with the citations in the table of B1 |
 | B2-B4 | Derived | The model and checks of this LLP |
-| B5 | Derived | The limits of B1-B4 |
+| B5, B7 | Derived | Limits and local projection of the run |
+| B6 | Source | Executable pinned bodies at the item and cell interfaces |
 
 ## Invariants
 
@@ -216,7 +315,9 @@ for one class, and B4 is a regression.
   `W = 1`): the lockstep product over all inputs of the size.
 - `tree/l4/flight-wire/FlightInlineDateStep.tla` with its `.cfg`: the
   inductive step of B3.
-- `tree/l4/flight-wire/inline-date-composition.mutants.mjs`: 17 benign
+- `tree/l4/flight-wire/FlightInlineDateObserve.tla` with its `.cfg`:
+  one item, two slots and one window, for B7.
+- `tree/l4/flight-wire/inline-date-composition.mutants.mjs`: 20 benign
   abstract mutants.
 
 ## Rulings
@@ -231,6 +332,8 @@ counted failures.
    FlightInlineDateCompose.alt --only FlightInlineDateStep`, and its
    mutants.
 2. **Regressions.** B4 at the two sizes of the Compose configs.
-3. **Source correspondence.** B1, by the audited LLP 0158 B15. It is a
-   refinement input, not a checked guarantee.
-4. **Gate grading.** Unchanged. No gate row and no pass.
+3. **Abstract completed cell agreement.** B7, by
+   `pnpm check --only FlightInlineDateObserve` and its three mutants.
+4. **Source correspondence.** B1 by the audited LLP 0158 B15, with B6
+   checked locally by `node scripts/check-flight-inline-date-source.mjs <local-react-checkout>`.
+5. **Gate grading.** Unchanged. No gate row and no pass.

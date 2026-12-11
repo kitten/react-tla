@@ -68,3 +68,57 @@ runtime, failure, security or malformed-input case.
   all other families, development and byte claims. No matrix row or
   iterator cell is closed by this record alone. The coordinator decides
   any count change.
+
+## Q60-first follow-up at local base `86eaf0c`
+
+**Disposition.** Zero of the 35 producer/observed-role rows close. The
+candidate slices are the single-shot async generator row (outcome
+publication and observation) and the native Blob/FormData row (fresh
+Blob constructor destination, MIME and ordered bytes only). The
+ordinary native Date/symbol row is not the iterator placement, and the
+joint main-production root row also requires its other producer
+families. The overlap in the iterator ledger is the LLP 0158 outcome
+Blob family, B15 only. Nothing here closes its full producer,
+projection, terminal, readiness, drain or completed-agreement cell.
+Q64 and Q65 are unchanged.
+
+**New evidence.** LLP 0166 B6 executes pinned item walk and client
+cell operators with live native Date and Blob construction. It
+checks the relative IDs and unit creators, row roles and markers,
+Date erasure, same destination without Date aliasing, and ready or
+woken Blob content at the selected sites. It supplies the root unit
+at the item boundary and compares pointwise outputs against the
+fixed input, not Date and Blob allocation identity across runs.
+It does not derive the chunk inputs from real Blob retry encoding,
+regular-queue receipt and byte dispatch. The model also has uniform
+positive `W`, and represents neither the explicit return observation
+nor fairness. These are the first transfer/residue gaps, not a
+new definition of the row. The shell check is a local source adapter
+with controls, not a Q60 model check or a Q62 result.
+
+B7 checks `CellObservation` with the live abstract run operators.
+The reduction keeps the offending completed cell, its call and row,
+the disagreeing site, and if needed a second site for a wake. Erasing
+other rows leaves a FIFO projection. Counting just the retained
+dependencies may finish the reduced cell earlier, but keeps its
+leaf value and parse count at the observation. Each retained Blob
+writer keeps its ready-versus-pending relation to parse even with
+one representative definition. This preserves a violating abstract
+observation, not byte or identity equivalence of the concrete wire.
+A counted-twice fill retains its two count increments in the
+subscribed path, the bad ready value retains its writer-before-parse
+case, and the wake-overwrite control retains both its writer and
+the clobbered slot. No original check, witness or mutant is removed.
+
+| Reproduce | Result |
+|---|---|
+| `node scripts/check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,214 distinct and 13,429 generated states, and its three controls violate CellObservation |
+| `node scripts/check-flight-inline-date-source.mjs <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
+| `node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs` | 1,008 references and 823 properties across 129 LLPs |
+
+The source command needs the React checkout's installed
+`flow-remove-types` and the pin object locally. It never fetches that
+object. The worktree's offline install could not find
+`tldts@6.1.86`, so the focused check used an existing local dependency
+tree with the lockfile's everystate 0.4.7 and tla-ts 0.0.20/0.0.10.
+No build or online install ran.
