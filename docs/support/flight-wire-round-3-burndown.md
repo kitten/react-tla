@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 31 | 4 | See iterator ledger |
+| Producer and observed-role rows | 35 | 30 | 5 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 42 | 34 | 2 |
 
@@ -1999,3 +1999,14 @@ open: the fairness model checks nonpending tags, not initialization
 or callbacks. Totals are 31 producer rows and 42 iterator cells open,
 four bounded producer rows and 34 bounded cells closed, and two
 counted FAILs.
+
+The audited overlapping-capture batch in `cc4fcb5` closes the B12
+producer and observed-role row only at the [LLP 0192 bound](../../llp/0192-flight-capture-family-bound.explainer.md#rulings).
+Two layouts with two Promise owners and three captures were checked
+for all four write vectors, with words from 171 to 248 bytes. Safety
+and fair service each exhausted 139,144 distinct states. All eight
+mutants were caught. The pinned run conformed 360 projections from
+40 sessions and rejected four changed observations. Other B12 authors
+and B13 backpressure remain open. Totals are 30 producer rows and 42
+iterator cells open, five bounded producer rows and 34 bounded cells
+closed, and two counted FAILs.
