@@ -6,14 +6,15 @@ import { dirname, join, resolve } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { compileFunction } from 'node:vm';
 
-export function loadProductionFlight(artifacts) {
+export function loadProductionFlight(artifacts, probes) {
   assert.equal(process.env.NODE_ENV, 'production');
-  return loadPinnedFlight(artifacts);
+  return loadPinnedFlight(artifacts, probes);
 }
 
-export function loadPinnedFlight(artifacts) {
+export function loadPinnedFlight(artifacts, probes) {
   const mode = process.env.NODE_ENV;
   assert(['production', 'development'].includes(mode));
+  if (probes) assert.equal(mode, 'production');
   const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
   for (const stamp of ['built', 'flight']) {
     assert.equal(readFileSync(resolve(artifacts, stamp + '.sha'), 'utf8').trim(), pin);
@@ -21,20 +22,25 @@ export function loadPinnedFlight(artifacts) {
   const repo = resolve(artifacts, 'source');
   assert.equal(execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
   const load = createRequire(resolve(repo, 'build/node_modules'));
-  function serverBundle(pkg, name, imports = {}) {
+  function bundle(pkg, name, imports = {}, instrument, observe) {
     const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.' + mode + '.js');
     const require = createRequire(file);
     const module = { exports: {} };
-    compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
+    const body = readFileSync(file, 'utf8');
+    compileFunction(instrument ? instrument(body) : body,
+      ['exports', 'require', 'module', '__filename', '__dirname', 'observe'],
       { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-      module, file, dirname(file));
+      module, file, dirname(file), observe);
     return module.exports;
   }
-  const react = serverBundle('react', 'react.react-server');
-  const reactDOM = serverBundle('react-dom', 'react-dom.react-server', { react });
-  const { renderToPipeableStream } = serverBundle('react-server-dom-webpack',
-    'react-server-dom-webpack-server.node', { react, 'react-dom': reactDOM });
-  const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
+  const react = bundle('react', 'react.react-server');
+  const reactDOM = bundle('react-dom', 'react-dom.react-server', { react });
+  const { renderToPipeableStream } = bundle('react-server-dom-webpack',
+    'react-server-dom-webpack-server.node', { react, 'react-dom': reactDOM }, probes?.server, probes?.serverObserver);
+  const { createFromNodeStream } = probes
+    ? bundle('react-server-dom-webpack', 'react-server-dom-webpack-client.node',
+      {}, probes.client, probes.clientObserver)
+    : load('react-server-dom-webpack/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
   return { react, renderToPipeableStream, createFromNodeStream, manifest };
 }
