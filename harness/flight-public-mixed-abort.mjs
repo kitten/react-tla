@@ -1,4 +1,4 @@
-// @ref LLP 0108#b8
+// @ref LLP 0264#b2
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
@@ -33,6 +33,10 @@ const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
 const literal = 'ordinary root';
 const scalar = 42;
 const digest = 'public-mixed-abort-fixture';
+const productionMessage =
+  'An error occurred in the Server Components render. The specific message is omitted in ' +
+  'production builds to avoid leaking sensitive details. A digest property is included on ' +
+  'this error instance which may provide additional details about the nature of the error.';
 const watchdog = setTimeout(() => {
   console.error('Public mixed abort fixture did not finish');
   process.exit(1);
@@ -58,7 +62,8 @@ async function run(timing) {
   const request = renderToPipeableStream({
     literal,
     child: child.promise,
-    sibling: new Promise(() => {}),
+    left: new Promise(() => {}),
+    right: new Promise(() => {}),
   }, {}, {
     onError(error) {
       errors.push(error);
@@ -66,45 +71,77 @@ async function run(timing) {
     },
   });
 
-  // LLP 0108 B8 accounts for these turns using the pinned producer source.
-  await Promise.resolve();
+  request.pipe(producer);
+  const root = await decoded;
+  assert.equal(root.literal, literal);
+  const sites = [root.child, root.left, root.right];
+  assert.equal(new Set(sites).size, 3);
+
+  const observations = [];
+  function subscribe() {
+    return Promise.all(sites.map((site, index) => new Promise(resolve => {
+      function record(result) {
+        observations[index] = result;
+        resolve(result);
+      }
+      site.then(
+        value => record({ status: 'fulfilled', value }),
+        reason => record({ status: 'rejected', reason }),
+      );
+    })));
+  }
+
+  let results;
+  if (timing === 'pending') {
+    results = subscribe();
+    assert.equal(observations.length, 0);
+  }
+
+  // After the root pass, service only the scalar's notification and retry.
+  // Both other native Promises stay unresolved through the accepted cut.
   child.resolve(scalar);
   await Promise.resolve();
   await nextImmediate();
-  assert.equal(bytes, 0);
   assert.deepEqual(errors, []);
+  if (timing === 'pending') {
+    assert.deepEqual(observations, [{ status: 'fulfilled', value: scalar }]);
+  }
   request.abort(reason);
-  assert.equal(errors.length, 1);
-  assert.equal(errors[0], reason);
-  assert.equal(bytes, 0);
-  request.pipe(producer);
-
-  const root = await decoded;
   await outputEnd;
   assert(bytes > 0);
   assert(producer.writableFinished);
   assert.equal(input.writableEnded, false);
   assert.equal(input.readableEnded, false);
-  assert.equal(root.literal, literal);
-  assert.notEqual(root.child, root.sibling);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0], reason);
 
-  async function observe() {
-    const [success, rejection] = await Promise.allSettled([root.child, root.sibling]);
+  function observe([success, left, right]) {
     assert.deepEqual(success, { status: 'fulfilled', value: scalar });
-    assert.equal(rejection.status, 'rejected');
-    assert(rejection.reason instanceof Error);
-    assert.equal(rejection.reason.digest, digest);
-    if (mode === 'development') assert.equal(rejection.reason.message, reason.message);
-    return { scalar: success.value, digest: rejection.reason.digest };
+    for (const rejection of [left, right]) {
+      assert.equal(rejection.status, 'rejected');
+      assert(rejection.reason instanceof Error);
+      assert.equal(rejection.reason.digest, digest);
+      assert.equal(rejection.reason.message,
+        mode === 'development' ? reason.message : productionMessage);
+    }
+    assert.equal(left.reason, right.reason);
+    return { scalar: success.value, digest: left.reason.digest, message: left.reason.message };
   }
 
-  const open = timing === 'late-open' ? await observe() : null;
+  if (timing === 'late-open') results = subscribe();
+  const beforeEnd = results === undefined ? null : await results;
+  const open = beforeEnd === null ? null : observe(beforeEnd);
   assert.equal(input.writableEnded, false);
   assert.equal(input.readableEnded, false);
   input.end();
   await inputEnd;
-  const closed = await observe();
-  if (open !== null) assert.deepEqual(closed, open);
+  // Fresh subscription after close checks retention, or first demand in late-closed.
+  const afterEnd = await subscribe();
+  const closed = observe(afterEnd);
+  if (beforeEnd !== null) {
+    assert.deepEqual(closed, open);
+    assert.equal(afterEnd[1].reason, beforeEnd[1].reason);
+  }
   assert.equal((await decoded).literal, literal);
   assert.equal(errors.length, 1);
   assert.equal(errors[0], reason);
@@ -113,7 +150,7 @@ async function run(timing) {
 
 try {
   const cases = [];
-  for (const timing of ['late-open', 'late-closed']) cases.push(await run(timing));
+  for (const timing of ['pending', 'late-open', 'late-closed']) cases.push(await run(timing));
   const bundles = Object.keys(require.cache)
     .filter(file => /[/]cjs[/]react-server-dom-webpack-(server|client)\.node\./.test(file))
     .sort().map(file => ({

@@ -8,9 +8,10 @@
 ## Intent and status
 
 This document reviews two ordinary task terminal rows and checks their
-abstract envelopes. The accepted-abort check projects terminal classes.
-The explicit rejection check also retains fixed mode-specific reason
-fields and admits two subscriptions per task slot.
+abstract envelopes. The explicit rejection check retains fixed
+mode-specific reason fields and admits two subscriptions per task slot.
+The accepted-abort check retains the scalar and shared mode-specific
+abort outcome for one issued subscription per slot.
 
 ## Behaviour
 
@@ -40,8 +41,11 @@ At the accepted cut, keep each prepared result
 at its original site, including a queued unwritten result. Assign one
 cancellation to each outstanding site. The partition is determined by
 completed task work, including retry, independently of native settlement,
-ping, pipe and receipt. Keep the opaque abort outcome fixed in a
-comparison. In the audited ordinary family the error FIFO places the
+ping, pipe and receipt. The checked family reserves three distinct
+slots. Only slot 1 completes its retry, preparing the number `42`.
+Slots 2 and 3 are still outstanding at acceptance. Within each mode,
+comparisons hold this partition, the authored reason and the callback
+digest fixed. In the audited ordinary family the error FIFO places the
 shared E definition before the same-site models referring to it. Each
 referring model can grant upon complete dispatch once that definition is
 installed. Receipt of the definition alone grants no result. Retained
@@ -70,8 +74,13 @@ check the ledger, dependency order and receipt prefix.
 A kept result needs its own receipt. A cancelled result also needs the
 shared definition installed. The definition occupies a separate logical
 entry with no demand or grant of its own. A grant persists so demand
-issued before or after it can be served once. The answer has the site's
-terminal class. Complete close leaves all of these states intact.
+issued before or after it can be served once. An answer carries the
+original slot, its terminal class, and its payload. The scalar carries
+`42`. Each cancelled slot resolves through the same definition identity
+and carries its digest and mode-specific message outcome. The model
+represents the production message by a redaction label and the reason
+identity by the definition's logical ID. Complete close preserves the
+grants and answers.
 
 TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#GrantRequiresReceipt,
 TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#IssuedAnswers
@@ -85,13 +94,18 @@ per-slot service. Owed demand eventually answers. Once a demanded
 slot and its required definition have arrived, local work eventually
 answers even with the connection held open. Complete close implies the
 same receipt premises for each issued demand, including first demand
-after close. Production, acceptance, publication, receipt, close and
-demand have no fairness assumption.
+after close. Normal delivery adds weak fairness for publishing the
+definition, publishing each result after acceptance, and complete FIFO
+receipt. Acceptance therefore leads to full receipt, which gives the
+local service premise for every issued demand. Preparation, acceptance,
+close and demand have no fairness assumption.
 
 TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OwedService,
 TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#ReceivedService
 and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#PostCloseService
 check the three service conditions.
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#AcceptedDelivery
+checks normal delivery after acceptance.
 
 ### B6: Independent Promise tasks publish at their original slots
 
@@ -176,9 +190,35 @@ definition is already installed when a cancellation model completes
 dispatch. The grant and service steps abstract retained initialization
 and waiter work. The model admits logical interleavings without
 claiming their concrete realizability under every pipe or flush
-schedule. LLP 0108 B10 has separate premises for regular definitions
-and their charges. Applying this envelope there requires discharging
-those additional dependencies before projecting a kept result as ready.
+schedule.
+
+The public fixture uses the B7 observed-root premise and B8/B9 scalar
+retry premise together on a normally flowing attached pipe. All cases
+observe the root while all three native promises are unresolved. They
+resolve only `child`, wait through its retry, then call the ordinary
+`request.abort(reason)`. The two cancelled promises receive no
+notification. Pending subscriptions attach before the scalar resolves
+and confirm that only the scalar has answered before abort. Separate
+requests first subscribe after producer completion with client EOF
+withheld, or after complete EOF. Producer output is forwarded unchanged.
+The kept scalar is already received in the pending runtime case. The
+queued-unwritten scalar with a root already visible to a pending
+subscriber remains a source/model case under B9's capacity premise.
+B8's archived pre-pipe fixture supplies late-demand evidence for its
+two-sibling cut.
+
+At the pin, B7–B9 account for the original numeric slots, the definition
+and its order from the producer and client source. The public fixture
+uses three distinct handles, checks the producer callback receives the
+original authored Error object once, and checks both cancelled handles
+reject with the same client Error object within a request. Development
+exposes the authored message and production exposes the standard redacted
+message. Both expose the callback digest. The two Error identity
+observations are local to their respective endpoints. The release matrix
+checks the same public outcomes. Complete rows and installation are the
+source/model bridge, while open-input settlement and post-EOF retention
+are public observations. LLP 0108 B10 covers the extra premises for
+values with separate definitions.
 
 ## Sources
 
@@ -231,10 +271,10 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 - [FlightAcceptedAbort](../tree/l4/flight-wire/FlightAcceptedAbort.tla)
   composes the accepted partition with logical publication, definition
-  installation, same-site grants and service. Three sibling slots admit
-  both a retained sibling with two users of the definition and two
-  retained siblings with one cancelled sibling. The configuration also
-  admits all-outstanding and all-prepared cuts.
+  installation, same-site grants and service. The configuration checks
+  one prepared sibling and two users of the shared definition in both
+  modes. Demand can precede receipt, follow receipt, or follow complete
+  close.
 
 - [FlightPromiseRejection](../tree/l4/flight-wire/FlightPromiseRejection.tla)
   checks B6–B8 over two slots, two registrations per slot, two modes, and
@@ -244,7 +284,7 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 ## Rulings
 
-**Proposed Q69 closure for explicit per-slot rejection at B6–B8.**
+**Bounded Q69 closure for explicit per-slot rejection at B6–B8.**
 Accept per-registration agreement for the pinned webpack Node fixture
 with two independent native Promise tasks and the two fixed benign
 Error/digest pairs. The mode-specific projection and distinct owners
@@ -254,16 +294,18 @@ Source correspondence is limited to the observed author and its replay
 checkpoints. Stack, environment, cause, Error identity, arbitrary
 partition correspondence and a cutoff for larger families remain open.
 
-**Bounded Q69 credit for accepted abort.** The three-sibling envelope
-checks the terminal classes for the fixed accepted partition and one
-issued subscription per site. Source transfer uses the boundary contract
-and admits only scalar kinds with neither a separate definition nor a
-readiness dependency. Registry symbols require a separate import row
-and remain outside this bound. The class comparison erases
-success payloads, abort reason details including digest, and Error
-identity. The general bridge for additional diagnostics, coupled results,
-other result families, and incomplete transport remains open. The
-check gives no cutoff for more siblings.
+**Bounded Q69 closure for the accepted-abort producer row.** The
+public bound is one attached three-sibling scalar request with the kept
+`child` already written and fulfilled as `42` before abort. The two
+outstanding siblings keep their slots and reject with a shared revived
+Error. The producer callback receives the authored Error once. The
+bound covers the fixed digest and mode-specific messages, complete
+receipt, and pending or first-late service under normal delivery and
+fair local work. The model checks one issued subscription per slot.
+The fixture also checks repeat observation after EOF. The capacity-paused
+cut with a queued, unwritten scalar has pinned source and model evidence
+under LLP 0108 B9. Separate definitions for scalar values, additional
+diagnostics, coupled results, and larger sibling sets remain open.
 
 ## Verification and completion
 
@@ -284,18 +326,31 @@ The lifecycle counts include all configured task modes and stream
 behaviours. There is no Q60 cutoff for a larger joint envelope here.
 Concrete evidence comes from the existing audits.
 
-The accepted-abort configuration was checked from base `8548109`
-with Everystate 0.4.7. It exhausted 175,781 generated states and
-47,210 distinct states. Named faults exercise prepared-result
-overwrite, foreign ownership, missing output charge, definition order,
-FIFO receipt, either missing grant prerequisite, a wrong answer class,
-grant at close, and missing grant or service fairness. All twelve
-mutants were caught by their named properties. The targeted repository
-runner then exited on the existing missing mutant declaration for
-`FlightAddressableCollectionRow.Finishes` during its global coverage
-check. The direct configuration, reference check and pairing check passed.
+From base `b7585c4`, Everystate 0.4.7 exhausted the fixed two-mode
+configuration with 33,754 generated states and 9,352 distinct states.
+The targeted runner caught all 15 mutants, including changes to the
+scalar, digest and delivery fairness. LLP reference and pairing checks
+passed. The public fixture passed all twelve cases on Node 24.22.3 using the
+existing pinned Flight build and lock-matched React 19.3.1.
+
+| Build | Pending | First late, input open | First late, input closed |
+| --- | --- | --- | --- |
+| Pin development | Pass | Pass | Pass |
+| Pin production | Pass | Pass | Pass |
+| React 19.3.1 development | Pass | Pass | Pass |
+| React 19.3.1 production | Pass | Pass | Pass |
+
+Each case reports the loaded bundle hashes and an opaque hash of the
+complete output. The comparison fixes authored values, preparation and
+the outcome within each mode. Development diagnostics can vary across
+requests, so the comparison uses the per-site public outcomes.
 
 ```sh
+for target in pin release; do
+  for mode in development production; do
+    NODE_ENV="$mode" node --conditions=react-server harness/flight-public-mixed-abort.mjs "$target"
+  done
+done
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
   -config tree/l4/flight-wire/FlightAcceptedAbort.cfg tree/l4/flight-wire/FlightAcceptedAbort.tla
 pnpm --config.verify-deps-before-run=false --offline check --only FlightAcceptedAbort --workers 1

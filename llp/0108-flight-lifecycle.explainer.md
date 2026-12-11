@@ -818,10 +818,11 @@ The separate async-diagnostic baseline manifest SHA-256 is
 `71d893271f9e79942612eb8283fd6b47c4ac7a08b64a03065a16e006b79714e3`.
 Neither baseline is rerun for this source argument.
 
-For B8 run the same matrix with `harness/flight-public-mixed-abort.mjs`
-in place of the B5 fixture. Each build runs a late-open and a late-closed
-case. Both report the complete word hash and the loaded Node bundle
-hashes. No model, bounds or ruling change.
+For B8, use `harness/flight-public-mixed-abort.mjs` from
+`ed36a3b780e5abef943986f9170961c4244def75` in the same matrix. Each
+archived build runs a late-open and a late-closed case and reports the
+complete word and loaded bundle hashes. The current fixture checks the
+attached three-sibling cut in [LLP 0264 B2](0264-flight-ordinary-terminal-evidence.explainer.md#b2-accepted-abort-fixes-the-partition-at-retry-completion).
 
 B9 is a pinned-source proof, not a new runtime matrix or a Q48 model
 change. It reuses the B8 saved exact run at

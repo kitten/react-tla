@@ -1,37 +1,49 @@
 ---- MODULE FlightAcceptedAbort ----
 EXTENDS Naturals, Sequences, FiniteSets
 
-CONSTANTS Siblings, Fault
-Slots == 1..Siblings
-Definition == <<0, 0, "definition">>
-Result(slot, owner, terminal) == <<slot, owner, terminal>>
+CONSTANT Fault
+Slots == 1..3
+KeptSlot == 1
+Scalar == 42
+ReasonId == 0
+Digest == "public-mixed-abort-fixture"
+Modes == {"development", "production"}
+AbortOutcome(mode) ==
+  <<ReasonId, Digest,
+    IF mode = "development" THEN "authored render abort" ELSE "redacted production message">>
+Result(slot, owner, terminal, payload) == <<slot, owner, terminal, payload>>
 Entries(word) == {word[i] : i \in 1..Len(word)}
 
-VARIABLES accepted, terminal, units, pub, recv, installed, grants, demands, answers, closed
-vars == <<accepted, terminal, units, pub, recv, installed, grants, demands, answers, closed>>
+VARIABLES accepted, terminal, units, pub, recv, installed, grants, demands, answers, closed, mode
+vars == <<accepted, terminal, units, pub, recv, installed, grants, demands, answers, closed, mode>>
 
+Definition == <<ReasonId, ReasonId, "definition", AbortOutcome(mode)>>
 Cancelled == {s \in Slots : terminal[s] = "cancelled"}
-Expected(s) == Result(s, s, terminal[s])
+Expected(s) ==
+  Result(s, s, terminal[s], IF terminal[s] = "kept" THEN Scalar ELSE ReasonId)
+ExpectedAnswer(s) ==
+  <<s, terminal[s], IF s \in Cancelled THEN AbortOutcome(mode) ELSE Scalar>>
 DefinitionDue == Cancelled # {} /\ Definition \notin Entries(pub)
 Unpublished == {s \in Slots : \A r \in Entries(pub): r[1] # s}
 
 Init ==
+  /\ mode \in Modes
   /\ accepted = FALSE
   /\ terminal = [s \in Slots |-> "outstanding"]
-  /\ units = Siblings
+  /\ units = Cardinality(Slots)
   /\ pub = <<>> /\ recv = <<>>
   /\ installed = FALSE
   /\ grants = {} /\ demands = {}
-  /\ answers = [s \in Slots |-> "none"]
+  /\ answers = [s \in Slots |-> <<>>]
   /\ closed = FALSE
 
 Prepare(s) ==
-  /\ ~accepted /\ terminal[s] = "outstanding"
+  /\ ~accepted /\ s = KeptSlot /\ terminal[s] = "outstanding"
   /\ terminal' = [terminal EXCEPT ![s] = "kept"]
   /\ UNCHANGED <<accepted, units, pub, recv, installed, grants, demands, answers, closed>>
 
 AcceptAbort ==
-  /\ ~accepted
+  /\ ~accepted /\ terminal[KeptSlot] = "kept"
   /\ accepted' = TRUE
   /\ terminal' = [s \in Slots |->
        IF terminal[s] = "outstanding" \/ Fault = "overwrite prepared"
@@ -50,7 +62,7 @@ PublishResult(s) ==
   /\ s \in Unpublished /\ terminal[s] # "outstanding"
   /\ (s \in Cancelled => ~DefinitionDue \/ Fault = "definition after use")
   /\ pub' = Append(pub, IF Fault = "foreign owner" /\ s \in Cancelled
-                        THEN Result(s, 0, terminal[s]) ELSE Expected(s))
+                        THEN Result(s, ReasonId, terminal[s], ReasonId) ELSE Expected(s))
   /\ units' = units - 1
   /\ UNCHANGED <<accepted, terminal, recv, installed, grants, demands, answers, closed>>
 
@@ -82,13 +94,18 @@ Demand(s) ==
   /\ demands' = demands \cup {s}
   /\ UNCHANGED <<accepted, terminal, units, pub, recv, installed, grants, answers, closed>>
 
-Owed(s) == s \in demands \cap grants /\ answers[s] = "none"
+Owed(s) == s \in demands \cap grants /\ answers[s] = <<>>
 
 Serve(s) ==
   LET rows == {r \in Entries(recv) : r[1] = s}
+      row == CHOOSE r \in rows: TRUE
+      definitions == {r \in Entries(recv) : r[1] = row[4] /\ r[3] = "definition"}
+      payload == IF row[3] = "kept" THEN row[4]
+                 ELSE (CHOOSE r \in definitions: TRUE)[4]
   IN /\ Owed(s) /\ rows # {}
      /\ answers' = [answers EXCEPT ![s] =
-          IF Fault = "wrong answer" THEN "kept" ELSE (CHOOSE r \in rows: TRUE)[3]]
+          IF Fault = "wrong answer" THEN <<s, "kept", 0>>
+          ELSE <<row[2], row[3], payload>>]
      /\ UNCHANGED <<accepted, terminal, units, pub, recv, installed, grants, demands, closed>>
 
 Close ==
@@ -98,15 +115,19 @@ Close ==
   /\ UNCHANGED <<accepted, terminal, units, pub, recv, installed, demands, answers>>
 
 Next ==
-  \/ AcceptAbort \/ PublishDefinition \/ Receive \/ InstallDefinition \/ Close
-  \/ \E s \in Slots: Prepare(s) \/ PublishResult(s) \/ Grant(s) \/ Demand(s) \/ Serve(s)
+  /\ UNCHANGED mode
+  /\ \/ AcceptAbort \/ PublishDefinition \/ Receive \/ InstallDefinition \/ Close
+     \/ \E s \in Slots: Prepare(s) \/ PublishResult(s) \/ Grant(s) \/ Demand(s) \/ Serve(s)
 
 Spec ==
   /\ Init /\ [][Next]_vars
-  /\ WF_vars(InstallDefinition)
+  /\ WF_vars(PublishDefinition /\ UNCHANGED mode)
+  /\ (Fault # "undelivered" => WF_vars(Receive /\ UNCHANGED mode))
+  /\ WF_vars(InstallDefinition /\ UNCHANGED mode)
   /\ \A s \in Slots:
-       /\ (Fault # "ungranted" => WF_vars(Grant(s)))
-       /\ (Fault # "unserved" => WF_vars(Serve(s)))
+       /\ WF_vars((accepted /\ PublishResult(s)) /\ UNCHANGED mode)
+       /\ (Fault # "ungranted" => WF_vars(Grant(s) /\ UNCHANGED mode))
+       /\ (Fault # "unserved" => WF_vars(Serve(s) /\ UNCHANGED mode))
 
 \* @ref LLP 0264#b2
 CutPreserves ==
@@ -121,7 +142,7 @@ OriginalOwners ==
   /\ \A r \in Entries(pub) \ {Definition}:
        r[1] \in Slots /\ r = Expected(r[1]) /\ terminal[r[1]] # "outstanding"
   /\ Cardinality({pub[i][1] : i \in 1..Len(pub)}) = Len(pub)
-  /\ (accepted => \A s \in Slots: terminal[s] # "outstanding")
+  /\ (accepted => Cancelled = Slots \ {KeptSlot} /\ terminal[KeptSlot] = "kept")
 
 \* @ref LLP 0264#b3 @invariant INV-ABORTCHARGE
 OutputAccounting ==
@@ -143,7 +164,7 @@ GrantRequiresReceipt == \A s \in grants: Ready(s)
 \* @ref LLP 0264#b4 @invariant INV-ABORTANSWER
 IssuedAnswers ==
   \A s \in Slots:
-    answers[s] # "none" => s \in demands \cap grants /\ answers[s] = terminal[s]
+    answers[s] # <<>> => s \in demands \cap grants /\ answers[s] = ExpectedAnswer(s)
 
 \* @ref LLP 0264#b4
 CloseIsSilent ==
@@ -151,16 +172,20 @@ CloseIsSilent ==
        UNCHANGED <<accepted, terminal, units, pub, recv, installed, grants, demands, answers>>]_vars
 
 \* @ref LLP 0264#b5
-OwedService == \A s \in Slots: Owed(s) ~> (answers[s] # "none")
+OwedService == \A s \in Slots: Owed(s) ~> (answers[s] # <<>>)
 
 \* @ref LLP 0264#b5
 ReceivedService ==
   \A s \in Slots:
     (s \in demands /\ Expected(s) \in Entries(recv) /\
-       (s \in Cancelled => Definition \in Entries(recv))) ~> (answers[s] # "none")
+       (s \in Cancelled => Definition \in Entries(recv))) ~> (answers[s] # <<>>)
 
 \* @ref LLP 0264#b5
 PostCloseService ==
-  \A s \in Slots: (closed /\ s \in demands) ~> (answers[s] # "none")
+  \A s \in Slots: (closed /\ s \in demands) ~> (answers[s] # <<>>)
+
+\* @ref LLP 0264#b5
+AcceptedDelivery ==
+  accepted ~> (units = 0 /\ recv = pub)
 
 ====

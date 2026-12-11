@@ -23,8 +23,23 @@ export default [
   enable('skip installation', 'GrantRequiresReceipt'),
   enable('skip slot receipt', 'GrantRequiresReceipt'),
   enable('wrong answer', 'IssuedAnswers'),
+  {
+    name: 'accepted-abort-wrong-scalar',
+    file,
+    find: 'IF row[3] = "kept" THEN row[4]',
+    replace: 'IF row[3] = "kept" THEN 43',
+    property: 'IssuedAnswers',
+  },
+  {
+    name: 'accepted-abort-wrong-digest',
+    file,
+    find: '(CHOOSE r \\in definitions: TRUE)[4]',
+    replace: '<<ReasonId, "foreign digest", AbortOutcome(mode)[3]>>',
+    property: 'IssuedAnswers',
+  },
   enable('close grants', 'CloseIsSilent'),
   removeFairness('unserved', 'OwedService'),
   removeFairness('ungranted', 'ReceivedService'),
   removeFairness('unserved', 'PostCloseService'),
+  removeFairness('undelivered', 'AcceptedDelivery'),
 ];
