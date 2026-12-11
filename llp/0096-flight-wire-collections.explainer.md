@@ -41,6 +41,64 @@ same observations independent of arrival and demand timing. This is not
 a claim of promptness or that fulfillment of the enclosing value implies
 settlement of all its Promise fields.
 
+### B3: Q69 bound for two ordinary result graphs with collection aliases
+
+TLA tree/l4/flight-wire/FlightCollectionBound.tla#Publication
+TLA tree/l4/flight-wire/FlightCollectionBound.tla#ResultsMatch
+TLA tree/l4/flight-wire/FlightCollectionBound.tla#CanFinish
+TLA tree/l4/flight-wire/FlightCollectionBound.tla#Finishes
+
+In pinned webpack Node production, take the two B1 authors with and
+without root fields `a` and `b`. In each, three independent pending
+root fields fulfill with ordinary records. The Map result has a Map
+with keys `a, b` and values `"first", "second"`, an ordinary path to
+`a`, and an empty Map. The Set result has a Set with members `b, a`,
+a path to `b`, and an empty Set. The distinct arrays `a` and `b` both
+contain `["fruit", 7]`. The third result has paths to all four
+constructors themselves. Its fields and the other outcomes are fixed
+before choosing either settlement order.
+
+Use prompt pipe on an accepting writable, with the root batch followed
+by one batch per settlement. The Map and Set tasks can settle and fully
+retry in either order, and the alias result retries last. Model roles
+are root 0, Map 1, Set 2, alias result 3. On either walk the first
+collection's lists get IDs 4 and 5, the second's 6 and 7. For the root
+anchor, both lists read fields of 0. Otherwise the first list defines
+the arrays, and the second list and both ordinary paths read 4. The
+last result reads collection and empty slots of 1 and 2, not slots
+inside an outline. Thus each strong edge points strictly back in
+physical occurrence order, and every read traverses an ordinary
+path or ends at a constructor destination. The four exact native words
+are 337 bytes for either root-anchor order and 323 and 315 bytes for
+the outline-anchor Map-first and Set-first orders respectively. The
+native adapter checks all row text and boundaries against these
+recipes before replaying the captured bytes.
+
+Each word contains only newline-delimited ASCII JSON model rows with
+single-digit IDs and no embedded line delimiter. With stable, ordered
+buffers and normal EOF, [LLP 0100 B1](0100-flight-row-completion.explainer.md#b1-a-frame-produces-one-complete-occurrence)
+projects every FIFO byte partition to exactly those row receipts.
+Partial rows do not publish, and a multi-row chunk is a particular
+sequence of consecutive receipts. The model allows service between
+any two receipts, even where one host callback would not yield.
+Initialization can read only complete retained rows, filling each
+once. A demanded alias result may initialize its two prerequisites
+even before a public demand for either sibling result. The eager and
+retained paths use the same mapper and destination by B2. Demand is
+once per designated result after observing the root handles. The
+fair service check also permits demand after normal EOF and requires
+all four public observations, not merely arrival of the root or
+visibility of three handles.
+
+The checked bound is the four start states (two anchors and two
+orders), eight rows per word, and this complete-demand program.
+There is no cutoff for larger graphs. This is W for those four words
+and a producer witness for the named phased schedules, not P for
+arbitrary batching, host pressure or settlement programs. Other
+nesting and sharing, additional address placements, binary leaves
+from LLP 0097, mixed outlines, cyclic/deferred writers, abnormal
+delivery, and other builds are not closed by B3.
+
 ## Sources
 
 - `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`
@@ -84,6 +142,10 @@ settlement of all its Promise fields.
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#ReadyInputs
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#CanDrain
 - INV-WIRE TLA tree/l4/flight-wire/FlightWireCollections.tla#Completes
+- INV-WIRE TLA tree/l4/flight-wire/FlightCollectionBound.tla#Publication
+- INV-WIRE TLA tree/l4/flight-wire/FlightCollectionBound.tla#ResultsMatch
+- INV-WIRE TLA tree/l4/flight-wire/FlightCollectionBound.tla#CanFinish
+- INV-WIRE TLA tree/l4/flight-wire/FlightCollectionBound.tla#Finishes
 
 ## Model
 
@@ -240,3 +302,22 @@ list induction or from the bounded tests.
 `pnpm check` runs main and alt and the mutant in
 `tree/l4/flight-wire/wire-collections.mutants.mjs`. It makes the reverse
 control unconditional in alt and violates `CollectionRoundTrip`.
+
+For B3, use an existing lock-matched native everystate 0.4.7 and a
+stamped pinned production build. Both commands are offline.
+
+```sh
+node scripts/check-flight-collection-bound.mjs "$report_dir/model" "$everystate"
+FLIGHT_ARTIFACTS="$artifacts" FLIGHT_COLLECTION_BOUND=1 NODE_ENV=production \
+  node harness/flight-wire-collections.mjs pin > "$report_dir/native.json"
+```
+
+The baseline explores 10,730 generated and 3,136 distinct states with
+zero queued and checks eventual completion on the full state graph.
+Seven faults are detected with the same checks enabled: premature
+publication, merged equal keys, reversed entries or members, a split ordinary
+alias, outline-owned constructor identity, and re-construction on an
+alias read. The native report records 16 replays, covering eager phase
+and bytewise delivery, and post-EOF demand with and without first
+demanding aliases ahead of the sibling results. It includes the exact
+captured words and bundle digests.
