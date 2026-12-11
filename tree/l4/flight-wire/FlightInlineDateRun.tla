@@ -38,7 +38,9 @@ BmRow(b, id) == Row("bm", 0, NoPay, b, id)
 Init0 == [job |-> 1, cur |-> 0, ss |-> 0, pay |-> NoPay, nid |-> 2, pend |-> 1,
           bs |-> [b \in Sites |-> "none"], rd |-> [b \in Sites |-> 0],
           bid |-> [b \in Sites |-> 0], pinged |-> <<>>, q |-> <<>>, w |-> <<>>,
-          closed |-> FALSE, calls |-> 0, cs |-> [m \in Items |-> "none"],
+          closed |-> FALSE, eof |-> FALSE, terminal |-> FALSE,
+          firstDef |-> [b \in Sites |-> 0], defs |-> [b \in Sites |-> <<>>],
+          calls |-> 0, cs |-> [m \in Items |-> "none"],
           rec |-> [m \in Items |-> NoPay], val |-> [m \in Items |-> NoVal],
           deps |-> [m \in Items |-> 0], wait |-> [b \in Sites |-> FALSE],
           cb |-> [b \in Sites |-> FALSE], latch |-> FALSE, pi |-> 0, pc |-> 1,
@@ -98,7 +100,7 @@ Retry ==
          defs == [i \in 1 .. W |-> DefRow(b, st.nid + i - 1)]
      IN st' = [st EXCEPT !.q = (@ \o defs) \o <<BmRow(b, st.bid[b])>>,
                          !.nid = @ + W, !.pend = @ + W, !.bs[b] = "retried",
-                         !.pinged = Tail(@)]
+                         !.pinged = Tail(@), !.firstDef[b] = st.nid]
 
 \* Any flush cut writes the queue in order (O4, FT5).
 Flush ==
@@ -111,6 +113,12 @@ Close ==
   /\ ~st.closed
   /\ st.pend = 0
   /\ st' = [st EXCEPT !.closed = TRUE]
+
+\* EOF only records receipt. It cannot release an item or terminal cell.
+ReceiveEOF ==
+  /\ st.pi = 0
+  /\ st.closed /\ st.w = <<>> /\ ~st.eof
+  /\ st' = [st EXCEPT !.eof = TRUE]
 
 \* ---- Client. pi > 0 is an open parse of cell pi. ----
 
@@ -135,8 +143,8 @@ Dispatch ==
                                      !.pi = r.m, !.pc = 1, !.np[r.m] = @ + 1]
                      ELSE [s1 EXCEPT !.rec[r.m] = r.p, !.cs[r.m] = "recipe"]
                 [] r.r = "bm" -> Wake(s1, r.b)
-                [] r.r = "C" -> [s1 EXCEPT !.latch = TRUE]
-                [] OTHER -> s1
+                [] r.r = "C" -> [s1 EXCEPT !.latch = TRUE, !.terminal = st.calls = N + 1]
+                [] OTHER -> [s1 EXCEPT !.defs[r.b] = Append(@, r.id)]
 
 \* Call c parses a cell with a recipe at once, and otherwise subscribes so
 \* that the fill parses it. Call N + 1 is the terminal.
@@ -144,7 +152,7 @@ Call ==
   /\ st.pi = 0
   /\ st.calls < N + 1
   /\ LET c == st.calls + 1 IN
-       st' = IF c > N THEN [st EXCEPT !.calls = c]
+       st' = IF c > N THEN [st EXCEPT !.calls = c, !.terminal = st.latch]
              ELSE IF st.cs[c] = "recipe"
                   THEN [st EXCEPT !.calls = c, !.pi = c, !.pc = 1, !.np[c] = @ + 1]
                   ELSE [st EXCEPT !.calls = c, !.cs[c] = "sub"]

@@ -293,6 +293,84 @@ Neither this reduction nor B3 proves fair completion, the concrete
 chunk-arrival premise of B6 or convergence of byte and identity
 observations for an entire source response.
 
+### B8: Bounded FIFO delivery, terminal demand and drain
+
+The service extension keeps B2 and B7 on both branches. A definition
+receipt records its ID. A Blob model receipt uses the existing wake
+step, and a terminal result requires both the call of ordinal `N + 1`
+and dispatch of `C`, in either order. In particular, a terminal call can
+resolve while an earlier demanded item still waits for a Blob. The
+server close and the receipt of EOF are separate steps. EOF requires
+an empty wire after server close and changes no item or terminal value.
+
+- `TLA tree/l4/flight-wire/FlightInlineDateDelivery.tla#FIFOReceipt`.
+  The installed definition IDs are an ordered prefix of the allocated
+  block. Installation of the Blob model requires the whole block. EOF
+  implies every Blob block and `C` have arrived, no Blob debt remains,
+  and the server queue and wire are empty.
+- `TLA tree/l4/flight-wire/FlightInlineDateDelivery.tla#TerminalDemand`.
+  The terminal cell is settled exactly when both its call and receipt of
+  `C` have happened. The only terminal value in this profile is
+  `{done: true, value: undefined}` as an observation, without requiring
+  an own `value` property.
+- `TLA tree/l4/flight-wire/FlightInlineDateDelivery.tla#DrainAccounting`.
+  Outstanding units are exactly the queued rows, the unqueued `C`
+  reserve, and the model reserves of read or pinged Blob tasks.
+  Flushing, not emitting or receiving, pays a queued row's unit.
+- `TLA tree/l4/flight-wire/FlightInlineDateDelivery.tla#DeliveryPreserves`.
+  The B2, B3, B4 and B7 invariants also hold on the service graph.
+- `TLA tree/l4/flight-wire/FlightInlineDateDelivery.tla#DemandAndDrain`.
+  With all `N + 1` calls in the program and weak fairness of the union
+  of its steps, both branches eventually remain completed and drained.
+  The finite actions advance a phase, cursor or one-shot flag. There
+  is no cycle of nonstuttering actions, so a run cannot starve a
+  continuously enabled step by taking other steps forever. The check
+  includes calls before rows arrive and calls after EOF. It does not
+  assert completion for a reader that stops calling.
+
+**Checked-bound ruling (Q69, this slice only).** The service result
+above is exhaustive at `(N,S,W) = (1,2,2)` and `(2,1,2)`, for
+all assignments of null, Date or fresh Blob to the slots, with one
+single-shot stream and an undefined return. The two bounds cover
+co-resident Date and Blob slots, multiple Blob reservations, multiple
+positive windows and multiple item ordinals, but do not combine two
+multi-slot items. No Q60 cutoff is asserted for FIFO service,
+accounting, terminal demand or drain. B7's cell-only projection can
+change when debts are paid and does not preserve these obligations.
+The additional receipt history does not affect B2's existing actions:
+retry assigns the same first definition ID on both sides,
+dispatch appends the same definition ID, and the terminal flag only
+reads the common call count and latch. EOF leaves the erasure relation
+unchanged and is checked in the finite service extension.
+
+**Pinned correspondence at one item, two array slots.** The traced
+lane uses the existing instrumented production webpack Node bundles
+at the pin. It begins the model after the root and iterator start.
+Two controlled positive reads return slices of each native Blob's
+actual bytes. React runs the real retry, regular-queue flush and
+server close. The adapter records emitted rows and feeds the real
+client by row or byte, in the original FIFO order. Client probes
+confirm line dispatch, binary definition installation, Date revival
+count and EOF. The adapter checks each demand cut and checks fresh
+allocations, Date epochs, Blob MIME and ordered bytes. The producer
+orders put `C` before the retries, after them, or between two retries.
+The all-before and all-after orders use opposite Blob orders when
+there are two Blob sites. The replay permits
+calls before the item, between complete rows, or after EOF. Its
+selected traces check observed receive roles/IDs, demand, terminal
+settlement, EOF and the final parsed item with native `everystate
+conform`. Hidden steps are bounded to ten between logged observations.
+A successful finite trace is not a liveness check.
+
+This uses the B6 local adapter and B7 model as companion evidence,
+not replacements. The producer and client are driven separately with
+the captured bytes, so it is not a coupled live transport or pressure
+check. No arbitrary read cardinality, fragmented transport schedule,
+short or surplus demand program,
+explicit return payload, repeated reader, development profile or
+wider class is established. No entire producer row or iterator cell
+is supported.
+
 ## Sources
 
 | Rule | Tag | Citation |
@@ -301,6 +379,7 @@ observations for an entire source response.
 | B2-B4 | Derived | The model and checks of this LLP |
 | B5, B7 | Derived | Limits and local projection of the run |
 | B6 | Source | Executable pinned bodies at the item and cell interfaces |
+| B8 | Source and derived | LLP 0158 B2–B8 and B15, pinned production trace and bounded delivery model |
 
 ## Invariants
 
@@ -317,12 +396,15 @@ for one class, and B4 is a regression.
   inductive step of B3.
 - `tree/l4/flight-wire/FlightInlineDateObserve.tla` with its `.cfg`:
   one item, two slots and one window, for B7.
+- `tree/l4/flight-wire/FlightInlineDateDelivery.tla` with its main and
+  alternate configs: B8 receipt, accounting, terminal and fair drain.
 - `tree/l4/flight-wire/inline-date-composition.mutants.mjs`: 20 benign
-  abstract mutants.
+  abstract mutants. `inline-date-delivery.mutants.mjs` adds six.
 
 ## Rulings
 
-None. Q61-Q65 and R-088 are unchanged. Q64 and Q65 remain the two exact
+B8 records the local Q69 checked bounds for delivery and drain.
+Q61-Q65 and R-088 are unchanged. Q64 and Q65 remain the two exact
 counted failures.
 
 ## Verification and completion
@@ -336,4 +418,7 @@ counted failures.
    `pnpm check --only FlightInlineDateObserve` and its three mutants.
 4. **Source correspondence.** B1 by the audited LLP 0158 B15, with B6
    checked locally by `node scripts/check-flight-inline-date-source.mjs <local-react-checkout>`.
-5. **Gate grading.** Unchanged. No gate row and no pass.
+5. **Bounded delivery.** B8, by `pnpm check --only FlightInlineDateDelivery
+   --only FlightInlineDateDelivery.alt` and
+   `NODE_ENV=production node scripts/check-flight-inline-date-delivery.mjs <local-.react-directory>`.
+6. **Gate grading.** Unchanged. No gate row and no pass.
