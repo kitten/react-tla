@@ -2632,3 +2632,13 @@ The side-last decoder witness preserves R-091: first notice can
 precede the off-root write. General producer-order comparison and
 larger handler graphs stay open. Producer totals are 17 open and
 18 bounded closed.
+
+### Q69 configured partial receiver
+
+[LLP 0273](../../llp/0273-flight-partial-slot.explainer.md#rulings)
+checks one retained slot with two probes, configured EOF and weak
+marker policy, and completion without credit for an unreceived
+fulfilled value. The audit reproduced 240 distinct states and all
+six faults. An admitted Node producer lifecycle and any resume
+correspondence remain open. Producer totals stay 17 open and
+18 bounded closed.
