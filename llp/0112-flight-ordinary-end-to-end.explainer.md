@@ -585,7 +585,8 @@ B9 and B10 discharge these for two separate fixed authors.
 
 ### B9: Capturing an already discovered Promise declares one empty total
 
-Prose-only. Use B8's exact pin, `NODE_PROD` profile, public pipe/reader
+Prose-only source derivation. B15 checks the exact row. Use B8's exact pin,
+`NODE_PROD` profile, public pipe/reader
 pair, empty maps, absent options, host, async-context and FIFO service
 premises. The author imports `createBitLedger` and `captureLedgers` from
 the experimental `react` server entry, which this production build
@@ -711,7 +712,8 @@ holds for every completing schedule and byte partition of this author.
 
 ### B10: One write in the reused Promise task reaches the capture
 
-Prose-only. Change only B9's Promise outcome. The author also imports
+Prose-only source derivation. B15 checks the exact row. Change only B9's
+Promise outcome. The author also imports
 `addToLedger` from the same entry. There is one `react` instance, so the
 server installs the shared async dispatcher that the export calls. `p`
 fulfills once with a fresh keyless and refless element of a plain
@@ -1423,6 +1425,113 @@ versus `2,1`. A premature root and a premature EOF are rejected (exit
 20). A separately labeled 14-observation model witness covers late pipe,
 coalesced input, EOF before demand, and right commit before left.
 
+### B15: Exhaust captured Promise reuse with one bit ledger
+
+The B9–B10 source derivations fix the producer, its two model writers
+and its one rowless capture unit. The model starts with one root
+reservation. The root batch adds the Promise reservation and produces
+`K Y Q0 Q4 F4 R0`. The retry adds `R1` and, in B10 only, `Q1 Z1`.
+Only the two models pay drain debt. If the first flush sees both batches,
+all ledger rows precede both models. Otherwise the root word drains first
+and the optional write rows precede the retry result in the second flush.
+The no-stop argument in B9–B10 justifies making each flush atomic on the
+producer side. The checker explores every increasing FIFO byte cursor
+through the published flushes, independent of client dispatch lag. A row
+can dispatch only when its LF has arrived. EOF requires both model
+payments and dispatch of the entire word.
+
+TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Wire
+
+Client dispatch installs the bit type and pending total, the root and
+capture units, the capture's foreign edge to the Promise unit, and,
+in B10 only, the declaration and bit cell of that Promise unit. With no
+descendant of the capture and no other edge, the close-time reduction
+finds the bit exactly when that edge reaches the written cell. The
+observed result is two references to the same strong model handle and
+one separate total handle. The handles are within-run identities, not
+cross-run allocations. Each of the first two positions can independently
+demand and observe `'$🍐'`. The total observes `false` in B9 and
+`true` in B10. Readout of a demanded root or result is enabled by its
+row, not by EOF. A demanded total cannot be served before EOF and is
+enabled once EOF runs, including for demand made after EOF.
+
+TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Graph
+TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Roles
+TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Ready
+
+Under weak fairness of aggregate progress, normal pipe and retry service,
+FIFO delivery and dispatch, and eventual demand and callback service all
+complete. Every progress action increases a bounded stage, prefix,
+one-shot flag, demand set or observation. Parking requires EOF and all
+three observations. This does not require handlers that the author
+never requests to run. The liveness run supplies eventual demand for the
+root and the three positions, while safety also covers prefixes without
+that demand.
+
+TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Service
+
+**Q69 finite ruling for B15.** Accept only the exact B9 and B10
+`[p, d, t]` authors on the pinned experimental webpack Node production
+path with ordinary successful Node and FIFO service. The bound is two
+model writers, five allocated IDs (including the type, total and rowless
+reuse unit), one bit ledger and foreign capture edge, zero or one
+synchronous write, and 80 or 103 bytes. These sizes follow from the two
+fixed words. There is no Q60 cutoff to other ledger kinds, multiple,
+nested or before-discovery captures, async or cache writes, forwarded
+totals, stopped ledger lanes, abnormal close, development builds or
+renderer demand. B8 and B11–B14 are outside this ruling.
+
+**Reproduction.** Use the existing offline workspace dependencies and
+instrumented pinned Flight build.
+
+```sh
+model=tree/l4/flight-wire/FlightCapturedReuse
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 "$model.tla"
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
+pnpm --config.verify-deps-before-run=false --offline check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
+NODE_ENV=production node scripts/check-flight-captured-reuse.mjs .react
+```
+
+Everystate 0.4.7 exhausted 224,665 generated / 7,310 distinct states at
+depth 25 for both safety and separate unsymmetrized liveness. Both
+completed with no queue left. Coverage (distinct:generated):
+
+| Action | Coverage |
+| --- | ---: |
+| RootBatch | 2:8 |
+| RetryBatch | 4:1,216 |
+| Pipe | 6:12 |
+| Flush | 6:1,216 |
+| Receive | 642:211,986 |
+| Dispatch | 2,459:5,230 |
+| Demand | 3,951:4,637 |
+| ReadRoot | 118:118 |
+| End | 4:80 |
+| Serve | 116:156 |
+| Terminal park | 0:4 |
+
+Every action fired; terminal parking adds no states. Eight checker
+mutants failed their intended properties, including charging the ledger
+lane, using split-flush priority in a combined flush, dropping the
+capture edge, splitting the alias, ignoring the reached bit, returning
+the total early, binding root availability to EOF, and removing progress
+fairness.
+
+The adapter checks the source HEAD and build stamps against `react.sha`,
+reports production bundle digests, and checks producer task creation,
+model ownership and exact host write chunks. For each writer profile it
+runs early and late pipe plus pre-settled Promise with late pipe. It
+replays the pinned bytes through the pinned Node reader, using one-byte
+writes (including split UTF-8 and isolated LF) or one coalesced write.
+Client row and close probes, actual reference identity, and fulfillment
+callbacks before and after EOF project to six native `everystate conform`
+traces, 102/101/22 observations without the write and 127/126/24 with
+it. The alias-split, before-LF model and before-close total trace
+controls all reject. Reservation arithmetic and private graph state
+are the B9–B10 source projection checked in the model, not additional
+private probes. The finite replay does not test fairness or enumerate
+partitions at the source level.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -1630,6 +1739,11 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
   `Source packages/react-client/src/ReactFlightClient.js:6322@f732f2ad70f3`.
 
 ## Invariants
+
+- INV-CAPREUSE-WIRE TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Wire
+- INV-CAPREUSE-GRAPH TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Graph
+- INV-CAPREUSE-ROLES TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Roles
+- INV-CAPREUSE-READY TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Ready
 
 - INV-REPLAYOWNERS TLA tree/l4/flight-wire/FlightR088.tla#Owners
 - INV-REPLAYROLES TLA tree/l4/flight-wire/FlightR088.tla#Roles
