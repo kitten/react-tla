@@ -38,6 +38,9 @@ function run(label, source, config, status = 0, property) {
 
 run('three-plus-two', model, cfg);
 run('one-plus-three', model, alt);
+for (const profile of ['single', 'three-windows']) {
+  run(profile, model, cfg.replace('"three-plus-two"', '"' + profile + '"'));
+}
 for (const { name: label, property, find, replace, config } of mutants) {
   assert.equal(model.split(find).length, 2, label);
   const temporal = ['Complete', 'ReadShape'].includes(property);

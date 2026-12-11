@@ -1,14 +1,23 @@
 ---- MODULE FlightNativeByteProducer ----
 EXTENDS Naturals, Sequences
 
-CONSTANT Alternate
+CONSTANT Profile
 VARIABLES word, piped, offered, received, offset, queue, observed, reader, owed, done, eof
 
 vars == <<word, piped, offered, received, offset, queue, observed, reader, owed, done, eof>>
-Windows == IF Alternate THEN <<<<58>>, <<0, 44, 255>>>> ELSE <<<<145, 0, 10>>, <<254, 58>>>>
-Payload == Windows[1] \o Windows[2]
-Frames == <<<<"r", <<>>>>, <<"root", <<>>>>,
-            <<"b", Windows[1]>>, <<"b", Windows[2]>>, <<"C", <<>>>>>>
+Windows == CASE Profile = "three-plus-two" -> <<<<145, 0, 10>>, <<254, 58>>>>
+             [] Profile = "one-plus-three" -> <<<<58>>, <<0, 44, 255>>>>
+             [] Profile = "single" -> <<<<44, 0, 255, 10>>>>
+             [] Profile = "three-windows" -> <<<<58>>, <<0, 44, 255>>, <<10, 145>>>>
+ByteRows == Len(Windows)
+LastPayload == 2 + ByteRows
+CloseRow == LastPayload + 1
+RECURSIVE JoinWindows(_)
+JoinWindows(n) == IF n = 0 THEN <<>> ELSE JoinWindows(n - 1) \o Windows[n]
+Payload == JoinWindows(ByteRows)
+Frames == <<<<"r", <<>>>>, <<"root", <<>>>>>>
+          \o [i \in 1..ByteRows |-> <<"b", Windows[i]>>]
+          \o <<<<"C", <<>>>>>>
 Prefix(s, n) == SubSeq(s, 1, n)
 Min(a, b) == IF a < b THEN a ELSE b
 Flatten(q) == IF Len(q) = 0 THEN <<>> ELSE
@@ -21,7 +30,7 @@ Init ==
   /\ queue = <<>> /\ observed = <<>> /\ reader = "none" /\ owed = 0 /\ done = FALSE /\ eof = FALSE
 
 Produce ==
-  /\ Len(word) < 5
+  /\ Len(word) < CloseRow
   /\ LET i == Len(word) + 1 IN
        word' = Append(word, Frames[i])
   /\ UNCHANGED <<piped, offered, received, offset, queue, observed, reader, owed, done, eof>>
@@ -35,7 +44,7 @@ Offer ==
   /\ offered' \in (offered + 1)..Len(word)
   /\ UNCHANGED <<word, piped, received, offset, queue, observed, reader, owed, done, eof>>
 
-Ready == owed > 0 /\ (queue # <<>> \/ received = 5)
+Ready == owed > 0 /\ (queue # <<>> \/ received = CloseRow)
 Receive ==
   /\ received < offered /\ ~Ready
   /\ LET payload == word[received + 1][2] IN
@@ -50,7 +59,7 @@ Receive ==
   /\ UNCHANGED <<word, piped, offered, observed, reader, owed, done, eof>>
 
 End ==
-  /\ received = 5 /\ ~eof /\ eof' = TRUE
+  /\ received = CloseRow /\ ~eof /\ eof' = TRUE
   /\ UNCHANGED <<word, piped, offered, received, offset, queue, observed, reader, owed, done>>
 
 Attach ==
@@ -59,7 +68,7 @@ Attach ==
 
 Call ==
   /\ reader # "none" /\ owed = 0 /\ ~done
-  /\ reader = "default" \/ received < 4 \/ queue # <<>> \/ received = 5
+  /\ reader = "default" \/ received < LastPayload \/ queue # <<>> \/ received = CloseRow
   /\ IF reader = "default" THEN owed' = 1 ELSE owed' \in {2, 4}
   /\ UNCHANGED <<word, piped, offered, received, offset, queue, observed, reader, done, eof>>
 
@@ -89,18 +98,17 @@ OrderedWord ==
   /\ word = Prefix(Frames, Len(word))
   /\ received <= offered /\ offered <= Len(word)
   /\ ~piped => offered = 0
-  /\ eof => received = 5
+  /\ eof => received = CloseRow
 
-Arrived == CASE received < 2 -> 0
-             [] received = 2 -> offset
-             [] received = 3 -> Len(Windows[1]) + offset
-             [] OTHER -> Len(Payload)
+Arrived == IF received < 2 THEN 0
+           ELSE IF received < LastPayload THEN Len(JoinWindows(received - 2)) + offset
+           ELSE Len(Payload)
 
 \* @ref LLP 0211#b2 @invariant INV-NATIVE-BYTE-PREFIX
 OrderedBytes ==
   /\ observed \o Flatten(queue) = Prefix(Payload, Arrived)
   /\ observed = Prefix(Payload, Len(observed))
-  /\ done => received = 5 /\ observed = Payload /\ queue = <<>> /\ owed = 0
+  /\ done => received = CloseRow /\ observed = Payload /\ queue = <<>> /\ owed = 0
 
 \* @ref LLP 0211#b2
 ReadShape == [][observed' # observed => owed > 0 /\ queue # <<>> /\

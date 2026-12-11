@@ -107,6 +107,9 @@ other renderers remain outside this ruling.
 
 ## Verification and completion
 
+[LLP 0257](0257-flight-native-byte-row-bound.explainer.md) records the
+expanded four-profile check. The table above records the original two-profile runs.
+
 Run the standalone model check with native everystate 0.4.7 and
 the replay with stamped pinned bundles.
 
