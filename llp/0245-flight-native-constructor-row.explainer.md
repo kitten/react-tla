@@ -99,6 +99,10 @@ supplies no proof of full row convergence.
 
 ## Rulings
 
+[R-096](../docs/support/rulings.md#r-096) rules the exact completed shared-author
+pair. [R-097](../docs/support/rulings.md#r-097) records the separate File
+metadata finding.
+
 Proposed under Q4 by the implementation agent, pending coordinator review.
 
 - **REACT-BUG under R-094 for the shared root.** On the exact audited

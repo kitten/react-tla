@@ -2575,3 +2575,15 @@ full row still needs unpatched B7 timing-D observations across
 the four Blob placements, empty direct items, and zero-length owned
 view definitions in ready models. Producer totals remain 17 open
 and 18 bounded closed.
+
+### Q69 ordinary Blob and FormData completed observations
+
+[LLP 0245](../../llp/0245-flight-native-constructor-row.explainer.md)
+checks identical complete words with the same consumer program under
+early and post-EOF demand. The independent audit reproduced the two
+retained null slots in the early shared author and both aliases in
+the late author. [R-096](rulings.md#r-096) rules the exact combined
+pinned production pair a React bug. [R-097](rulings.md#r-097) records
+the separate undocumented File name and timestamp loss and receiver
+generation. The row stays open. Producer totals stay 17 open and
+18 bounded closed. The R-096 checker enrollment is tracked separately.
