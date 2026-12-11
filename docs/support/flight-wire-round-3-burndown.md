@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 32 | 3 | See iterator ledger |
+| Producer and observed-role rows | 35 | 31 | 4 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 51 | 25 | 2 |
 
@@ -1959,3 +1959,16 @@ The ruling excludes declared or active ledgers and other authors.
 Totals are 32 producer rows and 51 iterator cells open, three
 bounded producer rows and 25 bounded cells closed, and two counted
 FAILs.
+
+The audited capture-before-discovery batch closes the exact writing
+`[d, p, t]` producer and observed-role row under [LLP 0112 B11](../../llp/0112-flight-ordinary-end-to-end.explainer.md#b11-a-capture-before-discovery-owns-the-promise-task-through-a-child-edge).
+Safety and fair service each exhausted 7,706 distinct states for the
+110-byte writing author and 72-byte no-write control. Six pinned
+traces conformed, three altered traces were rejected, and all ten
+standalone model controls fired. The fairness control is also registered
+with the shared runner. The capture reserves the Promise task, the
+later bare alias reuses it without extra debt, and the bit total follows
+the capture's child edge and waits for normal EOF. Other capture and
+ledger profiles are outside this ruling. Totals are 31 producer rows
+and 51 iterator cells open, four bounded producer rows and 25 bounded
+cells closed, and two counted FAILs.
