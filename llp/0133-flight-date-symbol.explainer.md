@@ -286,6 +286,34 @@ See the [exact profiles and replay](../docs/support/flight-ordinary-profiles.md)
 for the explicit service seam and remaining bounds. This adds evidence
 apart from B5 and does not change the B5 ruling or R-092.
 
+### B7: Close the bounded producer and observed-role row
+
+Use B4's completed-pair oracle and combine the B5 pressure and B6
+whole-value checks with the [shared-shell family](../docs/support/flight-date-symbol-row.md).
+This family moves the first materialized shell between the root and
+either result, uses both same-row and cross-row references to that
+shell, and places Date and registry-symbol values in record and dense
+array slots. A stopped import can leave the root itself waiting for
+the second key. A result demand can require service of a different
+result's retained recipe before that result is separately demanded.
+
+- TLA tree/l4/flight-wire/FlightDateSymbolRow.tla#Accounting checks
+  per-key and task ownership, unique IDs, pending debt, queue
+  order, backward foreign references and normal end.
+- TLA tree/l4/flight-wire/FlightDateSymbolRow.tla#Observation checks
+  the ordered slot projection, shared-shell and handle identities,
+  Date epochs and distinct allocation slots, and registry keys.
+- TLA tree/l4/flight-wire/FlightDateSymbolRow.tla#Completes checks
+  normal EOF and full designated publication under fair demand and
+  service, including all four repeated-handle positions.
+
+Normalize the physical H home to H, and the Date slot in H to H's own
+Date slot. The other Date slots are already named by their logical
+owner and position. Hence the observation oracle has no retry-order
+argument after normalization. B5 checks distinct reservation orders and
+pending writes that B7 abstracts to grants. B6 covers whole values that
+the shared-shell family does not contain.
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -358,8 +386,8 @@ including Date identities, across the admitted schedules.
 B1–B4 give source correspondence by task walk, FIFO framing, destination
 ownership and retained dependency service. B5 gives the finite checked
 producer and service model for queue cuts. B6 checks seven exact accepting
-profiles and independent repeated-position demand. Neither supplies a
-Q60 cutoff.
+profiles and independent repeated-position demand. B7 checks the bounded
+shared-shell family and supplies no general Q60 cutoff.
 
 ## Rulings
 
@@ -368,10 +396,21 @@ Q1–Q64 and prior rulings are unchanged. Q64 remains a counted FAIL with
 its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
 
-Q69 ruling for B5: accept the checked seam at the six exact B5
-profiles. The ordinary Date and registry-symbol producer row remains
-open. No violation-preserving cutoff is claimed, and R-092 authored
-alias loss stays unchanged.
+The existing B5 ruling accepts the checked seam at the six exact B5
+profiles without closing the row by itself.
+
+Proposed Q69 ruling for the ordinary valid native Date and registry-symbol
+producer and observed-role row: **close at the bounded scope** consisting
+of B5, B6's ordinary profiles, and B7. For these families, accept pinned
+main-production producer accounting, intact FIFO delivery and full
+successful observation under fair demand and service, including
+normal-EOF retained service. Completed pairs preserve Date epochs and
+the decoded alias partition and preserve registry-key identity. The
+two B6 sentinel controls are separate and do not extend this ruling.
+R-092's authored Date alias loss remains unchanged. This is a
+meaningful finite bound, not a Q60 cutoff or a certification of larger
+ordinary DAGs, arbitrary key populations, other leaves composed with
+these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
