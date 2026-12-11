@@ -986,6 +986,152 @@ The script also runs `done-missing-settlement` as a liveness control:
   not a TLAPS proof. It is not a link to source. The source facts are
   prose. It supplies no Q60 bound and no Q62 qualified pass.
 
+## Q69 bounded evidence for record yields
+
+**Proposed ruling.** The following checks warrant closure only for the
+listed finite profiles, at their modeled seams. They do not establish
+a Q60 cutoff. The two record shapes with two and one long definition
+fields exercise a multi-pair job, the next job's shifted IDs, and
+distinct item objects. The single-record profiles also exercise the
+LLP 0150 family. Use the exact generated configs from
+[the check runner](../scripts/check-flight-record-yield-bound.mjs).
+The lists below describe shapes, not a Cartesian product.
+
+| Checks | Exact profile basis |
+| --- | --- |
+| Blocks safety and service | `FlightPublicationBlocks.cfg`: empty text, record (2), empty text, record (1). Pressure enabled, four hint calls including a repeat. Also the same profile with `HDirect = {2}` and `Gap = 1`, so a fresh call is direct and the last call occurs in the generator before suspension. |
+| Terminal safety and completion | `FlightYieldDemand.cfg`: record (2), nonempty text, record (1), one hint, pressure enabled, four calls. Also two adjacent records (2, 1), one hint, accepting writes, three calls (the runner specifies the replacement byte lengths). |
+| Surplus safety | `FlightSurplusYield.cfg` and `FlightSurplusYield.alt.cfg`: record (1), alone or followed by nonempty text, one hint, pressure enabled, at most four calls. |
+| Owed program safety and completion | `FlightSurplusYieldOwed.cfg`: record (1), one hint, pressure enabled, three calls. Also the accepting adjacent-record profile with four calls. One surplus ordinal in each, a `then` owed on every site, no others. |
+
+**Transport scope.** B3 and B11 give the server correspondence. A
+flush cannot run inside a `Push` job, but reads of previously accepted rows
+may interleave. A pair is one regular entry at the capacity sample, and the whole accepted regular
+word is the hint erasure at close. The runner checks the block and
+mapped certificate invariants, `Refines` and `YieldRefines`, together
+with staging, pair atomicity, FIFO and safe close. The fresh-direct
+profile witnesses a hint stop with a remaining hint and one regular
+entry submitted. Its `NoHintStop` and `HintsFirst` antecedents are
+false, so the priority guarantee is only for the short-hint and
+accepting profiles. The decoded word is observed at whole-row/pair
+boundaries. Normalized lengths and the eight-unit view exercise the
+staging rules, not literal Node buffer sizes or encoded text and IDs. Neither arbitrary byte frame partitions nor re-splitting
+an empty text row across erased frames is checked. B7 remains the
+source argument for the empty predecessor rule.
+
+**Demand and arrival scope.** B4 and B12–B13 pair item and terminal
+states with the pinned client parse, dispatch of payloadless `C`,
+and indexed `next()`. `DemandRefines` and the four demand invariants
+check the bounded client, through ordinal `NItems + 1`. Its eager
+listener is part of the reservation abstraction, not an independent
+attachment. The surplus product instead checks `SurplusRefines`,
+`DispatchReady`, `MappedLaws` and the owed program's
+`SurplusRelation` (LLP 0155 B11 and B16). It allows independent
+attachments, reentrant calls in wakes, and the close loop. Each
+transport read dispatches at most one row and waits for `SC!Idle`.
+Producer service may run while the client is busy, but another row
+cannot dispatch then. This is not a claim about arbitrary native
+chunk arrivals during a wake. The two client products are separate
+checks over the producer model, not a refinement between the products.
+Neither product directly checks runtime source traces.
+
+**Fairness scope.** `BlocksFairSpec` gives `Completes`, `YieldFair`
+and `YDrained` without demand. `DFairSpec` keeps both weak transport
+service and weak fairness of the bounded call. It gives
+`DCompletes`, `DDrained`, `DTerminates` and `DDoneFair`. The last
+checks the existing finite-suffix formulation of the mapped weak
+fairness (B12–B13 and `FlightYieldCertificate`). Its safety conjunct
+is also checked directly under `DSpec` on the same constants. The
+`OFairSpec` checks keep each transport obligation, the close loop
+and wake end obligations, the owed call bound, and separate weak
+fairness of each owed `then`. `OwedCalls` and `OwedThens` assert calls
+and settled sites, not callback invocation. EOF is represented by
+close plus consuming the submitted word, not a separate action. There
+is no fairness of external network arrival, callbacks or host code.
+
+**Verification.** Run the following with the installed native
+everystate 0.4.7 (SHA-256
+`4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`
+on the checked host).
+
+```sh
+node scripts/check-flight-record-yield-bound.mjs <new-report-dir>
+```
+
+Each positive graph exhausted. The numbers are generated / distinct
+states. Safety and liveness on the same constants reached the same
+graph sizes. The jobs, ordered fields and call ordinals are
+distinguished, so no symmetry set is used.
+
+| Profile | Generated / distinct | Depth |
+| --- | ---: | ---: |
+| Blocks | 9,446 / 4,248 | 51 |
+| Blocks with hint pressure | 23,391 / 10,584 | 61 |
+| Demand, record/text/record | 51,078 / 18,376 | 52 |
+| Demand, adjacent records | 6,875 / 2,818 | 45 |
+| Surplus, one record | 65,330 / 27,806 | 43 |
+| Surplus, record/text | 183,872 / 70,078 | 49 |
+| Owed, one record | 15,815 / 6,432 | 39 |
+| Owed, adjacent records | 143,415 / 56,198 | 55 |
+
+In the record/text/record probe that checked the mapped weak fairness
+conjuncts individually, exploration reached all 18,376 states within
+one reported second but final liveness exceeded the probe budget.
+The bounded verdict uses the equivalent finite-suffix check documented
+in the certificate, with no change to concrete fairness or constants.
+On that run the final liveness pass took less than one reported second
+after exploration. The per-action
+coverage probe distributes the existing `BlocksNext` guard over its
+disjuncts, reaches the same graph sizes, and reports the following
+distinct/generated counts in the checker's discovery order.
+
+| Action | Distinct/generated | Action | Distinct/generated |
+| --- | ---: | --- | ---: |
+| StartRender | 2/10 | Call | 2/10 |
+| RootRow | 3/20 | Push | 52/4,878 |
+| Pipe | 6/30 | Begin | 35/4,943 |
+| HintEntry | 5/25 | HintDone | 35/1,481 |
+| RegEntry | 174/4,568 | RegDone | 35/1,481 |
+| End | 67/2,977 | Drain | 49/2,920 |
+| Read | 3,868/13,692 | Consume | 14,042/14,042 |
+
+None of those actions is unreachable in this demand profile. With
+accepting writes the pressure sample and ensuing drain are unreachable
+by construction.
+
+The runner reuses 34 yield-induction controls, 10 surplus-dispatch
+controls and six owed-program controls at their authored constants.
+The action faults are checked against the named refinement, not
+accepted on parser or evaluation errors. The controls include a split
+job, second owner before its definition, wrong ordinal and object
+reuse, settlement at server close, row arrival during a wake, missing
+owed surplus call and missing owed surplus attachment. Their witness
+variants reach early, terminal, late, reentrant and loop-wake states,
+and all three surplus routes (loop, late and fast). Separate
+witnesses reach a pressure cut inside a record block, the direct hint
+stop, and the three terminal cases listed below. Removing transport
+service, demand service or the terminal call fails `DTerminates` on
+the adjacent-record profile. None of these runs use simulation.
+
+**Disposition.** Propose four bounded ledger cells, with no credit
+outside these profiles.
+
+- **Word, blocks and slicing** at the submitted row/pair seam only.
+  Arbitrary receipt partitions, empty-row re-splitting and raw bytes
+  remain open.
+- **Calls through the terminal ordinal** for the two demand profiles,
+  including reservation after server close but before client `C`,
+  and eager and late initialization.
+- **Surplus calls past it** for the surplus products, including retained
+  reservations through the close loop and fresh fast-path results.
+- **Completion** for transport drain, terminal completion and the two
+  stated owed programs under their respective fairness.
+- **Attachments and callbacks** and **Composition and Q61** remain
+  open. The model checks flags and settled sites, not delivery or a
+  renderer. The B10 exclusions still apply. No other hint sizes,
+  record widths or orderings, call or attachment bounds, distinct
+  EOF event, return writer, or Q62 qualified pass is inferred.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the text items, and B1
