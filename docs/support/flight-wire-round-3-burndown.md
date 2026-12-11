@@ -9,8 +9,8 @@ with no qualified pass.
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 19 | 16 | 2 exact R-093 cases in one open row |
-| Iterator families | 13 | 3 | 10 | See cells below |
-| Iterator evidence cells | 78 | 6 | 70 | 2 |
+| Iterator families | 13 | 1 | 12 | See cells below |
+| Iterator evidence cells | 78 | 4 | 72 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -32,8 +32,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0154 long text return | 0 | 6 | 0 |
 | LLP 0156 single-shot mixed roots | 0 | 6 | 0 |
 | LLP 0157 repeatable mixed roots | 0 | 6 | 0 |
-| LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
-| LLP 0159 root Blob fields | 1 | 5 | 0 |
+| LLP 0158 outcome Blob leaves | 0 | 6 | 0 |
+| LLP 0159 root Blob fields | 0 | 6 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
 
 Baseline triage of the open cells: 29 prose-only, 11 hand proofs over
@@ -2501,3 +2501,13 @@ caught. All 180 outlined-return replays preserved the actual captured
 chunks and reached stable primary commit. The merged checker also
 passed 141 existing composition replays. The iterator tally is 6 open,
 70 bounded closed and two counted FAILs.
+
+### R-095 Blob outcome and root-field composition
+
+The audited [LLP 0271 bound](../../llp/0271-flight-blob-render.explainer.md#rulings)
+in `7f3295c` closes the LLP 0158 and LLP 0159 composition cells at their
+four exact profiles. Each fair graph exhausted, two mixed-route witnesses
+were reached, and 54 pinned replays matched. The shared checker reproduced
+the primary and alternate configurations and caught all six registered
+controls, including omitted commit fairness. The iterator tally is 4 open,
+72 bounded closed and two counted FAILs.
