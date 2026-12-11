@@ -85,6 +85,26 @@ THEOREM ParseWrittenReferences ==
   BY ParseWrittenReference
 <1>. QED BY <1>1, <1>2, PTL
 
+\* Every Family H step (including stuttering) frames the chosen input.
+LEMMA InputFrame ==
+  [Next]_vars => UNCHANGED in
+<1>1. CASE CallerStep
+  BY <1>1 DEF CallerStep, C!R3668, C!R3686, C!E7687, C!E7821,
+                C!SymStep, C!SymRet, C!callerVars
+<1>2. CASE ~CallerStep
+  BY <1>2 DEF Next, Producer, Client, Sched, BeginWalk, Begin, EndWalk,
+                FlushImp, FlushReg, BeginRow, BeginRead, ClientStep, EndClient, Finished, vars, callerV
+<1>. QED BY <1>1, <1>2
+
+THEOREM LiveInputFrame == Spec => []UNCHANGED in
+BY InputFrame, PTL DEF Spec
+
+THEOREM LiveFixedInput ==
+  ASSUME NEW CONSTANT input
+  PROVE Spec /\ in = input => [](in = input)
+<1>1. in = input /\ UNCHANGED in => (in = input)' OBVIOUS
+<1>. QED BY <1>1, LiveInputFrame, PTL
+
 \* Once complete, the only map-writing caller action is excluded.
 \* Keep the entire map, not just the row or current field.
 LEMMA CompletedWrittenFrame ==
@@ -92,17 +112,14 @@ LEMMA CompletedWrittenFrame ==
   PROVE Complete' /\ UNCHANGED <<in,ws>>
 <1>1. Complete' BY Frozen
 <1>2. ~Writing BY DEF Capture, CursorOK
-<1>3. CASE CallerStep
+<1>3. UNCHANGED in BY InputFrame
+<1>4. CASE CallerStep
   <2>1. ~C!SymStep /\ ~C!SymRet /\ ~C!R3686
     BY <1>2 DEF Writing, C!SymStep, C!SymRet, C!R3686
-  <2>. QED BY <1>1, <1>3, <2>1 DEF CallerStep, C!R3668, C!E7687, C!E7821, C!symVars
-<1>4. CASE ~CallerStep
-  <2>1. UNCHANGED ws BY <1>4, AllocationFrame
-  <2>2. UNCHANGED in
-    BY <1>4 DEF Next, Producer, Client, Sched, BeginWalk, Begin, EndWalk,
-         FlushImp, FlushReg, BeginRow, BeginRead, ClientStep, EndClient, Finished, vars, callerV
-  <2>. QED BY <1>1, <2>1, <2>2
-<1>. QED BY <1>3, <1>4
+  <2>. QED BY <1>1, <1>3, <1>4, <2>1 DEF CallerStep, C!R3668, C!E7687, C!E7821, C!symVars
+<1>5. CASE ~CallerStep
+  BY <1>1, <1>3, <1>5, AllocationFrame
+<1>. QED BY <1>4, <1>5
 
 LEMMA LiveSourceToken ==
   ASSUME CP, HI, RowIdentity, StoredSource, dpc = "P2821"

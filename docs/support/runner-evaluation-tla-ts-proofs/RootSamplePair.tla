@@ -67,8 +67,8 @@ THEOREM AuthoredPair ==
 BY AuthoredPairAt DEF KeptObservation
 
 \* Neither initial state is a released sample: each root status starts
-\* at "none". The kept source map is tested at the sample, not inferred
-\* from the two independently chosen initial inputs.
+\* at "none". The generic comparison tests the kept source map at the
+\* sample. The exact-deletion specialization below derives that map.
 BgHistoryAt(j) == ActiveHistory(j) \/ CommittedHistory(j)
 SmHistoryAt(j) == SH!ActiveHistory(pos[j]) \/ SH!CommittedHistory(pos[j])
 
@@ -106,8 +106,7 @@ THEOREM TwoLiveSampleSafetyAt ==
   BY LiftAuthoredPairAt
 <1>. QED BY <1>2, <1>4, <1>5, PTL
 
-\* The caller supplies both fixed inputs and an exact ordered deletion.
-\* No claim is made that the two initializations select these inputs.
+\* The caller supplies an exact ordered deletion of the chosen inputs.
 ExactDeletion(bigInput,smallInput,sel) ==
   /\ ID!Input(NF,Pool,bigInput)
   /\ ID!Ordered(NF,sel)
@@ -143,23 +142,27 @@ LEMMA DeletionSources ==
   <2>. QED BY <2>2, <2>3, <2>4 DEF AuthoredKey, SH!AuthoredKey, ID!Desc
 <1>. QED BY <1>3 DEF KeptSources
 
-FixedInputs(bigInput,smallInput) == in = bigInput /\ sin = smallInput
+ChosenInputs(bigInput,smallInput) == in = bigInput /\ sin = smallInput
 
-\* Fixed input on both carriers is a behavior premise, not an Init or
-\* projection result. The comparison is guarded and asserts no endpoint,
-\* paired behavior, or alignment of schedules.
+\* Each supplied Spec preserves its own initial input. The comparison
+\* is guarded and asserts no sample existence or alignment of schedules.
 THEOREM TwoFixedInputSampleSafetyAt ==
   ASSUME CP, SH!CP,
          NEW CONSTANT bigInput, NEW CONSTANT smallInput, NEW CONSTANT sel,
          ExactDeletion(bigInput,smallInput,sel), NEW CONSTANT j \in kept
-  PROVE Spec /\ SH!Spec /\ []FixedInputs(bigInput,smallInput) =>
+  PROVE Spec /\ SH!Spec /\ ChosenInputs(bigInput,smallInput) =>
         [](BgHistoryAt(j) /\ SmHistoryAt(j) =>
             [](ReleasedSample => KeptSampleAt(j)))
 <1>1. SlotsInRange BY DeletionSlots
-<1>2. FixedInputs(bigInput,smallInput) => KeptSources
-  BY DeletionSources DEF FixedInputs
+<1>2. ChosenInputs(bigInput,smallInput) => KeptSources
+  BY DeletionSources DEF ChosenInputs
 <1>3. Spec /\ SH!Spec => PairSampleSafety(j)
   BY <1>1, TwoLiveSampleSafetyAt
-<1>. QED BY <1>2, <1>3, PTL DEF PairSampleSafety
+<1>4. SmallNF \in Nat \ {0} /\ SH!Cardinality(Pool) <= 3 BY DEF SH!CP
+<1>5. SH!Spec => []UNCHANGED sin BY <1>4, SH!LiveInputFrame, PTL
+<1>6. ChosenInputs(bigInput,smallInput) /\ UNCHANGED in /\ UNCHANGED sin =>
+      ChosenInputs(bigInput,smallInput)'
+  BY DEF ChosenInputs
+<1>. QED BY <1>2, <1>3, LiveInputFrame, <1>5, <1>6, PTL DEF PairSampleSafety
 
 ====
