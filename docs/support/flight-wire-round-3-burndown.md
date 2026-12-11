@@ -1760,3 +1760,12 @@ decrements it or captures the tracked head at index one. The finite
 interval takes the dequeue tally and its bounds as premises. The
 audit closed 168 emitted obligations (summary 170) and reproduced
 five controls. No eventual head, paired schedule or coverage follows.
+
+The audited receipt path in `e134718` certifies a live wire edge
+and counts length drops along a separately supplied finite path of
+such wire shapes. Only BeginRow shortens the live wire. A strict
+endpoint bound keeps each prefix before consumption, and a supplied
+live drop at index one captures the tracked occurrence. The audit
+closed 133 obligations (summary 134) and reproduced three controls.
+It does not show that the path or that dequeue occurs. No coverage
+unit closes.
