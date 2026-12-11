@@ -196,6 +196,33 @@ includes first root subscription and first drain after normal EOF.
 This does not equate elapsed time, read counts of unrelated consumers
 or a partly consumed cursor with a newly published one.
 
+### B6: Exhaust the finite synchronous iterator pair
+
+Check six exact webpack Node production authors in the
+[profile fixtures](../scripts/flight-sync-iterable-profiles.mjs), three
+for each branch. Both have a later direct alias of `sequence`, discard
+a nonempty synchronous return, and cover the empty list, the list
+`[undefined, -0, "$é"]`, and the list `[a, b, a]` with distinct
+equal-content records. The self author has a later field for `a`.
+The distinct author of [LLP 0132](0132-flight-sync-distinct-iterable.explainer.md)
+has earlier homes for both records. The self outline and root row
+sizes in bytes, including LF, are (5, 43), (30, 43) and (27, 54).
+The distinct root-only rows are 40, 65 and 84 bytes.
+
+- TLA tree/l4/flight-wire/FlightSyncIterable.tla#Wire checks the branch's
+  writer inventory, the ordered snapshot through first done without its
+  return, and the exact recipe installations for each received prefix.
+- TLA tree/l4/flight-wire/FlightSyncIterable.tla#Publication requires the
+  complete input recipes and root demand before the single retained
+  cursor or dense array and its alias become observable.
+- TLA tree/l4/flight-wire/FlightSyncIterable.tla#Observation compares
+  actual read steps in the model with the authored trace. It checks
+  order, identity preservation and reflection, and `done/undefined`.
+  The self alias remains exhausted on a further read. The distinct
+  array supports a fresh complete drain through its alias.
+- TLA tree/l4/flight-wire/FlightSyncIterable.tla#Completes requires normal
+  EOF and both designated observations under weakly fair service.
+
 ## Boundary contract
 
 Use the main-only nonprofiling production configuration, ordinary
@@ -271,11 +298,34 @@ one retained constructor destination. Every visible ordinary reference
 has one home. Complete drain order and the visible alias partition
 are preserved and reflected under the stated projection.
 
+- INV-SYNC-ITERABLE-WIRE TLA tree/l4/flight-wire/FlightSyncIterable.tla#Wire
+- INV-SYNC-ITERABLE-PUBLICATION TLA tree/l4/flight-wire/FlightSyncIterable.tla#Publication
+- INV-SYNC-ITERABLE-OBSERVATION TLA tree/l4/flight-wire/FlightSyncIterable.tla#Observation
+
 ## Model
 
 The ordered slot walk, queue accounting, row-rank and local patch
-argument, and cursor induction are a source proof. No new bounded
-model or runtime, wire or boundary probe. No Q60 cutoff is proposed.
+argument, and cursor induction in B1–B5 are source evidence. B6 exhausts
+the six fixed words under normal, no-pressure FIFO service. The model
+splits synchronous snapshot steps for accounting but exposes no
+output until the whole snapshot is collected. The outline and root of
+a self author are staged in order in one producer job. The distinct
+author stages only its root. No producer yield or client read starts
+another job.
+
+Each receive advances to any later byte offset in the staged FIFO word.
+Row installation is atomic at the LF boundary by the byte-input
+framing argument of B3 and LLP 0100, not by modeling byte parser
+internals. The decoder maps the fixed recipes to symbolic home
+identities, not actual JS allocations. Separate demand, revival,
+reads and EOF permit early service, retained roots, and post-EOF
+reads. Every nonstuttering transition consumes one of finitely many
+steps or advances an irreversible frontier. Weak fairness of their
+union rules out stopping at a nonterminal state with enabled work.
+This is a meaningful finite bound, not a Q60 cutoff. No claim extends
+the exhaustive result to other graphs, leaf definitions, protocol
+hooks, failed or unbounded authors, configuration variants, or
+renderer work.
 
 ## Rulings
 
@@ -289,3 +339,31 @@ The source audit uses exact committed inputs, scoped blobs from the
 React pin and static LLP reference and pairing checks. See the
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
 for the remaining producer, decoder and renderer obligations.
+
+
+For B6, run the baseline and targeted controls with:
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-sync-iterable.mjs <new-report-directory>
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+  scripts/check-flight-sync-iterable-source.mjs <pinned-.react-directory>
+```
+
+Everystate 0.4.7 generated 28,283 states, with 986 distinct and none
+left on the queue. Eleven mutations violate the designated safety or
+liveness properties. Nine reachability controls cover producer staging
+before pipe, outline retention with pending root demand, partial root
+receipt after the outline, and early drain, late root and late drain
+for each branch.
+
+The stamped production public Node server and client matched both
+the exact byte words and independent observations in 72 sampled
+replays. Both immediate and deferred pipe verify server enumeration
+counts; whole-word, selected split and bytewise replay exercise early
+drain, late subscription and late drain. The self replays also split
+at and across the outline boundary. The samples do not exhaust React
+execution. The bundle stamp is the pin above. Server SHA-256 is
+`4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
+and client SHA-256 is
+`a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`.

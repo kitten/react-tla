@@ -265,6 +265,14 @@ The finite walk, reservation accounting, byte-framing composition,
 local patch proof and native cursor induction are a source proof.
 No new model, runtime, wire or boundary probe, or Q60 cutoff.
 
+[LLP 0131 B6](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
+adds bounded shared model and public API evidence for three exact
+distinct authors. They retain a dense array at the root's iterable
+field and reuse it for a later alias, with two fresh native drains
+through done. The only checked object yields are the two equal-content
+records already homed in earlier root fields. This is a finite slice
+and does not give first-seen object yields a home or extend B1–B5.
+
 ## Rulings
 
 Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
