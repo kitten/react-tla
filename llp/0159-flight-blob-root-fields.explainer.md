@@ -6364,6 +6364,50 @@ only. It adds no ruling and no observation.
 
 No model run checks `MRAMQXD`.
 
+### B37: Check the root-Blob grant with a finite successful iterator program
+
+Add one direct Blob field and one exact native Promise-of-Blob field to
+the one-`X` base `MX1` of LLP 0157 B12. Use one reader, non-reentrant
+program steps, inline record items without definitions, and an absent
+return payload. Check (one item, two positive reads per Blob) and (two
+items, one positive read per Blob), followed in each Blob by a done read.
+Each program may stop at any call/attachment prefix for safety. Under
+service it owes calls through the terminal and two extras and a
+fulfillment attachment on each result. Attachments mean initialization,
+not callback delivery. The root is subscribed eagerly in this profile.
+The Promise result is tracked by availability of its two rows. It does
+not postpone the root grant.
+
+- TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#HolderSafety checks
+  close after all writers, FIFO receipt of Blob definitions before the
+  model and holder before the Blob model, and root grant at direct-Blob
+  receipt. The sender starts the direct reader at the root job and the
+  other reader at the exact Promise retry. A Blob retry queues one block.
+  Receipt works by logical row, not by byte, and independent ready jobs
+  can append in either order.
+- TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#TerminalSafety and
+  TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#SurplusSafety check the
+  ordinals, write-once results, and late versus reserved surplus routing
+  of the reused LLP 0155 client. Only item and C rows write its cells.
+  The last root dependency grants entry but does not overwrite a cell.
+- TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#OwedCompletion checks
+  joint completion under weak fairness of sender, flush, receipt, EOF,
+  close loop, wake ending, and owed program steps. The response has
+  closed and drained, the root and Promise result are ready, and every
+  owed ordinal is initialized, including surplus.
+- TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#ExcludeWitness is a
+  reachability control. Its mutants require a completed run with one
+  listener-reserved surplus and one post-loop fast surplus, receipt of C
+  before root grant, and terminal settlement while the Promise-result
+  Blob is still unavailable.
+
+This is a meaningful finite bound, not a Q60 reduction. B2–B9 supply
+the abstraction from pin jobs, pending tasks and receipt to the row
+model. The public Node API replays sample that link with actual pinned
+production bytes and native Blob payloads. They do not establish its
+refinement for all byte partitions, host or application schedules.
+See [the checked profiles and replay record](../docs/support/flight-root-blob-owed-bound.md).
+
 ## Boundary contract
 
 The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
@@ -6696,9 +6740,10 @@ as one ID or a Set, and they are never sent.
 
 ## Model
 
-Prose-only composition. No new finite model. The order facts are
+B1–B36 are prose composition. B37 has the finite grant and controller
+model stated there. The source order facts are
 O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
+classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
 `MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX`, `MRAMXD` or
 `MRAMQXD`.
@@ -6777,9 +6822,9 @@ counted failures.
 
 Keep three results apart.
 
-1. **Checked abstract rules.** None. This LLP has no model.
+1. **Checked abstract rules.** B37 only, at its two stated profiles.
 2. **Source correspondence.** B2–B9, B12–B17 and B19–B36 with the cited
-   source lines and family LLPs. No model run checks it. Run
+   source lines and family LLPs. B37 links its separate replay evidence. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
