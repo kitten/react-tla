@@ -1726,3 +1726,12 @@ one-run endpoint is unchanged. The audit closed 123 one-run and 33
 paired obligations with matching summaries. Dropping the smaller
 action, copying IDs or changing accounting leaves the intended
 obligations open. No matched existence, wire or coverage is proved.
+
+The audited caller-return bridge in `0bf13c1` carries the supplied
+retained root tails through raw E7821 completion and EndWalk
+exposure. E7821 leaves the scheduler on the snapshot. EndWalk
+commits from the saved cursor, then idle projection sees live reg.
+Non-empty import queues remain allowed. The audit closed 207
+one-run and 70 paired obligations and reproduced all four controls.
+The bridge is conditional on the edges and later row relation, with
+no whole-queue or wire correspondence, scheduling or coverage result.
