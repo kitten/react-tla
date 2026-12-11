@@ -1829,3 +1829,13 @@ runs, five controls and four demand witnesses. Attachments/callbacks
 and composition/Q61 remain open. There is no all-size closure or
 Q60 cutoff. Totals are now 35 producer rows open, 72 iterator cells
 open, four cells closed at the ruled bound, and two counted FAILs.
+
+The audited Date–Blob delivery batch in `e0dcdbe` adds the B8
+finite ruling for two model profiles and a native one-item trace
+scope. Six configs and 26 mutants reproduced, with 858 native
+FIFO replays, 45 conforming traces and two rejected trace controls.
+The native check exercises real Blob payload bytes and terminal
+settlement before an earlier Blob-dependent item. The two-item
+model profile is not a native run. No whole unit closes. Totals
+remain 35 producer rows and 72 iterator cells open, four bounded
+cells closed and two counted FAILs.

@@ -112,9 +112,9 @@ the clobbered slot. No original check, witness or mutant is removed.
 
 | Reproduce | Result |
 |---|---|
-| `node scripts/check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,214 distinct and 13,429 generated states, and its three controls violate CellObservation |
+| `node scripts/check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states, and its three controls violate CellObservation |
 | `node scripts/check-flight-inline-date-source.mjs <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
-| `node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs` | 1,008 references and 823 properties across 129 LLPs |
+| `node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs` | 1,013 references and 828 properties across 129 LLPs |
 
 The source command needs the React checkout's installed
 `flow-remove-types` and the pin object locally. It never fetches that
