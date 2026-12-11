@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 31 | 4 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 51 | 25 | 2 |
+| Iterator evidence cells | 78 | 46 | 30 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -22,9 +22,9 @@ surplus-call cell of the rejecting-repeatable family.
 
 | Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
 | --- | ---: | ---: | ---: |
-| LLP 0126 single-shot | 2 | 4 | 0 |
-| LLPs 0143–0144 hint/text yields | 2 | 4 | 0 |
-| LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
+| LLP 0126 single-shot | 1 | 5 | 0 |
+| LLPs 0143–0144 hint/text yields | 1 | 5 | 0 |
+| LLPs 0145/0147/0148 returns | 3 | 3 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 3 | 3 | 0 |
@@ -1972,3 +1972,19 @@ the capture's child edge and waits for normal EOF. Other capture and
 ledger profiles are outside this ruling. Totals are 31 producer rows
 and 51 iterator cells open, four bounded producer rows and 25 bounded
 cells closed, and two counted FAILs.
+
+The audited text-yield batch in `944a367` closes three cells in the
+shared LLPs 0145/0147/0148 row at the [finite ruling](flight-text-yield-return-bound.md).
+The audit reproduced all six model searches and 18 controls. A separate
+rerun with a stamped Flight build reproduced all nine pinned traces.
+The broader S evidence remains source support, not formal closure
+beyond these checked profiles.
+
+The audited callback batch in `849c791` closes one cell each for
+LLP 0126 and LLPs 0143–0144 at the [finite ruling](flight-iterator-callback-evidence.md).
+The audit reproduced 24 exhaustive searches, four witnesses, six
+model mutants, 54 conforming traces and two rejected trace controls.
+Only one observed ordinal and same-cell reentry are covered. The
+hint replay uses the tested hint-first word. Totals are 31 producer
+rows and 46 iterator cells open, four bounded producer rows and 30
+bounded cells closed, and two counted FAILs.

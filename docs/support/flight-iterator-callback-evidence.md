@@ -1,8 +1,9 @@
-# Bounded iterator attachment and callback evidence
+# Q69 finite ruling for iterator attachment and callback order
 
-This is evidence for a Q69 disposition, not a ruling or a Q60 cutoff.
-Propose closing **Attachments and callbacks** only for the following
-bounded programs on the pinned production webpack Node path.
+Close **Attachments and callbacks** only for the following bounded
+programs on the pinned production webpack Node path. This is not a Q60
+cutoff. The hint model starts at dispatched regular rows. The native
+correspondence is limited to the tested hint-first byte word.
 
 | Family | Author and host profile | Calls | Observed ordinal |
 | --- | --- | --- | --- |

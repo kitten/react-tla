@@ -1011,3 +1011,16 @@ the terminal, surplus, and completion cells in each of LLPs
 0152–0154 at the exact profiles named there. The table's broader
 scope and evidence markers do not extend these closures to byte
 slicing, callback delivery, or composition and Q61.
+
+### Q69 bounded text-yield returns and callback order
+
+- [LLPs 0145, 0147 and 0148](flight-text-yield-return-bound.md) close
+  terminal, surplus and owed completion in their shared row for the
+  exact five-call programs. The pre-existing source evidence remains
+  broader than this model bound. Raw slicing, callback delivery and
+  composition/Q61 do not close here.
+- [LLP 0126 and LLPs 0143–0144](flight-iterator-callback-evidence.md)
+  close one attachment/callback cell each for the exact programs,
+  one observed ordinal at a time. The hint-model abstraction starts
+  at regular-row dispatch; pinned replay uses the hint-first word.
+  Other callback programs and composition/Q61 stay open.

@@ -539,8 +539,8 @@ identity or listener delivery.
 
 The one-empty-yield profile of B11 also has an independent callback
 check in [LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-and-deliver-callbacks-independently-of-demand).
-It operates on dispatched regular rows and does not require a fixed
-position for the hint in the byte word.
+The model operates on dispatched regular rows. Native conformance
+checks the tested hint-first word, not other placements.
 
 ## Boundary contract
 

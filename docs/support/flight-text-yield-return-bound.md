@@ -1,6 +1,6 @@
-# Proposed Q69 scope for LLPs 0145, 0147 and 0148
+# Q69 finite ruling for LLPs 0145, 0147 and 0148
 
-This batch supports three cells of the shared iterator-family row at the
+This ruling closes three bounded cells of the shared iterator-family row at the
 exact profiles below. The cells are terminal calls, surplus calls and
 completion. It does not close a producer row or the whole iterator
 family. Leave word/blocks/slicing, attachments/callbacks and
