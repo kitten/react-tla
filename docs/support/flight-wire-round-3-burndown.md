@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 17 | 18 | 3 exact cases across two open rows (R-093 and R-096) |
+| Producer and observed-role rows | 35 | 15 | 20 | 3 exact cases across two open rows (R-093 and R-096) |
 | Iterator families | 13 | 1 | 12 | See cells below |
 | Iterator evidence cells | 78 | 4 | 72 | 2 |
 
@@ -2762,3 +2762,18 @@ receive every designated outcome, including the shared retained cells.
 Deferred observers see the same values after the stable commit.
 Broader publication, flush, slice and callback programs remain open.
 The producer and iterator tallies are unchanged.
+
+### Q69 fixed cycles and evaluated-host closures
+
+The closure review counts [R-098](rulings.md#r-098) for the original
+fixed cyclic dimensions. The five authors cover self-row patching,
+simple and root-branched cycles, closed petals, and off-root debt,
+including ownership and completed observation. Producer totals move
+to 16 open and 19 bounded closed.
+
+[R-099](rulings.md#r-099) closes the evaluated-host and lazy row at
+the LLP 0237 and LLP 0248 profiles. The checked bridge covers contextual
+producer retry, decoded target identity and readiness, and a stable
+primary commit with the existing renderer reads. Producer totals move
+to 15 open and 20 bounded closed. The producer and iterator FAILs are
+unchanged.

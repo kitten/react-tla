@@ -1113,8 +1113,8 @@ correspondence and a full authored metadata result remain open.
 
 ## R-098
 
-Plan 9 round 3 coordinator, Q69. FIXED CYCLIC GRAPHS. The five
-[captured cyclic authors](flight-cyclic-row-bound.md) support bounded
+Plan 9 round 3 coordinator, Q69. FIXED CYCLIC GRAPHS. Close the row at the five
+[captured cyclic authors](flight-cyclic-row-bound.md) with bounded
 ownership and completed-observation correspondence for the audited
 self-row knot, ring, root-branched ring, closed petals, and petals
 with off-root side debt. For those words, observe after all reachable
@@ -1126,3 +1126,19 @@ source mapping applies at the checked stable destinations, including
 both parser-local self-row writes. General producer-order comparison,
 repeated row pairs, and multiple handlers or shells per chunk remain
 open. There is no cutoff.
+
+## R-099
+
+Plan 9 round 3 coordinator, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
+Close the row at the [LLP 0237 synchronous profile](../../llp/0237-flight-evaluated-host.explainer.md)
+and the [LLP 0248 suspended profiles](../../llp/0248-flight-evaluated-host-row.explainer.md#rulings).
+The suspended bound fixes one target under section or picture, using
+use, async return, or lazy, with a direct child or one implicit
+Fragment. It checks saved producer context and retry, the same decoded
+chunk across bind, receipt, initialization and read, and a fresh
+history-free primary commit using the existing reads. The two demand
+regimes are early Suspense and bytewise first demand after EOF. The
+bridge audit reproduced 1,321 distinct states in each configuration,
+13 faults, 24 ordinary mounts, and 24 matched probe traces. R-088 and
+the Q66 freeze stay in force. Other context and renderer programs,
+deeper trees, and multiple or repeated suspensions remain open.
