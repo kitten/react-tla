@@ -91,8 +91,9 @@ BY DEF Next, Producer
 
 \* The raw counters and queues were read while idle. At the busy
 \* boundary K selects those same values from the actual saved Snap.
-THEOREM BusyProjections ==
-  ASSUME Ready(in, WalkSchedule), BeginWalk
+LEMMA StartupBusyProjections ==
+  ASSUME callerV = InitialCaller(in), clientV = InitialClient,
+         joinV = InitialJoin, BeginWalk
   PROVE /\ UNCHANGED in /\ cpc' = "R3668" /\ ck' = Snap
         /\ K(pend, "pend")' = 1 /\ K(nci, "nci")' = 1 /\ K(rcur, "rcur")' = 1
         /\ SI' = 0 /\ SR' = <<>> /\ SS' = 0
@@ -101,7 +102,7 @@ THEOREM BusyProjections ==
 <1>1. /\ UNCHANGED in /\ cpc' = "R3668" /\ ck' = Snap
   BY DEF BeginWalk, Begin
 <1>2. /\ callerV = InitialCaller(in) /\ clientV = InitialClient /\ joinV = InitialJoin
-  BY ReadyParts
+  OBVIOUS
 <1>3. /\ ck'.pend = 1 /\ ck'.nci = 1 /\ ck'.rcur = 1
       /\ ck'.imp = <<>> /\ ck'.reg = <<>> /\ ck'.ws = C!NoMap
   BY <1>1, <1>2 DEF callerV, InitialCaller, Snap
@@ -124,6 +125,15 @@ THEOREM BusyProjections ==
   BY <1>7 DEF WireImp, WireReg, Taken, Kcs, Krefs, KC
 <1>. QED BY <1>1, <1>4, <1>5, <1>6, <1>7, <1>8
 
+THEOREM BusyProjections ==
+  ASSUME Ready(in, WalkSchedule), BeginWalk
+  PROVE /\ UNCHANGED in /\ cpc' = "R3668" /\ ck' = Snap
+        /\ K(pend, "pend")' = 1 /\ K(nci, "nci")' = 1 /\ K(rcur, "rcur")' = 1
+        /\ SI' = 0 /\ SR' = <<>> /\ SS' = 0
+        /\ WireImp' = <<>> /\ WireReg' = <<>> /\ wire' = <<>>
+        /\ Kcs' = Ids0("none") /\ Krefs' = Ids0(<<>>)
+BY ReadyParts, StartupBusyProjections
+
 \* The selected BeginWalk edge changes the caller label and program
 \* counter. At this source, the committed snapshot already has the
 \* fields that BeginWalk saves, as do the initial a0 and p0 values.
@@ -138,22 +148,20 @@ WalkEntryTuple(pre, post) ==
     /\ post = WalkEntry(input)
 
 LEMMA WalkStartupSave ==
-  ASSUME Ready(in, WalkSchedule)
+  ASSUME callerV = InitialCaller(in), joinV = InitialJoin
   PROVE /\ ck = Snap /\ a0 = C!AbsC /\ p0 = pend
-<1>1. /\ callerV = InitialCaller(in) /\ joinV = InitialJoin BY ReadyParts
+<1>1. /\ callerV = InitialCaller(in) /\ joinV = InitialJoin OBVIOUS
 <1>2. /\ a0 = A!Init0 /\ p0 = 1 /\ pend = 1 BY <1>1, CallerComponents
 <1>3. ck = Snap
   BY <1>1 DEF joinV, InitialJoin, callerV, InitialCaller, Snap
 <1>. QED BY <1>1, <1>2, <1>3, StartupCallerAbstraction
 
-LEMMA WalkEntryComponents ==
-  ASSUME Ready(in, WalkSchedule)
+LEMMA StartupWalkEntryComponents ==
+  ASSUME callerV = InitialCaller(in), joinV = InitialJoin, ph = "walk"
   PROVE BeginWalk <=>
     /\ callerV' = [InitialCaller(in) EXCEPT ![1] = "walk", ![3] = "R3668"]
     /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
-<1>1. /\ cpc = "idle" /\ ph = "walk"
-  <2>1. schedV = WalkSchedule BY ReadyParts
-  <2>. QED BY ReadyAlignment, <2>1 DEF schedV, WalkSchedule
+<1>1. cpc = "idle" BY CallerComponents
 <1>2. /\ ck = Snap /\ a0 = C!AbsC /\ p0 = pend BY WalkStartupSave
 <1>3. BeginWalk <=>
     /\ lab' = "walk" /\ cpc' = "R3668"
@@ -161,8 +169,16 @@ LEMMA WalkEntryComponents ==
                    pc, ws, nci, pend, imp, v, eid, sid, name, ret, a0, p0>>
     /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
   BY <1>1, <1>2 DEF BeginWalk, Begin, joinV
-<1>4. callerV = InitialCaller(in) BY ReadyParts
-<1>. QED BY <1>3, <1>4 DEF callerV, InitialCaller
+<1>. QED BY <1>3 DEF callerV, InitialCaller
+
+LEMMA WalkEntryComponents ==
+  ASSUME Ready(in, WalkSchedule)
+  PROVE BeginWalk <=>
+    /\ callerV' = [InitialCaller(in) EXCEPT ![1] = "walk", ![3] = "R3668"]
+    /\ UNCHANGED <<schedV, clientV, joinV, ghostV>>
+<1>1. schedV = WalkSchedule BY ReadyParts
+<1>2. ph = "walk" BY <1>1 DEF schedV, WalkSchedule
+<1>. QED BY <1>2, ReadyParts, StartupWalkEntryComponents
 
 THEOREM WalkEntryEdge ==
   Ready(in, WalkSchedule) => (BeginWalk <=> WalkEntryTuple(vars, vars'))
