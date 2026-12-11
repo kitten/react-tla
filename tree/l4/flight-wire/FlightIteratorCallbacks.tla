@@ -2,16 +2,19 @@
 EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS Profile, Focus
-ReturnWord == Profile \in {"scalar", "record-inline", "record-long", "text"}
-HasReturnDef == Profile \in {"record-long", "text"}
-Items == CASE ReturnWord -> <<"record-item">>
+TextYieldWord == Profile \in {"text-yield-scalar", "text-yield-record", "text-yield-text"}
+ReturnWord == TextYieldWord \/ Profile \in {"scalar", "record-inline", "record-long", "text"}
+HasReturnDef == Profile \in {"record-long", "text", "text-yield-text"}
+Items == CASE TextYieldWord -> <<"long-item", "empty">>
+           [] ReturnWord -> <<"record-item">>
            [] Profile = "zero" -> <<>>
            [] Profile = "hint" -> <<"empty">>
            [] OTHER -> <<"array", "empty", "utf8">>
 Terminal == Len(Items) + 1
 Want == Terminal + IF Profile = "hint" THEN 1 ELSE 2
 Outcome == IF Focus < Terminal THEN Items[Focus] ELSE IF ReturnWord /\ Focus = Terminal THEN Profile ELSE "done"
-\* The item definition, item, optional return definition, writer U and C.
+\* Two item dispatches (definition + item or two direct texts),
+\* then optional return definition, writer U and C.
 CloseAt == IF ReturnWord THEN 4 + (IF HasReturnDef THEN 1 ELSE 0) ELSE Terminal
 WriteAt == IF ReturnWord
            THEN CloseAt

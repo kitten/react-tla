@@ -1170,6 +1170,37 @@ TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoWriterPendingList.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoDeferredRecipe.
 See the [bounded evidence](../docs/support/flight-return-callback-evidence.md).
 
+### B15: Deliver callbacks on the outlined return after two direct text yields
+
+Apply B13 to ordinal three only, in the three exact words of LLP 0145
+B9, LLP 0147 B9 and LLP 0148 B12. All five zero-argument calls are
+owed, but the two item and two surplus sites have no listeners. The
+two item dispatches are direct text rows on stream 1, not an item
+definition and record row as in B14. The writer is at ID 2, with a
+preceding definition at ID 3 only for the long-text return.
+The terminal cell stays pending through the writer. The C row
+installs a deferred recipe without a resolve list and initializes
+before waking a list when one is present.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldBoundary.
+
+The first and last direct registrations use the same function, with
+a distinct marker between them. Reentry on the same cell is synchronous
+and the native reaction follows assimilation as a separate job. The
+pinned replay checks an own decoded terminal value and identical
+result wrapper across all invocations on the selected cell.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDelivery.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldOrder.
+
+Under the projected weak fairness of B14, EOF, all five calls and
+every selected callback complete. This does not recheck transport
+liveness or unobserved sites' settlement.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldCompleted.
+The witnesses distinguish a pending list after the writer from a
+reserved but unread recipe after C and before EOF.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldWriterWitness.
+TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDeferredWitness.
+See the [bounded evidence](../docs/support/flight-text-yield-return-callback-evidence.md).
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:

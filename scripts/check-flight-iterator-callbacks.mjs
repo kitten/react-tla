@@ -5,14 +5,17 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mutants from '../tree/l4/flight-wire/iterator-callbacks.mutants.mjs';
 import returnMutants from '../tree/l4/flight-wire/return-callbacks.mutants.mjs';
+import textYieldMutants from '../tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs';
 
-const returns = process.argv[2] === '--returns';
+const textYields = process.argv[2] === '--text-yield-returns';
+const returns = textYields || process.argv[2] === '--returns';
 const base = 'FlightIteratorCallbacks';
-const model = returns ? 'FlightReturnCallbacks' : base;
+const returnModel = 'FlightReturnCallbacks';
+const model = textYields ? 'FlightTextYieldReturnCallbacks' : returns ? returnModel : base;
 const dir = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const bin = fileURLToPath(new URL('../node_modules/.bin/everystate', import.meta.url));
 const [out] = process.argv.slice(returns ? 3 : 2);
-assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns] <new report dir>');
+assert(out, 'usage: check-flight-iterator-callbacks.mjs [--returns|--text-yield-returns] <new report dir>');
 const report = resolve(out);
 mkdirSync(report);
 const deadline = Date.now() + 8 * 60_000;
@@ -30,7 +33,7 @@ assert.match(invoke(['-h'], report).stdout, /^everystate 0\.4\.7 /);
 function run(label, profile, focus, { live = false, property, edit } = {}) {
   const cwd = join(report, label);
   mkdirSync(cwd);
-  for (const name of new Set([base, model])) {
+  for (const name of new Set([base, model, ...(textYields ? [returnModel] : [])])) {
     const file = name + '.tla';
     let tla = readFileSync(join(dir, file), 'utf8');
     if (edit?.file === file) {
@@ -63,11 +66,14 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
 }
 
 if (returns) {
-  for (const profile of ['scalar', 'record-inline', 'record-long', 'text']) {
-    run(profile, profile, 2);
-    run(profile + '-live', profile, 2, { live: true });
-    for (const edit of returnMutants) {
-      run(profile + '-' + edit.name, profile, 2, { live: Boolean(edit.config), property: edit.property, edit });
+  const profiles = textYields ? ['text-yield-scalar', 'text-yield-record', 'text-yield-text'] :
+    ['scalar', 'record-inline', 'record-long', 'text'];
+  const focus = textYields ? 3 : 2;
+  for (const profile of profiles) {
+    run(profile, profile, focus);
+    run(profile + '-live', profile, focus, { live: true });
+    for (const edit of textYields ? textYieldMutants : returnMutants) {
+      run(profile + '-' + edit.name, profile, focus, { live: Boolean(edit.config), property: edit.property, edit });
     }
   }
 } else {

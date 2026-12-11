@@ -1,4 +1,4 @@
-// LLP 0126 B13–B14: pinned Node client, real direct then and native Promise jobs.
+// LLP 0126 B13–B15: pinned Node client, real direct then and native Promise jobs.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,9 +8,10 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const returns = process.argv[2] === '--returns';
+const textYields = process.argv[2] === '--text-yield-returns';
+const returns = textYields || process.argv[2] === '--returns';
 const [artifacts, out, capture] = process.argv.slice(returns ? 3 : 2);
-assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns] <.react dir> <new report dir>');
+assert(artifacts && out, 'usage: NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs [--returns|--text-yield-returns] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const source = resolve(artifacts, 'source');
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
@@ -89,7 +90,7 @@ async function replay(bytes, rows, focus, mode, terminal) {
   const trace = [{}], calls = [], dispatched = [], rejects = [];
   const input = new PassThrough();
   const root = createFromNodeStream(input, manifest);
-  const want = terminal ? 4 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
+  const want = terminal ? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
   let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
   function snap(action) {
     const phase = cell ? ({
@@ -186,7 +187,7 @@ async function replay(bytes, rows, focus, mode, terminal) {
       } else if (front >= 0 && (terminal || (id === 1 && tag !== 120))) {
         front++;
         snap('Fill');
-        if (mode === 'writer' && id === 3) {
+        if (mode === 'writer' && id === terminal.writerId && tag === 0) {
           assert.equal(cell.status, 'pending');
           await attachProgram(mode);
         }
@@ -233,26 +234,35 @@ async function returnTraces() {
   const text = 'é'.repeat(1366);
   const values = { scalar: 42, 'record-inline': { leaf: 42 }, 'record-long': { leaf: text }, text };
   const captureScript = fileURLToPath(new URL('./check-flight-owed-returns-source.mjs', import.meta.url));
+  if (textYields) delete values['record-long'];
+  const focus = textYields ? 3 : 2;
+  const writerId = textYields ? 2 : 3;
+  const definitionId = writerId + 1;
+  let conforming = 0, rejected = 0;
   for (const [label, value] of Object.entries(values)) {
+    const token = textYields ? 'text-yield-' + (label === 'record-inline' ? 'record' : label) : label;
     const writer = label === 'record-long' ? '{"leaf":"$4"}' :
-      label === 'text' ? '"$4"' : JSON.stringify(value);
+      label === 'text' ? JSON.stringify('$' + definitionId) : JSON.stringify(value);
     const rows = [
       [0, 72, 'D' + JSON.stringify(href)],
+      ...(textYields ? [[0, 72, 'D"https://second.test"']] : []),
       [1, 120, ''], [0, 0, '{"h":null,"sequence":"$1"}'],
-      [2, 84, item], [1, 0, '{"leaf":"$2"}'],
-      ...(label === 'record-long' || label === 'text' ? [[4, 84, text]] : []),
-      [3, 0, writer], [1, 67, '"$3"'],
+      ...(textYields ? [[1, 84, 'é'.repeat(2048)], [1, 84, '']] :
+        [[2, 84, item], [1, 0, '{"leaf":"$2"}']]),
+      ...(label === 'record-long' || label === 'text' ? [[definitionId, 84, text]] : []),
+      [writerId, 0, writer], [1, 67, JSON.stringify('$' + writerId)],
     ];
     const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-      captureScript, artifacts, out, checker, 'record-yield', label],
+      captureScript, artifacts, out, checker, textYields ? '--text-yields' : 'record-yield', label],
     { timeout: 8000, encoding: 'utf8' }), 'base64');
     assert.deepEqual(bytes, Buffer.from(rows.map(wire).join('')), label);
     const config = join(report, label + '.cfg');
-    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + label + '"')
-      .replace('Focus = 1', 'Focus = 2'));
+    writeFileSync(config, cfg.replace('Profile = "mixed"', 'Profile = "' + token + '"')
+      .replace('Focus = 1', 'Focus = ' + focus));
     for (const mode of ['early', 'writer', 'deferred', 'split', 'late']) {
-      const trace = await replay(bytes, rows, 2, mode, { label, value });
+      const trace = await replay(bytes, rows, focus, mode, { label: token, value, writerId });
       conform(label + '-' + mode, config, trace);
+      conforming++;
       if (mode !== 'early') continue;
       const reordered = structuredClone(trace);
       const wake = reordered.find(step => step.action === 'Fill' && step.state.calls.length);
@@ -265,9 +275,16 @@ async function returnTraces() {
       const closure = premature.findIndex(step => step.action === 'Fill' && step.state.calls.length);
       premature[closure - 1].state.calls = premature[closure].state.calls;
       conform(label + '-delivery-on-writer', config, premature, 20);
+      rejected += 3;
+      if (textYields) {
+        const earlyReaction = structuredClone(trace);
+        earlyReaction[closure].state.calls.push([5, token]);
+        conform(label + '-reaction-inside-wake', config, earlyReaction, 20);
+        rejected++;
+      }
     }
   }
-  console.log('20 conforming terminal traces, 12 rejected controls');
+  console.log(conforming + ' conforming terminal traces, ' + rejected + ' rejected controls');
 }
 
 if (returns) await returnTraces();
