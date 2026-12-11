@@ -1,4 +1,5 @@
 // Positive authored replays of the LLP 0162 B2 renderer over two demand policies.
+import { longFieldText, positionalRenderer } from './renderer.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,9 @@ const { JSDOM } = createRequire(join(worktree, 'harness/package.json'))('jsdom')
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>');
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
-const { createElement: h, Suspense, use } = load('react');
+const React = load('react');
+const { createElement: h } = React;
+const App = positionalRenderer(React);
 const { createRoot } = load('react-dom/client');
 mkdirSync(report);
 
@@ -83,30 +86,6 @@ function frames(bytes) {
     start = end;
   }
   return entries;
-}
-
-function longFieldText(first, middle, last) {
-  return first + '|' + (middle === null ? 'null' : 'unexpected middle') + last;
-}
-
-function Position({ chunk, kind }) {
-  const result = use(chunk);
-  let value;
-  if (kind === 'array') value = String(result.value[0]);
-  if (kind === 'number') value = String(result.value);
-  if (kind === 'record') value = String(result.value.leaf);
-  if (kind === 'xy') value = result.value.x + '|' + result.value.y;
-  if (kind === 'string') value = result.value;
-  if (kind === 'one-field' || kind === 'two-fields') {
-    value = longFieldText(result.value.first, result.value.middle,
-      kind === 'two-fields' ? '|' + result.value.last : '');
-  }
-  return h('p', null, (result.done ? 'done:' : 'yield:') + (kind === 'undefined' ? '' : value));
-}
-
-function App({ C, kinds }) {
-  return h('main', null, C.map((chunk, i) =>
-    h(Suspense, { key: i, fallback: h('i', null, 'waiting') }, h(Position, { chunk, kind: kinds[i] }))));
 }
 
 async function replay(input, recipe, cuts, policy) {
