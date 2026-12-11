@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 35 | 0 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 72 | 4 | 2 |
+| Iterator evidence cells | 78 | 68 | 8 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -26,7 +26,7 @@ surplus-call cell of the rejecting-repeatable family.
 | LLPs 0143–0144 hint/text yields | 2 | 4 | 0 |
 | LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
 | LLP 0149 long fields | 6 | 0 | 0 |
-| LLPs 0150–0151 record yields | 6 | 0 | 0 |
+| LLPs 0150–0151 record yields | 2 | 4 | 0 |
 | LLP 0152 scalar return | 6 | 0 | 0 |
 | LLP 0153 record return | 6 | 0 | 0 |
 | LLP 0154 long text return | 6 | 0 | 0 |
@@ -1849,3 +1849,14 @@ and the later Promise demand, including after EOF. It does not
 close the broader native-binary row 52. Totals remain 35 producer
 rows and 72 iterator cells open, four bounded cells closed and
 two counted FAILs.
+
+
+The audited record-yield batch in `54b9849` closes four LLP
+0150–0151 cells under the finite B13 ruling: word/blocks at the
+submitted row/pair seam, through-terminal calls, surplus and owed
+completion. Fifteen positive runs and 58 controls reproduced.
+Source correspondence remains the cited pin-based argument, not
+a source trace for these client products. Raw slicing, callback
+delivery, composition and Q61 stay outside the ruling. Totals are
+35 producer rows and 68 iterator cells open, eight bounded cells
+closed, and two counted FAILs.

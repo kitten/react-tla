@@ -988,7 +988,7 @@ The script also runs `done-missing-settlement` as a liveness control:
 
 ## Q69 bounded evidence for record yields
 
-**Proposed ruling.** The following checks warrant closure only for the
+**Q69 ruling.** The following checks close the listed dimensions only for the
 listed finite profiles, at their modeled seams. They do not establish
 a Q60 cutoff. The two record shapes with two and one long definition
 fields exercise a multi-pair job, the next job's shifted IDs, and
