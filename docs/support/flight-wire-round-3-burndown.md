@@ -1744,3 +1744,11 @@ for either selectable capacity result. The audit closed 77 local
 and 86 paired obligations and reproduced the guard, phase, pending
 and ID mutations. Only the new cells are related; earlier wire
 entries, delivery, scheduling and coverage remain outside the result.
+
+The audited capture in `f9581c9` carries Pos/Sg correspondence into
+raw and encoded client captures at supplied BeginRow edges whose
+wire heads equal the receipts. The temporal wrapper preserves
+receipt content, not FIFO membership or position. The audit closed
+130 flush and 99 paired obligations and reproduced the missing
+head and wrong capture controls. Arrival at the head, parsing,
+delivery and coverage remain outside the result.

@@ -118,7 +118,7 @@ THEOREM LiveRetainedRootFlush ==
 <1>. QED BY <1>1, <1>2, <1>4, <1>5, <1>6, <1>8, <1>9 DEF RootFlushResult, RegChanges
 
 \* A receipt is a value taken from the appended cell at the write edge.
-\* Its authored identity can survive even when its FIFO position changes.
+\* The suffix preserves its content, not membership or position in the FIFO.
 WrittenRootCell(cell) ==
   Complete /\ cell = [tag |-> "reg", json |-> Raw] /\ Raw = Text
 
