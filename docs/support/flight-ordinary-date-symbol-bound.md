@@ -1,7 +1,6 @@
 # Ordinary Date and registry-symbol producer evidence
 
-**Proposed Q69 disposition.** Accept bounded closure of the ordinary
-valid native Date and registry-symbol producer row for [LLP 0133 B5](../../llp/0133-flight-date-symbol.explainer.md#b5-check-the-joint-producer-and-service-seam-at-a-finite-bound).
+**Q69 ruling.** Accept the bounded Date and registry-symbol seam in [LLP 0133 B5](../../llp/0133-flight-date-symbol.explainer.md#b5-check-the-joint-producer-and-service-seam-at-a-finite-bound).
 The bound is six authored profiles, three successful strong Promise
 results (two records and one whole Date or symbol), one shared record,
 two registry keys, four regular rows and two definition rows. Root
@@ -9,8 +8,8 @@ output precedes result retry. This is not a Q60 cutoff. In a larger
 DAG, removing unrelated-looking visits can change the first home, ID
 allocation, import cut or listeners reached during a release. No
 violation-preserving reduction is supplied. B1–B4 retain their source
-correspondence outside this bound. This proposal does not waive the
-authored alias loss in R-092 or certify the rest of the producer row.
+correspondence outside this bound. The producer row stays open. The ruling preserves
+the authored alias loss in R-092.
 
 ## Seam and pin correspondence
 
@@ -34,13 +33,13 @@ authored alias loss in R-092 or certify the rest of the producer row.
   reachable with the replay's exact byte sizes or callback timings.
   Drain, close and read-side service act at step boundaries.
 - Ordered whole-row receipt is the entry seam at client dispatch 6129.
-  Cases D and S at 3738, the by-value read at 3113, and the pending
+  Date revival at 3248, registry symbol revival at 3113, and the pending
   reference write at 2083 give inline allocation, retained symbol
   recipes and writes to the original slots. Pending writes are modeled
   as wait tokens carrying the row ID with unchanged field positions,
   not observable values. Parse and ready writes are split into separate
   steps when blocked, even if they occur within one native dispatch.
-  A foreign H reader waits for its owner. EOF retains recipes (6515).
+  A foreign H reader waits for its owner. EOF uses close at 6569, which keeps resolved model recipes.
 - The model starts at task ID reservation and root enqueue. It does
   not model Node byte partitions, batching of native pings, private
   handler dependency counts or nested callbacks. It assumes demanded
@@ -118,3 +117,12 @@ FlightSymbolReserveRefine baseline and its seven mutants. Its global
 coverage audit still rejects the pre-existing FlightHintDemand.alt
 configuration for a missing alternate mutant. The local reproduction
 above and the LLP reference and pairing checks passed independently.
+
+
+The audit reproduced the exhaustive 30,666-state model and 24 native
+traces. Six traces show a pending result before its delayed symbol
+definition. The twelve post-EOF subscriptions are separate schedules:
+EOF follows receipt of every row, so those subscriptions do not wait
+on an undelivered definition. The model permits cuts not separately
+shown reachable in the native fixture. Neither the native fixture
+nor the model covers the full ordinary DAG row.

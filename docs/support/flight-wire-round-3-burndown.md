@@ -1879,3 +1879,11 @@ runner configs and their six registered mutants pass the focused
 runner with refs and pairing. Attachments/callbacks and
 composition/Q61 stay open. Totals are 35 producer rows and 64
 iterator cells open, twelve bounded cells closed and two counted FAILs.
+
+The audited Date and registry-symbol batch in `1e126e2` rules the
+six [B5 profiles](flight-ordinary-date-symbol-bound.md) at their
+finite seam. Everystate exhausted 30,666 states and 24 native traces
+conformed, including six with the delayed-definition wait. These are
+not the full ordinary DAG producer row, which remains open. Totals
+remain 35 producer rows and 64 iterator cells open, twelve bounded
+cells closed, two counted FAILs.
