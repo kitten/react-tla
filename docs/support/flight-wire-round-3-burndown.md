@@ -1600,3 +1600,11 @@ through R3668 entry. The audit closed all 135 emitted obligations
 (summary 136). A root row with the wrong ID left one of 135 open in
 the regular-queue equality. Earlier forward endpoints are unchanged.
 There is no temporal extension, scheduler match or coverage closure.
+
+The audited startup arrival diamond in `2fd4415` proves the four
+exact live-edge equivalences for BeginRead and RunFirst from Init
+and their two intermediate tuples. Both orders reach the same full
+tuple, including the caller and decoder snapshots and the latched
+demand. The audit closed 54 obligations and left one open when the
+live decoder snapshot was corrupted. This is a local tuple witness,
+not a general arrival reordering, temporal extension or coverage result.
