@@ -439,7 +439,7 @@ The predecessor and R-088 seals and the Q54 live pair are provenance
 and controls, not enumeration of the proof domain. The R-088
 certificate manifest digest is
 `fd807fa0347aac24b3a9a9f5694dea5dff024bde6e9bcf4c8fc841576d8d4edb`.
-No new model, runtime probe, replay or stopped-lane check is needed.
+B14 adds the Q69 exhaustive observation check for this exact seam.
 
 ### B8: Reusing one ordinary Promise records an undeclared ledger edge
 
@@ -1317,6 +1317,111 @@ that throw, report an error, close early, drop or reorder accepted
 bytes, change the string encoding, emit `drain` inside a call, or never
 emit `drain` after a `false`. The finite model checks only its configured
 batch shapes and view sizes. The general argument is the prose above.
+
+### B14: Exhaust the R-088 producer and observed roles
+
+This is the fixed B7 author, not a cutoff for other authors. A root
+publication stands for the allocation walk and three reservations in
+B7. A child publication stands for one successfully serviced task at its
+original ID. The model admits either child publication order, pipe before
+or after any publication, and independent FIFO write and read progress.
+It abstracts pre-discovery Promise settlement, reactions and batch
+boundaries, plus sampled backpressure and drain delays, to delay or
+stutter at those cuts. It can interleave actions that a concrete host
+services in the same call or batch. B7 supplies the source simulation
+from legal schedules to this abstraction, not the converse.
+
+TLA tree/l4/flight-wire/FlightR088.tla#Owners
+
+The three rows have lengths 46, 9 and 12 bytes including the ID, colon
+and LF. A read can advance to any byte of the written FIFO prefix.
+[LLP 0100 B1](0100-flight-row-completion.explainer.md#b1-a-frame-produces-one-complete-occurrence)
+and B7 justify projecting dispatch onto crossing those LF positions,
+including a cut inside the pear, coalesced rows, and no dispatch from an
+incomplete prefix. This is not a second UTF-8 or JSON parser. The source
+certificate also discharges the ledger premise: task units exist, but
+there is no declaration, reuse, ledger value, writer or drain debt in this
+word. The closed model therefore has only the three ordinary writers;
+it does not infer that private ledger state from the conformance trace.
+
+Root read assigns the label and the two ordered strong handles without
+reading the child values. Model handles are within-run IDs for the
+canonical chunks, not identity comparisons across runs. The fixed own
+record and dense array come from B7. Demand can precede the row, follow it,
+or follow EOF. Fulfillment uses the retained row at the handle's ID and
+unescapes the resulting string. Each successful role is checked against
+the author, which gives equality across legal schedules by transitivity
+without exploring the product of two schedules.
+
+TLA tree/l4/flight-wire/FlightR088.tla#Roles
+
+The tree check independently services both primary positions. It checks
+the final host shape, order and text after both commits and normal EOF.
+B5 of LLP 0111 justifies erasing pending/fallback work, visibility
+bookkeeping and placements into this visible tree. It also supplies the
+absence of other attributes and an empty inline display override at the
+end. EOF alone does not imply a primary commit. The service check
+requires aggregate weak fairness of progress, standing for the successful
+producer, FIFO, demand and primary-render service premises. Progress is
+finite and monotone, and terminal parking is allowed only after EOF and
+both primary commits.
+
+TLA tree/l4/flight-wire/FlightR088.tla#Primary
+TLA tree/l4/flight-wire/FlightR088.tla#Service
+
+**Q69 finite ruling.** Close only this exact pinned experimental webpack
+Node production author and its B7/B5 observation and service contract.
+The bound is three model IDs, 67 FIFO bytes, two authored, distinct native
+Promise handles, and two successful primary commits. The word bound
+follows from the exact source fragment. There is no cutoff to larger
+authors, rejections, shared Promise identity, active ledger operations,
+other builds or releases, synthetic non-FIFO reordering, or other
+renderer classes. The history-sensitive R-088 control remains outside
+the render implication and does not waive decoded equality.
+
+**Reproduction.** With offline workspace dependencies, run from the
+repository root:
+
+```sh
+model=tree/l4/flight-wire/FlightR088
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 -config "$model.cfg" "$model.tla"
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config scripts/FlightR088.swap.cfg "$model.tla"
+node scripts/check-flight-r088-conformance.mjs .react/flight-wire-scope/q54
+```
+
+On everystate 0.4.7, safety and separate unsymmetrized liveness both
+exhausted 21,398 generated / 1,151 distinct states at depth 17 with no
+states queued, each finishing in under a second. Safety action coverage
+(distinct:generated as reported by the checker) was:
+
+| Action | Coverage |
+| --- | ---: |
+| Publish | 5:429 |
+| Pipe | 6:6 |
+| Write | 11:424 |
+| Receive | 590:19,787 |
+| ReadRoot | 95:97 |
+| Demand | 327:454 |
+| Fulfill | 56:82 |
+| Commit | 56:82 |
+| End | 4:34 |
+| Park | 0:2 |
+
+Every action fired. Park generates only terminal self-loops. Swapping the
+root's two strong references gives a `Roles` failure (exit 12) at root
+read. The conformance adapter verifies the Q54 seal and its two pinned
+production raw reports, and matches 35 observations per live run with
+native `everystate conform`. Fresh executions of the archived fixture
+with the existing stamped build also matched both sealed artifact hash
+sets, producer probes, live snapshots and history results. It projects real task publications, FIFO
+fragments and complete rows, explicit demand, role results, visible
+positions and EOF. It does not use the synthetic early-child replay or
+claim that hidden abstract steps were recorded. Both runs end with the
+same primary tree. The separate layout-effect witness retains `1,2`
+versus `2,1`. A premature root and a premature EOF are rejected (exit
+20). A separately labeled 14-observation model witness covers late pipe,
+coalesced input, EOF before demand, and right commit before left.
 
 ## Boundary contract
 
