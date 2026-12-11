@@ -1644,3 +1644,13 @@ ID 1. Original publication uses its own occurrence rank. The audit
 closed 72 obligations plus 17 in the changed rank interface. Removing
 FirstClosed left one of 26 focused obligations open. No composed
 lookup-to-publication path, Sg bridge or coverage result is claimed.
+
+The audited renaming in `d3b3da5` maps the retained original first
+rank at sel[1] to small rank 1, without equating the numeric ranks.
+The publication composition assumes the original live publication
+edge and the supplied small ID 1. The audit closed 172 ordinal
+deletion, 86 retained allocation and 268 written ordinal obligations,
+including the prior full-map and snapshot endpoints. Only the
+deletion summary differs (175). Wrong target rank, cursor and
+first-closure controls leave obligations open. There is no path
+construction, temporal matching or coverage result.
