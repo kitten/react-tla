@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 22 | 13 | See iterator ledger |
+| Producer and observed-role rows | 35 | 21 | 14 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2365,3 +2365,20 @@ over 11,900 public replays passed. The exact development replay count varies
 with the diagnostic time-origin prefix width. Unhomed and cause-first
 placements are controls outside the credited graphs. The producer tally
 is 22 open and 13 bounded closed.
+
+### Q69 complete development endpoints with joint service
+
+The audited `00b1deb` model and native evidence close the healthy endpoint
+row at the [LLP 0244 ruling](../../llp/0244-flight-split-joint-service.explainer.md#rulings).
+The bound includes the LLP 0239 greetings and two joint authors with an
+ordinary Promise, single-shot sequence, console replay and a bit-ledger
+total. The joint graph exhausted 1,620 states, caught 14 faults and maps
+to 3,176 pinned deliveries. The producer tally is 21 open and 14 bounded
+closed.
+
+### Q69 successful async sequence producer evidence
+
+The audited [LLP 0250 envelope](../../llp/0250-flight-async-sequence-row-bound.explainer.md#rulings)
+records the profiles with same-author framing, ownership, observed roles
+and fair completion. The broader single-shot and repeatable rows remain
+open for the unruled callback, composition and rejection obligations.
