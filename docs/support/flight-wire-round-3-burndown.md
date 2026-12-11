@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 24 | 11 | See iterator ledger |
+| Producer and observed-role rows | 35 | 23 | 12 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2333,3 +2333,13 @@ object controls stay outside the distinct-iterable credit. The fair graph
 exhausted 2,260 distinct states, nine controls and six witnesses fired, and
 the pinned replay matched 1,092 reads. The producer tally is 24 open and
 11 bounded closed.
+
+### Q69 capture families under write pressure
+
+The audited `2dfcc73` evidence, renumbered to
+[LLP 0241](../../llp/0241-flight-capture-pressure-bound.explainer.md#rulings),
+closes the B13 row at its explicit finite bound. Safety and service each
+exhausted 1,401,240 distinct states. All 12 selected controls fired. Six
+native schedules cover direct root and ledger stops, staging overflow,
+and repeated real drains. Q48 carries the separate intra-row sticky
+capacity obligation. The producer tally is 23 open and 12 bounded closed.
