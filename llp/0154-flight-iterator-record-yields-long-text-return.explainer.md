@@ -601,6 +601,12 @@ profiles, witnesses, controls and faults. The proof is B2–B8.
 
 ## Rulings
 
+Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
+checks return ownership and joint completion through two surplus calls
+for the exact owed programs in its runbook. This adds finite terminal,
+surplus and completion evidence only, not callback delivery, arbitrary
+wire slicing or composition coverage.
+
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no
 qualified pass. No Q60 cutoff and no Q66 claim. The
@@ -618,6 +624,5 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
    `pnpm check` runs the four alternate cfgs with their seven faults. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   committed archive. LLP 0155 B18 adds the scoped pinned production replay.
 3. **Gate grading.** Unchanged.

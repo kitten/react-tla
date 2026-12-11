@@ -62,4 +62,36 @@ OwedThens == \A k \in NeedThens : <>(k <= Len(qsites) /\ Settled(k))
 OwedWitness ==
   \/ OWitness = "off"
   \/ ~\E k \in NeedThens : k >= NItems + 2 /\ k <= Len(qsites) /\ Route(k) = OWitness
+ReturnDefs == {}
+
+\* @ref LLP 0155#b18
+ReturnOwnership ==
+  /\ DispatchReady /\ MappedLaws
+  /\ (qwst = "init") =
+       (Len(qbuf) >= NItems + 1 /\ qbuf[NItems + 1].st = "init")
+  /\ \A i \in 1 .. Len(qbuf) :
+       qbuf[i].st = "init" =>
+         CASE i <= NItems -> qbuf[i].row = CRow(ELast(i)) /\ qbuf[i].rd = qbuf[i].row.refs
+           [] i = NItems + 1 -> qbuf[i].row = CRow(Done) /\ qbuf[i].rd = {U} \cup ReturnDefs
+           [] OTHER -> qbuf[i].row.k = "undef" /\ qbuf[i].rd = {}
+
+\* True simultaneously, not separate eventually-properties at each site.
+\* @ref LLP 0155#b18
+CompletedProgram ==
+  <>(closed /\ rd = Len(wire) /\ disp = Cert /\ dec = [i \in 1 .. Done |-> i]
+     /\ SC!Finished /\ qwst = "init" /\ Len(qsites) = NeedCalls
+     /\ \A k \in NeedThens : Settled(k))
+
+MixedWitness == FALSE
+
+\* Negated reachability control: both surplus routes in one completed run,
+\* with actual initialization on a pre-C listener, not just a reservation.
+\* @ref LLP 0155#b18
+ExcludeMixedCompletion ==
+  ~MixedWitness \/ ~(closed /\ rd = Len(wire) /\ disp = Cert /\ dec = [i \in 1 .. Done |-> i]
+    /\ SC!Finished /\ Len(qsites) = NItems + 3
+    /\ \A k \in 1 .. Len(qsites) : Settled(k)
+    /\ qsites[NItems + 2].early /\ Route(NItems + 2) = "loop"
+    /\ qsites[NItems + 3].fin /\ Route(NItems + 3) = "fast")
+
 =============================================================================

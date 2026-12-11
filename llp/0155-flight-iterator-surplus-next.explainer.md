@@ -2338,6 +2338,42 @@ has no split certificate. EOF, rejection, a `then` with only a reject
 function and the development client are not covered. The link to the
 pinned client is the prose of B2–B7 and of LLP 0152 B4 and B11.
 
+### B18: Q69 bound for a completed program across the return writers
+
+The checked profiles and source replay are in the
+[owed return runbook](../docs/support/flight-owed-returns-bound.md).
+In each profile, one record item with one long field precedes the
+terminal. One reader owes four zero-argument calls and a resolve
+listener at each site. This is the smallest demand length that can
+serve a reserved extra and a different post-close extra in one run.
+For the record return, check zero and one long return field separately.
+The zero-field case still uses the record writer and allocates its
+object when the terminal initializes.
+
+The safety check requires initialized item, terminal and surplus cells
+to contain their own rows and exact read sets. Writer initialization
+coincides with terminal initialization, rather than submission of the
+writer or close of the writable. Only the terminal reads the writer
+and its return definitions. The record writer makes a fresh return
+object, and the other writers do not. Surplus can use a reserved cell
+or allocate a fresh, initialized fast-path result without reading the
+writer. The service check requires one joint eventual state with the
+writable closed, every row read, the client close loop finished and
+every owed site initialized. It uses the weak service, controller and
+caller fairness of B15–B16. The mixed-route control requires a
+reachable completed state with the third call reserved and initialized
+by the close loop, and the fourth served after that loop finished.
+
+- TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#ReturnOwnership
+- TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#CompletedProgram
+- TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#ExcludeMixedCompletion
+- TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#ReturnOwnership
+- TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#CompletedProgram
+- TLA tree/l4/flight-wire/FlightSurplusRecordOwed.tla#ExcludeMixedCompletion
+- TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#ReturnOwnership
+- TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#CompletedProgram
+- TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#ExcludeMixedCompletion
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
@@ -2478,6 +2514,6 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
    and `pnpm check:quick`. Run `pnpm check:proofs` for the checked
-   proof of B13 and its ten proof mutants. No runtime, wire or boundary
-   probe or callback fixture is part of this LLP.
+   proof of B13 and its ten proof mutants. B18 adds the scoped pinned
+   production source replay and Q69 checks in its runbook. It adds no callback-delivery claim.
 3. **Gate grading.** Unchanged.

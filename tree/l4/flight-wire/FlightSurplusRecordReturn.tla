@@ -4,15 +4,15 @@
 \* row U with return definitions) composed with the client of
 \* FlightSurplusClient and a program of at most Calls next() calls, as
 \* FlightSurplusReturn. The text return of LLP 0154 is FlightSurplusTextReturn.
-\* A pass covers only the finite profiles.
+\* B18 also checks the inline (RetP = 0) record writer at one finite profile.
 EXTENDS FlightSurplusRecordRelation
 
-ASSUME ~RetText /\ RetP >= 1
+ASSUME ~RetText
 
 \* The witness that ExcludeWitness excludes; each witness mutant names one.
 CWitness == "off"
 SC == INSTANCE FlightSurplusClient WITH
-        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", RefHasDefs <- TRUE, K <- Calls,
+        drows <- CRows(dec), M <- NItems, Recs <- RecItems, Ret <- "ref", RefHasDefs <- (RetP > 0), K <- Calls,
         WitnessKind <- CWitness
 
 CInit == DInit /\ SC!QInit
