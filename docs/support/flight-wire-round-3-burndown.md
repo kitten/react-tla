@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 26 | 9 | See iterator ledger |
+| Producer and observed-role rows | 35 | 24 | 11 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 18 | 58 | 2 |
 
@@ -2322,3 +2322,14 @@ matched 48 pinned productions and 144 reads. The audit also reproduced B5
 and B6. R-092 continues to distinguish authored Date alias loss from decoded
 slot identity. Larger DAGs and combinations outside the ruled union remain
 outside the bound. The producer tally is 26 open and 9 bounded closed.
+
+### Q69 synchronous iterable producer rows
+
+The audited `7ef77d8` evidence closes the self-iterator and distinct iterable
+rows at the [LLP 0240 rulings](../../llp/0240-flight-sync-iterable-row-bound.explainer.md#rulings).
+Nine authors per branch cover the retained self cursor and the independent
+array cursors for scalar and already homed object yields. Ten first-seen
+object controls stay outside the distinct-iterable credit. The fair graph
+exhausted 2,260 distinct states, nine controls and six witnesses fired, and
+the pinned replay matched 1,092 reads. The producer tally is 24 open and
+11 bounded closed.
