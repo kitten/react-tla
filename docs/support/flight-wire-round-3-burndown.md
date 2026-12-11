@@ -2777,3 +2777,16 @@ producer retry, decoded target identity and readiness, and a stable
 primary commit with the existing renderer reads. Producer totals move
 to 15 open and 20 bounded closed. The producer and iterator FAILs are
 unchanged.
+
+### Q69 ordinary object-stream terminal cuts
+
+[LLP 0281](../../llp/0281-flight-object-error-cuts.explainer.md#rulings)
+checks one two-item producer and a serial reader through rejection
+plus one post-EOF read. The audit reproduced 35 states, both
+consumed-cut witnesses, and four faults. Only the two-item archive
+contains the complete read program. The queued-error archive
+supplies the one-item prefix and first rejection, and its repeat
+rejection is source-derived. Preserve the distinct consumed
+histories and the separate successful post-close cancel program.
+No counted failure or allowance is added. Producer totals stay
+15 open and 20 bounded closed.

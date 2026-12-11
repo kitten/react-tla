@@ -108,8 +108,8 @@ start from the same initial state and use the same program transitions.
 
 ## Rulings
 
-Both cuts are legal schedules of B2. The driver supplies these read
-observations in call order. Here `E` is the rejection with the certified
+The model admits both cuts as schedules of B2. The table distinguishes
+committed observations from the source-derived extension. Here `E` is the rejection with the certified
 producer digest and `item` means a fulfilled read with `done: false`.
 
 | Committed scenario | Schedule at the producer error effect | Every B2 read in call order |
@@ -122,12 +122,13 @@ producer rejection) and in length (four versus three). The original
 queued-error branch alone still owes the designated repeat read. The
 source-derived extension supplies that read for the comparison.
 
-**Proposed completed-observation disagreement under R-094.** Scope the proposal
-to this fixed ordinary two-item producer, the two witnessed cuts and B2.
-The complete receipt, ordered publications and producer digest agree.
-The differing consumed prefixes and all serviced rejections remain in the
-comparison. This source-supported proposal grants no allowance.
-[R-094](../docs/support/rulings.md#r-094)
+**R-094 source and abstract disposition.** The two cuts preserve
+different consumed prefixes under the same modeled serial program.
+The existing queued-error archive ends before B2's final read, so
+it supplies no second completed concrete run. The repeat rejection
+is derived from the retained native error state. The full modeled
+histories remain distinct, and this evidence adds no counted failure
+or allowance. Post-close cancellation has its own program.
 
 ## Verification and completion
 
