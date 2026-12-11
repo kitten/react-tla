@@ -15,7 +15,7 @@ Total == Ends[Len(Ends)]
 Start(i) == IF i = 1 THEN 0 ELSE Ends[i - 1]
 Cuts == {0} \cup Limits \cup
   {Start(i) + 1 : i \in {j \in Entries : Start(j) + 1 < Ends[j]}}
-ReceivedRows == Cardinality({i \in Entries : Ends[i] <= received})
+CompleteRows(offset) == Cardinality({i \in Entries : Ends[i] <= offset})
 
 Readers == 1 .. 2
 Sites == 1 .. 4
@@ -48,12 +48,6 @@ Publish ==
   /\ published' = Ends[Cardinality({p \in Limits : p <= published}) + 1]
   /\ UNCHANGED <<targets, received, row, root, ended, calls, cells, bindings, service>>
 
-Offer ==
-  /\ \E stop \in Cuts :
-       /\ received < stop /\ stop <= published
-       /\ received' = stop
-  /\ UNCHANGED <<targets, published, row, root, ended, calls, cells, bindings, service>>
-
 Grant ==
   /\ row >= 2 /\ root = "pending"
   /\ root' = "X"
@@ -81,8 +75,8 @@ SettleRegistration(s, i, value) ==
        THEN Notify(s, i, value)
        ELSE [s EXCEPT !.stage[i] = "silent"]
 
-Attach(s, i) ==
-  LET value == At(Key(i), cells)
+Attach(s, i, storage) ==
+  LET value == At(Key(i), storage)
   IN IF value = "pending"
      THEN [s EXCEPT !.stage[i] = "waiting", !.waiting = Append(@, i)]
      ELSE SettleRegistration(s, i, value)
@@ -93,52 +87,59 @@ Register ==
        /\ service' = IF Kind(i) = "native"
                      THEN [service EXCEPT !.stage[i] = "J1",
                              !.jobs = Append(@, <<i, "J1", "none">>)]
-                     ELSE Attach(service, i)
+                     ELSE Attach(service, i, cells)
   /\ UNCHANGED <<targets, published, received, row, root, ended, calls, cells, bindings>>
 
-RunJ1 ==
-  /\ Len(service.jobs) > 0
-  /\ LET job == Head(service.jobs)
-     IN /\ job[2] = "J1"
-        /\ service' = Attach([service EXCEPT !.jobs = Tail(@)], job[1])
-  /\ UNCHANGED <<targets, published, received, row, root, ended, calls, cells, bindings>>
+\* The checkpoint drains only this program's designated FIFO jobs.
+RECURSIVE DrainJobs(_, _)
+DrainJobs(s, storage) ==
+  IF s.jobs = <<>> THEN s
+  ELSE LET job == Head(s.jobs)
+           rest == [s EXCEPT !.jobs = Tail(@)]
+           next == IF job[2] = "J1"
+                   THEN Attach(rest, job[1], storage)
+                   ELSE Notify(rest, job[1], job[3])
+       IN DrainJobs(next, storage)
 
-RunJ2 ==
-  /\ Len(service.jobs) > 0
-  /\ LET job == Head(service.jobs)
-     IN /\ job[2] = "J2"
-        /\ service' = Notify([service EXCEPT !.jobs = Tail(@)], job[1], job[3])
+HostCheckpoint ==
+  /\ service.jobs # <<>>
+  /\ service' = DrainJobs(service, cells)
   /\ UNCHANGED <<targets, published, received, row, root, ended, calls, cells, bindings>>
 
 \* A single logical waiting sequence preserves each matching list's order.
 \* Entries without a matching callback are tracked for the silence check.
 Wake(s, storage) ==
   LET woken == SelectSeq(s.waiting, LAMBDA i : At(Key(i), storage) # "pending")
-      ordered == IF Len(woken) = 2 /\ Key(woken[1]) > Key(woken[2])
-                 THEN <<woken[2], woken[1]>> ELSE woken
       rest == SelectSeq(s.waiting, LAMBDA i : At(Key(i), storage) = "pending")
       base == [s EXCEPT !.waiting = rest]
-      first == IF Len(ordered) > 0
-               THEN SettleRegistration(base, ordered[1], At(Key(ordered[1]), storage))
+      first == IF Len(woken) > 0
+               THEN SettleRegistration(base, woken[1], At(Key(woken[1]), storage))
                ELSE base
-  IN IF Len(ordered) = 2
-     THEN SettleRegistration(first, ordered[2], At(Key(ordered[2]), storage))
+  IN IF Len(woken) = 2
+     THEN SettleRegistration(first, woken[2], At(Key(woken[2]), storage))
      ELSE first
 
+DispatchCells(entry, storage) ==
+  CASE entry = "item" -> IF Len(storage) = 0 THEN <<"item">>
+                         ELSE [storage EXCEPT ![1] = "item"]
+    [] entry = "E" -> <<storage[1], "reason">>
+    [] OTHER -> storage
 
-DispatchCells(entry) ==
-  CASE entry = "item" -> IF Len(cells) = 0 THEN <<"item">>
-                         ELSE [cells EXCEPT ![1] = "item"]
-    [] entry = "E" -> <<cells[1], "reason">>
-    [] OTHER -> cells
+RECURSIVE DispatchThrough(_, _, _, _)
+DispatchThrough(first, last, storage, s) ==
+  IF first > last THEN [cells |-> storage, service |-> s]
+  ELSE LET settled == DispatchCells(Word[first], storage)
+       IN DispatchThrough(first + 1, last, settled, Wake(s, settled))
 
-Dispatch ==
-  /\ row < ReceivedRows
-  /\ row' = row + 1
-  /\ LET storage == DispatchCells(Word[row + 1])
-     IN /\ cells' = storage
-        /\ service' = Wake(service, storage)
-  /\ UNCHANGED <<targets, published, received, root, ended, calls, bindings>>
+Offer ==
+  /\ \E stop \in Cuts :
+       /\ received < stop /\ stop <= published
+       /\ received' = stop
+       /\ row' = CompleteRows(stop)
+       /\ LET dispatched == DispatchThrough(row + 1, row', cells, service)
+          IN /\ cells' = dispatched.cells
+             /\ service' = dispatched.service
+  /\ UNCHANGED <<targets, published, root, ended, calls, bindings>>
 
 EndInput ==
   /\ row = Len(Word) /\ ~ended
@@ -151,19 +152,19 @@ Complete ==
   /\ service.jobs = <<>> /\ service.waiting = <<>>
   /\ \A i \in Registrations : service.stage[i] \in {"delivered", "silent"}
 
-Next == Publish \/ Offer \/ Dispatch \/ Grant \/ EndInput \/
-        MakeCall \/ Register \/ RunJ1 \/ RunJ2 \/ (Complete /\ UNCHANGED vars)
+Next == Publish \/ Offer \/ Grant \/ EndInput \/
+        MakeCall \/ Register \/ HostCheckpoint \/ (Complete /\ UNCHANGED vars)
 Spec ==
   /\ Init /\ [][Next]_vars
-  /\ WF_vars(Publish) /\ WF_vars(Offer) /\ WF_vars(Dispatch)
+  /\ WF_vars(Publish) /\ WF_vars(Offer)
   /\ WF_vars(Grant) /\ WF_vars(EndInput) /\ WF_vars(MakeCall)
-  /\ WF_vars(Register) /\ WF_vars(RunJ1) /\ WF_vars(RunJ2)
+  /\ WF_vars(Register) /\ WF_vars(HostCheckpoint)
 
 \* @ref LLP 0288#b1
 Framing ==
   /\ published \in {0} \cup Limits
   /\ received \in Cuts /\ received <= published
-  /\ row \in 0 .. ReceivedRows
+  /\ row = CompleteRows(received)
   /\ ended => row = Len(Word) /\ received = Total
 
 \* @ref LLP 0288#b2
@@ -190,6 +191,15 @@ RegistrationOutcomes ==
                 THEN service.stage[i] = "delivered" /\ service.delivered[i] = expected
                 ELSE service.stage[i] = "silent" /\ service.delivered[i] = "none"
        ELSE service.delivered[i] = "none"
+
+\* @ref LLP 0288#b3
+NativeOutsideOffer ==
+  [][received' # received =>
+       \A i \in Registrations :
+         Kind(i) = "native" =>
+           /\ service'.delivered[i] = service.delivered[i]
+           /\ (service'.stage[i] = service.stage[i]
+               \/ (service.stage[i] = "waiting" /\ service'.stage[i] = "J2"))]_vars
 
 \* @ref LLP 0288#b4
 NormalService == <>Complete

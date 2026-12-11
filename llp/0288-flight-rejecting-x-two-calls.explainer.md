@@ -26,12 +26,11 @@ of the archived accepting word. The model uses these offsets and logical
 roles. Publication advances one complete row and each positive offer
 advances a contiguous FIFO receipt frontier within what was published.
 
-Use the exact boundary and strict interior classes of LLP 0277. An offer
-makes the ordered prefix of complete rows available to dispatch. The
-consumer takes that prefix in order, one row at a time. This splits an
-offer that crosses multiple ends into a receipt step and ordered dispatch
-steps, permitting additional interleavings with consumer actions. End
-requires dispatch of the whole word.
+Use the exact boundary and strict interior classes of LLP 0277. One offer
+advances receipt and dispatches all newly complete rows in order, with
+their cell settlements and passive inline wakes. The dispatched ordinal
+equals the number of complete rows at the new receipt frontier. All four
+ends must have been received and dispatched before normal EOF.
 
 ### B2: Grant the root and retain both shared result cells
 
@@ -56,6 +55,7 @@ partition. Normal EOF makes no grant and changes neither cell.
 ### B3: Service both designated passive observations
 
 TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#RegistrationOutcomes
+TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#NativeOutsideOffer
 
 Use the LLP 0278 B2 observer law with targets drawn from this program's
 four sites. The two registrations can share a site, target different sites
@@ -71,8 +71,8 @@ against its designated site, including handler silence.
 
 TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#NormalService
 
-Under weak fairness of publication, offers, ordered dispatch, root grant,
-normal end, calls, registrations and both native job phases, each run
+Under weak fairness of publication, atomic offers, root grant, normal
+end, calls, registrations and host checkpoints, each run
 eventually reaches normal EOF with the root retaining X, both readers
 having issued their two calls, both cells settled, both registrations final
 and no waiting registrations or jobs. Each fair action class has finite
@@ -86,20 +86,28 @@ callback debt.
 The producer input is the fixed complete accepting row word, conditional on
 LLP 0130 B6's authored generator, successful serialization and reporter,
 and an accepting writable that submits the regular suffix before E.
-Publication models the availability of that certified prefix. The producer
-residual is correspondence from actual generator reactions, flush and sink
-service to these publications and this complete receipt for the separate
-program. The check adds no execution evidence for that correspondence.
+To lift this premise to a concrete execution of the two-call program,
+show how actual generator reactions, successful serialization and
+reporting, flush/write acceptance and sink service publish the certified
+complete prefixes. Grouped publications may project to consecutive
+steps when the sink exposes no intermediate offer. A lift still needs
+the actual grouping and progress through any drain/resumption, together
+with the contiguous delivered slices and normal end that consume the
+whole word. The publication frontier alone gives no such schedule.
 
-On the consumer side, readers have fixed call counts and independent
-cursors. Factories are represented by the two reader identities once X is
-granted. The demand residual is correspondence from an actual application
-and host to issuance and service of all four calls, both selected
-registrations, and their jobs under real slice and checkpoint boundaries.
-Passive inline callbacks must return without issuing demand, registering
-new observers or reentering input. The model assumes inert wrappers,
-successful scalar initialization and the native adoption semantics of
-LLP 0141 B7. Its finite interleavings give no host scheduling result.
+Readers have fixed call counts and independent cursors. Factories are
+represented by the two reader identities once X is granted. A concrete
+lift needs the placement of root grant, issuance of each of the four
+calls and both selected registrations relative to the actual input
+slices and EOF, and evidence that each designated J1 and resulting J2
+runs at a legal host checkpoint. The abstract checkpoint drains only
+the designated queue. It can be scheduled at abstract action boundaries
+where there is queued work, subject to weak fairness. A host lift needs
+the actual turn and checkpoint boundaries and the relative order of
+the designated jobs within the host's larger queue. Passive inline
+callbacks must return without issuing demand, registering new observers
+or reentering input. The model assumes inert wrappers, successful scalar
+initialization and the native adoption semantics of LLP 0141 B7.
 
 ## Sources
 
@@ -113,19 +121,35 @@ LLP 0141 B7. Its finite interleavings give no host scheduling result.
 
 ## Invariants
 
-B1 checks ordered dispatch availability and the EOF boundary. B2 checks
-grant eligibility, storage and all four site bindings. B3 checks passive
-service by registration. B4 checks eventual completion under the stated
-service premises.
+B1 checks equality of the dispatched and received complete prefixes and
+the EOF boundary. B2 checks grant eligibility, storage and all four site
+bindings. B3 checks passive service by registration and that an offer
+can only enqueue native service. B4 checks eventual completion under
+the stated service premises.
 
 ## Model
 
-The model uses the LLP 0277 receipt quotient and treats dispatched rows
-as a prefix ordinal. Map the LLP 0278 observer state to the same target,
-waiting, job and delivery fields, with site bindings restricted by the
-new two-call program. Slot initialization is folded into assignment of the
-item outcome. There is no fresh done cell because no designated call
-exceeds the terminal ordinal.
+Project the model to the LLP 0277 Q64 framing profile by keeping
+publication, receipt and end, and mapping row ordinal `k` to the
+dispatch sequence `<<1, ..., k>>`. Each offer appends exactly the
+ordinals with ends in the offered interval, with other consumer actions
+projecting to framing stutters. Publication and end project directly.
+The exact-offset lifting and within-interior stutter argument of LLP
+0277 applies to this projection.
+
+This gives stronger abstract correspondence at offer boundaries.
+For example, an offer from offset 24 through 57 processes the item
+and E in one action. A call, registration or checkpoint between their
+settlements requires two separate offers. A checkpoint can observe
+both settlements and their queued jobs after the single offer.
+Direct wakes still run at their row's settlement, in row order and FIFO
+within each cell. The projection observes outcomes by site and by
+registration. It does not compare physical notification times.
+
+The model uses the LLP 0278 observer state with targets, waiting
+registrations, jobs and outcomes keyed to the sites of this separate
+program. Slot initialization is folded into assignment of the item
+outcome. No designated call exceeds the terminal ordinal.
 
 ## Rulings
 
@@ -141,14 +165,17 @@ lockfile. Set `offline_worktree` to that worktree.
 
 ```sh
 NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
-  --only FlightRejectingXTwoCalls --workers 1
+  --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
+  --only FlightRejectingXCallbacks --workers 1
 NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
 NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
 ```
 
-The targeted check generated 356,945 states and exhausted 98,718 distinct
-states. All eight named faults failed at their configured properties.
-The faults cover offers beyond publication, premature dispatch and grant,
-item loss at E, collapsed reason binding, notification of a missing
-handler, and omission of fairness for calls or native delivery.
-The LLP reference and pairing checks passed.
+The two-call model generated 231,605 states and exhausted 63,330 distinct
+states. All ten named faults failed at their configured properties.
+The named faults cover offers beyond publication, premature dispatch,
+omission at a complete row boundary, premature grant, item loss at E,
+collapsed reason binding, notification of a missing handler, native jobs
+during an offer, and omission of fairness for calls or host checkpoints.
+The archived framing and callback models passed with all fourteen of
+their named faults detected. The LLP reference and pairing checks passed.
