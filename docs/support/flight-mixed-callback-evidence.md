@@ -6,7 +6,7 @@ production `then` at the first yield of f1, in the four exact successful
 `f732f2ad70f3`. The source is the same experimental webpack Node main
 build, with ledgers on and no authored ledger use. There is no additional
 root field. The [owed-initialization evidence](flight-mixed-owed-evidence.md)
-attaches at every call in two alternate programs. This check instead
+attaches at every call in the four fixed programs. This check instead
 owes three registrations at the selected yield only.
 
 | Profile | Fixed order of no-argument calls | Selected registration sites 1, 2, 3 |

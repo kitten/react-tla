@@ -2750,11 +2750,14 @@ TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#SurplusAtClose
 The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
 give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
-initialization of every owed result. Owed completion remains open.
+initialization of every owed result. The fixed-program check is separate.
 
-[LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-two-fixed-mixed-root-programs)
-checks one fixed seven-call program on the repeatable alternate. The
-broader owed-completion cell stays open.
+[LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs)
+checks the exact ten-call main program and the unchanged seven-call
+alternate program, with every designated attachment served. The main
+program includes two readers reaching the shared terminal and each
+requesting a surplus result, plus a third reader of the first item.
+Other caller programs remain outside that check.
 
 ### B24: Two reader sites on the first repeatable yield
 

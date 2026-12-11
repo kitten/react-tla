@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import mutants from '../tree/l4/flight-wire/mixed-owed.mutants.mjs';
 
 const [reports, checker] = process.argv.slice(2);
-assert(reports && checker, 'usage: check-flight-mixed-owed.mjs <new report dir> <native-everystate>');
+assert(reports && checker, 'usage: check-flight-mixed-owed.mjs <new report dir> <native-everystate> [main|alt]');
 const bin = resolve(checker);
 assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
 const model = 'FlightMixedOwed.tla';
@@ -12,18 +13,23 @@ const source = readFileSync(new URL('../tree/l4/flight-wire/' + model, import.me
 mkdirSync(reports);
 const deadline = Date.now() + 160_000;
 
-for (const [label, repeatable] of [['single-alt', 'FALSE'], ['repeat-alt', 'TRUE']]) {
+const filter = process.argv[4];
+assert(!filter || ['main', 'alt'].includes(filter));
+const cases = [['single-alt', 'FALSE', 'FALSE'], ['repeat-alt', 'TRUE', 'FALSE'],
+  ['single-main', 'FALSE', 'TRUE'], ['repeat-main', 'TRUE', 'TRUE']];
+for (const [label, repeatable, main] of cases.filter(([label]) =>
+  !filter || label.endsWith('-' + filter))) {
   function run(name, spec, check, edit) {
     const cwd = resolve(reports, label + '-' + name);
     mkdirSync(cwd);
     let tla = source;
     if (edit) {
-      assert.equal(source.split(edit).length, 2);
-      tla = source.replace(edit, '');
+      assert.equal(source.split(edit.find).length, 2);
+      tla = source.replace(edit.find, edit.replace);
     }
     writeFileSync(resolve(cwd, model), tla);
     writeFileSync(resolve(cwd, 'check.cfg'),
-      `CONSTANT Repeatable = ${repeatable}\nCHECK_DEADLOCK FALSE\nSPECIFICATION ${spec}\n${check}\n`);
+      `CONSTANT Main = ${main}\nCONSTANT Repeatable = ${repeatable}\nCHECK_DEADLOCK FALSE\nSPECIFICATION ${spec}\n${check}\n`);
     assert(deadline > Date.now(), 'checker batch timed out');
     const result = spawnSync(bin, ['-workers', '4', '-config', 'check.cfg', model],
       { cwd, encoding: 'utf8', timeout: deadline - Date.now(), killSignal: 'SIGKILL' });
@@ -43,9 +49,13 @@ for (const [label, repeatable] of [['single-alt', 'FALSE'], ['repeat-alt', 'TRUE
 
   run('safety', 'SafetySpec', 'INVARIANT OwedSafety');
   run('fair', 'Spec', 'PROPERTY EventuallyInitialized');
-  run('no-attachment-service', 'Spec', 'PROPERTY EventuallyInitialized', ' /\\ WF_vars(Attach)');
-  run('no-dispatch-service', 'Spec', 'PROPERTY EventuallyInitialized', ' /\\ WF_vars(Dispatch)');
-  for (const witness of ['NoReadyUninitialized', 'NoInitializedBeforeFinish', 'NoEarlyListener', 'NoReservedSurplus', 'NoFastSurplus']) {
+  for (const entry of mutants.filter(({ name }) => name.startsWith('mixed-owed-' + label + '-'))) {
+    const safety = entry.property === 'OwedSafety';
+    run(entry.name, safety ? 'SafetySpec' : 'Spec',
+      (safety ? 'INVARIANT ' : 'PROPERTY ') + entry.property, entry);
+  }
+  for (const witness of ['NoReadyUninitialized', 'NoInitializedBeforeFinish', 'NoEarlyListener', 'NoReservedSurplus', 'NoFastSurplus',
+    ...(label === 'repeat-main' ? ['NoSharedSurplus'] : [])]) {
     run(witness, 'SafetySpec', 'INVARIANT ' + witness);
   }
 }

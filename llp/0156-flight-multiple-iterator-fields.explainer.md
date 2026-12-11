@@ -6412,17 +6412,21 @@ TLA tree/l4/flight-wire/FlightMultiHandle.tla#SurplusAtClose
 The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
 give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
-initialization of every owed result. Owed completion remains open.
+initialization of every owed result. B41 checks that separately for fixed programs.
 
-### B41: Initialize the owed results in two fixed mixed-root programs
+### B41: Initialize the owed results in four fixed mixed-root programs
 
-For the two exact seven-call alternate programs with separate attachments,
-check site and outcome accounting and eventual initialization after clean
-EOF under the stated dispatch and attachment service. The [finite evidence](../docs/support/flight-mixed-owed-evidence.md)
-includes the repeatable alternate from LLP 0157. It does not close either
-broader completion cell or establish callback order.
+For the exact main and alternate programs, check site and outcome accounting
+and eventual completion with writable finish, both or all three handle close
+loops complete, clean EOF, and every designated attachment served with its
+initialized result. The [finite evidence](../docs/support/flight-mixed-owed-evidence.md)
+gives the programs, including both LLP 0157 profiles, and the healthy transport
+and weak service assumptions. This is completion for those exact programs.
+It establishes neither other caller orders nor callback order.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#EventuallyInitialized.
+TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#OwedSafety.
+TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#EventuallyInitialized.
 
 ### B42: Deliver direct callbacks on the first f1 yield
 
@@ -6629,6 +6633,7 @@ known cases. The lists are not complete.
 ## Invariants
 
 - INV-MIXEDOWED TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety
+- INV-MIXEDOWEDMAIN TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#OwedSafety
 
 Each reservation takes a fresh ID of the one counter. The word has each
 start row before the root, each definition before its reader, and the
