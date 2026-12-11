@@ -2404,3 +2404,13 @@ witnesses. The total is gated by main EOF even when the Promise still
 waits on its debug owner. The pinned client boundary uses ordinary
 outlined references. Temporary references and broader topologies remain
 open. The producer tally is 19 open and 16 bounded closed.
+
+### Q69 native binary windows
+
+The audited [LLP 0242 bound](../../llp/0242-flight-binary-window-bound.explainer.md#rulings)
+covers 26 exact profiles over all thirteen Q18 kinds, with positive
+root and Promise definitions and empty iterator items. Safety and
+service each exhausted 13,127 states. Six faults were detected.
+The pinned replays matched 3,312 root/iterator and 1,344 Promise runs.
+The row remains open for other definition naming and reservation
+routes and ordinary empty definitions. The tally is unchanged.
