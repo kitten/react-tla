@@ -1079,6 +1079,27 @@ holds. The client metadata and bookkeeping of B8 and B9 are outside
 the observation, with no ruling. The limits of B10 apply, and the
 other limits of B8 and B9 stay.
 
+### B12: Finite production word and demand profiles
+
+For the two concrete words in the [B12 Q69 bound](../docs/support/flight-single-shot-bound.md),
+the client receives exactly the authored frame prefix at each byte
+callback. The empty text row completes at the next byte, including
+when its comma ends a slice.
+TLA tree/l4/flight-wire/FlightSingleShot.tla#FramePrefix.
+
+Every issued demand owns its authored ordinal, or done/undefined
+for a surplus call. Until the designated row arrives, or until local
+`C` for surplus demand, its reservation remains pending. The
+closed fast path neither appends a slot nor advances the read index.
+TLA tree/l4/flight-wire/FlightSingleShot.tla#OrdinalResults.
+TLA tree/l4/flight-wire/FlightSingleShot.tla#NoClosedGrowth.
+
+With weak fairness of slice delivery, EOF and the fixed owed request
+program, every call is made and has its result, and EOF occurs.
+TLA tree/l4/flight-wire/FlightSingleShot.tla#OwedProgram.
+This is a bounded result with the specified host and observation
+premises, not a Q60 cutoff or a lift of B1–B11.
+
 ## Sources
 
 - Iterator task, ordinal emission and return outline:
@@ -1122,7 +1143,8 @@ ordinal belongs to the return even with zero items or concurrent extras.
 
 ## Model
 
-Prose-only refinement to LLPs 0100 and 0110. No new finite model.
+B1–B11 are source refinements to LLPs 0100 and 0110. B12 adds the
+bounded production profiles above, without changing those premises.
 No producer proof here for sharing across items, late dependencies,
 nested handles, custom serializers, failure, cancellation, release
 parity, or broader renderer observations. Development output has only
@@ -1148,4 +1170,5 @@ and is not bundled with B9. Its SHA256SUMS digest is
 `41f311c7ee8782f79bfcdf0fac6caed39528e84551de9dc6fee298efa06e1662`.
 No runtime or wire probes, builds, models or gates are part of this
 proof. B10 and B11 are sealed in the same way, with the scoped pinned
-source read from committed blobs.
+source read from committed blobs. B12 has separate finite checks and
+native replay, with commands and verdicts in its bound.
