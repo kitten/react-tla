@@ -1663,3 +1663,13 @@ publication and skipping publication each left the appropriate edge
 open. The separate 52-obligation bounded probe is not in the commit.
 The stages are partial predicates, not full successor tuples or a
 proof that the actions are enabled or scheduled. No coverage closes.
+
+The audited first-symbol successor in `6484113` gives full tuple
+equations for L5369, L5370, L5371 and L5373 and a composed value
+witness from the supplied reservation stage. The tuple guard is
+weaker than the live MissStage premise. The witness does not assert
+live scheduling and stops before the L5374 return. The audit closed
+75 emitted obligations (summary 77, two internal PICK entries) and
+all 63 prior stage obligations. Its append and publication mutations
+left two and three obligations open respectively, including the
+corresponding action equivalences. No coverage unit closes.
