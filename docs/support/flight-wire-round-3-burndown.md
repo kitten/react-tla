@@ -2833,3 +2833,13 @@ patched development bundles, with the component performance track
 disabled. Omission of D is therefore expected in the 48 recorded
 development replays. The timing-on model still needs a matched
 runtime observation for the four nonempty B7 placements.
+
+### Q69 key-first mixed collection reservation
+
+LLP 0247 also checks the key-first corner with Set-outline array
+homes and a positive 16-byte Uint8Array. The Map-first producer
+reserves both handles at its first pair keys. The Set-first producer
+reserves them in the Set and reuses them as Map keys. The audit
+reproduced 18 total words, 54 replays, 54 observation controls,
+78,768 distinct states, and six model faults. Both R-093 failures
+remain enrolled, and row 54 remains open.
