@@ -20,25 +20,24 @@ LEMMA FirstFrames ==
   BY <1>1 DEF vars, InitialTuple, AtSchedule
 <1>. QED BY <1>2, <1>3, <1>4
 
-LEMMA FirstCallerFrame ==
-  ASSUME Init, UNCHANGED callerV, UNCHANGED joinV
+LEMMA StartupCallerFrame ==
+  ASSUME callerV = InitialCaller(in), UNCHANGED callerV, UNCHANGED joinV
   PROVE /\ UNCHANGED <<cpc, imp, reg, ws, nci, pend, rcur, ck>>
         /\ cpc = "idle" /\ imp = <<>> /\ reg = <<>> /\ ws = C!NoMap
         /\ nci = 1 /\ pend = 1 /\ rcur = 1
-<1>1. callerV = InitialCaller(in) BY InitialReady, ReadyParts
-<1>2. UNCHANGED <<cpc, imp, reg, ws, nci, pend, rcur, ck>>
+<1>1. UNCHANGED <<cpc, imp, reg, ws, nci, pend, rcur, ck>>
   BY DEF callerV, joinV
-<1>. QED BY <1>1, <1>2, CallerComponents
+<1>. QED BY <1>1, CallerComponents
 
-LEMMA FirstProjectedFrames ==
-  ASSUME Init, UNCHANGED callerV, UNCHANGED joinV
+LEMMA StartupProjectedFrames ==
+  ASSUME callerV = InitialCaller(in), UNCHANGED callerV, UNCHANGED joinV
   PROVE UNCHANGED <<SI, SR, SS, K(nci, "nci"), K(pend, "pend"), K(rcur, "rcur")>>
 <1>1. /\ cpc' = "idle" /\ imp' = <<>> /\ reg' = <<>> /\ ws' = C!NoMap
       /\ nci' = 1 /\ pend' = 1 /\ rcur' = 1
       /\ UNCHANGED <<cpc, imp, reg, ws, nci, pend, rcur, ck>>
       /\ cpc = "idle" /\ imp = <<>> /\ reg = <<>> /\ ws = C!NoMap
       /\ nci = 1 /\ pend = 1 /\ rcur = 1
-  BY FirstCallerFrame
+  BY StartupCallerFrame
 <1>2. SI = 0 /\ SR = <<>> /\ SS = 0 BY <1>1, ProducerStart
 <1>3. SI' = 0 BY <1>1 DEF SI, K
 <1>4. Len(K(reg, "reg"))' = 0 BY <1>1 DEF K
@@ -57,7 +56,7 @@ LEMMA FirstScheduleAction ==
       /\ UNCHANGED callerV /\ UNCHANGED joinV
   BY FirstFrames
 <1>3. UNCHANGED <<SI, SR, SS, K(nci, "nci"), K(pend, "pend"), K(rcur, "rcur")>>
-  BY <1>2, FirstProjectedFrames
+  BY <1>2, InitialReady, ReadyParts, StartupProjectedFrames
 <1>. QED BY <1>1, <1>2, <1>3
   DEF S!RunFirst, S!Snapshot, schedV, InitialSchedule, FirstSchedule
 
