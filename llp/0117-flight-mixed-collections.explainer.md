@@ -55,6 +55,24 @@ the authored graph with the ordinary projections of LLP 0112. The
 constructor keeps each Map key and value and Set member in its authored
 iteration position. No identity exception is added.
 
+### B4: Preserve mixed outline writers in the two fixed positive words
+
+TLA tree/l4/flight-wire/FlightClosedOutline.tla#Publication
+TLA tree/l4/flight-wire/FlightClosedOutline.tla#NoResultDebt
+TLA tree/l4/flight-wire/FlightClosedOutline.tla#Observation
+TLA tree/l4/flight-wire/FlightClosedOutline.tla#Finishes
+TLA tree/l4/flight-wire/FlightClosedOutline.tla#ExcludeWitness
+
+In the [fixed mixed-outline slice](../docs/support/flight-closed-outline-bound.md),
+the first outer writer determines whether the Set lives in the private
+Map pair or the ordinary result field. The other walk reads that exact
+destination after its row has closed. A positive text definition supplies
+the Set member, a binary definition supplies a Map value, and a separately
+owned successful Promise is usable in both collection and ordinary slots
+before its result arrives. The fixed legal row delivery and demand
+programs preserve ordered observations and identity, including service
+after normal EOF.
+
 ## Boundary contract
 
 Use all host, configuration, delivery and successful service premises of
@@ -175,6 +193,12 @@ allocation and result-owner interpretations.
 - INV-MIXEDPAYLOAD TLA tree/l4/flight-wire/FlightMixedCollections.tla#Payload
 - INV-MIXEDALIASES TLA tree/l4/flight-wire/FlightMixedCollections.tla#AliasPartition
 - INV-MIXEDCOMPLETES TLA tree/l4/flight-wire/FlightMixedCollections.tla#Completes
+
+- INV-CLOSEDOUTLINE-FIFO TLA tree/l4/flight-wire/FlightClosedOutline.tla#Publication
+- INV-CLOSEDOUTLINE-NODEBT TLA tree/l4/flight-wire/FlightClosedOutline.tla#NoResultDebt
+- INV-CLOSEDOUTLINE-RESULT TLA tree/l4/flight-wire/FlightClosedOutline.tla#Observation
+- INV-CLOSEDOUTLINE-DRAIN TLA tree/l4/flight-wire/FlightClosedOutline.tla#Finishes
+- INV-CLOSEDOUTLINE-WITNESS TLA tree/l4/flight-wire/FlightClosedOutline.tla#ExcludeWitness
 
 ## Model
 
@@ -367,7 +391,8 @@ pnpm check:pairing
 pnpm exec sh scripts/check-flight-mixed-collections.sh "$report_dir"
 ```
 
-No runtime or wire probes. Existing ordinary
+For B1–B3 there were no mixed runtime or wire probes. B4 adds the
+separate fixed-word check and public replay linked above. Existing ordinary
 identity and collection evidence are provenance, not mixed-run evidence.
 Their SHA256SUMS SHA-256 digests are respectively
 `af864775dc955527ae33bf9ad9e5b23e064aa596200ceb1605768505c4870b65`
