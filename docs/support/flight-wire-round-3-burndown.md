@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 19 | 16 | 2 exact R-093 cases in one open row |
+| Producer and observed-role rows | 35 | 18 | 17 | 2 exact R-093 cases in one open row |
 | Iterator families | 13 | 1 | 12 | See cells below |
 | Iterator evidence cells | 78 | 4 | 72 | 2 |
 
@@ -2523,3 +2523,16 @@ Uint8Array or DataView windows. The audit reproduced 78,768 distinct
 states, six model faults, 16 producer words, 48 public replays, and 48
 observation controls. The mixed producer row stays open, with both exact
 R-093 FAILs retained. The producer tally is 19 open and 16 bounded closed.
+
+### Q69 explicit per-slot Promise rejection
+
+[LLP 0264 B6–B8](../../llp/0264-flight-ordinary-terminal-evidence.explainer.md#rulings)
+closes the fixed ordinary rejection row for two native Promise slots and
+two subscriptions per slot. The bound covers both E-row orders, complete
+same-slot receipt, fair grant and service, and retained pending and late
+observations in both modes. The pin preserves the authored digests,
+preserves the development messages, and redacts the production messages.
+The audit reproduced 2,696 distinct states, six named faults, and 16
+pinned public replays. Other reason graphs, dependencies, and iterator
+rejection are outside this bound. The producer tally is 18 open and
+17 bounded closed.
