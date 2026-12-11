@@ -1002,3 +1002,12 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
 **Status:** two allow-listed failing cases at the pin, one exact counted
 FAIL each for Q64 and Q65 (see the [decision index](../decisions.md)). No round-wide proof,
 justified round-wide bound or qualified pass.
+
+
+### Q69 bounded owed-return cells
+
+The [audited four-call ruling](flight-owed-returns-bound.md) closes
+the terminal, surplus, and completion cells in each of LLPs
+0152–0154 at the exact profiles named there. The table's broader
+scope and evidence markers do not extend these closures to byte
+slicing, callback delivery, or composition and Q61.

@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 34 | 1 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 60 | 16 | 2 |
+| Iterator evidence cells | 78 | 51 | 25 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -27,9 +27,9 @@ surplus-call cell of the rejecting-repeatable family.
 | LLPs 0145/0147/0148 returns | 6 | 0 | 0 |
 | LLP 0149 long fields | 2 | 4 | 0 |
 | LLPs 0150–0151 record yields | 2 | 4 | 0 |
-| LLP 0152 scalar return | 6 | 0 | 0 |
-| LLP 0153 record return | 6 | 0 | 0 |
-| LLP 0154 long text return | 6 | 0 | 0 |
+| LLP 0152 scalar return | 3 | 3 | 0 |
+| LLP 0153 record return | 3 | 3 | 0 |
+| LLP 0154 long text return | 3 | 3 | 0 |
 | LLP 0156 single-shot mixed roots | 6 | 0 | 0 |
 | LLP 0157 repeatable mixed roots | 6 | 0 | 0 |
 | LLP 0158 outcome Blob leaves | 6 | 0 | 0 |
@@ -1921,3 +1921,14 @@ ledger use, not the buffered foreign-unit edge itself, so the
 producer row stays open. Totals remain 34 producer rows and 60
 iterator cells open, one bounded producer row and sixteen bounded
 cells closed, and two counted FAILs.
+
+
+The audited owed-return batch in `b6d3ed7` closes terminal,
+surplus and completion in each of LLPs 0152–0154 under the
+[finite ruling](flight-owed-returns-bound.md). Four profiles, 28
+controls and eight pinned traces reproduced. Only the terminal
+reads its return writer, and a reserved and a fresh surplus can
+both settle in one four-call program. The ruling does not cover
+byte slicing, callback delivery or composition/Q61. Totals are
+34 producer rows and 51 iterator cells open, one bounded producer
+row and 25 bounded cells closed, and two counted FAILs.
