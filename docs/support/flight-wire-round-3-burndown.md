@@ -2865,3 +2865,14 @@ and bytes. The full authored fields and the two clock samples
 differ in the respective literal comparisons. The audit reproduced
 all four states, and the shared checker caught four registered faults.
 R-097 retains the raw observations. Row 55 remains open.
+
+### Q69 joint first-visitor definitions
+
+[LLP 0249 B5](../../llp/0249-flight-joint-production-row-bound.explainer.md#b5-charge-a-shared-binary-identity-and-outlined-text-slot-to-the-first-result-visitor)
+checks the shared binary and outlined-text definitions in both
+visit orders of a successful registered-home joint author. The
+audit reproduced four captures, 32,776 public replays, the
+721,345-state combined model, and all eleven controls. The first
+visitor writes both definitions, and the later result uses its
+retained field. The original registration and Ordinary Rejecting X
+obligations remain open. The tally is unchanged.
