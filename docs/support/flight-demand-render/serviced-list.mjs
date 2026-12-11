@@ -9,12 +9,12 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, owedProfiles } from '../../../scripts/flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
-import { alternateFraming } from './alternate-framing.mjs';
+import { mixedFraming } from './mixed-framing.mjs';
 import { positionalRenderer } from './renderer.mjs';
 
 const [artifactArg, reportArg, mode] = process.argv.slice(2);
-assert(artifactArg && reportArg, 'usage: serviced-list.mjs <offline worktree> <new report directory> [alternate-callbacks]');
-assert(mode === undefined || mode === 'alternate-callbacks');
+assert(artifactArg && reportArg, 'usage: serviced-list.mjs <offline worktree> <new report directory> [alternate-callbacks|main-callbacks]');
+assert(mode === undefined || mode === 'alternate-callbacks' || mode === 'main-callbacks');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
 const artifacts = join(worktree, '.react');
@@ -34,12 +34,18 @@ const React = load('react');
 const App = positionalRenderer(React);
 const { createRoot } = load('react-dom/client');
 const capture = fileURLToPath(new URL('../../../scripts/check-flight-mixed-owed-source.mjs', import.meta.url));
-const mixed = mode === 'alternate-callbacks';
-const modelName = mixed ? 'FlightServicedAlternate' : 'FlightServicedList';
+const main = mode === 'main-callbacks';
+const mixed = mode !== undefined;
+const modelName = main ? 'FlightServicedMain' : mixed ? 'FlightServicedAlternate' : 'FlightServicedList';
+const safety = main ? 'MainSafety' : mixed ? 'AltSafety' : 'SafetySpec';
+const rowToken = ({ id, tag, role, owner, dependency, successor }) =>
+  [id, tag, role, owner, dependency, successor];
 const model = fileURLToPath(new URL(`../../../tree/l4/flight-wire/${modelName}.tla`, import.meta.url));
 const actions = mixed ? {
-  RootGrant: 'Grant', Issue: 'Call', Dispatch: 'Drain', EOFDelivery: 'End',
-  Submit: 'Render', ReadAll: 'Sample', Commit: 'Stable',
+  RootGrant: main ? 'WireGrant' : 'Grant', Issue: main ? 'WireCall' : 'Call',
+  Dispatch: main ? 'FinishSuffix' : 'Drain', EOFDelivery: main ? 'WireEnd' : 'End',
+  Submit: main ? 'WireRender' : 'Render', ReadAll: main ? 'WireSample' : 'Sample',
+  Commit: main ? 'WireStable' : 'Stable',
 } : {};
 mkdirSync(report);
 
@@ -68,6 +74,7 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
       const i = registered.length;
       const chunk = chunks[i];
       if (phase === 'root') assert.equal(chunk.status, 'pending');
+      const before = callbacks.length;
       registered.push(i);
       chunk.then(result => {
         assert.equal(chunk.status, 'fulfilled');
@@ -76,6 +83,7 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
         callbacks.push({ i, result, phase: closes ? 'after-EOF' : 'suffix',
           dispatch: dispatched.length });
       }, error => { throw error; });
+      assert.equal(callbacks.length, before + Number(phase === 'after-render'));
     }
   }
   function servedKeys() {
@@ -110,13 +118,13 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
         });
       });
       assert.equal(new Set(readers.flat()).size, readers.flat().length);
-      step('RootGrant');
+      step('RootGrant', main ? { wire: rows.slice(0, dispatched.length).map(rowToken) } : undefined);
       issue(cut);
       assert(status.every(value => value === 'pending'));
       if (early && cut > 0) {
         attach(cut, 'root');
         assert.equal(callbacks.length, 0);
-        step('AttachPrefix', { attached: cut });
+        step(main ? 'WireAttachPrefix' : 'AttachPrefix', { attached: cut });
       }
     });
     const prefix = rows.slice(0, rootLength).reduce((n, row) => n + row.bytes.length, 0);
@@ -135,11 +143,23 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
       assert.equal(phase, 'suffix');
       assert.equal(dispatch, rows.indexOf(expected) + 1);
     }
+    if (main) {
+      // Project the observed dispatches within the single suffix write.
+      const deliveries = [];
+      for (let i = rootLength; i < dispatched.length; i++) {
+        const designations = callbacks.filter(({ dispatch }) => dispatch === i + 1)
+          .map(call => call.i + 1).sort((a, b) => a - b);
+        deliveries.push(designations);
+        step('ReceiveRow', { wire: rows.slice(0, i + 1).map(rowToken), deliveries: [...deliveries] });
+      }
+    }
+    assert.equal(closes, 0);
     step('Dispatch', mixed ? { served: servedKeys() } : undefined);
     const end = finished(stream, { signal: AbortSignal.timeout(3000) });
     stream.end();
     await end;
     assert.equal(closes, 1);
+    assert.equal(dispatched.length, rows.length);
     assert(stream.writableFinished && stream.readableEnded);
     step('EOFDelivery');
 
@@ -227,11 +247,13 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
         assert.equal(result, results[i]);
         assert.equal(phase, early && i < cut ? 'suffix' : 'after-EOF');
       }
-      step('AttachRest', { attached: C.length, served: servedKeys() });
+      step(main ? 'WireAttachRest' : 'AttachRest', { attached: C.length, served: servedKeys() });
       await setImmediate();
       assert.equal(callbacks.length, C.length);
       assert.equal(mutations, committedMutations);
+      assert.deepEqual(observer.takeRecords(), []);
       sample();
+      C.forEach((chunk, i) => assert.equal(chunk.value, results[i]));
     }
     return { trace, sites, status, beforeRender, keys, text: expected, callbacks, renderRegistrations };
   } finally {
@@ -245,7 +267,7 @@ async function replay(handles, sites, bytes, rows, rootLength, cut, early) {
 }
 
 for (const [name, handles] of Object.entries(owedProfiles)) {
-  if (mixed && !name.endsWith('-alt')) continue;
+  if (mixed && !name.endsWith(main ? '-main' : '-alt')) continue;
   const { rows, rootLength } = fixture(handles);
   const author = { 'x-alt': 'single', 'X-alt': 'repeat' }[name] ?? name;
   const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
@@ -255,10 +277,10 @@ for (const [name, handles] of Object.entries(owedProfiles)) {
   let replayRows = rows;
   if (mixed) {
     const prefix = rows.slice(0, rootLength).reduce((n, row) => n + row.bytes.length, 0);
-    const framed = alternateFraming(name, bytes, prefix, rootLength);
+    const framed = mixedFraming(name, bytes, prefix, rootLength);
     assert.deepEqual(framed.map(({ id, tag, body }) => [id, tag, body]),
       rows.map(({ id, tag, body }) => [id, tag, body]));
-    replayRows = rows.map((row, i) => ({ ...row, role: framed[i].role }));
+    replayRows = rows.map((row, i) => ({ ...row, ...framed[i] }));
     writeFileSync(join(report, label + '-framing.json'), JSON.stringify(framed, null, 2) + '\n');
   }
   const sites = handles.flatMap(({ items, ret, calls }, field) => calls.flatMap((count, reader) =>
@@ -269,7 +291,7 @@ for (const [name, handles] of Object.entries(owedProfiles)) {
   const profileReport = join(report, label);
   mkdirSync(profileReport);
   const cfg = join(profileReport, 'trace.cfg');
-  writeFileSync(cfg, `CONSTANT Profile = "${name}"\nSPECIFICATION ${mixed ? 'AltSafety' : 'SafetySpec'}\nCHECK_DEADLOCK FALSE\n`);
+  writeFileSync(cfg, `CONSTANT Profile = "${name}"\nSPECIFICATION ${safety}\nCHECK_DEADLOCK FALSE\n`);
   for (const early of mixed ? [true, false] : [false]) {
     for (let cut = 0; cut < sites.length; cut++) {
       const evidence = await replay(handles, sites, bytes, replayRows, rootLength, cut, early);

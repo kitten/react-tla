@@ -1,7 +1,6 @@
 ----------------------- MODULE FlightServicedAlternate -----------------------
 EXTENDS FlightServicedList
 
-ASSUME Profile \in {"x-alt", "X-alt"}
 VARIABLES early, attached, served
 all == <<vars, early, attached, served>>
 
