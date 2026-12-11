@@ -85,12 +85,20 @@ LEMMA AuthoredTokenRow ==
 AppendedRoot == reg'[Len(reg)+1]
 AppendedText == EncRowH(C!AbsRow(AppendedRoot))
 
+\* The tail index is local to each run and need not agree across runs.
+QueuedRoot == reg[Len(reg)]
+QueuedText == EncRowH(C!AbsRow(QueuedRoot))
+RootTail ==
+  /\ Len(reg) \in 1 .. Len(reg)
+  /\ QueuedRoot.id = Root /\ QueuedRoot.obj = TRUE
+
 EnqueueResult ==
   /\ reg' = Append(reg, Authored) /\ Len(reg') = Len(reg)+1
   /\ AppendedRoot.id = Root /\ C!AbsRow(AppendedRoot) = Captured
   /\ UNCHANGED <<pend,imp,rdone,in,rcur,rtoks>>
   /\ ~rdone' /\ cpc' = "E7821" /\ RootDebt = 1 /\ RootDebt' = 0
   /\ CallerLedger' /\ WalkSync' /\ Sq(imp') /\ Sq(reg')
+  /\ RootTail' /\ QueuedText' = AppendedText
 
 LEMMA EnqueueCursor ==
   ASSUME CP, HI, C!E7687, CursorBound
@@ -114,7 +122,14 @@ LEMMA LiveRootEnqueue ==
 <1>6. NF \in Nat BY DEF CP
 <1>7. WalkSync' BY <1>6, CallerSync
 <1>8. Text = TokenRow(NF,rtoks) BY <1>4, AuthoredTokenRow
-<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>7, <1>8 DEF EnqueueResult, AppendedText, Text
+<1>9. Len(reg) \in Nat BY SqIs, WG!SeqFacts
+<1>a. Len(reg') \in 1 .. Len(reg') BY ONLY <1>2, <1>9
+<1>b. QueuedRoot' = AppendedRoot BY ONLY <1>2 DEF QueuedRoot, AppendedRoot
+<1>c. AppendedRoot.obj = TRUE BY ONLY <1>3 DEF Authored, C!ObjRow
+<1>10. RootTail' /\ QueuedText' = AppendedText
+  BY ONLY <1>a, <1>b, <1>c, <1>3 DEF RootTail, QueuedRoot, QueuedText, AppendedText, EncRowH, C!AbsRow
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>7, <1>8, <1>10
+  DEF EnqueueResult, AppendedText, Text
 
 \* Only the driver enqueue is asserted. The smaller boundary supplies
 \* completed tokens, not an action, root ID, or transport state.
@@ -151,5 +166,75 @@ THEOREM RetainedRootEnqueue ==
   BY <1>2, <1>3, ExhaustedProjection
 <1>5. RetainedPrefix(NF,in',sel,rcur',rtoks',small) BY <1>2 DEF EnqueueResult
 <1>. QED BY <1>2, <1>4, <1>5 DEF EnqueueResult, AppendedRoot, AppendedText, Text
+
+\* The raw task completes, but K still selects the walk snapshot.
+CompleteResult ==
+  /\ ~rdone /\ rdone' /\ cpc' = "ret" /\ ph' = "walk" /\ rs' # "done"
+  /\ ck'.rcur > NF
+  /\ UNCHANGED <<pend,imp,reg,in,rcur,rtoks,ck,rs,ph,QueuedText>>
+  /\ K(reg, "reg") = ck.reg /\ K(reg, "reg")' = ck.reg
+  /\ UNCHANGED <<SR,SI,K(pend, "pend")>>
+  /\ pend' = Len(imp') + Len(reg')
+  /\ CallerLedger' /\ WalkSync' /\ Sq(imp') /\ Sq(reg') /\ RootTail'
+
+LEMMA LiveRootComplete ==
+  ASSUME NF \in Nat, WalkSync, CallerLedger, Sq(imp), Sq(reg), RootTail,
+         CallerStep, C!E7821
+  PROVE CompleteResult
+<1>1. /\ cpc = "E7821" /\ cpc' = "ret" /\ rdone'
+       /\ UNCHANGED <<pend,imp,reg,in,rcur,rtoks,ck,rs,ph>>
+  BY DEF CallerStep, schedV, joinV, C!E7821, C!symVars
+<1>2. ~rdone /\ ph' = "walk" /\ rs' # "done" /\ ck'.rcur > NF
+  BY <1>1 DEF WalkSync
+<1>3. /\ K(reg, "reg") = ck.reg /\ K(reg, "reg")' = ck.reg
+       /\ UNCHANGED <<SR, SI, K(pend, "pend")>>
+  BY <1>1 DEF K, SI, SR
+<1>4. CallerLedger' /\ Sq(imp') /\ Sq(reg') BY LiveCallerPending
+<1>5. WalkSync' BY CallerSync
+<1>a. RootDebt' = 0 /\ PendingReservation' = 0
+  BY ONLY <1>1 DEF RootDebt, PendingReservation
+<1>b. Len(imp') \in Nat /\ Len(reg') \in Nat BY <1>4, SqIs, WG!SeqFacts
+<1>c. RawPending' BY ONLY <1>4 DEF CallerLedger
+<1>6. pend' = Len(imp') + Len(reg')
+  BY ONLY <1>a, <1>b, <1>c DEF RawPending
+<1>d. reg' = reg BY ONLY <1>1
+<1>7. RootTail' /\ UNCHANGED QueuedText
+  BY ONLY <1>d, RootTail DEF RootTail, QueuedText, QueuedRoot, EncRowH, C!AbsRow
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7 DEF CompleteResult
+
+\* EndWalk uses the saved cursor to commit status, but K now selects
+\* the live queues. Only the root tail's projected tag is singled out.
+ExposeResult ==
+  /\ rdone /\ rdone' /\ rs # "done" /\ rs' = "done"
+  /\ cpc' = "idle" /\ ph' = "retry"
+  /\ UNCHANGED <<pend,imp,reg,in,rcur,rtoks,ck,QueuedText>>
+  /\ K(reg, "reg") = ck.reg /\ K(reg, "reg")' = reg'
+  /\ SI' = Len(imp') /\ K(pend, "pend")' = pend'
+  /\ SR'[Len(reg')] = 0
+  /\ pend' = Len(imp') + Len(reg')
+  /\ CallerLedger' /\ WalkSync' /\ Sq(imp') /\ Sq(reg') /\ RootTail'
+
+LEMMA LiveRootExpose ==
+  ASSUME rdone, WalkSync, CallerLedger, Sq(imp), Sq(reg), RootTail, EndWalk
+  PROVE ExposeResult
+<1>1. /\ cpc = "ret" /\ cpc' = "idle"
+       /\ UNCHANGED <<rdone,pend,imp,reg,in,rcur,rtoks,ck>>
+  BY DEF EndWalk, joinV
+<1>2. ck.rcur > NF /\ rs # "done" BY <1>1 DEF WalkSync
+<1>3. rs' = "done" /\ ph' = "retry" BY <1>2 DEF EndWalk
+<1>4. WalkSync' /\ CallerLedger' BY ReturnSync, ReturnPending DEF CallerLedger
+<1>a. RootDebt' = 0 /\ PendingReservation' = 0
+  BY ONLY rdone, <1>1 DEF RootDebt, PendingReservation
+<1>b. Len(imp') \in Nat /\ Len(reg') \in Nat BY <1>1, SqIs, WG!SeqFacts
+<1>c. RawPending' BY ONLY <1>4 DEF CallerLedger
+<1>5. pend' = Len(imp') + Len(reg')
+  BY ONLY <1>a, <1>b, <1>c DEF RawPending
+<1>6. RootTail' /\ UNCHANGED QueuedText
+  BY <1>1 DEF RootTail, QueuedText, QueuedRoot, EncRowH, C!AbsRow
+<1>7. /\ K(reg, "reg") = ck.reg /\ K(reg, "reg")' = reg'
+       /\ SI' = Len(imp') /\ K(pend, "pend")' = pend'
+       /\ SR'[Len(reg')] = 0
+  BY <1>1, <1>6 DEF K, SI, SR, RootTail, QueuedRoot
+<1>. QED BY <1>1, <1>2, <1>3, <1>4, <1>5, <1>6, <1>7 DEF ExposeResult
 
 ====

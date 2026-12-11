@@ -41,6 +41,17 @@ Sm == INSTANCE RootRetainedEnqueue WITH Pool <- Pool, NF <- SmallNF,
 SmallBefore == <<sin, srcur, srtoks>>
 SmallAfter == <<sin', srcur', srtoks'>>
 
+\* Only the root tail's encoded cells are compared. Neither preceding
+\* queue entries nor the complete scheduler projections are related.
+RetainedQueuedRows(sel) ==
+  /\ RootTail /\ Sm!RootTail
+  /\ \A j \in Ord!Keep(sel) :
+       LET g == Ord!Sg(NF,in,sel)
+           a == Ord!Pos(sel)[j]
+       IN /\ QueuedText[j][2][2] \in DOMAIN g
+          /\ Sm!QueuedText[a] =
+               <<Ord!Slot(a),C!B!ById(g[QueuedText[j][2][2]])>>
+
 \* Both producer edges are premises. Only the appended rows are related
 \* by Pos and Sg, not the surrounding queues or any downstream state.
 THEOREM PairedRetainedRootEnqueue ==
@@ -51,6 +62,7 @@ THEOREM PairedRetainedRootEnqueue ==
          NEW sel, Ord!Ordered(NF,sel), DOMAIN sel = Ord!Idx(SmallNF),
          RetainedPrefix(NF,in,sel,rcur,rtoks,SmallBefore)
   PROVE /\ EnqueueResult /\ Sm!EnqueueResult
+        /\ RetainedQueuedRows(sel)'
         /\ rcur = NF+1 /\ srcur = SmallNF+1
         /\ RetainedPrefix(NF,in',sel,rcur',rtoks',SmallAfter)
         /\ \A j \in Ord!Keep(sel) :
@@ -84,6 +96,38 @@ THEOREM PairedRetainedRootEnqueue ==
   BY <1>4, <1>5, <1>6, <1>a, <1>7, <1>8, ExhaustedProjection DEF SmallBefore
 <1>10. RetainedPrefix(NF,in',sel,rcur',rtoks',SmallAfter)
   BY <1>3, <1>5 DEF EnqueueResult, Sm!EnqueueResult, SmallBefore, SmallAfter
-<1>. QED BY <1>3, <1>5, <1>9, <1>10
+<1>11. RetainedQueuedRows(sel)'
+  BY <1>3, <1>5, <1>9 DEF EnqueueResult, Sm!EnqueueResult, RetainedQueuedRows
+<1>. QED BY <1>3, <1>5, <1>9, <1>10, <1>11
+
+\* Each pair of live edges is supplied separately. The intermediate
+\* relation is a state predicate, not a lockstep scheduling claim.
+THEOREM PairedRetainedRootComplete ==
+  ASSUME Sm!CP, NF \in Nat, SmallNF \in Nat,
+         WalkSync, CallerLedger, Sq(imp), Sq(reg), CallerStep, C!E7821,
+         Sm!WalkSync, Sm!CallerLedger, Sm!Sq(simp), Sm!Sq(sreg),
+         Sm!CallerStep, Sm!C!E7821,
+         NEW sel, RetainedQueuedRows(sel)
+  PROVE CompleteResult /\ Sm!CompleteResult /\ RetainedQueuedRows(sel)'
+<1>1. RootTail /\ Sm!RootTail BY DEF RetainedQueuedRows
+<1>2. CompleteResult BY <1>1, LiveRootComplete
+<1>a. SmallNF \in Nat \ {0} /\ Sm!Cardinality(Pool) <= 3 BY DEF Sm!CP
+<1>3. Sm!CompleteResult BY <1>1, <1>a, Sm!LiveRootComplete
+<1>4. RetainedQueuedRows(sel)'
+  BY <1>2, <1>3 DEF RetainedQueuedRows, CompleteResult, Sm!CompleteResult
+<1>. QED BY <1>2, <1>3, <1>4
+
+THEOREM PairedRetainedRootExpose ==
+  ASSUME Sm!CP, rdone, WalkSync, CallerLedger, Sq(imp), Sq(reg), EndWalk,
+         srdone, Sm!WalkSync, Sm!CallerLedger, Sm!Sq(simp), Sm!Sq(sreg), Sm!EndWalk,
+         NEW sel, RetainedQueuedRows(sel)
+  PROVE ExposeResult /\ Sm!ExposeResult /\ RetainedQueuedRows(sel)'
+<1>1. RootTail /\ Sm!RootTail BY DEF RetainedQueuedRows
+<1>2. ExposeResult BY <1>1, LiveRootExpose
+<1>a. SmallNF \in Nat \ {0} /\ Sm!Cardinality(Pool) <= 3 BY DEF Sm!CP
+<1>3. Sm!ExposeResult BY <1>1, <1>a, Sm!LiveRootExpose
+<1>4. RetainedQueuedRows(sel)'
+  BY <1>2, <1>3 DEF RetainedQueuedRows, ExposeResult, Sm!ExposeResult
+<1>. QED BY <1>2, <1>3, <1>4
 
 ====
