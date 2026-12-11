@@ -1631,6 +1631,10 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
 
 ## Invariants
 
+- INV-REPLAYOWNERS TLA tree/l4/flight-wire/FlightR088.tla#Owners
+- INV-REPLAYROLES TLA tree/l4/flight-wire/FlightR088.tla#Roles
+- INV-REPLAYPRIMARY TLA tree/l4/flight-wire/FlightR088.tla#Primary
+
 - INV-ORDINARY-OPAQUE-CONTENT TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
 - INV-ORDINARY-OPAQUE-PARTITION TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#AliasPartition
 - INV-ORDINARY-OPAQUE-BINDING TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#RoleBinding

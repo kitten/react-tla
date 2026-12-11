@@ -100,7 +100,7 @@ Progress ==
 Next == Progress \/ Park
 Spec == Init /\ [][Next]_vars /\ WF_vars(Progress)
 
-\* @ref LLP 0112#b14
+\* @ref LLP 0112#b14 @invariant INV-REPLAYOWNERS
 Owners ==
   /\ \A j \in DOMAIN published:
        /\ published[j].id \in Ids
@@ -109,7 +109,7 @@ Owners ==
   /\ cursor <= Prefix(written) /\ written <= Len(published)
   /\ closed => (written = 3 /\ cursor = 67)
 
-\* @ref LLP 0112#b14
+\* @ref LLP 0112#b14 @invariant INV-REPLAYROLES
 Roles ==
   /\ root.handles # <<>> =>
        /\ Received(0)
@@ -119,7 +119,7 @@ Roles ==
 
 Tree == <<"main", <<"h1", root.label>>, <<"span", visible[1]>>, <<"span", visible[2]>>>>
 
-\* @ref LLP 0112#b14
+\* @ref LLP 0112#b14 @invariant INV-REPLAYPRIMARY
 Primary ==
   /\ \A i \in Slots: visible[i] # Absent => visible[i] = values[i]
   /\ Done => Tree = <<"main", <<"h1", "$🍐">>, <<"span", "left">>, <<"span", "$right">>>>

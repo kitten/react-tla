@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 35 | 0 | See iterator ledger |
+| Producer and observed-role rows | 35 | 34 | 1 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 60 | 16 | 2 |
 
@@ -1898,4 +1898,16 @@ The shared runner passes all four configs and four registered
 mutants, with the focused two-field swap control retained.
 Arbitrary byte slicing, callbacks and composition/Q61 stay open.
 Totals are 35 producer rows and 60 iterator cells open, sixteen
+bounded cells closed, and two counted FAILs.
+
+
+The audited R-088 batch in `de1068d` closes the exact producer and
+observed-role row under LLP 0112 B14. Safety and fair service both
+exhausted 1,151 distinct states over the two legal publication
+orders and FIFO partitions. Both sealed native schedules conform,
+and the history-sensitive control still distinguishes the orders.
+Both configs and four registered mutants pass the focused shared
+runner, in addition to the native controls. No cutoff or general
+renderer or active-ledger claim follows. Totals are 34 producer rows
+and 60 iterator cells open, one bounded producer row and sixteen
 bounded cells closed, and two counted FAILs.
