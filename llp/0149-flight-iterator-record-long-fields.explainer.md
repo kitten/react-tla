@@ -395,6 +395,52 @@ Prose-only. Each of these is outside the family and stays open:
 - whole-run reachability of a given staged count or hint queue at an
   interior boundary (B6).
 
+### B11: Bounded word, definition chain and field values
+
+The transport reuses the record-return layout and certificate with no
+record yields. The done job publishes all definitions, the writer and
+the owner before any of them can submit. For the checked one-yield
+words, the definition IDs are 3 (and 4 for two fields), with two units
+each. The writer at ID 2 references those IDs. Only the stream's done
+row references ID 2. The transport erases hints at an entry boundary
+and checks the certificate steps, including the close debt.
+
+- `TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#DefinitionChain`
+- `TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#ReadyChain`
+
+The row-boundary reader extends this layout with ordered writer slots
+rather than treating the set of referenced IDs as a field mapping.
+Completed definition rows store their individual payloads at their IDs.
+The terminal demand reads the resolved writer and materializes its fields
+from those definitions. Distinct source values retain their slot and
+equal source values remain equal, without collapsing their IDs. The
+check compares the completed ordered field/value sequence to the source
+record. Payload labels stand for full decoded strings, not byte counts.
+A receipt step accepts one whole row. No inference about byte slicing
+or UTF-8 decoding is made from this check.
+
+- `TLA tree/l4/flight-wire/FlightLongFieldsReturn.tla#FieldValues`
+
+### B12: Bounded demand and service
+
+The row-boundary consumer makes three zero-argument calls in order
+after the root row, each with its reader. The ordinals are the text
+item, the explicit done cell with the returned record, and one surplus
+done with undefined. The last two are pending if issued before the done
+row and readable if issued after it. EOF is not a prerequisite for
+either. The writer is not initialized without terminal demand. No
+callback scheduling or attachment alone is modeled.
+
+Transport service owes producer, flush, drain and row read steps.
+Row-boundary service owes delivery of every row, the hint and EOF.
+Completion of this particular program also owes each of its three
+calls. These are separate checks joined by the checked regular word and
+the common row layout, not an integrated runtime composition.
+
+- `TLA tree/l4/flight-wire/FlightLongFieldsReturn.tla#OrdinalResults`
+- `TLA tree/l4/flight-wire/FlightLongFieldsReturn.tla#OwedProgram`
+- `TLA tree/l4/flight-wire/FlightLongFieldsTransport.tla#TransportDone`
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here
@@ -447,10 +493,12 @@ observation of `r`.
 
 ## Model
 
-No new module. The profiles of B9 are in
+The original profiles of B9 are in
 [`scripts/check-flight-publication-block.sh`](../scripts/check-flight-publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. The proof is B2–B8. A pass shows only that the
-finite profiles satisfy the rules.
+finite profiles satisfy the rules. B11–B12 add the finite transport and
+row-boundary checks described in the
+[Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
 
 ## Rulings
 
