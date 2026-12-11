@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 19 | 16 | See iterator ledger |
+| Producer and observed-role rows | 35 | 19 | 16 | 2 exact R-093 cases in one open row |
 | Iterator families | 13 | 9 | 4 | See cells below |
 | Iterator evidence cells | 78 | 12 | 64 | 2 |
 
@@ -17,7 +17,7 @@ producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
 The second view groups the six evidence dimensions in its iterator family
 ledger. Iterator overlaps are counted in the ledger, not again as new
 producer guarantees. A whole row stays open if any required part is open.
-The two exact allowances are Q65 at the terminal-call cell and Q64 at the
+The two exact iterator allowances are Q65 at the terminal-call cell and Q64 at the
 surplus-call cell of the rejecting-repeatable family.
 
 | Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
@@ -2455,7 +2455,9 @@ projection and conditional React service. The iterator tally is 13 open,
   disagreement as a React bug. The alias partition stays observable.
   The exact audited pairs are unpassed, with an allowance limited to
   those pairs. The React 19.3.1 production replay reproduced the same
-  four words and both alias partitions. Checker enrollment is pending.
+  four words and both alias partitions. Audited enrollment `d4cf385`
+  adds two retained producer FAILs to the pinned report. These are
+  findings within one open row, separate from the iterator cell tally.
 - [R-094](rulings.md#r-094) compares completed runs of the same designated
   consumer program and retains every serviced outcome, including the
   consumed prefix and terminal when designated. An unpaid interrupted

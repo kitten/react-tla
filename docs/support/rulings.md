@@ -1043,7 +1043,8 @@ keeps the alias partition observable. The allowance applies only to
 these two authored pairs and their audited schedules. The check must
 retain the disagreement and record it as a failure. A black-box run on React 19.3.1 webpack Node production reproduced both
 partitions and all four wire digests. The release run does not extend the
-pinned allowance. Checker enrollment is tracked separately. No change to producer
+pinned allowance. The checker retains two FAIL rows under the exact
+R-093 allowances enrolled in `d4cf385`. No change to producer
 behavior or the Q64 and Q65 allowances.
 
 ## R-094
