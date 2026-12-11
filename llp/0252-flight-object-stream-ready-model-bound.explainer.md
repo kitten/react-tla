@@ -1,7 +1,7 @@
 # Successful object stream with a later waiting head and ready models
 
 **Type:** Explainer
-**Status:** Draft
+**Status:** Active
 **Systems:** Q69, pinned webpack Node main production Flight
 **Date:** 2026-12-11
 
@@ -98,22 +98,13 @@ capture, with no capacity state in the model.
 
 ## Rulings
 
-Proposed Q69 bounded credit for the production owner-order and normal
-completion slice of the successful ordinary object ReadableStream row.
-The exact six-item shape in B1 extends the three B8 profiles with a
-ready-model prefix, both supported nonempty direct roles and two ready
-model successors. Credit covers its six Blob placements under full
-normal FIFO service with fair demand through done.
-
-The full matrix row stays open for bounded checking. The production
-bound still lacks empty direct text and view roles, including final
-empty items that use C's bytes, and zero-length view definitions in
-ready models. The matrix also admits the separate B7 development
-`OSR-D` profile. Its timing D, handle attachment, pending-count
-decrement and Promise-job service have a source argument and need
-their own bounded check. Wider ready-item trees, head positions and
-successor counts remain under the existing source premises. This
-ruling assigns no Q60 cutoff or Q62 pass.
+This production slice contributes bounded credit for owner order and
+normal completion to the [row-level ruling](0263-flight-object-stream-development-bound.explainer.md#rulings).
+The six-item author extends the three B8 profiles with a ready-model
+prefix, both supported nonempty direct roles and two ready-model
+successors. Its six Blob placements are checked under full normal FIFO
+service with fair demand through done. The row-level ruling records
+the separate B7 development evidence and the remaining cases.
 
 ## Verification and completion
 
