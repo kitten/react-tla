@@ -6424,6 +6424,38 @@ broader completion cell or establish callback order.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#EventuallyInitialized.
 
+### B42: Deliver direct callbacks on the first f1 yield
+
+In the exact main and alternate B40 roots, the fixed program in the
+[callback evidence](../docs/support/flight-mixed-callback-evidence.md)
+observes the first f1 result with three direct registrations. It makes
+one nested registration inside the first callback. A text definition
+cannot deliver this result. The model row supplies the recipe with its
+definition already present. The client can initialize when the model
+resolves a reserved cell with listeners, or when the first later
+attachment finds a recipe
+(`Source packages/react-client/src/ReactFlightClient.js:1002@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
+Pending registrations are appended and woken in order. An initialized
+cell calls the nested listener inline before the outer callback resumes
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
+`Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`).
+The initialized result is shared by these registrations, not by
+neighboring handles. The order is first, nested, return marker, second,
+third, with the same order for split and post-EOF attachment.
+
+The checked labels distinguish shared retained keys from private
+fast-path sites and record that order only for the selected cell.
+Concrete result shape, receiver, argument and identity are checked
+in the pinned public traces. LLP 0157 B24 gives the repeatable sites.
+No sibling callback, native Promise job, other ordinal or broader
+completion or composition claim follows.
+
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Selection
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Delivery
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Completed
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#WitnessExcluded
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input

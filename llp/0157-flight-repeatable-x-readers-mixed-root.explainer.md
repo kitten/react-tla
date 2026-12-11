@@ -2756,6 +2756,28 @@ initialization of every owed result. Owed completion remains open.
 checks one fixed seven-call program on the repeatable alternate. The
 broader owed-completion cell stays open.
 
+### B24: Two reader sites on the first repeatable yield
+
+Prose-only transfer to the shared check in LLP 0156 B42. In the exact
+main and alternate B23 roots, the first two participating readers of
+f1 both select its first retained ordinal. The middle registration
+uses the second reader's call site, not another call on the first
+cursor. Both sites share a cell and observe the same result because
+the cursors read the one buffer
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+The middle registration joins the same pending list or runs inline
+on the same initialized result. It does not add a second delivery
+of the first registration. The nested callback still runs before the
+first callback resumes. This is an order on one cell only.
+
+A retained surplus ordinal can also be shared by the two main
+readers, but no callback at that ordinal is in the checked program.
+Post-close calls past the frozen buffer have independent chunks and
+results. The alternate exercises both surplus routes without a
+cross-reader surplus pair. The
+[callback evidence](../docs/support/flight-mixed-callback-evidence.md)
+separates logical keys from observed JS chunk and result identity.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the
