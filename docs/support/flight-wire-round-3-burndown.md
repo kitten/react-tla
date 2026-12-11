@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 29 | 6 | See iterator ledger |
+| Producer and observed-role rows | 35 | 28 | 7 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
 | Iterator evidence cells | 78 | 39 | 37 | 2 |
 
@@ -2042,3 +2042,14 @@ allocations and path aliases. The byte partition claim uses the LLP
 0100 row projection; concrete replays sample bytewise, phase and
 whole-word delivery. Other graphs, binary leaves and pressure stay
 outside the ruling. The producer row stays open. Counts are unchanged.
+
+The audited plain-text batch in `503358b` closes one producer row at
+the [LLP 0199 bound](../../llp/0199-flight-plain-text-bound.explainer.md#rulings).
+Four exact root and Promise-field words straddle 1,023 and 1,024
+UTF-16 units even though both payloads exceed 1,024 UTF-8 bytes.
+The model exhausts FIFO receipt and demand, and the pinned adapter
+checks the exact words and observed code units in 8,392 replays.
+All six mutants, four witnesses and three source oracle controls
+reproduced. No wider cutoff follows. Totals are 28 producer rows
+and 39 iterator cells open, seven bounded producer rows and 37
+bounded cells closed, and two counted FAILs.

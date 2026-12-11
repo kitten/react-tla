@@ -11,7 +11,7 @@ import { compileFunction } from 'node:vm';
 import { profiles } from './flight-plain-text-profiles.mjs';
 
 const [arg] = process.argv.slice(2);
-assert(arg, 'usage: NODE_ENV=production node scripts/check-flight-plain-texts-source.mjs <pinned .react directory>');
+assert(arg, 'usage: NODE_ENV=production node scripts/check-flight-plain-text-source.mjs <pinned .react directory>');
 assert.equal(process.env.NODE_ENV, 'production');
 const artifacts = resolve(arg);
 const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
