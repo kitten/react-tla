@@ -50,10 +50,13 @@ VARIABLES
   w   \* the accepted bytes, a function of pl
 vars == <<pl, si, w>>
 
+CutChoices == SUBSET (1 .. N - 1)
+SliceIds(cuts) == [j \in 1 .. N |-> 1 + Cardinality({c \in cuts : c < j})]
+
 Init ==
-  \E f \in Placements, cuts \in SUBSET (1 .. N - 1) :
+  \E f \in Placements, cuts \in CutChoices :
     /\ pl = f
-    /\ si = [j \in 1 .. N |-> 1 + Cardinality({c \in cuts : c < j})]
+    /\ si = SliceIds(cuts)
     /\ w = WordFrom(f, 0)
 Next == UNCHANGED vars
 Spec == Init /\ [][Next]_vars

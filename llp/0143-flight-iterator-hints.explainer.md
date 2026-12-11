@@ -518,6 +518,25 @@ Prose-only. Each of these is outside the family and stays open:
   use, a debug destination and the tee.
 - **A consumer that depends on hints.** See B9.
 
+### B11: Check demand at the hint erasure boundary
+
+TLA tree/l4/flight-wire/FlightHintDemand.tla#FrameAgreement
+TLA tree/l4/flight-wire/FlightHintDemand.tla#OrdinalResults
+TLA tree/l4/flight-wire/FlightHintDemand.tla#OwedProgram
+
+At the bounded profile in the [Q69 proposal](../docs/support/flight-hint-demand-bound.md),
+replay the hinted slices and re-split slices side by side. The two
+client projections get the same call at each demand step but compute
+its readiness from their own parsed regular rows. An early call waits
+for its row. An empty yield becomes ready at its text completion,
+and the terminal call and an already requested surplus call become
+readable at the payload-free `C`. A late surplus call reads done with
+`undefined` without waiting for another row. Normal EOF changes
+none of those results. With slice, EOF and next-call service, the
+three-call owed program finishes on both sides. The comparison is
+of readiness and `{done, value}`, not the raw chunk status, object
+identity or listener delivery.
+
 ## Boundary contract
 
 **Producer.** The LLP 0126 B1 profile and premises for `g`, the
