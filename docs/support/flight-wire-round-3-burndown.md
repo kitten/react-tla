@@ -2454,7 +2454,8 @@ projection and conditional React service. The iterator tally is 13 open,
 - [R-093](rulings.md#r-093) rules the pinned mixed closed-outline Map/Set
   disagreement as a React bug. The alias partition stays observable.
   The exact audited pairs are unpassed, with an allowance limited to
-  those pairs. Release verification and checker enrollment are separate.
+  those pairs. The React 19.3.1 production replay reproduced the same
+  four words and both alias partitions. Checker enrollment is pending.
 - [R-094](rulings.md#r-094) compares completed runs of the same designated
   consumer program and retains every serviced outcome, including the
   consumed prefix and terminal when designated. An unpaid interrupted
