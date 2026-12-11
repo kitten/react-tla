@@ -2716,3 +2716,14 @@ result's missing symbol arrives. Both first-result subscriptions then
 grant the same object. This supplements LLP 0249 for the fixed
 late-pipe pressure schedules. The broader joint row stays open.
 Producer totals remain 17 open and 18 bounded closed.
+
+### Q69 archived rejecting-word framing
+
+[LLP 0277](../../llp/0277-flight-rejecting-x-framing.explainer.md#rulings)
+records bounded framing credit for the three archived complete Q64 and
+Q65 words. The audit reproduced 100 quotient states and six faults.
+The interval reduction preserves completed-row dispatch across every
+positive contiguous offer of those words. Broader publication and
+final-empty dispatch remain open. All serviced outcomes stay in the
+comparison, and the iterator tally stays four open, 72 bounded closed,
+and two counted FAILs.
