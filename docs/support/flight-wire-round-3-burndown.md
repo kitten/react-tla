@@ -8,7 +8,7 @@ with no qualified pass.
 
 | Inventory | Units | Open | Formally closed | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
-| Producer and observed-role rows | 35 | 18 | 17 | 2 exact R-093 cases in one open row |
+| Producer and observed-role rows | 35 | 17 | 18 | 2 exact R-093 cases in one open row |
 | Iterator families | 13 | 1 | 12 | See cells below |
 | Iterator evidence cells | 78 | 4 | 72 | 2 |
 
@@ -2550,3 +2550,16 @@ the positive bound, with both exact R-093 failures retained. The joint
 producer row stays open for broader registration and schedules, including
 late symbol writers and flush pressure. The tally stays at 18 open and
 17 bounded closed.
+
+### Q69 accepted scalar abort
+
+[LLP 0264](../../llp/0264-flight-ordinary-terminal-evidence.explainer.md#rulings)
+closes the fixed attached three-sibling cut with the kept scalar
+written and fulfilled before abort. Both cancelled siblings retain
+their original slots and receive one shared revived Error with the
+authored digest and mode-specific message. The independent audit
+reproduced twelve public cases across the pin and React 19.3.1.
+The model exhausted 9,352 distinct states and the combined branch
+caught all fifteen named abort faults. The capacity-paused
+queued-unwritten cut retains source and model evidence under LLP
+0108 B9. Producer totals are 17 open and 18 bounded closed.
