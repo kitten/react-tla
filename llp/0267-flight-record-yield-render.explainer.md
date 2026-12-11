@@ -101,6 +101,8 @@ B2–B4, LLP 0162 B1–B8 and B11, and LLP 0254 B1–B3.
 
 ## Invariants
 
+- INV-DEMANDRENDERRECORD TLA tree/l4/flight-wire/FlightDemandRender.tla#RecordReadiness
+
 B1 checks that the ready prefix contains the ordered definitions and
 the appropriate writer before a readable yield or a grant. The
 existing LLP 0254 position, stability, commit and fairness properties

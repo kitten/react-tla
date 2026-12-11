@@ -157,7 +157,7 @@ CommitTransfer ==
 OwedCommit == <>(eof /\ host # <<>>)
               /\ (reg = "waiting" ~> reg = "granted")
               /\ ((kind = "settle" /\ reg = "granted") ~> job)
-\* @ref LLP 0267#b1
+\* @ref LLP 0267#b1 @invariant INV-DEMANDRENDERRECORD
 RecordReadiness ==
   Records =>
     /\ \A i \in 1..Len(DefinitionRows) :
