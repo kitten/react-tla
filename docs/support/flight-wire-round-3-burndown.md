@@ -2276,3 +2276,11 @@ passed. This extends the earlier alternate-only slice to exactly
 one main and one alternate per family. Counts are 27 producer
 rows and 18 iterator cells open, eight bounded producer rows and
 58 bounded cells closed, and two counted FAILs.
+
+The audited mixed-root native-adoption batch in `f1a5215` records
+LLP 0156 B44 and LLP 0157 B26 as selected-site slices. Both graphs
+exhausted 29,196 states. Fifteen faults and 12 witnesses fired, and
+75 pinned traces conformed with four rejections. The checked program
+schedules one adoption and observes assimilation separately from its
+user reaction. Competing adoptions and cross-handle order remain
+outside the scope. Counts are unchanged.

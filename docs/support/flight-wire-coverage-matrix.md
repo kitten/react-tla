@@ -1109,8 +1109,9 @@ composition/Q61 remain outside the ruling.
 
 [The mixed-root direct callback slice](flight-mixed-callback-evidence.md)
 covers only the first `f1` yield in the four exact programs. The
-broader LLP 0156 and LLP 0157 cells stay open for other ordinals,
-cross-handle order and native Promise jobs.
+same evidence note also records one native adoption at selected
+LLP 0156 and LLP 0157 sites. Other ordinals, competing adoptions
+and cross-handle order keep the broader cells open.
 
 [The mixed-root slicing ruling](flight-mixed-iterator-slices.md)
 closes one word/blocks/slicing cell each in LLPs 0156–0157 for the
