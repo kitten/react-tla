@@ -1,5 +1,5 @@
 ---- MODULE RootRetainedEnqueuePair ----
-EXTENDS RootRetainedEnqueue
+EXTENDS RootRetainedFlush
 
 CONSTANT SmallNF
 
@@ -14,7 +14,7 @@ VARIABLES
   sckc, schead, swire, scraw, sdem0, sskip, searly, sseen, swres, sflowBy,
   sdrainW, sheld
 
-Sm == INSTANCE RootRetainedEnqueue WITH Pool <- Pool, NF <- SmallNF,
+Sm == INSTANCE RootRetainedFlush WITH Pool <- Pool, NF <- SmallNF,
           lab <- slab, in <- sin, cpc <- scpc, rcur <- srcur,
           rtoks <- srtoks, rid <- srid, rdone <- srdone, ptask <- sptask,
           done <- sdone, reg <- sreg, tid <- stid, tok <- stok, pc <- spc,
@@ -129,5 +129,31 @@ THEOREM PairedRetainedRootExpose ==
 <1>4. RetainedQueuedRows(sel)'
   BY <1>2, <1>3 DEF RetainedQueuedRows, ExposeResult, Sm!ExposeResult
 <1>. QED BY <1>2, <1>3, <1>4
+
+\* Both guards and both actual writes are premises. Capacity choices are
+\* independent. Only the two appended entries are compared.
+THEOREM PairedRetainedRootFlush ==
+  ASSUME Sm!CP, NF \in Nat,
+         RootAtHead, RegReady, FlushReg, Completed(NF+1,QueuedRoot.toks),
+         Sq(imp), Sq(reg), Sq(wire), SchedulePending, rdone <=> rs = "done",
+         Sm!RootAtHead, Sm!RegReady, Sm!FlushReg, Sm!Completed(SmallNF+1,Sm!QueuedRoot.toks),
+         Sm!Sq(simp), Sm!Sq(sreg), Sm!Sq(swire), Sm!SchedulePending, srdone <=> srs = "done",
+         NEW sel, RetainedQueuedRows(sel)
+  PROVE /\ RootFlushResult /\ Sm!RootFlushResult
+        /\ RootWrite.tag = "reg" /\ Sm!RootWrite.tag = "reg"
+        /\ \A j \in Ord!Keep(sel) :
+             LET g == Ord!Sg(NF,in,sel)
+                 a == Ord!Pos(sel)[j]
+             IN /\ RootWrite.json[j][2][2] \in DOMAIN g
+                /\ Sm!RootWrite.json[a] =
+                     <<Ord!Slot(a),C!B!ById(g[RootWrite.json[j][2][2]])>>
+<1>1. RootTail /\ Sm!RootTail BY DEF RetainedQueuedRows
+<1>2. RootFlushResult BY <1>1, LiveRetainedRootFlush
+<1>3. SmallNF \in Nat \ {0} /\ Sm!Cardinality(Pool) <= 3 BY DEF Sm!CP
+<1>4. Sm!RootFlushResult BY <1>1, <1>3, Sm!LiveRetainedRootFlush
+<1>5. /\ RootWrite = [tag |-> "reg", json |-> QueuedText]
+      /\ Sm!RootWrite = [tag |-> "reg", json |-> Sm!QueuedText]
+  BY <1>2, <1>4 DEF RootFlushResult, Sm!RootFlushResult
+<1>. QED BY <1>2, <1>4, <1>5 DEF RetainedQueuedRows
 
 ====
