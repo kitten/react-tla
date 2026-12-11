@@ -1576,3 +1576,11 @@ dispatch and 80 startup obligations (summaries 84 and 81). Retaining
 the root in the batch left both directions open. Omitting the join
 component broke the follower witness. Early Pipe and BeginRead remain
 possible outside this match. No coverage unit closes.
+
+The audited walk entry in `a8d1932` checks the actual BeginWalk step
+from the first RetryRoot tuple. It enters R3668 and saves the live
+snapshot, preserving the input and startup projections while the
+caller becomes busy. All 31 obligations closed and the wrong saved
+pending count left the snapshot equality open. The converse and
+deleted follower extension still need the caller abstraction
+equalities. No coverage unit closes.
