@@ -1,7 +1,11 @@
 #!/bin/sh
-# Usage: $0 <lock-matched offline worktree> <new report directory>
+# Usage: $0 <lock-matched offline worktree> <new report directory> [--record-yields]
 set -eu
-test "$#" = 2
+case ${3-} in
+  '') test "$#" = 2; set -- "$1" "$2" zero mixed hint ;;
+  --record-yields) test "$#" = 3; set -- "$1" "$2" one-record adjacent-records record-text ;;
+  *) exit 2 ;;
+esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 artifacts=$(CDPATH= cd -- "$1" && pwd)
 cmp "$root/pnpm-lock.yaml" "$artifacts/pnpm-lock.yaml"
@@ -13,7 +17,8 @@ esac
 mkdir "$2"
 report=$(CDPATH= cd -- "$2" && pwd)
 cd "$root/tree/l4/flight-wire"
-for profile in zero mixed hint; do
+shift 2
+for profile do
   sed "s/\"mixed\"/\"$profile\"/" FlightDemandRender.cfg >"$report/$profile.cfg"
   "$engine" -workers 4 -coverage 1 -config "$report/$profile.cfg" FlightDemandRender >"$report/$profile.log" 2>&1
   rg -q 'Model checking completed. No error has been found' "$report/$profile.log"

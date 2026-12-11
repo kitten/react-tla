@@ -9,10 +9,12 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { recordProfiles } from '../../../scripts/flight-record-yield-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
 
 const [artifactArg, reportArg, mode] = process.argv.slice(2);
-const composition = mode === '--composition';
+const recordYields = mode === '--record-yields';
+const composition = mode === '--composition' || recordYields;
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
@@ -39,7 +41,11 @@ function capture(runner, args) {
 
 const longYield = 'é'.repeat(2048);
 const longReturn = 'é'.repeat(1366);
-const inputs = [
+const inputs = recordYields ? Object.entries(recordProfiles).map(([name, profile]) => ({
+  name, yields: profile.items, surplus: 3 - profile.items.length, profile,
+  bytes: capture('check-flight-iterator-callbacks-source.mjs',
+    ['--record-yields', artifacts, report, name]),
+})) : [
   ...[
     ['zero', []], ['mixed', [[1], '', 'é']],
     ['hint-0', ['']], ['hint-1', ['']], ['hint-2', ['']],
@@ -80,6 +86,7 @@ function Position({ chunk, kind }) {
   if (kind === 'array') value = String(result.value[0]);
   if (kind === 'number') value = String(result.value);
   if (kind === 'record') value = String(result.value.leaf);
+  if (kind === 'xy') value = result.value.x + '|' + result.value.y;
   if (kind === 'string') value = result.value;
   return h('p', null, (result.done ? 'done:' : 'yield:') + (kind === 'undefined' ? '' : value));
 }
@@ -226,18 +233,30 @@ async function checkComposition() {
   async function rendererPaths() {
     const { result } = await inspector.post('Profiler.takePreciseCoverage');
     const renderer = result.find(({ url }) => url.endsWith('/react-dom-client.production.js'));
-    return Object.fromEntries((renderer?.functions ?? [])
+    const paths = Object.fromEntries((renderer?.functions ?? [])
       .filter(({ functionName }) => ['trackUsedThenable', 'attachContextPreservingListener',
         'pingSuspendedRoot', 'resolveRetryWakeable'].includes(functionName))
       .map(({ functionName, ranges }) => [functionName, ranges[0].count]));
+    if (recordYields) paths.settle = 0;
+    if (recordYields && renderer) {
+      const source = readFileSync(new URL(renderer.url), 'utf8');
+      const settle = renderer.functions.find(({ ranges: [range] }) =>
+        source.slice(range.startOffset, range.endOffset) ===
+          'function () {\n      return resolve();\n    }');
+      paths.settle = settle?.ranges[0].count ?? 0;
+    }
+    return paths;
   }
 
   async function render(input, slices, dispatches, policy) {
-    const { yields, surplus } = input;
+    const { yields, surplus, profile } = input;
     const count = yields.length + 1 + surplus;
-    const kinds = [...yields.map(value => Array.isArray(value) ? 'array' : 'string'),
-      ...Array(1 + surplus).fill('undefined')];
-    const expected = [...yields.map(value => ['p', 'yield:' + value]),
+    const kinds = Object.freeze([...yields.map(value =>
+      Array.isArray(value) ? 'array' : typeof value === 'string' ? 'string' :
+        Object.hasOwn(value, 'leaf') ? 'record' : 'xy'),
+      ...Array(1 + surplus).fill('undefined')]);
+    const expected = [...yields.map((value, i) => ['p', 'yield:' +
+      (kinds[i] === 'record' ? value.leaf : kinds[i] === 'xy' ? value.x + '|' + value.y : value)]),
       ...Array(1 + surplus).fill(['p', 'done:'])];
     const container = document.createElement('div');
     document.body.append(container);
@@ -249,11 +268,14 @@ async function checkComposition() {
     const rows = [];
     const demand = [];
     let root, frame = -1, regular = 0, eof = false, submitted = false, suspended;
-    const closeRow = 3 + yields.length;
-    const pending = policy === 'root' || policy === 'intermediate';
+    const closeRow = 3 + (profile?.rows.length ?? yields.length);
+    const writer = profile && 2 + profile.fill;
+    const pending = ['root', 'intermediate', 'definition'].includes(policy);
+    const wakes = [];
+    let sequence;
     function request(n) {
       while (cells.length < n) {
-        cells.push(root.sequence.next());
+        cells.push(sequence.next());
         demand.push({ ordinal: cells.length, frame, regular, eof });
       }
     }
@@ -275,6 +297,7 @@ async function checkComposition() {
       await rendererPaths();
       createFromNodeStream(stream, manifest).then(value => {
         root = value;
+        sequence = root.sequence;
         if (policy === 'root') {
           request(count);
           submit();
@@ -282,21 +305,40 @@ async function checkComposition() {
       });
       for (const [index, bytes] of slices.entries()) {
         frame = index;
+        const observe = profile && suspended && regular < writer;
+        if (observe) await rendererPaths();
+        const before = rows.length;
         if (bytes.length) stream.write(bytes);
         assert.equal(mutations.takeRecords().length, 0);
+        if (observe) {
+          const paths = await rendererPaths();
+          wakes.push({ regular, ...paths });
+          const [[, [id, tag]] = []] = rows.slice(before);
+          if (tag === 84 && id !== 1) assert.equal(paths.settle, 0);
+          if (regular === writer) {
+            assert(paths.settle > 0, 'selected writer did not deliver a React wake');
+          }
+        }
         if (!root) continue;
         if (policy === 'intermediate' && regular === 2) request(1);
         if (policy === 'intermediate' && !submitted && regular === 3 && regular < closeRow) {
           request(count);
           submit();
         }
+        if (profile && regular === 2 && ['definition', 'model', 'close'].includes(policy)) {
+          request(count);
+        }
+        if ((policy === 'definition' && regular === writer - 1) ||
+            (policy === 'model' && regular === writer)) submit();
         if (policy === 'split-EOF' && regular === 2) request(1);
         if (policy === 'close' && regular === closeRow && !submitted) {
           request(count);
           submit();
         }
         if (pending && submitted && !suspended) {
-          await until(() => container.querySelector('main > i'), 'owed fallback did not commit');
+          await until(() => profile
+            ? container.firstElementChild?.children[profile.focus - 1]?.localName === 'i'
+            : container.querySelector('main > i'), 'owed fallback did not commit');
           suspended = await rendererPaths();
           assert(suspended.trackUsedThenable > 0);
           assert(suspended.attachContextPreservingListener > 0);
@@ -316,7 +358,8 @@ async function checkComposition() {
       await until(() => container.querySelectorAll('main > p').length === count,
         'owed primary tree did not commit');
       const paths = await rendererPaths();
-      if (pending) assert(paths.pingSuspendedRoot > 0 || paths.resolveRetryWakeable > 0);
+      if (pending) assert([paths, ...wakes].some(sample =>
+        sample.pingSuspendedRoot > 0 || sample.resolveRetryWakeable > 0));
       assert(paths.trackUsedThenable > 0);
       assert.deepEqual(rows, dispatches);
       assert.equal(container.children.length, 1);
@@ -324,7 +367,7 @@ async function checkComposition() {
       const tree = Array.from(container.firstElementChild.children, node =>
         [node.localName, node.textContent]);
       assert.deepEqual(tree, expected);
-      return { demand, rows, suspended, paths, tree };
+      return { demand, rows, suspended, wakes, paths, tree };
     } finally {
       delete globalThis.__rtlaFlightClient;
       mutations.disconnect();
@@ -351,7 +394,14 @@ async function checkComposition() {
       const cuts = [...new Set(recipe.flatMap(({ end, dispatch }) => [end, dispatch]))].sort((a, b) => a - b);
       const original = split(input.bytes, cuts);
       const variants = [['authored', original]];
-      if (input.name.startsWith('hint-')) {
+      if (recordYields) {
+        assert.deepEqual(recipe.map(({ row }) => row), [
+          [0, 72, 'D"https://example.test"'],
+          [1, 120, ''], [0, 0, '{"h":null,"sequence":"$1"}'],
+          ...input.profile.rows, [1, 67, ''],
+        ]);
+        variants.push(['erased', [Buffer.alloc(0), ...original.slice(1)]]);
+      } else if (input.name.startsWith('hint-')) {
         const hint = recipe.findIndex(({ row }) => row[1] === 72);
         assert.equal(hint, 0);
         assert.equal(original[0].length, recipe[hint].end);
@@ -366,7 +416,9 @@ async function checkComposition() {
         variants.push(['successor', [...prefix, hintBytes, close.subarray(0, 1), close.subarray(1)]]);
         variants.push(['resplit', [...prefix, close.subarray(0, 1), Buffer.alloc(0), close.subarray(1)]]);
       }
-      for (const policy of ['root', 'intermediate', 'close', 'split-EOF', 'EOF']) {
+      const policies = recordYields ? ['root', 'definition', 'model', 'close', 'split-EOF', 'EOF'] :
+        ['root', 'intermediate', 'close', 'split-EOF', 'EOF'];
+      for (const policy of policies) {
         if (input.name === 'zero' && policy === 'intermediate') continue;
         const results = {};
         for (const [name, slices] of variants) {

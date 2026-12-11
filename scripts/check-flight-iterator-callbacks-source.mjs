@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
 
 import { loadProductionFlight } from './flight-production-replay.mjs';
+import { recordProfiles } from './flight-record-yield-fixture.mjs';
 import { produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
 
 const blobs = process.argv[2] === '--blob-outcomes';
@@ -30,26 +31,6 @@ assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding
 const load = createRequire(join(source, 'build/node_modules/react/package.json'));
 const href = 'https://example.test';
 const hinted = label => label.startsWith('hint-');
-
-const firstLeaf = '$' + 'a'.repeat(1365);
-const secondLeaf = 'é'.repeat(1366);
-const thirdLeaf = 'b'.repeat(1366);
-const recordProfiles = {
-  'one-record': {
-    items: [{ leaf: firstLeaf }], focus: 1, label: 'record-item', fill: 2,
-    rows: [[2, 84, firstLeaf], [1, 0, '{"leaf":"$2"}']],
-  },
-  'adjacent-records': {
-    items: [{ x: firstLeaf, y: secondLeaf }, { leaf: thirdLeaf }],
-    focus: 2, label: 'record-second', fill: 5,
-    rows: [[2, 84, firstLeaf], [3, 84, secondLeaf], [1, 0, '{"x":"$2","y":"$3"}'],
-      [4, 84, thirdLeaf], [1, 0, '{"leaf":"$4"}']],
-  },
-  'record-text': {
-    items: [{ leaf: firstLeaf }, 'é'], focus: 1, label: 'record-item', fill: 2,
-    rows: [[2, 84, firstLeaf], [1, 0, '{"leaf":"$2"}'], [1, 84, 'é']],
-  },
-};
 
 if (capture) {
   const { createElement } = load('react');

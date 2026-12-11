@@ -149,3 +149,27 @@ NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
 ```
 
 Expect three exhausted graphs and 69 positive composition replays.
+
+## Record-yield composition replay
+
+[LLP 0267](../../../llp/0267-flight-record-yield-render.explainer.md)
+uses the exact three record-yield captures from the callback fixture.
+Each hint-bearing capture is paired with its erasure at the same
+regular-row landmarks. The six schedules submit in the root grant,
+after the selected record's last definition, after its model,
+after close, with demand split across EOF, or wholly after EOF.
+The definition, model and close schedules reserve all four positions
+at the root boundary. The pending schedules observe the selected
+fallback and production React registration paths. Coverage around
+individual dispatches checks that definition rows do not invoke
+React's native wake resolver and the selected model does. The final
+container checks every position, including both fields of the first
+adjacent record.
+
+```sh
+scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --record-yields
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --record-yields
+```
+
+Expect three exhausted graphs and 36 positive composition replays.

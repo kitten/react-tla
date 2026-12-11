@@ -2,7 +2,13 @@
 EXTENDS Naturals, Sequences
 
 CONSTANT Profile
-ASSUME Profile \in {"zero", "mixed", "hint"}
+Records == Profile \in {"one-record", "adjacent-records", "record-text"}
+ASSUME Records \/ Profile \in {"zero", "mixed", "hint"}
+
+R == INSTANCE FlightIteratorCallbacks WITH Focus <- 1,
+  front <- 0, issued <- 0, eof <- FALSE, phase <- "absent",
+  regs <- <<>>, waiting <- <<>>, calls <- <<>>, grants <- <<>>,
+  native <- "idle", jobEOF <- FALSE
 
 H == INSTANCE FlightHintDemand WITH NReg <- 4, EmptyRows <- {3},
   NHint <- 1, RLen <- 2, HLen <- 1, Want <- 3, Fault <- "none",
@@ -13,10 +19,13 @@ S == INSTANCE FlightSingleShot WITH
   read <- 0, issued <- 0, results <- <<>>, eof <- FALSE
 
 Hint == Profile = "hint"
-Last == IF Hint THEN 4 ELSE S!Last
-Want == IF Hint THEN 3 ELSE S!Want
+Last == IF Records THEN 2 + R!CloseAt ELSE IF Hint THEN 4 ELSE S!Last
+Want == IF Records THEN R!Want ELSE IF Hint THEN 3 ELSE S!Want
 Sites == 1..Want
-Due(i) == IF Hint THEN H!Due(i) ELSE S!Due(i)
+Due(i) ==
+  IF Records THEN
+    IF i < R!Terminal THEN <<"yield", R!Items[i]>> ELSE <<"done", FALSE>>
+  ELSE IF Hint THEN H!Due(i) ELSE S!Due(i)
 Pending == <<"pending", FALSE>>
 Uncalled == <<"uncalled", FALSE>>
 
@@ -44,7 +53,16 @@ Init ==
   /\ reg = "none" /\ kind = "none" /\ grant = Uncalled /\ job = FALSE
   /\ reads = <<>> /\ host = <<>>
 
-Writer(i) == IF i + 2 < Last THEN i + 2 ELSE Last
+DefinitionRows ==
+  CASE Profile = "adjacent-records" -> <<<<3, 4>>, <<6>>>>
+    [] Profile = "one-record" -> <<<<3>>>>
+    [] Profile = "record-text" -> <<<<3>>, <<>>>>
+    [] OTHER -> <<>>
+Writer(i) ==
+  IF Records THEN
+    IF i = 1 THEN (IF Profile = "adjacent-records" THEN 5 ELSE 4)
+    ELSE IF i < R!Terminal THEN R!CloseAt + 1 ELSE Last
+  ELSE IF i + 2 < Last THEN i + 2 ELSE Last
 Answer(n, i) == IF n >= Writer(i) THEN Due(i) ELSE Pending
 
 Slice ==
@@ -139,4 +157,11 @@ CommitTransfer ==
 OwedCommit == <>(eof /\ host # <<>>)
               /\ (reg = "waiting" ~> reg = "granted")
               /\ ((kind = "settle" /\ reg = "granted") ~> job)
+\* @ref LLP 0267#b1
+RecordReadiness ==
+  Records =>
+    /\ \A i \in 1..Len(DefinitionRows) :
+         /\ \A d \in 1..Len(DefinitionRows[i]) : DefinitionRows[i][d] < Writer(i)
+         /\ cells[i] = Due(i) => rows >= Writer(i)
+    /\ reg = "granted" => rows >= Writer(slot)
 ====
