@@ -1800,3 +1800,12 @@ runs; seven other cases carry prior focused parity evidence. The
 reported full-suite time lacks a retained audit log, so it is not
 an audited throughput result. No coverage changes: 35 producer
 rows and 76 iterator cells open, zero closed, two counted FAILs.
+
+The audited Date–Blob batch in `1799a58` checks an abstract Q60
+completed-cell observation, including the Date-erased base, and a
+pinned item/client boundary. Everystate reproduced four models
+and 20 detected mutants. The pinned adapter reproduced 384 cases
+and six controls. It supplies the client chunk and does not run
+terminal emission or actual Blob wire delivery, so terminal and
+drain remain open. Counts remain 35 producer rows and 76 iterator
+cells open, zero closed, two counted FAILs.
