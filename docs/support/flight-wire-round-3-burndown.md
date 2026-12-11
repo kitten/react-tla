@@ -1717,3 +1717,12 @@ append clears root debt, not the root task, and leaves pending and
 imports unchanged. The audit closed 118 obligations and the literal
 ID control left one open. The smaller boundary is supplied; no
 smaller enqueue, wire correspondence or coverage is inferred.
+
+The audited paired enqueue in `901369a` compares both actual
+appended root rows under Pos and Sg at supplied E7687 actions with
+per-run ledgers. Each action clears root debt without setting rdone,
+and preserves its own pending count and import queue. The prior
+one-run endpoint is unchanged. The audit closed 123 one-run and 33
+paired obligations with matching summaries. Dropping the smaller
+action, copying IDs or changing accounting leaves the intended
+obligations open. No matched existence, wire or coverage is proved.
