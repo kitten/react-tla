@@ -1549,3 +1549,10 @@ decoder queues, empty reference maps and producer counters match the
 startup interface. The audit reproduced 73 obligations and both
 negative controls. The witness ends at Init, not a run extension,
 temporal product invariant, scheduling result or coverage closure.
+
+The audited startup extraction in `5c87e58` identifies RunFirst and
+its exact post-state from Init within the four selected startup
+scheduler actions. Input and empty queues are preserved. The audit
+reproduced 47 obligations and rejected both controls. Pipe and
+BeginRead remain possible outside that subset. No follower successor,
+full startup matching or coverage unit is proved.
