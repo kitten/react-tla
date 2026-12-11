@@ -2802,3 +2802,13 @@ halts. A lazy wake remains separate from the retry result. Concrete
 weak producer-to-receiver correspondence and broader retry and alias
 graphs remain open. R-099 keeps its separate successful lazy scope.
 Producer totals remain 15 open and 20 bounded closed.
+
+### Q69 nested strong reservation service
+
+[LLP 0283](../../llp/0283-flight-reservation-service.explainer.md#rulings)
+checks both strong lookups, fair service, and the later alias and
+distinct copy under a supplied same-array certificate. The audit
+reproduced 3,962 distinct states and eight faults. The historical
+word receives the definition before the forwarding row. The reverse
+order is abstract only. Public-author reachability remains open,
+and producer totals remain 15 open and 20 bounded closed.

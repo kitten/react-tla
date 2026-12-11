@@ -24,7 +24,8 @@ The original row names the reserved ID. Successful retry publishes a
 forward at that ID to the winning definition. The later reuse publishes
 after the forward and still names the winning definition. Publication
 and receipt have separate cuts. Receipt takes the head of the published
-suffix. The winning definition can arrive on either side of the forward.
+suffix. The historical FIFO has the definition before the forward.
+The reverse order is a separate abstract schedule.
 
 ### B2: The two strong lookups wait at different cuts
 
@@ -101,5 +102,8 @@ temporal control exits 13 on its designated property.
 Reachability probes found the early outer lookup waiting for the reserved
 row, the early inner lookup waiting for definition receipt, and the late
 inner lookup waiting for initialization. Both demand profiles reached all
-three observations with either FIFO order between the reserved row and
-the definition. LLP references and property pairing passed.
+three observations on the captured definition-first order and on the
+abstract reverse order. The early wait for definition receipt occurs
+only in the reverse order. In the captured order the definition can be
+received and still await initialization. LLP references and property
+pairing passed.
