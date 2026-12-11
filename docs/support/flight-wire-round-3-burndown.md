@@ -1584,3 +1584,11 @@ caller becomes busy. All 31 obligations closed and the wrong saved
 pending count left the snapshot equality open. The converse and
 deleted follower extension still need the caller abstraction
 equalities. No coverage unit closes.
+
+The audited abstraction ingredients in `75b5f60` align the two
+initial caller records and identify the raw startup override values
+without changing the BeginWalk endpoint. All 63 obligations closed and
+the symbol-next control left one of the 32 new obligations open. The
+full saved caller abstraction still needs the regular queue constructor
+and fieldwise record assembly. The exact tuple converse and deleted
+follower walk extension remain open. No coverage unit closes.
