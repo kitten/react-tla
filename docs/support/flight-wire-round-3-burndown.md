@@ -2102,3 +2102,11 @@ observations were rejected. The root pays once and two result rows
 are still owed after the stop. The existing Q48 checks remain
 intact. B13 stays open for ledger-row stops, staging overflow,
 repeated stops and other authors. Counts are unchanged.
+
+The audited native-constructor batch in `0b7c09e` records the LLP
+0098 B5 slice for two distinct equal Blobs and fixed FormData.
+The two fair graphs exhausted 2,378 and 1,102 states. Five witnesses
+and five mutants fired. Twelve pinned replays checked order, bytes,
+MIME and separate allocations. Shared constructor identity and
+authored File metadata remain outside this slice. The broader
+producer row stays open, and counts are unchanged.
