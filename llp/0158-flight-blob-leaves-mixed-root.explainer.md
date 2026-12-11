@@ -79,7 +79,7 @@ at root fields and Promise results, also at the end of fresh nested
 record and array paths and in fresh Maps and Sets at root fields, at
 the end of such paths or as the whole result of a Promise.
 
-B35 adds checked evidence for a finite single-shot slice of B12.
+B35–B37 add checked evidence for a finite single-shot slice of B12.
 The rest is a source proof in prose for every finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
 advances Q62 coverage for this class only. The Q62 coverage requirement
@@ -9781,6 +9781,43 @@ specified same-cell nested attachment. The source samples check actual
 outcomes and object identity, which the model represents symbolically.
 See the [verification record](../docs/support/flight-blob-outcome-callback-evidence.md)
 for the profiles and limits.
+### B37: Check the fixed Blob outcome words at positive FIFO cuts
+
+Use the B35 producer with the two fixed read profiles and the three
+captured schedules. The yield's Blob block may precede the return
+writer, or the writer and `C` may precede both Blob blocks in either
+block order. This is evidence for that word/blocks/slicing cell only.
+
+The yield holder precedes its block. The return writer holds the
+return Blob marker and precedes its own block and the closing row
+that references the writer. Each block contains one or two positive
+`o` definitions in window order and then the model referencing those
+definitions in the same order. The server queues each binary header
+and content as one pair. FIFO delivery may end at a partial length
+header or body even though publication makes the whole pair
+available. The newline row dispatches at its newline and the binary
+row at its last body byte. The binary payload
+contains colon, newline, zero and high bytes without being scanned
+for newline delimiters.
+
+- TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#SlicePrefix
+  checks dispatch order, binary bytes and framing across all modeled
+  positive FIFO slices and all whole-row availability advances.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#OwnerOrder
+  checks the owner holder and ordered definitions before its model
+  and the outline writer immediately before `C`.
+- TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#ExcludeSliceWitness
+  supplies separate controls for partial headers and payloads, cuts
+  between definitions and models and between writer and `C`, receipt
+  of multiple rows in a slice, and EOF.
+
+See the [verification record](../docs/support/flight-outcome-blob-slices.md)
+for the exact landmarks, source witnesses and model scope. The word
+check does not model arbitrary byte endpoints, unobserved producer
+schedules, pressure, or other window sizes and counts. Its replay
+uses stable input slices with separate backing allocations. This
+check is independent of callback delivery, completion and composition
+claims.
 
 ## Boundary contract
 
@@ -10024,8 +10061,8 @@ the readers of an `X` share the Blob of a designated cell.
 
 ## Model
 
-B35 and B36 check finite slices of B12. For the prose composition, the order facts O1–O4
-are few, and the per-handle results come from LLPs 0127, 0128 and 0157.
+B35–B37 check finite slices of B12. The prose composition uses
+order facts O1–O4 and per-handle results from LLPs 0127, 0128 and 0157.
 No model run checks the full `MB1` of B12, the several Blob leaves of B13,
 `MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
 classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
@@ -10071,8 +10108,9 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** B35 at its two finite profiles and B36 at
-   its selected-ordinal callback programs.
+   its selected-ordinal callback programs. B37 checks the six exact words
+   at the stated FIFO landmarks.
 2. **Source correspondence.** B2–B9 and B12–B34 with the cited source lines
-   and family LLPs, with separate pinned replay for B35 and B36. Run `pnpm check:llp-refs` and
+   and family LLPs, with separate pinned replay for B35–B37. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

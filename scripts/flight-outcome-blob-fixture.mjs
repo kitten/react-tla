@@ -3,7 +3,12 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { rows, until } from './flight-production-replay.mjs';
 
-const owners = ['Y', 'U'];
+export const owners = ['Y', 'U'];
+export const orders = [
+  ['Yield', 'Y', 'Return', 'U'],
+  ['Yield', 'Return', 'Y', 'U'],
+  ['Yield', 'Return', 'U', 'Y'],
+];
 
 export async function produceOutcomeBlobs(renderToPipeableStream, windows, order) {
   const blobs = Object.fromEntries(owners.map((owner, i) =>

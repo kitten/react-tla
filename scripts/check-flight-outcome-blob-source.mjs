@@ -9,15 +9,14 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight } from './flight-production-replay.mjs';
-
-import { produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
+import { owners, orders, produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: NODE_ENV=production node scripts/check-flight-outcome-blob-source.mjs <local .react>');
-const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
+const flight = loadProductionFlight(artifacts);
+const { createFromNodeStream, manifest } = flight;
 const modelDir = fileURLToPath(new URL('../tree/l4/flight-wire/', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'flight-outcome-blob-'));
-const owners = ['Y', 'U'];
 
 async function replay({ emitted, blobs, labels }, windows, mode, fragment) {
   const input = new PassThrough();
@@ -130,12 +129,8 @@ function conform(trace, windows, expected = 0) {
 try {
   let replays = 0, conforming = 0;
   let control;
-  for (const windows of [1, 2]) for (const order of [
-    ['Yield', 'Y', 'Return', 'U'],
-    ['Yield', 'Return', 'Y', 'U'],
-    ['Yield', 'Return', 'U', 'Y'],
-  ]) {
-    const produced = await produceOutcomeBlobs(renderToPipeableStream, windows, order);
+  for (const windows of [1, 2]) for (const order of orders) {
+    const produced = await produceOutcomeBlobs(flight.renderToPipeableStream, windows, order);
     for (const mode of ['early', 'mixed', 'deferred', 'late']) for (const fragment of [false, true]) {
       const trace = await replay(produced, windows, mode, fragment);
       replays++;
