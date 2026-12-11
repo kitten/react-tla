@@ -1106,3 +1106,8 @@ pressure, unobserved producer orders or composition/Q61.
 closes one LLP 0159 word/blocks/slicing cell at the six B39 words
 and modeled FIFO landmarks. Live pressure, other cuts and
 composition/Q61 remain outside the ruling.
+
+[The mixed-root direct callback slice](flight-mixed-callback-evidence.md)
+covers only the first `f1` yield in the four exact programs. The
+broader LLP 0156 and LLP 0157 cells stay open for other ordinals,
+cross-handle order and native Promise jobs.

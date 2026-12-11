@@ -2243,3 +2243,11 @@ and all ten controls fired. The integrated pinned fixture passed
 The same fixture also passed the earlier owed and callback replays.
 Counts are 27 producer rows and 22 iterator cells open, eight bounded
 producer rows and 54 bounded cells closed, and two counted FAILs.
+
+The audited mixed-root callback batch in `45ce2e4` records the
+[direct callback slice](flight-mixed-callback-evidence.md) for the
+first f1 yield of four fixed programs. Both searches exhausted
+3,632 states. Nine faults and seven witnesses fired. Eighteen
+pinned traces conformed and two altered traces were rejected.
+The broader callback cells stay open, including native Promise
+jobs and cross-handle delivery. Counts are unchanged.

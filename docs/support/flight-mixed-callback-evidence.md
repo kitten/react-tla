@@ -1,6 +1,6 @@
 # Direct callbacks on one selected mixed-root yield
 
-This is a Q69 evidence candidate, not a ledger change. It covers direct
+This Q69 record is a bounded evidence slice, not a cell closure. It covers direct
 production `then` at the first yield of f1, in the four exact successful
 [terminal/surplus fixtures](flight-mixed-iterators-bound.md) at React
 `f732f2ad70f3`. The source is the same experimental webpack Node main
