@@ -32,7 +32,8 @@ The first two slots fulfill with `{part: 'first'}` and
 The rejection reason represents the decoded application Error bearing
 digest `ordered-terminal-application-error`. The archived assertion
 expects the authored message in development and its suppression in
-production. The model token represents that per-mode assertion.
+production. The model token represents only the authored error
+provenance and digest.
 The unreserved terminal slot retains the reason through EOF until
 call 3 observes it. Reason object identity and diagnostic equivalence
 across modes are outside the projection.
@@ -116,11 +117,10 @@ placement proof, or new runtime evidence.
 
 ## Rulings
 
-The exact row 67 successful envelope credited by
-[LLP 0250](0250-flight-async-sequence-row-bound.explainer.md#rulings)
-together with these two archived ordinary error programs is eligible
-for bounded credit at those authors and designated call lists. The
-two error frontiers yield different vectors and are separate profiles.
+This grants bounded abstract slot credit for the two archived ordinary
+error call lists. The two error frontiers yield different vectors and
+are separate profiles. [LLP 0250](0250-flight-async-sequence-row-bound.explainer.md#rulings)
+retains its own successful scope.
 General item and return writers, other legal frontier and demand
 schedules, and an all-arrival-order framing and delivery argument
 for the ordinary error words remain open. In particular, any required

@@ -2843,3 +2843,14 @@ reserves them in the Set and reuses them as Map keys. The audit
 reproduced 18 total words, 54 replays, 54 observation controls,
 78,768 distinct states, and six model faults. Both R-093 failures
 remain enrolled, and row 54 remains open.
+
+### Q69 archived single-shot rejection frontiers
+
+[LLP 0284](../../llp/0284-flight-iterator-application-error.explainer.md#rulings)
+checks separate abstract slot programs at frontier four with five
+calls and frontier three with four calls. The audit reproduced 19
+and 15 distinct states and all eight faults. The bound retains the
+item outcomes, authored error provenance and digest, every surplus
+call, and normal EOF. It leaves diagnostic equivalence, framing
+and general producer delivery outside the slot certificate. Row 67
+remains open alongside its separate successful bound.
