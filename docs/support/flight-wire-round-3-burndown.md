@@ -2448,3 +2448,25 @@ registrations and primary commit. Combined user callbacks remain outside
 that composition bound. Each ruling uses the existing final-tree
 projection and conditional React service. The iterator tally is 13 open,
 63 bounded closed, and two counted FAILs.
+
+### Open project decisions after the Q69 composition batch
+
+- **Interrupted observations.** The consumed prefix can differ at the same
+  receipt cut. Decide whether completed-pair equality requires certified
+  completion, or admits interrupted programs and compares them within a
+  specified consumed cut and terminal class. Keep producer error, interrupt
+  and discard distinct when accounting for completed obligations.
+- **Shared constructors.** The written LLP 0117 admission test accepts the
+  author in the [collection audit](flight-collection-row-boundary.md). The
+  two settlement orders can produce different alias partitions. A producer
+  repair or an explicit ruling on that admitted case is needed. A physically
+  retained registration is a stronger premise than a syntactic task root.
+- **Later renderer submission.** Programs that issue calls on both sides of
+  local close cannot capture the complete list in the synchronous root
+  callback. Decide whether the exact bounded programs may submit their
+  immutable list later under an explicit service premise. The existing
+  renderer read syntax can stay fixed.
+
+These are separate decisions. The two counted failures remain the exact
+Q64 and Q65 pairs. A bounded ruling or an abstract proof of an individual
+obligation does not change the Round 3 exit criterion.
