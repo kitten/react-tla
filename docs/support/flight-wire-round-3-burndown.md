@@ -2292,3 +2292,11 @@ fired, 24 new traces conformed and two altered traces were rejected.
 The 75 earlier traces still conform. The wider callback cells stay
 open for other ordinal pairs, sibling listeners and larger adoption
 groups. Counts are unchanged.
+
+The audited Joint Root 9 batch in `3ac0496` records one exact
+successful joint-root slice in LLP 0238. The fair graph exhausted
+12,192 distinct states, all eight faults and five witnesses fired,
+and three 345-byte words with 27 pinned replays reproduced.
+The checked observation joins the ordinary identities and iterator
+results in one response. The broader joint-root row, late symbol
+delivery and pressure remain open. Counts are unchanged.
