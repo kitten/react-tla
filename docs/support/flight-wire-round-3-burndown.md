@@ -2658,3 +2658,15 @@ separate programs. Their concurrent service needs a checked transfer.
 The single-shot and repeatable producer rows also retain broader writer,
 schedule, and rejection obligations. Producer totals remain 17 open and
 18 bounded closed, with no change to Q63 or the iterator tally.
+
+### Q69 positive binary return owners
+
+[LLP 0274](../../llp/0274-flight-binary-owners.explainer.md#rulings)
+adds a fresh explicit async-sequence return beside the ordinary
+root fields for each of the 13 positive native kinds. Definition
+install precedes reference. The outline, sequence handle, and
+reserved read cell retain their separate roles. The audit reproduced
+10,519 distinct states per configuration, seven faults, and 3,681
+public replays. The remaining reservation routes and ordinary empty
+definitions keep row 52 open. Producer totals are 17 open and
+18 bounded closed.
