@@ -2790,3 +2790,15 @@ rejection is source-derived. Preserve the distinct consumed
 histories and the separate successful post-close cancel program.
 No counted failure or allowance is added. Producer totals stay
 15 open and 20 bounded closed.
+
+### Q69 lazy and weak writer admission
+
+[LLP 0282](../../llp/0282-flight-outcome-slot.explainer.md#rulings)
+checks one outcome slot and a competing abortable task. The audit
+reproduced 3,330 distinct states, seven faults, and the completed
+probe witnesses. A dropped weak notification creates no writer debt.
+An admitted but unreceived row stays owed even when the receiver
+halts. A lazy wake remains separate from the retry result. Concrete
+weak producer-to-receiver correspondence and broader retry and alias
+graphs remain open. R-099 keeps its separate successful lazy scope.
+Producer totals remain 15 open and 20 bounded closed.

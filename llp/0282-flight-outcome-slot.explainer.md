@@ -146,8 +146,9 @@ substitution in `outcome-slot.mutants.mjs` to a temporary module and
 check its designated property alone. The baseline should exit 0,
 the safety controls 12, and the temporal controls 13.
 
-All seven controls violated their designated properties. The projected
-graph reached 32 completed probe cases: early and late probes after
+All seven controls violated their designated properties. The graph
+reached 712 states with both probes complete, including 32 with weak
+admission. Witnesses include early and late probes after
 weak admission or drop for either notification outcome, weak drain
 without notification, a weak cut with the admission gate open, the
 flag-off strong fallback, lazy retry results distinct from their wake
