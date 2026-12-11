@@ -1518,3 +1518,11 @@ idle released sample after those edges returns the authored symbol.
 The audit reproduced 60 obligations (35 seed) and all three controls.
 It does not prove either edge or the sample occurs, a paired run,
 source transfer or coverage closure.
+
+The audited two-sample theorem in `6291b68` obtains authored DecS
+observations from each supplied live Spec under its CP, then compares
+retained slots under the kept-source map. It needs neither VA nor a
+matched wake snapshot. The audit reproduced all 26 obligations and
+both controls. The source map and simultaneous released sample stay
+conditions, not conclusions. No schedule, paired-run existence or
+coverage closure follows.
