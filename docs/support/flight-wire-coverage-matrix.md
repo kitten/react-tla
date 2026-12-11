@@ -1116,3 +1116,10 @@ cross-handle order and native Promise jobs.
 closes one word/blocks/slicing cell each in LLPs 0156–0157 for the
 two exact field-gated main words at the stated landmarks. Alternate
 profiles, different publication orders and pressure stay outside.
+
+[The mixed-root initialized completion ruling](flight-mixed-owed-evidence.md)
+closes one bounded completion cell each in LLPs 0156–0157, for the
+four exact main and alternate programs. Completion includes writable
+finish, every handle's close loop, clean EOF and initialized results
+for every designated attachment. Other caller programs and
+composition/Q61 remain open.

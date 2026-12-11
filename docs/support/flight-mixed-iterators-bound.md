@@ -102,14 +102,14 @@ legal producer merge or the abstract fair-service result.
 
 ## Open cells and exclusions
 
-Owed completion stays open for both families. `EventuallyCompletes`
+The earlier `EventuallyCompletes` check
 requires all model calls to have nonpending outcomes under weak service.
 Neither model represents initialization by an owed attachment, or the
 separate close-loop cursor and wake service. The repeatable projection
 also does not model writable close or EOF. The native runs end and
 initialize their particular owed sites, but that does not check joint
-completion over the bounded schedules. This is the first missing model
-obligation for those two cells.
+completion over the bounded schedules. The [separate initialized-completion ruling](flight-mixed-owed-evidence.md)
+checks those additional obligations for four exact programs.
 
 No promotion of word/blocks/slicing, attachments/callbacks or
 composition/Q61. Whole-row dispatch omits arbitrary parser partitions,

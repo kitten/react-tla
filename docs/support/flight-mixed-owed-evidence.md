@@ -1,6 +1,6 @@
-# Q69 mixed-root owed initialization evidence
+# Q69 finite ruling for mixed-root owed initialization
 
-This checks joint completion in four fixed caller programs on the
+This ruling closes two bounded initialized-completion cells, for four fixed caller programs on the
 successful production authors at React `f732f2ad70f3`, with the
 experimental webpack Node build and no authored ledgers. The exact roots
 are the [terminal/surplus fixtures](flight-mixed-iterators-bound.md).

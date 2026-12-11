@@ -10,7 +10,7 @@ with no qualified pass.
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 27 | 8 | See iterator ledger |
 | Iterator families | 13 | 13 | 0 | See cells below |
-| Iterator evidence cells | 78 | 20 | 56 | 2 |
+| Iterator evidence cells | 78 | 18 | 58 | 2 |
 
 These are separate views, not additive totals. The first view tracks the
 producer/role rows in the [coverage matrix](flight-wire-coverage-matrix.md).
@@ -30,8 +30,8 @@ surplus-call cell of the rejecting-repeatable family.
 | LLP 0152 scalar return | 1 | 5 | 0 |
 | LLP 0153 record return | 1 | 5 | 0 |
 | LLP 0154 long text return | 1 | 5 | 0 |
-| LLP 0156 single-shot mixed roots | 3 | 3 | 0 |
-| LLP 0157 repeatable mixed roots | 3 | 3 | 0 |
+| LLP 0156 single-shot mixed roots | 2 | 4 | 0 |
+| LLP 0157 repeatable mixed roots | 2 | 4 | 0 |
 | LLP 0158 outcome Blob leaves | 1 | 5 | 0 |
 | LLP 0159 root Blob fields | 1 | 5 | 0 |
 | LLP 0130 and LLPs 0136–0141 rejecting repeatable | 4 | 0 | 2 |
@@ -2140,7 +2140,7 @@ producer rows and 47 bounded cells closed, and two counted FAILs.
 
 The audited mixed-root owed-initialization batch in `66755d6`
 records two fixed seven-call alternate programs under [LLP 0156
-B41](../../llp/0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-two-fixed-mixed-root-programs).
+B41](../../llp/0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs).
 The checks exhausted 155,832 and 8,306 states and reproduced four
 mutants, ten witnesses and four pinned public-API samples.
 A resolved terminal after EOF still needs its delayed attachment
@@ -2267,3 +2267,12 @@ faults caught and 18 witnesses reached. Pinned replay matched
 all-cuts traces retained under distinct names. Counts are 27
 producer rows and 20 iterator cells open, eight bounded producer
 rows and 56 bounded cells closed, and two counted FAILs.
+
+The audited mixed-root main completion batch in `56dc402` closes
+two cells at the [four-program ruling](flight-mixed-owed-evidence.md).
+Both main and alternate safety and fair service graphs exhausted,
+all 20 registered controls were detected, and 11 pinned replays
+passed. This extends the earlier alternate-only slice to exactly
+one main and one alternate per family. Counts are 27 producer
+rows and 18 iterator cells open, eight bounded producer rows and
+58 bounded cells closed, and two counted FAILs.
