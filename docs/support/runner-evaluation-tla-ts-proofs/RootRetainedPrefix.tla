@@ -219,4 +219,33 @@ THEOREM RetainedSlotStore ==
 <1>9. RetainedPrefix(NF,in',sel,rcur',rtoks',smallAfter)
   BY <1>3, <1>8, RetainedAdvance DEF C!B!ById
 <1>. QED BY <1>2, <1>3, <1>8, <1>9
+
+\* Name the projection premises and result for instantiation with a
+\* second run's boundary expressions.
+StoreProjectionFits(sel,small,m,sw,st,smallAfter) ==
+  /\ m \in Nat
+  /\ Ord!Input(NF,Pool,in) /\ Ord!Ordered(NF,sel) /\ DOMAIN sel = Ord!Idx(m)
+  /\ Ord!FirstClosed(NF,in,sel) /\ rcur \in Ord!Keep(sel)
+  /\ RetainedPrefix(NF,in,sel,rcur,rtoks,small)
+  /\ Ord!ExactWritten(small[1],sw,small[2])
+  /\ st = C!B!ById(sw[Ord!Symbol(small[1],small[2])])
+  /\ smallAfter = <<small[1],small[2]+1,small[3] \cup {<<Ord!Slot(small[2]),st>>}>>
+
+StoreProjectionDone(sel,small,st,smallAfter) ==
+  /\ rcur' = rcur + 1
+  /\ small[2] = Ord!Pos(sel)[rcur] /\ smallAfter[2] = small[2] + 1
+  /\ tok[2] \in DOMAIN Ord!Sg(NF,in,sel)
+  /\ st[2] = Ord!Sg(NF,in,sel)[tok[2]]
+  /\ RetainedPrefix(NF,in',sel,rcur',rtoks',smallAfter)
+
+LEMMA RetainedStoreProjection ==
+  ASSUME CP, TokenSource, OccurrenceIds, C!R3686
+  PROVE \A sel, small, m, sw, st, smallAfter :
+    StoreProjectionFits(sel,small,m,sw,st,smallAfter) =>
+    StoreProjectionDone(sel,small,st,smallAfter)
+<1>. SUFFICES ASSUME NEW sel, NEW small, NEW m, NEW sw, NEW st, NEW smallAfter,
+                     StoreProjectionFits(sel,small,m,sw,st,smallAfter)
+              PROVE StoreProjectionDone(sel,small,st,smallAfter)
+  OBVIOUS
+<1>. QED BY RetainedSlotStore DEF StoreProjectionFits, StoreProjectionDone
 ====
