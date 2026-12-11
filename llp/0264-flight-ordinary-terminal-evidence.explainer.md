@@ -7,9 +7,10 @@
 
 ## Intent and status
 
-Review the two ordinary task terminal rows at base `cda79ba`. The
-proposed bound concerns one subscription per site and the terminal class.
-The source bridge uses the existing pinned source audits and observations.
+This document reviews two ordinary task terminal rows and checks their
+abstract envelopes. The bound concerns one subscription per site and
+the terminal class. The source bridge uses the existing pinned source
+audits and observations.
 
 ## Behaviour
 
@@ -35,7 +36,7 @@ retention and weakly fair grant and service of issued demand.
 
 ### B2: Accepted abort fixes the partition at retry completion
 
-Prose-only composition. At the accepted cut, keep each prepared result
+At the accepted cut, keep each prepared result
 at its original site, including a queued unwritten result. Assign one
 cancellation to each outstanding site. The partition is determined by
 completed task work, including retry, independently of native settlement,
@@ -46,14 +47,75 @@ referring model can grant upon complete dispatch once that definition is
 installed. Receipt of the definition alone grants no result. Retained
 successes and cancellations can serve pending and first late demand.
 
-The definition has its own output charge. Each cancellation converts
-the task's existing unit to its same-site model. Output units, readiness
-of the retained recipe, and an owed subscription denote distinct work.
-The FIFO proof needs the definition-before-use edge and preservation of
-each accepted prefix. There is no global regular-before-error order
-across flushes. For the ordinary outlined success extension, LLP 0108 B10
-accounts for regular definitions separately and supplies their
-installation argument. Client EOF after complete delivery grants nothing.
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#CutPreserves
+and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OriginalOwners
+check the cut and unique original-slot ownership.
+
+### B3: The shared definition has a separate output charge and precedes each use
+
+Every sibling starts with one output unit. Preparation or cancellation
+converts that unit to a same-site output obligation. Acceptance adds one
+unit for the shared definition when at least one sibling is cancelled.
+Publication spends the corresponding unit. The published word places
+the definition before every cancelled result and complete receipt
+preserves the published prefix. Regular success rows can interleave
+with error rows in the abstract word.
+
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OutputAccounting
+and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#DefinitionAndPrefix
+check the ledger, dependency order and receipt prefix.
+
+### B4: A retained grant requires a complete same-slot receipt
+
+A kept result needs its own receipt. A cancelled result also needs the
+shared definition installed. The definition occupies a separate logical
+entry with no demand or grant of its own. A grant persists so demand
+issued before or after it can be served once. The answer has the site's
+terminal class. Complete close leaves all of these states intact.
+
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#GrantRequiresReceipt,
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#IssuedAnswers
+and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#CloseIsSilent
+check readiness, answer attribution and close.
+
+### B5: Fair local work settles issued demand after complete input
+
+Weak fairness applies to definition installation, per-slot grant and
+per-slot service. Owed demand eventually answers. Once a demanded
+slot and its required definition have arrived, local work eventually
+answers even with the connection held open. Complete close implies the
+same receipt premises for each issued demand, including first demand
+after close. Production, acceptance, publication, receipt, close and
+demand have no fairness assumption.
+
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OwedService,
+TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#ReceivedService
+and TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#PostCloseService
+check the three service conditions.
+
+## Boundary contract
+
+The model starts after root preparation, with original sibling sites
+reserved and the root implicit. `Prepare` denotes a completed retry
+that has produced a success recipe. An outstanding site covers the
+ordinary pending task, including a task that has settled or pinged
+but has yet to complete its retry. Publication projects a complete
+logical entry accepted by the destination. A prepared unpublished
+result represents the queued suffix at the cut. Receipt projects
+complete dispatch. The model allows a separate installation step so
+the grant dependency can be checked independently.
+
+LLP 0108 B7–B9 justify the projection for the audited ordinary Node
+family with a plain root, independent scalar results and a shared
+authored abort reason. Their accepted write prefixes and common error
+FIFO supply the publication order used in B3. In that family the
+definition is already installed when a cancellation model completes
+dispatch. The grant and service steps abstract retained initialization
+and waiter work. The model admits logical interleavings without
+claiming their concrete realizability under every pipe or flush
+schedule. LLP 0108 B10 has separate premises for regular definitions
+and their charges. Applying this envelope there requires discharging
+those additional dependencies before projecting a kept result as ready.
 
 ## Sources
 
@@ -67,6 +129,12 @@ installation argument. Client EOF after complete delivery grants nothing.
   shared-error and prepared-success families.
 
 ## Invariants
+
+- INV-ABORTOWNERS TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OriginalOwners
+- INV-ABORTCHARGE TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#OutputAccounting
+- INV-ABORTPREFIX TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#DefinitionAndPrefix
+- INV-ABORTGRANT TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#GrantRequiresReceipt
+- INV-ABORTANSWER TLA tree/l4/flight-wire/FlightAcceptedAbort.tla#IssuedAnswers
 
 The existing models supply ownership and unique logical publication,
 FIFO delivery, retained explicit-error answers, silent complete close,
@@ -94,6 +162,13 @@ remain paired with LLPs 0091, 0092 and 0108.
   close eventually settle. The specification assumes no fairness for
   production, publication, receipt, close or demand.
 
+- [FlightAcceptedAbort](../tree/l4/flight-wire/FlightAcceptedAbort.tla)
+  composes the accepted partition with logical publication, definition
+  installation, same-site grants and service. Three sibling slots admit
+  both a retained sibling with two users of the definition and two
+  retained siblings with one cancelled sibling. The configuration also
+  admits all-outstanding and all-prepared cuts.
+
 ## Rulings
 
 **Proposed Q69 credit for explicit per-slot rejection.** Accept the
@@ -106,20 +181,14 @@ requires complete FIFO dispatch for post-close service. Full reason
 payload, error identity, and joint byte-level producer/client model
 checking remain outside this ruling.
 
-**Accepted abort remains open as a checked partition envelope.** The
-server check exercises the partition, and the one-task lifecycle check
-covers abstract service of one already certified abort. The checked
-lifecycle configurations cannot represent a kept sibling and a cancelled
-sibling together. Increasing the task count alone would still leave
-independent initial modes, with no accepted cut, shared definition,
-or same-site dependency grant. A joint bounded check needs a mixed
-partition fixed at acceptance, retained original-site publications,
-the shared definition with its distinct output charge, and a guard
-requiring both installation and receipt of each cancellation model
-before its grant. It also needs issued-demand service through retained
-grants under the stated fairness. B2's source evidence supplies these
-links for the admitted ordinary family in prose. The general
-additional-diagnostic and coupled-result bridge remains open.
+**Bounded Q69 credit for accepted abort.** The three-sibling envelope
+checks the terminal classes for the fixed accepted partition and one
+issued subscription per site. For the audited scalar family, use the
+source premises in the boundary contract. The class comparison erases
+success payloads, abort reason details including digest, and Error
+identity. The general bridge for additional diagnostics, coupled results,
+other result families, and incomplete transport remains open. The
+check gives no cutoff for more siblings.
 
 ## Verification and completion
 
@@ -139,3 +208,22 @@ state queues.
 The lifecycle counts include all configured task modes and stream
 behaviours. There is no Q60 cutoff for a larger joint envelope here.
 Concrete evidence comes from the existing audits.
+
+The accepted-abort configuration was checked from base `8548109`
+with Everystate 0.4.7. It exhausted 175,781 generated states and
+47,210 distinct states. Named faults exercise prepared-result
+overwrite, foreign ownership, missing output charge, definition order,
+FIFO receipt, either missing grant prerequisite, a wrong answer class,
+grant at close, and missing grant or service fairness. All twelve
+mutants were caught by their named properties. The targeted repository
+runner then exited on the existing missing mutant declaration for
+`FlightAddressableCollectionRow.Finishes` during its global coverage
+check. The direct configuration, reference check and pairing check passed.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
+  -config tree/l4/flight-wire/FlightAcceptedAbort.cfg tree/l4/flight-wire/FlightAcceptedAbort.tla
+pnpm --config.verify-deps-before-run=false --offline check --only FlightAcceptedAbort --workers 1
+pnpm --config.verify-deps-before-run=false --offline check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline check:pairing
+```
