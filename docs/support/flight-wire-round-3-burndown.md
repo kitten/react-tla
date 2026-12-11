@@ -1735,3 +1735,12 @@ Non-empty import queues remain allowed. The audit closed 207
 one-run and 70 paired obligations and reproduced all four controls.
 The bridge is conditional on the edges and later row relation, with
 no whole-queue or wire correspondence, scheduling or coverage result.
+
+The audited regular-write bridge in `574e232` relates the two actual
+appended wire cells under Pos and Sg when both completed root tails
+are the sole regular rows and both writes are supplied. Each
+dequeues the row and decrements pending while preserving imports
+for either selectable capacity result. The audit closed 77 local
+and 86 paired obligations and reproduced the guard, phase, pending
+and ID mutations. Only the new cells are related; earlier wire
+entries, delivery, scheduling and coverage remain outside the result.
