@@ -2876,3 +2876,14 @@ audit reproduced four captures, 32,776 public replays, the
 visitor writes both definitions, and the later result uses its
 retained field. The original registration and Ordinary Rejecting X
 obligations remain open. The tally is unchanged.
+
+### Abstract local object-stream cancellation
+
+[LLP 0286](../../llp/0286-flight-object-local-cancel.explainer.md)
+checks the completed post-close cancel program. The archived driver
+sends its commands in one turn. Two additional tail-release timings
+are abstract schedules. All modeled completions keep the first read,
+fulfill the tail, observe EOF, discard the unread second value, and
+then return done with undefined. The audit reproduced 16 distinct
+states and five faults. Row 66's concrete pair and wider cancellation
+obligations remain open. No tally change.

@@ -44,8 +44,9 @@ TLA tree/l4/flight-object-cancel/FlightObjectCancel.tla#ExcludeWitness
 Compare completing schedules of this program under R-094. Retain both
 read results, tail fulfillment, normal EOF and cancel fulfillment. The
 second item is absent from the read history because the queue is discarded.
-The tail release command can be sent before or after the client applies
-the close effect. The completed observation is the same at both cuts.
+The model permits the tail release command before or after the client
+applies the close effect. Its completed observation is the same at both
+cuts. The archived driver uses the early send.
 
 ## Sources
 
@@ -72,9 +73,10 @@ after cancel. `TailAndEOF` checks the tail and EOF prerequisites.
 
 Begin with the first read pending. Collapse ready item dispatch into
 publication and identify each fixed record by its distinct `part` field.
-Steps 1 and 2 are submitted before step 3 in both schedules. The model
-tracks when the step 3 command is sent relative to the client close
-effect. It admits the complete-input slice in which the second item and
+The archived driver submits steps 1, 2 and 3 in one turn. The model
+tracks three abstract command timings: before the second effect, after
+it but before local close, and after local close. Tail fulfillment is
+modeled after the local close effect. It admits the complete-input slice in which the second item and
 close effect precede client tail fulfillment and tail fulfillment precedes
 EOF. A command sent before close can therefore overlap publication or
 close without reordering the client effects. Cancel runs after EOF and
