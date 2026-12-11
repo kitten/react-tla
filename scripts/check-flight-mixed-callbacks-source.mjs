@@ -32,7 +32,7 @@ function conform(name, trace, expected = 0) {
   if (expected) assert.match(log, /Trace does not conform.*cannot be matched/);
 }
 
-async function replay(profile, handles, word, bytes, mode) {
+async function replay(profile, handles, word, bytes, mode, nativeTarget, nativeTiming) {
   const { rows, rootLength, blocks } = word;
   const input = new PassThrough();
   const root = flight.createFromNodeStream(input, flight.manifest);
@@ -44,11 +44,13 @@ async function replay(profile, handles, word, bytes, mode) {
   const frozen = handles.map(() => 0);
   const writes = handles.map(() => 0);
   let regs = 0;
+  let adoption = 0, job = 'idle', reaction = [];
+  let nativeResult;
   let active = false;
   let actualResult;
   const reject = e => { throw e; };
   const snap = (action, state = {}) => trace.push({
-    action, state: structuredClone({ selected, regs, delivered, ...state }),
+    action, state: structuredClone({ selected, regs, delivered, adoption, job, reaction, ...state }),
   });
   globalThis.__rtlaFlightClient = (event, ...args) => {
     if (event === 'row') seen.push(args);
@@ -135,6 +137,65 @@ async function replay(profile, handles, word, bytes, mode) {
       }
     };
 
+    const terminal = handles[0].items.length;
+    const surplus = profile === 'X-main' ? 5 : terminal + 1;
+    const target = { yield: 0, peer: second, terminal, surplus }[nativeTarget];
+    const write = target === 0 || target === second ? firstWrite : blocks[0].reduce((sum, size) => sum + size, 0);
+
+    function schedule() {
+      adoption = target + 1;
+      const chunk = sites[target].chunk;
+      const promise = Promise.resolve(chunk);
+      assert.notEqual(promise, chunk);
+      assert.equal(Object.getPrototypeOf(promise), Promise.prototype);
+      assert(promise.then(function (...args) {
+        assert.equal(this, undefined);
+        assert.equal(args.length, 1);
+        assert.equal(nativeResult, undefined);
+        nativeResult = args[0];
+      }, reject) instanceof Promise);
+      assert.equal(nativeResult, undefined);
+      job = 'scheduled';
+      snap('Schedule');
+    }
+
+    async function reactionFence() {
+      await Promise.resolve();
+      assert.equal(job, 'queued');
+      const site = sites[target];
+      const { items, ret } = handles[0];
+      const done = site.k > items.length;
+      const value = !done ? items[site.k - 1] : site.k === items.length + 1 ? ret : undefined;
+      const ownsValue = value !== undefined || site.fast;
+      assert.deepEqual(nativeResult, ownsValue ? { done, value } : { done });
+      assert.equal(Object.hasOwn(nativeResult, 'value'), ownsValue);
+      let same;
+      assert.equal(site.chunk.then(v => { same = v; }, reject), undefined);
+      assert.equal(nativeResult, same);
+      for (const peer of sites) {
+        if (peer === site || peer.h !== site.h || peer.k !== site.k) continue;
+        assert.equal(peer.chunk.then(v => { same = v; }, reject), undefined);
+        assert.equal(nativeResult === same, peer.chunk === site.chunk);
+      }
+      if (!done && actualResult !== undefined) assert.equal(nativeResult, actualResult);
+      const label = !done ? (handles[0].repeat ? '11' : 'record-A') :
+        value === undefined ? 'undefined' : typeof value === 'object' ? 'record-return' : String(value);
+      reaction = [site.key, [done, label, ownsValue]];
+      job = 'reacted';
+      snap('J2');
+    }
+
+    async function readyAssimilationFence() {
+      // J1 is enqueued by resolve before this fence. On the ready route it
+      // queues J2 behind the fence.
+      await Promise.resolve();
+      assert.equal(job, 'scheduled');
+      assert.equal(nativeResult, undefined);
+      job = 'queued';
+      snap('J1');
+      await reactionFence();
+    }
+
     if (mode !== 'late' && mode !== 'recipe') {
       issueUntil(mode === 'retained' ? second : program.length);
       // retained calls only the first reader on f1 before C, not its peer.
@@ -142,26 +203,52 @@ async function replay(profile, handles, word, bytes, mode) {
       assert.equal(sites[0].chunk.status, 'pending');
     }
 
+    if (nativeTiming === 'pending' || nativeTiming === 'before-j1') {
+      schedule();
+      if (nativeTiming === 'pending') {
+        // Keep this first fence in the driver. Returning from an async
+        // helper here would put an extra turn between the fence and dispatch.
+        await Promise.resolve();
+        assert.equal(nativeResult, undefined);
+        job = 'waiting';
+        snap('J1');
+      }
+    }
+
     let n = rootLength;
     for (const [h, sizes] of blocks.entries()) {
-      for (const [job, size] of sizes.entries()) {
+      for (const [block, size] of sizes.entries()) {
         for (let i = 0; i < size; i++) {
           const before = delivered.length;
           const row = rows[n++];
           feed(row);
           pos[h]++;
           if (i === size - 1) writes[h]++;
-          if (job === sizes.length - 1 && i === size - 1) {
+          if (block === sizes.length - 1 && i === size - 1) {
             assert.equal(rows[n - 1].tag, 'C'.charCodeAt(0));
             frozen[h] = Math.max(sizes.length, ...sites.filter(s => s.h === h).map(s => s.k));
           }
           const selectedWrite = h === 0 && pos[h] === firstWrite;
           assert.equal(delivered.length - before, selectedWrite && regs ? regs + 2 : 0);
+          const adoptionWrite = nativeTarget && h === 0 && pos[h] === write;
+          if (adoptionWrite && job === 'waiting') job = 'queued';
+          assert.equal(nativeResult !== undefined, job === 'reacted');
           snap('Dispatch', { pos, frozen });
+          if (adoptionWrite) {
+            if (nativeTiming === 'pending') await reactionFence();
+            if (nativeTiming === 'before-j1') await readyAssimilationFence();
+            if (nativeTiming === 'ready') {
+              issueUntil(program.length);
+              schedule();
+              await readyAssimilationFence();
+            }
+          }
           if (selectedWrite && mode === 'split') attachUntil(3);
           if (selectedWrite && mode === 'recipe') {
             issueUntil(program.length);
-            assert.equal(sites[0].chunk.status, 'resolved_model');
+            if (!(adoptionWrite && nativeTiming === 'ready')) {
+              assert.equal(sites[0].chunk.status, 'resolved_model');
+            }
             attachUntil(3);
           }
         }
@@ -175,7 +262,15 @@ async function replay(profile, handles, word, bytes, mode) {
     snap('End', { eof: true });
     issueUntil(program.length);
     if (mode === 'late') assert.equal(sites[0].chunk.status, 'resolved_model');
+    if (nativeTiming === 'late') {
+      schedule();
+      await readyAssimilationFence();
+    }
     attachUntil(3);
+    if (nativeTarget) {
+      assert.equal(job, 'reacted');
+      if (target === 0 || target === second) assert.equal(nativeResult, actualResult);
+    }
     assert.deepEqual(delivered.map(e => e[0]), [1, 0, 4, 2, 3]);
 
     // Read observations after the matched program. These probes cannot influence
@@ -221,5 +316,27 @@ for (const [profile, handles] of Object.entries(profiles)) {
       conform('rejected-fast-as-retained', alias, 20);
     }
     console.log(profile, mode, 'pinned direct callbacks conform');
+  }
+  for (const target of ['yield', 'terminal', 'surplus', ...(handles[0].repeat ? ['peer'] : [])]) {
+    for (const [timing, mode] of [
+      ['pending', 'pending'], ['before-j1', 'split'], ['ready', 'recipe'], ['late', 'late'],
+      ...(profile === 'X-main' && target === 'surplus' ? [['late', 'retained']] : []),
+    ]) {
+      const name = [profile, target, timing, mode].join('-');
+      const trace = await replay(profile, handles, word, bytes, mode, target, timing);
+      conform(name, trace);
+      if (profile === 'X-main' && target === 'peer' && timing === 'pending') {
+        const early = structuredClone(trace);
+        const j1 = early.find(e => e.action === 'J1');
+        j1.state.reaction = [[1, 1], [false, '11', true]];
+        conform('rejected-reaction-in-j1', early, 20);
+      }
+      if (profile === 'X-main' && target === 'surplus' && timing === 'late' && mode === 'late') {
+        const alias = structuredClone(trace);
+        alias.find(e => e.action === 'J2').state.reaction[0] = [1, 3];
+        conform('rejected-native-fast-alias', alias, 20);
+      }
+      console.log(name, 'pinned native callbacks conform');
+    }
   }
 }

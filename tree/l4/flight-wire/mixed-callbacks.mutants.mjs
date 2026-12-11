@@ -18,6 +18,17 @@ export default [
     'k', 'Selection'),
   edit('collapse-fast', 'THEN <<0, j>> ELSE', 'THEN <<0, 0>> ELSE', 'Selection'),
   edit('unserved-attachment', '/\\ WF_vars(Attach)', '', 'Completed', 'FlightMixedCallbacks.alt.cfg'),
+  edit('native-missing-wake', 'THEN "queued" ELSE job', 'THEN "waiting" ELSE job', 'NativeDelivery'),
+  edit('native-premature-service', 'IF Available(adoption, pos[1]) THEN "queued" ELSE "waiting"',
+    '"queued"', 'NativeDelivery'),
+  edit('native-inline-reaction', 'delivered, adoption, reaction>>\n\nJ2 ==',
+    'delivered, adoption>>\n  /\\ reaction\' = <<Key(adoption), Result(adoption)>>\n\nJ2 ==', 'NativeDelivery'),
+  edit('native-fast-alias', 'reaction\' = <<Key(adoption), Result(adoption)>>',
+    'reaction\' = <<<<1, Ordinal(adoption)>>, Result(adoption)>>', 'NativeDelivery'),
+  edit('native-unserved-assimilation', '/\\ WF_vars(J1)', '', 'NativeService', 'FlightMixedCallbacks.alt.cfg'),
+  edit('native-unserved-reaction', '/\\ WF_vars(J2)', '', 'NativeService', 'FlightMixedCallbacks.alt.cfg'),
+  ...['pending-peer', 'ready-before-j1', 'terminal-queued', 'surplus-retained', 'surplus-fast'].map(route =>
+    edit('reach-native-' + route, 'NativeWitness == "off"', 'NativeWitness == "' + route + '"', 'NativeWitnessExcluded')),
   ...['pending', 'late', 'split', 'sibling-close', 'reserved', 'fast', 'shared-surplus'].map(route =>
-    edit('reach-' + route, 'Witness == "off"', 'Witness == "' + route + '"', 'WitnessExcluded')),
+    edit('reach-' + route, '\nWitness == "off"', '\nWitness == "' + route + '"', 'WitnessExcluded')),
 ];

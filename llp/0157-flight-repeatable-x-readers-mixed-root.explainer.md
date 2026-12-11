@@ -2789,6 +2789,25 @@ the projected reader model, the capture and landmark model retain
 both scalar writer rows before their respective C rows. This is a
 bound on the fixed successful word, not on reader scheduling.
 
+### B26: Native adoption at repeatable reader sites
+
+Prose-only transfer to the shared check in LLP 0156 B44 for the exact
+main and alternate B23 roots. Both first-yield sites of B24 are
+eligible for the single adoption, including the second reader's
+actual `next()` result. The reaction observes the same object that
+the direct callbacks receive, whether the peer has already attached
+or does so later.
+
+For terminal results the selected site is the first participating
+reader's terminal call. For surplus it is the second reader's third
+call in repeatable main and the long reader's fourth call in the
+alternate. In main, an early reservation by the first reader can
+survive C and be adopted through the second reader after EOF. If both
+readers reach the surplus only after C without a reservation, they
+get different chunks and different result objects. The alternate has
+no peer surplus call. These statements distinguish cell identity,
+not an order between reactions on these sites.
+
 ## Boundary contract
 
 The covered classes are `MX` of B1 and `MX1` of B12, each in the

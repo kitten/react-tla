@@ -71,6 +71,9 @@ capture and byte fixture.
 
 ## Checks
 
+The counts in this section describe the original direct-only slice.
+The same commands now include the native extension below.
+
 Use lock-matched offline dependencies and stamp-matched existing
 artifacts.
 
@@ -101,8 +104,69 @@ first byte of the following row to let the parser dispatch it. The
 dispatch hook still observes one logical row per step. The trace controls reject reordered nested delivery
 and an observed fresh surplus relabelled as a retained ordinal.
 
-Other ordinals, callbacks on siblings or surplus cells, competing
+For the direct-only slice, other ordinals, callbacks on siblings or surplus cells, competing
 cross-handle callbacks, native Promise assimilation and reactions,
 other caller orders, reentrant demand, rejecting paths and development
 remain outside this evidence. It adds no completion, raw slicing,
 composition or Q61 claim, no Q60 cutoff, and no gate grade.
+
+## Native adoption
+
+LLP 0156 B44 and LLP 0157 B26 extend this slice on the same pinned
+production words. Each run uses the same caller program and direct
+registrations, with one native adoption at one of these f1 sites.
+
+| Profile | Selected yield sites | Terminal site | Surplus site |
+| --- | --- | --- | --- |
+| MultiHandle main | 1 | 3 (record return) | 4 |
+| MultiHandle alternate | 1 | 2 (empty C) | 3 |
+| RepeatableReaders main | A1 or B1 | A2 (12) | B3 |
+| RepeatableReaders alternate | long-1 or short-1 | long-3 (13) | long-4 |
+
+The model keeps the adoption site even when it aliases the same cell
+as another site. Schedule only creates the J1 obligation. J1 either
+waits on that cell or queues J2 if the cell is ready. A dispatch that
+makes the cell ready queues J2 only if J1 is waiting. J2 consumes the
+queued obligation once and records the key, done label, payload label
+and own-value flag. The f1 writer or definition alone cannot release
+a terminal or surplus adoption. The model compresses the native
+resolve invocation into J1 or dispatch, and uses no native callback
+position inside the synchronous list wake. Weak fairness for Schedule,
+J1 and J2 joins the original service assumptions. No scheduler queue
+for multiple adoptions is modeled.
+
+Pinned public replay uses an unmodified cell from `next()` as the
+argument to `Promise.resolve`. It observes the reaction with native
+`then` and uses microtask fences. On the ready route the first fence
+is ahead of J2 and the second is after it. On the pending route the
+driver dispatches through the release row in the first continuation,
+asserts no inline reaction, then locates J2 before the next fence.
+This locates J1 by its effect and native queue order, not by a hook
+inside the engine or an override of the chunk's `then`. The checked
+reaction identity is compared with direct reads of the same cell and
+against same-ordinal peer reads when present. Those extra reads occur
+only after the reaction and do not produce modeled registrations.
+
+The replay covers waiting J1, dispatch before J1, ready adoption
+during the word, and adoption after EOF at each table site. Repeatable
+main adds a B3 adoption after EOF on the cell reserved by A3 before C.
+The all-late B3 case instead observes distinct A3 and B3 fast cells.
+Reserved results have no own `value` at surplus, unlike the fresh
+fast path. Trace controls reject a user reaction in J1 and a fast
+reaction reported with a retained key. Shared mutants exercise both
+job service obligations, early and missing release, inline reaction
+and wrong key, with named reachability checks for both surplus routes,
+pending peer adoption, dispatch before J1 and a terminal at C.
+
+Everystate 0.4.7 exhausted 103,398 generated and 29,196 distinct
+states in each four-profile pass. The shared checker detected 15
+fault controls and reached 12 named witnesses, including the original
+direct controls. All 57 native and 18 direct pinned traces matched
+with zero hidden actions, and all four negative trace controls were
+rejected. LLP references and property pairing passed.
+
+This is a one-adoption observation of these two families and not a
+general callback contract. Excluded are sibling adoptions, additional
+ordinals or programs, concurrent adoptions, cross-handle order,
+reentrant calls to `next()`, rejection, development and arbitrary
+partition or composition claims.

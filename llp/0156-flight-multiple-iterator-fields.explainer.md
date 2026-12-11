@@ -6473,6 +6473,43 @@ The bound includes the repeatable main of LLP 0157 B25.
 TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#SlicePrefix
 TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#ExcludeWitness
 
+### B44: Adopt one selected f1 cell with a native Promise
+
+Keep the four fixed programs and direct registrations of B42 and LLP
+0157 B24. In each run add one `Promise.resolve(cell).then(onValue)`,
+at the selected first yield, first reader's terminal result, or the
+listed surplus site. LLP 0157 B26 identifies the peer sites. The
+[native replay](../docs/support/flight-mixed-callback-evidence.md#native-adoption)
+lists the exact cases. The result wrapper is not itself a thenable.
+
+The production chunk has a Promise prototype but is a constructed
+thenable, not a native Promise
+(`Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`).
+Scheduling adoption does not deliver the user reaction. Assimilation
+J1 calls the chunk's `then`. If the cell is still pending it registers
+the native resolve function. Otherwise it can initialize a model recipe
+and resolve inline
+(`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
+Dispatch of the relevant model or C then services an already attached
+resolve function if one is pending. The terminal writer does not
+deliver a terminal result. C writes that result and fills the reserved
+suffix (`Source packages/react-client/src/ReactFlightClient.js:4152@f732f2ad70f3`).
+A surplus call outside the frozen buffer instead starts with its own
+fulfilled result
+(`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
+J2 is a separately queued native user reaction in all cases.
+
+The reaction gets the exact result of the selected cell. A retained
+surplus result has no own `value` property while a fresh result has
+an own `value: undefined`. The empty single-shot alternate terminal
+also has no own `value`. This check does not order different native
+adoptions or callbacks across handles. Nor does it cover other
+ordinals, further reader programs, rejection or development.
+
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeDelivery
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeService
+TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#NativeWitnessExcluded
+
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
