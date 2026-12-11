@@ -1,0 +1,128 @@
+# Finite framing for the archived Ordinary Rejecting X words
+
+**Type:** Explainer
+**Status:** Draft
+**Systems:** Pinned webpack Node main production Flight
+
+## Intent and status
+
+Check the framing projection of the three archived complete words under
+arbitrary positive contiguous FIFO offers of the published prefix.
+
+## Behaviour
+
+### B1: Bound publication and receipt by offsets
+
+TLA tree/l4/flight-wire/FlightRejectingXFraming.tla#PrefixBounds
+
+Entry ends are exclusive byte offsets from the start of the word:
+
+| Profile | Entries in publication order | Exclusive ends |
+| --- | --- | --- |
+| Q64, both schedules | X, root, item, E | 4, 24, 28, 57 |
+| Q65, prompt pipe | X, root, string, null, E | 4, 24, 4111, 4118, 4147 |
+| Q65, late pipe | X, root, string, E, null | 4, 24, 4111, 4140, 4147 |
+
+Publication advances by one complete entry. A flush of several entries
+can be represented by successive publication steps with no intervening
+offer. The model permits offers between publication steps without
+requiring a corresponding flush or host schedule. With received offset
+`r` and published offset `p`, an offer takes exactly `[r, s)`, where
+`r < s <= p`. Its start is implicit in the receipt frontier. The next
+offer starts at `s`.
+
+### B2: Dispatch complete rows in word order
+
+TLA tree/l4/flight-wire/FlightRejectingXFraming.tla#DispatchBoundary
+TLA tree/l4/flight-wire/FlightRejectingXFraming.tla#EndBoundary
+
+An offer appends the dispatch ordinals whose ends lie in `(r, s]`, in
+ascending order. After each offer the dispatch log must be the unique
+ordered prefix whose ends have been received. This includes offers that
+end exactly at an entry boundary, offers that stop inside an entry, and
+offers that complete several entries. In late Q65 this places null
+after E. Normal input end requires receipt and dispatch of the complete
+word.
+
+### B3: Finish under normal service
+
+TLA tree/l4/flight-wire/FlightRejectingXFraming.tla#CompleteWord
+
+Under weak fairness of publication, FIFO offers and normal end, each
+profile eventually reaches normal end. Publication and receipt
+increase bounded frontiers. Once publication is complete, an offer is
+enabled whenever receipt is incomplete. Full receipt enables normal
+end. This is a service premise on the finite framing projection.
+
+### B4: Retain the observation contract
+
+Prose-only. Repeat readers, call sites and delivered outcomes are
+retained by reference. LLP 0272 B1–B3 covers the Q65 post-EOF program,
+including A2's null fulfillment in prompt pipe and rejection in late
+pipe. LLP 0130 B6–B8 covers the Q64 surplus disagreement at A3 despite
+the shared word. Q63 still requires every serviced call, including
+surplus calls and late reads into retained slots.
+
+## Sources
+
+- [Q63, Q64 and Q65](../docs/decisions.md) retain the full observations
+  and the two counted FAILs. The archived evidence is indexed in the
+  [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable).
+- LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6
+  gives the Q65 word orders. LLP 0272 B3 explains why all rows of the
+  audited Q65 words dispatch and records the separate final-empty
+  residual control.
+
+## Invariants
+
+The configured safety properties are paired with B1 and B2.
+They check publication and receipt bounds, ordered dispatch, and the
+prerequisites for normal end.
+
+## Model
+
+The publication frontier stays exact. The receipt frontier preserves
+zero and each entry end as singleton classes. Each nonempty strict
+interior between consecutive boundaries is one class represented by its
+first offset. Every offer between classes projects to a model offer:
+both endpoints retain their order relative to each boundary, including
+the publication limit, so the list of crossed ends is identical. A
+positive offer within one interior crosses no end and projects to a
+stutter. Conversely, from any exact offset in the source class of a
+model offer, offering through the representative of the later class is
+legal and crosses exactly the modeled ends. Publication and end lift
+unchanged. The quotient therefore preserves the framing traces up to
+stuttering. Collapsed positive offers cannot postpone progress
+indefinitely because each consumes at least one byte of a finite word.
+A receipt offer is enabled in both graphs exactly when the received
+frontier is below the published frontier.
+
+Six named faults check the properties independently. Partial
+publication and receipt past publication violate `PrefixBounds`.
+Dispatch before the complete end and omission of a row at an exact
+end violate `DispatchBoundary`. Ending on full publication before full
+receipt violates `EndBoundary`. Omitting FIFO offer fairness permits
+a stalled execution that violates `CompleteWord`.
+
+## Rulings
+
+Q64 and Q65 remain counted FAILs. The framing result covers the three
+complete words in B1. The abstract final-empty residual in LLP 0272 B3
+stays outside concrete credit. This check uses only the archived
+offsets. Stopped words and runtime observations are outside its domain.
+
+## Verification and completion
+
+Run with the native Everystate 0.4.7 from a local offline worktree
+whose lockfile matches this checkout. Set `offline_worktree` to its path.
+The targeted check generated
+392 states and exhausted 100 distinct states across the three
+profiles. All six registered faults failed at their named property.
+The LLP reference and property pairing checks passed.
+
+```sh
+NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
+  --only FlightRejectingXFraming --workers 1
+NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
+NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
+```
