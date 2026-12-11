@@ -117,4 +117,66 @@ THEOREM LiveRetainedRootFlush ==
   BY ONLY <1>a, <1>b, <1>8, <1>c
 <1>. QED BY <1>1, <1>2, <1>4, <1>5, <1>6, <1>8, <1>9 DEF RootFlushResult, RegChanges
 
+\* A receipt is a value taken from the appended cell at the write edge.
+\* Its authored identity can survive even when its FIFO position changes.
+WrittenRootCell(cell) ==
+  Complete /\ cell = [tag |-> "reg", json |-> Raw] /\ Raw = Text
+
+THEOREM RootWriteReceipt ==
+  ASSUME CP, HI, Capture, RootTail, RootAtHead, RegReady, FlushReg,
+         Completed(NF+1,QueuedRoot.toks),
+         Sq(imp), Sq(reg), Sq(wire), SchedulePending, rdone <=> rs = "done"
+  PROVE Complete' /\ RootWrite = [tag |-> "reg", json |-> Raw'] /\ Raw' = Text'
+<1>1. NF \in Nat BY DEF CP
+<1>2. RootFlushResult BY <1>1, LiveRetainedRootFlush
+<1>3. IsSq(reg) /\ reg # <<>> BY ONLY HI, RegReady DEF HI, HP, RegReady
+<1>4. Head(reg) = QueuedRoot
+  BY <1>3, TailSq DEF QueuedRoot, RootAtHead
+<1>5. Complete /\ QueuedRoot = Authored
+  BY <1>3, <1>4, RangeTail DEF Capture, RegQueue, RegCaptured
+<1>6. C!AbsRow(Authored) = Captured
+  BY DEF Captured, Authored, C!AbsRow, C!ObjRow, C!A!Row, A!Row
+<1>7. Raw = Text
+  BY <1>1, <1>5, <1>6, CompletedRowJson DEF Raw, Text, RootTail
+<1>8. Complete' /\ UNCHANGED <<Raw, Text>>
+  BY <1>5, Frozen DEF Next, Producer
+<1>. QED BY <1>2, <1>5, <1>6, <1>7, <1>8
+  DEF RootFlushResult, QueuedText, Text
+
+THEOREM RootWriteReceiptSuffix ==
+  ASSUME CP, NEW CONSTANT cell
+  PROVE WrittenRootCell(cell) /\ []Capture /\ [][Next]_vars
+        => []WrittenRootCell(cell)
+<1>1. Capture /\ WrittenRootCell(cell) /\ [Next]_vars => WrittenRootCell(cell)'
+  BY Frozen DEF WrittenRootCell
+<1>. QED BY <1>1, PTL
+
+\* This is a separate BeginRow edge at the supplied read sample.
+\* The selected head is supplied, not inferred from the old append.
+RootReadCapture(cell) ==
+  /\ dpc' = "start" /\ dlab' = "reg" /\ drid' = Root
+  /\ chead' = Head(rq) /\ craw' = cell.json
+  /\ chead' = Captured /\ EncRowH(chead') = cell.json
+  /\ wire' = Tail(wire) /\ UNCHANGED <<rq, prow>>
+
+THEOREM LiveRootReadCapture ==
+  ASSUME HI, Capture, BeginRow, NEW cell,
+         WrittenRootCell(cell), Head(wire) = cell
+  PROVE RootReadCapture(cell)
+<1>1. Head(wire).tag = "reg" /\ cell.json = Text BY DEF WrittenRootCell
+<1>2. chead' = Captured /\ drid' = Root /\ EncRowH(chead') = Text
+  BY <1>1, RegularBegin
+<1>3. chead' = Head(rq) BY ONLY <1>1, BeginRow DEF BeginRow
+<1>. QED BY <1>1, <1>2, <1>3 DEF RootReadCapture, BeginRow
+
+THEOREM RootReadCaptureSpec ==
+  ASSUME CP, NEW CONSTANT cell
+  PROVE Spec => [](WrittenRootCell(cell) /\ Head(wire) = cell /\ BeginRow
+                   => RootReadCapture(cell))
+<1>1. Spec => [](HI /\ Capture) BY CaptureSpec
+<1>2. HI /\ Capture /\ WrittenRootCell(cell) /\ Head(wire) = cell /\ BeginRow
+      => RootReadCapture(cell)
+  BY LiveRootReadCapture
+<1>. QED BY <1>1, <1>2, PTL
+
 ====

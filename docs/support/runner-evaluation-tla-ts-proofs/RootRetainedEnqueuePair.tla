@@ -130,6 +130,13 @@ THEOREM PairedRetainedRootExpose ==
   BY <1>2, <1>3 DEF RetainedQueuedRows, ExposeResult, Sm!ExposeResult
 <1>. QED BY <1>2, <1>3, <1>4
 
+RetainedCellText(sel, source, big, small) ==
+  \A j \in Ord!Keep(sel) :
+    LET g == Ord!Sg(NF,source,sel)
+        a == Ord!Pos(sel)[j]
+    IN /\ big[j][2][2] \in DOMAIN g
+       /\ small[a] = <<Ord!Slot(a),C!B!ById(g[big[j][2][2]])>>
+
 \* Both guards and both actual writes are premises. Capacity choices are
 \* independent. Only the two appended entries are compared.
 THEOREM PairedRetainedRootFlush ==
@@ -141,12 +148,7 @@ THEOREM PairedRetainedRootFlush ==
          NEW sel, RetainedQueuedRows(sel)
   PROVE /\ RootFlushResult /\ Sm!RootFlushResult
         /\ RootWrite.tag = "reg" /\ Sm!RootWrite.tag = "reg"
-        /\ \A j \in Ord!Keep(sel) :
-             LET g == Ord!Sg(NF,in,sel)
-                 a == Ord!Pos(sel)[j]
-             IN /\ RootWrite.json[j][2][2] \in DOMAIN g
-                /\ Sm!RootWrite.json[a] =
-                     <<Ord!Slot(a),C!B!ById(g[RootWrite.json[j][2][2]])>>
+        /\ RetainedCellText(sel, in, RootWrite.json, Sm!RootWrite.json)
 <1>1. RootTail /\ Sm!RootTail BY DEF RetainedQueuedRows
 <1>2. RootFlushResult BY <1>1, LiveRetainedRootFlush
 <1>3. SmallNF \in Nat \ {0} /\ Sm!Cardinality(Pool) <= 3 BY DEF Sm!CP
@@ -154,6 +156,25 @@ THEOREM PairedRetainedRootFlush ==
 <1>5. /\ RootWrite = [tag |-> "reg", json |-> QueuedText]
       /\ Sm!RootWrite = [tag |-> "reg", json |-> Sm!QueuedText]
   BY <1>2, <1>4 DEF RootFlushResult, Sm!RootFlushResult
-<1>. QED BY <1>2, <1>4, <1>5 DEF RetainedQueuedRows
+<1>. QED BY <1>2, <1>4, <1>5 DEF RetainedQueuedRows, RetainedCellText
+
+\* Supply the write receipts by value and the heads at the later
+\* read sample. The source input for Sg is the one at the write.
+THEOREM PairedRetainedRootReadCapture ==
+  ASSUME HI, Capture, BeginRow, Sm!CP, Sm!HI, Sm!Capture, Sm!BeginRow,
+         NEW sel, NEW source, NEW big, NEW small,
+         WrittenRootCell(big), Sm!WrittenRootCell(small),
+         Head(wire) = big, Head(swire) = small,
+         RetainedCellText(sel, source, big.json, small.json)
+  PROVE /\ RootReadCapture(big) /\ Sm!RootReadCapture(small)
+        /\ RetainedCellText(sel, source, craw', scraw')
+        /\ RetainedCellText(sel, source, EncRowH(chead'), Sm!EncRowH(schead'))
+<1>1. RootReadCapture(big) BY LiveRootReadCapture
+<1>a. SmallNF \in Nat \ {0} /\ Sm!Cardinality(Pool) <= 3 BY DEF Sm!CP
+<1>2. Sm!RootReadCapture(small) BY <1>a, Sm!LiveRootReadCapture
+<1>3. /\ craw' = big.json /\ scraw' = small.json
+      /\ EncRowH(chead') = big.json /\ Sm!EncRowH(schead') = small.json
+  BY <1>1, <1>2 DEF RootReadCapture, Sm!RootReadCapture
+<1>. QED BY <1>1, <1>2, <1>3
 
 ====
