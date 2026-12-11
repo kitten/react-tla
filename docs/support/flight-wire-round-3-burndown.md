@@ -1592,3 +1592,11 @@ the symbol-next control left one of the 32 new obligations open. The
 full saved caller abstraction still needs the regular queue constructor
 and fieldwise record assembly. The exact tuple converse and deleted
 follower walk extension remain open. No coverage unit closes.
+
+The audited record assembly in `0ca169b` proves the full startup
+caller abstraction equality. It gives the exact BeginWalk equivalence
+from the RetryRoot tuple and extends the deleted-input tuple witness
+through R3668 entry. The audit closed all 135 emitted obligations
+(summary 136). A root row with the wrong ID left one of 135 open in
+the regular-queue equality. Earlier forward endpoints are unchanged.
+There is no temporal extension, scheduler match or coverage closure.
