@@ -29,11 +29,9 @@ The result has two parts. The decoded observation, including the
 iterator observation of LLP 0126 B4, is the observation of the base
 input in the proposed correspondence. The configured checks are in R-109. The client hint dispatches are a
 second, certified observation: the proposed dispatch correspondence compares them with the
-certified hint list of LLP 0142 B2, each once, in order. With an
-accepting writable or the LLP 0142 byte bound, every hint is
-dispatched before the stream start row. This LLP advances Q62
-coverage for this family only. It does not close Q62, give a
-qualified pass or supply a Q60 cutoff.
+certified hint list of LLP 0142 B2, each once, in order. The proposed priority correspondence puts hints before stream start
+under the accepting-writable or LLP 0142 byte premises. R-109 records
+the checked configurations. The broader Q62 transfer remains open.
 
 ## Behaviour
 
@@ -263,9 +261,9 @@ premises of LLP 0142 B6:
    the regular queue reaches the reader in its push order, each row
    once, and each pair adjacent (LLP 0135 B3 and B4).
 
-So `w0` is `W0`, each row once and in order, followed by normal EOF.
-By B2, `W0` is the word of the run of `R0`, and LLP 0126 B3 certifies
-it for every byte partition.
+The proposed erasure compares `w0` with `W0` of the base run `R0`,
+including one dispatch per row in order before normal EOF. LLP 0126
+B3 describes the base framing cases used by the proposed comparison.
 
 **Client re-split.** The client parses byte slices, and a slice
 boundary can change when a row completes. So deleting the hint bytes
@@ -402,9 +400,8 @@ observation of this family.
 Under the healthy writable premises and the service premises of
 LLP 0135 B6, every flush with a nonempty queue submits at least one
 entry, and a later `drain` resumes on the same writable. LLP 0126 B3
-gives service of the stream. So the request closes, and the reader
-receives every accepted byte and then EOF. The client dispatches every
-row of `Hcert` before EOF. With B5, the proposed correspondence requires dispatch of exactly `Hcert`, once each, in order.
+gives service of the stream. The proposed service transfer requires close, receipt of the accepted
+bytes before EOF, and dispatch of the `Hcert` rows. With B5, the proposed correspondence requires dispatch of exactly `Hcert`, once each, in order.
 
 ### B8: Loop-level refinement with regular pairs
 
@@ -414,8 +411,8 @@ TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#NoHintStop
 TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#StagedBytes
 TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#CutShape
 
-This section extends LLP 0142 B10 to the family of B1. It covers no
-branch of B10 below.
+This section checks finite regular-pair profiles related to LLP 0142
+B10. Transfer to the full B1 family remains open.
 
 **Atomic render.** The first pass is scheduled as a microtask
 (`Source packages/react-server/src/ReactFlightServer.js:8286@f732f2ad70f3`).

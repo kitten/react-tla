@@ -271,9 +271,9 @@ latched C and ignores a second terminal from that sweep. For a certified lookup,
 initialized or with a received model and its own finite certified
 closure. The former lookup reads the retained entry and the latter
 uses ordinary initialization or its continuation, not the missing-ID
-branch of the closed response. This applies also to first demand
-after end under the stated writer premises. Thus close stutters on this projection even if some
-certified values have not initialized or been observed. This is not
+branch of the closed response. The proposed transfer includes first demand after end under the
+stated writer premises. It requires close to stutter on this projection
+even when some certified values have not initialized or been observed. This is not
 a claim about incomplete input or partial-stream close.
 
 For service, after full receipt take a minimal unserved prerequisite
@@ -281,9 +281,8 @@ in the finite graph. Its input and already discharged predecessors
 enable its successful work. Repeat by finite induction over the
 transitive closure of a demanded slot. A grant plus demand then
 enables result service independently of all other slots. Extras need
-only C and their own demand and service. Applying this to
-`1..t` and servicing the finite observation appends yields the full
-certificate. Without full receipt, demand, or service, safety alone
+only C and their own demand and service. The open service transfer requires observation of the full certificate
+when those conditions are supplied for `1..t`. Without full receipt, demand, or service, safety alone
 does not yield convergence.
 
 ### What the bounded check does

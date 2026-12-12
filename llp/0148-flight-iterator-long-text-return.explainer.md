@@ -33,8 +33,8 @@ erasure, delay and service for the admitted synchronous hint sites.
 B9 separates fixed demand from service. B10 separates the model
 shapes from the admitted producers. B11 lists the gaps.
 
-This LLP advances Q62 coverage for this family only. It does not close
-Q62, give a qualified pass or supply a Q60 cutoff.
+B12–B13 record the checked finite profiles. The broader family
+correspondence remains open under Q62.
 
 ## Behaviour
 
@@ -477,9 +477,9 @@ completes at its last body byte in every split. The pair is the candidate succes
 read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,
 LLP 0144 B4), so the IDs 2 and 3, the length `L` and the payloads are
 those of the run of `R0`. The hints add at most one scheduled flush and
-no task. Close is B5. With the hint rows erased the accepted word is
-`W0`, and the re-split of LLP 0143 B6 holds with the pair as the row
-after the last empty text row.
+no task. Close is B5. The proposed erasure compares the accepted word with `W0` and uses
+the pair as the successor in the LLP 0143 B6 re-split when the final
+text row is empty.
 
 **Delay.** After a hint stop a hint row can fall between two entries
 of the block on the wire, and the done row can be submitted while a
@@ -489,12 +489,12 @@ results and the timing of hint dispatches, not the regular word.
 **Service.** Under the healthy writable, configuration, no-throw and
 service premises of LLP 0135, every flush with a nonempty queue
 submits at least one entry, and a later `drain` resumes after each
-pressure cut. So the request closes and the reader receives every
-accepted byte and then EOF (LLP 0145 B5).
+pressure cut. The proposed service transfer from LLP 0145 B5 requires close and
+receipt of the accepted bytes before EOF.
 
 ### B9: Fixed demand, service and the observation
 
-Prose-only. LLP 0145 B7 holds with `r` in Rlong. The return adds no
+Prose-only. The proposed transfer of LLP 0145 B7 takes `r` in Rlong. The return adds no
 demand: the client reads chunks 2 and 3 only inside the initialization
 of the done cell. With demand through ordinal `n + 1` and the service
 premises of LLP 0126 B4 and LLP 0141 B11, the observed iterator gives
