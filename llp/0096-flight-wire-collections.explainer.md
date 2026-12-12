@@ -11,10 +11,7 @@ The source correspondence explains the proposed behavior. Checked
 credit is limited to the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
-This supplement to [LLP 0093](0093-flight-wire.explainer.md) discharges
-the native Map and Set constructor step for complete ordinary input
-lists, and gives producer and decoder correspondence for the addressable
-acyclic fragment below. The source argument applies to the Q18 pin
+This supplement to [LLP 0093](0093-flight-wire.explainer.md) explains the proposed native Map and Set constructor step for complete ordinary input lists, and the proposed producer and decoder correspondence for the addressable acyclic fragment below. The source argument applies to the Q18 pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a separate
 black-box check, not a source equivalence claim.
 
@@ -39,9 +36,7 @@ TLA tree/l4/flight-wire/FlightWireCollections.tla#CanDrain
 TLA tree/l4/flight-wire/FlightWireCollections.tla#Completes
 
 A constructor consumes the completed input list. An alias reads the completed
-selected slot, not a parser placeholder. For the acyclic row dependencies
-below, full delivery and service of enabled work suffice to produce the
-same observations independent of arrival and demand timing. This is not
+selected slot, not a parser placeholder. For the acyclic row dependencies below, the proposed source correspondence would compare observations across arrival and demand timings under full delivery and service. The checked collection profiles are specified in B3 and Bounded sensitivity. This is not
 a claim of promptness or that fulfillment of the enclosing value implies
 settlement of all its Promise fields.
 
@@ -226,10 +221,7 @@ the handler after its destination is filled. A collection mapper thus
 receives the final list in either case and the constructor proof
 applies. Each demanded row initializes once. For the covered strong
 Promise fields, demanding the successful outcome uses the same row
-argument, separately from reading the enclosing model. A finite DAG
-with complete delivery has a next ready prerequisite whenever demanded
-work remains, so servicing it yields the same graph observations
-regardless of legal byte delivery and demand timing. Between different
+argument, separately from reading the enclosing model. The proposed progress argument uses a next ready prerequisite in a finite DAG after complete delivery. Servicing that work is the candidate route to the same graph observations across byte delivery and demand timings. Between different
 qualifying authored walks this equality is up to allocation renaming,
 never raw row IDs.
 
