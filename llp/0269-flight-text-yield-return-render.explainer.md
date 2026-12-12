@@ -196,5 +196,6 @@ or retry outside the Flight write. Ready submissions commit without a
 new renderer wake registration in the tested schedules. The harness
 checks exact regular dispatch and stable result and primary node identities
 across the post-commit sample. It installs no application iterator
-listener. V8 counts identify paths and cuts. B3 carries the per-entry
-argument for arbitrary registrations.
+listener. V8 counts identify paths and cuts. B3 explains the per-entry projection beyond the selected model
+registration and the sampled runtime paths. The general correspondence
+remains open.

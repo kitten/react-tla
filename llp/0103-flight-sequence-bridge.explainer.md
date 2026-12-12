@@ -8,12 +8,13 @@
 ## Intent and status
 
 The two successful shapes in [LLP 0101](0101-flight-ordered-completion.explainer.md)
-satisfy the [LLP 0102](0102-ordered-sequence-composition.explainer.md)
-certificate contract in different observation domains. The object stream
+motivate separate proposed refinements of the
+[LLP 0102](0102-ordered-sequence-composition.explainer.md) certificate
+contract. The object stream
 refines the log by actual enqueue and close effects. The iterator refines
 it by a logical prefix of indexed results, not by settlement order.
-This establishes certified prefixes and conditional agreement for each
-shape separately. It is not agreement between the two shapes.
+The proposed comparison concerns the certified prefixes of each
+shape separately. The joint native transfer remains open. It is not agreement between the two shapes.
 
 ## Behaviour
 
@@ -64,8 +65,9 @@ are registered behind it on its same blocked chunk in occurrence order.
 If it wakes between arrivals, already executed effects precede the
 remaining ones. There is no later model to replace the tail and no
 later same-handle occurrence after C to bypass the cleared pointer.
-Thus each actual effect appends the next ready owner, and native reads
-drain the enqueued values in order before observing done. The logical
+The proposed effect transfer requires each append to take the next
+ready owner and native reads to drain the enqueued values in order
+before observing done. The logical
 append for the terminal means the close effect, not that a reader has
 already received done.
 
@@ -101,18 +103,16 @@ iterator settlement or infer notification order from the logical log.
 
 ### B4: Keep service separate from safety
 
-This rule is prose-only. The mappings above preserve certified prefixes
-even if work stalls. Completing schedules for the same shape and
-certificate agree on the designated observations without agreeing on
-timings or on which calls have already settled at any instant.
+This rule is prose-only. The proposed mappings must preserve certified prefixes even when
+work stalls. The open comparison requires designated observations
+to agree across completing schedules of the same shape and certificate.
 
 For drain, assume successful producer reads and Blob work, service of
 Writable backpressure, full in-order delivery of the generated word
 under admissible slicing, and service of the required writer and
 controller work. Assume the demand and result initialization needed
-for the projection. The finite acyclic required closures then drain
-by LLP 0100, and LLP 0101 supplies the stream's ordered effect service
-or the iterator's indexed result service. A full external observation
+for the projection. The proposed completion transfer uses the acyclic closure cases of
+LLP 0100 and the ordered-effect and indexed-result cases of LLP 0101. A full external observation
 also needs stream reader demand through done or iterator calls through
 the return and service of their results. No extra iterator call is
 required. Neither transport EOF, handle availability, C receipt nor
@@ -126,9 +126,8 @@ and local C. Preserve its stable native inputs, definition installation,
 fresh constructor placements, independent Blob tasks, successful
 outcomes and no competing readers, mutation, import, external argument
 or debug dependency. The source argument is at Q18's pinned webpack
-Node version. React 19.3.1 is a fixture cross-check only. This covers
-allowed slicing and service timing within those hypotheses, not
-arbitrary byte permutations, payloads, native aliases, or producer words.
+Node version. React 19.3.1 is a fixture cross-check only. The open bridge concerns allowed slicing and service timing of these
+shapes under those hypotheses.
 
 ## Sources
 
@@ -142,8 +141,8 @@ arbitrary byte permutations, payloads, native aliases, or producer words.
 
 ## Invariants
 
-No new checked invariants. The concrete arguments in B1–B4 discharge
-the abstract premises using the audited results.
+No new checked invariants. B1–B4 explain the proposed concrete transfer of the abstract
+premises. The joint transfer remains open.
 
 ## Model
 
@@ -151,7 +150,8 @@ LLP 0101 checks bounded framing, writer gates, effect order and slot
 assignment for the audited shapes. LLP 0102 checks the abstract
 certificate adapter on a different, bounded writer graph. These checks
 are complementary, not a joint model of the native implementation.
-The refinement here is the prose argument for the two observations.
+The proposed refinement uses these checks separately and still
+requires a correspondence for the joint native observations.
 
 ## Rulings
 

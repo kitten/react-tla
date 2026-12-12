@@ -20,16 +20,14 @@ framing, retained grants, terminal and service owners, and all Q63
 call observations. B7 then puts each fixed input in exactly one of
 three classes: the exact Q64 failure, covered, or open.
 
-The new result is a cross-family closure. One token induction bounds
-reservations across interleaved walks of the ordinary, symbol,
-collection and iterator families. One rank induction grants every
-destination from retained answers, including registry symbol
-definitions that legitimately arrive after their first reader. B9
+The proposed result is a cross-family closure. The token cases explain
+a candidate reservation bound across interleaved family walks. The
+rank cases explain a proposed grant from retained answers, including
+symbol definitions that arrive after the first reader. B9
 separates what this LLP explains from what it takes from the family
 LLPs and from what it assumes. An abstract model checks the rules
-with witnesses, premise controls and fault controls. This advances
-Q62 coverage. It does not close Q62, give a qualified pass or supply
-a Q60 cutoff.
+with witnesses, premise controls and fault controls. The checked result is limited to the configured profiles described
+under Model. The broader Q62 correspondence remains open.
 
 ## Behaviour
 
@@ -148,9 +146,9 @@ input.
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#EventuallyCompletes
 
-Under complete delivery, demand, grant and call service, every run
-of a covered input completes. This needs late writers to wake their
-readers. A client that waits only on writers installed before the
+`EventuallyCompletes` checks completion under delivery, demand, grant
+and call service in the configured profiles. The open source transfer
+requires late writers to wake their readers. A client that waits only on writers installed before the
 reader does not complete. Pairwise agreement does not imply this.
 
 ### B7: Classify each input exactly once
@@ -522,8 +520,8 @@ one shared container, long text in several slots, item and return
 outcome trees with their own definitions, direct items, return
 outlines, more than one iterator, hint and ledger queues, byte
 payloads and real lengths, listeners, nested demand and effect
-order, and the EOF sweep. These are covered by B8 and the family
-LLPs, not by the model.
+order, and the EOF sweep. B8 and the family LLPs explain the proposed source extensions for
+these omitted cases.
 
 The certificate in the model is computed from the constants:
 `CertCall`, `CertHandles`, `CertLeaves` and the single holder class.

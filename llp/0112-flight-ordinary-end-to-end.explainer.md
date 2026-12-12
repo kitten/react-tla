@@ -255,9 +255,9 @@ profiles:
 | LLP 0115 development replay, profiling off | Same warning bridge, with its external retained-frame bound, successful nested serialization, private synchronous closure and inert replay host |
 | LLP 0116 development replay and timing | Both bridges under the combined profile, including inert track marks and normal host timer operations and capacity where callbacks run |
 
-This closes the ordinary completed identity and payload observation
-for the named combined development profile as well as the simpler
-ones. It does not require waiting for diagnostic drain to observe an
+The proposed development transfer would preserve the completed
+ordinary identity and payload observation for these profiles. The
+induction explains the transfer beyond the separately checked cases. It does not require waiting for diagnostic drain to observe an
 ordinary value. It gives no correspondence for unproved default
 builds, forwarded async sequences, nonaddressable or other authored
 roles, split routing, ledgers, or arbitrary reentry and lifecycle.
@@ -291,9 +291,9 @@ Prose-only. Fix the exact author in `harness/flight-wire.mjs` at
 with own fields `label: '$🍐'` and `branches`, a fresh dense two-entry
 array of distinct native Promises, and fixed successful string results
 `'left'` and `'$right'` at positions 0 and 1. No other author or
-settlement outcome is admitted. For each legal completing schedule of
-this fragment, derive its word and slot correspondence before comparing
-decodes. This does not impose the archive's wait for a first reveal on
+settlement outcome is admitted. The open extension would relate the producer word to the decoded
+slots across the fragment's legal completing schedules. B14 records
+the finite producer and observed-role checks. This does not impose the archive's wait for a first reveal on
 every schedule, and it does not turn a synthetic reordered replay into
 a producer execution.
 
@@ -1100,8 +1100,8 @@ waiting, as in B8. Each `$y_i` returns the total chunk, as in B9. The
 canonical result is the dense array whose position `q` is `h_j` for
 `s_q = p_j`, `h_σ(i)` for `s_q = d_i`, and `T_i` for `s_q = t_i`. Here
 `h_j` is the one retained handle at chunk `k_j`, fulfilled with `'$🍐'`
-on receipt of `R_k_j` and independent of EOF. Positions alias exactly
-when they name the same Promise or the same total. The proposed correspondence requires `T_i` to fulfill with `w_σ(i)` after normal EOF, using the EOF premise of B9. The
+on receipt of `R_k_j` and independent of EOF. The proposed alias relation equates positions when they name the
+same Promise or the same total. The proposed correspondence requires `T_i` to fulfill with `w_σ(i)` after normal EOF, using the EOF premise of B9. The
 wrapper is not observed. The proposed comparison covers settlement order and time, ping batching, pipe time, byte partition and serviced demand.
 
 For example, `s = [d_1, d_2, p_1, p_2, d_3, t_1, t_2, t_3]` with
@@ -1113,9 +1113,9 @@ unit 4 through the child edge of unit 3, and `T_2` reaches it through
 `F6`. Both are `w_1`, and `T_3` is `w_2`. With `w = (1, 1)` the whole
 response is 232 bytes.
 
-**Source facts and premises.** The ID map, writers, creator edges, row
-set, FIFO constraints, client installation and reduction are derived
-from the cited pinned source. The premises are not derived. They are
+**Source facts and premises.** The source cases explain the proposed ID map, writers, creator edges,
+row set, FIFO constraints and client installation. B15 and LLP 0192
+record the distinct finite checks and their bounds. The premises are not derived. They are
 B7's non-reentrant host with FIFO work and flush service, eventual
 native reactions, one successful settlement for each Promise, a
 writable that receives the whole flush and delivers its bytes in order
@@ -1297,8 +1297,8 @@ with a digit of at most 7. Every intermediate value is then below
 which is exact in this range. A row ID above `0x7fffffff` would differ
 from every payload ID that refers to it. Such authors are outside this
 proof. A partial row is buffered until its
-LF, so a row of any length is handled whole. LLP 0100 framing gives the
-complete rows for every admissible byte partition.
+LF. The source case motivates the proposed row-framing transfer from
+LLP 0100 beyond its finite checks.
 
 **Input and allocation scope.** The only inputs are the admitted
 author, its successful settlements, the healthy writable with its
@@ -1333,8 +1333,8 @@ abstract machine. It does not claim that each abstract trace, such as a
 given sampled `false` or drain time, is concretely reachable for some
 admitted author and writable.
 
-**Open transfer.** The queue cases explain the proposed extension of the B12 observation to admitted authors across completing schedules, including each sampled write result, drain time, pipe time and byte partition. The canonical array and its aliases are as in
-B12, and each `T_i` fulfills with `w_σ(i)` after normal EOF. B12's
+**Open transfer.** The queue cases explain the proposed extension of the B12 observation to admitted authors across completing schedules, including each sampled write result, drain time, pipe time and byte partition. The open comparison uses the B12 array and alias oracle and requires
+`T_i` to fulfill with `w_σ(i)` after normal EOF. B12's
 size condition is one case in which no host write occurs inside a queue
 loop.
 
@@ -1343,8 +1343,9 @@ condition. Also unproved are authors above the representability bound,
 allocation failure, a reader that gets string chunks, and writables
 that throw, report an error, close early, drop or reorder accepted
 bytes, change the string encoding, emit `drain` inside a call, or never
-emit `drain` after a `false`. The finite model checks only its configured
-batch shapes and view sizes. The general argument is the prose above.
+emit `drain` after a `false`. The finite model checks only its configured batch shapes and view sizes.
+The broader correspondence remains open. LLP 0193 and LLP 0241 record
+separate finite pressure profiles.
 
 ### B14: Exhaust the R-088 producer and observed roles
 

@@ -161,11 +161,10 @@ consumer side diagnostic revival restores the previous chunk and handler,
 writes private fields or attaches metadata, and does not overwrite
 authored slots. Strong references in J can record children on J, not on
 the ordinary chunk that the await annotates. Erase private allocations,
-diagnostic rows and profiling metadata at matching ordinary steps. With
-the same authored values, ordinary writes and eventual demand, induct on
-the certified ordinary dependency order from LLP 0112. The same authored
-values and identity relations are installed and the completed renderer
-observation is unchanged. The source explanation does not equate wall-clock time,
+diagnostic rows and profiling metadata at matching ordinary steps. For the proposed erasure transfer, the LLP 0112 dependency order
+identifies the ordinary writes to compare under the same authored
+values and demand. General preservation of authored identity, values
+and the completed renderer observation remains open. The source explanation does not equate wall-clock time,
 pending counts, callback order, performance graph state or host effects.
 
 ### B5: Service diagnostics without waiting for them in the renderer
@@ -193,9 +192,8 @@ and nonthrowing, non-reentrant and inert host diagnostic hooks. Use
 LLP 0116's no-user-work premises for ordinary profiling reads and
 LLP 0115's benign frame premises (no source-map callback or console
 task). This includes applicable stack, console, timestamp, measure and
-clear calls and no cross-capture with the producer. Finite output and
-successful dependency resolution drain the selected ordinary and
-diagnostic work. To claim diagnostic callback drain, also service any
+clear calls and no cross-capture with the producer. The proposed concrete service transfer uses finite output and successful
+dependency resolution to explain drain of the selected work. To claim diagnostic callback drain, also service any
 remaining eligible callback. No guarantee of timer promptness or
 output retention follows.
 
