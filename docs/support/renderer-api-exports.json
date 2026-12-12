@@ -1,0 +1,353 @@
+{
+  "pin": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+  "react-dom": {
+    "conditions": {
+      "react-server": "./react-dom.react-server.js",
+      "default": "./index.js"
+    },
+    "source": [
+      "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+      "browser",
+      "createPortal",
+      "flushSync",
+      "preconnect",
+      "prefetchDNS",
+      "preinit",
+      "preinitModule",
+      "preload",
+      "preloadModule",
+      "requestFormReset",
+      "unstable_batchedUpdates",
+      "useFormState",
+      "useFormStatus",
+      "version"
+    ],
+    "fbSource": [
+      "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+      "browser",
+      "createPortal",
+      "createRoot",
+      "findDOMNode",
+      "flushSync",
+      "hydrateRoot",
+      "preconnect",
+      "prefetchDNS",
+      "preinit",
+      "preinitModule",
+      "preload",
+      "preloadModule",
+      "render",
+      "requestFormReset",
+      "unmountComponentAtNode",
+      "unstable_batchedUpdates",
+      "unstable_createEventHandle",
+      "unstable_runWithPriority",
+      "useFormState",
+      "useFormStatus",
+      "version"
+    ],
+    "serverSource": [
+      "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+      "preconnect",
+      "prefetchDNS",
+      "preinit",
+      "preinitModule",
+      "preload",
+      "preloadModule",
+      "version"
+    ],
+    "commonJS": {
+      "development": [
+        "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+        "browser",
+        "createPortal",
+        "flushSync",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "requestFormReset",
+        "unstable_batchedUpdates",
+        "useFormState",
+        "useFormStatus",
+        "version"
+      ],
+      "production": [
+        "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+        "browser",
+        "createPortal",
+        "flushSync",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "requestFormReset",
+        "unstable_batchedUpdates",
+        "useFormState",
+        "useFormStatus",
+        "version"
+      ]
+    },
+    "serverCommonJS": {
+      "development": [
+        "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "version"
+      ],
+      "production": [
+        "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "version"
+      ]
+    }
+  },
+  "react-dom/client": {
+    "conditions": {
+      "react-server": "./client.react-server.js",
+      "default": "./client.js"
+    },
+    "source": [
+      "createRoot",
+      "hydrateRoot",
+      "version"
+    ],
+    "commonJS": {
+      "development": [
+        "createRoot",
+        "hydrateRoot",
+        "version"
+      ],
+      "production": [
+        "createRoot",
+        "hydrateRoot",
+        "version"
+      ]
+    },
+    "serverRejection": "react-dom/client is not supported in React Server Components."
+  },
+  "react-dom/server": {
+    "conditions": {
+      "react-server": "./server.react-server.js",
+      "workerd": "./server.edge.js",
+      "bun": "./server.bun.js",
+      "deno": "./server.node.js",
+      "worker": "./server.browser.js",
+      "node": "./server.node.js",
+      "edge-light": "./server.edge.js",
+      "browser": "./server.browser.js",
+      "default": "./server.node.js"
+    },
+    "source": [
+      "renderToPipeableStream",
+      "renderToReadableStream",
+      "renderToStaticMarkup",
+      "renderToString",
+      "resume",
+      "resumeToPipeableStream",
+      "version"
+    ],
+    "wrappers": {
+      "node": [
+        "renderToPipeableStream",
+        "renderToReadableStream",
+        "renderToStaticMarkup",
+        "renderToString",
+        "resume",
+        "resumeToPipeableStream",
+        "version"
+      ],
+      "browser": [
+        "renderToReadableStream",
+        "renderToStaticMarkup",
+        "renderToString",
+        "resume",
+        "version"
+      ],
+      "edge": [
+        "renderToReadableStream",
+        "renderToStaticMarkup",
+        "renderToString",
+        "resume",
+        "version"
+      ],
+      "bun": [
+        "renderToPipeableStream",
+        "renderToReadableStream",
+        "renderToStaticMarkup",
+        "renderToString",
+        "resume",
+        "resumeToPipeableStream",
+        "version"
+      ]
+    },
+    "modernNode": {
+      "development": [
+        "prerender",
+        "prerenderToNodeStream",
+        "renderToPipeableStream",
+        "renderToReadableStream",
+        "resume",
+        "resumeAndPrerender",
+        "resumeAndPrerenderToNodeStream",
+        "resumeToPipeableStream",
+        "version"
+      ],
+      "production": [
+        "prerender",
+        "prerenderToNodeStream",
+        "renderToPipeableStream",
+        "renderToReadableStream",
+        "resume",
+        "resumeAndPrerender",
+        "resumeAndPrerenderToNodeStream",
+        "resumeToPipeableStream",
+        "version"
+      ]
+    },
+    "serverRejection": "react-dom/server is not supported in React Server Components."
+  },
+  "react-reconciler": {
+    "source": [
+      "attemptContinuousHydration",
+      "attemptHydrationAtCurrentPriority",
+      "attemptSynchronousHydration",
+      "batchedUpdates",
+      "createComponentSelector",
+      "createContainer",
+      "createHasPseudoClassSelector",
+      "createHydrationContainer",
+      "createPortal",
+      "createRoleSelector",
+      "createTestNameSelector",
+      "createTextSelector",
+      "defaultOnCaughtError",
+      "defaultOnRecoverableError",
+      "defaultOnUncaughtError",
+      "deferredUpdates",
+      "discreteUpdates",
+      "findAllNodes",
+      "findBoundingRects",
+      "findHostInstance",
+      "findHostInstanceWithNoPortals",
+      "findHostInstanceWithWarning",
+      "flushPassiveEffects",
+      "flushSyncFromReconciler",
+      "flushSyncWork",
+      "focusWithin",
+      "getFindAllNodesFailureDescription",
+      "getPublicRootInstance",
+      "injectIntoDevTools",
+      "isAlreadyRendering",
+      "observeVisibleRects",
+      "shouldError",
+      "shouldSuspend",
+      "startHostTransition",
+      "updateContainer",
+      "updateContainerSync"
+    ],
+    "commonJS": {
+      "development": {
+        "entry": [
+          "__esModule",
+          "default"
+        ],
+        "factory": [
+          "attemptContinuousHydration",
+          "attemptHydrationAtCurrentPriority",
+          "attemptSynchronousHydration",
+          "batchedUpdates",
+          "createComponentSelector",
+          "createContainer",
+          "createHasPseudoClassSelector",
+          "createHydrationContainer",
+          "createPortal",
+          "createRoleSelector",
+          "createTestNameSelector",
+          "createTextSelector",
+          "defaultOnCaughtError",
+          "defaultOnRecoverableError",
+          "defaultOnUncaughtError",
+          "deferredUpdates",
+          "discreteUpdates",
+          "findAllNodes",
+          "findBoundingRects",
+          "findHostInstance",
+          "findHostInstanceWithNoPortals",
+          "findHostInstanceWithWarning",
+          "flushPassiveEffects",
+          "flushSyncFromReconciler",
+          "flushSyncWork",
+          "focusWithin",
+          "getFindAllNodesFailureDescription",
+          "getPublicRootInstance",
+          "injectIntoDevTools",
+          "isAlreadyRendering",
+          "observeVisibleRects",
+          "shouldError",
+          "shouldSuspend",
+          "startHostTransition",
+          "updateContainer",
+          "updateContainerSync"
+        ]
+      },
+      "production": {
+        "entry": [
+          "__esModule",
+          "default"
+        ],
+        "factory": [
+          "attemptContinuousHydration",
+          "attemptHydrationAtCurrentPriority",
+          "attemptSynchronousHydration",
+          "batchedUpdates",
+          "createComponentSelector",
+          "createContainer",
+          "createHasPseudoClassSelector",
+          "createHydrationContainer",
+          "createPortal",
+          "createRoleSelector",
+          "createTestNameSelector",
+          "createTextSelector",
+          "defaultOnCaughtError",
+          "defaultOnRecoverableError",
+          "defaultOnUncaughtError",
+          "deferredUpdates",
+          "discreteUpdates",
+          "findAllNodes",
+          "findBoundingRects",
+          "findHostInstance",
+          "findHostInstanceWithNoPortals",
+          "findHostInstanceWithWarning",
+          "flushPassiveEffects",
+          "flushSyncFromReconciler",
+          "flushSyncWork",
+          "focusWithin",
+          "getFindAllNodesFailureDescription",
+          "getPublicRootInstance",
+          "injectIntoDevTools",
+          "isAlreadyRendering",
+          "observeVisibleRects",
+          "shouldError",
+          "shouldSuspend",
+          "startHostTransition",
+          "updateContainer",
+          "updateContainerSync"
+        ]
+      }
+    }
+  }
+}

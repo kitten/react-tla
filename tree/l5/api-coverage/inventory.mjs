@@ -1,17 +1,21 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync, realpathSync} from 'node:fs';
+import {posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = new URL('../../../', import.meta.url);
 const checkout = fileURLToPath(new URL('.react/source/', root));
 export const pin = readFileSync(new URL('react.sha', root), 'utf8').trim();
-const source = file => execFileSync('git', ['show', `${pin}:packages/react/${file}`],
+export const packageSource = (pkg, file) => execFileSync('git', ['show', `${pin}:packages/${pkg}/${file}`],
   {cwd: checkout, encoding: 'utf8'});
+const source = file => packageSource('react', file);
 const sorted = names => [...new Set(names)].sort();
 const uncomment = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-function sourceNames(file) {
-  const text = uncomment(source(file));
+export function sourceNames(file, pkg = 'react') {
+  const stars = /\bexport\s*\*\s*from\s*['"](\.[^'"]+)['"]\s*;/g;
+  const raw = uncomment(packageSource(pkg, file));
+  const text = raw.replace(stars, '');
   const names = [...text.matchAll(/\bexport\s+function\s+([\w$]+)\b/g)].map(match => match[1]);
   for (const match of text.matchAll(/\bexport\s*\{([^}]+)\}/g)) {
     for (const part of match[1].split(',').map(word => word.trim()).filter(Boolean)) {
@@ -21,8 +25,13 @@ function sourceNames(file) {
   }
   const remainder = text.replace(/\bexport\s*\{[^}]+\}\s*(?:from\s*['"][^'"]+['"])?\s*;?/g, '');
   if (/\bexport\b/.test(remainder.replace(/^\s*export type [^;]+;/gm, '')
+    .replace(/^\s*declare export default [^;]+;/gm, '')
     .replace(/\bexport\s+function\s+[\w$]+\b/g, ''))) {
     throw new Error(`Unknown export declaration in ${file}`);
+  }
+  for (const [, target] of raw.matchAll(stars)) {
+    const path = posix.join(posix.dirname(file), target);
+    names.push(...sourceNames(path.endsWith('.js') ? path : path + '.js', pkg));
   }
   return sorted(names);
 }
