@@ -129,10 +129,10 @@ and uses the allocation at the installed definition. At each container
 the fixed walk and revival preserve the labeled ordered fields or indices,
 except that plain-record revival deletes own undefined fields (R-087).
 An undefined array index remains present and an undefined result still
-fulfills its own slot. Induct over the fixed authored graph and the
-recipient slot recipe, using the preassigned identity for a repeated
-node. This gives the authored content, presence, owners, fulfillment
-values and admitted alias relation, not just agreement between decodes.
+fulfills its own slot. The proposed authored transfer uses the graph and recipient slot
+recipes with a preassigned identity for repeated nodes. Its target
+comparison includes content, presence, owners, fulfillment values and
+the admitted alias relation.
 
 For this round trip apply Q52/R-082 to the view-to-backing-buffer edge
 only. Keep explicit buffer nodes and explicit aliases to a view, even
@@ -148,10 +148,11 @@ completed decodes. No new loss or equivalence exception is inferred.
 
 ### B4: Pass only the certified observations to the renderer
 
-Prose-only. Given the completed relation above, the independently
-certified LLP 0111 renderer has equal selected quiescent host trees
-under Q61 with the same component definitions, fixed initial state,
-props, context, environment and external read results. Each declared
+Prose-only. The proposed Q61 transfer would use the completed relation above
+and LLP 0111's renderer correspondence to compare selected quiescent
+host trees under fixed component definitions, initial state, props,
+context, environment and external reads. The exact R-088 replay
+and finite render profiles provide separate evidence. Each declared
 read must factor through that relation, including identity tests and
 field presence, and subsequent operations must be congruent. Ordered
 structural evaluation must be finite and total and the actual quiescent
@@ -230,13 +231,10 @@ ordered installation and publication induction, including local
 patches, and by stable retention after a commit. Independently each
 visible destination has its B3 contents and presence. After demand
 drains for the designated closure, both executions have an allocation
-for every visible key. Renaming the retained references of E to those
-of F by the common key is a bijection on these images: injectivity
-makes it well-defined and one-to-one, and every retained reference in
-scope has a key. It preserves the destination and result owner, hence
-preserves **and reflects** reference equality, even when the shared
-object was first materialized by different tasks or when their numeric
-IDs differ. Before completion the same argument relates only keys
+for every visible key. The proposed comparison renames retained references of E to those of
+F by common key. It needs a bijection that preserves destination and
+result owner and preserves and reflects reference equality when a
+shared object has different first writers or numeric IDs. Before completion the same argument relates only keys
 visible in both observations. Neither task order nor an incidental ID
 is part of the observation. B4 uses this relation only for congruent
 renderer reads.
