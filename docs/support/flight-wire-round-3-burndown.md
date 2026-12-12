@@ -207,7 +207,11 @@ proved, and a failed Quiet/Done implication lacks a witness reduction.
 The four-field mutant establishes its own witness size only.
 No coverage unit closes.
 
-### Root-wake proof tool blocker
+### Historical root-wake proof tool blocker
+
+The pre-pivot prover records below describe the historical checks and
+their hypotheses. Their theorem statements, commands and tool settings
+do not supply current Plan 9 coverage under Q69.
 
 An offline proof-tool probe at `5a79ab2` confirmed that pinned
 `tla-ts 0.0.10` can check simple induction and temporal proof steps.
@@ -463,10 +467,9 @@ recipe matches the script but was not rerun because Nix could fetch.
 All 49 proof items passed on tla-ts 0.0.20. The corrected LLPs
 distinguish current capability from the 0.0.10 records.
 
-The docs verification also found a checked route for LLP 0176 B5:
-under the constants hypothesis, a substituted SafetyAlways
-instantiation proves in 11 obligations in scratch, with two rejected
-controls. The gate integration is separate. This does not discharge
+The historical docs verification tried a substituted SafetyAlways
+instantiation for LLP 0176 B5 under its constants hypothesis. The
+scratch run discharged 11 obligations and rejected two controls. The gate integration is separate. This does not discharge
 producer WordNext, read order or source correspondence, and closes
 no coverage unit.
 
@@ -484,7 +487,7 @@ The HostSchedule prime repro also fails on Java TLC, and passes on
 both tla-ts versions. Keep the exact 0.0.10 exception scoped to its
 host replay. The TypeScript compiler split is intentional: 0.0.10
 reproduces all nine checked-in module/config pairs, while 0.0.20
-rejects three and changes the other six. Proof checking remains on
+rejects three and changes the other six. At that point proof checking used
 0.0.20. No coverage count changes.
 
 The checker reports every model and mutant verdict as it finishes,
@@ -515,7 +518,7 @@ The LLP is evidence for an independent premise, not a row closure.
 The burndown remains 35 open producer rows, 76 open iterator cells
 and two counted failures.
 
-LLP 0176 B5 is now in the proof gate. Its 11 obligations lift the
+The historical integration added LLP 0176 B5 to the proof gate. Its 11 obligations lift the
 B13 laws through the client mapping under the existing WordNext
 premise. B6 checks 443 obligations for WriterConsts and the abstract
 layout prefix certificate. The audit reproduced both proofs and all
@@ -2045,9 +2048,8 @@ The audited Map/Set batch in `e1681ee` records the LLP 0096 B3
 four-word Q69 slice. The checker exhausted 3,136 distinct row-receipt
 states including weak-fair completion, and all seven mutants were
 caught. Sixteen pinned replays check order, distinct equal-content
-allocations and path aliases. The byte partition claim uses the LLP
-0100 row projection; concrete replays sample bytewise, phase and
-whole-word delivery. Other graphs, binary leaves and pressure stay
+allocations and path aliases. The proposed partition transfer uses the LLP 0100 row projection.
+Concrete replays sample bytewise, phase and whole-word delivery. Other graphs, binary leaves and pressure stay
 outside the ruling. The producer row stays open. Counts are unchanged.
 
 The audited plain-text batch in `503358b` closes one producer row at
