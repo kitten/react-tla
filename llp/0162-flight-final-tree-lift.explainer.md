@@ -6462,7 +6462,7 @@ or any host effect of a hint.
 
 Prose-only. B1 and B25 take `MRF`. This section widens both to the
 long-text leaves of `MRL` of LLP 0159 B20. Part 1 proposes including the hint-free
-inputs of `MRL` over the bases of B1 in `D`, and checks the reads of
+inputs of `MRL` over the bases of B1 in `D`, and considers the reads of
 B3–B8, B16 and B17 for the long-text slots. Part 2 proposes a container comparison for the class
 `MRLH` of LLP 0156 B17, through `ST-F` with the text
 chunks added. No model result is a premise. No model run checks `MRL`
@@ -6527,8 +6527,7 @@ These are the readings for the long-text slots:
 - **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
   on iterator sites, and they read `v` only by declared reads. Those cases supply the proposed B16 and B17 transfer.
 
-The proposed B8, B16 and B17 extension concerns the inputs of `D`, the inputs of `MRL`
-included. Each input of `MRF` is an input of `MRL` with no long text,
+The proposed B8, B16 and B17 extension concerns inputs of `D` and assumes the proposed inclusion of `MRL`. Each input of `MRF` is an input of `MRL` with no long text,
 so Part 1 changes no earlier result.
 
 **Part 2: the class `MRLH`.** An input `BH` of `MRLH` (LLP 0156 B17)
@@ -6723,7 +6722,7 @@ effect of a hint.
 
 Prose-only. B26 takes `MRL`. This section widens B26 to the
 `undefined` slots of `MRU` of LLP 0159 B21. Part 1 proposes including the hint-free
-inputs of `MRU` over the bases of B1 in `D`, and checks the reads of
+inputs of `MRU` over the bases of B1 in `D`, and considers the reads of
 B3–B8, B16 and B17 for the `undefined` slots and for the record fields
 that the revival deletes. Part 2 proposes a container comparison for the class `MRUH` of
 LLP 0156 B18 to the container, through `ST-F` with the `undefined`
@@ -6840,8 +6839,7 @@ These are the readings for the `undefined` slots:
 - **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
   on iterator sites, and they read `v` only by declared reads. These cases supply the proposed B16 and B17 transfer.
 
-The proposed B8, B16 and B17 extension concerns the inputs of `D`, the inputs of `MRU`
-included. Each input of `MRL` is an input of `MRU` with no `undefined`
+The proposed B8, B16 and B17 extension concerns inputs of `D` and assumes the proposed inclusion of `MRU`. Each input of `MRL` is an input of `MRU` with no `undefined`
 slot, so Part 1 changes no earlier result.
 
 **Part 2: the class `MRUH`.** An input `BH` of `MRUH` (LLP 0156 B18)
@@ -7100,13 +7098,12 @@ These are the readings for the special numbers:
     read. Under the proposed match on numeric inputs, `String` would
     yield the same text in both runs. B28 does not claim that this text
     tells a special number from another number.
-  - **Records.** A special-number field is an own field in both runs,
-    because the revival writes it back and deletes nothing (LLP 0159
-    B22, 6548). So `x.k` gives corresponding values, and no read at a
-    special-number key goes to `Object.prototype`.
+  - **Records.** The revival writes the field back without deleting it (LLP 0159
+    B22, 6548). This is the source case for matching the two own-field
+    reads of `x.k` without consulting `Object.prototype`.
   - **Arrays and Maps.** A special-number index is an own element, so
-    the array stays dense, and `a.length` and `a[i]` read the authored
-    length and a SameValue number in both runs. A Map value is read in
+    the array stays dense. The proposed comparison targets the authored
+    length and a SameValue number at corresponding indices. A Map value is read in
     the iteration order of the entries. No Map key and no Set member is
     a special number (LLP 0159 B22 item 2), so the text rule for Map
     keys and the reads of Set members see only the keys and members
@@ -7117,14 +7114,12 @@ These are the readings for the special numbers:
     of a `q` whose whole result is a special number, only by the kind
     tests, comparisons with literals and `String(n)`.
 - **B6–B8.** The derivation and the commit argument read the new
-  values only through the reads above. A text child of B2 item 7 that
-  holds `String(n)` of a special number is the same string in both
-  runs.
+  values only through the reads above. The proposed transfer uses equality of the corresponding
+  `String(n)` outputs for these text children.
 - **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
   on iterator sites, and they read `v` only by declared reads. These cases supply the proposed B16 and B17 transfer.
 
-The proposed B8, B16 and B17 extension concerns the inputs of `D`, the inputs of `MRS`
-included. Each input of `MRU` is an input of `MRS` with no special
+The proposed B8, B16 and B17 extension concerns inputs of `D` and assumes the proposed inclusion of `MRS`. Each input of `MRU` is an input of `MRS` with no special
 number, so Part 1 changes no earlier result.
 
 **Part 2: the class `MRSH`.** An input `BH` of `MRSH` (LLP 0156 B19)
@@ -8009,8 +8004,7 @@ BigInt values:
 - **B16 and B17.** The nodes of `ΠL` and `ΠN` act only on chunk 0 and
   on iterator sites, and they read `v` only by declared reads. The proposed B16 and B17 transfer uses that read restriction.
 
-The proposed extension of B8, B16, B17 and B30 concerns the inputs of
-`D`, the inputs of `MRI` included. Each input of `MRK` is an input of
+The proposed extension of B8, B16, B17 and B30 concerns inputs of `D` and assumes the proposed inclusion of `MRI`. Each input of `MRK` is an input of
 `MRI` with no BigInt, so Part 1 changes no earlier result.
 
 **Part 2: the class `MRIH`.** An input `BH` of `MRIH` (LLP 0156 B21)
@@ -8239,8 +8233,7 @@ BigInt keys and members:
   nodes of `ΠL` and `ΠN` read the keys and members only through the
   reads above.
 
-The proposed extension of B8, B16, B17 and B30 concerns the inputs of
-`D`, the inputs of `MRG` included. Each input of `MRI` is an input of
+The proposed extension of B8, B16, B17 and B30 concerns inputs of `D` and assumes the proposed inclusion of `MRG`. Each input of `MRI` is an input of
 `MRG` with no BigInt key or member, so Part 1 changes no earlier
 result.
 
