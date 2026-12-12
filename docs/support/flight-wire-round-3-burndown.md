@@ -2977,3 +2977,13 @@ for final and nonfinal direct views. The shared checker passed the
 archived stream's waiting head masks first-byte readiness from the
 reader. The nonfinal placement and other timing cuts remain
 conditional. Owned definitions remain outside this bound.
+
+### Q69 positive cross-task binary path
+
+[LLP 0293](../../llp/0293-flight-binary-retained-path.explainer.md)
+checks one nested record path across two distinct Promise owners.
+The audit reproduced 285 stock replays and three instrumented
+boundary traces. The later recipe names the model owner. Its
+nested binary lookup finds the already installed definition,
+and both results retain one view allocation. Other reservation
+routes remain open. No tally change.
