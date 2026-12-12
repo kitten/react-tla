@@ -93,8 +93,8 @@ and inserts rows without reordering ordinary regular output. With the
 same successful host, sink, FIFO, allocation and demand premises as
 LLPs 0107 and 0113, the added work is finite. It drains through the
 existing queues and attaches synchronously without adding a new service
-dependency. LLP 0112 applies to the completed ordinary observation and
-only its certified renderer reads. This is not equality of timing,
+dependency. The proposed transfer uses the LLP 0112 completed ordinary
+observation and its specified renderer reads. This is not equality of timing,
 metadata, callback times or service under starvation.
 
 ### B4: Record the open branch when Node forwards async sequences
@@ -198,8 +198,8 @@ lines 7404 and 7425 of
 `Source packages/react-server/src/ReactFlightServer.js:7394@f732f2ad70f3`.
 The request is not aborting, so no branch returns `undefined`. Only
 the five hook tags occur, so line 3354 does not throw. The visit
-queues nothing. It returns null or an I/O node N. With null the
-emitter queues nothing and B1–B3 apply.
+queues nothing. It returns null or an I/O node N. With null the emitter queues nothing, which is the source branch
+used by the proposed B1–B3 transfer.
 
 **Emit.** The fallback (lines 3379–3430) calls `serializeIONode` with
 N's null `promise`

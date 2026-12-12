@@ -161,9 +161,9 @@ remaining suffix. Buffering combines or splits but never permutes bytes.
 Each sequence task accounts for its terminal, and the separate Blob
 tasks and definition pairs account for their own output. By LLP 0099's
 normal-completion argument, when those counts drain, the final buffer
-has been written before destination end. Framing induction (LLP 0100)
-therefore preserves the projected order under arbitrary in-order
-partition, including at a zero-length direct item.
+has been written before destination end. The proposed framing transfer uses LLP 0100 to explain preservation
+of the projected order across partitions, including the zero-length
+direct item case. The Frame and ProducerOrder checks are finite.
 
 The first root lookup sees the already installed handle. Every binary
 lookup in the constructed graph sees an installed definition because
@@ -188,8 +188,8 @@ its callback to that *same* chunk. The object-stream close sets the latch
 and either acts synchronously or appends close and clears the pointer.
 There is no later same-handle occurrence to bypass that clear. There
 is also no later model to execute LLP 0094's clear-before-initialize
-successor callback. This discharges that proviso for this authored
-shape, not for general multi-model sequences. If the first model is
+successor callback. This explains the proviso for the proposed transfer of this authored
+shape. General multi-model sequences remain open. If the first model is
 already initialized when a late callback is attached, its then path
 invokes the callback on the ready value, again after prior enqueue.
 Native reads consume the resulting prefix and drain before done.
