@@ -249,7 +249,11 @@ about list service, state stability, the write index or the latch.
 
 ### B7: Native promise assimilation
 
-Prose-only. A chunk is not a native promise. It is made by a plain
+TLA tree/l4/flight-wire/FlightObservationService.tla#NativeContinuation
+
+The check covers J2 notification at the head of the queue in the fixed
+one-cell model. The host premises and their source correspondence are
+prose-only. A chunk is not a native promise. It is made by a plain
 constructor, and its prototype is an object whose prototype is
 `Promise.prototype`
 (`Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`).
@@ -364,7 +368,9 @@ makes no registration and runs no job.
 
 ### B9: Ordering versus eventual notification
 
-Prose-only. Under the premises of B8, these order facts hold:
+Under the premises of B8, these order facts hold. The B7 check covers
+the separate J2 notification in item 4 at the fixed model profiles.
+The general ordering argument is prose-only.
 
 1. The functions of one list are called in registration order.
 2. The close loop and the error loop handle cells in increasing index
@@ -570,8 +576,8 @@ J1 and J2 jobs of path N in one FIFO queue.
 `FairSpec` adds weak fairness of `Fill`, `Call` and `RunJob` (B8).
 `Register` is demand with no fairness. The properties are
 `AtMostOnce`, `OutcomeOnly`, `AbsentSilent`, `RecipeNotOutcome`,
-`Stable` and `ExactlyOnce`. `seen` is the observed outcome of each
-registration: the value of a path-D call, or the value in J2.
+`Stable`, `ExactlyOnce` and `NativeContinuation`. `seen` records the
+value of a path-D call or the value in J2.
 
 The profiles are:
 
@@ -599,12 +605,14 @@ Each property has a mutant: a list that the step does not consume, a
 rejection called with the fulfilled value, a missing presence test on
 a fulfilled cell, a recipe that wakes its reject list, a settled
 rejection initialized again, and a registration during a settling
-loop that does not see the settled state.
+loop that does not see the settled state. The native-continuation control
+notifies directly in the resolve call, bypassing its separate J2 job.
 
 The profiles do not check every finite program. The proof is B3–B8.
-The model has one cell, a fixed registration table and no ordering
-claims. It does not model `BLOCKED`, the write index, done chunks or
-the development wrapper.
+The model has one cell, a fixed registration table and a local J2
+ordering check. It abstracts the host checkpoint and the order of
+distinct cells. It does not model `BLOCKED`, the write index, done chunks
+or the development wrapper.
 
 ## Rulings
 

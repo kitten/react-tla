@@ -307,7 +307,10 @@ exactly one when it is a native assimilation or its matching function
 is present, given successful initialization of each recipe and, for
 native assimilation, host job service. The abstract model
 `FlightObservationService` checks these claims at fixed sizes under
-explicit fairness. Only listed order facts hold. With LLP 0140 every
+explicit fairness. Its local `NativeContinuation` property checks that
+each native notification consumes the head J2 job with the native
+promise already settled. Concrete host checkpoints and cross-cell
+ordering remain source arguments. With LLP 0140 every
 notified registration on an issued Ordinary Rejecting X site sees the
 LLP 0139 value, and it gives the observation part of LLP 0110 B6 and LLP 0130
 B5. The observation is a function of the site outcomes, so the Q64

@@ -274,14 +274,18 @@ static coverage snapshot, whose SHA256SUMS digest is
 This ledger sorts the iterator families by kind of support. It applies
 the Q62 pair quantifier and the Q63 observation, which counts every
 serviced `next()` outcome, surplus and late calls included. Other roles
-stay in the table above. A family is covered only where every
-dimension of its row has an **S** or an **M** with its premises. No row
-has one.
+stay in the table above. The evidence grades below describe the
+scope of each cited argument. The
+[burndown inventory](flight-wire-round-3-burndown.md#round-3-end-review-inventory)
+records the bounded Q69 closures. Broader source or hand proofs still
+need checked evidence and their stated correspondence before they can
+close a Q62 obligation.
 
 - **S**: all-size source proof in prose, under the premises named.
 - **M**: all-size hand proof over the TLA models only. The link from
   model to source is the prose of the same LLP.
-- **F**: finite check at fixed profiles. It is not a Q60 bound.
+- **F**: finite check at fixed profiles. Q69 credit is limited to the
+  scope of the cited ruling.
 - **X**: exact counted FAIL.
 - **O**: open.
 
@@ -936,15 +940,18 @@ unchanged. Q66 is next.
 
 ## Remaining Round 3 gate work
 
-The strict report has two source-derived MUST/FAIL rows on main
-production, for Q64 and Q65. The mutation key is bookkeeping for each
+The iterator portion of the strict report has two source-derived
+MUST/FAIL rows on main production, for Q64 and Q65. The other
+three enrolled failures are the exact producer cases under R-093
+and R-096. The mutation key is bookkeeping for each
 webpack Node finding, which does not run on a reconciler host. No
 development, release, persistence or other Flight finding is added or
 allowed. Full reports include both rows at the sealed pin. The
 allowances do not count them as passed or claim a runtime replay.
 
-To close the remaining Q62 gate, populate the open cells above with
-all-orders arguments or Q60 bounds justified for every size. In particular:
+Q62 still requires all-order evidence. Use Q60 violation-preserving
+bounds where justified and record any finite Q69 credit at its ruled
+scope. In particular:
 
 1. Certify producer words before applying schedule reduction.
    [LLP 0134](../../llp/0134-flight-producer-word-certificate.explainer.md)
@@ -999,9 +1006,10 @@ all-orders arguments or Q60 bounds justified for every size. In particular:
    report and snapshot without treating a bounded replay, a clean
    allow-list result or unchanged repository regressions as a coverage proof.
 
-**Status:** two allow-listed failing cases at the pin, one exact counted
-FAIL each for Q64 and Q65 (see the [decision index](../decisions.md)). No round-wide proof,
-justified round-wide bound or qualified pass.
+**Status:** 20 bounded producer closures and 15 open producer rows,
+72 bounded iterator cells and four open iterator cells. The five exact
+FAILs stay enrolled. Q62 remains unmet with no qualified pass. See the
+[burndown inventory](flight-wire-round-3-burndown.md#round-3-end-review-inventory).
 
 
 ### Q69 bounded owed-return cells

@@ -64,7 +64,7 @@ run zero FlightObservationService pass
 # A fulfilled text cell with every registration.
 with text main FairSpec 's/^  Form = .*/  Form = "text"/' \
   'INVARIANT AtMostOnce OutcomeOnly AbsentSilent RecipeNotOutcome' \
-  'PROPERTIES Stable ExactlyOnce'
+  'PROPERTIES Stable ExactlyOnce NativeContinuation'
 run text FlightObservationService pass
 
 # Witnesses: each situation that the properties cover is reachable.

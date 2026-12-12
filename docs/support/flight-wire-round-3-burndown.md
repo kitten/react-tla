@@ -85,7 +85,7 @@ Closure counts are unchanged.
 
 ## ETA
 
-No formal units have closed in this baseline, so there is no observed
+At the initial triage no formal units had closed, so there was no observed
 formal closure rate. Estimate from completed audited batches rather
 than the old prose throughput. The first ETA checkpoint is the first
 checked, mutant-backed reusable lemma and its verified family
@@ -3061,3 +3061,40 @@ obstructions for rows 52, 54, 55 and 81. These four dispositions
 and the fifteen items in R-103 through R-105 account for the full end-review
 inventory of 15 producer rows and four iterator cells. The closure
 counts, exact FAILs, and Q62 status stay unchanged.
+
+## Q68 Round 3 post-completion sweep at `f2e3c58a`
+
+Scope is the 35 matrix rows (48–82) and all six evidence dimensions
+of the 13 iterator families. The end-review inventory and R-103
+through R-106 remain the dispositions for the 19 open units.
+R-107 remains the separate Round 4 ruling.
+
+| Matrix scope and phase | Checked evidence and remaining distinction |
+| --- | --- |
+| 48–58, 81, author admission, reservation and mixed production | LLPs 0165–0169 supply reusable scalar renaming, abstract Date–Blob steps, mode comparison and reservation cases. The word certificate checks admission, definition-before-read, grant, terminal ownership and observation at finite profiles. Its controls distinguish ID collision, an empty frame without a successor, an early terminal and aliased values copied at observation. Joint source accounting in LLP 0134 B7–B8 and broader mixed collection/data constructor visitation still need correspondence. An installed definition check alone leaves the ordinary pre-install naming routes open. |
+| 59–64, 73–74, writer readiness, drain and lifecycle | The shared readiness and late-demand argument is a candidate for reuse across these rows. LLPs 0282, 0283 and 0290 check distinct weak/lazy, strong reservation and ordinary transport contracts. Their controls exercise admission/debt, forward-before-initialize and EOF overwriting E. They have different premises for retained answers, producer payment and observed completion. Transferred/cyclic selection, actual native weak/lazy admission, partial producer lifecycle and mixed interruption still need concrete bridges. |
+| 65–69, controller effects and terminals | LLP 0101's finite model checks framed installation, ordinal settlement and ordered stream effects. Its shell controls distinguish premature empty-frame completion, ignored writer debt, the stream bypass and the wrong iterator ordinal. The direct empty checks in LLPs 0291–0292 have different dispatch/reader premises. Empty owned definition installation through owner enqueue, general failure/consumed cuts and admitted BYOB service still need their own proofs. Row 70 retains its existing disposition. |
+| 71–72, 75–80, endpoint publication and bookkeeping | Endpoint and ledger profiles check selected split, metadata and capture schedules. Fixed frame bounds, endpoint-local FIFO and pressure proofs compose only with the same endpoint, owner and service map. LLP 0175's local framing step can be reused for representable length rows after those links are established. Debug/ledger effects and endpoint close cannot be erased from the proof by scalar renaming alone. |
+| 0126, 0143–0144, 0145/0147/0148, 0149, 0150–0151, 0152, 0153 and 0154, successful standalone iterator families | Publication block controls exercise split jobs and empty successors. Terminal/surplus and ordered-writer models distinguish return grants, reserved done cells and future fast paths. Roll up per-cell cases using the shared publication/framing and terminal/writer lemmas only with matching occurrence and close contracts. The bounded checks leave broader producer/service correspondence open. Hint erasure and re-slicing outside the checked shapes remain source arguments. |
+| 0156–0159, mixed roots and Blob iterator families | Repeatable-reader controls distinguish shared cursor from shared cell. LLPs 0270, 0271, 0275 and 0279 check selected full programs, including reserved and fresh surplus, attachments and commit. They need the same prescribed lists and relay premises. The general mixed graphs, reentrant callbacks and exposure/readiness arguments of LLPs 0160–0161 remain source or hand arguments where the bounded programs do not cover them. Reuse per-handle retention and a shared renderer implication after proving disjoint or shared ownership, instead of enumerating pairs of independent profiles. |
+| 0130 and 0136–0141, Ordinary Rejecting X | LLP 0277's receipt and dispatch controls and LLP 0278's binding and job-service controls distinguish the archived profiles. LLP 0272's owed-service check and LLP 0288's accepting certificate retain their own premises. LLPs 0139–0140's general client and receipt arguments remain hand proofs. Fixed call settlement leaves dispatch of final-empty owed input open. Wider callback/error-loop behavior and the exact rejecting render correspondence also stay open. Q64/Q65 retain every designated call and both FAILs. |
+| 82 and iterator composition, Q61 | LLP 0111 checks observation and commit given independently projected inputs. LLP 0162's general read congruence and commit correspondence are source arguments, with fixed bridges in LLPs 0237, 0248, 0271, 0275, 0279 and 0289. Reuse the Q61 implication with the same read projection and stable commit premise. Keep B30–B46 frozen as optional read-syntax extensions. Recasting the common fulfilled projection of a rejecting run adds no completed equality or renderer correspondence. |
+
+The sweep added `NativeContinuation` to LLP 0141's one-cell model.
+Each native notification consumes its own head J2 job after the native
+promise has settled. Everystate 0.4.7 exhausted main, alt, zero and
+text at 1,040, 1,034, 8 and 1,034 distinct states. The six existing
+registered mutants, eight witnesses and three standalone controls
+still trigger. The new inline-continuation mutant violates the new
+property at 42 distinct states. With the former property set it passes
+the main profile at 716 distinct states. This is a finite check of the
+local job step. Host checkpoint correspondence and cross-cell error
+loop ordering remain open.
+
+LLP 0111 adds a named projection control that reads a run-local
+allocation token in place of the label. It violates `Observations`
+at 915 distinct states. This tests the observation boundary separately
+from the controls that admit a forbidden input during render. The
+coverage matrix now distinguishes Q69 bounded closures from all-order
+evidence and records the scope of all five enrolled FAILs. No Q60
+cutoff or Q69 closure credit is added. Q62 remains unmet.

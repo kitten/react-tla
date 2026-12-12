@@ -13,4 +13,11 @@ export default [
     find: 'Now == IF st = "Recipe"', replace: 'Now == IF st \\in {"Recipe", "Rej"}', property: 'Stable' },
   { name: 'observation-service-reentrant-lost', file: module,
     find: 'Now = "Ful" /\\ f ->', replace: 'Now = "Ful" /\\ f /\\ wq = <<>> ->', property: 'ExactlyOnce' },
+  { name: 'observation-service-inline-native-continuation', file: module,
+    find: `jobs' = IF np[r] = "none" THEN Append(q, <<"J2", r>>) ELSE q
+            /\\ UNCHANGED <<note, seen>>`,
+    replace: `jobs' = q
+            /\\ note' = [note EXCEPT ![r] = IF np[r] = "none" THEN Cap(@) ELSE @]
+            /\\ seen' = [seen EXCEPT ![r] = IF np[r] = "none" THEN v ELSE @]`,
+    property: 'NativeContinuation' },
 ];

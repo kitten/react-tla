@@ -163,6 +163,16 @@ Stable ==
   [][ /\ Settled => st' = st
       /\ \A r \in Regs : seen[r] # "none" => seen'[r] = seen[r] ]_vars
 
+\* @ref LLP 0141#b7
+NativeContinuation ==
+  [][\A r \in Regs :
+       (Path[r] = "N" /\ note'[r] # note[r]) =>
+         IF jobs = <<>> THEN FALSE
+         ELSE /\ Head(jobs) = <<"J2", r>>
+              /\ jobs' = Tail(jobs)
+              /\ np[r] = Final
+              /\ UNCHANGED <<calls, np>>]_vars
+
 \* Under the fairness of FairSpec, every registration with a matching
 \* function is notified exactly once with the outcome of the cell.
 \* @ref LLP 0141#b8

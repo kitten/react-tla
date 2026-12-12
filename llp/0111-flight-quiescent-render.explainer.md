@@ -307,7 +307,8 @@ needed.
 pnpm exec sh scripts/check-flight-quiescent-render.sh "$report_dir"
 ```
 
-`pnpm check` runs main and alt and the mutant in
-`tree/l4/flight-wire/quiescent-render.mutants.mjs`. Like the standalone
-unfair control, it removes render fairness, here in alt, and violates
-`OwedRender`.
+`pnpm check` runs main and alt and the mutants in
+`tree/l4/flight-wire/quiescent-render.mutants.mjs`. The unfair control
+violates `OwedRender` in alt. The projection control substitutes a
+run-local allocation token for the label and violates `Observations`
+in main, at completed receipt before a commit is required.
