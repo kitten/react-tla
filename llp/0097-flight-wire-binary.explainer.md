@@ -140,11 +140,11 @@ Uint8Array adapter for an ArrayBuffer does not become its identity.
 Distinct authored objects occupy distinct dedupe entries and get
 distinct binary IDs. Each binary dispatch makes a separate object,
 even if two views reuse the same transport storage. An ordinary path
-read of a finalized slot returns that object's identity. Thus the
-relation preserves and reflects native equality of binary keys and
-members. Apply LLP 0096's ordered-list constructor proof with this
-leaf relation to get the same iteration, identity and byte window
-at the Map key, Set member and ordinary paths. No comparison of
+read of a finalized slot returns that object's identity. These cases explain the proposed preservation of native equality
+for binary keys and members. The proposed transfer through the
+ordered-list constructors of LLP 0096 would preserve iteration,
+identity and byte windows at Map keys, Set members and ordinary paths.
+The general constructor transfer remains open. No comparison of
 view-to-backing edges is used in that source explanation.
 
 ### Bounded sensitivity
