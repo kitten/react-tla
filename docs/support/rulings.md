@@ -1153,3 +1153,15 @@ Closure still needs an admitted public delivery path that enforces
 the isolation premise and a completed trace of both actual default
 reader drains under the same designated consumer program. Row 70 is
 open with this obstruction for Phil's end review.
+
+## R-101
+
+Plan 9 round 3 coordinator. ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
+CORRESPONDENCE. LLP 0163 supplies the conditional installation-before-
+owner argument. Checked coverage still needs each of the production
+ready prefix, B7 ready prefix, and production ready successor. At
+the header cut, subsequent nonempty input must install the distinct
+value at its own definition ID before its owner reads it, and the
+owner's single ordinal must remain ordered through enqueue and drain.
+[LLP 0263](../../llp/0263-flight-object-stream-development-bound.explainer.md)
+records the remaining evidence. This obstruction is for end review.

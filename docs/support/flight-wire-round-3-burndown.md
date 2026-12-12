@@ -2957,3 +2957,13 @@ models and eighteen controls. An offer ending at the comma leaves
 the item pending. The successor byte dispatches it exactly once and
 remains available to the next row. Empty direct views and zero-length
 owned definitions remain open. No tally change.
+
+### Row 65 owned-view header-cut obstruction
+
+[R-101](rulings.md#r-101) records missing checked correspondence
+for zero-length owned views in the production and B7 ready prefixes
+and the production ready successor. The source argument orders the
+definition before its owner reads it. The outstanding check must
+carry the header cut through installation of the distinct owned
+value and through the owner's single ordered enqueue and drain.
+Row 65 stays open for end review.
