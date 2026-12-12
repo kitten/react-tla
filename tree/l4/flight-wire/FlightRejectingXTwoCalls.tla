@@ -41,7 +41,8 @@ Init ==
   /\ calls = <<0, 0>> /\ cells = <<>>
   /\ bindings = [site \in Sites |-> 0]
   /\ service = [stage |-> <<"new", "new">>, waiting |-> <<>>,
-                jobs |-> <<>>, delivered |-> <<"none", "none">>]
+                jobs |-> <<>>, delivered |-> <<"none", "none">>,
+                notifications |-> <<>>]
 
 Publish ==
   /\ published < Total
@@ -66,7 +67,8 @@ MakeCall == \E reader \in Readers : Call(reader)
 
 \* LLP 0278 B2: unchanged passive attach, wake, and native job rules.
 Notify(s, i, value) ==
-  [s EXCEPT !.stage[i] = "delivered", !.delivered[i] = value]
+  [s EXCEPT !.stage[i] = "delivered", !.delivered[i] = value,
+            !.notifications = Append(@, i)]
 
 SettleRegistration(s, i, value) ==
   IF Kind(i) = "native"
@@ -200,6 +202,36 @@ NativeOutsideOffer ==
            /\ service'.delivered[i] = service.delivered[i]
            /\ (service'.stage[i] = service.stage[i]
                \/ (service.stage[i] = "waiting" /\ service'.stage[i] = "J2"))]_vars
+
+\* A checkpoint may enqueue J2 when J1 attaches to an already settled cell.
+\* Those new J2 jobs follow every J2 that was already in the queue.
+CheckpointOrder ==
+  LET queued == SelectSeq(service.jobs, LAMBDA job : job[2] = "J2")
+      runnable == SelectSeq(service.jobs, LAMBDA job :
+        job[2] = "J1" /\ At(Key(job[1]), cells) # "pending")
+      expected == queued \o runnable
+  IN [i \in 1 .. Len(expected) |-> expected[i][1]]
+
+\* @ref LLP 0288#b3
+CheckpointFIFO ==
+  [][service.jobs # <<>> /\ service'.jobs = <<>> =>
+       service'.notifications = service.notifications \o CheckpointOrder]_vars
+
+\* Witness switches are selected by the negative-control registry.
+Probe == "off"
+
+\* @ref LLP 0288#b3
+ProbeExcluded ==
+  Probe # "mixed-jobs" \/ ~(
+    Len(service.jobs) = 2 /\ service.jobs[1][2] = "J1" /\
+    service.jobs[2][2] = "J2" /\ Len(CheckpointOrder) = 2)
+
+\* @ref LLP 0288#b3
+AtomicProbeExcluded ==
+  [][Probe # "atomic-item-and-error" \/ ~(
+       row = 2 /\ row' = 4 /\ Len(service.waiting) = 2 /\
+       service.jobs = <<>> /\ Len(service'.jobs) = 2 /\
+       \A j \in 1 .. 2 : service'.jobs[j][2] = "J2")]_vars
 
 \* @ref LLP 0288#b4
 NormalService == <>Complete

@@ -1,6 +1,6 @@
 const file = 'FlightPartialSlot.tla';
 
-export default [
+const faults = [
   ['replace-at-eof', 'replace at eof', 'Retention'],
   ['recreate-late-handle', 'recreate late handle', 'Retention'],
   ['eof-invents-value', 'eof invents value', 'EOFPolicy'],
@@ -14,3 +14,16 @@ export default [
   replace: `ActiveFault == "${fault}"`,
   property,
 }));
+
+const witnesses = ['retained-owed-halt', 'late-weak-halt', 'late-ordinary-error', 'received-before-eof'];
+
+export default [
+  ...faults,
+  ...witnesses.map(witness => ({
+    name: `partial-slot-reach-${witness}`,
+    file,
+    find: 'Witness == "off"',
+    replace: `Witness == "${witness}"`,
+    property: 'ExcludeWitness',
+  })),
+];

@@ -87,6 +87,8 @@ Before(word, first, second) ==
   \A i \in 1 .. Len(word) : word[i] = second =>
     \E j \in 1 .. i - 1 : word[j] = first
 
+Witness == "off"
+
 \* @ref LLP 0283#b1
 PublicationAndReceipt ==
   /\ s.parentRef = Reserved /\ s.target = Definition
@@ -114,8 +116,26 @@ Identity ==
   /\ s.later \in {Absent, Definition}
   /\ s.copy \in {Absent, Copy}
 
+\* @ref LLP 0283#b3
+StableObservations ==
+  [][ /\ (s.original # Absent => s.original' = s.original)
+      /\ (s.later # Absent => s.later' = s.later)
+      /\ (s.copy # Absent => s.copy' = s.copy) ]_s
+
 \* @ref LLP 0283#b4
 Service ==
   <> (Received = Rows /\ s.demanded /\ s.original # Absent
                       /\ s.later # Absent /\ s.copy # Absent)
+
+\* @ref LLP 0283#b4
+ExcludeWitness ==
+  CASE Witness = "outer-waits" ->
+         ~(s.demandAt = 1 /\ s.outer = Reserved /\ Reserved \notin Received)
+    [] Witness = "inner-waits-receipt" ->
+         ~(s.demandAt = 1 /\ s.inner = Definition /\ Definition \notin Received)
+    [] Witness = "inner-waits-init" ->
+         ~(s.demandAt = 2 /\ s.inner = Definition /\ Definition \notin s.initialized)
+    [] Witness = "copy-after-original" ->
+         ~(s.original = Definition /\ s.copy # Absent)
+    [] OTHER -> TRUE
 ====

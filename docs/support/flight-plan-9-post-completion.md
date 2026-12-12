@@ -206,6 +206,27 @@ check or ruling covers them.
 | R-109 hint re-split | The regular-row namespace is restricted to IDs below 100 and hints use a disjoint namespace. The configured model enumerates positive byte partitions of fixed abstract words with a required successor after an empty row. Final empty rows, public publication or flush realizability, and other word families remain separate. |
 | R-110 handoff | A standalone probe reaches a later pressure handoff while an older published prefix is unread. The prepend mutant preserves the handoff guard and changes only the order of the two chunk lists. The runner detects it with the isolated `TransportSteps` property. [LLP 0176 B7](../../llp/0176-flight-surplus-client-refinement.explainer.md#b7-the-client-reads-the-entries-in-push-order-each-once) records the exact probe. |
 
+The R-103 reservation profile now checks that an observed slot cannot
+be cleared or rewritten, independently of identity and completion. Its
+shape mutant clears an earlier observation while delivering the copy.
+The reservation, outcome-slot and partial-slot checks have standalone
+negative reachability controls. The public author certificate, admitted
+producer-to-chunk mapping and Node prelude lifecycle remain open.
+
+For R-105, the abstract two-call profile now retains the notification
+sequence in addition to each registration's final value. The checkpoint
+property detects LIFO service, including when an already queued J2 must
+run before a J2 appended by a J1. The new witnesses reach a mixed J1/J2
+queue and an atomic item/error offer. The profile assumes passive
+callbacks and its designated host checkpoints. Positive stock schedules
+and the rejecting archive do not establish the missing producer and
+checkpoint projection for this abstract program.
+
+Seven selected R-107–R-110 model configurations and 38 isolated mutants
+passed an offline run. The run included action invocation, form state,
+action result delivery, observation service, hint re-splitting and both
+entry-transport profiles. This is targeted evidence.
+
 The new R-110 probe does not enlarge the checked word alphabet or cut domain.
 It tests a specific interleaving in the primary profile. The full
 `INV-WIRE` arrival-order requirement remains unmet.

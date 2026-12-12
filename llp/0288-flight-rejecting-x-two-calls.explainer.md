@@ -56,6 +56,9 @@ partition. Normal EOF makes no grant and changes neither cell.
 
 TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#RegistrationOutcomes
 TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#NativeOutsideOffer
+TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#CheckpointFIFO
+TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#ProbeExcluded
+TLA tree/l4/flight-wire/FlightRejectingXTwoCalls.tla#AtomicProbeExcluded
 
 Use the LLP 0278 B2 observer law with targets drawn from this program's
 four sites. The two registrations can share a site, target different sites
@@ -66,6 +69,15 @@ cell. A missing matching handler is silent. A native registration has its
 own J1 attachment and J2 delivery through the FIFO job queue. J2 carries
 the outcome fixed at settlement. The model checks each registration
 against its designated site, including handler silence.
+
+The checkpoint transition checks its notification suffix against the
+pre-step queue. Already queued J2 notifications come first in queue
+order. Any J1 that attaches to an already settled cell appends its J2
+behind those jobs. J1 on a pending cell adds no notification. The
+two-registration notification log is exact and is never truncated.
+The two negative-control probes require a mixed J1/J2 checkpoint with
+two deliveries available and an atomic offer crossing both item and
+E while two native registrations wait, enqueuing both J2 jobs.
 
 ### B4: Complete under producer and consumer service
 
@@ -150,6 +162,13 @@ The model uses the LLP 0278 observer state with targets, waiting
 registrations, jobs and outcomes keyed to the sites of this separate
 program. Slot initialization is folded into assignment of the item
 outcome. No designated call exceeds the terminal ordinal.
+The call count advances exactly to two per reader, after which the
+call transition is disabled. Binding zero denotes an unissued call,
+and bindings one and two name distinct cells. The notification log
+records the service order within this response. It does not add
+cross-schedule notification order to the Q63 observation. The two
+registrations are labeled by nondecreasing target choice. Both can
+register in either order, so labeling does not impose service order.
 
 ## Rulings
 
@@ -179,3 +198,16 @@ collapsed reason binding, notification of a missing handler, native jobs
 during an offer, and omission of fairness for calls or host checkpoints.
 The archived framing and callback models passed with all fourteen of
 their named faults detected. The LLP reference and pairing checks passed.
+
+The follow-up FIFO check and probes ran in a clean archive with
+lock-matched dependencies using
+`pnpm --config.verify-deps-before-run=false --offline check --only FlightRejectingXTwoCalls --jobs 4 --workers 1 --timings`.
+Everystate generated 233,114 states, exhausting 64,140 distinct
+states. All ten existing faults were detected. The LIFO checkpoint
+mutant keeps the checkpoint guard and changes which queued job is
+serviced first. It fails `CheckpointFIFO` with 29,554 distinct states.
+The mixed-job and atomic item/error probes reached their exclusions
+with 40,725 and 50,652 distinct states, respectively. Both probe
+mutants change only the witness selector. These checks cover the
+abstract two-call program. The runtime producer and host-checkpoint
+correspondence in the Boundary contract stays open.

@@ -3,6 +3,7 @@ CONSTANT Fault
 VARIABLE st
 
 ActiveFault == Fault
+Witness == "off"
 None == "none"
 Unread == [handle |-> None, outcome |-> None]
 Roles == {"fulfilled", "intentional strong", "intentional weak"}
@@ -98,4 +99,18 @@ Qualification ==
 Service ==
   /\ TRUE ~> ProgramEnded
   /\ ~st.cut ~> Qualifies
+
+\* @ref LLP 0273#b4
+ExcludeWitness ==
+  CASE Witness = "retained-owed-halt" ->
+         ~(ProgramEnded /\ Owed /\ st.queued /\ st.early /\ ~Qualifies
+                        /\ st.first.handle = st.retained /\ st.first.outcome = "halted")
+    [] Witness = "late-weak-halt" ->
+         ~(Qualifies /\ Weak /\ ~st.partial /\ ~st.early /\ st.retained = None)
+    [] Witness = "late-ordinary-error" ->
+         ~(ProgramEnded /\ ~Owed /\ ~Weak /\ ~st.partial /\ ~st.early
+                        /\ st.first.outcome = "connection error")
+    [] Witness = "received-before-eof" ->
+         ~(Qualifies /\ Owed /\ ~st.cut /\ st.received)
+    [] OTHER -> TRUE
 ====

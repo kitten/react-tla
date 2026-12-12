@@ -13,6 +13,12 @@ export default [
     "service' = DrainJobs(dispatched.service, dispatched.cells)", 'NativeOutsideOffer'],
   ['omit-demand', ' /\\ WF_vars(MakeCall)', '', 'NormalService'],
   ['omit-host-checkpoint', ' /\\ WF_vars(HostCheckpoint)', '', 'NormalService'],
+  ['lifo-host-checkpoint', 'LET job == Head(s.jobs)\n           rest == [s EXCEPT !.jobs = Tail(@)]',
+    'LET job == s.jobs[Len(s.jobs)]\n           rest == [s EXCEPT !.jobs = SubSeq(@, 1, Len(@) - 1)]',
+    'CheckpointFIFO'],
+  ['reaches-mixed-jobs', 'Probe == "off"', 'Probe == "mixed-jobs"', 'ProbeExcluded'],
+  ['reaches-atomic-item-and-error', 'Probe == "off"', 'Probe == "atomic-item-and-error"',
+    'AtomicProbeExcluded'],
 ].map(([fault, find, replace, property]) => ({
   name: 'rejecting-x-two-calls-' + fault,
   file,

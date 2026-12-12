@@ -3,6 +3,7 @@ CONSTANT Fault
 VARIABLE st
 
 ActiveFault == Fault
+Witness == "off"
 None == "none"
 Unread == [chunk |-> None, status |-> None]
 Outcomes == {"value", "error"}
@@ -137,4 +138,18 @@ Service ==
   /\ ~Open ~> ProgramEnded
   /\ st.admitted /\ (Ready \/ st.queued # None) ~> (Qualifies \/ st.eof = "cut")
   /\ ~st.admitted /\ ~st.otherTask ~> Qualifies
+
+\* @ref LLP 0282#b4
+ExcludeWitness ==
+  CASE Witness = "weak-admitted" ->
+         ~(Qualifies /\ st.marker = "$w" /\ st.gateAtNotice /\ st.received \in Outcomes)
+    [] Witness = "weak-dropped" ->
+         ~(Qualifies /\ st.marker = "$w" /\ st.notice \in Outcomes /\ ~st.admitted)
+    [] Witness = "lazy-retry-differs" ->
+         ~(Qualifies /\ st.marker = "$L" /\ st.notice \in Outcomes
+                     /\ st.received \in Outcomes /\ st.received # st.notice)
+    [] Witness = "queued-owed-halt" ->
+         ~(ProgramEnded /\ ~Qualifies /\ st.admitted /\ st.queued \in Outcomes
+                        /\ st.eof = "cut" /\ st.first.status = "halted")
+    [] OTHER -> TRUE
 ====

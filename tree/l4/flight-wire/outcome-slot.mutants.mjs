@@ -1,4 +1,4 @@
-export default [
+const faults = [
   ['admit-after-gate', 'admit after gate', 'Writer'],
   ['write-wake-outcome', 'write wake outcome', 'Writer'],
   ['late-weak-rejects', 'late weak rejects', 'Receiver'],
@@ -13,3 +13,16 @@ export default [
   replace: `ActiveFault == "${fault}"`,
   property,
 }));
+
+const witnesses = ['weak-admitted', 'weak-dropped', 'lazy-retry-differs', 'queued-owed-halt'];
+
+export default [
+  ...faults,
+  ...witnesses.map(witness => ({
+    name: `outcome-slot-reach-${witness}`,
+    file: 'FlightOutcomeSlot.tla',
+    find: 'Witness == "off"',
+    replace: `Witness == "${witness}"`,
+    property: 'ExcludeWitness',
+  })),
+];

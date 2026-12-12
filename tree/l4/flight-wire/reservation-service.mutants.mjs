@@ -25,4 +25,10 @@ export default [
     replace: 's.demandAt = 2 /\\ s.demanded /\\ Original \\in Received /\\ s.outer = Absent' },
   { ...service, name: 'reservation-service-omits-initialization-fairness',
     find: '  /\\ \\A row \\in {Definition, Copy} : WF_s(Initialize(row))\n', replace: '' },
+  { file, config, property: 'StableObservations', name: 'reservation-service-copy-forgets-original',
+    find: '!.copy = Copy]', replace: '!.copy = Copy, !.original = Absent]' },
+  ...['outer-waits', 'inner-waits-receipt', 'inner-waits-init', 'copy-after-original'].map(witness => ({
+    file, config, property: 'ExcludeWitness', name: 'reservation-service-reach-' + witness,
+    find: 'Witness == "off"', replace: `Witness == "${witness}"`,
+  })),
 ];

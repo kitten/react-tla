@@ -75,6 +75,7 @@ work supplies no qualification.
 ### B4: Use separate service premises for writer, receipt, and probe
 
 TLA tree/l4/flight-wire/FlightOutcomeSlot.tla#Service
+TLA tree/l4/flight-wire/FlightOutcomeSlot.tla#ExcludeWitness
 
 Assume service of already-ready writers, full row receipt, remaining
 independent work, retention, drained EOF and both probes when
@@ -156,3 +157,10 @@ kinds, and queued-but-unreceived values for all three markers under
 both EOF policies. The existing LLP 0273 config and both configs of
 each LLP 0248 abstract model passed. LLP references and property
 pairing passed.
+
+Four registered witness controls check weak admission and drop, a lazy
+retry result different from its notification, and a supplied-prefix
+cut that halts an admitted queued outcome without qualifying it. These
+controls enable an exclusion assertion on the existing graph and
+exercise each branch without changing any action. Each exclusion
+failed independently. The unchanged baseline exhausted 3,330 states.

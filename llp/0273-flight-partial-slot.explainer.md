@@ -76,6 +76,7 @@ designated program. This program issues no outstanding await.
 ### B4: Receipt service and program service are separate
 
 TLA tree/l4/flight-wire/FlightPartialSlot.tla#Service
+TLA tree/l4/flight-wire/FlightPartialSlot.tla#ExcludeWitness
 
 The drained fulfilled profile stipulates a ready writer, dispatch of its
 complete row before EOF, and returning probes. Weak fairness checks that
@@ -169,6 +170,13 @@ queueing, and received before EOF, the strong unresolved slot under
 both EOF policies, and the weak unresolved slot under ordinary EOF
 with the weak flag enabled and disabled. LLP reference and pairing
 checks passed.
+
+Four registered witness controls require a retained owed halt, a late
+weak halt, a late ordinary connection error and a received value
+before EOF on the uncut schedule. These controls enable an exclusion
+assertion on the existing graph without changing its actions. Each
+exclusion failed independently. The unchanged baseline exhausted
+240 states.
 
 Run Everystate with the adjacent config and one worker. For the
 mutants, apply each registered substitution to a temporary module

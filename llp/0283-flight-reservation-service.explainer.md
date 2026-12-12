@@ -42,15 +42,22 @@ original. Each lookup has one retained result or target ID.
 ### B3: Reuse and the separate copy preserve the identity partition
 
 TLA tree/l4/flight-wire/FlightReservationService.tla#Identity
+TLA tree/l4/flight-wire/FlightReservationService.tla#StableObservations
 
 The completed original and later reuse both return the allocation at
 the winning definition. The separate copy returns its own allocation.
 Observation records abstract allocation IDs. Equal contents are an input
 premise.
 
+Within the checked profiles, a recorded observation is write-once. The
+transition property checks the original, reuse and copy slots separately.
+It detects loss of an observation even if the current identity partition
+still admits every value in the slots.
+
 ### B4: Fair service completes both demand profiles
 
 TLA tree/l4/flight-wire/FlightReservationService.tla#Service
+TLA tree/l4/flight-wire/FlightReservationService.tla#ExcludeWitness
 
 Weak fairness applies to each continuously enabled publication,
 receipt, initialization, lookup, release and observation, and to demand
@@ -107,3 +114,14 @@ abstract reverse order. The early wait for definition receipt occurs
 only in the reverse order. In the captured order the definition can be
 received and still await initialization. LLP references and property
 pairing passed.
+
+The committed reachability controls now require an early outer wait,
+an early inner wait for receipt, a late inner wait for initialization,
+and copy observation after original observation. A separate shape
+control keeps the copy guard and identity and clears the original
+observation in the copy transition. Everystate still passes the
+original four properties on its 3,962-state graph, but
+`StableObservations` fails. All 13 registered controls reach their
+designated failures, including the four witness exclusions. The new
+checks add abstract evidence within the same bound, and the
+public-author correspondence remains open.

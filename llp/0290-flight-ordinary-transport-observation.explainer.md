@@ -57,6 +57,19 @@ available for service on receipt. The absent child becomes available
 for rejection at EOF. The designated program finishes for each of the
 four profiles. The assumptions apply to this receiver schedule.
 
+### B4: Pending path-D service belongs to the enabling step
+
+TLA tree/l4/flight-ordinary-transport/FlightOrdinaryTransport.tla#InlineService
+TLA tree/l4/flight-ordinary-transport/FlightOrdinaryTransport.tla#ExcludeWitness
+
+The one direct child subscription can register before the complete child
+row or EOF. A pending matching callback runs in the row dispatch step,
+or in the normal EOF step if the child row is absent. A subscription to
+an already available outcome calls its matching function inline. The action
+property checks the observation and service cause at each such step.
+Returning callbacks and the one designated subscription are premises.
+Reentrant callbacks and native promise jobs remain separate obligations.
+
 ## Sources
 
 - [Archived client audit](../docs/support/flight-client-round-2.md#conformance)
@@ -83,9 +96,14 @@ The root is supplied at initialization. The model selects the authored
 outcome and whether the child is supplied independently. A separate
 receipt step installs the complete child outcome for service. The
 normal EOF step follows the selected receipt cut. The root callback
-can run before or after EOF. Child registration and callback dispatch
-are abstracted by the ordered service step, so that service can follow
-the receipt or the close that enables it.
+can run before or after EOF. Child registration is explicit. Its callback
+is part of receipt, EOF or subscription, as applicable, following the
+direct callback checkpoints of the archived driver. Receipt and EOF do
+not wait for root observation or registration. A supplied child must
+arrive before the selected normal EOF because that cut expressly includes
+its row. The root-only cut offers no child row. The model retains the
+one registration and both callbacks exactly. Weak fairness supplies service
+within the fixed program, with wall-clock delays outside the projection.
 
 Existing checks establish the local receiver rules. LLP 0092 checks
 retention and the missing-slot disposition. LLPs 0273 and 0282 check
@@ -105,10 +123,16 @@ table and service property. Two root-only cuts have the same projected
 callbacks even when their unpaid authored outcomes differ. Agreement
 on those callbacks supplies no producer credit.
 
-The bound covers supplied complete logical rows and normal non-partial
-receiver EOF. Row 74 remains open for concrete mixed ordinary/stream
-correspondence and other transports. Configured partial mode and
-producer correspondence for unreceived child outcomes remain open.
+Q69 checked-bound ruling: B4 covers the same four initial profiles as
+the earlier R-103 ordinary projection, with one already supplied root,
+at most one complete child row, one child subscription and normal
+non-partial receiver EOF. The archived fragmented and intact row fixtures
+are separate runtime evidence for their exact checkpoints. Retained
+explicit E after EOF and omission of an authored E remain abstract.
+General byte partitions, reentrant delivery, native jobs, partial mode
+and producer correspondence for unreceived outcomes remain open. This
+is no Q60 cutoff. Row 74 remains open for concrete mixed ordinary/stream
+correspondence and other transports. Q62 remains unmet.
 
 ## Verification and completion
 
@@ -121,11 +145,17 @@ Run the adjacent config with one worker using the native Everystate
   tree/l4/flight-ordinary-transport/FlightOrdinaryTransport.tla
 ```
 
-The check generated 42 states and exhausted 26 distinct states from
-four initial profiles at depth five. Apply each substitution in
-`ordinary-transport.mutants.mjs` to a temporary module with only its
-designated property configured. The checker caught all five faults:
-overwriting E at EOF, inventing an authored result for an absent row,
-erasing the root callback, crediting a missing slot, and omitting the
-missing-slot callback. The four invariant faults exited 12 and the
-temporal fault exited 13. LLP references and property pairing passed.
+The earlier R-103 projection checked 26 distinct states. The refined
+model generates 44 states and exhausts 36 distinct states from the same
+four initial profiles. Run the refined model and isolated controls with
+`pnpm --config.verify-deps-before-run=false --offline check --only FlightOrdinaryTransport --workers 1 --timings`.
+
+The checker still catches the original five faults: overwriting E at
+EOF, inventing an authored result for an absent row, erasing the root
+callback, crediting a missing slot and omitting the missing-slot callback.
+A shape mutant leaves the receipt guard intact but defers the pending
+matching callback until EOF. `InlineService` detects that ordering.
+Five exclusion probes witness pending fulfillment and explicit E before
+EOF, pending missing-slot service at EOF, retained E service after EOF
+and late missing-slot service. Each is checked against its own
+`ExcludeWitness` configuration.
