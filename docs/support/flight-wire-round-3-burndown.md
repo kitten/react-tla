@@ -2946,3 +2946,14 @@ surplus shapes, and commits the frozen capture. React coverage is
 aggregate. The individual registration correspondence uses LLP 0254.
 Row 67 remains open for broader writers, delivery and demand programs,
 and rejecting or stopped obligations. No tally change.
+
+### Q69 object-stream direct empty text
+
+[LLP 0291](../../llp/0291-flight-object-stream-empty-text.explainer.md#rulings)
+checks an empty direct text item followed by nonempty text or local C.
+The audit reproduced 96 public replays across production, patched
+development, and unpatched timing-on development, plus four selected
+models and eighteen controls. An offer ending at the comma leaves
+the item pending. The successor byte dispatches it exactly once and
+remains available to the next row. Empty direct views and zero-length
+owned definitions remain open. No tally change.
