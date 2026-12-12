@@ -1645,7 +1645,7 @@ and makes no hint call (LLP 0151 B1). So a client step reaches only
 `f0` and the functions `noop`, `onResolution` and `settle` of React.
 `f0` calls `render` last.
 
-**`EX` for `SR`.** The claim and argument of `EX` in B3 hold with these
+**`EX` for `SR`.** The proposed transfer of `EX` from B3 uses these
 parse forms in place of those of LLPs 0158 and 0159:
 
 - The root has one form. It completes in its first parse, with no
@@ -1660,13 +1660,13 @@ parse forms in place of those of LLPs 0158 and 0159:
   terminal cell reads `U`, and only the record writer makes an object
   `o`, once (LLP 0155 B1 and B6).
 
-So a parse at any step boundary after the row of its chunk reads the
-same rows and settled chunks and gives the same value. React changes
+The proposed parse correspondence compares the rows and settled chunks
+read after receipt and requires the same value at each parse boundary. React changes
 only the step of a parse. React makes no call, so the site law sees
 only the calls of `ΠS`.
 
-**L3 for `SR`.** B4 holds for chunk 0 and for each admitted chunk of
-`SR`. For `SR` the write sites of the premise `WS` are fewer: each
+**L3 for `SR`.** The proposed B4 transfer covers chunk 0 and the admitted
+chunks of this input. For `SR` the write sites of the premise `WS` are fewer: each
 parse finds every chunk that it names `INITIALIZED` or initializes it
 at once (Claim A, LLP 0151 B4, LLP 0152–0154 B4), so no parse of `SR`
 makes a reference, and each decoded slot is written in the parse that
@@ -2055,7 +2055,7 @@ call of `f0` and the hint path of `RJ-H`, and every React render and
 commit runs in a job after `f0` returns.
 
 **`EX` and L3 for `SRH`.** The hint path acts on no chunk (`RJ-H`
-item 2). So `EX` and L3 for `SR` hold for `SRH` with the same arguments.
+item 2). That supplies the proposed route for transferring `EX` and L3 from `SR` to `SRH`.
 
 **Proposed claim for `SRH`.** The B5–B8 transfer to establish concerns `SRH` with `ΠS` and `≈S`, under
 HD, HN, CD, HL, HE and SIR in addition to the premises of `SR`. Take an
@@ -2285,7 +2285,7 @@ only the final sample, so it needs neither.
 **`RJ` for `SU`.** The word has no hint row. So the argument of `RJ` in
 B3 provides the candidate cases here, as for `SR` in B11.
 
-**`EX` for `SU`.** The claim and argument of `EX` in B3 hold with these
+**`EX` for `SU`.** The proposed transfer of `EX` from B3 uses these
 parse forms:
 
 - The root completes in its first parse, with no wait (Claim A).
@@ -2296,12 +2296,12 @@ parse forms:
   terminal cell reads `u`, and React never registers on `u`: `u` is
   not named by `$@` and is not in `C`.
 
-So a parse at any step boundary after the row of its chunk reads the
-same rows and settled chunks and gives the same value. React changes
+The proposed parse correspondence compares the rows and settled chunks
+read after receipt and requires the same value at each parse boundary. React changes
 only the step of a parse, and it makes no call.
 
-**L3 for `SU`.** B4 holds for chunk 0 and for each admitted chunk of
-`U`. Each parse finds every chunk that it names `INITIALIZED`, or
+**L3 for `SU`.** The proposed B4 transfer covers chunk 0 and the admitted
+chunks of this input. Each parse finds every chunk that it names `INITIALIZED`, or
 initializes it at once (`u`), so no parse of `U` makes a reference.
 Each decoded slot is written in the parse that makes its object,
 before the status of its chunk is set. `WS` stays a premise for
@@ -10078,17 +10078,17 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B37
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B37 transfer.
 - **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
   `SWH` and `SUH` hold no binary leaf (B36), so items 1–3 do not run on
   them under `T`. The outcomes of `SU` and `SJ` can hold buffers and
   data views (LLP 0126 B1, LLP 0156 B1), and their `≈` compares each by
   its kind and bytes (LLP 0126 B1). Their runs are runs of the client
-  with copies and backed views, so the argument holds for them as it is,
-  under their premises, SG, IN and `TS`. For `SJH`, B20 compares a
+  with copies and backed views, which motivates the proposed transfer under their
+  premises, SG, IN and `TS`. For `SJH`, B20 compares a
   binary value of its program state as B21 does (program state of
-  B20), and the claim holds as for the virtual carries below, for the
+  B20), and the proposed transfer uses the virtual-carry comparison below, for the
   container only.
 - **The virtual carries.** As in B36: B21–B29, B31 Part 2 and B32
   Part 2 compare a binary value by its constructor, its length and its
@@ -10096,8 +10096,8 @@ does not claim:
   backed views, and `TS` keeps the bytes and the byte length of each
   at every read. The client run of the re-split has copies and virtual
   slice views, and no code writes, detaches, transfers or resizes a
-  slice. The hint path makes and writes no binary value (B36). So the
-  claim holds for `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`,
+  slice. The hint path makes and writes no binary value (B36). The proposed transfer
+  concerns `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`,
   `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container
   only, under the premises of those parts, SG, IN and `TS`. The
   comparisons, the text of B33 and the lookups with a result of B37
@@ -10393,16 +10393,16 @@ does not claim:
 the extent of B36, and item 2 the extent of B37:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B38
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B38 transfer.
 - **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
   `SWH` and `SUH` hold no binary leaf (B36), so the reads do not run
   on them under `T`. For `SU` and `SJ` the receivers are as in the
   carries of B36 and B37. The operand is a read scalar, which the
   scalar row of B5 gives as SameValue for each lift that reads B5, as
-  in B34. So the argument holds for them as it is, under their premises,
-  SG, IN, `TS`, and `LE` for item 1. For `SJH` the claim holds as for
-  the virtual carries below, for the container only.
+  in B34. That motivates the proposed transfer under their premises,
+  SG, IN, `TS`, and `LE` for item 1. For `SJH` the proposed transfer uses the
+  virtual-carry comparison below, for the container only.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
   for the container. The actual run has backed views and copies, and
   the client run of the re-split has virtual slice views and copies.
@@ -10790,16 +10790,16 @@ does not claim:
 the extent of B37, and item 2 the extent of B36:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B39
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B39 transfer.
 - **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
   `SWH` and `SUH` hold no binary leaf (B36), so the reads do not run
   on them under `T`. For `SU` and `SJ` the receivers are as in the
   carries of B36 and B37. The operands are read scalars, which the
   scalar row of B5 gives as SameValue for each lift that reads B5, as
-  in B34. So the argument holds for them as it is, under their premises,
-  SG, IN and `TS`. For `SJH` the claim holds as for the virtual
-  carries below, for the container only.
+  in B34. That motivates the proposed transfer under their premises,
+  SG, IN and `TS`. For `SJH` the proposed transfer uses the virtual
+  carries below for the container only.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
   for the container. The actual run has backed views and copies, and
   the client run of the re-split has virtual slice views and copies.
@@ -11470,8 +11470,8 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B41
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B41 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   The presence reads use only that corresponding records have the same
@@ -11846,15 +11846,15 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B42
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B42 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   B42 uses only that corresponding records have the same own fields
   with corresponding values, which the record row of B5 states for
   each lift that reads B5, B41 client facts 1–3 for the client of each
-  run, and `OP`. The key operands are SameValue as in B34. So the
-  claim holds for these inputs, under their premises and `OP`. For
+  run, and `OP`. The key operands are SameValue as in B34. The proposed transfer
+  concerns these inputs, under their premises and `OP`. For
   `SRH`, `SUH`, `SWH` and `SJH` the claim is for the container where
   the lift is for the container.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
@@ -11864,8 +11864,8 @@ does not claim:
   same client, so B41 client facts 1–3 and correction 1 hold for it.
   It can run in another realm than the actual run, and `OP` compares
   the two realms. No string of a hint model begins with `$` (KH3 of
-  LLP 0156 B13), so the hint path writes no decoded slot. So the
-  claim holds for `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`,
+  LLP 0156 B13), so the hint path writes no decoded slot. The proposed transfer
+  concerns `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`,
   `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container
   only, under the premises of those parts and `OP`. B42 does not claim
   that these inputs are in `D`, a replay of the erased run, or any
@@ -12134,16 +12134,16 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B43
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B43 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   B43 uses only that corresponding ordered records have the same own
   fields in the same order with corresponding values, B41 client
   facts 1–3 for the client of each run, and SG with `Object` and IN.
   The lifts give the order only for the root `v` of B11 and the record
-  `o` of B13 step 7, and the record row of B5 gives the values. So the
-  claim holds for these records only, under the premises of these
+  `o` of B13 step 7, and the record row of B5 gives the values. The proposed transfer
+  concerns these records only, under the premises of these
   inputs and SG with `Object`, with `NC` for a Number literal index
   that the language does not fix. For `SRH`, `SUH`, `SWH` and `SJH`
   the claim is for the container where the lift is for the container.
@@ -12462,16 +12462,16 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B44
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B44 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   B44 uses only that corresponding ordered records have the same own
   fields in the same order with corresponding values, B41 client
   facts 1–3 for the client of each run, and SG with `Object` and IN.
   The lifts give the order only for the root `v` of B11 and the record
-  `o` of B13 step 7, and the record row of B5 gives the values. So the
-  claim holds for these records only, under the premises of these
+  `o` of B13 step 7, and the record row of B5 gives the values. The proposed transfer
+  concerns these records only, under the premises of these
   inputs and SG with `Object`, with `NC` for a Number literal index
   that the language does not fix. For `SRH`, `SUH`, `SWH` and `SJH`
   the claim is for the container where the lift is for the container.
@@ -12768,8 +12768,8 @@ does not claim:
 **Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B45
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B45 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   B45 uses only that corresponding ordered records have the same own
@@ -13144,8 +13144,8 @@ the extent of the row of B5 for a dense array, and item 2 the extent
 of the list that it reads:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B46
-  holds for them.
+  standalone roots `SB` of B14 and `SX` of B15 are in `D`, and are candidates for the
+  proposed B46 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their
   families: corresponding dense arrays have the same length and
