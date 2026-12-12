@@ -3053,3 +3053,11 @@ remain in force. The closure counts are unchanged.
 obstructions for rows 67 and 68 and the four Ordinary Rejecting X
 cells. It preserves all Q63 observations and the two exact FAILs.
 Both closure counts stay unchanged.
+
+### Native constructors and joint producer dispositions
+
+[R-106](rulings.md#r-106) records the checked bounds and named
+obstructions for rows 52, 54, 55 and 81. These four dispositions
+and the fifteen items in R-103 through R-105 account for the full end-review
+inventory of 15 producer rows and four iterator cells. The closure
+counts, exact FAILs, and Q62 status stay unchanged.

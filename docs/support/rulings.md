@@ -1222,3 +1222,28 @@ There is no cutoff, new renderer read syntax, or Q62 pass.
 | Attachments and callbacks | [LLP 0278](../../llp/0278-flight-rejecting-x-callbacks.explainer.md) checks two passive registrations across four archived schedules, including matching-handler silence, shared cells and native FIFO jobs (43,614 states and eight faults). | **Reentrant error-loop service.** Passive registrations allow an atomic E action. Wider programs need a cell-level transfer for demand or listener changes during E and legal host checkpoint correspondence. |
 | Completion | [LLP 0272](../../llp/0272-flight-rejecting-x-owed.explainer.md) checks all three archived Q65 calls. LLP 0278 checks archived passive service. [LLP 0288](../../llp/0288-flight-rejecting-x-two-calls.explainer.md) checks the separate accepting two-call program with atomic offers and separate checkpoints (63,330 states and ten faults). | **Producer-to-service lift and final-empty dispatch.** Actual two-call publication, slicings and jobs remain to be matched. LLP 0272 shows completed notification service can coexist with an undispatched owed row. |
 | Composition and Q61 | The archived Q64 and Q65 pairs preserve both A1/B1 fulfilled observations. Those fixed reads support a conditional primary projection under renderer correspondence and service. The full completed vectors disagree at Q64 A3 and Q65 A2. | **Exact rejecting renderer correspondence.** The archived checks supply application service, and the same-run React relays cover successful authors. The rejecting programs still lack the pinned submission, registration, read and primary-commit bridge for their original chunks. |
+
+## R-106
+
+Plan 9 round 3 coordinator, Q69. NATIVE DEFINITIONS, CONSTRUCTORS
+AND JOINT PRODUCTION. Adopt the exact finite credit and named
+obstructions in the [four producer dispositions](flight-q69-producer-dispositions.md).
+This ruling leaves all four rows open.
+
+- Row 52 credits the checked root, Promise, explicit return and
+  nested retained-path profiles. The **pre-install owner inventory**
+  still needs evidence beyond those words, including ordinary empty
+  definitions and any direct reservation of a fresh definition ID.
+- Row 54 credits the moving registered-home and first-discovery
+  family. **Unregistered bare constructors under written admission**
+  remain the two retained R-093 failures.
+- Row 55 credits the checked fresh constructors and literal metadata
+  projection. **Shared slot disagreement and authored metadata loss**
+  remain under R-096 and R-097.
+- Row 81 credits the checked registered-home success, pressure,
+  and first-visitor definition families. **Joint rejecting publication
+  and retained registration** remain unproved for the original roles.
+
+The disposition checks passed nine selected offline configurations
+and all 34 selected faults. No cutoff, full-suite grade or Q62 pass
+follows. Exact report allowances retain their existing scope.
