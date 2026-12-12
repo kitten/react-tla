@@ -3125,10 +3125,11 @@ B5 that the returned chunks and the result wrappers are not named
 allocations. B15 applies it as it stands, adds no ruling, and lets
 both readers make calls past `t`.
 
-**Settled reads and EOF.** B4 holds for chunk 0 and for each cell. A
-shared designated cell is initialized once and keeps its one stored
-result (LLP 0130 B4). For `SXB` the Blob positions are written before
-the status of their cell is set, as in B14. The iterator cells are in
+**Settled reads and EOF.** The proposed B4 transfer covers chunk 0
+and the iterator cells. It uses the one-initialization and
+retained-result conditions of LLP 0130 B4 for a shared cell.
+For `SXB`, it also requires the Blob writes to precede the cell
+status change, as in the proposed B14 transfer. The iterator cells are in
 the buffer of the controller, not in `response._chunks` (LLP 0160 B11
 item 2). The entries of `response._chunks` are those of B12, and for
 `SXB` also those of B14. At EOF after complete receipt the

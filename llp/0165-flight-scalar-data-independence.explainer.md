@@ -126,8 +126,8 @@ renaming h. The reduction in B6 relates enabled labels and decoded values after
 each step. Under that relation, σ and τ complete for h(I) and their
 observations are renamed by h.
 Injectivity would preserve a difference once the proposed schedule correspondence is established. The shared input constraints are
-the same. Conversely h is invertible on its image, so a pass for h(I) is
-a pass for I. For the source, the legality premise is B2, in particular
+the same. Because h is invertible on its image, a pass for h(I) would transfer
+to I if the proposed schedule correspondence were established. For the source, the legality premise is B2, in particular
 item 2, and the correspondence of source and model is open (B7).
 
 *Equality patterns.* In the model, contents are opaque and the root walk
@@ -188,7 +188,7 @@ and `WellFormedSt(Init0)` holds, for every `NF` and `NP`.
 set of contents, an injective per-kind renaming `h`, a lockstep state
 with `WellFormed` and `Lockstep`, and a label that breaks
 `GuardsAgree` there or breaks `WellFormed` or `Lockstep` after the step.
-The following maps keep the violation in the universe:
+The candidate maps must retain the violation in the universe:
 
 1. **Contents.** In the step module, TLC rejects order and arithmetic on
    a content. Only the profile renamings (`Swap`, `Cycle`, `Merge`) and

@@ -168,12 +168,11 @@ state that cannot reach the return is a deadlock, which the check
 reports. `DeliverImp`, `DeliverReg`, `WellFormedSt`, `Admitted` and
 `RefReleaseLemma` are the LLP 0165 and LLP 0170 operators, not copies.
 
-### B4: The universe keeps every step violation
+### B4: Proposed projection of a step violation
 
-Prose-only. This is the hand bound for the check of B3. Take a
-`ClientWF` start state of any size where B3 fails. These maps give a
-universe state where B3 fails. They are hand readings of the module
-text.
+Prose-only. These module cases explain a candidate projection into
+the B3 universe. For an arbitrary `ClientWF` state that violates B3,
+the proposed map must retain the failure in that universe.
 
 1. **Producer fields.** No client statement and neither `DeliverImp`
    nor `DeliverReg` reads or writes `cur`, `walked`, `next`, `wr`, `pid`
@@ -208,9 +207,9 @@ text.
    both flags are in the universe, so each test of `:1019`, `:1034`,
    `:2695`, `:1328` and `:366` keeps its value.
 
-So a violation at any size maps into the universe, which the check
-covers. B3 quantifies over all `ClientWF` start states, not only
-reachable ones.
+The candidate projection beyond the checked universe remains open.
+B3 checks all configured `ClientWF` start states, including those
+whose reachability has not been established.
 
 **Induction.** At the start of the client, every chunk is missing or
 the root is pending (`:546`), so `ClientWF` holds. B3 keeps it over a
@@ -335,7 +334,7 @@ pnpm check:llp-refs
 pnpm check:pairing
 ```
 
-The first command runs the module and its 14 mutants. B3 with B4 is
-checked for the projection. B1, D1, W0, O1, P7, P8 and the producer-step
+The first command runs the B3 step check in its configured local
+universe and the 14 mutants. B4 explains the open wider projection. B1, D1, W0, O1, P7, P8 and the producer-step
 induction are hand readings and premises. B5 stays open. No coverage
 unit closes.
