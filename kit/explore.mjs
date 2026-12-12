@@ -260,6 +260,14 @@ export async function explore(variant, checker, limit = bound, baseline) {
       result.accepted = false;
       result.finding = result.finding ?? 'Publications differ from pinned main';
       result.pinned = JSON.parse(expected);
+      const pinned = result.pinned;
+      const pubs = result.publications;
+      if (pubs.length === pinned.length + 1 &&
+          pubs.slice(0, -1).every((value, index) => value === pinned[index]) &&
+          pubs.at(-1) === pinned.at(-1)) {
+        result.ruling = 'R-158';
+        result.finding = 'React 19.3.1 repeats the final publication after a finished identity no-op';
+      }
     }
     if (!result.accepted) failures.set(wordKey({ sequence, position }), { sequence, position, ...result });
   }

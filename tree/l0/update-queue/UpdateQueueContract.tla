@@ -68,5 +68,10 @@ Publish(includedClasses, boundary, adjustments) ==
                 /\ acknowledged' = chosen
                 /\ UNCHANGED calculations
 
+\* @ref LLP 0010#b2 @source COMMENTED
+AcknowledgeNoops(ids) ==
+  /\ acknowledged' = acknowledged \cup ids
+  /\ UNCHANGED <<requests, value, calculations>>
+
 Behavior(step) == Init /\ [][step]_<<requests, acknowledged, value, calculations>>
 ====

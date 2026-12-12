@@ -2103,3 +2103,58 @@ browser Flight entries whose values start on the next line. The shim and nested 
 are in the pinned source snapshot. The package map cites the renderer
 dispositions directly as R-138/R-139, with the checked transition and
 Fragment profiles cited separately.
+
+## R-156
+
+Plan 14c coordinator. Q64, Q65, R-093 and R-096 remain enrolled
+for the same production main observations at the refreshed React SHA
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
+The public Node Flight replays in `scripts/check-flight-pin-refresh.mjs`
+retain the third-call disagreement for Q64, second-call disagreement
+for Q65, and all five Blob/FormData positions for R-096. The R-096
+delivery uses the same 243-byte digest previously sealed and checks the
+surviving bytes and FormData order. The Q64 and Q65 observations also
+replay on React 19.3.1 production, as does R-096.
+The R-093 collector checks both orders for both collection kinds and
+three cuts per order. It returns the same split/preserved observations
+at the refreshed pin. The existing production main allowances remain
+exact and keep their original governing decisions.
+
+## R-157
+
+Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+main. Encoding a nested string of 1,024 ASCII units followed by
+`U+D800` through a raw text row changes the last unit to `U+FFFD`.
+Public Node Flight reproduces this in development and production.
+At `bd1b10d8245d`, the `isWellFormedString` guard routes the same
+authored string through the escaped JSON payload, preserving
+`U+D800`. The short lone-surrogate and long ASCII and paired-surrogate
+controls agree with their expected routes on both builds. The release
+difference is asserted explicitly in `scripts/check-flight-pin-refresh.mjs`.
+
+LLP 0327 checks one nested string over the four authored profiles
+through two observations, the two long-text alternate cases through
+one observation, and a zero-budget caller. Everystate exhaustion
+reaches 9, 3, and 2 distinct states respectively. The three faults
+check the lossy route, the valid text route, and caller availability.
+Arbitrary string lengths, arbitrary malformed inputs, and debug-side
+emission are outside this finite checked bound.
+
+## R-158
+
+Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+main. A render that applies only identity updates, and changes no state,
+now removes those updates from the current base queue before the render
+can be discarded. React 19.3.1 keeps the identity. After the interrupted
+render, the same final value is published once more. On the refreshed pin
+the extra publication is absent. The generated queue comparison records
+382 such runs in each release mode and host configuration. Each release
+publication list is the pinned main list plus one trailing copy of its
+last value. The refreshed main traces match the updated queue model, with
+zero generated mismatches. Everystate exhausts `UpdateQueue.cfg` and
+`UpdateQueueRefinement.cfg` at 7,021,200 generated states and 2,291,430
+distinct states, and `UpdateQueueThreeClass.cfg` at 4,861,352 generated
+states and 944,368 distinct states. The identity no-op stays finished:
+it is not queued again. A commit records a render-phase adjustment in
+the request history only when that base queue is empty and every earlier
+request is already acknowledged or included. The call bound remains four.

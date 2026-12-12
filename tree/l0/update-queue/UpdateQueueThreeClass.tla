@@ -8,6 +8,7 @@ ThreeClassNext ==
          eager \in BOOLEAN : enqueue(requestClass, kind, eager, 3)
   \/ \E includedClasses \in SUBSET Classes : beginRender(includedClasses)
   \/ renderPhase(3)
+  \/ acknowledgeFinished
   \/ commit
   \/ discard
 
@@ -18,4 +19,5 @@ ThreeClassUpdates ==
   /\ screenMatchesReference
   /\ convergesToInsertionOrder
   /\ requestsRemainAvailable
+  /\ finishedNoopsStayDone
 ====

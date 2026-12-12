@@ -1,2 +1,7 @@
 #!/bin/bash
-exec "$RTLA_JAVA" "$@" 2> >(sed -E '/^sandbox_extension_issue_file failed for .*\/Library\/Preferences\/.*\.plist: 1 \(Operation not permitted\)$/d' >&2)
+err=$(mktemp)
+"$RTLA_JAVA" "$@" 2>"$err"
+status=$?
+sed -E '/^sandbox_extension_issue_file failed for .*\/Library\/Preferences\/.*\.plist: 1 \(Operation not permitted\)$/d' "$err" >&2
+rm -f "$err"
+exit "$status"

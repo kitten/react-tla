@@ -21,7 +21,13 @@ processing them, so discarding the attempt leaves them available. It
 captures the base state before the first skipped update, retains skipped
 updates with their priority, and retains subsequent applied updates as
 always eligible. The next render starts from that base state and visits
-the retained updates in submission order.
+the retained updates in submission order. An exception is a render whose
+every update is an included identity that does not change the state. At
+the refreshed pin those updates leave the current base queue during that
+render, so discarding the attempt does not restore them. They are
+acknowledged before a later commit. A commit records a render-phase
+adjustment in the request history only when the base queue is empty and
+every earlier request is already acknowledged or included in that commit.
 
 A state setter may cache an updater result when there is no scheduled
 work on the component or its alternate. A prop-driven attempt can be open
@@ -45,7 +51,9 @@ TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 ### B2: Preserve accepted requests
 
 Every submitted event or transition update stays available until included
-and contributes at most once to any published result. After draining, the
+and contributes at most once to any published result. A finished identity
+no-op counts as included when the render applies it, including when that
+render is discarded. After draining, the
 value includes those requests in submission order. It includes adjustments
 retained by publication or carried in by a later request as described in
 B1. An adjustment published while an earlier request is deferred can
@@ -56,6 +64,7 @@ disappear when that request is processed. See
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
 TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
+TLA tree/l0/update-queue/UpdateQueue.tla#finishedNoopsStayDone
 TLA tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates
 
 <a id="b3"></a>
@@ -205,6 +214,8 @@ TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
 - B1 and B4, TESTED. `Test ReactHooksWithNoopRenderer-test.js "resumes after an interruption"`
   and `Test ReactHooksWithNoopRenderer-test.js "discards render phase updates if something suspends, but not other updates in the same component"`.
 - B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002–R-003.
+- B2, COMMENTED (finished identity no-ops). `Source packages/react-reconciler/src/ReactFiberHooks.js:1601@bd1b10d8245d`.
+  React 19.3.1 keeps the no-op and can publish the same value again. R-158.
 - B3, DOCUMENTED (ordered updaters and same-component setters). `Docs useState#updating-state-based-on-the-previous-state`,
   `Docs useState#caveats`, and `Docs useState#storing-information-from-previous-renders`.
 - B3, COMMENTED (skip and replay, retention and previously calculated values).
@@ -231,6 +242,7 @@ TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
+- INV-UPDATES — TLA tree/l0/update-queue/UpdateQueue.tla#finishedNoopsStayDone
 - INV-UPDATES — TLA tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates
 
 ## Model

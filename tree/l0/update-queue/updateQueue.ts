@@ -1,4 +1,5 @@
 /* React f732f2ad70f3334c7631b4cf7da413b0471521ea: ReactFiberHooks.js:1304, 1379-1457, 1566, 1631, 3724. */
+/* React bd1b10d8245dafb4aa78bd459ea546464fd0faa0: ReactFiberHooks.js:1601. An applied identity no-op leaves the current base queue during the render, including when that render is discarded. */
 
 type Lane = "sync" | "deferred-1";
 type QueueLane = Lane | "none";
@@ -29,6 +30,8 @@ let calculations = new Set<number[]>();
 let history: Request[] = [];
 let shown = new Set<number>();
 let publication: Request[] = [];
+let finishedNoops = new Set<number>();
+let historyDebt = false;
 
 const included = (lane: QueueLane, lanes: Set<Lane>) =>
   lane === "none" || lanes.has(lane);
@@ -80,6 +83,16 @@ export const beginRender = (lanes: Set<Lane>) => {
   wipBaseQueue = pass.baseQueue;
   wipPhase = [];
   markedSkipped = markedSkipped.union(new Set<number>(pass.baseQueue.filter((u) => u.lane !== "none").map((u) => u.id)));
+  const appliedNoop = queue.length > 0 &&
+    queue.every((update) => included(update.lane, lanes) && update.kind === "identity") &&
+    equal(pass.state, curBaseState);
+  if (appliedNoop) {
+    curBaseQueue = [];
+    const finished = new Set<number>(queue.map((update) => update.id));
+    finishedNoops = finishedNoops.union(finished);
+    markedSkipped = markedSkipped.difference(finished);
+    if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = true;
+  }
   wipApplied = pass.applied;
   wipIncludedClasses = lanes;
   wipVisibleBelow = nextId;
@@ -107,13 +120,24 @@ const foldRequests = (requests: Request[], index: number, result: number[], appl
         requests[index].id, requests[index].kind),
       applied.union(new Set<number>(requests[index].adjustments.concat([requests[index].id]))));
 
+export const acknowledgeFinished = () => {
+  const finished = history.filter((item) => finishedNoops.has(item.id) && !shown.has(item.id));
+  if (finished.length === 0) return;
+  shown = shown.union(new Set<number>(finished.map((item) => item.id)));
+};
+
 export const commit = () => {
   if (!rendering) return;
+  if (history.some((item) => finishedNoops.has(item.id) && !shown.has(item.id))) return;
   const selected = history.filter((u) => visible(u, wipVisibleBelow, shown, wipIncludedClasses));
+  const available = history.filter((item) => item.id < wipVisibleBelow);
+  const complete = available.every((item) => shown.has(item.id) || included(item.lane, wipIncludedClasses));
   publication = selected.concat(wipPhase);
   markedSkipped = markedSkipped.difference(wipApplied);
   shown = shown.union(wipApplied);
-  if (wipBaseQueue.length === 0) {
+  shown = shown.union(new Set<number>(history.filter((item) =>
+    finishedNoops.has(item.id) && included(item.lane, wipIncludedClasses)).map((item) => item.id)));
+  if (wipBaseQueue.length === 0 && complete) {
     shown = shown.union(new Set<number>(wipPhase.map((u) => u.id)));
     calculations = new Set<number[]>([...calculations]
       .map((ids) => ids.filter((id) => !wipPhase.some((request) => request.id === id)))
@@ -126,6 +150,7 @@ export const commit = () => {
   curBaseQueue = wipBaseQueue;
   screen = wipState;
   rendering = false;
+  if (equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = false;
 };
 
 export const discard = () => {
@@ -140,11 +165,18 @@ export const screenMatchesReference = () => equal(screen, foldRequests(publicati
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const convergesToInsertionOrder = () =>
-  rendering || pending.length > 0 || curBaseQueue.length > 0 || equal(screen, foldRequests(history, 0, [], new Set<number>()));
+  rendering || pending.length > 0 || curBaseQueue.length > 0 || historyDebt ||
+  equal(screen, foldRequests(history, 0, [], new Set<number>()));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const requestsRemainAvailable = () => {
   const queued = curBaseQueue.concat(pending);
   return queued.every((u, index) => index === 0 || queued[index - 1].id < u.id) &&
-    history.every((u) => shown.has(u.id) || queued.some((entry) => entry.id === u.id));
+    history.every((u) => shown.has(u.id) || finishedNoops.has(u.id) || queued.some((entry) => entry.id === u.id));
+};
+
+/* @ref LLP 0010#b2 @invariant INV-UPDATES @source COMMENTED */
+export const finishedNoopsStayDone = () => {
+  const queued = curBaseQueue.concat(pending);
+  return [...finishedNoops].every((id) => !queued.some((update) => update.id === id));
 };

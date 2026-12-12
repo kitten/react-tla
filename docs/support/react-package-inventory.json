@@ -1,5 +1,5 @@
 {
-  "pin": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+  "pin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
   "packages": [
     {
       "dir": "compiler/packages/babel-plugin-react-compiler-rust",
@@ -1633,6 +1633,7 @@
         "packages/shared/ReactRecoverable.js",
         "packages/shared/ReactSerializationErrors.js",
         "packages/shared/ReactSharedInternals.js",
+        "packages/shared/ReactSuspenseThrottle.js",
         "packages/shared/ReactSymbols.js",
         "packages/shared/ReactTypes.js",
         "packages/shared/ReactVersion.js",

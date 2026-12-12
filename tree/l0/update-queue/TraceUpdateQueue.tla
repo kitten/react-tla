@@ -53,6 +53,7 @@ Observe(step) ==
 Hidden ==
   /\ working
   /\ \/ discard
+     \/ acknowledgeFinished
      \/ /\ ~GreyBox
         /\ \E includedClasses \in SUBSET Classes : beginRender(includedClasses) /\ PublicCalculation
      \/ /\ ~GreyBox

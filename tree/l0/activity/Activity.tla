@@ -4,7 +4,10 @@ VARIABLES state, observation
 Public == INSTANCE ActivityContract WITH MaxDepth <- 0, MaxChanges <- 0, Changes <- {}
 
 \* One hidden boundary with outstanding child work. Selected includes the
-\* root render lanes. Base is the work deferred at the boundary. A tagged
+\* effective root render lanes, including root entanglements at bd1b10d8245d.
+\* Complete retires the tag of the one tracked update. A new pending update
+\* in the same lane is outside this state projection. Base is the work
+\* deferred at the boundary. A tagged
 \* update is still waiting for its root lane, even when that lane is in Base.
 Lanes == {"urgent", "ordinary", "transition", "offscreen"}
 Init ==

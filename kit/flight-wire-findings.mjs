@@ -1,4 +1,8 @@
-const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+// Each SHA is backed by the exact public scenarios recorded under R-156.
+const auditedPins = new Set([
+  'f732f2ad70f3334c7631b4cf7da413b0471521ea',
+  'bd1b10d8245dafb4aa78bd459ea546464fd0faa0',
+]);
 export const rejectingRepeatableId = 'flight-wire/rejecting-repeatable-surplus-next/main/production/mutation';
 export const latePipeOwedItemId = 'flight-wire/late-pipe-owed-item/main/production/mutation';
 export const nativeConstructorAliasId = 'flight-wire/blob-formdata-root-alias/main/production/mutation';
@@ -26,7 +30,7 @@ const nativeConstructorAliasRow = {
 // The webpack Node binding is independent of reconciler host mode. Count each once.
 function pinnedFinding(variant, sha, row) {
   const { source, mode, hostMode } = variant;
-  if (sha !== pin ||
+  if (!auditedPins.has(sha) ||
       source !== 'main' || mode !== 'production' || hostMode !== 'mutation') return null;
   return { id: row.id, sourceTag: 'DERIVED', level: 'MUST', ...variant, status: 'FAIL', ...row.rest };
 }

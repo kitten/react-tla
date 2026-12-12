@@ -7,6 +7,27 @@ export default [
     property: 'screenMatchesReference',
   },
   {
+    name: 'retain a finished identity no-op in the base queue',
+    file: 'updateQueue.ts',
+    find: '    curBaseQueue = [];\n',
+    replace: '    curBaseQueue = queue;\n',
+    property: 'finishedNoopsStayDone',
+  },
+  {
+    name: 'commit a finished identity before it is acknowledged',
+    file: 'updateQueue.ts',
+    find: '  if (history.some((item) => finishedNoops.has(item.id) && !shown.has(item.id))) return;\n',
+    replace: '',
+    property: 'convergesToInsertionOrder',
+  },
+  {
+    name: 'forget the history debt of a finished identity no-op',
+    file: 'updateQueue.ts',
+    find: 'if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = true;\n',
+    replace: 'if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = false;\n',
+    property: 'convergesToInsertionOrder',
+  },
+  {
     name: 'lose pending requests when the attempt is discarded',
     file: 'updateQueue.ts',
     find: '  curBaseQueue = queue;\n',

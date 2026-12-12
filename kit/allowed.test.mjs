@@ -78,7 +78,7 @@ test('Q64 allows only the sealed pinned failure and leaves it in the failed tall
   const pin = (await read('../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const failure = rejectingRepeatableFinding(variant, pin);
-  const { build, checks } = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  const { build, checks } = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
   const scoped = [failure];
@@ -134,7 +134,7 @@ test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the f
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const failure = latePipeOwedItemFinding(variant, pin);
   const q64 = rejectingRepeatableFinding(variant, pin);
-  const { build, checks } = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  const { build, checks } = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
   expect(checks.filter(({ ruling }) => ruling === 'Q64' || ruling === 'Q65')).toEqual([q64, failure]);
@@ -196,7 +196,7 @@ test('R-093 retains two FAIL rows in the exact pinned report', async () => {
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
   const pin = (await read('../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
-  const report = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  const report = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   const { build } = report;
   const flight = report.checks.filter(({ id }) => id.startsWith('flight-wire/'));
   const failures = flight.filter(({ ruling }) => ruling === 'R-093');
@@ -245,7 +245,7 @@ test('R-096 retains one combined FAIL for the exact pinned Blob/FormData pair', 
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
   const pin = (await read('../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
-  const report = JSON.parse(await read('../conformance/reports/grey-box-f732f2ad70f3-production.json'));
+  const report = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   const failures = report.checks.filter(({ ruling }) => ruling === 'R-096');
   expect(failures).toEqual(pinnedFlightFindings(variant, pin).filter(({ id }) => id === nativeConstructorAliasId));
   expect(failures.map(({ id, status }) => [id, status])).toEqual([[nativeConstructorAliasId, 'FAIL']]);

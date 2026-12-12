@@ -265,6 +265,7 @@ tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted	0010#b4	tree/l0/update-q
 tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference	0010#b1, 0010#b2	tree/l0/update-queue/UpdateQueue.cfg	tree/l0/update-queue/UpdateQueue.cfg		R-127
 tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder	0010#b2	tree/l0/update-queue/UpdateQueue.cfg	tree/l0/update-queue/UpdateQueue.cfg		R-127
 tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable	0010#b2	tree/l0/update-queue/UpdateQueue.cfg	tree/l0/update-queue/UpdateQueue.cfg		R-127
+tree/l0/update-queue/UpdateQueue.tla#finishedNoopsStayDone	0010#b2	tree/l0/update-queue/UpdateQueue.cfg	tree/l0/update-queue/UpdateQueue.cfg		R-127
 tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired	0010#b6	tree/l0/update-queue/UpdateQueueLibrary.alt.cfg, tree/l0/update-queue/UpdateQueueLibrary.cfg	tree/l0/update-queue/UpdateQueueLibrary.alt.cfg, tree/l0/update-queue/UpdateQueueLibrary.cfg		R-127
 tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract	0010#b3, 0010#b6	tree/l0/update-queue/UpdateQueueRefinement.cfg	tree/l0/update-queue/UpdateQueueRefinement.cfg		R-127
 tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates	0010#b2	tree/l0/update-queue/UpdateQueueThreeClass.cfg	tree/l0/update-queue/UpdateQueueThreeClass.cfg		R-127
@@ -1238,6 +1239,9 @@ tree/l4/flight-wire/FlightSurplusYieldOwed.tla#SurplusRelation	0155#b16	tree/l4/
 tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedWitness	0155#b16	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg		R-128
 tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedCalls	0155#b16	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg		R-128
 tree/l4/flight-wire/FlightSurplusYieldOwed.tla#OwedThens	0155#b16	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg	tree/l4/flight-wire/FlightSurplusYieldOwed.cfg		R-128
+tree/l4/flight-wire/FlightSurrogate.tla#PreserveCodeUnitClass	0327#b1	tree/l4/flight-wire/FlightSurrogate.alt.cfg, tree/l4/flight-wire/FlightSurrogate.cfg	tree/l4/flight-wire/FlightSurrogate.alt.cfg, tree/l4/flight-wire/FlightSurrogate.cfg		R-157
+tree/l4/flight-wire/FlightSurrogate.tla#PreserveTextRoute	0327#b2	tree/l4/flight-wire/FlightSurrogate.alt.cfg, tree/l4/flight-wire/FlightSurrogate.cfg	tree/l4/flight-wire/FlightSurrogate.alt.cfg, tree/l4/flight-wire/FlightSurrogate.cfg		R-157
+tree/l4/flight-wire/FlightSurrogateCaller.tla#CallerRecovery	0327#b3	tree/l4/flight-wire/FlightSurrogateCaller.cfg	tree/l4/flight-wire/FlightSurrogateCaller.cfg		R-157
 tree/l4/flight-wire/FlightSymbolReserveRefine.tla#SymbolStepRefines	0168#b3	tree/l4/flight-wire/FlightSymbolReserveRefine.cfg	tree/l4/flight-wire/FlightSymbolReserveRefine.cfg		R-128
 tree/l4/flight-wire/FlightSyncIterable.tla#Wire	0131#b6	tree/l4/flight-wire/FlightSyncIterable.cfg	tree/l4/flight-wire/FlightSyncIterable.cfg		R-128
 tree/l4/flight-wire/FlightSyncIterable.tla#Publication	0131#b6	tree/l4/flight-wire/FlightSyncIterable.cfg	tree/l4/flight-wire/FlightSyncIterable.cfg		R-128

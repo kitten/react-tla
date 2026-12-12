@@ -38,8 +38,8 @@ function noopSource(react, constants) {
       if (id.startsWith('./')) return load(join(dirname(path), id + '.js'));
       throw new Error('Unexpected noop source import ' + id);
     };
-    compileFunction(code, ['require', 'module', 'exports', '__DEV__'], { filename: path })(
-      local, mod, mod.exports, mode === 'development');
+    compileFunction(code, ['require', 'module', 'exports', '__DEV__', '__EXPERIMENTAL__', '__PROFILE__'], { filename: path })(
+      local, mod, mod.exports, mode === 'development', true, mode === 'development');
     return mod.exports;
   }
   return load(join(checkout, 'packages/react-noop-renderer/src/createReactNoop.js')).default;

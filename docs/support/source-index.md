@@ -1114,3 +1114,8 @@
 - `Source packages/react/src/jsx/ReactJSXElement.js:770@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L770)
 
 - `Source packages/react/src/jsx/ReactJSXElement.js:897@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L897)
+
+- `Source packages/react-server/src/ReactFlightServer.js:5306@bd1b10d8245d` — [Guard the large-string route against unpaired surrogates](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightServer.js#L5306)
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:778@bd1b10d8245d` — [Admit hidden updates from root entangled lanes](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L778)
+- `Source packages/react-reconciler/src/ReactFiberLane.js:934@bd1b10d8245d` — [Retire hidden tags of finished entangled lanes](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L934)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1601@bd1b10d8245d` — [Remove applied identity no-ops from the current base queue](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L1601)

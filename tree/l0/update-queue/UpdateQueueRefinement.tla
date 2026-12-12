@@ -30,11 +30,17 @@ PublicCalculation == Public!Calculate(Adjustments(preparedAdjustments'))
 PublicPublication ==
   Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
 
+PublicAcknowledge ==
+  LET ids == { history[i].id : i \in { j \in DOMAIN history : history[j].id \in (finishedNoops \ shown) } }
+  IN /\ ids # {}
+     /\ Public!AcknowledgeNoops(ids)
+
 PublicStep ==
   \/ \E kind \in {"append", "identity", "value"}, requestClass \in {"sync", "deferred-1"} :
        PublicSubmission(kind, requestClass)
   \/ PublicCalculation
   \/ PublicPublication
+  \/ PublicAcknowledge
 
 \* @ref LLP 0010#b3 @ref LLP 0010#b6 @source COMMENTED
 RefinesPublicContract == Public!Init /\ [][PublicStep]_<<Project(history), shown, screen, PublicCalculations>>

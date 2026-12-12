@@ -30,7 +30,7 @@ if [ -n "${1:-}" ]; then
 else
   rm -f "$stamp"
 fi
-env RELEASE_CHANNEL=experimental node scripts/rollup/build.js react-dom/index,react-dom/client --type=NODE_DEV,NODE_PROD --unsafe-partial
+env RELEASE_CHANNEL=experimental node scripts/rollup/build.js react-dom/index,react-dom/client,react-dom.react-server --type=NODE_DEV,NODE_PROD --unsafe-partial
 if [ -z "${1:-}" ]; then
   printf '%s\n' "$pin" > "$stamp"
 else

@@ -77,8 +77,10 @@ TLA tree/l0/activity/Activity.tla#BackgroundResumes
 On reveal, include the saved base lanes for work that is no longer
 tagged. A still-tagged update checks the root render selection, not
 the widened child selection, so a carried lane cannot prematurely
-admit a newer hidden update with the same lane. Completing a root lane
-clears that lane's hidden-update tag. The lane model tracks one
+admit a newer hidden update with the same lane. At the refreshed pin,
+the root selection includes its entangled render lanes. Completing a
+root lane clears its selected hidden-update tag. React can clear it
+even when another update leaves the lane pending. The lane model tracks one
 representative pending update, not a hook queue or the root's scheduler.
 
 TLA tree/l0/activity/Activity.tla#RootAdmission
@@ -101,6 +103,8 @@ Tests on the React pin cover the behaviour and the scheduler distinction.
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1369@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberLane.js:939@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberLane.js:1083@f732f2ad70f3`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:778@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberLane.js:934@bd1b10d8245d`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2532@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:5026@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:280@f732f2ad70f3`
