@@ -1078,3 +1078,7 @@
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2025@f732f2ad70f3` — [Install Effect Event during mutation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitWork.js#L2025)
 
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:2716@f732f2ad70f3` — [Effect Event wrapper and pending implementation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L2716)
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:3511@f732f2ad70f3` — [Client and hydration ID construction](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L3511)
+
+- `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:1159@f732f2ad70f3` — [Fizz ID construction](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L1159)

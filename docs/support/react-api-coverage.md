@@ -85,7 +85,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 | Urgent publication with a stale deferred value. | — |
 | `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useEffectEvent` | I, C, F, D, P, TD, TP, FB | 0318#b1 0318#b2 0318#b3 | Mounted binding, render rejection and publication of the new body. | [R-137](rulings.md#r-137) |
-| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | ID generation and consistency across server rendering and hydration belong to Plan 14. | [R-122](rulings.md#r-122) |
+| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 | Fizz Node hydration agreement, retention and separate client IDs in two-position profiles. Other dispatchers remain open. | [R-140](rulings.md#r-140) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
 | `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 | Optional insertion callback marker in mutation before layout setup. Hook dependencies, cleanup and ref timing remain open. | [R-123](rulings.md#r-123) |
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |

@@ -1875,3 +1875,19 @@ contract, and the root factory and scheduling wrapper details
 listed in the table. Inspect `ReactFiberReconciler.js`,
 `ReactTestSelectors.js` and `ReactFiberErrorLogger.js` at the pin.
 No new cutoff or positive correspondence is claimed for those gaps.
+
+## R-140
+
+Plan 14a, Q69. USEID HYDRATION. Everystate exhausted 37 primary,
+5 alternate and 2 zero-budget caller states. Explore up to two
+distinct path/occurrence pairs per observation, drawn from three
+pairs and two prefixes in the primary, or two pairs and one prefix
+in the alternate. The caller independently provides one prefix and
+one path with two hook occurrences. Six mutants were rejected.
+Two profiles replay Fizz Node output into DOM hydration and a fresh
+client root at the pin and React 19.3.1 in both modes. The initial
+runtime projection held the update's mutable layout log by reference.
+Later client layout callbacks then appeared in the update log.
+The harness now snapshots the update before mounting the client root.
+The checked equality families do not give a cutoff for IDs in
+differing trees, the full path encoding, or other dispatchers.

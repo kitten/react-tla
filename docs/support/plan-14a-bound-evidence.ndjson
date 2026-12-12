@@ -10,3 +10,6 @@
 {"cfg":"tree/l1/effect-event/EffectEvent.alt.cfg","verdict":"pass","status":0,"generated":359,"distinct":142,"ruling":"R-137"}
 {"cfg":"tree/l1/effect-event/EffectEvent.cfg","verdict":"pass","status":0,"generated":881,"distinct":319,"ruling":"R-137"}
 {"cfg":"tree/l1/effect-event/EffectEventCaller.cfg","verdict":"pass","status":0,"generated":10,"distinct":9,"ruling":"R-137"}
+{"cfg":"tree/l4/use-id/UseId.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-140"}
+{"cfg":"tree/l4/use-id/UseId.cfg","verdict":"pass","status":0,"generated":343,"distinct":37,"ruling":"R-140"}
+{"cfg":"tree/l4/use-id/UseIdCaller.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-140"}
