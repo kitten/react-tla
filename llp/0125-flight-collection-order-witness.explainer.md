@@ -120,7 +120,7 @@ and successful non-reentrant service. Each whole word is less than
 or takes the raw string branch. Samples therefore see true, and
 trailing writes submit the staged bytes in order. With zero remaining
 debt the producer calls end, and the reader gets all accepted bytes
-before normal EOF. Partitioning this FIFO word cannot change framing:
+before normal EOF. The proposed framing comparison across partitions uses this local case:
 the ASCII hex ID and colon select the untagged newline branch, which
 dispatches exactly at LF and resets to the ID state, with no final
 partial row and no length-framed definition.
@@ -164,10 +164,9 @@ dependency or partial writer. Root's four strong positions merely read
 canonical chunks, so early root demand need not wait for either result
 and does not add a dependency to the table. Early result demand waits
 for its own row. Late demand follows the same retained recipes.
-With the response retained and both successful result demands serviced,
-all designated destinations complete. EOF cannot reject an unresolved
-owner here: each owner has already received its row and each required
-input was received before that row.
+The proposed completion transfer requires each designated destination
+to complete under retention and successful result demand. Its EOF case
+uses receipt of the owner row and preceding inputs.
 
 ### B4: Recover the authored observations in each word
 
@@ -186,10 +185,8 @@ transported keys distinguish x and y and return their own values.
 Distinct inline arrays do not collapse under reference equality, and
 native insertion does not clone them. The two Set constructors
 allocate distinct references, and M and Q's record also have separate
-allocations. No synthetic outline or pair identity escapes. Thus
-equality is preserved at every repeated occurrence, and reflected:
-distinct authored identity keys have distinct decoded references, even
-where the payload is equal. Matching these keys across the words
+allocations. No synthetic outline or pair identity escapes. The proposed alias comparison preserves repeated keys and distinguishes
+different authored identity keys even when their payloads are equal. Matching these keys across the words
 retains payloads, owners, own fields, order and the full visible alias
 partition. This explains correspondence to the author in each word,
 not just agreement of two decodes.
@@ -221,9 +218,9 @@ not just agreement of two decodes.
 ## Invariants
 
 Root traversal fixes owner IDs. Each collection has exactly one
-constructor destination and one private input. Every by-value read
-decreases append rank. The key-indexed visible allocation map preserves
-and reflects alias equality.
+constructor destination and one private input. The proposed service and identity correspondence uses decreasing
+append rank and requires the visible allocation map to preserve and
+reflect alias equality.
 
 ## Model
 

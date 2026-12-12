@@ -121,9 +121,9 @@ The debug loop drains once, apart from any preaccepted origin. Each
 effective main flush with work submits at least one remaining entry,
 and there is at most one further empty flush to close main. There is
 no producer replay. Remaining buffered input and EOF debt are finite,
-and the inherited readiness graph is finite and acyclic. Completion
-preserves the fixed authored projection and selected console attempt
-regardless of the accepted reader schedule and time of demand.
+and the inherited readiness graph is finite and acyclic. The B5 occurrence check compares the fixed authored projection and
+selected console attempt across the configured reader schedules.
+Transfer to concrete reader timing remains open.
 
 ### B5: Check the occurrence abstraction
 

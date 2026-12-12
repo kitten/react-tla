@@ -146,9 +146,9 @@ diagnostic models have fresh IDs and are retained without a reader.
 Diagnostic text definitions install at fresh IDs. There is no D entry
 targeting an ordinary task and no diagnostic writer or reader of an
 ordinary result. The installation, foreign-path induction, local
-patches and publication of LLP 0107 are unchanged on the ordinary
-projection. LLP 0112 then applies to that projection, including only
-the certified renderer reads there. This does not prove equivalence
+patches and publication of LLP 0107 are the cases the proposed
+ordinary projection must preserve. Transfer to the LLP 0112
+observation remains open beyond its checked profiles. This does not prove equivalence
 of logs, stacks, counters or timing. With replay enabled, reading
 diagnostic rows and calling the console needs its own noninterference
 and service argument.

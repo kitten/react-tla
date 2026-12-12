@@ -11,7 +11,7 @@ credit is limited to the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend the resource argument in [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
-to a conditional proof for ordinary development renders at
+to a proposed correspondence for ordinary development renders at
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The authored ordinary
 inventory is reusable. This explainer supplies the additive rule,
 while [LLP 0113](0113-flight-ordinary-development.explainer.md) derives
@@ -150,8 +150,8 @@ order need not agree.
 For main the length bound is max(H, E(main)). For a separate debug
 word it is E(debug). Newline-framed payload sizes are not length fields.
 If the shared ID bound and each required endpoint length bound satisfy
-LLP 0100's existing field range, that lemma applies to the integer
-fields in every covered schedule. No summing of length bounds is
+LLP 0100's field range, the proposed transfer would use its
+integer-field framing argument for the scoped schedules. No summing of length bounds is
 needed, even when multiple rows share an ID. No count can discharge
 an empty frame. With full FIFO and its later input witness, a split
 just after the comma still dispatches the frame before consuming the

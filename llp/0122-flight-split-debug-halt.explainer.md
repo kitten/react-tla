@@ -109,9 +109,9 @@ The local Promise is already settled at subscription in LLP 0121 and
 pending here. The producer emits a scalar model there and a halt marker
 here. Comparing the two is not varying only arrival order for fixed
 producer outcomes, and cannot show either equality or failure of
-full decoded convergence under that premise. Within the halt case the
-two reader EOF orders preserve both the authored observation and the
-diagnostic non-settlement.
+full decoded convergence under that premise. B5 compares the authored observation and diagnostic non-settlement
+across the two EOF orders in the bounded occurrence profiles.
+Their broader concrete correspondence remains open.
 
 ### B5: Check bounded service and discriminating controls
 
