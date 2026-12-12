@@ -26,8 +26,9 @@ TLA tree/l0/compiler-cache/CompilerCache.tla#RowsByCallPosition
 With ordinary OSS copy-on-write, an interrupted attempt does not
 replace committed cache entries. A later attempt can still read the
 previously committed rows. The alternate models the source's shared
-policy with reference visibility of speculative writes, under the
-paired-write precondition.
+policy with visibility of speculative writes after the component
+has mounted, under the paired-write precondition. An initial attempt
+has no committed rows to share.
 
 TLA tree/l0/compiler-cache/CompilerCache.tla#CachePolicy
 

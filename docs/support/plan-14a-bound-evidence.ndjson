@@ -4,8 +4,8 @@
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversalCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
-{"cfg":"tree/l0/compiler-cache/CompilerCache.alt.cfg","verdict":"pass","status":0,"generated":61,"distinct":41,"ruling":"R-143"}
-{"cfg":"tree/l0/compiler-cache/CompilerCache.cfg","verdict":"pass","status":0,"generated":175,"distinct":151,"ruling":"R-143"}
+{"cfg":"tree/l0/compiler-cache/CompilerCache.alt.cfg","verdict":"pass","status":0,"generated":76,"distinct":53,"ruling":"R-143"}
+{"cfg":"tree/l0/compiler-cache/CompilerCache.cfg","verdict":"pass","status":0,"generated":196,"distinct":166,"ruling":"R-143"}
 {"cfg":"tree/l0/compiler-cache/CompilerCacheCaller.cfg","verdict":"pass","status":0,"generated":8,"distinct":8,"ruling":"R-143"}
 {"cfg":"tree/l0/fragment/FragmentNormalization.alt.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-135"}
 {"cfg":"tree/l0/fragment/FragmentNormalization.cfg","verdict":"pass","status":0,"generated":31,"distinct":11,"ruling":"R-135"}

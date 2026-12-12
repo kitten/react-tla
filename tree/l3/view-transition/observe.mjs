@@ -52,7 +52,7 @@ let gesture = {supported: false};
 if (main) {
   let rejected = false;
   assert.throws(() => unstable_startGestureTransition(null, () => {throw Error('called without a timeline');}),
-    error => {rejected = true; return /Timeline is required|Minified React error/.test(error.message);});
+    error => {rejected = true; return /Timeline is required|Minified React error #553\b/.test(error.message);});
   let calls = 0;
   const cancel = unstable_startGestureTransition({currentTime: 0}, () => {calls++;});
   cancel();

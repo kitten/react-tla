@@ -1922,12 +1922,13 @@ nested profilers, interrupted work, or nested-update phase labels.
 
 ## R-143
 
-Plan 14a, Q69. COMPILER CACHE. Everystate exhausted 151 primary,
-41 alternate and 8 zero-budget caller states. The primary permits
+Plan 14a, Q69. COMPILER CACHE. Everystate exhausted 166 primary,
+53 alternate and 8 zero-budget caller states. The primary permits
 two attempts with two rows of width two and two input values under
 the copy-on-write policy. The alternate uses three rows and one
-input value under the source's shared-cache flag. Six mutants were
-rejected. The observable copy-on-write word replays in all eight
+input value under the source's shared-cache flag. Sharing starts only
+after a mount commits, since the initial render has no published rows.
+Seven mutants were rejected. The observable copy-on-write word replays in all eight
 pin/release, mode and host variants through the actual
 `react/compiler-runtime` dispatcher. It checks that replacing a
 suspended attempt starts from committed rows. The shared flag is
