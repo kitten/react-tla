@@ -130,7 +130,7 @@ or an earlier `has`, in the forms that B2 and B5 already admit. It
 describes them for `D` from the ECMAScript steps under IN and A3, with a
 SameValue closure of the arguments, and carries them to the virtual
 lifts of B21–B29. The direct carries have no decoded Map or Set. B31
-puts the hint-free inputs of `MRI` of LLP 0159 B24, with BigInt values
+proposes including the hint-free inputs of `MRI` of LLP 0159 B24, with BigInt values
 at the value positions of the trees, in `D`, with proposed BigInt checks for kind tests, `===` and `!==` with
 a literal and B30 lookups and no text, conversion or arithmetic on a BigInt declared, and
 proposes a container comparison for `MRIH` of LLP 0156 B21 in the same way, through `ST-F` with
@@ -5985,7 +5985,7 @@ same parse step of `u`.
 
 ### B25: Blob root fields and fresh trees with hints (`MRFH`)
 
-Prose-only. B21–B24 carry the hinted classes whose base has Blob
+Prose-only. B21–B24 propose comparisons for the hinted classes whose base has Blob
 leaves only in iterator outcomes. This section proposes a comparison for the class
 `MRFH` of LLP 0156 B16 to the container: the inputs of `MRF` of
 LLP 0159 B19, with tree fields beside the iterator fields of a base
@@ -6547,8 +6547,7 @@ the premises of B25 with `MRL` in place of `MRF`:
   row of each Blob;
 - HD, HN, CD, HL and HE of B11.
 
-The profile, the client and the programs are those of B25. `B` is in
-`D` by Part 1.
+The profile, the client and the programs are those of B25. The comparison assumes the proposed inclusion of `B` in `D` from Part 1.
 
 **Actual and erased.** As in B25, with LLP 0156 B17 in place of
 LLP 0156 B16. `BH` is not claimed to be in `D`. The server facts of the
@@ -6860,8 +6859,7 @@ the premises of B26 with `MRU` in place of `MRL`:
   row of each Blob;
 - HD, HN, CD, HL and HE of B11.
 
-The profile, the client and the programs are those of B25. `B` is in
-`D` by Part 1.
+The profile, the client and the programs are those of B25. The comparison assumes the proposed inclusion of `B` in `D` from Part 1.
 
 **Actual and erased.** As in B26, with LLP 0156 B18 in place of
 LLP 0156 B17. `BH` is not claimed to be in `D`. The server facts of the
@@ -7032,8 +7030,8 @@ Prose-only. B27 takes `MRU`. This section widens B27 to the special
 numbers of `MRS` of LLP 0159 B22: negative zero, `NaN`, `Infinity` and
 `-Infinity` at the value positions of the trees, which are the fields
 of `R`, the values at record keys, array indices, Map values and whole
-Promise results. Part 1 puts the hint-free inputs of `MRS` over the
-bases of B1 in `D`, and checks the reads of B3–B8, B16 and B17 for the
+Promise results. Part 1 proposes including the hint-free inputs of `MRS` over the
+bases of B1 in `D` and considers the reads of B3–B8, B16 and B17 for the
 special numbers, with the text of B2 item 7 and the comparisons with
 literals. Part 2 proposes a container comparison for the class `MRSH` of LLP 0156 B19, through `ST-F` with the special numbers read. No model
 result is a premise. No model run checks `MRS` or `MRSH`.
@@ -7094,14 +7092,13 @@ These are the readings for the special numbers:
     `Array.isArray(x)` and `instanceof` give `false`, in both runs.
   - **A comparison with a literal.** The row of B5 compares a scalar
     with a literal. The result is a function of the two operands, and
-    the operands are the same in both runs. So the result is the same
-    in both runs, for each comparison operator. The result of strict
+    the proposed correspondence would match the operands in both runs.
+    That would yield the same result for each comparison operator. The result of strict
     equality is not SameValue: negative zero is strictly equal to `0`,
-    and `NaN` is not strictly equal to `NaN`. B28 claims only that the
-    two runs give the same result.
+    and `NaN` is not strictly equal to `NaN`. The B28 comparison targets equality of results across runs.
   - **Text.** B2 item 7 admits `String(n)` of a number from a declared
-    read. `String` of the same number gives the same string, so the
-    text is the same in both runs. B28 does not claim that this text
+    read. Under the proposed match on numeric inputs, `String` would
+    yield the same text in both runs. B28 does not claim that this text
     tells a special number from another number.
   - **Records.** A special-number field is an own field in both runs,
     because the revival writes it back and deletes nothing (LLP 0159
@@ -7145,8 +7142,7 @@ the premises of B27 with `MRS` in place of `MRU`:
   row of each Blob;
 - HD, HN, CD, HL and HE of B11.
 
-The profile, the client and the programs are those of B25. `B` is in
-`D` by Part 1.
+The profile, the client and the programs are those of B25. The comparison assumes the proposed inclusion of `B` in `D` from Part 1.
 
 **Actual and erased.** As in B27, with LLP 0156 B19 in place of
 LLP 0156 B18. `BH` is not claimed to be in `D`. The server facts of the
@@ -7381,8 +7377,7 @@ and members:
   nodes of `ΠL` and `ΠN` read the keys and members only through the
   reads above.
 
-The proposed B8, B16 and B17 extension concerns the inputs of `D`, the inputs of `MRK`
-included. Each input of `MRS` is an input of `MRK` with no
+The proposed B8, B16 and B17 extension concerns inputs of `D`, conditional on the proposed inclusion of `MRK`. Each input of `MRS` is an input of `MRK` with no
 special-number key or member, so Part 1 changes no earlier result.
 
 **Part 2: the class `MRKH`.** An input `BH` of `MRKH` (LLP 0156 B20)
@@ -7390,7 +7385,7 @@ has a base input `B` of `MRK`. Take the premises of B28 with `MRK` in
 place of `MRS`, LLP 0156 B20 in place of LLP 0156 B19, LLP 0161 B16 in
 place of LLP 0161 B15, and the premises of LLP 0159 B23 items 1–3 over
 those of `MRS`. The profile, the client and the programs are those of
-B25. `B` is in `D` by Part 1.
+B25. The comparison assumes the proposed inclusion of `B` in `D` from Part 1.
 
 **Actual and erased.** As in B28. `BH` is not claimed to be in `D`.
 The erased object is the word `w0` of a completed run of `BH` and the
