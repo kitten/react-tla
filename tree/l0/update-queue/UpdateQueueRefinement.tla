@@ -31,7 +31,8 @@ PublicPublication ==
   Public!Publish(wipIncludedClasses, wipVisibleBelow, [i \in DOMAIN wipPhase |-> Call(wipPhase[i])])
 
 PublicAcknowledge ==
-  LET ids == { history[i].id : i \in { j \in DOMAIN history : history[j].id \in (finishedNoops \ shown) } }
+  LET ids == { history[i].id : i \in { j \in DOMAIN history :
+       history[j].id \in (finishedNoops \ shown) /\ history[j].kind = "identity" } }
   IN /\ ids # {}
      /\ Public!AcknowledgeNoops(ids)
 

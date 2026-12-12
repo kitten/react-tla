@@ -258,11 +258,12 @@ export async function explore(variant, checker, limit = bound, baseline) {
     if (baseline && expected !== observed) {
       different++;
       result.accepted = false;
-      result.finding = result.finding ?? 'Publications differ from pinned main';
+      const priorFinding = result.finding;
+      result.finding = priorFinding ?? 'Publications differ from pinned main';
       result.pinned = JSON.parse(expected);
       const pinned = result.pinned;
       const pubs = result.publications;
-      if (pubs.length === pinned.length + 1 &&
+      if (!priorFinding && pubs.length === pinned.length + 1 &&
           pubs.slice(0, -1).every((value, index) => value === pinned[index]) &&
           pubs.at(-1) === pinned.at(-1)) {
         result.ruling = 'R-158';

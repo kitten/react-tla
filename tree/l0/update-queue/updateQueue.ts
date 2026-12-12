@@ -31,7 +31,6 @@ let history: Request[] = [];
 let shown = new Set<number>();
 let publication: Request[] = [];
 let finishedNoops = new Set<number>();
-let historyDebt = false;
 
 const included = (lane: QueueLane, lanes: Set<Lane>) =>
   lane === "none" || lanes.has(lane);
@@ -91,7 +90,6 @@ export const beginRender = (lanes: Set<Lane>) => {
     const finished = new Set<number>(queue.map((update) => update.id));
     finishedNoops = finishedNoops.union(finished);
     markedSkipped = markedSkipped.difference(finished);
-    if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = true;
   }
   wipApplied = pass.applied;
   wipIncludedClasses = lanes;
@@ -121,7 +119,7 @@ const foldRequests = (requests: Request[], index: number, result: number[], appl
       applied.union(new Set<number>(requests[index].adjustments.concat([requests[index].id]))));
 
 export const acknowledgeFinished = () => {
-  const finished = history.filter((item) => finishedNoops.has(item.id) && !shown.has(item.id));
+  const finished = history.filter((item) => finishedNoops.has(item.id) && !shown.has(item.id) && item.kind === "identity");
   if (finished.length === 0) return;
   shown = shown.union(new Set<number>(finished.map((item) => item.id)));
 };
@@ -150,7 +148,6 @@ export const commit = () => {
   curBaseQueue = wipBaseQueue;
   screen = wipState;
   rendering = false;
-  if (equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = false;
 };
 
 export const discard = () => {
@@ -164,9 +161,12 @@ const equal = (a: number[], b: number[]) => a.length === b.length && a.every((x,
 export const screenMatchesReference = () => equal(screen, foldRequests(publication, 0, [], new Set<number>()));
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
-export const convergesToInsertionOrder = () =>
-  rendering || pending.length > 0 || curBaseQueue.length > 0 || historyDebt ||
-  equal(screen, foldRequests(history, 0, [], new Set<number>()));
+export const convergesToInsertionOrder = () => {
+  if (rendering || pending.length > 0 || curBaseQueue.length > 0) return true;
+  const submitted = foldRequests(history, 0, [], new Set<number>());
+  if (equal(screen, submitted)) return true;
+  return equal(curBaseState, submitted) && equal(screen, foldRequests(publication, 0, [], new Set<number>()));
+};
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */
 export const requestsRemainAvailable = () => {

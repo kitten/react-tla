@@ -70,6 +70,7 @@ Publish(includedClasses, boundary, adjustments) ==
 
 \* @ref LLP 0010#b2 @source COMMENTED
 AcknowledgeNoops(ids) ==
+  /\ \A id \in ids : \E i \in DOMAIN requests : requests[i].id = id /\ requests[i].call.kind = "identity"
   /\ acknowledged' = acknowledged \cup ids
   /\ UNCHANGED <<requests, value, calculations>>
 

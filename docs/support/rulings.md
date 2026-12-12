@@ -2151,10 +2151,14 @@ the extra publication is absent. The generated queue comparison records
 382 such runs in each release mode and host configuration. Each release
 publication list is the pinned main list plus one trailing copy of its
 last value. The refreshed main traces match the updated queue model, with
-zero generated mismatches. Everystate exhausts `UpdateQueue.cfg` and
-`UpdateQueueRefinement.cfg` at 7,021,200 generated states and 2,291,430
-distinct states, and `UpdateQueueThreeClass.cfg` at 4,861,352 generated
-states and 944,368 distinct states. The identity no-op stays finished:
-it is not queued again. A commit records a render-phase adjustment in
-the request history only when that base queue is empty and every earlier
-request is already acknowledged or included. The call bound remains four.
+zero generated mismatches. The refreshed exhaustion in the Plan 14c
+ledger replaces the Plan 12 counts for these three configurations:
+`UpdateQueue.cfg` and `UpdateQueueRefinement.cfg` reach 6,995,688
+generated states and 2,282,298 distinct states, and
+`UpdateQueueThreeClass.cfg` reaches 4,855,016 generated states and
+943,180 distinct states. The identity no-op stays finished: it is not
+queued again. A commit records a render-phase adjustment in the request
+history only when that base queue is empty and every earlier request is
+already acknowledged or included. When retiring that identity leaves the
+queue empty, the submission history still folds to the base and the
+publication folds to the screen. The call bound remains four.

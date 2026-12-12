@@ -83,7 +83,7 @@ function printBoundTable() {
   const records = ledgers.flatMap((name) => read(join(root, 'docs/support', name)).trim().split('\n'));
   for (const line of records) {
     const record = JSON.parse(line);
-    if (!known.has(record.cfg) || evidence.has(record.cfg)) throw Error(`Unknown or duplicate evidence: ${record.cfg}`);
+    if (!known.has(record.cfg)) throw Error(`Unknown evidence: ${record.cfg}`);
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
       throw Error(`Incomplete passing evidence: ${record.cfg}`);
     }

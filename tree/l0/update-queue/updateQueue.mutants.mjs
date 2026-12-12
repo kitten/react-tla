@@ -21,10 +21,10 @@ export default [
     property: 'convergesToInsertionOrder',
   },
   {
-    name: 'forget the history debt of a finished identity no-op',
+    name: 'require every drained screen to equal the submission history',
     file: 'updateQueue.ts',
-    find: 'if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = true;\n',
-    replace: 'if (!equal(screen, foldRequests(history, 0, [], new Set<number>()))) historyDebt = false;\n',
+    find: '  return equal(curBaseState, submitted) && equal(screen, foldRequests(publication, 0, [], new Set<number>()));\n',
+    replace: '  return false;\n',
     property: 'convergesToInsertionOrder',
   },
   {

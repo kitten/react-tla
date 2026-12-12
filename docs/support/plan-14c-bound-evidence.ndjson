@@ -1,3 +1,6 @@
 {"cfg":"tree/l4/flight-wire/FlightSurrogate.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-157"}
 {"cfg":"tree/l4/flight-wire/FlightSurrogate.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-157"}
 {"cfg":"tree/l4/flight-wire/FlightSurrogateCaller.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-157"}
+{"cfg":"tree/l0/update-queue/UpdateQueue.cfg","verdict":"pass","status":0,"generated":6995688,"distinct":2282298}
+{"cfg":"tree/l0/update-queue/UpdateQueueRefinement.cfg","verdict":"pass","status":0,"generated":6995688,"distinct":2282298}
+{"cfg":"tree/l0/update-queue/UpdateQueueThreeClass.cfg","verdict":"pass","status":0,"generated":4855016,"distinct":943180}
