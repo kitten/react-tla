@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {check} from '../../../../scripts/model-check.mjs';
+import {tla} from '../conformance.mjs';
+
+const [source, mode] = process.argv.slice(2);
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
+if (source === undefined) {
+  for (const build of ['main', 'release']) {
+    for (const variant of ['development', 'production']) {
+      process.stdout.write(execFileSync(process.execPath,
+        [fileURLToPath(import.meta.url), build, variant],
+        {env: {...process.env, NODE_ENV: variant}, timeout: 20000, encoding: 'utf8'}));
+    }
+  }
+} else {
+  assert.ok(['main', 'release'].includes(source));
+  assert.equal(process.env.NODE_ENV, mode);
+  const published = createRequire(new URL('../../../../harness/package.json', import.meta.url));
+  const require = source === 'main'
+    ? createRequire(new URL('../../../../.react/source/build/node_modules/react/package.json', import.meta.url))
+    : published;
+  if (source === 'main') {
+    for (const stamp of ['built', 'dom']) {
+      assert.equal(read(`../../../../.react/${stamp}.sha`), read('../../../../react.sha'));
+    }
+  }
+  const {JSDOM} = published('jsdom');
+  const {window} = new JSDOM('<main></main>');
+  Object.assign(globalThis, {window, document: window.document});
+  const {createElement: h} = require('react');
+  const {flushSync} = require('react-dom');
+  const {createRoot} = require('react-dom/client');
+  const container = document.querySelector('main');
+  const root = createRoot(container);
+  const events = [];
+  const record = event => events.push({type: event.type, phase: event.nativeEvent.eventPhase});
+  flushSync(() => root.render(h('input', {
+    onClick: record, onFocus: record, onScroll: record,
+    onInputCapture: record, onInput: record, onChange: record,
+  })));
+  const node = container.firstChild;
+  const fire = (kind, phase, {button = 0, changed = false, simpleListener = true, changeListener = false} = {}) => ({
+    kind, phase, button, changed, simpleListener, changeListener,
+  });
+  const traces = [];
+  function observe(native, inputs) {
+    events.length = 0;
+    node.dispatchEvent(native);
+    const phases = {capture: 1, bubble: native.bubbles ? 3 : 2};
+    assert.ok(events.every(event => Object.values(phases).includes(event.phase)));
+    for (const input of inputs) {
+      traces.push({input, output: events.filter(event => event.phase === phases[input.phase]).map(event => event.type)});
+    }
+  }
+  observe(new window.MouseEvent('click', {bubbles: true}), [fire('click', 'bubble')]);
+  observe(new window.MouseEvent('click', {bubbles: true, button: 2}), [fire('click', 'bubble', {button: 2})]);
+  observe(new window.FocusEvent('focusin', {bubbles: true}), [fire('focusin', 'bubble')]);
+  observe(new window.Event('scroll'), [fire('scroll', 'bubble')]);
+  // Use the native setter to simulate a browser edit outside React's tracker.
+  Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(node, 'edited');
+  observe(new window.Event('input', {bubbles: true}),
+    ['capture', 'bubble'].map(phase => fire('input', phase, {changed: true, changeListener: true})));
+  observe(new window.Event('input', {bubbles: true}), [fire('input', 'bubble', {changeListener: true})]);
+
+  async function accepts({input, output}) {
+    const config = read('DOMPlugins.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
+      .replace(/^INVARIANTS .*$/m, 'INVARIANT NeverAccepted');
+    const trace = `---- MODULE DOMPluginReplay ----
+EXTENDS DOMPlugins
+VARIABLE done
+TraceInit == Init /\\ done = FALSE
+TraceNext ==
+  /\\ ~done /\\ done' = TRUE
+  /\\ Deliver(${tla(input)})
+  /\\ emitted' = ${tla(output)}
+  /\\ UNCHANGED remaining
+TraceSpec == TraceInit /\\ [][TraceNext]_<<vars,done>>
+NeverAccepted == ~done
+====
+`;
+    const result = await check({source: trace, config, loadModule: name =>
+      ['DOMPlugins', 'DOMPluginContract'].includes(name) ? read(name + '.tla') : undefined});
+    if (result.status === 'success') return false;
+    assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));
+    assert.equal(result.violation.name, 'NeverAccepted');
+    return true;
+  }
+  for (const trace of traces) {
+    assert.ok(await accepts(trace), `Plugin trace rejected ${JSON.stringify(trace)}`);
+  }
+  const change = traces.find(trace => trace.output.includes('change'));
+  assert.ok(change, 'Missing change extraction');
+  assert.equal(await accepts({...change, output: [...change.output].reverse()}), false);
+  console.log(`PASS ${source}/${mode}: ${traces.length} plugin deliveries and reversed extraction control`);
+}

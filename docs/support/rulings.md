@@ -1502,3 +1502,18 @@ registrations across a root, a portal, a root in a second document
 and the portal's direct scroll target. Adding a duplicate document
 registration was rejected. This bound does not establish a cutoff
 for all container types, listener options or event kinds.
+
+## R-116
+
+Plan 10a, Q69. FINITE DOM EXTRACTION PROFILE. For LLP 0307, Everystate
+0.4.7 exhausted 321 primary states and 65 alternate states. The primary
+checks two deliveries over five kinds, each with capture/bubble,
+button 0/2 and boolean tracked-change and listener eligibility. The
+alternate checks one delivery over click and input. Four isolated
+mutants were rejected. This is a checked profile without a cutoff for
+other plugins or for deriving eligibility from arbitrary input histories.
+
+Pinned and release development and production each accepted seven
+observed wrapper deliveries including right-click filtering, focus
+normalization, direct scroll, changed and unchanged input and emulated
+change. The reversed extraction control was rejected in all four modes.
