@@ -108,20 +108,20 @@ class `MRFH` of LLP 0156 B16, the Blob root fields and fresh trees of
 `MRF` of LLP 0159 B19 with such hints, in the same way, through a
 slice transfer `ST-F` that adds to `ST-B` the chunks at the Blob, list
 and Promise IDs of the trees, the root, list and Promise groups, the
-nested parses and the release chain. B26 puts the hint-free inputs
+nested parses and the release chain. B26 proposes including the hint-free inputs
 of `MRL` of LLP 0159 B20, with long-text leaves in the trees, in `D`,
-and carries `MRLH` of LLP 0156 B17 in the same way, through `ST-F`
-with the text chunks added. B27 puts the hint-free inputs of `MRU` of
+and proposes a container comparison for `MRLH` of LLP 0156 B17 in the same way, through `ST-F`
+with the text chunks added. B27 proposes including the hint-free inputs of `MRU` of
 LLP 0159 B21, with `undefined` at the own slots of the trees, in `D`,
-with a proposed comparison for reads at record fields that revival deletes, and carries `MRUH` of LLP 0156 B18 in the same way, through
-`ST-F` with the `undefined` slots read. B28 puts the hint-free inputs
+with a proposed comparison for reads at record fields that revival deletes, and proposes a container comparison for `MRUH` of LLP 0156 B18 in the same way, through
+`ST-F` with the `undefined` slots read. B28 proposes including the hint-free inputs
 of `MRS` of LLP 0159 B22, with negative zero, `NaN` and the infinities
-at the value positions of the trees, in `D`, with proposed comparisons for B2 item 7 text and tests against literals, and carries `MRSH`
+at the value positions of the trees, in `D`, with proposed comparisons for B2 item 7 text and tests against literals, and proposes a container comparison for `MRSH`
 of LLP 0156 B19 in the same way, through `ST-F` with the special
-numbers read. B29 puts the hint-free inputs of `MRK` of LLP 0159 B23,
+numbers read. B29 proposes including the hint-free inputs of `MRK` of LLP 0159 B23,
 with `NaN` and the infinities as Map keys and Set members, in `D`, with
 proposed size and iteration comparisons from B5, and
-carries `MRKH` of LLP 0156 B20 in the same way. B30 adds the native
+proposes a container comparison for `MRKH` of LLP 0156 B20 in the same way. B30 adds the native
 lookups `m.get(k)`, `m.has(k)` and `s.has(k)` to B5, with a scalar
 argument: a literal, a traversal index, a `Literal` element of a
 literal list, a scalar result of a declared read, or the result of a
@@ -133,10 +133,10 @@ lifts of B21–B29. The direct carries have no decoded Map or Set. B31
 puts the hint-free inputs of `MRI` of LLP 0159 B24, with BigInt values
 at the value positions of the trees, in `D`, with proposed BigInt checks for kind tests, `===` and `!==` with
 a literal and B30 lookups and no text, conversion or arithmetic on a BigInt declared, and
-carries `MRIH` of LLP 0156 B21 in the same way, through `ST-F` with
-the BigInt values read. B32 puts the hint-free inputs of `MRG` of
+proposes a container comparison for `MRIH` of LLP 0156 B21 in the same way, through `ST-F` with
+the BigInt values read. B32 proposes including the hint-free inputs of `MRG` of
 LLP 0159 B25, with BigInt Map keys and Set members, in `D`, with proposed checks for B5 iteration and B30 lookups, and
-carries `MRGH` of LLP 0156 B22 in the same way, through `ST-F` with
+proposes a container comparison for `MRGH` of LLP 0156 B22 in the same way, through `ST-F` with
 the keys and members read. B32 also widens the comparison row of B5:
 a BigInt scalar can be compared with a literal by all eight
 operators, by the value-only steps of `IsLooselyEqual` and
@@ -329,39 +329,39 @@ with `k = 1` or `MX` (LLP 0158 B12 item 4 and B14). In this LLP a
 citation of LLP 0160 B2–B7 or B9 for a site of `MX1` is through
 LLP 0160 B11.
 
-**`MRL` in `D`.** B26 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRL` in `D`.** B26 Part 1 considers the same prerequisites for the
 inputs of `MRL` of LLP 0159 B20 over these bases, with LLP 0161 B13
-for chunk delivery. So `D` also contains these inputs, and their text
+for chunk delivery. The proposed transfer would include these inputs in `D`, and their text
 chunks are outside the domain of LLP 0161.
 
-**`MRU` in `D`.** B27 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRU` in `D`.** B27 Part 1 considers the same prerequisites for the
 inputs of `MRU` of LLP 0159 B21 over these bases, with LLP 0161 B14
-for chunk delivery. So `D` also contains these inputs. Their
+for chunk delivery. The proposed transfer would include these inputs in `D`. Their
 `undefined` slots add no chunk, and the declared reads at a deleted
 record field are those of B27.
 
-**`MRS` in `D`.** B28 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRS` in `D`.** B28 Part 1 considers the same prerequisites for the
 inputs of `MRS` of LLP 0159 B22 over these bases, with LLP 0161 B15
-for chunk delivery. So `D` also contains these inputs. Their special
+for chunk delivery. The proposed transfer would include these inputs in `D`. Their special
 numbers add no chunk, and the declared reads of a special number are
 those of B28.
 
-**`MRK` in `D`.** B29 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRK` in `D`.** B29 Part 1 considers the same prerequisites for the
 inputs of `MRK` of LLP 0159 B23 over these bases, with LLP 0161 B16
-for chunk delivery. So `D` also contains these inputs. Their
+for chunk delivery. The proposed transfer would include these inputs in `D`. Their
 special-number keys and members add no chunk, and the declared reads
 of a collection with such keys and members are those of B29.
 
-**`MRI` in `D`.** B31 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRI` in `D`.** B31 Part 1 considers the same prerequisites for the
 inputs of `MRI` of LLP 0159 B24 over these bases, with LLP 0161 B17
-for chunk delivery. So `D` also contains these inputs. Their BigInt
+for chunk delivery. The proposed transfer would include these inputs in `D`. Their BigInt
 values add no chunk, and the declared reads of a BigInt are those of
 B31, with the comparisons of B32 Part 3 and B34 and the text of
 B33.
 
-**`MRG` in `D`.** B32 Part 1 checks the same prerequisites for the
+**Proposed inclusion of `MRG` in `D`.** B32 Part 1 considers the same prerequisites for the
 inputs of `MRG` of LLP 0159 B25 over these bases, with LLP 0161 B18
-for chunk delivery. So `D` also contains these inputs. Their BigInt
+for chunk delivery. The proposed transfer would include these inputs in `D`. Their BigInt
 keys and members add no chunk, and the declared reads of a collection
 with such keys and members are those of B32, with the comparisons
 of B34 and the text of B33.
@@ -1272,33 +1272,30 @@ obligation.
   that the successful standalone roots `SX` of LLP 0130 are in `D`
   under the generator, ledger, Blob and delivery premises of its
   items 1–4, for the program `ΠX`. B16 widens the program of every
-  input of `D`, `SX` included, to `ΠL`, and B17 to `ΠN`. B18 widens
-  the program of the direct carries of B11–B13 to `ΠL` and `ΠN`, with
-  no claim of membership in `D`. B19 carries the joint roots `SJ` of
+  input of `D`, `SX` included, to `ΠL`, and B17 to `ΠN`. B18 proposes widening
+  the program of the direct comparisons of B11–B13 to `ΠL` and `ΠN`, with
+  no claim of membership in `D`. B19 proposes a comparison for the joint roots `SJ` of
   LLP 0156 B1 under the premises of that LLP. They are in `D` only
   with the premises of `M`. A joint root with an ordinary part, an
   `X` field or Blob leaves is in `D` with the premises of its base,
   and without them its first missing obligation is the ledger bridge
   for L1 (end of B19). A joint root with admitted hints before the
-  first suspension (`KH` of LLP 0156 B13) is carried for the
-  container by B20, under HD, HN, CD, HL and HE. B21 carries the mixed
+  first suspension (`KH` of LLP 0156 B13) is a candidate for the
+  B20 container comparison, under HD, HN, CD, HL and HE. B21 proposes a comparison for the mixed
   roots with such hints `MH` of LLP 0156 B14 for the container, under
-  the same host premises, with no claim that they are in `D`. B22
-  carries `MXH` in the same way, and B23 carries `MBH` with the added
-  premise SI. B24 carries `MX1H`, `MB1H` and `MB1+H` of LLP 0156 B15,
+  the same host premises, with no claim that they are in `D`. B22 proposes a comparison for `MXH` in the same way, and B23 proposes a comparison for `MBH` with the added
+  premise SI. B24 proposes a comparison for `MX1H`, `MB1H` and `MB1+H` of LLP 0156 B15,
   and `MBH`, `MB1H` and `MB1+H` with several Blob leaves in one return,
-  in the same way. B25 carries `MRFH` of LLP 0156 B16, the Blob root
+  in the same way. B25 proposes a comparison for `MRFH` of LLP 0156 B16, the Blob root
   fields and fresh trees of `MRF` of LLP 0159 B19 with such hints, in
-  the same way, with SI when the base input has a Blob. B26 puts the
-  inputs of `MRL` of LLP 0159 B20 in `D` and carries `MRLH` of
-  LLP 0156 B17 in the same way. B27 puts the inputs of `MRU` of
-  LLP 0159 B21 in `D` and carries `MRUH` of LLP 0156 B18 in the same
-  way. B28 puts the inputs of `MRS` of LLP 0159 B22 in `D` and carries
-  `MRSH` of LLP 0156 B19 in the same way. B29 puts the inputs of `MRK`
-  of LLP 0159 B23 in `D` and carries `MRKH` of LLP 0156 B20 in the same
-  way. B31 puts the inputs of `MRI` of LLP 0159 B24 in `D` and carries
-  `MRIH` of LLP 0156 B21 in the same way. B32 puts the inputs of `MRG`
-  of LLP 0159 B25 in `D` and carries `MRGH` of LLP 0156 B22 in the same
+  the same way, with SI when the base input has a Blob. B26 proposes including the
+  inputs of `MRL` of LLP 0159 B20 in `D` and proposes a container comparison for `MRLH` of
+  LLP 0156 B17 in the same way. B27 proposes including the inputs of `MRU` of
+  LLP 0159 B21 in `D` and proposes a container comparison for `MRUH` of LLP 0156 B18 in the same
+  way. B28 proposes including the inputs of `MRS` of LLP 0159 B22 in `D` and proposes a container comparison for `MRSH` of LLP 0156 B19 in the same way. B29 proposes including the inputs of `MRK`
+  of LLP 0159 B23 in `D` and proposes a container comparison for `MRKH` of LLP 0156 B20 in the same
+  way. B31 proposes including the inputs of `MRI` of LLP 0159 B24 in `D` and proposes a container comparison for `MRIH` of LLP 0156 B21 in the same way. B32 proposes including the inputs of `MRG`
+  of LLP 0159 B25 in `D` and proposes a container comparison for `MRGH` of LLP 0156 B22 in the same
   way.
   The other
   standalone roots of LLP 0126 (end of B12 and B14), the other inputs
@@ -3644,7 +3641,7 @@ makes a new reader for each loop (LLP 0130 B3, LLP 0141 B7). For `SB`
 of B14 and `SU` of B12 in `D`, a program of `ΠN` with one reader per
 handle. A `for await` over the stream value continues the one reader,
 which is the serial drain of LLP 0110 B4. `SU` is in `D` only under
-the premises of `M` (B12). B18 lifts the direct carries of B11–B13.
+the premises of `M` (B12). B18 proposes extending the direct comparisons of B11–B13.
 
 **Outside `ΠN`.** Each case names its first missing obligation.
 
@@ -4217,7 +4214,7 @@ obligation without the premises of `M`.
   premises of LLP 0143 B5, the re-split of LLP 0143 B6 with an empty
   successor that can belong to another handle, and, with the hint rows
   erased, the outcome of each call of the base input. B19 does not
-  carry `KH`. B20 carries it to the container, with `RJ-H` of B11 for
+  carry `KH`. B20 proposes a comparison for it to the container, with `RJ-H` of B11 for
   these rows and the joint slice transfer `ST-J` over that re-split,
   under HD, HN, CD, HL and HE. Neither B19 nor B20 claims that the
   host effects of the hints are equal.
@@ -4484,10 +4481,9 @@ decide whether Q61 or INV-WIRE includes host hint effects.
 - **Hints in other joint roots.** LLP 0156 B14 gives the hint
   inventory, the relaxed ledger bridge, the re-split and the
   observation for the mixed roots `MH`, `MXH` and `MBH`. `ST-J` covers
-  only the `k` controllers of `SJ`. B21 carries `MH` with the slice
+  only the `k` controllers of `SJ`. B21 proposes a comparison for `MH` with the slice
   transfer `ST-M`, which adds the chunks of the ordinary part, the
-  import rows and the route through `D` of B8 with hint rows. B22
-  carries `MXH` with `ST-X`, and B23 carries `MBH` with `ST-B`. Blob
+  import rows and the route through `D` of B8 with hint rows. B22 proposes a comparison for `MXH` with `ST-X`, and B23 proposes a comparison for `MBH` with `ST-B`. Blob
   root fields, the variants of LLP 0158 B12–B14 and a
   field `h` beside the handles: the hint inventory (limits of
   LLP 0156 B14).
@@ -4507,7 +4503,7 @@ whose generators make admitted hint calls before they first suspend.
 It describes the slice transfer that the limits of B20 name as missing,
 for the program state of `MH`, over the re-split of LLP 0156 B14
 step 6. It then reads the route through `D` of B8, B16 and B17 for the
-client run of that re-split. B22 carries `MXH`, and B23 carries
+client run of that re-split. B22 proposes a comparison for `MXH`, and B23 proposes a comparison for
 `MBH`. No model result is a premise: not the model of LLP 0156 B8, LLP 0143 B8,
 the re-split model of LLP 0143 B6 or the cut reachability of
 LLP 0148 B6.
@@ -4964,14 +4960,13 @@ effects.
 
 **Limits.** Each names its first missing obligation.
 
-- **`MXH`.** B22 carries it, with `ST-X` for the factory calls, the
+- **`MXH`.** B22 proposes a comparison for it, with `ST-X` for the factory calls, the
   read index of each reader, and the designated and retained surplus
   cells that the readers share or the fast-path chunks.
-- **`MBH`.** B23 carries it, with `ST-B` for the type and part
+- **`MBH`.** B23 proposes a comparison for it, with `ST-B` for the type and part
   definitions, the model at each `b` as a late ordinary writer, the
-  holders and the deferred grants of LLP 0158 B6 and LLP 0160 B4. B24
-  carries the inputs of LLP 0158 B12–B14 and `MX1` with hints, from
-  the hint inventory of LLP 0156 B15. B25 carries the inputs of
+  holders and the deferred grants of LLP 0158 B6 and LLP 0160 B4. B24 proposes a comparison for the inputs of LLP 0158 B12–B14 and `MX1` with hints, from
+  the hint inventory of LLP 0156 B15. B25 proposes a comparison for the inputs of
   `MRF` of LLP 0159 B19 with hints (`MRFH`).
 - **Other hint sites, malformed calls, `$` strings and a field `h`.**
   As in the limits of LLP 0156 B14 and of B20.
@@ -4985,15 +4980,15 @@ effects.
 
 ### B22: Mixed roots `MXH` with `X` readers and hints before the first suspension
 
-Prose-only. B21 carries `MH`, which has no `X` field. This section
-carries the class `MXH` of LLP 0156 B14 to the container: the input
+Prose-only. B21 proposes a comparison for `MH`, which has no `X` field. This section
+proposes a container comparison for `MXH` of LLP 0156 B14: the input
 `MX` of LLP 0157 B1, with at least one `X` field beside another
 admitted successful field, any finite number of readers on each `X`
 field and no Blob, whose generators make admitted hint calls before
 they first suspend. The limits of B21 name the first missing
 obligation for `MXH`: `ST-M` for the program state of the `X` fields.
 B22 describes it as the claim `ST-X`, and then reads the route through
-`D` for the client run of the re-split, as B21 does. B23 carries
+`D` for the client run of the re-split, as B21 does. B23 proposes a comparison for
 `MBH`. No model result is a premise: not the models of LLP 0156 B8,
 LLP 0157 B9 or LLP 0143 B8, the re-split model of LLP 0143 B6 or the
 cut reachability of LLP 0148 B6.
@@ -5345,13 +5340,12 @@ both make a call past `t`.
 
 **Limits.** Each names its first missing obligation.
 
-- **`MBH`.** B23 carries it, with `ST-B`, which adds the Blob chunks
-  to `ST-X`. B24 carries the inputs of LLP 0158 B12–B14 with hints,
-  and B25 carries `MRFH`.
+- **`MBH`.** B23 proposes a comparison for it, with `ST-B`, which adds the Blob chunks
+  to `ST-X`. B24 proposes a comparison for the inputs of LLP 0158 B12–B14 with hints,
+  and B25 proposes a comparison for `MRFH`.
 - **One `X` as the only root field with hints.** `MX1` of LLP 0157
   B12 is not in `MXH`, because `MX` needs another field (LLP 0157 B1
-  item 2). LLP 0156 B15 gives the hint inventory of `MX1H`, and B24
-  carries it with `ST-X` for one field. For the standalone roots of
+  item 2). LLP 0156 B15 gives the hint inventory of `MX1H`, and B24 proposes a comparison for it with `ST-X` for one field. For the standalone roots of
   LLP 0130 with hints, see the limits of B24.
 - **A hint in the method function of an `X` field and the other hint
   sites.** As in the limits of LLP 0156 B14.
@@ -5363,8 +5357,8 @@ both make a call past `t`.
 
 ### B23: Mixed roots `MBH` with Blob leaves and hints before the first suspension
 
-Prose-only. B22 carries `MXH`, which has no Blob leaf. This section
-carries the class `MBH` of LLP 0156 B14 to the container: the input
+Prose-only. B22 proposes a comparison for `MXH`, which has no Blob leaf. This section
+proposes a container comparison for `MBH` of LLP 0156 B14: the input
 `MB` of LLP 0158 B1, with `k ≥ 2` single-shot or `X` fields, an
 ordinary part that can be empty and benign public Blob leaves in the
 successful outcomes, whose generators make admitted hint calls before
@@ -5774,10 +5768,9 @@ container reads.
 
 - **The variants of LLP 0158 B12–B14 with hints.** `MB1`, `MB1+` and
   several Blob leaves in one return are not in `MBH`. LLP 0156 B15
-  gives their hint inventory, and B24 carries them.
-- **One `X` as the only root field with hints.** B24 carries `MX1H`.
-- **Blob root fields and fresh trees with hints (`MRFH`).** B25
-  carries them, with `ST-F`. The other inputs of LLP 0159 with hints
+  gives their hint inventory, and B24 proposes a comparison for them.
+- **One `X` as the only root field with hints.** B24 proposes a comparison for `MX1H`.
+- **Blob root fields and fresh trees with hints (`MRFH`).** B25 proposes a comparison for them, with `ST-F`. The other inputs of LLP 0159 with hints
   are as in the limits of B25.
 - **Shared Blobs, failed or canceled reads, abort, `File` and
   subclasses.** As in LLP 0158 B10.
@@ -5791,7 +5784,7 @@ container reads.
 ### B24: One-field variants and several Blob leaves in one return, with hints
 
 Prose-only. B22 and B23 need `k ≥ 2` fields for `MB` and another
-field beside an `X` for `MX`. This section carries the classes of
+field beside an `X` for `MX`. This section proposes a comparison for the classes of
 LLP 0156 B15 to the container: `MX1H` through `ST-X` with one field,
 `MB1H` and `MB1+H` through `ST-B` with one field, and `MBH`, `MB1H`
 and `MB1+H` with W13 (several Blob leaves in one return) through
@@ -5967,8 +5960,7 @@ same parse step of `u`.
 
 **Limits.** Each names its first missing obligation.
 
-- **Blob root fields and fresh trees with hints (`MRFH`).** B25
-  carries them, with the slice transfer `ST-F` for the root, list and
+- **Blob root fields and fresh trees with hints (`MRFH`).** B25 proposes a comparison for them, with the slice transfer `ST-F` for the root, list and
   Promise groups of LLP 0159 B19. The inputs of LLP 0159 outside `MRF`
   stay open, as in the limits of B25.
 - **A hint in the method function of an `X` field and the other hint
@@ -5980,7 +5972,7 @@ same parse step of `u`.
   with an `X` field when it is in `SXB`, under items 1–4 of B15 for
   the base. If the calls satisfy KH1–KH5 and EH of LLP 0156 B14, and the
   base has these premises, the root is an input of `MX1H` or `MB1H`
-  (LLP 0156 B15). Then B24 carries it under a program of `Π`, `ΠL` or
+  (LLP 0156 B15). Then B24 proposes a comparison for it under a program of `Π`, `ΠL` or
   `ΠN` for the one field, with SIR, and with SI for a base in `SXB`.
   `ΠX` of B15 is a program of `Π`. This is the only overlap that B24
   claims. G forbids every hint, so `SX` itself has no hint, and B15
@@ -5994,7 +5986,7 @@ same parse step of `u`.
 ### B25: Blob root fields and fresh trees with hints (`MRFH`)
 
 Prose-only. B21–B24 carry the hinted classes whose base has Blob
-leaves only in iterator outcomes. This section carries the class
+leaves only in iterator outcomes. This section proposes a comparison for the class
 `MRFH` of LLP 0156 B16 to the container: the inputs of `MRF` of
 LLP 0159 B19, with tree fields beside the iterator fields of a base
 `M`, `MX`, `MX1`, `MB`, `MB1` or `MB1+`, whose generators make
@@ -6469,14 +6461,14 @@ or any host effect of a hint.
 ### B26: Long-text leaves: `MRL` in `D`, and `MRLH` with hints
 
 Prose-only. B1 and B25 take `MRF`. This section widens both to the
-long-text leaves of `MRL` of LLP 0159 B20. Part 1 puts the hint-free
+long-text leaves of `MRL` of LLP 0159 B20. Part 1 proposes including the hint-free
 inputs of `MRL` over the bases of B1 in `D`, and checks the reads of
-B3–B8, B16 and B17 for the long-text slots. Part 2 carries the class
-`MRLH` of LLP 0156 B17 to the container, through `ST-F` with the text
+B3–B8, B16 and B17 for the long-text slots. Part 2 proposes a container comparison for the class
+`MRLH` of LLP 0156 B17, through `ST-F` with the text
 chunks added. No model result is a premise. No model run checks `MRL`
 or `MRLH`.
 
-**Part 1: `MRL` in `D`.** Let `B` be an input of `MRL` whose base
+**Part 1: Proposed inclusion of `MRL` in `D`.** Let `B` be an input of `MRL` whose base
 input is one of the bases of B1, with the premises of LLP 0159 B20.
 The proposed comparison checks the B3–B8 prerequisites for `B`:
 
@@ -6498,7 +6490,7 @@ The proposed comparison checks the B3–B8 prerequisites for `B`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
+The proposed transfer would include these inputs in `D`. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the long-text slots:
@@ -6724,22 +6716,22 @@ effect of a hint.
   long string with a lone surrogate, a long string above the bounds
   of item 5 of that section, the leaves of LLP 0107 other than
   `undefined`, and the other cases beyond B19.
-- **`undefined` of `MRU` (LLP 0159 B21).** B27 puts the hint-free
-  inputs of `MRU` in `D` and carries `MRUH` of LLP 0156 B18.
+- **`undefined` of `MRU` (LLP 0159 B21).** B27 proposes including the hint-free
+  inputs of `MRU` in `D` and proposes a container comparison for `MRUH` of LLP 0156 B18.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
 ### B27: `undefined` slots: `MRU` in `D`, and `MRUH` with hints
 
 Prose-only. B26 takes `MRL`. This section widens B26 to the
-`undefined` slots of `MRU` of LLP 0159 B21. Part 1 puts the hint-free
+`undefined` slots of `MRU` of LLP 0159 B21. Part 1 proposes including the hint-free
 inputs of `MRU` over the bases of B1 in `D`, and checks the reads of
 B3–B8, B16 and B17 for the `undefined` slots and for the record fields
-that the revival deletes. Part 2 carries the class `MRUH` of
+that the revival deletes. Part 2 proposes a container comparison for the class `MRUH` of
 LLP 0156 B18 to the container, through `ST-F` with the `undefined`
 slots read. No model result is a premise. No model run checks `MRU`
 or `MRUH`.
 
-**Part 1: `MRU` in `D`.** Let `B` be an input of `MRU` whose base
+**Part 1: Proposed inclusion of `MRU` in `D`.** Let `B` be an input of `MRU` whose base
 input is one of the bases of B1, with the premises of LLP 0159 B21.
 The proposed transfer checks these B3–B8 prerequisites for `B`:
 
@@ -6762,7 +6754,7 @@ The proposed transfer checks these B3–B8 prerequisites for `B`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
+The proposed transfer would include these inputs in `D`. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the `undefined` slots:
@@ -7028,9 +7020,7 @@ any host effect of a hint.
   `undefined` field of a record that is not a plain record, an
   accessor, a symbol key or a non-enumerable field needs the premises
   of LLP 0159 B12 item 2. The leaves of LLP 0107 other than `undefined`
-  and the other cases beyond B20 are as in the limits of B26. B28 puts
-  the special numbers of `MRS` of LLP 0159 B22 in `D` and carries
-  `MRSH` of LLP 0156 B19, and B29 those of `MRK` of LLP 0159 B23 and
+  and the other cases beyond B20 are as in the limits of B26. B28 proposes including the special numbers of `MRS` of LLP 0159 B22 in `D` and proposes a container comparison for `MRSH` of LLP 0156 B19, and B29 those of `MRK` of LLP 0159 B23 and
   `MRKH` of LLP 0156 B20.
 - **Reads of presence.** The presence reads that B41 does not admit:
   L4, as in B10.
@@ -7045,11 +7035,10 @@ of `R`, the values at record keys, array indices, Map values and whole
 Promise results. Part 1 puts the hint-free inputs of `MRS` over the
 bases of B1 in `D`, and checks the reads of B3–B8, B16 and B17 for the
 special numbers, with the text of B2 item 7 and the comparisons with
-literals. Part 2 carries the class `MRSH` of LLP 0156 B19 to the
-container, through `ST-F` with the special numbers read. No model
+literals. Part 2 proposes a container comparison for the class `MRSH` of LLP 0156 B19, through `ST-F` with the special numbers read. No model
 result is a premise. No model run checks `MRS` or `MRSH`.
 
-**Part 1: `MRS` in `D`.** Let `B` be an input of `MRS` whose base
+**Part 1: Proposed inclusion of `MRS` in `D`.** Let `B` be an input of `MRS` whose base
 input is one of the bases of B1, with the premises of LLP 0159 B22.
 The proposed transfer checks these B3–B8 prerequisites for `B`:
 
@@ -7072,7 +7061,7 @@ The proposed transfer checks these B3–B8 prerequisites for `B`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
+The proposed transfer would include these inputs in `D`. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the special numbers:
@@ -7323,21 +7312,20 @@ Prose-only. B28 takes `MRS`. This section widens B28 to `NaN`,
 `MRK` of LLP 0159 B23. Negative zero is never a key or a member of a
 native Map or Set (LLP 0159 B23 item 2). Authored code that passes
 negative zero to `set`, `add` or a constructor makes the key or member
-`+0`, so that input is an input of `MRF`. Part 1 puts the hint-free
-inputs of `MRK` over the bases of B1 in `D`, and checks the declared
-reads of B5 that reach a key or a member. Part 2 carries the class
-`MRKH` of LLP 0156 B20 to the container, through `ST-F` with the keys
+`+0`, so that input is an input of `MRF`. Part 1 proposes including the hint-free
+inputs of `MRK` over the bases of B1 in `D`, and considers the declared
+reads of B5 that reach a key or a member. Part 2 proposes a container comparison for the class
+`MRKH` of LLP 0156 B20, through `ST-F` with the keys
 and members read. No model result is a premise. No model run checks
 `MRK` or `MRKH`.
 
-**Part 1: `MRK` in `D`.** Let `B` be an input of `MRK` whose base input
+**Part 1: Proposed inclusion of `MRK` in `D`.** Let `B` be an input of `MRK` whose base input
 is one of the bases of B1, with the premises of LLP 0159 B23. The proposed transfer uses these B28 prerequisites for `B`:
 
-1. **Base of LLP 0159.** LLP 0159 B23 gives B2–B9 for `MRK`, with the
+1. **Base of LLP 0159.** The proposed LLP 0159 B23 comparison uses B2–B9 for `MRK`, with the
    certified observation of its B7 with the additions of its B12–B14,
-   B17 and B19–B23. Each decoded Map and Set has the authored keys and
-   members in the same order and the same size, and each
-   special-number key and member is SameValue to the authored value.
+   B17 and B19–B23. The target is to preserve the authored size and order, with
+   SameValue for each special-number key and member.
 2. **Chunk delivery.** LLP 0161 B16 reads LLP 0161 B1–B11 for every
    input of `MRK`. The marker at a key or a member adds no chunk, edge,
    entry or reference, and the construction adds each key and member
@@ -7350,7 +7338,7 @@ is one of the bases of B1, with the premises of LLP 0159 B23. The proposed trans
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. These are the readings for the keys
+The proposed transfer would include these inputs in `D`. These are the readings for the keys
 and members:
 
 - **B2 and B3.** The marker names no chunk, so it is never an operand
@@ -7364,17 +7352,15 @@ and members:
 - **B5.** No new read is declared. The rows of B5 reach a key or a
   member in these ways:
   - **Map entries.** The row of B5 reads `m.size` and the entries of a
-    Map in iteration order. Both runs construct each Map once from the
-    same list, and its keys are distinct by SameValueZero (LLP 0159 B23
-    item 3), so no entry collapses. So `m.size` is the same in both
-    runs, and the entries come in the same order, with each
-    special-number key SameValue in both runs.
+    Map in iteration order. If both runs construct a Map from corresponding ordered lists,
+    distinct keys under SameValueZero prevent entry collapse (LLP
+    0159 B23 item 3). The proposed comparison targets matching
+    `m.size`, entry order and SameValue keys.
   - **Set members.** The row of B5 reads `s.size` and the members in
     iteration order. The same argument holds for the members.
   - **A key or a member as a scalar.** A special-number key or member
     is read by the kind tests, comparisons with literals and
-    `String(n)`, as B28 reads a special number. Each gives the same
-    result in both runs. The row of B5 uses a key as text only when
+    `String(n)`, as B28 reads a special number. The proposed comparison would match those results across runs. The row of B5 uses a key as text only when
     `typeof` gives `string` or `number`, so a special-number key can be
     text by B2 item 7.
   - **No claim on the text of keys.** B29 does not claim that the
@@ -8606,7 +8592,7 @@ does not claim:
   the scalar row of B5 gives for each lift that reads B5, as in B32
   Part 3. For those lifts the proposed comparison retains the same `≈` and assumes SG and the allocation premise. In a lift whose inputs have no BigInt
   B33 adds no case.
-- **The virtual carries `MRIH` and `MRGH`.** B31 Part 2 and B32 Part 2
+- **The virtual carries for `MRIH` and `MRGH`.** B31 Part 2 and B32 Part 2
   describe the proposed B5 comparison for the container with `≈`
   of `B` and the proposed transfer of L1–L3 to the actual run
   through `ST-F` and the client run of the re-split. In the
