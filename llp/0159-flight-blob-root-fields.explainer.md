@@ -5001,8 +5001,7 @@ and the nodes below it. In addition:
 
 Each Map and Set keeps item 3 of B19 and item 4 of B13. A node below
 `Y` has the holder `L`, the list task of `Y`, if no other chunk node
-is between, as in B19, for any number of positions of `Y`. So `h` is
-well defined, and item 1 of B29 holds for the whole graph.
+is between, as in B19, for any number of positions of `Y`. These holder cases explain the proposed extension of `h` and B29 item 1 to the whole graph.
 
 **First home.** The walk of `H` visits each position of `Y` once, in
 its walk order, as in B29. The first of them is the first home of `Y`,
@@ -5597,9 +5596,7 @@ Each shared node `Z` is one of these kinds:
 
 A slot of a cross-holder record or array has the holder 0 (B30). A
 node below a Map or a Set `Y` has the holder `L` of `Y` if no other
-chunk node is between (B31). With these rules `h` is well defined, and
-item 1 of B29 holds for the whole graph, with an edge from each Promise
-to its result. Each Blob and each Promise keeps one position. The
+chunk node is between (B31). These rules give the candidate definition of `h` for the proposed extension of B29 item 1, including the edge from each Promise to its result. Each Blob and each Promise keeps one position. The
 leaves are those of B19, so the leaves of B20–B28 and of `MRAD` (B33)
 are not in `MRAMX`.
 
@@ -6046,8 +6043,7 @@ home. So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
 The explanation reads each step of `I` as the step of `ρ(I)` at the same
 slot, plus the later visits below.
 
-**First homes.** These facts follow from the pin, by induction on the
-walk:
+**First homes.** The cited source cases motivate the proposed induction on the walk:
 
 - a walk visits the slots of a node only at the first visit of that
   node. A later position of a shared node returns a reference string
@@ -6077,9 +6073,7 @@ first home of `S` above is `(Z, s)`, in W1 at the first home of `Z`.
 **Server: entries.** The dedupe map is keyed by the object. A shared
 node gets its path entry at its first home (5059). A shared Promise
 gets `{q, $@q}` (3512, 5034) and no path entry, because the thenable
-arm (5000) returns before the object arm. The writer audits of B30 and
-B32 for the nodes and collections, and of LLP 0164 B2 and B11 for the
-Promises, apply unchanged:
+arm (5000) returns before the object arm. The proposed entry correspondence uses the cases of B30 and B32 for nodes and collections and LLP 0164 B2 and B11 for Promises:
 
 - each writer writes the entry of its own value, and a path entry is
   written only at a miss (5059);
@@ -6215,8 +6209,7 @@ so LLP 0100 frames the word under every byte partition. The order
 facts are these:
 
 - each list row precedes the row of its holder (P1);
-- row 0 precedes each row at `q`, by P2 and induction. So the target
-  row of each cross-holder reference precedes the row that holds it;
+- the proposed target-before-holder order uses P2 and the induction cases for row 0 and each row at `q`;
 - for kind S the row of `H` precedes the row at `q` (P2). For kind X
   only row 0 precedes the row at `q`, and a row at `q′` can come before
   or after it (LLP 0164 B11). No step of the explanation uses an order
@@ -6756,9 +6749,7 @@ removes its last dependency, a row at some `b` or, for the root, a late
 writer of the base input. The proposed grouping assigns one dependency group to each holder row and list at arbitrary depth. A nested slot waits in the group of
 its holder, and a list or a Promise is an independent chunk with its
 own group. The proposed allocation invariant requires one chunk in its own alias class for each new Blob, container, collection and Promise. At the empty key the proposed release order requires setting the handler value before initializing its chunk, so listeners receive the final value. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
-Its chunk is `INITIALIZED` before the parse of its holder, so a long
-text adds no dependency, and each long-text slot reserves one ID and
-two pending units. An `undefined` slot reserves nothing and adds no
+The proposed long-text correspondence requires initialization before the holder parse, no added dependency, one ID and two pending units per slot. An `undefined` slot reserves nothing and adds no
 dependency. Its record field is absent in the decoded record, and an
 `undefined` array index, Map key, Map value, Set member or Promise
 result is kept. A special number reserves nothing and adds no

@@ -61,9 +61,9 @@ or ordinals at the abstract boundary:
 3. **Ordered observations.** For each fixed finite index and precomputed
    certificate, quantify over all batches and timings of sound readiness
    grants, legal publications and stutters. The ready set grows with fixed
-   values. The published prefix of length k is exactly certificate
-   positions 1 through k. The only extension appends the next ready
-   position. The unique terminal owns the last position, even when there
+   values. The proposed prefix invariant identifies the published prefix of
+   length k with certificate positions 1 through k and permits extension
+   only by the next ready position. The unique terminal owns the last position, even when there
    are zero items. The proposed pair comparison targets the same full
    certificate on both completing runs.
    For each audited shape *separately*, the
@@ -133,10 +133,11 @@ expose bytes in order. Require each successful positive read to return
 exactly the next unconsumed slice, of a length allowed by that read,
 and advance a single consumed offset. Zero-length observations do not
 advance the offset. A successful completed drain observes done after
-consuming all of B. Induction on the reads shows that the concatenation
-of returned byte slices is exactly the prefix of B at that offset.
-Two completed drains therefore agree on bytes, including for empty B,
-without equating boundaries (R-089).
+consuming all of B. Induction on reads motivates a proposed invariant equating the
+concatenated slices with the prefix of B at the consumed offset. That
+invariant would compare the bytes of completed drains, including for
+empty B, while retaining the boundary distinction in R-089. The
+general transfer to concrete drains remains open.
 
 If each joint step projects to certified sequence steps and these byte
 observer steps or to stutters, the product of their prefix invariants

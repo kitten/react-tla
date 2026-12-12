@@ -790,13 +790,12 @@ reader. By B1 it is not in the domain, and it has no list. A row at a
 B20), so chunk `q` is in the domain as in B1.
 
 **Readiness edges.** `"$t"` is a plain `$` reference, so it is a
-readiness edge from its holder `H` to `t` (B1). At every parse of `H`
-chunk `t` is `INITIALIZED` (LLP 0159 B20, groups and readiness).
+readiness edge from its holder `H` to `t` (B1). The proposed readiness transfer requires `t` to be `INITIALIZED` when the holder `H` parses (LLP 0159 B20, groups and readiness).
 `getOutlinedModel` then maps it with `createModel`, which returns `ℓ`,
 and it calls no `waitForReference`
 (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:2974@f732f2ad70f3`).
-So the edge never makes a parse wait and adds no entry to a list. The
+Those are the cases for the proposed absence of a parse wait or list entry on that edge. The
 row of `t` is never parsed, so no readiness edge leaves `t`, and `t`
 is not the ID of `H`.
 

@@ -3377,16 +3377,11 @@ only `v`, `C` and the results of `use`. Equal sampled host observations would re
 
 **Instances.** The claim needs only membership in `D`.
 
-- **`SX` of B15.** The membership checks of B15 hold for a program of
-  `ΠL` with exactly two factory calls, at any nodes, in place of
-  `ΠX`. Item 5 of LLP 0157 B1 holds with `r = 2` and fixed counts.
-  So B16 covers the programs of LLP 0130 B1 in `ΠL`: staggered
+- **`SX` of B15.** The proposed membership argument reuses B15 for a program of `ΠL` with exactly two factory calls at any nodes, in place of `ΠX`. Its reader premise is LLP 0157 B1 item 5 with `r = 2` and fixed counts. The open transfer concerns the programs of LLP 0130 B1 in `ΠL`: staggered
   factory and `next()` calls, subscriptions on more than one
   outstanding result, and demand from returning listeners. The
   rendered calls are the calls of `f0`. A reader with no call in `f0`
-  adds no position to `C`. The flag bridge, site delivery, sharing,
-  settled reads and EOF steps of B15 hold, with the wake transient of
-  LLP 0157 B4 for a call inside a wake.
+  adds no position to `C`. The proposed comparison requires the B15 flag bridge, site delivery, sharing, settled reads and EOF steps, with the LLP 0157 B4 wake transient for a call inside a wake.
 - **`SB` of B14 and `SU` of B12 in `D`.** A program of `ΠL` with one
   reader per handle in place of `ΠS`. Item 4 of LLP 0156 B1 holds with
   a fixed count. `SU` is in `D` only under the premises of `M`
@@ -7915,12 +7910,9 @@ No record or element is empty (fixed collections). So the first index
 with a true test is the same in both runs, or there is none in either
 run.
 
-**The results.** So `has` gives the same boolean in both runs. When no
-index matches, `get` gives `undefined` in both runs. Otherwise it
-gives the `[[Value]]` of the entry at that index. It is the value that
+**The results.** Under the proposed argument, matching entry tests would give the same `has` boolean in both runs. A miss would give `undefined` for both `get` calls, and a hit would give the `[[Value]]` of the corresponding entry. It is the value that
 the iteration row of B5 gives for that entry, at the same authored
-position: the Map, the index of the entry and its value. So the two
-results correspond as that row says.
+position: the Map, the index of the entry and its value. This is the result correspondence the proposed lookup argument needs from that row.
 
 **Readings.** These are the facts that follow, and the facts that B30
 does not claim:
@@ -7981,7 +7973,7 @@ does not claim:
   `EX` do not change.
 - **B4.** Fixed collections above.
 - **B6–B8, B16 and B17.** The derivation of B6 has three more rules,
-  the lookups, each congruent by the claim. The forms of item 2 are
+  the lookups, whose congruence is the proposed obligation above. The forms of item 2 are
   leaves and rules that B6 already has: the literals, the traversals,
   the declared reads, the branch tests of B5 and the operations of B2
   items 6 and 7. The commit argument and the nodes of `ΠL` and `ΠN`
@@ -8707,9 +8699,7 @@ make one of them is outside the class.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 `ΠL` or `ΠN`, and code of `PB` with `T` and SG, and `NC` of B40 for a
-`String(n)` part whose text the language does not fix. Then each text
-form of
-B33 gives the same string in both runs at corresponding positions.
+`String(n)` part whose text the language does not fix. The proposed B33 correspondence would match each text form’s string at corresponding positions in both runs.
 
 *Prose derivation.* B6 and the claim of B30 put the form at the same
 position of
@@ -8722,7 +8712,7 @@ operand and substitution gives the same value in both runs: text of
 B2 item 7 by B5 and this claim, and an admitted BigInt as above. Under
 SG facts 1–5 make each form a
 function of these values, with no throw, no program call and no write
-(fact 6). So the strings are the same.
+(fact 6). These cases explain the proposed equality of the strings.
 
 **Readings.** These are the facts that follow, and the facts that B33
 does not claim:
@@ -8749,8 +8739,7 @@ does not claim:
   item 6 never takes the key of an element from them.
 - **B30.** The text forms reach a lookup only through the forms of B30
   item 2: `String(x)` is a BigInt as text, and a concatenation with an
-  admitted BigInt part is a concatenation of B2 item 7. The SameValue
-  closure of B30 holds for them by the claim above. The text is a
+  admitted BigInt part is a concatenation of B2 item 7. The proposed extension of B30’s SameValue closure to these text forms uses the argument above. The text is a
   string, so it finds only a string key or member: `m.get(String(k))`
   for the key `1n` finds the key `'1'` if the Map has one, and never
   the key `1n` or `1`. B33 adds no other argument form. `String` of a
@@ -8761,7 +8750,7 @@ does not claim:
   chunk field and no decoded slot (fact 6). So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the forms as
-  operations of B2 item 7, each congruent by the claim. The commit
+  operations of B2 item 7, whose congruence is the proposed obligation above. The commit
   argument of B7 reads the text of each host constructor, which is the
   same string in both runs. The nodes of `ΠL` and `ΠN` read `v` only
   by declared reads. The proposed extension of B8, B16 and B17 uses the forms for every
@@ -8777,8 +8766,7 @@ does not claim:
 - **The other carries of B11–B30.** The explanation uses only that the two
   values of an admitted BigInt are SameValue in the two runs, which
   the scalar row of B5 gives for each lift that reads B5, as in B32
-  Part 3. Under SG and the allocation premise the forms then hold for
-  those lifts with the same `≈`. In a lift whose inputs have no BigInt
+  Part 3. For those lifts the proposed comparison retains the same `≈` and assumes SG and the allocation premise. In a lift whose inputs have no BigInt
   B33 adds no case.
 - **The virtual carries `MRIH` and `MRGH`.** B31 Part 2 and B32 Part 2
   give B5 for the container with `≈` of `B`, through `ST-F` and the
@@ -8987,7 +8975,7 @@ does not claim:
   writes no chunk field and no decoded slot (fact 6). So B3, `RJ`,
   `EX` and B4 do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the comparisons as
-  branch tests of B5 and as rules, each congruent by the claim. The
+  branch tests of B5 and as rules, whose congruence is the proposed obligation above. The
   commit argument of B7 does not read them. The nodes of `ΠL` and
   `ΠN` read `v` only by declared reads. So B8, B16 and B17 hold with
   the comparisons for every input of `D`.
@@ -9292,8 +9280,7 @@ does not claim:
   no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4 do not
   change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the Date reads as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the Date reads.
 
@@ -9701,7 +9688,7 @@ does not claim:
   the elements of a decoded typed array what B4 gives for a slot.
 - **B6–B8, B16 and B17.** The derivation of B6 has the typed-array
   reads as declared reads, as branch tests of B5 and as the bound of a
-  traversal, each congruent by the claim. The commit argument of B7
+  traversal, whose congruence is the proposed obligation above. The commit argument of B7
   does not read them. The nodes of `ΠL` and `ΠN` read `v` only by
   declared reads. So B8, B16 and B17 hold with the typed-array reads
   for every input of `D`.
@@ -10087,8 +10074,7 @@ does not claim:
   not change. B4 does not change, and `TS` gives for the byte length
   and the bytes of a buffer and a data view what B4 gives for a slot.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B37 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B37.
 
@@ -10402,8 +10388,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B38 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B38.
 
@@ -10800,8 +10785,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B39 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B39.
 
@@ -11482,8 +11466,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B41 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B41.
 
@@ -11859,8 +11842,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B42 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B42, under `OP`.
 
@@ -12148,8 +12130,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B43 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B43.
 
@@ -12477,8 +12458,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B44 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B44.
 
@@ -12784,8 +12764,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B45 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B45.
 
@@ -13159,8 +13138,7 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
   do not change.
 - **B6–B8, B16 and B17.** The derivation of B6 has the reads of B46 as
-  declared reads and as branch tests of B5, each congruent by the
-  claim. The commit argument of B7 does not read them. The nodes of
+  declared reads and as branch tests of B5, whose congruence is the proposed obligation above. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   are proposed for inputs of `D` using the reads of B46.
 

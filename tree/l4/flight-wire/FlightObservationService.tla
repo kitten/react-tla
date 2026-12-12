@@ -35,13 +35,12 @@ VARIABLES
   wv,    \* outcome that the current settling step calls with
   reg,   \* registrations made
   jobs,  \* FIFO host promise jobs <<kind, r>>
-  calls, \* calls of a kept function of r, capped at 2
+  calls, \* exact calls of a kept function of r
   np,    \* state of the native promise of a path-N registration
-  note,  \* notifications of r, capped at 2
+  note,  \* exact notifications of r
   seen   \* outcome that the notification of r carried
 vars == <<st, resL, rejL, wq, wv, reg, jobs, calls, np, note, seen>>
 
-Cap(n) == IF n < 2 THEN n + 1 ELSE 2
 Settled == st \in {"Ful", "Rej"}
 
 Init ==
@@ -54,9 +53,9 @@ Init ==
 \* path D it is the notification. For path N it is a resolve function, and
 \* the first one enqueues the job that runs the code after await.
 Deliver(r, v, q) ==
-  /\ calls' = [calls EXCEPT ![r] = Cap(@)]
+  /\ calls' = [calls EXCEPT ![r] = @ + 1]
   /\ IF Path[r] = "D"
-       THEN /\ note' = [note EXCEPT ![r] = Cap(@)]
+       THEN /\ note' = [note EXCEPT ![r] = @ + 1]
             /\ seen' = [seen EXCEPT ![r] = v]
             /\ UNCHANGED np /\ jobs' = q
        ELSE /\ np' = [np EXCEPT ![r] = IF @ = "none" THEN v ELSE @]
@@ -118,7 +117,7 @@ RunJob ==
      IF j[1] = "J1"
        THEN ThenD(j[2], TRUE, TRUE, Tail(jobs))
        ELSE /\ jobs' = Tail(jobs)
-            /\ note' = [note EXCEPT ![j[2]] = Cap(@)]
+            /\ note' = [note EXCEPT ![j[2]] = @ + 1]
             /\ seen' = [seen EXCEPT ![j[2]] = np[j[2]]]
             /\ UNCHANGED <<st, resL, rejL, wq, wv, calls, np>>
 

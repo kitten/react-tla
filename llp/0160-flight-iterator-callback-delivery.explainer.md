@@ -20,7 +20,7 @@ B8 gives delivery only for surplus sites.
 [LLP 0141](0141-flight-observation-service.explainer.md) B8 gives a
 delivery lemma for one cell under premises S1–S3.
 
-This LLP replaces the flag with delivered callbacks for the
+This LLP explains a proposed correspondence between the flag and delivered callbacks for the
 successful designated and surplus sites of the families of
 LLPs 0150–0154, for each handle of
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md), for the
@@ -35,8 +35,7 @@ B1 fixes the domain. B2 gives one lemma for the registration,
 detachment and dispatch of a callback list. B3 gives the exact count
 and argument of each registration. B4 separates eager, late and
 deferred grants, and allocation from delivery. B5 separates direct
-`then` from promise jobs. B6 covers reentry by returning callbacks. B7
-lists the only order facts that hold. B8 maps the flag of the models
+`then` from promise jobs. B6 covers reentry by returning callbacks. B7 lists the proposed ordering obligations. B8 maps the flag of the models
 to delivery. B9 separates schedule-dependent order from observation
 equality. B10 gives the limits. B11 carries B2–B7 and B9 to `MX1` of
 LLP 0157 B12, one `X` field as the only root field.
@@ -182,7 +181,7 @@ recipe (LLP 0141 B4).
 Prose-only. Let `ρ = then(f, g)` be a path-D registration on the chunk
 `c` of a site in the domain, made at any time.
 
-**Claim.** Under B1:
+**Proposed delivery obligations.** Under B1 the source transfer would require the following:
 
 1. if `f` is a function, `f` is called exactly once by `ρ`, as
    `f(o)` with no receiver, where `o` is the result object of `c`;
@@ -220,11 +219,7 @@ the dispatch the array is in no field, so `f` is not called again
 through `ρ`. No other step calls `f` through `ρ`: L2 and L5. By L6 `g`
 is never called.
 
-The argument `o` is the same object for every registration on `c`:
-`c.value` is written once to `o` and does not change (LLP 0141 B4).
-On an `X` handle a designated cell and a surplus cell reserved before
-`C` are one chunk for all readers, so the registrations of different
-readers on it get the same `o` (LLP 0157 B4–B5). Two different sites
+The proposed delivery would give registrations on `c` the stored `o`, using the single write to `c.value` of LLP 0141 B4. Its cross-reader correspondence uses the shared designated and retained surplus cells described in LLP 0157 B4–B5. Two different sites
 of a single-shot handle never share a chunk (LLP 0155 B6).
 
 ### B4: Eager, late and deferred grants
@@ -331,9 +326,9 @@ These cases explain the proposed B3 extension to registrations made inside a cal
 array is fixed (L5). This covers only callbacks that return. It does
 not cover a callback that throws or reentrant input (P4).
 
-### B7: The order facts that hold
+### B7: Proposed ordering obligations
 
-Prose-only. Under B1 only these order facts hold:
+Prose-only. Under B1 the source argument concerns the following order obligations:
 
 1. **One array.** The functions of one resolve array of `c` are called
    in registration order, in one loop. The array holds the functions
@@ -425,9 +420,7 @@ each model state and step:
   so it is the step `SThen` that initializes the cell, with no grant.
   `DSpec` has no such `then`.
 
-So the models need no change for delivery. Their initialization claims
-are claims about eager grants, and late grants are the `then` steps
-after the write. Their checks and prose arguments are unchanged. They still
+So the models need no change for delivery. The proposed reading associates initialization with eager grants and the `then` steps after the write with late grants. Their checks and prose arguments are unchanged. They still
 have no call past `M + 1`. Surplus sites are B3 with LLP 0155 B5.
 
 ### B9: Schedule-dependent order and observation equality
@@ -443,23 +436,16 @@ returned its chunk, and its index in the sequence of registrations of
 the program. The site of the registration is fixed by that ordinal
 (LLP 0155 B5, LLP 0157 B4). Its position in the trace is not part of
 the name, because the interleaving of rows, calls and grants differs
-between schedules. By induction on the program, both schedules make the
-same named registrations. By B3 and B5 each pair gets the same number
-of calls, and each call gets the result object of the paired site,
-whose outcome is fixed by its ordinal. So the two schedules agree on
-the delivered outcome of each registration.
+between schedules. An induction on the program is the candidate argument for matching named registrations. The proposed correspondence then uses B3 and B5 to compare call counts and the result of each paired ordinal. Agreement on delivered outcomes would require both parts.
 
 **Identity.** Within one schedule, the registrations on one chunk get
 one object `o` (B3). Across schedules, the same object is not claimed.
-At designated ordinals the readers of an `X` share one cell in every
-schedule, so the alias relation of their objects is the same
-(LLP 0157 B5, relation 1). At surplus ordinals two readers share a
+The proposed cross-schedule comparison uses the designated-cell correspondence of LLP 0157 B5 relation 1 to match aliases across readers of an `X`. At surplus ordinals two readers share a
 retained cell exactly when it was reserved before `C`, which depends
 on the schedule (LLP 0157 B5, relation 3). A surplus wrapper also
 differs in shape between a reserved extra and the fast path
 (LLP 0155 B5). Wrapper identity and shape are outside the observation
-(LLP 0126 B1, LLP 0145 B4, LLP 0157 B5). So agreement holds up to
-the shape and the identity of surplus wrappers.
+(LLP 0126 B1, LLP 0145 B4, LLP 0157 B5). The proposed comparison excludes the shape and identity of surplus wrappers.
 
 The schedules need not agree on the grant kind (B4), the step of a
 grant, the step that makes `o`, the trace order of registrations, or
@@ -551,12 +537,7 @@ This corollary does not use it. No model run checks `MX1`
 the service of the family (SV), unmodified intrinsics (IN), and H1–H3
 for path N.
 
-**Guarantee.** Each path-D registration with a resolve function on a
-site of the domain gets exactly one call, with the result object of
-its site and no receiver. Its reject function is never called. A
-registration with no resolve function gets no call. A path-N
-registration gets one resolve call and one J2. Only the order facts of
-B7 hold.
+**Proposed delivery and order.** The source correspondence would give each path-D registration with a resolve function one call with its site’s result object and no receiver. It would give no reject call and no call to a registration without a resolve function. Its path-N counterpart requires one resolve call and one J2, with the ordering obligations of B7. R-108 and R-105 delimit the checked profiles.
 
 ## Sources
 

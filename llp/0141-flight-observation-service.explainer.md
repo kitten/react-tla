@@ -328,14 +328,11 @@ Fix a run of the pinned production client in the domain of B6. Let
 - **NT** and a finite program (B5, B6).
 - For path N, H1–H3 (B7).
 
-Then:
+The proposed notification correspondence has three obligations:
 
-1. `ρ` gets at most one call, and only of its present matching
-   function, with the outcome of `c`.
-2. A path-D registration gets exactly one notification if its
-   matching function is present, and none if it is absent.
-3. A path-N registration gets exactly one call of its resolve
-   functions and one observation in J2, with the outcome of `c`.
+1. At most one call for `ρ`, to its present matching function with the outcome of `c`.
+2. One notification for a path-D registration with a present matching function, and none if it is absent.
+3. One resolve call and one observation in J2 for a path-N registration, with the outcome of `c`.
 
 The outcome is the result object if `c` is fulfilled and the reason
 if `c` is rejected.
@@ -378,9 +375,18 @@ any program registers. Settlement alone notifies a waiting path-D
 registration only if every earlier function in its list returns. EOF
 makes no registration and runs no job.
 
+**Exact accounting in the finite profiles.** The model increments
+each call and notification counter exactly. The one-shot registration,
+matching list and native-job rules bound the normal state graph. In
+the kept-list mutant, the faulty action can repeat a call and becomes
+disabled after the second call at that site. The isolated `AtMostOnce`
+check detects that second call. No later increment is folded onto two.
+Both R-108 profiles retain their 1,040 and 1,034 distinct states, and
+all seven registry controls trigger their named properties.
+
 ### B9: Ordering versus eventual notification
 
-Under the premises of B8, these order facts hold. The B7 check covers
+Under the premises of B8, these are the proposed order relations. The B7 check covers
 the separate J2 notification in item 4 at the fixed model profiles.
 The general ordering argument is prose-only.
 
@@ -428,15 +434,8 @@ the same reason. A cell that the loop has not reached is pending in
 the source and the reason in the model. B8 waits for the source state,
 so the notification carries the reason.
 
-LLP 0140 B5 (`IssuedSettle`) gives, under `FairSpec`, a later state
-where every issued site is settled. It gives the same under
-`ExceptionSpec`, where a final empty owed row is not dispatched. The proposed service correspondence uses these cases for S1 at issued sites. For S2 it uses the no-halt premise
-(LLP 0136 B7). Then B8 gives: in the domain of B6, and with H1–H3 for
-path N, every registration on every issued site gets at most one
-call. A path-N registration, and a path-D registration with its
-matching function present, gets exactly one notification, with the
-value `Obs(r, i)` of LLP 0139 B5. A path-D registration with no
-matching function gets none. This includes calls after the first
+The proposed composition uses settlement of issued sites from the LLP 0140 B5 `IssuedSettle` argument. Its two cases use `FairSpec` and `ExceptionSpec`, the latter without dispatch of a final empty owed row. The proposed service correspondence uses these cases for S1 at issued sites. For S2 it uses the no-halt premise
+(LLP 0136 B7). The proposed transfer of B8, in the B6 domain and with H1–H3 for path N, targets at most one call per registration. It requires one notification with `Obs(r, i)` of LLP 0139 B5 for path N or matching path D, and none for path D without a matching function. This includes calls after the first
 rejection of a reader, calls past the frontier and a late read after
 a done site.
 
@@ -447,10 +446,7 @@ fairness premises of LLP 0140 B6 stay premises.
 ### B11: Composition for successful x and X
 
 Prose-only. Take the successful single-shot family of LLP 0110 and
-the repeatable family of LLP 0130 B1–B5, in the domain of B6. LLP 0110
-B6 and LLP 0130 B5 give, after complete receipt and under their
-writer, initialization and settlement service premises, that every
-issued site settles. That is S1. Their cells are:
+the repeatable family of LLP 0130 B1–B5, in the domain of B6. The proposed S1 transfer uses issued-site settlement after complete receipt, under the writer, initialization and settlement service premises of LLP 0110 B6 and LLP 0130 B5. Their cells are:
 
 - A text item is `INITIALIZED` at the fill.
 - A model item or C is a recipe, or is initialized by a waiting
@@ -461,11 +457,7 @@ issued site settles. That is S1. Their cells are:
 - A reserved extra is resolved by the close loop with done/undefined.
 - A call at the closed boundary returns a fresh done chunk.
 
-So B8 gives the observation part of LLP 0110 B6 and LLP 0130 B5: with
-H1–H3 for path N, every registration on an issued site gets at most
-one call. A path-N registration, and a path-D registration with its
-matching function present, is notified once with its outcome of
-LLP 0110 B3. Writer and initialization service (S3) stay premises of
+The proposed observation correspondence uses B8 to target at most one call per registration on issued sites. With H1–H3 for path N, the notification target is one call with the LLP 0110 B3 outcome for path N or matching path D. Writer and initialization service (S3) stay premises of
 LLP 0110 B6. The observed prefix of LLP 0110 B4 completes when the
 program registers, with a matching function, on every site through
 `t`.
@@ -510,11 +502,7 @@ Q62.
 **Premises.** S1–S3 from the composing LLP. NT, a finite program and
 admitted states (B6). H1–H3 from the host, for path N only.
 
-**Guarantee.** Each registration on the chunk of an issued site gets
-at most one call, only of its present matching function, with the
-outcome of that chunk. A path-N registration, and a path-D
-registration with its matching function present, gets exactly one
-notification. The proposed correspondence uses only the order cases of B9.
+**Proposed correspondence.** The notification target is at most one call per registration, to its present matching function with the chunk outcome. It requires exactly one notification for path N and for path D with its matching function present. The proposed correspondence uses only the order cases of B9.
 
 ## Sources
 

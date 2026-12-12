@@ -397,8 +397,7 @@ The proposed prefix induction uses these cases. The source explanation supplies 
    suffix is rejected with the same retained reason, and the rest
    of the suffix is still pending. The source advances its write
    index and stores the reason in the selected cell before calling
-   listeners. This intermediate invariant holds inside callbacks,
-   not just once E returns.
+   listeners. The proposed correspondence tracks that intermediate invariant inside callbacks as well as after E returns.
 3. At closed demand, if cᵣ<F, the call selects cᵣ+1 and advances cᵣ.
    Otherwise it returns a fresh done/undefined cell without moving
    the cursor or extending storage. Thus cᵣ=min(dᵣ,F), independently
@@ -420,8 +419,7 @@ The proposed prefix induction uses these cases. The source explanation supplies 
    normal service discharges all finitely many owed observations,
    but neither receipt nor EOF alone implies even one observation.
 
-Consequently, at every serviced site k the observation is the bound
-item (k≤n), the retained reason (t≤k≤F), or done/undefined (k>F).
+The proposed observation law assigns the bound item (k≤n), the retained reason (t≤k≤F), or done/undefined (k>F) to each serviced site k.
 This includes every serviced extra, not just each designated prefix.
 Readiness, order of callbacks and the act of returning do not identify
 different observation sites with one another.
@@ -441,8 +439,7 @@ waits for subscribed effects of the current cell to return. Completion
 for a witness requires EOF, an empty effect stack and an observation
 for every invocation. The checker checks safety and reachability, not
 liveness, byte framing, payload decoding or a simulation of every
-callback step. The arbitrary-finite claim uses B9, not extrapolation
-from the profiles.
+callback step. B9 explains the proposed extension to arbitrary finite prefixes. The bounded profiles do not establish that extension.
 
 The primary, asymmetric alternate and zero-item profiles externalize
 item and per-reader call bounds. The early and late controls negate
@@ -901,7 +898,7 @@ the production base exists. Client items 1–6 do not use `r ≥ 2`. With
 one reader, that reader reserves every reserved cell. Relations 1 and
 3 of LLP 0157 B5 have no second reader, and no retained read after
 `C` occurs (LLP 0157 B5). The development transfer does not need
-them. So the result above holds for `SXR1` and `SXR1-P`. These inputs
+them. These cases explain the proposed transfer for `SXR1` and `SXR1-P`. These inputs
 are not inside B1, which has two readers.
 
 **Limits.** The limits of B12 and B13 stay, except other reader
@@ -1022,8 +1019,7 @@ for every `r`.
    no claim on its outcomes. A program that calls the factory is in
    `SXR1` or `SXR` (B14), not in B15.
 
-**Result.** Under these premises LLP 0157 B2–B7 hold for `SXR0`, and
-B2–B8 for `SXR0-P`, through LLP 0157 B12. The main word is that of B12
+**Result.** The proposed transfer through LLP 0157 B12 concerns LLP 0157 B2–B7 for `SXR0` and B2–B8 for `SXR0-P`. The main word is that of B12
 (`N` first in `SXR0-P`), with the bounds of B12 and the debt of B13.
 No ID, debt unit, row, capture or debug entry depends on `r`. B15 makes
 no ruling on whether a comparison includes the client metadata.
@@ -1308,11 +1304,7 @@ the timer of B13 do not change.
 
 **Result.** The proposed transfer of the B14 correspondence concerns `SXRT`,
 `SXRT-P`, `SXR1T` and `SXR1T-P`, with the Date steps, the observation
-and the Date identity partition of B16. With one reader, item 1 of
-that partition has no second reader, and items 2–4 hold. The
-results of B15 hold for `SXR0T` and `SXR0T-P`, with the server Date
-steps of B16 and no client Date, as for `MX1T0`. No decoded authored
-value differs from production. The client metadata of B12 and the
+and the Date identity partition of B16. In the one-reader comparison, item 1 of that partition has no second reader, and the proposed transfer uses items 2–4. The zero-reader comparison for `SXR0T` and `SXR0T-P` uses B15 and the server Date steps of B16, with no client Date as in `MX1T0`. The observation target matches decoded authored values to production. The client metadata of B12 and the
 bookkeeping of B13 are outside the observation, with no ruling.
 
 **Limits.** The limits of B12–B16 stay. A two-reader input of B1 with

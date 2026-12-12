@@ -22,9 +22,7 @@ independence, service and close. They use the flush cut of
 [LLP 0135](0135-flight-flush-cut.explainer.md) and the sampled
 capacity of [LLP 0137](0137-flight-sampled-capacity.explainer.md).
 
-The source argument preserves the LLP 0107 decoded observation and
-derives that each completed run dispatches the certified hint list
-exactly once in order. The hint-before-model
+The source argument explains the proposed preservation of the LLP 0107 decoded observation and one ordered dispatch per certified hint in completed runs. The hint-before-model
 order needs one of two local premises (B5). The family excludes hint
 strings that begin with `$`, and B9 states the exact open premise for
 them. B10 refines the queue-level flush to the flush loops at bounded
@@ -156,8 +154,7 @@ So every call with a new key queues exactly one hint row.
 call order. Call `c_i` fresh when `K(c_i)` differs from `K(c_j)` for
 every earlier such call `c_j`. Let `Hcert` be the list of
 `(code, model)` of the fresh calls, in call order. It is computed from
-the authored arguments alone, by the table above. In every run the
-hint queue receives exactly `Hcert`, in order. The models do not
+the authored arguments alone, by the table above. The proposed producer correspondence requires the hint queue to receive exactly `Hcert`, in order. The models do not
 compute `K`. They take the set `Repeats` of calls that are not fresh as
 a constant.
 
@@ -224,9 +221,7 @@ root walk:
    only drains queues (LLP 0135 B1). So a hint creates, pings and
    retries no task.
 
-So the ID counter, the pending-chunk count, the tasks that run and
-their order, and every push to the import, ledger, debug, regular and
-error queues are the same in both runs. The base run has none in the
+These cases explain the proposed preservation of the ID counter, pending-chunk count, task order and pushes to the import, ledger, debug, regular and error queues. The base run has none in the
 import, ledger and debug queues. The only extra output is the hint
 queue of B2. The extra scheduled flush changes when rows are written,
 not which rows are queued or their push order. It can change the
@@ -273,8 +268,7 @@ The hint queue is one FIFO. By LLP 0135 B2 and B3, each hint row is
 submitted once, in push order, and the writable accepts all submitted
 bytes in order. The client processes complete rows in byte order and
 dispatches each hint row when its newline arrives. No demand is
-needed. So the client dispatches a prefix of `Hcert`, in order, each
-entry once.
+needed. The proposed dispatch correspondence identifies the client dispatch list with an ordered prefix of `Hcert`, without duplicate entries.
 
 **All hint rows are queued first.** `S` runs inside the first walk at
 field `h`, before any fresh definition or model row of the request is
@@ -304,7 +298,7 @@ submits all of `Hcert` first. So the client dispatches every hint
 before it processes any regular row: before any chunk of the response
 resolves, and before any decoded value or renderer input exists.
 Without both premises, a hint row can follow the first regular rows.
-It is still dispatched before EOF (B7).
+The proposed service correspondence requires dispatch before EOF (B7).
 
 ### B6: No writer dependency, and the decoded observation is unchanged
 
@@ -354,8 +348,7 @@ that flush changes (LLP 0137 B3). That changes which regular entries
 are write-bearing, how many host results the flush takes and where its
 first `false` can fall, and so which regular rows each flush submits
 (LLP 0135 B2). The extra scheduled flush can also split the
-submissions in another way. LLP 0107 certifies its observation for
-every admitted word, so the explanation assumes only that `w0` is such a word.
+submissions in another way. The proposed erasure transfer takes admissibility of `w0` as a premise and uses the LLP 0107 observation as its comparison target. Whole-family correspondence remains open.
 This LLP makes no claim that needs the same host writes in both runs,
 such as equal flush boundaries or equal writable buffer states.
 
@@ -365,21 +358,14 @@ TLA tree/l4/flight-wire/FlightOrdinaryHints.tla#CloseAfterHints
 TLA tree/l4/flight-wire/FlightOrdinaryHints.tla#EofComplete
 TLA tree/l4/flight-wire/FlightOrdinaryHints.tla#Completes
 
-The close test does not count hint rows. It closes only when no
-in-loop write returned `false` and every queue is empty (LLP 0135
-B3). Every hint row is queued while the root task is pending, which
-is before the pending count can reach 0. So close follows every hint
-row. A hint row queued before `pipe` waits in the queue, and the
+The close test does not count hint rows. It requires no false in-loop result and empty queues (LLP 0135 B3). The root-task queuing case and that test explain the proposed order of close after all hint rows. A hint row queued before `pipe` waits in the queue, and the
 flush in `startFlowing` submits it
 (`Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`).
 
 Under the healthy writable premises and the service premises of
 LLP 0135, every flush with a nonempty queue submits at least one
 entry, and a later `drain` resumes on the same writable (LLP 0135
-B6). The LLP 0107 premises give service of the ordinary work. So the
-request closes, and the reader receives every accepted byte and then
-EOF. The client dispatches every row of `Hcert` before EOF. With B5,
-the proposed comparison requires exactly `Hcert` in completed runs, once per entry and in order.
+B6). With the LLP 0107 service premises, the proposed comparison requires close, full receipt followed by EOF, and exactly `Hcert` dispatched once per entry in order before EOF.
 
 ### B8: Host effects and the designated observations
 
@@ -616,7 +602,7 @@ normally, does not throw and runs no code of this response.
 
 The proposed correspondence requires completed runs to queue and dispatch exactly `Hcert`, once each
 and in order. Hint rows reserve no ID, own no slot and write no
-response chunk. Regular rows keep their push order, and the proposed decoded observation is the LLP 0107 observation of `R0`. With the accepting
+response chunk. The proposed regular-row correspondence preserves push order, with the LLP 0107 observation of `R0` as its decoded target. With the accepting
 writable or the byte bound, every hint is dispatched before the first
 regular row. Close follows every hint row. At the loop level, under
 the byte bound no hint entry samples `false`, every submitted byte is

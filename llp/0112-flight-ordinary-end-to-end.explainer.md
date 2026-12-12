@@ -1076,9 +1076,7 @@ every admissible byte partition.
 type, each `Q` finds its creator and totals, and each `F` and `Z` finds
 its unit. So no edge, capture or cell is dropped. An `F` target that is
 not yet declared is a placeholder, which a later `Q` fills in place.
-So the final graph `G(A)` is the union of the row contributions,
-independent of arrival order. Child-list order can differ, but the bit
-reduction is an `OR` and does not depend on it. Tracking stays off, so
+The proposed correspondence takes the union of the row contributions as the schedule-independent graph target `G(A)`. Child-list order can differ, and the proposed bit observation uses `OR` so it can ignore that order. Tracking stays off, so
 no total is read before close.
 
 **Totals by authored ownership.** Record `y_i` has the one capture unit
@@ -1103,8 +1101,7 @@ canonical result is the dense array whose position `q` is `h_j` for
 `s_q = p_j`, `h_σ(i)` for `s_q = d_i`, and `T_i` for `s_q = t_i`. Here
 `h_j` is the one retained handle at chunk `k_j`, fulfilled with `'$🍐'`
 on receipt of `R_k_j` and independent of EOF. Positions alias exactly
-when they name the same Promise or the same total. Each `T_i` fulfills
-with `w_σ(i)` only after normal EOF, which is a premise as in B9. The
+when they name the same Promise or the same total. The proposed correspondence requires `T_i` to fulfill with `w_σ(i)` after normal EOF, using the EOF premise of B9. The
 wrapper is not observed. The proposed comparison covers settlement order and time, ping batching, pipe time, byte partition and serviced demand.
 
 For example, `s = [d_1, d_2, p_1, p_2, d_3, t_1, t_2, t_3]` with

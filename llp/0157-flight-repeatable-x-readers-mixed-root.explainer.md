@@ -1790,7 +1790,7 @@ development branch.
    different objects (input disjointness). The proposed comparison would identify the client Dates at two sites exactly when the sites have the same
    `(i, k, p)`, and that is exactly when the authored Dates are the
    same object. Preservation of that identity relation across completed schedules remains open.
-   It is derived here from the source, not assumed from B5. B18 makes
+   The source cases motivate this proposed correspondence independently of B5. B18 makes
    no ruling on whether the certified observation includes it. The proposed B7 comparison would use that correspondence if the identity relation is included.
 7. **Epoch and observation.** Each client Date has the authored time
    value `t`, with no DS (LLP 0159 B26). The observation of B5 is
@@ -1843,7 +1843,7 @@ development premise.
    timer do not change. The late service of B15 client item 8 parses a
    retained cell once. For an `X` handle with no reader, B16 client
    items 1–6 hold, and no cell is parsed.
-4. **Result.** Under these premises the results of B15 hold for `MXFT`
+4. **Proposed transfer.** Under these premises the B15 correspondence is the target for `MXFT`
    and `MXFT-P`, and those of B16 for `MXZT` and `MXZT-P`, with the
    Date steps, the observation and the Date identity partition of
    `MXT`. No decoded authored value differs from production. The
@@ -2042,7 +2042,7 @@ B19 adds no premise.
     observation of item 9. An outcome Date adds no step that needs
     service.
 
-**Result.** Under these premises the results of B17 hold for `MXSBT`,
+**Proposed transfer.** Under these premises the B17 correspondence is the target for `MXSBT`,
 `MXSBQT` and `MXSDT`, and for their `-P` classes, with the Date steps
 of B18 for each handle, the observation extended by Date kind and epoch,
 and the Date identity partition of client item 8. For an `X` handle
@@ -2240,8 +2240,7 @@ B20 adds no other premise.
     and in `MXRE` of LLP 0159 B8. An outcome Date adds no step that
     needs service.
 
-**Result.** Under these premises B2–B8 hold for `MXET`, and
-LLP 0159 B2–B9 for `MXRET`, in both ledger profiles, with the Date
+**Proposed transfer.** Under these premises the B2–B8 obligations concern `MXET`, and those of LLP 0159 B2–B9 concern `MXRET`, in both ledger profiles, with the Date
 steps of LLP 0126 B10 for each handle, the outcome law and relations
 1–3 of B5, the observation extended by Date kind and epoch, and the
 partition of client item 10. For an `X` handle with no reader only the
@@ -2452,12 +2451,10 @@ a Date text. B21 adds no other premise.
     item 9, and liveness is that of B6. An outcome Date adds no step
     that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B8 hold for `MXE1T`, in both
-ledger profiles, with the Date steps of LLP 0126 B10 for the one
+**Proposed transfer.** Under these premises the B2–B8 obligations concern `MXE1T` in both ledger profiles, with the Date steps of LLP 0126 B10 for the one
 handle, the outcome law and relations 1–3 of B5, the observation
 extended by Date kind and epoch, and the partition of client item 8.
-B2–B8 hold for `MXE1T0` with the server Date steps only, and the
-agreement is on the root, the handle and the ordinary part. No ID,
+The corresponding obligations concern only server Date steps for `MXE1T0` and comparison of the root, handle and ordinary part. No ID,
 pending unit, row or dependency depends on `r` or on an outcome Date.
 No new outcome shape and no ruling.
 
@@ -2675,14 +2672,11 @@ adds no other premise.
     An outcome Date adds no step that needs service, and EOF grants
     nothing.
 
-**Result.** Under these premises B2–B8 and LLP 0159 B2–B9 hold for
-`MXRE1T`, and the results of B12 and LLP 0159 B2–B9 hold for `MX1RT`,
+**Proposed transfer.** Under these premises the B2–B8 and LLP 0159 B2–B9 obligations concern `MXRE1T`, and those of B12 and LLP 0159 B2–B9 concern `MX1RT`,
 in both ledger profiles. The Date steps are those of LLP 0126 B10 for
 the one handle, with the outcome law and relations 1–3 of B5, the
 observation extended by Date kind and epoch, and the partition of
-client item 8. The same results hold for `MXRE1T0` and `MX1RT0` with
-the server Date steps only, and the agreement is on the root, the
-handle, the ordinary part and the Blob fields. No ID, pending unit, row
+client item 8. For `MXRE1T0` and `MX1RT0`, the proposed transfer concerns only server Date steps and comparison of the root, handle, ordinary part and Blob fields. No ID, pending unit, row
 or dependency depends on `r` or on an outcome Date. No new outcome
 shape and no ruling.
 

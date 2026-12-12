@@ -245,6 +245,16 @@ variants. These replays establish only their exact stock API and
 delivery profiles. The public Node action-selection and form-state
 correspondence remains open.
 
+The R-108 observation-service audit removed saturating call and
+notification counters. The baseline counts are exact and the two
+configured graphs retain their recorded cardinalities. The kept-list
+fault uses an explicit two-call transition bound so the faulty model
+does not accumulate unbounded counts. The isolated `AtMostOnce` check
+still detects the duplicate. This accounts for the fixed registration
+program, with returning callbacks and the designated J1/J2 boundaries
+as premises. Live runtime callback interleavings outside those profiles
+have no additional checked credit here.
+
 The new R-110 probe does not enlarge the checked word alphabet or cut domain.
 It tests a specific interleaving in the primary profile. The full
 `INV-WIRE` arrival-order requirement remains unmet.

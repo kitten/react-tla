@@ -819,9 +819,9 @@ transfer, and row 52 and Q62 remain open.
 
 The audited follow-up from `772f515` uses that certificate to
 derive `WordNext` and the idle guard for a lengthening live dispatch.
-On the text-pinned long-text CSpec, `TextClientLaws` proves
-`SC!SN!Spec` and the ten B13 safety laws under the live writer
-assumptions. The audit reproduced all 140 obligations, all five
+The historical `TextClientLaws` run targeted `SC!SN!Spec` and the ten
+B13 safety laws on the text-pinned long-text CSpec under the live
+writer assumptions. The audit reproduced all 140 obligations, all five
 proof controls and both text models. The author's 12 model controls
 were not rerun in the audit. Symbolic reachability, other writers,
 React source transfer, fairness and completion remain outside this
@@ -840,7 +840,7 @@ authored prefixes paired with an empty dispatched sequence. It does not
 establish live submission, dispatch or client safety for that writer.
 No row or cell closes.
 
-The audited wake-step application from `8b3b940` proves preservation
+The historical wake-step audit of `8b3b940` targeted preservation
 of retained-field VA at the actual paired kept and driver-only removed
 wake returns. It derives AL, VR and NoKept from the checked bridges.
 The committed runner reproduced 60 obligations and all three controls.
@@ -1057,9 +1057,9 @@ the true result additionally needs capacity. The latch theorem is
 one-run and is not instantiated into the paired admission proof.
 Phase arrival, product totality and Q62 remain open.
 
-The audited root close synchronization from `3c740b2` proves that
-`rdone` agrees with `rs = "done"` at caller idle, including at the
-live FlushEnd action. It distinguishes the saved cursor from the live
+The historical root-close audit of `3c740b2` targeted agreement
+between `rdone` and `rs = "done"` at caller idle, including the live
+FlushEnd action. It distinguishes the saved cursor from the live
 cursor between the last field return and EndWalk. The audit reproduced
 111 obligations and three controls. The separate projected pending
 equation is still needed at close. No delivery or coverage claim follows.
@@ -1089,8 +1089,9 @@ pipe-ahead step preserves transport projection while leaving the
 follower idle. The proof does not establish eventual phase arrival,
 product totality or Q62.
 
-The audited caller ledger from `596cf1b` proves 155 obligations and
-three new controls, alongside the scheduler and root-commit checks.
+The historical caller-ledger audit of `596cf1b` discharged 155
+obligations and detected three controls alongside the scheduler and
+root-commit checks.
 The saved equation is stable while the caller runs. The raw ledger
 accounts for the reservation charge before append and the root
 enqueue before raw completion. EndWalk commits using the saved
@@ -1171,7 +1172,7 @@ took 405 s. RowP, exact widths, PSpec, temporal LP and KeptSources, and
 both live-run specs remain premises. This does not construct the follower
 or prove that either parse completes. No coverage unit closes.
 
-The audited all-run pending ledger in `d85526a` proves
+The historical pending-ledger audit of `d85526a` targeted
 `Spec => []SchedulePending` for H under CP. BeginWalk saves the actual
 idle projection, caller steps preserve it, and EndWalk switches back to
 the live queues. On the actual fresh Sched/FlushEnd edge the theorem
@@ -1304,8 +1305,8 @@ No successor existence, scheduling or coverage result follows.
 
 The audited retained-ID extension in `6d49122` extends partial
 injections to permutations fixing root 0 on H's existing ID domain.
-It applies to the retained ranks under explicit ID bounds and proves
-ID-based K2 from first closure. The audit reproduced 76 and 90 emitted
+The archived derivation used retained ranks under explicit ID bounds
+to target ID-based K2 from first closure. The audit reproduced 76 and 90 emitted
 obligations and all three controls. The summaries count 79 and 96,
 respectively, so these standalone results are not a pass of the
 summary-equality gate. The finite-pool rank bound and full static RowP
@@ -1329,14 +1330,14 @@ FirstAt. Comparing the two cardinalities still did not check in the
 numeric rank attempt. The lemma does not prove membership in 1..3
 or static RowP. No coverage unit closes.
 
-The audited snapshot theorem in `d65dd8a` uses live HP typing to place
-written IDs in H's nonroot domain, then proves every RowPOf clause for
+The historical snapshot audit of `d65dd8a` used live HP typing to
+place written IDs in H's nonroot domain and targeted the RowPOf clauses for
 two supplied completed ordinal parse rows related by first-closed
 input deletion. The audit reproduced 90, 64, 222 and 21 emitted
 obligations. Three standalone summaries overcount internal PICK slots.
-Live one-run snapshot validity is proved, but the static witness does
-not bind both runs' product constants, establish temporal LP, or
-construct a paired execution. No coverage unit closes.
+The historical one-run snapshot result supplies no current every-size
+credit. The static witness leaves the product constants, temporal LP
+and the paired execution open. No coverage unit closes.
 
 The audited detached successor assignments in `bb943ba` verify the
 complete candidate tuples for ImpDone, RegDone, FlushEnd and the selected

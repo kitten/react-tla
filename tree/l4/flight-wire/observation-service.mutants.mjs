@@ -2,7 +2,7 @@ const module = 'FlightObservationService.tla';
 const alt = 'FlightObservationService.alt.cfg';
 export default [
   { name: 'observation-service-list-kept', file: module,
-    find: "wq' = Tail(wq)", replace: "wq' = wq", property: 'AtMostOnce' },
+    find: "wq' = Tail(wq)", replace: "/\\ calls[Head(wq)] < 2 /\\ wq' = wq", property: 'AtMostOnce' },
   { name: 'observation-service-wrong-outcome', file: module, config: alt,
     find: "wq' = rejL /\\ wv' = \"rej\"", replace: "wq' = rejL /\\ wv' = \"ful\"", property: 'OutcomeOnly' },
   { name: 'observation-service-absent-called', file: module,
@@ -17,7 +17,7 @@ export default [
     find: `jobs' = IF np[r] = "none" THEN Append(q, <<"J2", r>>) ELSE q
             /\\ UNCHANGED <<note, seen>>`,
     replace: `jobs' = q
-            /\\ note' = [note EXCEPT ![r] = IF np[r] = "none" THEN Cap(@) ELSE @]
+            /\\ note' = [note EXCEPT ![r] = IF np[r] = "none" THEN @ + 1 ELSE @]
             /\\ seen' = [seen EXCEPT ![r] = IF np[r] = "none" THEN v ELSE @]`,
     property: 'NativeContinuation' },
 ];

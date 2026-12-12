@@ -1161,12 +1161,12 @@ B15 adds no other premise.
 8. **Observation, agreement and liveness.** The observation of B7 for
    `MB1Y` is extended at each Date site by a native Date of the client
    realm with the authored time value, at the same own key or index.
-   Completed runs agree on it: by B7 for the base, and by the
+   The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
    schedule-independent relation of client item 6. Liveness is that
    of B8. A Date adds no step that needs service, and EOF grants
    nothing.
 
-**Result.** Under these premises B2–B9, as B12 reads them, hold for
+**Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them, concern
 `MB1YT` in the ledger-off profile of LLP 0134 and in the pinned build
 with the flag on and no authored ledger use. The Date steps are those
 of LLP 0126 B10 server items 1 and 4 and client items 2–3, read with
@@ -1556,13 +1556,13 @@ B16 adds no other premise.
 8. **Observation, agreement and liveness.** The observation of B7 for
    `MB1U` is extended at each Date site by a native Date of the client
    realm with the authored time value, at the same own key or index.
-   Completed runs agree on it: by B7 for the base, and by the
+   The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
    schedule-independent relation of client item 7. Liveness is that
    of B8. A Date adds no step that needs service, and EOF grants
    nothing.
 
-**Result.** Under these premises B2–B9, as B12 reads them and with
-the widening of B13 when `p ≥ 2`, hold for `MB1UT` in the ledger-off
+**Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with
+the widening of B13 when `p ≥ 2`, concern `MB1UT` in the ledger-off
 profile of LLP 0134 and in the pinned build with the flag on and no
 authored ledger use. The Date steps are those of LLP 0126 B10 server items 1–2
 and client items 2–4, read with the local rank of B6 and the outline
@@ -1945,12 +1945,12 @@ disjoint from `MB1YUT`. B17 does not replace B15 or B16.
 7. **Observation, agreement and liveness.** The observation of B7 for
    `MB1YU` is extended at each Date site by a native Date of the
    client realm with the authored time value, at the same own key or
-   index. Completed runs agree on it: by B7 for the base, and by the
+   index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
    schedule-independent relation of client item 6. Liveness is that of
    B8. A Date adds no step that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, as B12 reads them and with the
-widening of B13 when `p ≥ 2`, hold for `MB1YUT` in the ledger-off
+**Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with the
+widening of B13 when `p ≥ 2`, concern `MB1YUT` in the ledger-off
 profile of LLP 0134 and in the pinned build with the flag on and no
 authored ledger use. The Date steps of an item frame are those of B15,
 and the Date steps of the frame of `u` are those of B16. Server items
@@ -2328,7 +2328,7 @@ separate claim below. B18 adds no other premise.
     the base, which is that of LLP 0157 B5 with each Blob leaf as a
     native Blob, is extended at each Date site by a native Date of the
     client realm with the authored time value, at the same own key or
-    index. Completed runs agree on it: by B7 for the base, and by the
+    index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
     schedule-independent relation of item 10. Liveness is that of B8
     under service of each reader's own demand. A Date adds no step that
     needs service, and EOF grants nothing.
@@ -2356,8 +2356,8 @@ B18 makes no claim on a client Date or a client Blob for these
 classes. B2–B9, as B12 reads them, hold with the agreement on the root
 and the handle, as in LLP 0130 B16 for `MX1T0`.
 
-**Result.** Under these premises B2–B9, as B12 reads them and with the
-widening of B13 when `p ≥ 2`, hold for `MB1XYT`, `MB1XUT` and
+**Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with the
+widening of B13 when `p ≥ 2`, concern `MB1XYT`, `MB1XUT` and
 `MB1XYUT` with `r ≥ 1`, and for the zero-reader classes with `r = 0`,
 in the ledger-off profile of LLP 0134 and in the pinned build with the
 flag on and no authored ledger use. The server steps are those of
@@ -2814,9 +2814,7 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
       (LLP 0157 B5, B16 client item 7).
 
    Each Date is singly held, and each Blob occurs once (input item 2,
-   B1 item 4). So two client Dates are the same object exactly when
-   their authored Dates are the same object, and the same holds for
-   the Blobs. Each client Date is different from each client Blob,
+   B1 item 4). The proposed identity correspondence compares client aliasing with authored aliasing for Dates and Blobs. Each client Date is different from each client Blob,
    from the authored Date and from every other decoded node. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
    alias test. By the language facts of LLP 0159 B26 each client Date
    has the authored time value, with no DS.
@@ -2837,13 +2835,13 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     `MBO`, which is that of LLP 0157 B5 with each Blob leaf as a native
     Blob, is extended at each Date site by a native Date of the client
     realm with the authored time value, at the same own key or index.
-    Completed runs agree on it: by B7 for the base, and by the
+    The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
     schedule-independent relation of item 8. Liveness is that of B8
     under service of the demand of each reader. A Date adds no step
     that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBT` in the ledger-off profile of
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBT` in the ledger-off profile of
 LLP 0134 and in the pinned build with the flag on and no authored
 ledger use. The steps inside a handle with Blob leaves are those of
 B15–B18, and inside a handle with no Blob leaf those of LLP 0126 B10
@@ -3309,9 +3307,7 @@ items 1–9 do not depend on `N`, also for `N = 0`.
       (LLP 0157 B5, B16 client item 7).
 
    Each Date is singly held, and each Blob occurs once (input item 2,
-   B1 item 4). So two client Dates are the same object exactly when
-   their authored Dates are the same object, and the same holds for
-   the Blobs. Each client Date is different from each client Blob,
+   B1 item 4). The proposed identity correspondence compares client aliasing with authored aliasing for Dates and Blobs. Each client Date is different from each client Blob,
    from the authored Date and from every other decoded node. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
    alias test. By the language facts of LLP 0159 B26 each client Date
    has the authored time value, with no DS.
@@ -3335,13 +3331,13 @@ items 1–9 do not depend on `N`, also for `N = 0`.
     LLP 0157 B4–B5 for the handle and the observation of LLP 0156 B10
     for the ordinary part, is extended at each Date site by a native
     Date of the client realm with the authored time value, at the same
-    own key or index. Completed runs agree on it: by B14 for the base,
+    own key or index. The proposed comparison would align completed runs on that observation, using B14 for the base,
     and by the schedule-independent relation of item 9. Liveness is
     that of B8 under service of the demand of each reader. A Date adds
     no step that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+T` in the ledger-off profile of LLP 0134 and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+T` in the ledger-off profile of LLP 0134 and
 in the pinned build with the flag on and no authored ledger use. The
 steps inside the handle are those of B15–B18, or with no Blob leaf
 those of LLP 0126 B10 and LLP 0130 B16. Server items 1–8 show that the
@@ -3828,8 +3824,8 @@ items 1–7 do not depend on the reader counts, also with no reader.
     that the server writes before close (server item 5). A Date adds
     no step that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBSDT` and `MB1+SDT` in the
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBSDT` and `MB1+SDT` in the
 ledger-off profile of LLP 0134 and in the pinned build with the flag on
 and no authored ledger use. The steps inside the handles are those of
 B19 and B20. Each distinct key costs one ID, one pending unit and one
@@ -4350,7 +4346,7 @@ items 1–12 do not depend on `N`, also for `N = 0`.
     chunk `qj`, that fulfills on demand with the decoded `Tj`: a value
     of the LLP 0107 result of `pj`, with its own fields and their order,
     its dense indices and its leaves, and the partition of item 8.
-    Completed runs agree on it: by B20 for run (a), by run (b) for each
+    The proposed comparison would align completed runs on that observation, using B20 for run (a), by run (b) for each
     result (LLP 0134 B5 with ledgers off, LLP 0156 B12 with the flag on,
     LLP 0107 B3), and by the schedule-independent relation of item 8.
     Liveness is that of B8 under service of the demand of each reader,
@@ -4360,8 +4356,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
     after its row or after EOF is served inline (item 7). EOF grants
     nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TP` in the ledger-off profile of LLP 0134 and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TP` in the ledger-off profile of LLP 0134 and
 in the pinned build with the flag on and no authored ledger use. The
 steps inside the handle, the Blob work and the outcome Dates are those
 of B20. Server items 1–12 show that each Promise field is discovered
@@ -4804,7 +4800,7 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
 10. **Observation, agreement and liveness.** The observation of B19
     client item 10 is extended at each field `ej` by a thenable, the
     chunk `qj`, that fulfills on demand with the decoded `Tj`, with the
-    partition of item 8. Completed runs agree on it: by B19 for run
+    partition of item 8. The proposed comparison would align completed runs on that observation, using B19 for run
     (a), by run (b) for each result (LLP 0156 B37 for `x = 0`,
     LLP 0157 B20 for `x ≥ 1`, LLP 0107 B3), and by the
     schedule-independent relation of item 8. Liveness is that of B8
@@ -4814,8 +4810,8 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
     written before close (server item 9). A demand on `qj` after its
     row or after EOF is served inline (item 7). EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBTP` in the ledger-off profile of
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBTP` in the ledger-off profile of
 LLP 0134 and in the pinned build with the flag on and no authored
 ledger use. The steps inside each handle, the Blob work and the outcome
 Dates are those of B19. Server items 1–12 show that each Promise field
@@ -5249,8 +5245,7 @@ items 1–8 do not depend on the reader counts, also with no reader.
 11. **Observation, agreement and liveness.** The observation of B19
     client item 10 or B20 client item 11 is extended at each ordinary
     Date slot and each symbol slot as B21 client item 10 states, and at
-    each field `ej` as B22 or B23 client item 10 states. Completed runs
-    agree on it: by B21 for projection (a), by B22 or B23 for
+    each field `ej` as B22 or B23 client item 10 states. The proposed comparison would align completed runs on that observation, using B21 for projection (a), by B22 or B23 for
     projection (b), by LLP 0133 B4 and LLP 0107 B3 for the symbols and
     the results, and by the relation of item 9. Liveness is that of B8
     under service of the demand of the root and of each reader, with,
@@ -5258,8 +5253,8 @@ items 1–8 do not depend on the reader counts, also with no reader.
     and its batch. The root needs only the import rows and row 0, which
     the server writes before close. EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBSDTP` and `MB1+SDTP` in the
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBSDTP` and `MB1+SDTP` in the
 ledger-off profile of LLP 0134 and in the pinned build with the flag
 on and no authored ledger use. The steps inside the handles, the Blob
 work and the outcome Dates are those of B19 and B20. One root job
@@ -5589,14 +5584,14 @@ items 1–7 do not depend on `N`, also for `N = 0`.
 8. **Observation, agreement and liveness.** The observation of B22
    client item 10 is extended at each result Date site by a native Date
    of the client realm with the authored time value, at the same own
-   key or index. Completed runs agree on it: by B22 for projection (a),
+   key or index. The proposed comparison would align completed runs on that observation, using B22 for projection (a),
    by projection (b) for the decode of each result (LLP 0133 B1 and B4
    with ledgers off, LLP 0156 B12 with the flag on), and by the
    relation of item 6. Liveness is that of B22 client item 10. A result
    Date adds no step that needs service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TPD` in the ledger-off profile of LLP 0134 and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TPD` in the ledger-off profile of LLP 0134 and
 in the pinned build with the flag on and no authored ledger use. The
 steps inside the handle, the Blob work and the outcome Dates are those
 of B20, and the steps of each Promise field are those of B22. The first
@@ -5780,8 +5775,8 @@ the counts of B24 server item 8 against projection (a) or (d).
    no-Blob projection for the decode of each result, and by the
    relation of item 3.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBTPD`, `MBSDTPD` and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBTPD`, `MBSDTPD` and
 `MB1+SDTPD` in the ledger-off profile of LLP 0134 and in the pinned
 build with the flag on and no authored ledger use. Each result Date has
 the steps of B25. The retries of the `qj` push no import row, the
@@ -6371,8 +6366,8 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     import row before close (server item 7), and each such row removes
     its dependencies of every `qj` (item 5). EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TPS` in the ledger-off profile of LLP 0134 and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TPS` in the ledger-off profile of LLP 0134 and
 in the pinned build with the flag on and no authored ledger use. The
 steps inside the handle, the Blob work and the outcome Dates are those
 of B20, and the steps of each Promise field are those of B22. The
@@ -6861,15 +6856,15 @@ items 1–7 do not depend on `N`, also for `N = 0`.
     client item 10 is extended at each result Date site by a native
     Date of the client realm with the authored time value, and at each
     result symbol site by the registry symbol of its key, at the same
-    own key or index. Completed runs agree on it: by B27 for projection
+    own key or index. The proposed comparison would align completed runs on that observation, using B27 for projection
     (a), by B25 for projection (b), by projection (c) for the decode of
     each result (LLP 0133 B1, B3 and B4 with ledgers off, LLP 0156 B12
     with the flag on), and by the relation of item 9. Liveness is that
     of B27 client item 12. A result Date adds no step that needs
     service, and EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TPDS` in the ledger-off profile of LLP 0134 and
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TPDS` in the ledger-off profile of LLP 0134 and
 in the pinned build with the flag on and no authored ledger use. The
 steps inside the handle, the Blob work and the outcome Dates are those
 of B20, and the steps of each Promise field are those of B22, with the
@@ -7415,8 +7410,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     each such row removes its dependencies of every `qj` (item 6). EOF
     grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBTPS` and `MBTPDS` in the
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBTPS` and `MBTPDS` in the
 ledger-off profile of LLP 0134 and in the pinned build with the flag on
 and no authored ledger use. The steps inside each handle, the Blob work
 and the outcome Dates are those of B19, and the steps of each Promise
@@ -8005,8 +8000,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     import row before close (server item 6), and each such row removes
     its dependencies of every `qj` (item 8). EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS`
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS`
 and `MB1+SDTPDS` in the ledger-off profile of LLP 0134 and in the
 pinned build with the flag on and no authored ledger use. The steps
 inside each handle, the Blob work and the outcome Dates are those of
@@ -8477,8 +8472,8 @@ items 1–13 do not depend on `N`, also for `N = 0`.
    demand on `qj` after its row or after EOF is served inline. EOF
    grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TPWD` in the ledger-off profile of LLP 0134
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TPWD` in the ledger-off profile of LLP 0134
 and in the pinned build with the flag on and no authored ledger use.
 The steps inside the handle, the Blob work and the outcome Dates are
 those of B20, and the steps of each Promise field before its retry are
@@ -9113,7 +9108,7 @@ items 1–12 do not depend on `N`, also for `N = 0`.
 11. **Observation, agreement and liveness.** The observation of B20
     client item 11 is extended at each field `ej` by a thenable, the
     chunk `qj`, that fulfills on demand with the registry symbol of
-    `kj`. Completed runs agree on it: by B20 for projection (a), by
+    `kj`. The proposed comparison would align completed runs on that observation, using B20 for projection (a), by
     projection (b) for the decode of each result (LLP 0133 B3 and B4
     with ledgers off, LLP 0156 B12 with the flag on), and by the
     relation of item 9. Liveness is that of B22 client item 10 for each
@@ -9123,8 +9118,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
     `qj` that waits on it (item 4). A demand on `qj` after its rows or
     after EOF is served inline. EOF grants nothing.
 
-**Result.** Under these premises B2–B9, with the widening of B13 when
-`p1 ≥ 2`, hold for `MB1+TPWS` in the ledger-off profile of LLP 0134
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
+`p1 ≥ 2`, concern `MB1+TPWS` in the ledger-off profile of LLP 0134
 and in the pinned build with the flag on and no authored ledger use.
 The steps inside the handle, the Blob work and the outcome Dates are
 those of B20, and the steps of each Promise field before its retry are
@@ -9606,8 +9601,7 @@ these items do not depend on any `Nh`, also for `Nh = 0`.
 7. **Item 10.** The observation of B19 client item 10 is extended at
    each field `ej` by a thenable, the chunk `qj`, that fulfills on
    demand with a native Date of the client realm with the authored time
-   value. It is the same object for each `then` on `qj`. Completed runs
-   agree on it: by B19 for projection (a), by projection (b) for the
+   value. It is the same object for each `then` on `qj`. The proposed comparison would align completed runs on that observation, using B19 for projection (a), by projection (b) for the
    decode of each result (LLP 0133 B1 and B4 with ledgers off,
    LLP 0156 B12 with the flag on), and by the relation of item 5.
    Liveness is that of B23 client item 10. EOF grants nothing.
@@ -9618,8 +9612,8 @@ one `qj` meets the handle and the Blob work at the same locations as in
 B31. No `S` leaf is present, so FT4 and FT6 add nothing. So item 3 of
 the rule of B33 holds.
 
-**Result.** Under these premises B2–B9, with the widening of B13 for
-each handle with `ph ≥ 2`, hold for `MBTPWD` in the ledger-off profile
+**Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
+each handle with `ph ≥ 2`, concern `MBTPWD` in the ledger-off profile
 of LLP 0134 and in the pinned build with the flag on and no authored
 ledger use. The steps inside each handle, the Blob work and the outcome
 Dates are those of B19, the steps of each Promise field before its

@@ -727,8 +727,9 @@ the use of `LiveBinding`, shift the count, or require singleton units.
 
 ### B10: Record widths and the writer row ID of the live jobs
 
-Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+Prose-only. No checker configuration names this rule. The archived
+`pnpm check:proofs` run is historical evidence for the symbolic
+obligations. B10 claims no Q60 cutoff.
 
 B6 needs two facts about the constants of `FlightYieldJobs` under the
 live substitution of `ER`: each record item has a positive natural
@@ -762,11 +763,12 @@ to `NItems + 2`. The three assumptions have the names `JobCount`,
 `FlightRecordReturnDemand` passes to `ER`, with `PW <- P`. Under the proposed substitution, the relevant obligations of `LiveRowConsts` are
 `\A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1` and `U \in Nat`. The archived `JobsHold` derivation targeted `JobsHyp` under the three live assumptions.
 
-The proof follows `FlightItemLayoutProof`: `SolExists` shows by
-induction that a function solves the recursion on `1 .. n + 1`, and
-`PBeforeFix` gives the equation of `PBeforeF`. `PPast` shows that
-`P(i) = 0` past `NItems`, from `JobRecs`. The clamp needs this fact.
-The historical run discharged all 154 obligations without a `PICK` step.
+The archived derivation reused the approach of `FlightItemLayoutProof`.
+`SolExists` used induction for a solution on `1 .. n + 1`,
+`PBeforeFix` targeted the equation of `PBeforeF`, and `PPast` used
+`JobRecs` for the zero values of `P(i)` past `NItems` needed by the
+clamp. The historical run discharged all 154 obligations without a
+`PICK` step. The finite agreement below records the checked instances.
 
 `yield-jobs.proofs.mjs` stages `FlightYieldJobs` as it is. The runner
 needs its three assumptions in order, with their exact text, and the

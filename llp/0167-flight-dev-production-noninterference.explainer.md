@@ -44,8 +44,7 @@ TLA tree/l4/flight-wire/FlightDevProdNoninterference.tla#ReadinessOrder
 A matched pair is a production execution and a development execution
 whose ordinary steps correspond one to one, in the same order, under the
 opaque key renaming of LLP 0112 B5. Diagnostic steps are interleaved
-freely in the development execution. In such a pair, the order in which
-ordinary slots become ready is the same. LLP 0113 B4 gives the reason
+freely in the development execution. `ReadinessOrder` checks equality of slot-readiness order in the configured abstract matched pair. The source explanations below motivate that equality for a proposed wider transfer. LLP 0113 B4 gives the reason
 for warnings: a W row returns without initializing its payload,
 standalone diagnostic models use fresh IDs with no reader, and no D
 entry targets an ordinary task. LLP 0114 B3 gives the reason for timing:
@@ -79,10 +78,7 @@ The normalized outcome of a slot is pending, or ready with the content
 at its reference and the set of slots that share that reference. The
 normalization erases concrete IDs, diagnostic rows and IDs, timing
 metadata and clocks. It keeps content, readiness and the identity
-partition, which it preserves and reflects as in LLP 0112 B5. In a
-matched pair the normalized outcomes are equal in every state. For any
-two completed executions, matched or not, both outcomes equal the
-authored projection of LLP 0112 B3, so they are equal. This does not
+partition, which it preserves and reflects as in LLP 0112 B5. `MatchedOutcome` checks normalized equality in the configured matched profile. `CompletedOutcome` checks equality at completion in the configured free profile. A wider correspondence would relate both completed outcomes to the authored projection of LLP 0112 B3. This does not
 claim equal readiness or callback order for executions that are not
 matched. The model shows that such pairs can differ there.
 
@@ -90,9 +86,7 @@ matched. The model shows that such pairs can differ there.
 
 TLA tree/l4/flight-wire/FlightDevProdNoninterference.tla#OrdinaryEnabled
 
-Before completion, each run has an ordinary step that it can take
-without a diagnostic step: a ready-to-resolve slot or a pending
-callback job. LLP 0114 B3 and LLP 0113 B4 exclude diagnostic
+`OrdinaryEnabled` checks for an enabled ordinary action before completion in the configured profiles. The proposed extension would retain this property, whether the action resolves a ready slot or runs a pending callback job. LLP 0114 B3 and LLP 0113 B4 exclude diagnostic
 prerequisites for ordinary readiness. This is enabledness, not a
 fairness or service theorem. Service still needs the premises of B1.
 

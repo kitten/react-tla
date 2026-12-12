@@ -20,9 +20,7 @@ settles.
 B3–B5 argue for complete receipt at finite sizes in the same abstract
 model. The premises are weak fairness of the producer,
 flush and dispatch steps. Reader calls are demand and have no
-fairness. The prose argument uses a decreasing work measure. Composed with
-LLP 0139, every call site that a reader has issued reaches a settled
-outcome and keeps it.
+fairness. The prose argument uses a decreasing work measure. The proposed composition with LLP 0139 targets a settled, stable outcome at each issued call site.
 
 Under Q67–Q69, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
@@ -30,12 +28,8 @@ needs a Q60 cutoff, and finite acceptance without one needs an explicit
 Q69 ruling for that bound.
 
 The result is abstract. It maps each fairness premise to a concrete
-service premise (B6). It names one concrete framing exception, a final
-empty item after E, and proves what still holds without that dispatch
-(B4, B5). It does not show that a given cut or owed count is
-reachable by a concrete run. It does not prove that a listener
-observes a settled cell;
-[LLP 0141](0141-flight-observation-service.explainer.md) does that. It is not a Q60 reduction. It adds no gate
+service premise (B6). It names one concrete framing exception, a final empty item after E, and describes the proposed service correspondence without that dispatch (B4, B5). It does not show that a given cut or owed count is
+reachable by a concrete run. Listener observation needs the separate correspondence proposed in [LLP 0141](0141-flight-observation-service.explainer.md). It is not a Q60 reduction. It adds no gate
 result and no ruling.
 
 ## Behaviour
@@ -132,18 +126,15 @@ the state when it is enabled:
   `rx`.
 
 If one of them were enabled in `s`, it would stay enabled forever and
-never be taken. Weak fairness excludes that. So none is enabled in
-`s`, and `s` satisfies `Complete`. Once `Complete` holds, only `Call`
+never be taken. Weak fairness excludes that. This explains why the proposed progress argument targets `Complete` in a state with no service action enabled. Once `Complete` holds, only `Call`
 steps are enabled, and they do not change `prod`, `reg`, `err`, `wire`
-or `rx`. So `Complete` holds from then on. This is `CompleteReceipt`.
+or `rx`. Preserving that condition gives the stability part of the proposed `CompleteReceipt` extension.
 
 **Under `ExceptionSpec`.** The same argument gives a final state `s`
 in which `Produce` and `Flush` are not enabled and `DispatchServed` is
 not enabled. So `prod = N + 1`, the queues are empty, and either
 `rx = Len(wire)` or `FinalOwed` holds. A later step is a call or the
-final dispatch, and either keeps this condition. This is
-`ReceiptToFinal`. It also holds under `FairSpec`, because `Complete`
-implies it.
+final dispatch, and either keeps this condition. That condition is the target of the proposed `ReceiptToFinal` extension. The `FairSpec` argument would use the implication from `Complete`.
 
 `CompleteReceipt` does not hold under `ExceptionSpec` when an item can
 be owed. The script checks that it fails there and holds with an
@@ -170,16 +161,11 @@ By LLP 0139 B4 the client is closed. Closed `Storage` gives every cell
 its `Predict` value, which is never pending. So no cell is pending.
 
 **Every issued site.** Take a state in which site `i` of reader `r`
-exists. Under either spec, B4 gives a later state `u` that satisfies
-`Complete` or `FinalOwed`. In `u` the client is closed and no cell is
-pending. Sites are only appended and their bindings never change
+exists. The proposed extension uses the B4 progress argument to compare with a later state `u` satisfying `Complete` or `FinalOwed`, with the client closed and no cell pending. Sites are only appended and their bindings never change
 (LLP 0139 `Settled`). A bound index is at most `Len(buf)` (LLP 0139
 B4). So site `i` is settled in `u`. After `u`, `closed` stays true. A
 closed call appends no cell, and an item receipt appends an item.
-`Settled` keeps each settled cell. So site `i` stays settled. This is
-`IssuedSettle`. It covers the calls that LLP 0139 B5 lists: calls
-after the first rejection of a reader, calls past the frontier and a
-late read after a done site.
+`Settled` keeps each settled cell. This is the stability case for the proposed `IssuedSettle` extension, including calls after a reader’s first rejection, calls past the frontier and a late read after a done site.
 
 So the composition is: LLP 0139 fixes the value of a site once it is
 settled. This LLP explains the proposed completion argument. Beyond
@@ -211,9 +197,7 @@ lacks dispatch only when it is a zero-length row. With an owed item
 the final row is the row of `yn`, so this happens exactly when `yn`
 is the empty string. LLP 0100 B1 gives no EOF dispatch theorem for
 that row (LLP 0136 B5). So the pinned run supports `DispatchServed`
-but not `Dispatch` for that one row. B4 and B5 give what
-still holds: the rest of the word is received, and every issued site
-settles. `Complete` and the late item cell of `yn` stay open for that
+but not `Dispatch` for that one row. The proposed transfer from B4 and B5 targets receipt of the rest of the word and settlement of issued sites. `Complete` and the late item cell of `yn` stay open for that
 case. With no owed item, E is the last row and every empty item has E
 as a later nonempty successor (LLP 0136 B5), so the exception does not
 arise.
@@ -235,7 +219,7 @@ bound and claims no convergence verdict. The TLC profiles are
 regressions only.
 
 It does not extend Q64 or Q65. It does not prove observation service;
-LLP 0141 B10 gives it under its own premises. It does not prove
+LLP 0141 B10 explains the proposed observation-service transfer under its own premises. It does not prove
 dispatch of a final empty owed item, concrete reachability of a cut or
 an owed count, or any Q62 obligation. It keeps the scope limits of
 LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,

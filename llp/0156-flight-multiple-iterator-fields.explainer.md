@@ -1068,7 +1068,7 @@ debug destination and no authored ledger use.
    client dispatches every hint before it reads `s1:x`, so before it
    installs any handle and before the root model. The import loop is
    empty, and binary and text pairs are only in the regular loop, so
-   the argument of LLP 0143 B5 holds unchanged. With neither premise
+   the proposed hint-order correspondence uses the argument of LLP 0143 B5. With neither premise
    a hint row can follow regular rows of any handle, and which rows
    it follows depends on host write results. The flag
    `flushScheduled` is shared by the hint path and the jobs of all
@@ -5049,15 +5049,14 @@ item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. T
    when the authored Dates are the same object. Preservation of the relation across completed schedules remains open. Each client Date is also
    different from the authored Date and from every other decoded node.
    Equal epochs are not an alias test. B35 makes no ruling on whether
-   the certified observation includes this relation. The agreement of
-   The proposed comparison uses B6 with or without this relation. Its schedule independence remains an open correspondence.
+   the certified observation includes this relation. The proposed comparison uses B6 with or without this relation. Its schedule independence remains an open correspondence.
 6. **Epoch and observation.** By the language facts of LLP 0159 B26
    each client Date has the authored time value `t`, with no DS. The
    observation of B6 is extended at each Date site by a native Date of
    the client realm with that time value, at the same own key or
    index. Key order, presence and sizes are those of `MO`.
 
-**Result for `MT`.** Under these premises B2–B7 hold for `MT` in the
+**Proposed transfer for `MT`.** Under these premises the B2–B7 obligations for `MT` concern the
 ledger-off profile of LLP 0134, and with B12 in the pinned build with
 the flag on and no authored ledger use. The Date steps are those of
 LLP 0126 B10 for each handle. The observation is extended by Date
@@ -5351,7 +5350,7 @@ B36 adds no premise.
     MS and the drain service. An outcome Date adds no step that needs
     service.
 
-**Result.** Under these premises the results of `E` hold for `ET`,
+**Proposed transfer.** Under these premises the correspondence described for `E` is the target for `ET`,
 with the Date steps, the observation and the Date identity partition
 of `MDT` for the outcomes, extended to the root Dates of `E`. Against
 the input with each outcome Date replaced by `null`, the counts of
@@ -5652,14 +5651,11 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
    Date of the client realm with that time value, at the same own key
    or index. Ordinary Dates, symbols, Promise results, collections and
    Blob fields decode as in the base.
-10. **Agreement and liveness.** Completed runs agree on the
-    observation of the base extended by item 9: by the agreement of
-    B10 and LLP 0134 for `ME`, of LLP 0159 B7 for `MRE`, and the
-    schedule-independent relation of item 8. Liveness is that of the
+10. **Agreement and liveness.** The proposed agreement compares completed runs on the observation of the base extended by item 9. It uses the correspondence described in B10 and LLP 0134 for `ME`, in LLP 0159 B7 for `MRE`, and in item 8 for outcome sites. Liveness is that of the
     base (B7, LLP 0159 B8). An outcome Date adds no step that needs
     service, and EOF grants nothing.
 
-**Result.** Under these premises the results of B10 and B12 hold for
+**Proposed transfer.** Under these premises the B10 and B12 obligations concern
 `MET`, and those of LLP 0159 B2–B9 for `MRET`, in both ledger
 profiles. The Date steps are those of LLP 0126 B10 for each handle.
 The observation is extended by Date kind and epoch at each outcome
@@ -6040,15 +6036,11 @@ B38 adds no other premise.
    Date of the client realm with that time value, at the same own key
    or index. Ordinary Dates, symbols, Promise results and collections
    decode as in `ME1`.
-9. **Agreement and liveness.** Completed runs agree on the observation
-   of `ME1` extended by item 8: by LLP 0134 B5 with ledgers off, by B12
-   with the flag on, and by the schedule-independent relation of
-   item 7. Liveness is that of `ME1`: LLP 0134 B6 and the service of
+9. **Agreement and liveness.** The proposed agreement compares completed runs on the observation of `ME1` extended by item 8. It uses LLP 0134 B5 with ledgers off, B12 with the flag on, and the outcome-site correspondence of item 7. Liveness is that of `ME1`: LLP 0134 B6 and the service of
    LLP 0126 B4 for the one handle. An outcome Date adds no step that
    needs service, and EOF grants nothing.
 
-**Result.** Under these premises the results of LLP 0134 B5 and of
-B10 and B12 for `M` with `k = 1` hold for `ME1T`, in both ledger
+**Proposed transfer.** Under these premises the obligations from LLP 0134 B5 and B10 and B12 for `M` with `k = 1` concern `ME1T` in both ledger
 profiles. The Date steps are those of LLP 0126 B10 for the one
 handle. The observation is extended by Date kind and epoch at each
 outcome site, with the partition of client item 7. Against the input
