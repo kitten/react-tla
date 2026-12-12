@@ -22,6 +22,17 @@ consumer correspondence still needs its own evidence. See
 [LLP 0090](../../llp/0090-flight.explainer.md) and the
 [local action-state contract](../../llp/0021-transitions.explainer.md).
 
+## Client replies
+
+[LLP 0294](../../llp/0294-flight-ordinary-reply.explainer.md) checks four
+pinned production string replies. Two labels and two counts vary one
+dense argument list. Each original body feeds two independent stock
+decodes using an empty manifest. Both decodes preserve the argument
+positions, nested key order, scalar values and null field. The offline
+audit reproduced eight completed decodes and 20 distinct Everystate
+0.4.7 states, and it detected both named controls. The finite scope is
+the four authored lists and the direct complete-string API.
+
 ## Successful invocation
 
 [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) checks three
